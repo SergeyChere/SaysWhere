@@ -22,4 +22,4 @@ packages = ["waldoc"]
 version = { attr = "waldoc.__version__" }
 
 [tool.setuptools.package-data]
-waldoc = ["*.html"]
+waldoc = ["*.html", "*.png"]

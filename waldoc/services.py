@@ -42,7 +42,9 @@ def main() -> int:
             ("Europe PMC, a full text", read, IOANNIDIS, lambda item: item.get("where") == "PubMed Central", size),
             ("arXiv, a paper", read, "Vaswani A, et al. Attention is all you need. arXiv:1706.03762", lambda item: item["outcome"] == "read", size),
             ("OpenAlex, an open copy", copies, IOANNIDIS, lambda work: work["copies"] == "open",
-             lambda work: work["copies"] + ("" if settings["openalex_key"] else ", without a key"))):
+             lambda work: work["copies"] + ("" if settings["openalex_key"] else ", without a key")),
+            *([("OpenAlex, a text out of a PDF", lambda entry: {**(copies := works.open_copies(known(entry))), "text": works.kept_text(copies["kept"]) if copies.get("kept") else {"outcome": "none is kept"}}, IOANNIDIS,
+                lambda found: found["text"]["outcome"] == "read", lambda found: f"{len(found['text'].get('text', ''))} characters" if found["text"].get("text") else found["text"]["outcome"])] if settings["openalex_key"] else [])):
         started = time.monotonic()
         works.wake()
         try:

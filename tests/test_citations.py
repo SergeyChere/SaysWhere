@@ -115,7 +115,7 @@ class NumberTests(unittest.TestCase):
     def test_every_form(self):
         for written, want in (
                 ("It holds [12].", ["12"]), ("It holds [1, 3].", ["1", "3"]), ("It holds [7\u20139].", ["7", "8", "9"]), ("It holds [7-9].", ["7", "8", "9"]),
-                ("It holds [1][3].", ["1", "3"]), ("It holds.\u00b9\u00b2 So it is.", ["12"]), ("It holds in men\u00b3,\u2075 and women.", ["3", "5"]),
+                ("It holds [1][3].", ["1", "3"]), ("It holds [7]\u2013[9] and [2] - [4].", ["7", "8", "9", "2", "3", "4"]), ("It holds [9]\u2013[7].", ["9", "7"]), ("It holds.\u00b9\u00b2 So it is.", ["12"]), ("It holds in men\u00b3,\u2075 and women.", ["3", "5"]),
                 ("As in see ref. 12 it holds.", ["12"]), ("As in refs 3 and 5 it holds.", ["3", "5"]), ("It holds (ref. 4).", ["4"]),
                 ("It holds (refs. 2, 4 and 6).", ["2", "4", "6"]), ("It holds [see 2].", ["2"]), ("It holds [1, 3; 5\u20136].", ["1", "3", "5", "6"])):
             self.assertEqual(names(written + NUMBERED), [f"Author{n}" for n in want], written)
@@ -176,7 +176,35 @@ class NameTests(unittest.TestCase):
         self.assertEqual(names("It is so (Brown, 2014)." + NAMED), ["unsure: Brown|Brown"])
         self.assertEqual(names("It is so (Smith, 2018c)." + NAMED), ["unsure: Smith"])
         self.assertEqual(names("It is so (Nobody, 1999). It is so (Lee, 2018)." + NAMED), ["unknown: ", "unknown: "])  # Lee is the second author
-        self.assertEqual(names("It is so (Peto and Smith, 2015)." + NAMED), ["unknown: "])
+        self.assertEqual(names("It is so (Peto and Smith, 2015)." + NAMED), ["unsure: Peto"])  # the first author and the year are right, the other name is not
+
+    def test_nothing_is_passed_over(self):
+        """The forms that the first reading does not know: an entry with nothing tied to it has its author's name with its year
+        near by looked for, and what is found is asked."""
+        more = NAMED + "Nagle G. Stones in a box. Riddle of the Month, March 2004.\nHouse of Tiles. Patterns on a floor. Blog post, 2025.\nLinden. A long proof. openXiv:2503.00071, 2025.\n"
+        for written, want in (("As Peto and co-authors (2015, Section 5) say.", "Peto"), ("The puzzle of Nagle (Riddle of the Month, March 2004) is known.", "unsure: Nagle"), ("The site House of Tiles (April 2025) has it.", "unsure: House"),
+                              ("Linden (openXiv:2503.00071, 4 March 2025) says so.", "unsure: Linden"), ("Stones stay wet\n(Peto et al.,\n2015)\nthe other column", "unsure: Peto"),
+                              ("The study by van der Berg and his group, of 2017, says so.", "unsure: van"), ("It holds for each of them (2001, Section 5.2).", "unsure: Doe"), ("It holds (1999, p. 5).", "unknown: ")):
+            self.assertEqual(names(written + more), [want], written)
+        for written in ("It was tested on a computer (Windows 2010) and in Kyiv (May 2019).", "It was opened in April 2025 and closed (see Section 5.2).", "Nagle was not there in the spring.", "The second wave (2017, Fig. 3) was longer.",
+                        "In the year 2018 the smith left.", "We saw Doe. In 2001 nothing happened.", "Nagle (who was there) came again in 2004."):
+            self.assertEqual(names(written + more), [], written)
+        reading, parsed = read("The puzzle of Nagle (Riddle of the Month, March 2004, a hard one) has many answers. Doe asked for more." + more)
+        self.assertEqual([one["written"] for one in parsed["cites"]], ["Nagle (Riddle of the Month, March 2004, a hard one)"])
+        self.assertIn("has many answers", citations.claim_of(reading.text, parsed, parsed["phrases"][0]))
+        self.assertIn("Riddle of the Month", citations.claim_of(reading.text, parsed, parsed["phrases"][0]))  # a question takes no words away
+        self.assertEqual({one["text"].split()[0]: reading.text[one["named"]:one["named"] + 3] for one in parsed["sources"] if "named" in one}, {"Nagle": "Nag", "Doe": "Doe"})
+
+    def test_names_that_are_words(self):
+        """He, You, An, Will and May are names where the list says so, beside initials, and words everywhere else."""
+        listed = ("\n\nReferences\nHe K, Zhang X, Sun J. Deep learning of pictures. CVPR 2016;1:770-778.\nYou Y, Li J. Large steps. ICLR 2020;1:1-9.\nAn L, Bak S. Sleep. Sleep 2019;3:1-9.\n"
+                  "Hart H., Will T.G., Weber G.J. Graphs of a kind. Oper Res Lett 2009;31:12-19.\nMay R. Will a large system be stable? Nature 1972;238:413-414.\n")
+        for written, want in (("He et al. (2016) showed it.", "He"), ("It is so (He et al., 2016).", "He"), ("It is so (You and Li, 2020).", "You"), ("As He (2016) says, it is so.", "He"), ("It is so (An and Bak, 2019).", "An"),
+                              ("Hart, Will and Weber (2009) proved it.", "Hart"), ("It is so (Hart, Will, Weber, 2009).", "Hart"), ("It is so (May, 1972).", "May"), ("May (1972) asked it.", "May")):
+            self.assertEqual(names(written + listed), [want], written)
+        for written in ("He moved to Kyiv in 2016 and stayed there.", "You may ask in 2020 whether it holds.", "Will it hold in 2009? In May 1972 it did.", "An early trial of 2019 failed.", "It began in Lyon (May 1972).", "He was there in 2016."):
+            self.assertEqual(names(written + listed), [], written)
+        self.assertEqual(names("He et al. (2016) showed it. You and Li (2020) did too." + NAMED), ["unknown: "])  # no such names in this list
 
 
 class HereTests(unittest.TestCase):
@@ -249,6 +277,19 @@ class FileTests(unittest.TestCase):
         pages = [column(["It is so [7-9]."], 54, 700) + [(54, 620, 12, "References")] + listed]
         self.assertEqual(names("", name="m.pdf", data=make_pdf(pages)), ["Author7", "Author8", "Author9"])
 
+    def test_a_table_and_the_contents(self):
+        """A row is a phrase of its own, checked with what the head says of its cells. A line of the contents leads to the
+        heading of the list, and cites nothing; a link to an entry does, though it stands right under the heading."""
+        listed = [(54, 420, 12, "References")] + column(["[1] Peto R. Aspirin in twelve towns. J Neurol 2018.", "[2] Doe J. Low doses. Lancet 2020."], 54, 400)
+        rows = [("Work", "Patients", "Change"), ("Peto [1]", "Twelve towns", "12.40"), ("Doe [2]", "Older patients", "3.75")]
+        page = [(54, 740, 10, "1 Introduction"), (500, 740, 10, "1"), (54, 726, 10, "References"), (500, 726, 10, "24"), *column(["The towns of the north were studied by many people [1]."], 54, 700),
+                *[(x, 600 - 14 * n, 10, cell) for n, row in enumerate(rows) for x, cell in zip((54, 190, 330), row)], *column(["The text after the table is another sentence [2]."], 54, 520), *listed]
+        links = [(0, (54, 724, 110, 736), (0, 54, 432)), (0, (290, 698, 305, 710), (0, 54, 410))]  # to the heading, and to the first entry
+        reading, parsed = read("", "m.pdf", make_pdf([page], links=links))
+        cited = [(citations.claim_of(reading.text, parsed, p), [n for c in p["cites"] for n in parsed["cites"][c]["found"]]) for p in parsed["phrases"] if p["cites"]]
+        self.assertEqual(cited, [("The towns of the north were studied by many people.", [0]), ("Work | Patients | Change | Peto | Twelve towns | 12.40", [0]),
+                                 ("Work | Patients | Change | Doe | Older patients | 3.75", [1]), ("The text after the table is another sentence.", [1])])
+
     def test_fields_of_word(self):
         """The entry of the list with the same title or number; without a list, the source as the field describes it."""
         items = [{"itemData": {"title": f"Title number {i} of a work", "author": [{"family": f"Author{i}", "given": "A"}], "issued": {"date-parts": [[2000 + i]]}}, "locator": "7"}
@@ -262,6 +303,9 @@ class FileTests(unittest.TestCase):
         pages = [column(["It is so [1]."], 54, 700) + [(54, 620, 12, "References")] + column(["1. Doe J. A thing. Nature 2001;1:1. [CrossRef]"], 54, 600)]
         _, parsed = read("", "m.pdf", make_pdf(pages, links=[(0, (54, 590, 400, 612), "https://doi.org/10.1000/one")]))
         self.assertEqual(parsed["sources"][0]["ids"], {"doi": "10.1000/one"})
+        for said, behind, ids in (("doi:10.1000/one. two.3", "https://doi.org/10.1000/one.two.3", "10.1000/one.two.3"), ("doi:10.1000/one", "https://doi.org/10.1000/another", "10.1000/one")):
+            pages = [column(["It is so [1]."], 54, 700) + [(54, 620, 12, "References")] + column([f"1. Doe J. A thing. Nature 2001;1:1. {said}"], 54, 600)]
+            self.assertEqual(read("", "m.pdf", make_pdf(pages, links=[(0, (54, 590, 400, 612), behind)]))[1]["sources"][0]["ids"], {"doi": ids})  # whole behind the words; a different one is not believed
 
 
 class ListTests(unittest.TestCase):
@@ -294,6 +338,10 @@ class PhraseTests(unittest.TestCase):
         self.assertEqual([len(p["cites"]) for p in parsed["phrases"]], [1, 1, 0, 1, 0, 1, 1, 0])
         for whole in ("It was seen in crystals (T. Schirmer, private communication) and later.", "The gene (accession no. AI979399) was bought."):
             self.assertEqual(len(read(whole)[1]["phrases"]), 1, whole)
+
+    def test_points_of_a_list(self):
+        reading, parsed = read("Walls stop the light [1]. \u2022 holes let it through [2] \u2022 nobody knows why." + NUMBERED)
+        self.assertEqual([(reading.text[slice(*p["at"])], len(p["cites"])) for p in parsed["phrases"]], [("Walls stop the light [1].", 1), ("\u2022 holes let it through [2]", 1), ("\u2022 nobody knows why.", 0)])
 
     def test_the_words_that_are_looked_for(self):
         reading, parsed = read("Aspirin lowers [1], as Smith et al. (2020) say, the risk of stroke [2, 3]." + NUMBERED)

@@ -13,6 +13,7 @@ import struct
 import unittest
 import zipfile
 import zlib
+from collections import Counter
 
 from waldoc import citations, documents
 from tests.made import W, column, docx, field, make_pdf, paragraph, run
@@ -37,7 +38,7 @@ ARTICLE = make_pdf([
     [(54, 760, 8, HEAD), (300, 30, 8, "1023")]
     + column(["Lee, D. (2019). A third rater. Methods Journal, 5, 100.",
               "Smith, J., Doe, K., & Roe, L. (2020). Videos and their", ">makers. Online Culture, 3, 40-55."], 54, 700)])
-TWO_ENTRIES = [(54, 640, 12, "References")] + column(["1. Doe J. Queens on a board. Journal of Boards 2001.",
+TWO_ENTRIES = [(54, 640, 12, "References")] + column(["1. Doe J. Lamps in a row. Journal of Lamps 2001.",
                                                       "2. Roe A. Bounds. Journal of Bounds 2002."], 54, 620)
 
 
@@ -49,7 +50,65 @@ def cited(name: str, data: bytes) -> list[tuple[str, list[str]]]:
             for p in parsed["phrases"] if p["cites"]]
 
 
+LISTED = [(72, 300, 12, "References")] + column(["1. Peto R. Aspirin in twelve towns. J Neurol 2018.", "2. Doe J. Low doses. Lancet 2020.", "3. Kim D. Diet and vessels. Nutrients 2012."], 72, 280)
+
+
+def table(rows: list[tuple], across=(72, 190, 330), top: float = 600.0, points: float = 10.0) -> list[tuple]:
+    """The rows of a table, a line each, cell after cell, as most programs write them."""
+    return [(x, top - 14 * n, points, cell) for n, row in enumerate(rows) for x, cell in zip(across, row) if cell]
+
+
 class PdfTests(unittest.TestCase):
+    def test_a_table(self):
+        """Each row is a line of its own, with what the head says of it, and none is glued to the text around: whether the
+        file writes it row by row or a cell of several lines at a time, and whether the rows have a head or none."""
+        head, rows = ("Work", "Patients", "Change"), [("Peto [1]", "Twelve towns", "12.40"), ("Doe [2]", "Older patients", "3.75"), ("Kim [3]", "Diet", "7.15")]
+        before, after = column(["The winters of the north are long and hard, as everybody", "who was asked there knows and says [3] and"], 72, 700), column(["people live there all the same, in towns by the river, and", "keep their houses warm [1]."], 72, 480)
+        page = lambda *lines: make_pdf([[*before, *lines, *after, *LISTED]])  # noqa: E731
+        reading = documents.read("a.pdf", page(*table([head, *rows])))
+        self.assertEqual([(reading.text[a:b], said) for a, (b, said) in reading.rows.items()],
+                         [("Work | Patients | Change", "")] + [(" | ".join(row), "Work | Patients | Change") for row in rows])
+        self.assertIn("\nThe winters of the north are long and hard, as everybody who was asked there knows and says [3] and people live there all the same, "
+                      "in towns by the river, and keep their houses warm [1].\n", "\n" + reading.text)
+        self.assertEqual([entries for _, entries in cited("a.pdf", page(*table([head, *rows])))], [["Kim", "Pet"], ["Pet"], ["Doe"], ["Kim"]])
+        words = [["Daily aspirin lowered the", "risk of a second stroke"], ["Low doses did as much"], ["Vessels were wider, and", "nobody can say why"]]
+        cells = [line for n, (row, said) in enumerate(zip(rows, words)) for line in [(72, 586 - 30 * n, 10, row[0]), *((190, 586 - 30 * n - 12 * k, 10, part) for k, part in enumerate(said)), (330, 586 - 30 * n, 10, row[2])]]
+        reading = documents.read("a.pdf", page(*table([head]), *cells))
+        self.assertEqual([reading.text[a:b] for a, (b, _) in reading.rows.items()][1:], ["Peto [1] | Daily aspirin lowered the risk of a second stroke | 12.40", "Doe [2] | Low doses did as much | 3.75", "Kim [3] | Vessels were wider, and nobody can say why | 7.15"])
+        reading = documents.read("a.pdf", page(*table(rows)))
+        self.assertEqual([said for _, said in reading.rows.values()], [""] * 3)
+        short = documents.read("a.pdf", make_pdf([[*before, *table([head, *rows[:2]]), *column(["The text below the table is short [3].", "", "And so is this line of the text."], 72, 540), *LISTED]]))  # as wide as two cells
+        self.assertEqual([short.text[a:b] for a, (b, _) in short.rows.items()], ["Work | Patients | Change", "Peto [1] | Twelve towns | 12.40", "Doe [2] | Older patients | 3.75"])
+        groups = documents.read("a.pdf", page(*table([head, rows[0], rows[1], ("Diet and vessels",), rows[2], rows[0]])))  # a line across parts it
+        self.assertEqual([said for _, said in groups.rows.values()], [""] + ["Work | Patients | Change"] * 4)
+
+    def test_cells_of_several_heights(self):
+        """Word and LibreOffice set a cell at the top of its row, in its middle or at its bottom, and close to the next one; and a
+        whole number in a cell of its own is neither the number of a page nor of a line."""
+        words = [("Peto et al. (2018)", ("People who walked for", "half an hour every day"), "41"), ("Doe (2020)", ("People who slept",), "38"), ("Kim (2012)", ("People trained at", "home by their own", "families"), "35")]
+        listed = [(72, 300, 12, "References")] + column(["Peto R, Lee A, Hill C. Aspirin in twelve towns. J Neurol 2018.", "Doe J. Low doses. Lancet 2020.", "Kim D. Diet and vessels. Nutrients 2012."], 72, 280)
+        for way, height in (("top", lambda n: 0), ("middle", lambda n: 6 * (n - 1)), ("bottom", lambda n: 12 * (n - 1))):
+            page = [(72, 640, 10, "Trial"), (160, 640, 10, "Who took part"), (330, 640, 10, "Gain")]
+            for n, (who, cell, gain) in enumerate(words):
+                y = 610 - 42 * n
+                page += [(72, y - height(len(cell)), 10, who), *((160, y - 12 * k, 10, part) for k, part in enumerate(cell)), (336, y - height(len(cell)), 10, gain)]
+            reading = documents.read("a.pdf", make_pdf([[*page, *listed]]))
+            self.assertEqual([(reading.text[a:b], said) for a, (b, said) in reading.rows.items()][-3:], [(f"{who} | {' '.join(cell)} | {gain}", "Trial | Who took part | Gain") for who, cell, gain in words], way)
+        lines = column(["The first line of the text stands here, and it is long", "and so is the second one, which nobody has to read, and", "the third one, which is as long as they are, and then", "the last one says that it ends."], 72, 700)
+        numbered = [*lines, *((560, line[1], 10, str(n + 7)) for n, line in enumerate(lines))]
+        self.assertEqual(documents.read("a.pdf", make_pdf([numbered])).text, " ".join(line[3] for line in lines))  # these count the lines
+
+    def test_what_is_no_table(self):
+        """Two columns of text, points of a list and formulas with their numbers stand apart as well."""
+        left = ["The nurses called every family twice a year and", "wrote down what they had heard there, and it was", "read aloud in the evening, so that nobody in the", "town was asked to pay for it."]
+        right = ["Those who slept well regained their words sooner,", "and they kept them for a year or even for longer", "than that, as the doctors of the three towns say", "in the letters that they wrote."]
+        side_by_side = [line for n in range(4) for line in ((72, 700 - 12 * n, 10, left[n]), (320, 700 - 12 * n, 10, right[n]))]
+        points = [line for n, said in enumerate(["walls stop the light,", "holes let it through."]) for line in ((72, 600 - 14 * n, 10, "\u2022"), (90, 600 - 14 * n, 10, said))]
+        formulas = [line for n in range(2) for line in ((200, 520 - 20 * n, 10, "x = a + b"), (500, 520 - 20 * n, 10, f"({n + 1})"))]
+        reading = documents.read("a.pdf", make_pdf([[*side_by_side, *points, *formulas]]))
+        self.assertEqual(reading.rows, {})
+        self.assertIn("\u2022 walls stop the light,\n", reading.text)
+
     def test_the_ligatures_of_old_latex(self):
         """Fonts that are pictures of letters: the file has codes there that no other file uses."""
         page = column(["About a \x1cfth of the e\x1bort was \x10wasted\x11 on pages 5\x159."], 72, 700)
@@ -72,6 +131,14 @@ class PdfTests(unittest.TestCase):
             y -= 32
         reading = documents.read("a.pdf", make_pdf([lines]))
         self.assertEqual(reading.text.split("References\n")[1].strip().split("\n"), [f"{first} {second}" for first, second in entries])
+
+    def test_a_paragraph_that_a_figure_interrupts(self):
+        """It goes on below, all of it, and nothing of it is glued to what stands under the figure."""
+        lines = [*column(["The winters of the north are long and hard, as everybody", "who was asked there in the towns by the sea knows and that"], 72, 700), *column(["Figure 1. A town by the sea in winter, and its people"], 72, 640, 8),
+                 *column(["people live there all the same, in towns by the river, and they", "keep their houses warm, as long as there is wood for them, and", "sing songs in the evening, all together."], 72, 600)]
+        self.assertEqual(documents.read("a.pdf", make_pdf([lines])).text.split("\n"), [
+            "The winters of the north are long and hard, as everybody who was asked there in the towns by the sea knows and that people live there all the same, in towns by the river, "
+            "and they keep their houses warm, as long as there is wood for them, and sing songs in the evening, all together.", "", "Figure 1. A town by the sea in winter, and its people"])
 
     def test_a_list_that_a_figure_interrupts(self):
         """A figure or a table at the head of a page stands after the list, whose entries go on: by their numbers, or by the
@@ -165,11 +232,11 @@ class PdfTests(unittest.TestCase):
         """A PDF holds a mathematical letter or an emoji as a character beyond Unicode's first plane, and PDFium gives it in
         two halves: they are one character again, a mathematical letter is the plain one, a raised number after it is a
         power and no source, and half a character alone is replaced."""
-        pdf = make_pdf([column(["We show that the class ~{P} differs from ~{NP} on a board of",
-                                "~{n} queens.^{1} The bound ~{n}^{2} holds, and a sentence ends well~{!} Half",
+        pdf = make_pdf([column(["We show that the class ~{P} differs from ~{NP} on a row of",
+                                "~{n} lamps.^{1} The bound ~{n}^{2} holds, and a sentence ends well~{!} Half",
                                 "a letter~{?} stands in this one."], 54, 700) + TWO_ENTRIES])
-        self.assertEqual(documents.read("queens.pdf", pdf).text.split("\n")[0],
-                         "We show that the class P differs from NP on a board of n queens.[1] The bound n^2 holds, and a "
+        self.assertEqual(documents.read("lamps.pdf", pdf).text.split("\n")[0],
+                         "We show that the class P differs from NP on a row of n lamps.[1] The bound n^2 holds, and a "
                          "sentence ends well\U0001F600 Half a letter\ufffd stands in this one.")
 
     def test_a_power_is_not_the_number_of_a_source(self):
@@ -184,7 +251,8 @@ class PdfTests(unittest.TestCase):
                 ("2.03 \u00b7 10", "9", "^9"), ("of side n", "2", "^2"), ("T(n", "2", "^2"), ("4 cm", "2", "^2"),
                 ("the class \U0001D441\U0001D443", "2", "^2"), ("(n \u2212 1)", "2", "^2"), ("|x|", "2", "^2"), ("kg", "\u22121", "^-1"),
                 ("in the tissue", "18", "[18]"), ("the next day.", "12,13", "[12,13]"), ("Smith (2019)", "1", "[1]"),
-                ("(see below)", "3", "[3]"), ("the dose ", "2", "[2]"), ("of side n", "2,3", "[2,3]"), ("The 19", "th", "th"), ("", "1", "[1]")):
+                ("(see below)", "3", "[3]"), ("the dose ", "2", "[2]"), ("of side n", "2,3", "[2,3]"), ("The 19", "th", "th"), ("", "1", "[1]"),
+                ("8", "n", "^n"), ("2", "n\u22121", "^(n-1)"), ("n", "1/2", "^(1/2)"), ("A", "T", "^T"), ("Roe", "n", "n"), ("12.40", "a", "a"), ("the 2", "nd", "nd")):
             self.assertEqual(documents.raised(before, text), written, (before, text))
 
     def test_line_numbers(self):
@@ -275,6 +343,18 @@ class WordTests(unittest.TestCase):
         bullets = docx(paragraph("One.", properties=in_list % 1) + paragraph("References") + paragraph("Doe J. 2001.", properties=in_list % 2), numbering=numbering)
         self.assertEqual(documents.read("m.docx", bullets).text, "One.\nReferences\nDoe J. 2001.")
 
+    def test_a_table(self):
+        cell = lambda *inside: "<w:tc>" + "".join(paragraph(one) for one in inside) + "</w:tc>"  # noqa: E731
+        rows = [["Work", "Patients"], ["Peto [1]", "Twelve towns"], ["Doe [2]", "Older patients"]]
+        body = paragraph("Before the table.") + "<w:tbl>" + "".join("<w:tr>" + "".join(cell(one) for one in row) + "</w:tr>" for row in rows[:2]) + \
+            "<w:tr>" + cell("Doe [2]") + cell("Older patients", "in two towns") + "</w:tr></w:tbl>" + paragraph("After it.")
+        reading = documents.read("a.docx", docx(body))
+        self.assertEqual(reading.text, "Before the table.\nWork | Patients\nPeto [1] | Twelve towns\nDoe [2] | Older patients in two towns\nAfter it.")
+        self.assertEqual([(reading.text[a:b], said) for a, (b, said) in reading.rows.items()],
+                         [("Work | Patients", ""), ("Peto [1] | Twelve towns", "Work | Patients"), ("Doe [2] | Older patients in two towns", "Work | Patients")])
+        frame = documents.read("a.docx", docx("<w:tbl><w:tr>" + cell("A box around text.") + "</w:tr></w:tbl>"))
+        self.assertEqual((frame.text, frame.rows), ("A box around text.", {}))
+
     def test_notes(self):
         mark = '<w:r><w:%sReference w:id="%d"/></w:r>'
         notes = '<w:footnote w:id="0"/><w:footnote w:id="2">' + paragraph("<w:r><w:footnoteRef/></w:r>", " Doe J. Aspirin and stroke. Lancet 2001.") + "</w:footnote>"
@@ -324,6 +404,25 @@ class WordTests(unittest.TestCase):
         self.assertEqual([found for _, found in cited("m.docx", data)], [["Doe"], ["htt"]])
 
 
+class JoinedTests(unittest.TestCase):
+    def test_an_address_that_a_line_has_cut(self):
+        """It goes on without a space, and with its hyphen; the sentence after an address does not."""
+        for one, other, whole in (("See https://doi.org/", "10.1000/xyz for it.", "See https://doi.org/10.1000/xyz for it."), ("https://example.org/some-", "path and more", "https://example.org/some-path and more"),
+                                  ("doi:10.1007/978-3-", "540-1234", "doi:10.1007/978-3-540-1234"), ("www.example.org/a_", "b_c.html.", "www.example.org/a_b_c.html."), ("See https://example.org/", "Accessed in May.", "See https://example.org/ Accessed in May."),
+                                  ("See https://example.org/", "in May.", "See https://example.org/ in May."), ("either/", "or2", "either/ or2"), ("an exam-", "ple", "an example")):
+            text, at = documents.settled(*documents.joined((one, [0] * len(one)), (other, [0] * len(other))), Counter(), Counter())
+            self.assertEqual((text, len(at)), (whole, len(text)))
+
+    def test_a_hyphen_at_the_end_of_a_line(self):
+        """It stays where the document itself writes the word with it, inside its lines, and after a capital."""
+        lines = ["This is a well-known rule, and the NP-", "complete case is no exam-", "ple of it. The well-", "known rule and the state of the", "art are one, in the long-term", "view and in the long-", "term plan. The nonlinear", "case, or non-", "linear as some say, is the last."]
+        reading = documents.read("a.pdf", make_pdf([column(lines, 54, 730)]))
+        self.assertEqual(reading.text, "This is a well-known rule, and the NP-complete case is no example of it. The well-known rule and the state of the art are one, "
+                                       "in the long-term view and in the long-term plan. The nonlinear case, or nonlinear as some say, is the last.")
+        self.assertEqual(len(reading.at), len(reading.text))
+        self.assertEqual([len(reading.rectangles(reading.text.index(word), reading.text.index(word) + len(word))) for word in ("NP-complete", "example", "well-known")], [2, 2, 1])
+
+
 class OtherTests(unittest.TestCase):
     def test_text(self):
         self.assertEqual(documents.read("a.txt", "\ufeffParis is a city.\r\nSo is Kyiv.".encode("utf-8")).text, "Paris is a city.\nSo is Kyiv.")
@@ -331,6 +430,10 @@ class OtherTests(unittest.TestCase):
         self.assertEqual(documents.read("a.txt", cyrillic.encode("cp1251")).text, cyrillic)
         self.assertEqual(documents.read("a.txt", "A caf\ufb01 of \ufb01ne co\ufb00ee.\u00b9\u00b2 On 5 cm\u00b2.".encode("utf-8")).text,
                          "A caffi of fine coffee.[12] On 5 cm^2.")  # a ligature is its letters
+        self.assertEqual(documents.read("a.txt", "There are 8\u207f of them, 10\u207b\u2079 of all, as is known.\u2079".encode("utf-8")).text, "There are 8^n of them, 10^-9 of all, as is known.[9]")
+        self.assertEqual(documents.read("a.docx", docx(paragraph("There are 8\u207f, 10\u207b\u2079 of all.\u2079"))).text, "There are 8^n, 10^-9 of all.[9]")
+        higher = lambda text: f'<w:r><w:rPr><w:position w:val="8"/><w:sz w:val="19"/></w:rPr><w:t>{text}</w:t></w:r>'  # noqa: E731 (as LibreOffice writes it)
+        self.assertEqual(documents.read("a.docx", docx(paragraph("There are 10", higher("5"), " cells, as is known.", higher("2")))).text, "There are 10^5 cells, as is known.[2]")
 
     def test_word_on_the_web(self):
         """It names its parts document2.xml and footnotes2.xml, and says so in the file."""

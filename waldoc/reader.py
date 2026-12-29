@@ -6,7 +6,8 @@ places in it that are closest to a phrase.
     reader.want(key, source, order)     # it will be read in its turn: the order of the manuscript
     reader.first(key)                   # the person has just asked for it
     reader.known(key)                   # what is known of it so far
-    places(phrase, text)                # the likeliest places, the closest first
+    places(phrase, sentences)           # the likeliest places, the closest first
+    find(words, sentences)              # every place that has these words
 
 A source is read in the background, each in a thread of its own; every service and every site is asked one request at a
 time, and there the sources go by their order (fetch.Gate). The places say what the source says, word for word; whether
@@ -22,35 +23,42 @@ from urllib.parse import quote, urlsplit
 
 from . import citations, documents
 from .fetch import RANK, Web, clean
-from .sentences import GAP, QUOTED, REF, key_of, keys, relays, scores, sentence_spans
-from .works import Works, words
+from .sentences import GAP, QUOTED, REF, TOKEN, key_of, keys, marks, plainly, relays, scores, sentence_spans
+from .works import Works, sent, words
 
-PLACES = 10  # shown for a phrase
-CUT = 2  # the way a source is cut into sentences: what an older waldoc has kept is read anew
+PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
+LIKELY = {10: 63, 20: 77}  # of 100 phrases, so many have the right sentence among the first ten and the first twenty (corpus.py)
+CUT = 3  # the way a source is looked for and cut into sentences: what an older waldoc has kept of it, a text or none, is asked for anew
 AT_ONCE = 64  # sources in work at once; most of them wait for their turn at a service or a site
 WORDS = (5, 8)  # the words by which the browser finds a place on a page
 MARKS = "\"'\u201c\u201d\u2018\u2019(),;:."
 PLAIN = re.compile(r"[(\"'\u201c\u2018]*[^\W\d_](?:[\w'\u2019-]*[^\W\d_])?[,;:.)\"'\u201d\u2019]*")  # a word that is on the page as it is here
 AGAIN = {"error", "site-busy"}  # what may go better at another try
+TOMORROW = "allowance"  # and what may go better on another day
 WHOLE = 8000  # characters: a page of a paper with less text than this is not the whole paper
-ABOUT = ("ids", "title", "found", "why", "by", "other", "notices", "retracted", "link", "unreached")  # told of a work
+# what a paper says of its licence, and not of its subject
+LEGAL = re.compile(r"\bdistributed under the terms\b|\bunder the terms (?:and conditions )?of the creative commons\b|\bthis is an open[- ]access article\b|\ball rights reserved\b|"
+                   r"\bprovided the original (?:work|author)|^\s*licen[cs]e\s*:|^\s*(?:\u00a9|copyright\b.{0,12}\b(?:19|20)\d\d)", re.I)
+ABOUT = ("ids", "title", "found", "why", "by", "other", "notices", "retracted", "link", "unreached", "openalex")  # told of a work
 ARXIV = "https://arxiv.org/html/"
-ADDRESS = re.compile(r"https?://[^\s<>\"\u201c\u201d]+")
+# an address, also one that leaves out how it begins: "oeis.org/A000045"; small letters only, so that "J.Org.Chem." is none
+ADDRESS = re.compile(r"[hH]ttps?://[^\s<>\"\u201c\u201d]+|(?<![\w@./-])(?:(?:www\.(?:[a-z\d-]+\.)+[a-z]{2,}|(?:[a-z\d-]{2,}\.)+[a-z]{2,}(?=/[\w~]))(?:/[^\s<>\"\u201c\u201d]*)?|(?:[a-z\d-]{3,}\.)+(?:org|com|net|edu|gov|int|io)(?![\w./]))")
 
 
 # ---- places ----------------------------------------------------------------------------------------------------------
 
-def cut(text: str, pages: list[int] | None = None, skip: frozenset | set = frozenset()) -> list[dict]:
+def cut(text: str, pages: list[int] | None = None, skip: frozenset | set = frozenset(), marked: bool = False) -> list[dict]:
     """The sentences of a source, each with the page it stands on if the source has pages, and "relays" if it carries a
-    reference of its own: a paragraph is a line. The lines `skip` are left out."""
-    out, at = [], 0
+    reference of its own (`marked`: the source is known to mark them): a paragraph is a line. The lines `skip` are left
+    out."""
+    out, at, marked = [], 0, marked or marks(text)
     for n, line in enumerate(text.split("\n")):
         for a, b in sentence_spans(line) if n not in skip else ():
             whole = " ".join(line[a:b].split())
             text = whole.replace(REF, GAP)
-            if QUOTED[0] <= len(text.replace(GAP, "")) <= QUOTED[1]:
+            if QUOTED[0] <= len(text.replace(GAP, "")) <= QUOTED[1] and not LEGAL.search(text):
                 page = next((p for p in pages[at + a:at + b] if p >= 0), -1) if pages else -1
-                out.append({"text": text, **({"page": page} if page >= 0 else {}), **({"relays": True} if relays(whole) else {})})
+                out.append({"text": text, **({"page": page} if page >= 0 else {}), **({"relays": True} if relays(whole, marked) else {})})
         at += len(line) + 1
     return out
 
@@ -79,8 +87,20 @@ def places(phrase: str, sentences: list[dict], count: int = PLACES, on: set[int]
 
 def shown(sentences: list[dict], i: int, want: set[str]) -> dict:
     text = sentences[i]["text"].replace(GAP, "")
-    return {"n": i, "text": text, "words": [[m.start(), m.end()] for m in re.finditer(r"\w+", text) if key_of(m.group()) in want],
+    return {"n": i, "text": text, "words": [[m.start(), m.end()] for m in TOKEN.finditer(text) if key_of(m.group()) in want],
             **{key: value for key, value in sentences[i].items() if key != "text"}}
+
+
+def find(said: str, sentences: list[dict], count: int = MOST) -> list[dict]:
+    """The sentences of a source that hold every one of the words that the person typed, each the beginning of a word there,
+    in the order of the source, as `places` gives them."""
+    want, out = [plainly(word) for word in re.findall(r"[\w.]*\w", said)], []
+    for i in range(len(sentences)) if want else ():
+        one = shown(sentences, i, set())
+        spans = [[m.start(), m.end()] for m in re.finditer(r"\w+(?:\.\w+)*", one["text"]) if plainly(m.group()).startswith(tuple(want))]
+        if all(any(plainly(one["text"][a:b]).startswith(word) for a, b in spans) for word in want):
+            out.append({**one, "words": spans})
+    return out[:count]
 
 
 def jump(sentences: list[dict], i: int, want: set[str]) -> str:
@@ -123,7 +143,7 @@ def from_file(name: str, data: bytes) -> dict:
     text, pages, last = [], [], None
     for i, letter in enumerate(reading.text if reading.at else ""):
         place = reading.at[i]
-        inside = letter.isalnum() and i > 0 and reading.text[i - 1].isalnum()
+        inside = letter.isalnum() and i > 0 and (reading.text[i - 1].isalnum() or reading.text[i - 1] == "-")
         if last is not None and (place == documents.ABOVE != last or inside and apart(reading, last, place)):
             text.append(GAP)
             pages.append(-1)
@@ -278,18 +298,24 @@ class Reader:
         """What a source is, and its text: the work ("found", "why", "other", "notices", "retracted", "title", "link"),
         then "outcome": "read" with "sentences", "part" and "url", or why there is no text."""
         ids, entry, titled = dict(source.get("ids") or {}), source["text"], bool(source.get("titled"))
-        address = clean(source.get("address") or next(iter(ADDRESS.findall(entry)), "").rstrip(".,;)")) or ""
-        described = titled or citations.is_reference(ADDRESS.sub(" ", entry))
+        address = source.get("address") or next(iter(ADDRESS.findall(entry)), "").rstrip(".,;)")
+        address = clean(address if "://" in address or not address else f"https://{address}") or ""
+        reads = titled or citations.is_reference(ADDRESS.sub(" ", entry))
+        # The words of an entry of the list go out unasked, and of what a reference manager wrote. Whatever else reads like a
+        # reference is the manuscript's own text: the title of an unpublished paper, an interview in a footnote. The person
+        # sees it word for word and says whether it may be looked up; to agree to an address is to agree to that alone.
+        described = reads and bool(source.get("listed") or source.get("managed") or source.get("agreed") and not address)
         if not ids and not address and not described:
-            return {"outcome": "not-asked"}
+            return {"outcome": "unasked", "query": sent(entry)} if reads else {"outcome": "not-asked"}
         work = self.works.resolve(ids, entry, titled) if ids or described else {"ids": {}}
         about = lambda: {key: work[key] for key in ABOUT if work.get(key)}  # noqa: E731
-        if not work["ids"] and address and not source.get("agreed"):  # its owner, who may be the author, would see who reads
+        known = work["ids"] or work.get("openalex")
+        if not known and address and not source.get("agreed"):  # its owner, who may be the author, would see who reads
             return {"found": True, "link": address, "outcome": "address"}
-        if not work["ids"] and address:
+        if not known and address:
             page = self.unsigned.read(address)
             return {"found": True, "link": address, "title": page.get("title", ""), **as_text(page, "web page")}
-        if not work["ids"]:
+        if not known:
             return {**about(), **({"outcome": "error", "note": work["unreached"]} if work["unreached"] else {"outcome": "not-found"})}
         tell(about())
         entry = "" if work.get("by") else entry
@@ -303,6 +329,7 @@ class Reader:
             return {**about(), **as_text({**full, "outcome": "read"}, "full text"), "where": full["where"]}
         arxiv, copies = work["ids"].get("arxiv"), {"access": "open", "pages": [], "pdf": ""}
         page = self.web.read(ARXIV + arxiv) if arxiv else {"outcome": ""}
+        refused = page["outcome"].startswith("refused")
         if page["outcome"] != "read":
             copies = self.works.open_copies(work)
         for one in copies["pages"]:
@@ -310,11 +337,20 @@ class Reader:
                 break
             at_arxiv = re.search(r"arxiv\.org/abs/([\w./-]+)", one)
             page = self.web.read(ARXIV + at_arxiv[1] if at_arxiv else one)
+            refused = refused or page["outcome"].startswith("refused")
         text = as_text(page, "full text")
-        size = sum(len(one["text"]) for one in text.get("sentences", ()))
+        length = lambda item: sum(len(one["text"]) for one in item.get("sentences", ()))  # noqa: E731
+        size = length(text)
         if size >= WHOLE:
             return {**about(), **text, "where": urlsplit(text["url"]).netloc, "pdf": copies["pdf"]}
-        if copies["access"] == "closed":
+        # What a site does not let programs read is not taken by another door either, unless its licence is open.
+        kept = self.works.kept_text(copies["kept"]) if copies.get("kept") and (copies["free"] or not refused) else {"outcome": ""}
+        out_of_pdf = as_text({**kept, "url": copies["pdf"] or work.get("link") or ""}, "full text")
+        if length(out_of_pdf) > max(size, len(work["abstract"])):
+            return {**about(), **out_of_pdf, "where": "OpenAlex, out of its PDF", "pdf": copies["pdf"]}
+        if kept["outcome"] == "allowance":
+            why = "allowance"
+        elif copies["access"] == "closed":
             why = "closed"
         elif copies["pdf"] or page["outcome"] == "pdf":
             why = "only-pdf"
@@ -338,5 +374,6 @@ def as_text(page: dict, part: str) -> dict:
     if page["outcome"] != "read":
         return {key: page[key] for key in ("outcome", "note", "url") if key in page}
     text = page["text"]
-    return {"outcome": "read", "cut": CUT, "part": part, "url": page["url"], "sentences": cut(text, skip=entries(documents.Reading(text, end=len(text)))),
+    skip, marked = entries(documents.Reading(text, end=len(text))), page.get("marked", False) or part == "abstract"  # which hardly ever has any
+    return {"outcome": "read", "cut": CUT, "part": part, "url": page["url"], "sentences": cut(text, skip=skip, marked=marked),
             "sha256": page.get("sha256") or hashlib.sha256(text.encode("utf-8")).hexdigest()}

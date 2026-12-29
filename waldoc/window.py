@@ -4,13 +4,26 @@
 
 A manuscript under review is nobody else's business. The server listens at 127.0.0.1 only; it answers a request only if the
 browser says that this page made it, so that no web site open beside it can ask for anything, not even for a picture of a
-page; and it lets nothing be kept in the browser's cache."""
+page; and it lets nothing be kept in the browser's cache.
+
+Other people may have accounts on the same computer, and 127.0.0.1 is theirs as well. So the window opens with a key, made
+anew at every start: the address that opens it brings the key, a cookie keeps it, and without it there is no answer. The
+address for the browser holds a ticket instead, good for one opening, since the list of a computer's programs shows it to
+everybody while the browser starts. Where the system tells whose program is asking (Linux), nobody else's is answered.
+
+The window has a button that stops waldoc. The built program (packaging/), which has no terminal, stops by itself as well, soon
+after its page was closed (Server.rest)."""
 
 from __future__ import annotations
 
 import json
 import os
+import secrets
+import socket
+import socketserver
+import sys
 import threading
+import time
 import urllib.request
 import webbrowser
 from http import HTTPStatus
@@ -18,11 +31,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from . import documents, home
+from . import __version__, documents, home
+from .reader import PLACES
 from .report import report
 from .review import Home
 
-PAGE = Path(__file__).with_name("window.html")
+PAGE, LOGO = Path(__file__).with_name("window.html"), Path(__file__).with_name("logo.png")
 PORT = 8425
 MOST = 200_000_000  # bytes of a file
 KINDS = {"pdf": "application/pdf", "text": "text/plain; charset=utf-8"}
@@ -31,16 +45,72 @@ POLICY = ("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inl
                                      "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 
 
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = os.name != "nt"  # on Windows it would let two windows share a port
+
+    def __init__(self, address: tuple, handler: type):
+        super().__init__(address, handler)
+        self.key, self.tickets = secrets.token_urlsafe(32), set()
+        self.asked, self.left = 0, False  # how many requests there were, and whether the last one said that the page was closed
+        self.cookie = f"waldoc-{self.server_address[1]}"  # a browser sends the cookies of 127.0.0.1 to all its ports
+
+    def server_bind(self) -> None:
+        """As the parent does it, but without the name of this computer, for which it would ask the network: a Mac may wait half
+        a minute for the answer, and the window with it."""
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+    def ticket(self) -> str:
+        one = secrets.token_urlsafe(24)
+        self.tickets.add(one)
+        return one
+
+    def opens(self, key: str) -> bool:
+        """Whether a key opens the window: its own one always, a ticket once."""
+        try:
+            self.tickets.remove(key)
+            return True
+        except KeyError:
+            return secrets.compare_digest(key.encode(), self.key.encode())
+
+
+    def rest(self, step: float = 5.0, closed: float = 130.0, quiet: float = 600.0) -> None:
+        """Stops when nobody needs it: two minutes after its page was closed, or when no page has asked for anything for ten. An
+        open page asks every minute at least, also behind others. The time that the computer sleeps does not count."""
+        still = 0.0
+        while still < (closed if self.left else quiet):
+            before = self.asked
+            time.sleep(step)
+            still = still + step if self.asked == before else 0.0
+        self.shutdown()
+
+
+def whose(port: int, asked: int) -> int | None:
+    """The number of the person whose program asks from one port of this computer at another; None where the system does not
+    tell (it is Linux that does)."""
+    for table in ("tcp", "tcp6"):
+        try:
+            for line in Path("/proc/net", table).read_text(encoding="ascii").splitlines()[1:]:
+                _, own, other, _, _, _, _, person, *_ = line.split()
+                if own.endswith(f":{port:04X}") and other.endswith(f":{asked:04X}"):
+                    return int(person)
+        except (OSError, ValueError):
+            continue
+    return None
+
+
 class Handler(BaseHTTPRequestHandler):
     owner: Home
+    server: Server
     server_version, sys_version = "waldoc", ""
 
     def log_message(self, *args) -> None:
         pass
 
-    def _send(self, status: int, body: bytes, kind: str) -> None:
+    def _send(self, status: int, body: bytes, kind: str, *more: tuple) -> None:
         self.send_response(status)
-        for name, value in (("Content-Type", kind), ("Content-Length", str(len(body))), *HEADERS, *([POLICY] if kind.startswith("text/html") else [])):
+        for name, value in (("Content-Type", kind), ("Content-Length", str(len(body))), *HEADERS, *([POLICY] if kind.startswith("text/html") else []), *more):
             self.send_header(name, value)
         self.end_headers()
         self.wfile.write(body)
@@ -52,22 +122,50 @@ class Handler(BaseHTTPRequestHandler):
         """A request that this page made: its address is this computer's own, so that no web site's name was pointed here
         (DNS rebinding), and the browser names no other site as the one that asks. The page itself, which holds nothing, may
         be opened from anywhere (`at_the_door`)."""
+        self.server.asked, self.server.left = self.server.asked + 1, False
         host = (self.headers.get("Host") or "").strip().lower()
         origin, site = self.headers.get("Origin"), self.headers.get("Sec-Fetch-Site")
         return host.rsplit(":", 1)[0] in ("127.0.0.1", "localhost") and origin in (None, f"http://{host}") and \
             (at_the_door or site in (None, "same-origin", "none"))
 
+    def _refused(self) -> tuple | None:
+        """Why a request is not answered, and the status that says so; None for one of this page that brings the key."""
+        if not self._from_this_page():
+            return "only the window itself may ask this; open it as http://127.0.0.1:PORT", HTTPStatus.FORBIDDEN
+        given = dict(part.strip().partition("=")[::2] for part in (self.headers.get("Cookie") or "").split(";"))
+        if self._of_another() or not secrets.compare_digest(given.get(self.server.cookie, "").encode("utf-8", "replace"), self.server.key.encode()):
+            return "this window is locked: start waldoc again, it opens the window with its key", HTTPStatus.UNAUTHORIZED
+        return None
+
+    def _of_another(self) -> bool:
+        """Whether the system says that another person's program is asking. An administrator's is not turned away: it can read
+        the folder as well, and on Windows' Linux it is the way from the browser to here."""
+        person = whose(self.client_address[1], self.server.server_address[1])
+        return person not in (None, 0, os.getuid() if hasattr(os, "getuid") else None) and os.getuid() != 0
+
     def _body(self, kind: str) -> bytes | None:
         """What a request of the page brings, of the kind expected; None, with the refusal sent, for any other."""
         length, given = self.headers.get("Content-Length") or "", (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
-        no = ("only the window itself may ask this; open it as http://127.0.0.1:PORT", HTTPStatus.FORBIDDEN) if not self._from_this_page() else \
-            (f"send {kind}", HTTPStatus.UNSUPPORTED_MEDIA_TYPE) if given != kind else \
-            (f"a file of 1 to {MOST:,} bytes, please", HTTPStatus.REQUEST_ENTITY_TOO_LARGE) if not length.isdecimal() or not 0 < int(length) <= MOST else None
+        no = self._refused() or ((f"send {kind}", HTTPStatus.UNSUPPORTED_MEDIA_TYPE) if given != kind else
+                                 (f"a file of 1 to {MOST:,} bytes, please", HTTPStatus.REQUEST_ENTITY_TOO_LARGE) if not length.isdecimal() or not 0 < int(length) <= MOST else None)
         if not no:
             return self.rfile.read(int(length))
         self._json({"error": no[0]}, no[1])
-        self.close_connection = True
+        self._leave()
         return None
+
+    def _leave(self, still: float = 5.0, whole: float = 60.0) -> None:
+        """Closes the connection of a request that brings what is not wanted, a file for a locked window, say. The rest of it is
+        let in first and thrown away: a connection that is closed on a sender is reset, and the answer may be lost with it, so that
+        the page would say that waldoc does not run."""
+        self.close_connection, until = True, time.monotonic() + whole
+        try:
+            self.connection.shutdown(socket.SHUT_WR)
+            self.connection.settimeout(still)
+            while time.monotonic() < until and self.rfile.read1(1 << 20):
+                pass
+        except OSError:
+            pass  # the sender has gone, or has nothing more to say
 
     def _answered(self, answer) -> None:
         """What a request asks for, sent; one that makes no sense is told so, and why."""
@@ -86,15 +184,20 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802 (the name is set by http.server)
         parts, query = [unquote(p) for p in urlsplit(self.path).path.split("/") if p], {k: v[0] for k, v in parse_qs(urlsplit(self.path).query).items()}
-        if not self._from_this_page(at_the_door=not parts):
-            self._json({"error": "only the window itself may ask this"}, HTTPStatus.FORBIDDEN)
-        elif not parts:
-            self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+        if not parts and self._from_this_page(at_the_door=True):
+            if "key" in query and not self._of_another() and self.server.opens(query["key"]):  # out of the address, into a cookie that no page can read
+                self._send(HTTPStatus.SEE_OTHER, b"", "text/plain", ("Location", "/"), ("Set-Cookie", f"{self.server.cookie}={self.server.key}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict"))
+            else:
+                self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
         elif parts == ["favicon.ico"]:
             self._send(200, b"", "image/x-icon")
+        elif parts == ["logo.png"] and self._from_this_page():  # a picture that came to another site would tell it who uses waldoc
+            self._send(200, LOGO.read_bytes(), "image/png")
+        elif no := self._refused():
+            self._json({"error": no[0]}, no[1])
         elif parts == ["api", "state"]:
             settings = home.settings()
-            self._json({"waldoc": str(home.folder()), "email": settings["email"], "key": bool(settings["openalex_key"]), "documents": self.owner.listed()})
+            self._json({"waldoc": str(home.folder()), "version": __version__, "email": settings["email"], "key": bool(settings["openalex_key"]), "documents": self.owner.listed()})
         else:
             self._answered(lambda: self._found(parts, query))
 
@@ -104,7 +207,7 @@ class Handler(BaseHTTPRequestHandler):
             return None
         what, key = (parts[3:5] + ["", ""])[:2]
         does = {"": document.shown, "state": lambda: document.state(int(query.get("since", 0))),
-                "view": lambda: document.view(int(query["phrase"]), query["source"]),
+                "view": lambda: document.view(int(query["phrase"]), query["source"], int(query.get("count", PLACES)), query.get("said", "")),
                 "phrase": lambda: document.phrase(int(query["phrase"])) if "phrase" in query else
                 document.phrase_at(int(query["page"]), float(query["x"]), float(query["y"])) or {},
                 "pages": lambda: (documents.picture(document.data, int(key), min(4000, max(200, int(query.get("width", 1200))))), "image/png"),
@@ -135,6 +238,14 @@ class Handler(BaseHTTPRequestHandler):
         if parts == ["api", "settings"]:
             self.owner.set(str(said["email"]), str(said.get("key") or (home.settings()["openalex_key"] if said.get("same") else "")))
             return {}
+        if parts == ["api", "ticket"]:
+            return {"ticket": self.server.ticket()}
+        if parts == ["api", "here"]:  # an open page says so now and then, and once more when it is closed
+            self.server.left = bool(said.get("closed"))
+            return {}
+        if parts == ["api", "quit"]:
+            threading.Timer(0.3, self.server.shutdown).start()  # after the answer
+            return {}
         document = self.owner.document(parts[2]) if len(parts) == 4 and parts[:2] == ["api", "documents"] else None
         if not document:
             return None
@@ -145,48 +256,52 @@ class Handler(BaseHTTPRequestHandler):
                 "choose": lambda: document.choose(phrase, str(said.get("source") or ""), cite, str(said.get("entry") or ""), str(said.get("said") or "")),
                 "forget": lambda: document.forget(phrase, str(said["source"]), cite) or {},
                 "again": lambda: document.again(str(said["source"])) or {},
-                "measure": document.measure, "stop": lambda: document.stop_measure() or {},
+                "agree": lambda: document.agree([str(key) for key in said["sources"]]) or document.state(),
+                "measure": document.measure, "second": document.second_look, "stop": lambda: document.stop_measure() or {},
                 "remove": lambda: self.owner.remove(document.id) or {}}.get(parts[3])
         return does() if does else None
-
-
-class Server(ThreadingHTTPServer):
-    daemon_threads = True
-    allow_reuse_address = os.name != "nt"  # on Windows it would let two windows share a port
 
 
 def make_server(owner: Home, port: int = 0) -> Server:
     return Server(("127.0.0.1", port), type("Bound", (Handler,), {"owner": owner}))
 
 
-def running(port: int) -> bool:
-    """Whether a window on the same folder is open there already."""
+def running(port: int, key: str) -> str:
+    """A ticket to the window that is open already, from the note of it in the person's folder; "" if nobody answers to it."""
+    request = urllib.request.Request(f"http://127.0.0.1:{port}/api/ticket", b"{}", {"Content-Type": "application/json", "Cookie": f"waldoc-{port}={key}"})
     try:
-        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f"http://127.0.0.1:{port}/api/state", timeout=2) as answer:
-            return json.loads(answer.read()).get("waldoc") == str(home.folder())
-    except (OSError, ValueError, AttributeError):
-        return False
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=2) as answer:
+            return str(json.loads(answer.read())["ticket"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return ""
 
 
 def main(port: int, browser: bool) -> int:
-    server = None
-    for one in [port] if port else range(PORT, PORT + 20):
-        if running(one):
-            break
-        try:
-            server = make_server(Home(), one)
-            break
-        except OSError:
-            continue
-    else:
-        raise SystemExit(f"port {port or PORT} is taken: name another with --port")
-    address = f"http://127.0.0.1:{one}"
-    print(f"waldoc is at {address}" + ("" if server else ", open already") + (" (Ctrl+C stops it)" if server else ""), flush=True)
-    if browser and (os.name == "nt" or os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
-        threading.Timer(0.3, webbrowser.open, [address]).start()
+    server, note = None, home.folder() / "window.json"  # where the window is and its key, for the next start
+    was = home.load(note, {})
+    one = was.get("port", 0)
+    ticket, key = running(one, was.get("key", "")) if one and port in (0, one) else "", was.get("key", "")
+    if not ticket:
+        for one in [port] if port else range(PORT, PORT + 20):
+            try:
+                server = make_server(Home(), one)
+                break
+            except OSError:
+                continue
+        else:
+            raise SystemExit(f"port {port or PORT} is taken: name another with --port")
+        ticket, key = server.ticket(), server.key
+        home.save(note, {"port": one, "key": key})
+    address = f"http://127.0.0.1:{one}/?key="
+    print(f"waldoc is at {address}{key}" + (" (Quit in the window stops it, or Ctrl+C here)" if server else " (open already)"), flush=True)
+    if browser and (os.name == "nt" or sys.platform == "darwin" or os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        threading.Timer(0.3, webbrowser.open, [address + ticket]).start()
+    if server and home.BUILT:
+        threading.Thread(target=server.rest, daemon=True).start()
     if server:
         try:
             server.serve_forever()
         except KeyboardInterrupt:
             print()
+        note.unlink(missing_ok=True)
     return 0

@@ -5,16 +5,20 @@ text if it is open.
 
 A reference is brought to its identifiers (a DOI, a PubMed or PubMed Central number, an arXiv number); one without any is
 looked up at Crossref by its title, or, where it gives no title, by its first author, journal, year, volume and first page,
-all of them together. Then:
+all of them together. One that Crossref does not have is looked for by its title at OpenAlex, with the person's key: it knows
+what other agencies, repositories and libraries have. That neither has a work says little: many books, reports and web sites
+are nowhere there. Then:
 
 - a DOI that Crossref does not know is asked for at doi.org, which knows the DOIs of every agency: one that is nowhere is
   "no such DOI"; one that leads to another work than the reference describes is said to;
 - its notices come from Crossref, which carries the Retraction Watch database;
 - its text is the full text from Europe PMC, which serves PubMed Central's open-access papers to programs; else arXiv's
-  page; else the page of an open copy that OpenAlex knows (it needs a free key); else, and this is said, only the abstract.
+  page; else the page of an open copy that OpenAlex knows (it needs a free key), or what OpenAlex has read out of a PDF of the
+  paper; else, and this is said, only the abstract.
 
-What is sent out is the reference: an identifier or its own words. Every service is asked at the pace it allows,
-whoever is needed soonest first, with a User-Agent that names the program and the person's e-mail."""
+What is sent out is the reference: an identifier or its own words (sent). Which references may be looked up is decided by
+who asks (reader.Reader.look). Every service is asked at the pace it allows, whoever is needed soonest first, with a
+User-Agent that names the program and the person's e-mail."""
 
 from __future__ import annotations
 
@@ -26,24 +30,31 @@ import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ElementTree
+import zlib
 from urllib.parse import quote, urlencode
 from xml.sax.saxutils import escape
 
+from .documents import raised
 from .fetch import Gate, agent
-from .page import FORMULA, tidied
+from .page import in_a_line, tidied, typed
 from .sentences import GAP, REF, plainly
 
 DOI = re.compile(r"\b(10\.\d{4,9}/[^\s\"<>\u201d\u00bb]+)", re.I)
 PMID = re.compile(r"(?:\bPMID:?\s*|pubmed\.ncbi\.nlm\.nih\.gov/|ncbi\.nlm\.nih\.gov/pubmed/)(\d{4,9})\b", re.I)
 PMCID = re.compile(r"\bPMC\s?(\d{4,9})\b", re.I)
-ARXIV = re.compile(r"(?:\barXiv:\s*|arxiv\.org/(?:abs|pdf|html)/|10\.48550/arXiv\.)(\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\d{7})", re.I)
+# a line's end may leave a space inside a number
+ARXIV = re.compile(r"(?:\barXiv:\s*|arxiv\.org/(?:abs|pdf|html)/|10\.48550/arXiv\.)(\d{4}\.\s?\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\s?\d{7})", re.I)
 RETRACTS = {"retraction", "withdrawal", "removal"}
 MAX_ANSWER = 20_000_000  # bytes of one answer of a service
-# What a paper's text is not: the numbers of references, tables, figures and formulas.
-JATS_SKIP = {"xref", "table-wrap", "fig", "ref-list", "supplementary-material", "disp-formula", "inline-formula", "tex-math", "label",
+# What a paper's text is not: the numbers of references, tables, figures and long formulas; and what is printed with it, reviews,
+# say, and letters. The names are those of JATS; TEI has others for the same things.
+OTHERS = {"sub-article", "response"}
+TEI = {"head": "title", "ref": "xref", "listbibl": "ref-list", "figure": "fig", "note": "fn-group", "title": "article-title", "formula": "disp-formula"}
+PAPER_SKIP = {"xref", "table-wrap", "fig", "table", "ref-list", "supplementary-material", "disp-formula", "inline-formula", "tex-math", "label",
              "object-id", "journal-meta", "contrib-group", "aff", "author-notes", "history", "permissions", "funding-group", "back",
              "fn-group", "ack", "glossary", "app-group"}
 WORD = re.compile(r"\w+")
+PART = re.compile(r"^(?:chapter|section|part|kapitel|chapitre|\u0433\u043b\u0430\u0432\u0430)\s+[\dIVXLC]+\W+(?=\w)", re.I)  # "Chapter 7. Proof complexity", as Crossref has the titles of chapters
 GROUP = re.compile(r"\b(?:collaborat|consorti|investigators\b|group\b|team\b)", re.IGNORECASE)
 SELECT = "DOI,title,author,issued,container-title,short-container-title,volume,page,article-number"
 
@@ -53,7 +64,7 @@ def identifiers(text: str) -> dict:
     ids: dict[str, str] = {}
     found = ARXIV.search(text)
     if found:
-        ids["arxiv"] = found[1]
+        ids["arxiv"] = re.sub(r"\s", "", found[1])
     found = DOI.search(text)
     if found:
         doi = found[1]
@@ -76,6 +87,15 @@ def identifiers(text: str) -> dict:
     return ids
 
 
+def mended(entry: str, doi: str) -> str:
+    """A DOI with what stands after it in the reference, behind a space: a line of the file may have ended inside it, and a
+    reader has to take such a space out (RFC 3986, appendix C). "" where nothing there may belong to it."""
+    at = entry.lower().find(doi.lower())
+    more = re.match(r"([^\s\w]{0,2})\s+(\w[^\s\"<>\u201d\u00bb]*\d[^\s\"<>\u201d\u00bb]*)", entry[at + len(doi):]) if at >= 0 else None
+    longer = identifiers(f"doi:{doi}{more[1]}{more[2]}").get("doi", "") if more else ""
+    return longer if longer != doi.lower() else ""
+
+
 def link_of(ids: dict) -> str:
     """Where a person reads the work."""
     if ids.get("doi"):
@@ -87,6 +107,11 @@ def link_of(ids: dict) -> str:
     if ids.get("pmid"):
         return f"https://pubmed.ncbi.nlm.nih.gov/{ids['pmid']}/"
     return ""
+
+
+def sent(entry: str) -> str:
+    """The words of a reference that go out when it is looked up."""
+    return " ".join(entry.split())[:400]
 
 
 def words(text: str) -> set[str]:
@@ -108,29 +133,78 @@ def parsed_xml(data: bytes):
         return ElementTree.fromstring(re.sub(r"&([A-Za-z][A-Za-z0-9]*);", named, text).encode("utf-8"))
 
 
-def jats_text(xml: bytes) -> tuple[str, str]:
-    """The title and the paragraphs of a paper in JATS, the format of PubMed Central: the abstract and the body, without
-    the numbers of references, tables, figures and formulas, a gap where each of them stood."""
+def name_of(element) -> str:
+    """The name of an element of XML without its namespace, in small letters; "" of a comment."""
+    return element.tag.rsplit("}", 1)[-1].lower() if isinstance(element.tag, str) else ""
+
+
+def mathml(element) -> str:
+    """A formula of MathML as a person would type it; "\\0" for a part of it that no line holds."""
+    name = name_of(element)
+    if name in ("mi", "mn", "mo", "mtext", "ms"):
+        said = " ".join("".join(element.itertext()).translate(dict.fromkeys((0x2061, 0x2062, 0x2063))).split())
+        return f" {said} " if len(said) > 1 and said.isalpha() else said
+    inside = [mathml(child) for child in element if name_of(child) not in ("annotation", "annotation-xml")]
+    if name in ("msup", "msub", "mfrac") and len(inside) == 2:
+        one, two = (part if re.fullmatch(r"[-\u2212]?\w+|\(.*\)|\S", part) else f"({part})" for part in map(str.strip, inside))
+        return one + {"msup": "^", "msub": "_", "mfrac": "/"}[name] + two
+    if name == "mspace":
+        return " "
+    return "".join(inside) if name in ("math", "mrow", "mstyle", "mpadded", "semantics") else f"\u221a({''.join(inside)})" if name == "msqrt" else "\0"
+
+
+def formula(element) -> str:
+    """A formula of a paper in XML, if it is short: as its author typed it, or as MathML has it, or in plain letters."""
+    inside = {name_of(child): child for child in reversed(list(element.iter()))}
+    if "tex-math" in inside:
+        said = "".join(inside["tex-math"].itertext())
+        return typed(re.sub(r"\\[()\[\]]", " ", said.split("\\begin{document}")[-1].split("\\end{document}")[0]))
+    return in_a_line(mathml(inside["math"]) if "math" in inside else "".join(element.itertext()))
+
+
+def paper_text(xml: bytes) -> tuple[str, str]:
+    """The title and the paragraphs of a paper in JATS, the format of PubMed Central, or in TEI, which GROBID makes of a PDF: the
+    abstract and the body, without the numbers of references, tables, figures and long formulas, a gap where each of them
+    stood, and without the reviews and the letters that are printed with it."""
     root = parsed_xml(xml)
+    tei = next((element for element in root.iter() if name_of(element) == "tei"), None)
+    root = root if tei is None else tei
 
     def local(element) -> str:
-        return element.tag.rsplit("}", 1)[-1] if isinstance(element.tag, str) else ""
+        name = name_of(element)
+        return name if tei is None else TEI.get(name, name)
+
+    def inside_it(element):
+        yield element
+        for child in element:
+            if local(child) not in OTHERS:
+                yield from inside_it(child)
+
+    def cites(element) -> bool:
+        return local(element) == "xref" and (element.get("ref-type") or element.get("type")) == "bibr"
+
+    marked = any(map(cites, root.iter()))
 
     def text_of(element) -> str:
         parts = [element.text or ""]
         for child in element:
-            inside, cites = text_of(child) if local(child) == "xref" else "", child.get("ref-type") == "bibr"
-            if local(child) not in JATS_SKIP or re.search(r"[^\W\d_]{2}", inside):  # "Table 2", "Smith et al." are words
-                parts.append((inside or text_of(child)) + REF * cites)
+            inside = text_of(child) if local(child) == "xref" else ""
+            above = text_of(child).strip() if local(child) == "sup" else ""
+            if above and (mark := raised("".join(parts)[-60:], above)) != above:  # 10^5; or the number of a reference or a note
+                parts.append(GAP + mark + GAP if mark.startswith("^") else GAP if marked else REF)
+            elif "formula" in local(child) or local(child) == "math":
+                parts.append(formula(child))
+            elif local(child) not in PAPER_SKIP or re.search(r"[^\W\d_]{2}", inside) or tei is not None and inside and not cites(child):  # "Table 2", "Smith et al." are words
+                parts.append((inside or text_of(child)) + REF * cites(child))
             else:
-                parts.append(FORMULA if "formula" in local(child) else REF if cites else GAP)
+                parts.append(REF if cites(child) else GAP)
             parts.append(child.tail or "")
         return "".join(parts)
 
     def paragraphs(element, out: list[str]) -> None:
         for child in element:
             name = local(child)
-            if name in JATS_SKIP:
+            if name in PAPER_SKIP | OTHERS:
                 continue
             if name in ("p", "title"):
                 line = tidied(" ".join(text_of(child).split())).strip(" " + GAP).lstrip(REF + " ")
@@ -140,7 +214,7 @@ def jats_text(xml: bytes) -> tuple[str, str]:
                 paragraphs(child, out)
 
     title, out = "", []
-    for element in root.iter():
+    for element in inside_it(root):
         name = local(element)
         if name == "article-title" and not title:
             title = " ".join(re.sub(f"[{GAP}{REF}]", "", text_of(element)).split())
@@ -153,6 +227,7 @@ def without_tags(text: str) -> str:
     """An abstract as a service gives it, with tags of HTML or JATS, as paragraphs."""
     text = re.sub(r"<(?:jats:)?(?:title|h\d)>\s*Abstract\s*</[^>]+>", "", text, flags=re.I)
     text = re.sub(r"</?(?:jats:)?(?:p|title|sec|h\d)\b[^>]*>", "\n\n", text)
+    text = re.sub(r"<((?:jats:)?sup)\b[^>]*>([^<]*)</\1>", lambda m: GAP + mark + GAP if (mark := raised(m.string[max(0, m.start() - 60):m.start()], m[2].strip())).startswith("^") else m[2], text)
     return "\n\n".join(" ".join(html.unescape(part).split()) for part in re.sub(r"<[^>]+>", "", text).split("\n\n") if part.strip())
 
 
@@ -217,6 +292,25 @@ def is_other(work: dict, entry: str) -> bool:
         and in_latin(entry) == in_latin(work["title"])
 
 
+def is_it(work: dict, entry: str, titled: bool) -> bool:
+    """Whether a work that a service has found is the one of a reference: nearly all the words of its title stand there, and
+    its first author and year; `titled`: the reference is a title and no more."""
+    have, want = words(entry), words(PART.sub("", work["title"]))
+    if len(want) < 3:
+        return bool(not titled and same_people(work, entry) and is_titled(work, entry))
+    return len(want & have) >= 0.85 * len(want) and (len(want & have) >= 0.9 * len(have) if titled else same_people(work, entry) is not False)
+
+
+def title_in(entry: str) -> str:
+    """The title that a reference gives, as far as its form tells: what stands in quotation marks, or the piece between two
+    stops with the most words of the language; "" where there is none."""
+    quoted = re.search(r"[\u201c\"\u00ab]([^\u201c\u201d\"\u00ab\u00bb]{12,300})[\u201d\"\u00bb]", entry)
+    pieces = [quoted[1]] if quoted else re.split(r"(?<=[^\W\d_]{3})[.?!]\s+|(?<=[\d)])\.\s+|(?<=\b[A-Z])\.\s+(?=[^\W\d_]+\s+[a-z])|\(\d{4}[a-z]?\)[.,:]?\s*", re.sub(r"https?://\S+", " ", entry))
+    small = lambda piece: sum(w.islower() and len(w) > 2 for w in WORD.findall(piece))  # noqa: E731
+    best = max(pieces, key=small)
+    return " ".join(WORD.findall(best)[:25]) if small(best) >= 2 or quoted else ""
+
+
 class Service:
     """One service, asked politely: a few requests at a time, a pause between them, the contact in the User-Agent. One that
     failed three times in a row is left alone for a minute."""
@@ -248,7 +342,7 @@ class Service:
                     with self.opener.open(request, timeout=self.timeout) as answer:
                         return self._ended(answer.status, body=answer.read(MAX_ANSWER))
                 except urllib.error.HTTPError as error:
-                    if left and (error.code in (429, 503) or error.code >= 500 and left == 2):  # it asks for patience, or has stumbled
+                    if left and error.code not in none and (error.code in (429, 503) or error.code >= 500 and left == 2):  # it asks for patience, or has stumbled
                         asked = error.headers.get("Retry-After") or ""
                         self.gate.hold(min(30.0, float(asked)) if asked.isdecimal() else 5.0 if self.gate.pause else 0.0)
                         continue
@@ -275,20 +369,23 @@ class Works:
 
     def __init__(self, contact: str, openalex_key: str = "", crossref: str = "https://api.crossref.org",
                  europepmc: str = "https://www.ebi.ac.uk/europepmc/webservices/rest", arxiv: str = "https://export.arxiv.org/api/query",
-                 openalex: str = "https://api.openalex.org", handles: str = "https://doi.org/api/handles", pause: float = 0.12, proxies: dict | None = None):
-        self.crossref, self.europepmc, self.arxiv, self.openalex, self.handles = crossref, europepmc, arxiv, openalex, handles
+                 openalex: str = "https://api.openalex.org", handles: str = "https://doi.org/api/handles", content: str = "https://content.openalex.org",
+                 pause: float = 0.12, proxies: dict | None = None):
+        self.crossref, self.europepmc, self.arxiv, self.openalex, self.handles, self.content = crossref, europepmc, arxiv, openalex, handles, content
         self.openalex_key, self.mail = openalex_key, contact if "@" in contact and "://" not in contact else ""
         # Crossref lets one who names an e-mail ask for ten works a second and three searches, three at once; arXiv asks for
         # three seconds between requests, one at a time.
-        self.at_crossref, self.at_europepmc, self.at_openalex, self.at_doi = (
-            Service(name, contact, pause, 3, proxies) for name in ("Crossref", "Europe PMC", "OpenAlex", "doi.org"))
+        self.at_crossref, self.at_europepmc, self.at_openalex, self.at_doi, self.at_content = (
+            Service(name, contact, pause, 3, proxies) for name in ("Crossref", "Europe PMC", "OpenAlex", "doi.org", "OpenAlex"))
+        self.spent = 0.0  # until when the free allowance of texts is taken to be used up
         self.searches, self.at_arxiv = Service("Crossref", contact, 3 * pause, 1, proxies), Service("arXiv", contact, 25 * pause, 1, proxies)
 
     # ---- what a work is ---------------------------------------------------------------------------------------------
 
     def wake(self) -> None:
         """The person wants another try: a service that failed is asked again at once."""
-        for one in (self.at_crossref, self.searches, self.at_doi, self.at_europepmc, self.at_arxiv, self.at_openalex):
+        self.spent = 0.0
+        for one in (self.at_crossref, self.searches, self.at_doi, self.at_europepmc, self.at_arxiv, self.at_openalex, self.at_content):
             one.failed = 0
 
     def resolve(self, ids: dict, entry: str = "", titled: bool = False) -> dict:
@@ -302,8 +399,8 @@ class Works:
             work["unreached"] = self.searches.trouble
             if item:
                 ids["doi"], work["by"] = str(item["DOI"]).lower(), item["by"]
-            elif not work["unreached"]:
-                work.update(found=False, why="not at Crossref")
+            elif not work["unreached"] and not self._at_openalex(work, entry, titled):
+                work.update(found=False, why="not at Crossref" + (", nor at OpenAlex" if self.openalex_key and not self.at_openalex.trouble else ""))
         if ids.get("doi"):
             self._crossref(work, "" if work.get("by") == "title" else entry)
             work["unreached"] = self.at_crossref.trouble
@@ -312,32 +409,51 @@ class Works:
                 work["unreached"] = self.at_doi.trouble
                 if status == 404 or data.get("responseCode") == 100:
                     work["found"], work["why"] = False, "no such DOI"
-        work["link"] = link_of(ids)
+            if (not work["found"] or work.get("other")) and (longer := mended(entry, ids["doi"])):  # before anything is said against it
+                again = self.resolve({**ids, "doi": longer}, entry)
+                if again["found"] and not again.get("other") and not again["unreached"]:
+                    return again
+        work["link"] = work.get("link") or link_of(ids)
         return work
 
     def _look_up(self, entry: str, titled: bool) -> dict | None:
         """The work of a reference that gives no identifier, if Crossref has one with nearly all the words of its title in
         the reference, and its first author and year; or one with the same author, journal, year, volume and first page."""
-        have = words(entry)
-        if len(have) < 2:
+        if len(words(entry)) < 2:
             self.searches.state.trouble = ""
             return None
-        query = urlencode({"query.bibliographic": entry[:400], "rows": "5", "select": SELECT, **self._mail()})
+        query = urlencode({"query.bibliographic": sent(entry), "rows": "5", "select": SELECT, **self._mail()})
         _, data = self.searches.json(f"{self.crossref}/works?{query}", "message")
         items = [i for i in (data.get("message") or {}).get("items") or [] if i.get("DOI")]
         for item in items:
-            one = about(item)
-            want = words(one["title"])
-            if len(want) >= 3 and len(want & have) >= 0.85 * len(want) and (
-                    len(want & have) >= 0.9 * len(have) if titled else same_people(one, entry) is not False):
-                return {**item, "by": "title"}
-            if len(want) < 3 and not titled and same_people(one, entry) and is_titled(one, entry):
+            if is_it(about(item), entry, titled):
                 return {**item, "by": "title"}
         for item in items:
             one = about(item)
             if not titled and same_people(one, entry) and same_place(one, entry):
                 return {**item, "by": "place"}
         return None
+
+    def _at_openalex(self, work: dict, entry: str, titled: bool) -> bool:
+        """Whether OpenAlex has the work of a reference that Crossref does not have; then its numbers, if it has any, its name
+        there and where a person finds it go into `work`."""
+        title = entry if titled else title_in(entry)
+        if not self.openalex_key or len(words(title)) < 2:
+            return False
+        query = urlencode({"search.title": " ".join(WORD.findall(title.lower())[:25]), "per_page": "5", "select": "id,doi,ids,title,authorships,publication_year,primary_location", "api_key": self.openalex_key})
+        _, data = self.at_openalex.json(f"{self.openalex}/works?{query}", "results")
+        for item in data.get("results") or []:
+            people = [str((one.get("author") or {}).get("display_name") or "").split() for one in item.get("authorships") or []]
+            one = {"title": str(item.get("title") or ""), "author": people[0][-1] if people and people[0] else "", "year": item.get("publication_year")}
+            if not one["title"] or not is_it(one, entry, titled):
+                continue
+            place = item.get("primary_location") or {}
+            page = str(place.get("landing_page_url") or "")
+            numbers = {**identifiers(page), **identifiers(str(item.get("doi") or "")), **identifiers(str((item.get("ids") or {}).get("pmid") or ""))}
+            work["ids"].update({kind: number for kind, number in numbers.items() if kind != "doi" or item.get("doi")})
+            work.update(**one, by="title", openalex=str(item.get("id") or "").rsplit("/", 1)[-1], link=link_of(work["ids"]) or page)
+            return True
+        return False
 
     def _mail(self) -> dict:
         return {"mailto": self.mail} if self.mail else {}
@@ -406,10 +522,10 @@ class Works:
         status, body = self.at_europepmc.get(f"{self.europepmc}/{ids['pmcid']}/fullTextXML", accept="application/xml")
         work["unreached"] = work.get("unreached") or self.at_europepmc.trouble
         try:
-            title, text = jats_text(body) if status == 200 and body else ("", "")
+            title, text = paper_text(body) if status == 200 and body else ("", "")
         except ElementTree.ParseError:
             return None
-        return {"title": title or work["title"], "text": text, "where": "PubMed Central", "part": "full text",
+        return {"title": title or work["title"], "text": text, "where": "PubMed Central", "part": "full text", "marked": REF in text,
                 "url": f"https://pmc.ncbi.nlm.nih.gov/articles/{ids['pmcid']}/"} if len(text) > 400 else None
 
     def at_arxiv_api(self, work: dict, entry: str = "") -> None:
@@ -440,21 +556,29 @@ class Works:
 
     def open_copies(self, work: dict) -> dict:
         """Where open copies of the work are, as far as OpenAlex knows: "pages" to read and "pdf", an address that is only
-        shown; "access" is open, closed or unknown."""
-        doi = work["ids"].get("doi")
-        if not doi:
+        shown; "access" is open, closed or unknown; "kept", under what number OpenAlex keeps the text of a PDF of it, and
+        "free", whether the licence of that lets anybody read it with a program."""
+        ids = work["ids"]
+        doi = ids.get("doi") or (f"10.48550/arxiv.{ids['arxiv']}" if ids.get("arxiv") else "")
+        name = f"https://doi.org/{quote(doi, safe='/')}" if doi else work.get("openalex")
+        if not name:
             return {"access": "unknown", "pages": [], "pdf": ""}
-        params = {"select": "open_access,best_oa_location,locations,abstract_inverted_index",
-                  **({"api_key": self.openalex_key} if self.openalex_key else {"mailto": self.mail} if self.mail else {})}
-        _, data = self.at_openalex.json(f"{self.openalex}/works/https://doi.org/{quote(doi, safe='/')}?{urlencode(params)}", "open_access")
+        data: dict = {}
+        for more in (",id,has_content", "") if self.openalex_key else ("",):  # a field that it does not know spoils the whole request
+            params = {"select": "open_access,best_oa_location,locations,abstract_inverted_index" + more,
+                      **({"api_key": self.openalex_key} if self.openalex_key else {"mailto": self.mail} if self.mail else {})}
+            status, data = self.at_openalex.json(f"{self.openalex}/works/{name}?{urlencode(params)}", "open_access")
+            if status != 400:
+                break
         if self.openalex_key:  # without a key it hardly ever answers
             work["unreached"] = work.get("unreached") or self.at_openalex.trouble
-        pages, pdf, access = [], "", "unknown"
+        pages, pdf, access, licences = [], "", "unknown", []
         if isinstance(data.get("open_access"), dict):
             access = "open" if data["open_access"].get("is_oa") else "closed"
             for one in [data.get("best_oa_location") or {}, *(data.get("locations") or [])]:
                 if one.get("is_oa", True) and one:
                     pdf = pdf or one.get("pdf_url") or ""
+                    licences.append(str(one.get("license") or ""))
                     page = one.get("landing_page_url") or ""
                     if page and page not in pages and not page.lower().split("?")[0].endswith(".pdf"):
                         pages.append(page)
@@ -464,4 +588,22 @@ class Works:
                 work["abstract"] = " ".join(word for _, word in placed)
         elif work["open"]:  # OpenAlex did not answer, but Crossref names an open licence
             access, pages = "open", [link_of({"doi": doi})]
-        return {"access": access, "pages": pages[:3], "pdf": pdf}
+        kept = str(data.get("id") or "").rsplit("/", 1)[-1] if (data.get("has_content") or {}).get("grobid_xml") else ""
+        return {"access": access, "pages": pages[:3], "pdf": pdf, "kept": kept, "free": any(one.startswith(("cc", "public-domain")) for one in licences)}
+
+    def kept_text(self, number: str) -> dict:
+        """The text of a paper as OpenAlex keeps it, read by GROBID out of an open PDF: with the person's key a hundred of them a
+        day cost nothing. "outcome" is "read", "allowance" when that is used up, or "" for no text."""
+        if time.monotonic() < self.spent:
+            return {"outcome": "allowance"}
+        status, body = self.at_content.get(f"{self.content}/works/{number}.grobid-xml?{urlencode({'api_key': self.openalex_key})}", "application/xml", none=(404, 429))
+        if status == 429:
+            self.spent = time.monotonic() + 3600
+            return {"outcome": "allowance"}
+        try:
+            if body[:2] == b"\x1f\x8b":
+                body = zlib.decompressobj(31).decompress(body, MAX_ANSWER)
+            title, text = paper_text(body) if status == 200 and body else ("", "")
+        except (ElementTree.ParseError, zlib.error):
+            title, text = "", ""
+        return {"outcome": "read", "title": title, "text": text, "marked": REF in text} if text else {"outcome": ""}

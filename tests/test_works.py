@@ -3,35 +3,73 @@
 """Cited works, against stand-ins of Crossref, doi.org, Europe PMC, arXiv and OpenAlex on this computer: identifiers, a
 paper's text, notices, made-up references, references without a title, and services that cannot be reached."""
 
+import re
 import unittest
 
 from waldoc.sentences import GAP, REF
-from waldoc.works import Works, identifiers, jats_text, link_of, without_tags
-from tests.sites import CONTACT, JATS, Services, record
+from waldoc.works import Works, identifiers, link_of, mended, paper_text, title_in, without_tags
+from tests.sites import CONTACT, JATS, TEI, Services, record
 
 
 class TextTests(unittest.TestCase):
     def test_identifiers(self):
         for entry, ids in (("Smith J. Lancet 2020. https://doi.org/10.1016/S0140-6736(20)30183-5.", {"doi": "10.1016/s0140-6736(20)30183-5"}),
                            ("Doe J. Nature 2001 (doi:10.1038/35012345). PMID: 12345678; PMCID: PMC7654321", {"doi": "10.1038/35012345", "pmid": "12345678", "pmcid": "PMC7654321"}),
-                           ("https://arxiv.org/abs/2004.14974v6", {"arxiv": "2004.14974"}), ("https://doi.org/10.48550/arXiv.2004.14974", {"arxiv": "2004.14974"}),
+                           ("https://arxiv.org/abs/2104.12345v6", {"arxiv": "2104.12345"}), ("https://doi.org/10.48550/arXiv.2104.12345", {"arxiv": "2104.12345"}),
                            ("https://pubmed.ncbi.nlm.nih.gov/31415926/", {"pmid": "31415926"}), ("A book of 2001, pages 10.1 to 12.", {})):
             self.assertEqual(identifiers(entry), ids)
         self.assertEqual(link_of({"pmcid": "PMC111"}), "https://pmc.ncbi.nlm.nih.gov/articles/PMC111/")
 
+    def test_numbers_that_a_line_has_cut(self):
+        for entry, ids in (("Tarr R. A long walk. arXiv:math/ 0211159, 2002.", {"arxiv": "math/0211159"}), ("Roe A. Sleep. arXiv:2104. 12345 [cs]", {"arxiv": "2104.12345"})):
+            self.assertEqual(identifiers(entry), ids)
+        for entry, doi, whole in (("Bell J. Boards. Disc Math 2009. doi:10.1016/j.disc. 2007.12.043.", "10.1016/j.disc", "10.1016/j.disc.2007.12.043"), ("doi: 10.1007/978-3- 540-1234_5, p. 7", "10.1007/978-3-", "10.1007/978-3-540-1234_5"),
+                                  ("doi:10.1000/one. Accessed in May.", "10.1000/one", ""), ("doi:10.1000/one", "10.1000/one", ""), ("Roe A. Sleep. 2004.", "10.1000/one", "")):
+            self.assertEqual(mended(entry, doi), whole, entry)
+
+    def test_the_title_in_a_reference(self):
+        for entry, title in (("Smith J, Lee K. Videos and their makers in the north. Online Culture 2020;3:40-55.", "Videos and their makers in the north"), ("Smith, J., & Roe, L. (2020). Videos and their makers. Online Culture, 3, 40-55.", "Videos and their makers"),
+                             ("A. Smith and B. Roe. Is a video a picture that moves? Culture, 5:1-9, 2010.", "Is a video a picture that moves"), ("Davis A, \u201cThe Art of Requirements Triage\u201d, IEEE Computer 36", "The Art of Requirements Triage"),
+                             ("O. Virtanen, Agron. 3, 44-50 (1999).", "")):
+            self.assertEqual(title_in(entry), title, entry)
+
     def test_a_papers_text(self):
         """The numbers of references and the formulas go, and a gap stands where each was; the name of a table stays."""
-        title, text = jats_text(JATS.encode())
+        title, text = paper_text(JATS.encode())
         self.assertEqual(title, "Aspirin and stroke: a trial")
         self.assertIn(f"by a fifth over five years{REF}. Bleeding was more common in the aspirin group{REF}, see Table 2.", text)
-        self.assertIn(f"The dose was{GAP} \u2026{GAP} a day.", text)
+        self.assertIn(f"The dose was{GAP} x{GAP} a day.", text)
         self.assertTrue(text.startswith("We tested aspirin in 1,200 adults.\n\nResults\n\nDaily aspirin"))
         for absent in ("not text", "An older trial", "A journal"):
             self.assertNotIn(absent, text)
+        reviews = JATS.replace("</article>", "<sub-article><front-stub><article-title>A review</article-title></front-stub><body><p>The trial is badly told, says who has read it.</p></body></sub-article>"
+                               "<response><body><p>We have told it anew.</p></body></response></article>")
+        self.assertEqual(paper_text(reviews.encode()), (title, text))  # what reviewers said is not what the paper says
         typed = (b'<?xml version="1.0"?><!DOCTYPE article PUBLIC "-//NLM//DTD JATS v1.2//EN" "JATS.dtd">'
                  b"<article><body><p>Fish &amp; chips cost 5&nbsp;&euro;, a &beta;-test &unknown; said.</p></body></article>")
-        self.assertEqual(jats_text(typed)[1], "Fish & chips cost 5 \u20ac, a \u03b2-test said.")  # named characters
+        self.assertEqual(paper_text(typed)[1], "Fish & chips cost 5 \u20ac, a \u03b2-test said.")  # named characters
+        powers = ("<article><body><p>We gave 5 \u00d7 10<sup>5</sup> cells per m<sup>2</sup> in 8<sup><italic>n</italic></sup> ways<sup>{}</sup>.</p></body></article>")
+        self.assertEqual(paper_text(powers.format('<xref ref-type="bibr">12</xref>').encode())[1], f"We gave 5 \u00d7 10{GAP}^5{GAP} cells per m{GAP}^2{GAP} in 8{GAP}^n{GAP} ways{REF}.")
+        self.assertIn(f"ways{REF}.", paper_text(powers.format("12").encode())[1])  # a paper that does not mark its references
+        self.assertEqual(without_tags("About 10<sup>5</sup> cells, the 5<jats:sup>th</jats:sup> time."), f"About 10{GAP}^5{GAP} cells, the 5th time.")
         self.assertEqual(without_tags("<h4>Aim</h4>  To help. <h4>Methods</h4>  We <i>asked</i>. "), "Aim\n\nTo help.\n\nMethods\n\nWe asked.")  # as Europe PMC writes
+
+
+    def test_formulas(self):
+        maths = lambda inside: f'<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow>{inside}</mrow></math>'  # noqa: E731
+        for inside, said in ((maths("<mi>p</mi><mo>&lt;</mo><mn>0.05</mn>"), "p<0.05"), (maths("<msup><mi>n</mi><mn>2</mn></msup>"), "n^2"), (maths("<mfrac><mn>1</mn><mn>2</mn></mfrac><mo>\u2062</mo><mi>n</mi>"), "1/2n"),
+                             (maths("<msup><mn>2</mn><mrow><mi>n</mi><mo>-</mo><mn>1</mn></mrow></msup>"), "2^(n-1)"), (maths("<mi>n</mi><mi>log</mi><mi>n</mi>"), "n log n"), (maths("<munderover><mo>\u2211</mo><mi>i</mi><mi>n</mi></munderover>"), "\u2026"),
+                             ("<tex-math>\\documentclass[12pt]{minimal} \\usepackage{amsmath} \\begin{document}$$p\\leq 0.05$$\\end{document}</tex-math>" + maths("<mi>x</mi>"), "p\u22640.05"), ("<italic>x</italic> = 3", "x=3"), ("<graphic/>", "\u2026")):
+            for name in ("inline-formula", "disp-formula"):
+                xml = f"<article><body><p>It was <{name}>{inside}</{name}> there.</p></body></article>"
+                self.assertEqual(paper_text(xml.encode())[1], f"It was{GAP} {said}{GAP} there.", xml)
+
+    def test_a_paper_out_of_a_pdf(self):
+        """In TEI, as GROBID writes it; an older one in small letters, inside a page of HTML."""
+        said = f"We asked who walks.\n\nResults\n\nWalking for half an hour a day helped many people to recover their speech{REF}, as Poe{REF} had said, see Figure 2."
+        self.assertEqual(paper_text(TEI.encode()), ("A study whose open copy is a file", said))
+        older = re.sub(r"</?\w+", lambda m: m.group().lower(), TEI.split("?>", 1)[1])
+        self.assertEqual(paper_text(f"<html><body>{older}</body></html>".encode())[1], said)
 
 
 class WorksTests(unittest.TestCase):
@@ -67,6 +105,36 @@ class WorksTests(unittest.TestCase):
             self.assertEqual((work["found"], work.get("why")), (False, why), entry)
         other = self.resolved("Nobody C. Exercise halves recurrent stroke: a cohort study. Stroke 2022. doi:10.1000/barley")
         self.assertEqual((other["found"], other.get("other"), other["title"]), (True, True, "Soil acidity and the growth of barley in northern Finland"))
+
+    def test_before_a_doi_is_said_not_to_exist(self):
+        """A line may have cut it: what stands behind the space is tried with it, and only then is anything said."""
+        self.services.known["10.1000/film.2007.12.043"] = record("Families on the screen of a small town", "Lee", 2007)
+        cut = self.resolved("Lee A. Families on the screen of a small town. J Neurol 2007. doi:10.1000/film. 2007.12.043.")
+        self.assertEqual((cut["found"], cut["ids"], cut["title"]), (True, {"doi": "10.1000/film.2007.12.043"}, "Families on the screen of a small town"))
+        self.services.known["10.1000/film"] = record("Something else that is about horses", "Roe", 1990)  # what is left of it may be another work's
+        self.assertFalse(self.resolved("Lee A. Families on the screen of a small town. J Neurol 2007. doi:10.1000/film. 2007.12.043.").get("other"))
+        self.services.hits.clear()
+        self.assertEqual(self.resolved("Peto R. Aspirin and stroke: a trial. doi:10.1000/good. 2018;5:1-9.")["ids"], {"doi": "10.1000/good"})
+        self.assertEqual(len(self.services.hits), 1)  # a number that is right is asked for once
+        self.assertEqual(self.resolved("Nobody N. A paper. doi:10.9999/no-such. 2021;5:1-9.")["why"], "no such DOI")
+
+    def test_a_chapter(self):
+        """Crossref has the titles of chapters with their numbers, which nobody cites."""
+        self.services.known["10.1000/chapter"] = record("Chapter 7. Proof Complexity and SAT Solving", "Buss", 2021, "Handbook", "Handbook", "336", "233-350")
+        self.assertEqual(self.resolved("Buss S., Nordstrom J. Proof complexity and SAT solving. Handbook of Satisfiability, IOS Press, 2021, 233-350.")["ids"].get("doi"), "10.1000/chapter")
+
+    def test_a_second_source(self):
+        """What Crossref does not have is looked for at OpenAlex, with a key, before it is said to be found nowhere."""
+        book, data = "Bridge M. A handbook of rivers and their bridges. Oslo Press; 1987.", "River O. Counts of the rivers of the north. Zenodo; 2021."
+        self.assertEqual((self.resolved(book)["why"], [path for path in self.services.paths() if path.startswith("/openalex")]), ("not at Crossref", []))
+        self.works.openalex_key = "a-key"
+        found = self.resolved(book)
+        self.assertEqual([found[k] for k in ("found", "ids", "title", "author", "year", "link", "openalex")], [True, {}, "A handbook of rivers and their bridges", "Bridge", 1987, "https://library.example.org/rivers", "W77"])
+        self.assertEqual((self.resolved(data)["ids"], self.resolved(data)["found"]), ({"doi": "10.5281/zenodo.77"}, True))
+        for entry in ("Lake M. A handbook of rivers and their bridges. Oslo Press; 1987.", "Bridge M. A handbook of rivers and their bridges, volume two, on lakes. Oslo Press; 1999.", "Bridge M. Rivers. 1987."):
+            self.assertEqual((self.resolved(entry)["found"], self.resolved(entry)["why"]), (False, "not at Crossref, nor at OpenAlex"), entry)
+        self.services.failing = {"/openalex/": [500] * 9}
+        self.assertEqual((self.resolved(book)["why"], self.resolved(book)["unreached"]), ("not at Crossref", ""))
 
     def test_what_cannot_be_told(self):
         """A title in another alphabet; a title of one word; a page with a letter; papers that all begin at page 1."""
@@ -118,8 +186,8 @@ class WorksTests(unittest.TestCase):
         nothing = self.resolved("Nobody. PMID: 99999")
         self.works.at_pmc(nothing, "")
         self.assertEqual((nothing["found"], nothing["why"]), (False, "no such number at PubMed"))
-        paper, other, gone = (self.resolved(e) for e in ("Wadden D. Fact or Fiction: Verifying Scientific Claims. arXiv:2004.14974",
-                                                         "Someone. How to grow tomatoes on a balcony in winter. arXiv:2004.14974", "Someone. arXiv:2004.99999"))
+        paper, other, gone = (self.resolved(e) for e in ("Wadden D. Fact or Fiction: Verifying Scientific Claims. arXiv:2104.12345",
+                                                         "Someone. How to grow tomatoes on a balcony in winter. arXiv:2104.12345", "Someone. arXiv:2004.99999"))
         for work, entry in ((paper, "Wadden D. Fact or Fiction: Verifying Scientific Claims. 2020"), (other, "Someone. How to grow tomatoes on a balcony in winter."), (gone, "")):
             self.works.at_arxiv_api(work, entry)
         self.assertEqual((paper["title"], paper["other"], paper["abstract"][:12]), ("Fact or Fiction: Verifying Scientific Claims", False, "We introduce"))

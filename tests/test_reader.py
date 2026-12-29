@@ -13,16 +13,29 @@ from urllib.parse import unquote
 
 from waldoc import services as command
 from waldoc.page import parse_html
-from waldoc.reader import Reader, cut, from_file, is_it, jump, pages_named, places
-from waldoc.sentences import GAP, keys, relays
-from waldoc.works import identifiers
+from waldoc.reader import ADDRESS, Reader, as_text, cut, find, from_file, is_it, jump, pages_named, places
+from waldoc.sentences import GAP, REF, keys, language, relays
+from waldoc.works import identifiers, paper_text
 from tests.made import column, make_pdf
-from tests.sites import CONTACT, FILLER, HTML, JATS, Services, Site, html, near_web, notice, record
+from tests.sites import CONTACT, FILLER, HTML, JATS, TEI, Services, Site, html, near_web, notice, record
 
 LONG = "".join(f"<p>In town number {n} the nurses of the trial wrote down what every family ate and how far it walked.</p>" for n in range(120))
 
 
 class PlaceTests(unittest.TestCase):
+    def test_a_number_is_one_word(self):
+        """0.5 is neither 0 nor 5; and it is the same number however it is written, with a formula around it or none."""
+        for one, other in (("0.5", "0,50"), ("1,200", "1200"), ("12.40", "12.4"), ("5.0", "5")):
+            self.assertEqual(keys(one), keys(other), (one, other))
+        self.assertEqual((keys("0.5"), keys("5 of 0"), keys("10mg")), ({"0.5"}, {"5", "0"}, {"10"}))
+        sentences = cut("The yield was 5 tonnes in 0 of 4 years. The farms of the plain keep a book of their plots. The yield was 0.5 tonnes. Every farm was counted twice.")
+        self.assertEqual(places("They found a yield of 0.5 tonnes.", sentences)[0]["text"], "The yield was 0.5 tonnes.")
+        others = "".join(f"<p>The number of plots grows with every year of the count, as farm {n} says.</p>" for n in range(30))
+        page = parse_html(others + r'<p>We prove a lower bound of <math alttext="0.5n"><mn>0.5</mn><mi>n</mi></math> here.</p>' + others).text
+        found = places("Every farm of n plots has at least 0.5n bare ones, a number that no count has beaten.", cut(page))
+        self.assertIn("We prove a lower bound of 0.5n here.", [one["text"] for one in found])
+        self.assertEqual([one["text"][a:b] for one in found if "bound" in one["text"] for a, b in one["words"]], ["0.5"])
+
     def test_the_closest_places_first(self):
         text = "We grew barley.\nAspirin lowered the risk of stroke by a fifth. Bleeding was rare in both groups of adults.\nThe stroke unit was in Lyon."
         sentences = cut(text)
@@ -32,6 +45,19 @@ class PlaceTests(unittest.TestCase):
         self.assertEqual([found[0]["text"][a:b] for a, b in found[0]["words"]], ["Aspirin", "lowered", "risk", "stroke"])
         many = cut("\n".join(f"Aspirin and stroke, sentence number {n}." for n in range(30)))
         self.assertEqual((len(places("aspirin and stroke", many)), len(places("barley", many))), (10, 0))
+
+    def test_every_place_with_the_words_that_the_person_types(self):
+        sentences = cut("Aspirin lowered the risk by 0.5 a year. Caf\u00e9s were open. The risk of bleeding rose.\nNobody took aspirin at risk of a bleed. It was 5 or 0.")
+        said = lambda words: [(one["n"], [one["text"][a:b] for a, b in one["words"]]) for one in find(words, sentences)]  # noqa: E731
+        self.assertEqual(said("risk"), [(0, ["risk"]), (2, ["risk"]), (3, ["risk"])])
+        self.assertEqual(said("Bleed RISK"), [(2, ["risk", "bleeding"]), (3, ["risk", "bleed"])])
+        self.assertEqual((said("cafe"), said("0.5"), said("horse"), said(" ,"), said("isk")), ([(1, ["Caf\u00e9s"])], [(0, ["0.5"])], [], [], []))
+        self.assertEqual(len(find("risk", sentences, 2)), 2)
+
+    def test_addresses(self):
+        for entry, address in (("OEIS, oeis.org/A000045, 2026.", "oeis.org/A000045,"), ("See www.example.org.", "www.example.org"), ("At example.org, 2020.", "example.org"), ("https://x.org/a b", "https://x.org/a"),
+                               ("J.Org.Chem. 2001;5:1.", None), ("doi:10.1000/film.org/a", None), ("a.smith@example.org", None), ("e.g. this one, i.e. that.", None), ("Vol.3/4, pp.5", None)):
+            self.assertEqual(next(iter(ADDRESS.findall(entry)), None), address, entry)
 
     def test_the_words_for_the_browser(self):
         """5 to 8 whole words in a row, from a piece where nothing was left out, found once in the source."""
@@ -84,11 +110,38 @@ class PlaceTests(unittest.TestCase):
                          "Seo and colleagues were the first.", "We aimed to (1) assess the risk and (2) measure it.", "The loss is shown in Fig.1 and Fig.2.", "It grew, F(1, 97) = 1.80, and F[1, 2] = 6.",
                          "Both p53 and cxcr6 were expressed, as were Igfbp4 and TMPRSS2.", "IL-17 scored 0.926.", "It rose to 12.5 in group 2, and to 14 by day 28."):
             self.assertFalse(relays(sentence), sentence)
+        self.assertFalse(relays("Patients were enrolled at two centres (January 2015 to December 2019)."))
         page = parse_html("<p>Aspirin lowers the risk.<sup><a href='#r'>4</a></sup> We gave aspirin to 10<sup>3</sup> adults. Aspirin helps <button>copy</button> many."
                           " The risk of a stroke fell.<sup>1,2</sup></p><p><sup>1</sup>The aspirin unit of Lyon.</p>").text
         found = places("aspirin and the risk of a stroke", cut(page))
         self.assertEqual({one["text"].split(".")[0]: one.get("relays", False) for one in found},
                          {"Aspirin lowers the risk": True, "The risk of a stroke fell": True, "We gave aspirin to 10^3 adults": False, "Aspirin helps many": False, "The aspirin unit of Lyon": False})
+
+    def test_the_words_of_a_licence(self):
+        said = ["Barley grows slowly in the cold of the north.", "This is an open access article distributed under the terms of the Creative Commons Attribution License.", "License: CC BY 4.0", "\u00a9 2020 The Authors.",
+                "Copyright (c) 2019 by the society.", "All rights reserved.", "Journals chose a Creative Commons licence in 40 cases of 100."]
+        self.assertEqual([one["text"] for one in cut("\n".join(said))], [said[0], said[-1]])
+
+    def test_numbers_that_are_no_references(self):
+        """A paper that marks its references, by its file or by the way it writes most of them, has no others: a range of ages
+        or the number of a formula is none. In one that writes "(9)" for a reference, "(9)" is one."""
+        own = ["The median age was 54 years (45-63).", "Median follow-up was 12 months (6\u201324), and no patient was lost.", "The number of patients was small (45).",
+               "Solving equation (3), we obtain the bound.", "The density is positive on the interval (0, 1).", "Cells were treated with interleukin6 for 24 hours.",
+               "The alpha1 receptor was blocked in every animal.", "Patients were enrolled at two centres (January 2015 to December 2019).", "The trial was run in one hospital (Kyiv, 2019)."]
+        paper = ("<article><front/><body><sec><p>Aspirin lowers mortality<xref ref-type='bibr' rid='b1'>12</xref>. Walking helps (Seo et al., 1998). " + " ".join(own) + "</p></sec></body></article>").encode()
+        text = paper_text(paper)[1]
+        said = lambda sentences: [one["text"].replace(GAP, "") for one in sentences if one.get("relays")]  # noqa: E731
+        self.assertEqual(said(as_text({"outcome": "read", "text": text, "url": "", "marked": REF in text}, "full text")["sentences"]), ["Aspirin lowers mortality.", "Walking helps (Seo et al., 1998).", own[-1]])
+        self.assertEqual(said(as_text({"outcome": "read", "text": " ".join(own[:7]), "url": ""}, "abstract")["sentences"]), [])  # an abstract cites nothing
+        square = " ".join(f"It was shown in town {n} [{n}]." for n in range(1, 9))
+        self.assertEqual(len(said(cut(square + " " + own[0]))), 8)
+        self.assertEqual(len(said(cut(square.replace("[", "(").replace("]", ")") + " It is known (Seo et al., 1998)."))), 9)
+
+    def test_the_language(self):
+        for said, name in (("Aspirin lowers the risk of stroke in adults, and it is safe.", "en"), ("Aspirin senkt die Sterblichkeit nach dem Herzinfarkt, und es ist sicher.", "de"),
+                           ("\u0410\u0441\u043f\u0438\u0440\u0438\u043d \u0441\u043d\u0438\u0436\u0430\u0435\u0442 \u0440\u0438\u0441\u043a \u0438\u043d\u0441\u0443\u043b\u044c\u0442\u0430 \u0443 \u0432\u0437\u0440\u043e\u0441\u043b\u044b\u0445, \u0438 \u044d\u0442\u043e \u043d\u0435 \u0442\u0430\u043a \u043e\u043f\u0430\u0441\u043d\u043e, \u043a\u0430\u043a \u043a\u0430\u0436\u0435\u0442\u0441\u044f.", "ru"),
+                           ("L\u2019aspirine r\u00e9duit le risque chez les adultes, et elle est s\u00fbre pour la plupart.", "fr"), ("Aspirin: 12 mg, 40 mg", ""), ("", "")):
+            self.assertEqual(language(said), name, said)
 
     def test_the_pages_that_the_author_names(self):
         numbers = ["1044", "1045", "1046", "1047", ""]
@@ -115,7 +168,7 @@ class ReaderTests(unittest.TestCase):
         self.reader = Reader(CONTACT, works=self.services.works(), web=near_web(), keep=self.kept.__setitem__)
 
     def look(self, entry: str, **more) -> dict:
-        return self.reader.look({"text": entry, "ids": identifiers(entry), **more})
+        return self.reader.look({"text": entry, "ids": identifiers(entry), "listed": True, **more})
 
     def test_what_is_read_of_a_source(self):
         good = self.look("Peto R. Aspirin and stroke: a trial. J Neurol 2018. doi:10.1000/good")
@@ -132,7 +185,7 @@ class ReaderTests(unittest.TestCase):
         abstract = self.look("Fox. A study with nothing but an abstract. doi:10.1000/abstract")
         self.assertEqual((abstract["outcome"], abstract["part"], abstract["without"], abstract["sentences"][0]["text"]),
                          ("read", "abstract", "closed", "Walking after a stroke helps many people."))
-        arxiv = self.look("Wadden D. Fact or Fiction: Verifying Scientific Claims. arXiv:2004.99999 arXiv:2004.14974")
+        arxiv = self.look("Wadden D. Fact or Fiction: Verifying Scientific Claims. arXiv:2004.99999 arXiv:2104.12345")
         self.assertEqual((arxiv["outcome"], arxiv["why"]), ("not-found", "no such number at arXiv"))
         self.services.open_page = self.site.base + "/short"
         short = self.look("Lee. A study with a copy in a repository. doi:10.1000/elsewhere")
@@ -150,6 +203,46 @@ class ReaderTests(unittest.TestCase):
         nothing = self.look("Nobody N. A book that no one registered anywhere at all. 1950.")
         self.assertEqual((nothing["outcome"], nothing["why"]), ("not-found", "not at Crossref"))
 
+    def test_a_text_that_openalex_keeps(self):
+        """Where no open page can be read, with the person's key: what GROBID has read out of an open PDF. Not where the paper's
+        site keeps programs out, unless the licence is open; and when the free allowance of a day is used up, it says so."""
+        entry = "Kim. A study whose open copy is a file. doi:10.1000/pdf"
+        self.services.kept = {"10.1000/pdf": TEI, "10.1000/elsewhere": TEI}
+        self.assertEqual(self.look(entry)["outcome"], "only-pdf")  # without a key nothing is asked for
+        self.reader.works = self.services.works(openalex_key="a-key")
+        kept = self.look(entry)
+        self.assertEqual([kept[k] for k in ("outcome", "part", "where", "url")], ["read", "full text", "OpenAlex, out of its PDF", self.site.base + "/open.pdf"])
+        self.assertEqual([(one["text"][:19], one.get("relays", False)) for one in kept["sentences"]], [("We asked who walks.", False), ("Walking for half an", True)])
+        self.services.failing = {"/openalex/works/https": [400]}  # it does not know one of the fields that are asked for
+        self.assertEqual(self.look(entry)["outcome"], "only-pdf")
+        self.services.failing = {"/content/": [429]}
+        spent = self.look(entry)
+        self.assertEqual((spent["outcome"], self.look(entry)["outcome"], sum(path.startswith("/content/") for path in self.services.paths())), ("allowance", "allowance", 2))  # it is not asked again
+        self.reader.works.wake()
+        self.assertEqual(self.look(entry)["part"], "full text")
+        self.site.routes["/robots.txt"] = (200, {}, b"User-agent: waldoc\nDisallow: /\n")
+        self.reader.web, entry = near_web(interval=0.0), "Lee. A study with a copy in a repository. doi:10.1000/elsewhere"
+        self.assertEqual(self.look(entry)["outcome"], "refused-robots")
+        self.services.licence = "cc-by"
+        self.assertEqual(self.look(entry)["where"], "OpenAlex, out of its PDF")
+
+    def test_only_the_list_is_looked_up_unasked(self):
+        """An entry of the list, or of a reference manager. Of anything else that reads like a reference the person sees the
+        words that would go out; a number in it goes alone, and to agree to an address sends no words."""
+        said = "Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9."
+        for more in ({"listed": False}, {"listed": False, "titled": True}):
+            item = self.look(said, **more)
+            self.assertEqual((item, self.services.hits), ({"outcome": "unasked", "query": said}, []))
+        for more in ({"listed": True}, {"listed": False, "managed": True}, {"listed": False, "agreed": True}):
+            self.assertEqual((self.look(said, **more)["ids"]["doi"], self.services.asked()[0]), ("10.1000/good", "works " + said), more)
+            self.services.hits.clear()
+        self.assertEqual(self.look(said + " doi:10.1000/good", listed=False)["part"], "full text")
+        self.assertFalse([words for words in self.services.asked() if "Peto" in words or "trial" in words])
+        self.services.hits.clear()
+        page = "Interview with A. Brown, Lyon, 3 June 2023. " + self.site.base + "/news"
+        self.assertEqual([self.look(page, listed=False, agreed=agreed)["outcome"] for agreed in (False, True)], ["address", "read"])
+        self.assertEqual(self.services.hits, [])
+
     def test_what_was_not_answered_is_asked_again(self):
         """By itself, a little later, three times at most; what is known so far stays on the screen until then."""
         self.services.failing = {"/crossref/": [403] * 2}
@@ -162,11 +255,11 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual([bool(item.get("unreached")) for _, item in seen], [True, True, False])
         self.services.failing = {"/crossref/": [403] * 99}
         nothing = "Ghost D. Aspirin and stroke in outer space: a randomised trial. Radiology 2023;301:12-19."
-        reader.want("lost", {"text": nothing, "ids": {}}, 0.0)
+        reader.want("lost", {"text": nothing, "ids": {}, "listed": True}, 0.0)
         until(lambda: len(seen) == 7)
         time.sleep(0.3)
         self.assertEqual(([item["outcome"] for _, item in seen[3:]], seen[-1][1]["note"][:8]), (["error"] * 4, "Crossref"))
-        reader.want("mine", {"text": nothing, "ids": {}}, 0.0)
+        reader.want("mine", {"text": nothing, "ids": {}, "listed": True}, 0.0)
         until(lambda: len(seen) == 8)
         reader.take("mine", {"state": "done", "outcome": "read"})  # given by hand meanwhile
         time.sleep(0.3)
@@ -179,7 +272,7 @@ class ReaderTests(unittest.TestCase):
             why: record("Why most published research findings are false", "Ioannidis", 2005, "PLoS Medicine", "PLoS Med", "2", "e124"),
             deep: record("Deep learning", "LeCun", 2015, "Nature", "Nature", "521", "436-444"),
             withdrawn: record("Ileal-lymphoid-nodular hyperplasia", "Wakefield", 1998, "The Lancet", "The Lancet", "351", "637-641", **{"updated-by": [notice("retraction", 2010, 2, 1)]})})
-        self.services.full[why] = JATS
+        self.services.full[why], self.services.kept[why] = JATS, TEI
         self.site.routes["/html/1706.03762"] = (200, HTML, html("Attention", body=LONG))
         said = []
         for silent in ({}, {"/handles/": [403] * 9}):
@@ -188,7 +281,7 @@ class ReaderTests(unittest.TestCase):
                   mock.patch.object(command, "Works", lambda email, key: self.services.works(openalex_key=key)), mock.patch.object(command, "Web", lambda email: near_web()),
                   contextlib.redirect_stdout(out)):
                 said.append((command.main(), [line.split(" (")[0] for line in out.getvalue().splitlines()]))
-        self.assertEqual((said[0][0], [line[:6] for line in said[0][1]]), (0, ["ok    "] * 8), said[0][1])
+        self.assertEqual((said[0][0], [line[:6] for line in said[0][1]]), (0, ["ok    "] * 9), said[0][1])
         self.assertEqual((said[1][0], [n for n, line in enumerate(said[1][1]) if line.startswith("FAILED")]), (1, [3, 4]), said[1][1])
         self.assertIn("doi.org answered with an error", said[1][1][4])
 

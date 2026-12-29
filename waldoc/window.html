@@ -20,6 +20,7 @@ a { color: var(--key); }
 kbd { font: 12px/1 ui-monospace, Consolas, monospace; border: 1px solid #b9b8b0; border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; background: #fafaf7; color: var(--ink); }
 header { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 14px; background: var(--card); border-bottom: 1px solid var(--line); }
 header b { font-size: 17px; }
+header img { display: block; width: 117px; height: 30px; }
 header .name { max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soft); }
 header .rest { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
 .pace { font-weight: 600; }
@@ -47,12 +48,14 @@ main.start { display: block; overflow: auto; }
 .text span.open { border-bottom: 2px dotted var(--bad); }
 .text span[data-tell]::after { content: attr(data-tell); position: static; display: inline-block; transform: none; margin-left: 3px; vertical-align: super; }
 .claim { font: 17px/1.5 Georgia, serif; margin: 6px 0 12px; }
+.claim .head { display: block; font: 13px/1.4 system-ui, sans-serif; color: var(--soft); }
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 .tabs button.on { border-color: var(--key); box-shadow: inset 0 0 0 1px var(--key); }
 .entry { font-size: 14px; color: var(--soft); border-left: 3px solid var(--line); padding-left: 10px; margin: 0 0 8px; overflow-wrap: anywhere; }
 .bad { color: var(--bad); font-weight: 600; margin: 6px 0; }
 .note { color: var(--soft); font-size: 14px; margin: 6px 0; }
 .hint, p.hint { color: var(--hint); }
+.query { border: 1px dashed #b9b8b0; border-radius: 6px; padding: 6px 10px; margin: 6px 0; font-size: 14px; overflow-wrap: anywhere; }
 ol.places { list-style: none; margin: 8px 0; padding: 0; }
 ol.places li { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 6px; padding: 6px 10px; }
 ol.places li.on { border-color: var(--key); box-shadow: inset 3px 0 0 var(--key); }
@@ -66,6 +69,7 @@ ol.places .near { color: var(--soft); font-size: 14px; }
 .keys button.said { box-shadow: inset 0 0 0 2px var(--key); }
 .other { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
 .other input[type=text] { width: 100%; padding: 6px 8px; border: 1px solid #b9b8b0; border-radius: 6px; }
+.find { display: flex; gap: 6px; align-items: center; margin: 8px 0; } .find input { flex: 1; padding: 4px 8px; border: 1px solid #b9b8b0; border-radius: 6px; }
 .fits { display: grid; gap: 4px; margin: 6px 0; }
 .fits button { text-align: left; font-size: 14px; overflow-wrap: anywhere; }
 .list { display: grid; gap: 6px; }
@@ -73,6 +77,7 @@ ol.places .near { color: var(--soft); font-size: 14px; }
 .box { max-width: 640px; margin: 28px auto; padding: 20px 26px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
 .box label { display: block; margin: 10px 0; } .box label input { display: block; width: 100%; padding: 7px 9px; border: 1px solid #b9b8b0; border-radius: 6px; }
 .drop { border: 2px dashed #b9b8b0; border-radius: 10px; padding: 26px; text-align: center; } .drop.over, .over { border-color: var(--key); background: #eef4fb; }
+.about { max-width: 640px; margin: 0 auto 28px; padding: 0 26px; }
 .papers div { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--line); } .papers button.link { flex: 1; text-align: left; }
 #say { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #26261f; color: #fff; padding: 9px 16px; border-radius: 8px; max-width: 80vw; z-index: 9; }
 .banner { background: #fff6d6; border: 1px solid #e6d28a; border-radius: 8px; padding: 8px 12px; margin: 0 0 10px; }
@@ -92,10 +97,12 @@ const PAUSE = 180000;  // a pause longer than three minutes is no work
 const $ = (id) => document.getElementById(id);
 let paper = null;      // the manuscript as the server shows it
 let now = null;        // what changes: the sources, the answers, the pace
-let checks = [];       // every check in the order of the manuscript: {id, phrase, source, cite, choose, page, mine}
+let checks = [];       // every check in the order of the manuscript: {id, phrase, source, cite, choose, page, mine, mute}
 let at = null, view = null, place = 0;  // the check that is open, what the server says of it, and the place picked in it
 let walk = "new";      // what comes after an answer: "new", the next one without; "later", the next of those put off; "measure"
 let near = false, side = "check", typed = "";  // the neighbours of the picked place are shown; what the panel shows; the field
+let count = 10, seen = 0, sought = "", searched = [];  // the places asked for, the most that were shown, the words looked for in the whole source
+let idle = 0;          // of the time since the check was shown, how long nothing moved, pauses of more than three minutes
 let shownAt = 0, worked = 0, moved = performance.now(), paused = 0, pausedAt = 0, timer = 0, sayTimer = 0;
 
 function h(tag, more, ...inside) {  // an element; text put into it is text, never markup
@@ -107,6 +114,7 @@ function h(tag, more, ...inside) {  // an element; text put into it is text, nev
   e.append(...inside.flat(3).filter(Boolean));
   return e;
 }
+const LOGO = h("img", {src: "/logo.png", alt: "waldoc"});  // the one picture for every head, so that it is loaded once
 function say(text, seconds = 5) {
   $("say").textContent = text; $("say").hidden = !text;
   clearTimeout(sayTimer); sayTimer = setTimeout(() => { $("say").hidden = true; }, seconds * 1000);
@@ -118,11 +126,29 @@ async function ask(path, body, name) {  // JSON from this computer's server; wit
   let answer;
   try { answer = await fetch("/api/" + path, how); } catch { throw new Error("waldoc is not running: start it again, then reload this page"); }
   const said = await answer.json();
+  if (answer.status === 401) locked();
   if (!answer.ok) throw new Error(said.error || answer.statusText);
   return said;
 }
+const same = (one, two) => one.id === two.id && one.phrase === two.phrase;  // a phrase may stand twice in a manuscript, with one source
+const busy = () => Boolean(now.measure && now.measure.next);  // a measurement is under way
 const tried = (work) => async (...more) => { try { return await work(...more); } catch (error) { say(error.message, 9); } };
 const mine = (path) => `documents/${paper.id}${path}`;
+
+const quit = tried(async () => {
+  if (now && busy() && !confirm("Close waldoc in the middle of a measurement? It goes on when you open the manuscript again.")) return;
+  await ask("quit", {sure: true});
+  over("waldoc is closed", "What you answered and chose is kept. You can close this page; start waldoc again when you need it.");
+});
+function over(what, why) {  // nothing more can be done on this page
+  clearTimeout(timer); clearInterval(here); paper = now = at = view = null;
+  $("top").replaceChildren(h("b", {}, LOGO)); $("main").className = "start";
+  $("main").replaceChildren(h("div", {class: "box"}, h("h3", {}, what), h("p", {}, why)));
+}
+function locked() {  // the key of the window is made anew at every start of the program
+  over("This window is locked", "It shows manuscripts under review, and other people may use this computer, " +
+    "so it opens with a key that only waldoc itself brings. Start waldoc once more, and it opens the window. Nothing of your work is lost.");
+}
 
 // ---- the first page: the e-mail and the key, the manuscripts --------------------------------------------------------
 
@@ -131,17 +157,18 @@ const start = tried(async () => {
   paper = now = at = view = null;
   document.title = "waldoc"; location.hash = "";
   const state = await ask("state");
-  $("top").replaceChildren(h("b", {}, "waldoc"), h("span", {class: "name"}, "Where's the quote?"));
+  $("top").replaceChildren(h("b", {}, LOGO), h("span", {class: "name"}, "Where's the quote?"), h("div", {class: "rest"}, h("button", {onclick: quit, title: "Stop waldoc; your work is kept"}, "Quit")));
   $("main").className = "start";
   const email = h("input", {type: "email", required: true, value: state.email, autocomplete: "email", id: "email"});
   const key = h("input", {type: "text", placeholder: state.key ? "kept; type another to change it" : "you can leave it out", autocomplete: "off", spellcheck: "false", id: "key"});
   const settings = h("details", {class: "box", open: !state.email},
     h("summary", {}, state.email ? `Requests are signed ${state.email}; OpenAlex key: ${state.key ? "yes" : "no"}` : "Before the first manuscript"),
     h("p", {}, "waldoc looks up the cited works at Crossref, doi.org, Europe PMC, arXiv and OpenAlex and reads open papers " +
-      "at their sites. They ask that every request carry an e-mail. The manuscript and its phrases are never sent."),
+      "at their sites. They ask that every request carry an e-mail. What goes out is the entries of the list of references; " +
+      "of the rest of the manuscript nothing does, unless you have seen the words and say so."),
     h("form", {onsubmit: (e) => { e.preventDefault(); save(state.key && !key.value); }}, h("label", {}, "Your e-mail", email),
       h("label", {}, "OpenAlex key, free at ", h("a", {href: "https://openalex.org/settings/api", target: "_blank", rel: "noopener noreferrer"}, "openalex.org/settings/api"),
-        ". Without it, open copies outside PubMed Central and arXiv are hardly ever found.", key),
+        ". Without it, open copies outside PubMed Central and arXiv are hardly ever found; with it, waldoc also gets the texts that OpenAlex has read out of open PDFs, a hundred a day.", key),
       h("button", {class: "main", type: "submit"}, "Save")));
   const save = tried(async (same) => { await ask("settings", {email: email.value, key: key.value, same}); await start(); say("Saved on this computer"); });
   const pick = h("input", {type: "file", hidden: true, accept: ".pdf,.docx,.txt,.md", onchange: () => pick.files[0] && add(pick.files[0])});
@@ -153,7 +180,8 @@ const start = tried(async () => {
       await ask(`documents/${one.id}/remove`, {sure: true}); await start();
     })}, "Remove")));
   const shelf = h("div", {class: "box"}, drop, papers.length && h("div", {class: "papers"}, h("h3", {}, "Manuscripts on this computer"), papers));
-  $("main").replaceChildren(...(state.email ? [shelf, settings] : [settings, shelf]));
+  $("main").replaceChildren(...(state.email ? [shelf, settings] : [settings, shelf]), h("p", {class: "note about"}, `waldoc ${state.version}, free software under AGPL-3.0: `,
+    h("a", {href: "https://github.com/SergeyChere/waldoc", ...away}, "github.com/SergeyChere/waldoc"), `. Your manuscripts and answers are in ${state.waldoc}.`));
 });
 const add = tried(async (file) => {
   say("Reading the file\u2026", 600);
@@ -192,13 +220,13 @@ async function news(fresh) {  // what changed since: the sources that were read 
   if (fresh.layout !== paper.layout) {
     paper = await ask(mine(""));
     layout();
-    if (at) at = checks.find((one) => one.id === at.id) || checks.find((one) => one.phrase === at.phrase && one.cite === at.cite) || at;
+    if (at) at = checks.find((one) => same(one, at)) || checks.find((one) => one.phrase === at.phrase && one.cite === at.cite) || at;
   }
   if (at && at.source && was.sources[at.source] && fresh.sources[at.source] && JSON.stringify(was.sources[at.source]) !== JSON.stringify(fresh.sources[at.source])) await look(false);
   draw();
 }
 function layout() {  // the checks in their order, and the pages with the phrases on them
-  checks = Object.entries(paper.phrases).flatMap(([i, one]) => one.checks.map((check) => ({...check, phrase: +i})));
+  checks = Object.entries(paper.phrases).flatMap(([i, one]) => one.checks.map((check) => ({...check, phrase: +i, mute: one.mute})));
   const box = $("paper"), top = box.scrollTop;
   if (!paper.pages.length) {
     box.replaceChildren(h("div", {class: "text"}, paper.text.map((block) => h("p", {}, block.map(([words, i, unsure]) =>
@@ -243,13 +271,14 @@ async function hit(event) {  // a click on a page: a phrase that cites, or any o
   if (found && found.phrase !== undefined) meet(found.phrase, found);
 }
 async function meet(i, found) {  // the person has pointed at a phrase: its first check without an answer
-  if (now.measure && now.measure.next) return say("A measurement is under way: stop it first to walk about freely");
+  if (busy()) return walkedOff();
   walk = "new";
   const own = checks.filter((one) => one.phrase === i);
   if (own.length) return go(own.find((one) => !now.answers[one.id]) || own[0]);
   found = found || await tried(ask)(mine(`/phrase?phrase=${i}`));
   if (found) go({id: `bare-${i}`, phrase: i, source: "", cite: null, where: found.at, bare: true});
 }
+const walkedOff = () => { walk = "measure"; say("A measurement is under way: stop it first to walk about freely"); };
 function paint(root = $("paper")) {  // the phrases in the colours of the person's own answers
   if (!root) return;
   const looks = {};
@@ -285,7 +314,10 @@ function bring() {  // the phrase of the open check into sight
 
 async function go(one) {
   if (!one) return;
-  at = one; view = null; place = 0; near = false; side = "check"; typed = ""; fits = null; paused = 0;
+  if (busy() && one.id !== now.measure.next) return walkedOff();
+  tick();
+  at = one; view = null; place = 0; near = false; side = "check"; typed = ""; fits = null; paused = idle = 0;
+  count = 10; seen = 0; sought = ""; searched = [];
   $("panel").scrollTop = 0;
   bring(); draw();
   shownAt = performance.now();
@@ -294,25 +326,29 @@ async function go(one) {
 const look = tried(async (fresh) => {  // what the server knows of the open check
   const one = at;
   if (!one) return;
-  const found = await ask(mine(one.source ? `/view?phrase=${one.phrase}&source=${one.source}` : `/phrase?phrase=${one.phrase}`));
+  const found = await ask(mine(one.source ? `/view?phrase=${one.phrase}&source=${one.source}&count=${count}&said=${encodeURIComponent(sought)}` : `/phrase?phrase=${one.phrase}`));
   if (at !== one) return;
   view = found;
+  if (view.places && !view.said) seen = Math.max(seen, view.places.length);
+  if (view.said && !searched.includes(view.said)) searched.push(view.said);
   if (fresh || place >= (view.places || []).length) place = 0;
   draw();
   if (fresh) shownAt = performance.now();
 });
+const further = tried(async () => { if (!view || !view.more) return; place = view.places.length; count += 10; await look(false); });  // ten more places
+const search = tried(async (words) => { sought = words.trim(); place = 0; await look(false); });
 const answered = () => checks.filter((one) => now.answers[one.id]).length;
-const able = (one) => one.source && (now.sources[one.source].state !== "done" || now.sources[one.source].outcome === "read");  // it has places, or will
+const able = (one) => one.source && !one.mute && (now.sources[one.source].state !== "done" || now.sources[one.source].outcome === "read");  // it has places, or will
 function next(back) {  // the next check to look at, or the one before: first those with places, then what was put off, then the rest
   if (walk === "measure") {
-    if (now.measure && now.measure.next) return go(checks.find((one) => one.id === now.measure.next));
+    if (busy()) return go(checks.find((one) => one.id === now.measure.next));
     walk = "new"; at = view = null;
     return draw();
   }
-  const n = at ? checks.findIndex((one) => one.id === at.id) : -1;
+  const n = at ? checks.findIndex((one) => same(one, at)) : -1;
   const from = n >= 0 || !at ? n : checks.findIndex((one) => one.phrase > at.phrase) - (back ? 0 : 1);
   const turn = back ? [...checks.slice(0, Math.max(from, 0)).reverse(), ...checks.slice(from + 1).reverse()] : [...checks.slice(from + 1), ...checks.slice(0, Math.max(from, 0))];
-  const left = (one) => one.source && !now.answers[one.id] && !now.later.includes(one.id), put = (one) => now.later.includes(one.id);
+  const left = (one) => one.source && !one.mute && !now.answers[one.id] && !now.later.includes(one.id), put = (one) => now.later.includes(one.id);
   const ways = back ? [["", () => true]] : [["", (one) => left(one) && able(one)], ["These you put off", put],
     ["The sources of the rest could not be opened: open the paper yourself, or give the file", left]];
   if (walk === "later") ways.unshift(["", put]);
@@ -326,16 +362,19 @@ function next(back) {  // the next check to look at, or the one before: first th
 }
 const later = () => { walk = "later"; at = null; next(); };
 const answer = tried(async (said) => {
-  if (!at || !at.source || !view || pausedAt) return;
+  if (!at || !at.source || at.mute || !view || pausedAt) return;
   const one = at, spent = (performance.now() - shownAt) / 1000, picked = (view.places || [])[place];
   tick();
-  const body = {phrase: one.phrase, source: one.source, answer: said, spent, worked: worked / 1000, paused: paused / 1000, place: picked && said !== NOWHERE ? picked.n : null, sha256: view.sha256, apart: Boolean((view.apart || []).length)};
+  if (idle && busy() && now.measure.done < now.measure.checks.length && !confirm(`Nothing moved in this window for ${Math.round(idle / 60000)} minutes. Were you looking for the place all that time? ` +
+    "Press Cancel if it was a break: then it is left out.")) paused += idle;
+  const body = {phrase: one.phrase, source: one.source, answer: said, spent, worked: worked / 1000, paused: paused / 1000, place: picked && said !== NOWHERE ? picked.n : null, sha256: view.sha256, apart: Boolean((view.apart || []).length), seen, searched};
   worked = 0;
   const fresh = await ask(mine("/answer"), body);
   if (at === one) at = one;
   await news(fresh); next();
 });
 const undo = tried(async () => {
+  if (busy() && !now.measure.done) return say("Nothing to undo in this measurement yet");
   tick();
   const {back, ...fresh} = await ask(mine("/undo"), {worked: worked / 1000});
   worked = 0;
@@ -345,14 +384,14 @@ const undo = tried(async () => {
   go(checks.find((one) => one.phrase === back.phrase && one.source === back.source));
 });
 const putOff = tried(async () => {
-  if (!at || at.bare || walk === "measure") return;
+  if (!at || at.bare || at.mute || walk === "measure") return;
   const on = !now.later.includes(at.id);
   await news(await ask(mine("/later"), {check: at.id, on}));
   if (on) next(); else draw();
 });
-const measure = tried(async () => {
-  if (!now.measure) { await ask(mine("/measure"), {begin: true}); walk = "measure"; }
-  else if (now.measure.next && !confirm("Stop the measurement? The answers stay, its numbers do not.")) return;
+const measure = tried(async (again) => {  // to begin one, or its second look, or to stop
+  if (!now.measure || again === true) { await ask(mine(again === true ? "/second" : "/measure"), {begin: true}); walk = "measure"; }
+  else if (busy() && !confirm("Stop the measurement? The answers stay, its numbers do not.")) return;
   else { await ask(mine("/stop"), {stop: true}); walk = "new"; at = view = null; }
   await news(await ask(mine("/state")));
   if (walk === "measure") next();
@@ -383,6 +422,8 @@ const give = tried(async (file) => {
 });
 const forget = tried(async () => { await ask(mine("/forget"), {phrase: at.phrase, source: at.source, cite: at.cite}); await told({source: at.source}); });
 const again = tried(async () => { await ask(mine("/again"), {source: at.source}); await look(true); });
+const waiting = () => Object.keys(paper.sources).filter((key) => (now.sources[key] || {}).outcome === "unasked");  // for the person's word
+const agree = tried(async () => { const keys = waiting(); side = "sources"; await news(await ask(mine("/agree"), {sources: keys})); });
 
 // ---- the panel -------------------------------------------------------------------------------------------------------------
 
@@ -391,77 +432,98 @@ const WHY = {closed: "The paper is closed: no open copy is known.", "only-pdf": 
   "not-asked": "This does not look like a reference, so nothing of it was sent out. Name the source yourself.",
   address: "The manuscript gives a web address. Its owner, who may be the author, would see that somebody reads it; your e-mail is not sent there.",
   "not-found": "", pdf: "It is a PDF.", "refused-robots": "Its site does not let programs read it (robots.txt).",
-  "refused-tdm": "Its site reserves the text against reading by programs.", "refused-ai-opt-out": "Its site does not let programs read it.",
-  "too-little-text": "Its page holds hardly any text.", "site-busy": "Its site asked to come later.", "skipped-site-slow": "Its site asks for pauses of more than a minute."};
+  "refused-tdm": "Its site reserves the text against reading by programs.",
+  "too-little-text": "Its page holds hardly any text.", allowance: "OpenAlex keeps its text, but the hundred texts that it gives away a day are used up: open the manuscript again tomorrow.", "site-busy": "Its site asked to come later.", "skipped-site-slow": "Its site asks for pauses of more than a minute."};
 function draw() {
   if (!paper || !now) return;
   head(); paint();
   const panel = $("panel"), field = document.activeElement && document.activeElement.id === "other";
-  panel.replaceChildren(...[!paper.list && h("div", {class: "banner alarm bad"}, "No list of references was found in this manuscript. Click a phrase and name its source yourself."),
-    banner(), ...(side === "sources" ? sources() : at ? check() : intro())].filter(Boolean));
+  panel.replaceChildren(...[!paper.list && h("div", {class: "banner alarm bad"}, "No list of references was found in this manuscript. ", waiting().length && side !== "words" ?
+      ["Its text and its notes describe ", all(`${waiting().length} sources`), "."] : "Click a phrase and name its source yourself."),
+    banner(), ...(side === "sources" ? sources() : side === "words" ? consent() : at ? check() : intro())].filter(Boolean));
   if (field && $("other")) { $("other").focus(); $("other").setSelectionRange(typed.length, typed.length); }
   const on = panel.querySelector("li.on");
   if (on && place) on.scrollIntoView({block: "nearest"});
 }
 function head() {
   const [good, open] = paper.citations, pace = now.pace, left = now.later.length;
-  $("top").replaceChildren(h("b", {}, h("button", {class: "link", title: "All manuscripts", onclick: start}, "waldoc")), h("span", {class: "name", title: paper.name}, paper.name),
-    h("span", {}, `citations: ${good} resolved, `, open ? h("button", {class: "link", onclick: () => { walk = "new"; unresolved(); }}, `${open} not resolved`) : "0 not resolved"),
-    h("span", {}, `sources read: ${now.read} of ${now.of}`), h("span", {}, `answered: ${answered()} of ${checks.length}`),
-    left ? h("button", {class: "link", onclick: later}, `put off: ${left}`) : "",
+  $("top").replaceChildren(h("b", {}, h("button", {class: "link", title: "All manuscripts", onclick: start}, LOGO)), h("span", {class: "name", title: paper.name}, paper.name),
+    h("span", {}, `citations: ${good} resolved, `, open && !busy() ? h("button", {class: "link", onclick: () => { walk = "new"; unresolved(); }}, `${open} not resolved`) : `${open} not resolved`),
+    h("span", {title: "What waldoc could read of the sources"}, texts()), h("span", {}, `answered: ${answered()} of ${checks.filter((one) => !one.mute || now.answers[one.id]).length}`),
+    left && busy() ? h("span", {}, `put off: ${left}`) : left ? h("button", {class: "link", onclick: later}, `put off: ${left}`) : "",
     pace.answers ? h("span", {class: "pace", title: "Checks answered in the last ten minutes of work; pauses of more than three minutes are left out"},
       `${pace.answers} checked in ${pace.seconds >= 600 ? 10 : Math.max(1, Math.round(pace.seconds / 60))} min`) : "",
     h("div", {class: "rest"}, h("button", {onclick: () => { side = side === "sources" ? "check" : "sources"; draw(); }}, side === "sources" ? "Back to the phrase" : "References"),
-      h("button", {onclick: measure}, !now.measure ? "Measure" : now.measure.next ? "Stop measuring" : "Close the result"),
-      h("a", {href: `/api/${mine("/report")}`, target: "_blank", rel: "noopener"}, h("button", {tabindex: "-1"}, "Report"))));
+      h("button", {onclick: measure}, !now.measure ? "Measure" : busy() ? "Stop measuring" : "Close the result"),
+      h("a", {href: `/api/${mine("/report")}`, target: "_blank", rel: "noopener"}, h("button", {tabindex: "-1"}, "Report")), h("button", {onclick: quit, title: "Stop waldoc; your work is kept"}, "Quit")));
+}
+function texts() {  // what was looked for and what was found are two things
+  const kinds = ["full text", "abstract", "web page", "no text"].filter((kind) => now.texts[kind]).map((kind) => `${kind} ${now.texts[kind]}`);
+  return `sources: ${kinds.join(", ")}${now.read < now.of ? `${kinds.length ? ", " : ""}being read ${now.of - now.read}` : ""}`;
 }
 function unresolved() {
-  const n = at ? checks.findIndex((one) => one.id === at.id) : -1;
+  const n = at ? checks.findIndex((one) => same(one, at)) : -1;
   go([...checks.slice(n + 1), ...checks].find((one) => !one.source));
 }
 function banner() {
   const run = now.measure;
   if (!run) return "";
-  const half = (one) => one.median == null ? "no answers yet" : `median ${one.median} s (${one.answers} answers, ${one.not_found} not found)`;
+  const half = (one) => one.seconds == null ? "no answers yet" : `${one.seconds} s an answer (${one.answers} answers, ${one.not_found} not found)${one.again ? `; at a second look ${one.same} of ${one.again} stayed the same` : ""}`;
+  if (run.next && run.done === run.checks.length) return h("div", {class: "banner"}, `A second look: ${run.looked + 1} of ${run.second.length}. You have answered this one before. What do you say now, with the places and the whole text at hand?`);
   if (run.next) return h("div", {class: "banner"}, `Measurement: ${run.done + 1} of ${run.checks.length}. `, `${view && view.alone ? "Search the source yourself, as you always do." : "The places are shown."} `,
     h("button", {onclick: pause}, pausedAt ? "Go on" : "Pause"));
   return h("div", {class: "banner"}, h("b", {}, run.times ? `${run.times} times faster with the places` : "The measurement is over"), h("br"),
-    `With the places: ${half(run.shown)}.`, h("br"), `Alone: ${half(run.alone)}.`, h("br"), "The aim is at least 2 times.");
+    `With the places: ${half(run.shown)}.`, h("br"), `Alone: ${half(run.alone)}.`, h("br"), "The aim is at least 2 times. ",
+    !run.second.length && ["Speed says nothing of whether the answers are right. ", h("button", {onclick: () => measure(true)}, "Look at some of them once more")]);
 }
 const intro = () => [h("p", {}, "Read the manuscript. Click a highlighted phrase, or press ", h("kbd", {}, "N"), " for the first one, and the likeliest places of its source appear here."),
   h("p", {}, "A dotted frame marks what looks like a citation and could not be tied to a source. You can click any other phrase, too, and name its source."),
   h("button", {class: "main", onclick: () => { walk = "new"; next(); }}, "Begin with the first phrase"), h("div", {class: "other"}, help())];
 const help = () => h("div", {class: "note"}, [["1", "this place confirms the phrase"], ["2", "the source does not confirm it"],
-  ["3", "no such place found"], ["L", "put off"], ["U", "undo"], ["\u2191 \u2193", "pick a place"], ["Enter", "open the source there"], ["C", "its neighbours"], ["N P", "next, previous"], ["/", "name another source"]]
+  ["3", "the place is not among these"], ["M F", "ten more places, find words in the whole text"], ["L", "put off"], ["U", "undo"], ["\u2191 \u2193", "pick a place"], ["Enter", "open the source there"], ["C", "its neighbours"], ["N P", "next, previous"], ["/", "name another source"]]
     .map(([key, does]) => h("div", {}, h("kbd", {}, key), " ", does)));
 function check() {
   const own = checks.filter((one) => one.phrase === at.phrase), out = [];
   if (pausedAt) return [h("p", {}, "The clock stands still.")];
   if (own.length > 1 && !(view && view.alone)) out.push(h("div", {class: "tabs"}, own.map((one, n) => h("button",
-    {class: one.id === at.id ? "on" : "", onclick: () => (now.measure && now.measure.next) || go(one)},
+    {class: one.id === at.id ? "on" : "", onclick: () => go(one)},
     `${n + 1}: ${one.source ? label(one) : one.written} ${now.answers[one.id] ? glyph(now.answers[one.id]) : ""}`))));
   if (!view) return [...out, h("p", {class: "note"}, "\u2026")];
-  out.push(h("p", {class: "claim"}, view.claim));
+  out.push(h("p", {class: "claim"}, view.head && h("span", {class: "head"}, view.head), view.text));
   if (!at.source) return [...out, ...untied()];
   out.push(h("p", {class: "entry"}, view.label && `[${view.label}] `, view.entry, view.work && h("div", {}, h("b", {}, "By your choice: "), view.work)));
   if (view.alone) return [...out, h("p", {}, link()), keys()];
   out.push(...(view.wrong || []).map((what) => h("p", {class: "bad"}, "\u26a0 ", what)));
   out.push(...(view.notices || []).filter((one) => !(view.wrong || []).some((what) => what.startsWith(one.label))).map((one) => h("p", {class: "note"}, `${one.label} ${one.date}`)));
+  if (view.unfound) out.push(h("p", {class: "note"}, `${view.unfound}.`));
   if (view.doubt) out.push(h("p", {class: "bad"}, view.doubt));
   if (view.page) out.push(h("p", {class: "note"}, `The author names page ${view.page}. ${view.on ? "The places on it come first." : ""}`));
   if (view.state === "waiting" || view.state === "reading") out.push(h("p", {class: "note"}, view.title && `\u201c${view.title}\u201d. `, "The source is being read, before all the others\u2026"));
   else if (view.state === "none") out.push(h("p", {class: "note"}, "Nothing is looked up before you give an e-mail: click waldoc at the top left."));
+  else if (view.outcome === "unasked") out.push(h("p", {}, "The text itself describes this source and no list has it, so nothing of it was sent out. To look it up, these words would go to Crossref, signed with your e-mail:"),
+    h("p", {class: "query"}, view.query), h("p", {}, h("button", {onclick: again}, "Look it up at Crossref"), waiting().length > 1 && [" ", all(`all ${waiting().length} such sources`)]));
   else if (view.outcome !== "read") out.push(h("p", {}, view.outcome === "error" ? `The source could not be reached${view.note ? `: ${view.note}` : ""}. ` :
     `${WHY[view.outcome] ?? `The source could not be read (${view.note || view.outcome}).`} `,
     /error|busy|address/.test(view.outcome) && h("button", {onclick: again}, view.outcome === "address" ? "Read it now" : "Try again")));
   else out.push(h("p", {class: "note"}, "Read: ", view.given ? `your file, ${view.file}. ` : `${PARTS[view.part] || view.part}${view.where ? `, ${view.where}` : ""}. `,
     view.without && `${WHY[view.without] || ""} `, link()));
   if (view.outcome !== "read") out.push(h("p", {}, link()));
+  if (view.mute) return [...out, h("p", {class: "note"}, "The manuscript says nothing here in words, so there is nothing to check in the source."), keys(), other()];
   if (view.unreached && view.outcome !== "error") out.push(h("p", {class: "note"}, `${view.unreached}, so the reference is not fully checked. `, h("button", {onclick: again}, "Try again")));
-  if (view.apart && view.apart.length) out.push(h("p", {class: "hint"}, `The source may be about something else: ${view.apart[0]} of the ${view.apart[1]} others read share more words with the phrase.`));
-  if (view.places && !view.places.length) out.push(h("p", {}, "No sentence of the source shares a word with the phrase."));
-  if (view.places) out.push(h("ol", {class: "places"}, view.places.map(shown)));
+  if (view.apart && view.apart.length) out.push(h("p", {class: "hint"}, `The source may be about something else: ${view.apart[0]} of the ${view.apart[1]} others read share more words with the phrase. `,
+    h("small", {}, "This hint finds one wrong citation in seven or so, and is often wrong itself.", view.hinted[1] > 4 && ` Under it you have confirmed ${view.hinted[0]} of ${view.hinted[1]} sources so far.`)));
+  if (view.places && !view.places.length) out.push(h("p", {}, view.said ? "No sentence has all these words; try fewer, or their beginnings." : "No sentence of the source shares a word with the phrase."));
+  if (view.places) out.push(h("ol", {class: "places"}, view.places.map(shown)), ...looking());
   return [...out, keys(), other()];
+}
+function looking() {  // what there is to do before "not among these": further places, and the whole text
+  const field = h("input", {type: "text", id: "find", value: sought, placeholder: "words to find in its whole text", spellcheck: "false",
+    onkeydown: (e) => { if (e.key === "Enter") search(field.value); if (e.key === "Escape") field.blur(); }});
+  return [h("p", {class: "note"}, view.said ? [`${view.places.length === 50 ? "The first 50" : view.places.length} of its ${view.size} sentences have these words. `, h("button", {class: "link", onclick: () => search("")}, "Back to the closest places")] :
+      view.places.length < count && view.size > view.places.length ? `Of its ${view.size} sentences no other shares a word with the phrase.` :
+      [`The ${view.places.length} closest of its ${view.size} sentences. ${view.size > view.places.length ? `The right one is among the first ten about ${view.likely[10]} times of 100, among the first twenty ${view.likely[20]}.` : ""} `,
+        view.more && h("button", {onclick: further}, h("kbd", {}, "M"), " Show ten more")]),
+    h("div", {class: "find"}, h("kbd", {}, "F"), field)];
 }
 const label = (one) => { const source = paper.sources[one.source]; return source.label ? `[${source.label}]` : source.text.slice(0, 28) + (source.text.length > 28 ? "\u2026" : ""); };
 const away = {target: "_blank", rel: "noopener noreferrer"};  // the place is found on the page only in a tab of its own
@@ -476,16 +538,16 @@ function shown(one, n) {
     one.opens ? h("a", {href: one.opens, ...away, title: "Open the source at this place", onclick: pick}, words) : h("span", {class: "say", onclick: pick}, words),
     open && one.around[1] && h("p", {class: "near"}, one.around[1]),
     h("small", {}, one.page != null && `page ${one.page + 1}${one.number && one.number != one.page + 1 ? ` (printed ${one.number})` : ""}${one.named ? ", which the author names" : ""}`,
-      one.relays && h("span", {class: "hint", title: "It carries a reference of its own: look there for the finding itself"}, "passes on another work's finding"),
+      one.relays && h("span", {class: "hint", title: "It carries a reference: the finding may be taken from there"}, "cites another work"),
       h("button", {class: "link", onclick: () => { near = !(near && place === n); place = n; mark(); }}, open ? "hide the neighbours" : "its neighbours")));
 }
 function mark() { const list = $("panel").querySelector("ol.places"); if (list) { list.replaceChildren(...view.places.map(shown)); list.children[place].scrollIntoView({block: "nearest"}); } }
 function keys() {
   const said = now.answers[at.id], one = (key, what, does, code) => h("button", {class: code && said === code ? "said" : "", onclick: does}, h("kbd", {}, key), " ", what);
-  return h("div", {class: "keys"}, h("div", {class: "row"}, one("1", "Confirms", () => answer(CONFIRMS), CONFIRMS),
-      one("2", "Does not confirm", () => answer(DENIES), DENIES), one("3", "Not found", () => answer(NOWHERE), NOWHERE)),
-    h("div", {class: "row"}, one("U", "Undo", undo), !(now.measure && now.measure.next) && [
-      one("L", now.later.includes(at.id) ? "Not later" : "Later", putOff), one("P", "Previous", () => next(true)), one("N", "Next", () => next())]));
+  return h("div", {class: "keys"}, !at.mute && h("div", {class: "row"}, one("1", "Confirms", () => answer(CONFIRMS), CONFIRMS),
+      one("2", "Does not confirm", () => answer(DENIES), DENIES), one("3", view && view.places ? "Not among these" : "Not found", () => answer(NOWHERE), NOWHERE)),
+    h("div", {class: "row"}, one("U", "Undo", undo), !busy() && [
+      !at.mute && one("L", now.later.includes(at.id) ? "Not later" : "Later", putOff), one("P", "Previous", () => next(true)), one("N", "Next", () => next())]));
 }
 function untied() {
   const pick = at.choose && at.choose.length;
@@ -516,23 +578,36 @@ function other() {  // the way by hand, for any case
 function file() { const pick = h("input", {type: "file", accept: ".pdf,.docx,.txt,.md,.html", onchange: () => pick.files[0] && give(pick.files[0])}); pick.click(); }
 function sources() {  // the whole list, checked in the background
   const rows = Object.entries(paper.sources), bad = rows.filter(([key]) => (now.sources[key] || {wrong: []}).wrong.length);
+  const hand = rows.filter(([key]) => (now.sources[key] || {}).unfound);  // no reproach: most of them are books and the like
   const open = rows.filter(([key]) => (now.sources[key] || {}).unreached).length;
   const state = (one) => one.state !== "done" ? "being looked up" : one.outcome === "read" ? PARTS[one.part] || "your file" : one.outcome === "not-found" ? "" :
-    one.outcome === "address" ? "a web address, not opened yet" : "its text could not be opened";
-  const row = ([key, one]) => { const about = now.sources[key] || {state: "", wrong: []}, cited = checks.find((check) => check.source === key);
-    return h("button", {onclick: () => cited ? go(cited) : say("No phrase of the manuscript cites it")}, one.label && `[${one.label}] `, one.text,
-      h("div", {class: "note"}, [state(about), about.unreached && `not fully checked: ${about.unreached}`, !cited && "not cited in the text"].filter(Boolean).join("; ")), about.wrong.map((what) => h("div", {class: "bad"}, "\u26a0 ", what))); };
-  return [h("h3", {}, bad.length ? `Look at these: ${bad.length} of ${rows.length}` : `${rows.length} sources${now.read < now.of ? ", still being checked" : open ? "" : ", nothing wrong found"}`),
+    one.outcome === "address" ? "a web address, not opened yet" : one.outcome === "unasked" ? "described in the text, not looked up" : "its text could not be opened";
+  const row = ([key, one]) => { const about = now.sources[key] || {state: "", wrong: []};
+    const cited = checks.find((check) => check.source === key) || checks.find((check) => (check.choose || []).includes(key)), named = !cited && one.named;
+    const tied = cited ? !cited.source && "a citation that is not resolved may mean it" : named ? `no citation was tied to it, though its name stands in the text${named.page >= 0 ? `, page ${named.page + 1}` : ""}` : "not cited in the text";
+    return h("button", {onclick: () => cited ? go(cited) : named ? meet(named.phrase) : say("Neither a citation of it nor its author's name was found in the text")}, one.label && `[${one.label}] `, one.text,
+      h("div", {class: "note"}, [state(about), about.unreached && `not fully checked: ${about.unreached}`, tied].filter(Boolean).join("; ")), about.wrong.map((what) => h("div", {class: "bad"}, "\u26a0 ", what))); };
+  return [h("h3", {}, bad.length ? `Something is wrong with these: ${bad.length} of ${rows.length}` : `${rows.length} sources${now.read < now.of ? ", still being checked" : open ? "" : ", nothing wrong found"}`),
     open ? h("p", {class: "bad"}, `${open} could not be fully checked, for a service did not answer. waldoc asks again by itself.`) : "",
+    waiting().length ? h("p", {}, "Not looked up, for no list has them: ", all(`${waiting().length} described in the text`), ".") : "",
     h("div", {class: "list"}, bad.map(row)),
-    bad.length ? h("h3", {}, "The others") : "", h("div", {class: "list"}, rows.filter((one) => !bad.includes(one)).map(row))];
+    hand.length ? [h("h3", {}, `Not found at Crossref: ${hand.length}`), h("p", {class: "note"}, "That says nothing against them: many books, reports and web sites are not there. Check them by hand.")] : "", h("div", {class: "list"}, hand.map(row)),
+    bad.length + hand.length ? h("h3", {}, "The others") : "", h("div", {class: "list"}, rows.filter((one) => !bad.includes(one) && !hand.includes(one)).map(row))].flat();
+}
+
+const all = (words) => h("button", {class: "link", onclick: () => { side = "words"; draw(); }}, words);
+function consent() {  // the sources that the text describes, in the words that would go out
+  const keys = waiting();
+  return [h("h3", {}, `Described in the text, in no list: ${keys.length}`), h("p", {}, "Nothing of these was sent out. To look them up, the words below, and no others, would go to Crossref, signed with your e-mail."),
+    keys.map((key) => h("p", {class: "query"}, now.sources[key].query)), h("p", {}, keys.length ? h("button", {class: "main", onclick: agree}, keys.length > 1 ? `Look up all ${keys.length}` : "Look it up") : "", " ",
+      h("button", {onclick: () => { side = "check"; draw(); }}, "Not now"))].flat();
 }
 
 // ---- keys and the clock ------------------------------------------------------------------------------------------------------
 
 function tick() {  // work goes on from one movement to the next; a pause of more than three minutes is left out
   const t = performance.now();
-  if (!pausedAt && t - moved <= PAUSE) worked += t - moved;
+  if (!pausedAt) { if (t - moved <= PAUSE) worked += t - moved; else idle += t - moved; }
   moved = t;
 }
 for (const kind of ["pointermove", "pointerdown", "keydown", "wheel", "focus", "blur"]) addEventListener(kind, tick, {passive: true, capture: true});
@@ -549,9 +624,12 @@ addEventListener("keydown", (e) => {
   const does = {Digit1: () => answer(CONFIRMS), Digit2: () => answer(DENIES), Digit3: () => answer(NOWHERE), KeyL: putOff, KeyU: undo,
     KeyN: () => next(), KeyP: () => next(true), ArrowRight: () => next(), ArrowLeft: () => next(true),
     ArrowDown: () => step(1), ArrowUp: () => step(-1), KeyC: () => { near = !near; mark(); }, Slash: () => $("other") && $("other").focus(),
+    KeyM: further, KeyF: () => $("find") && $("find").focus(),
     Enter: () => { if (e.target.closest("button, a")) return false; const a = $("panel").querySelector("li.on a"); if (a) a.click(); }}[e.code.replace("Numpad", "Digit")];
   if (does && !(e.code.startsWith("Arrow") && !at) && does() !== false) e.preventDefault();
 });
+const here = setInterval(() => ask("here", {}).catch(() => {}), 45000);  // the page is open: a waldoc without a terminal stops when none is
+addEventListener("pagehide", () => navigator.sendBeacon("/api/here", new Blob(['{"closed": true}'], {type: "application/json"})));
 location.hash.length === 17 ? open(location.hash.slice(1)) : start();
 </script>
 </body>

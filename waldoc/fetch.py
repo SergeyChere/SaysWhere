@@ -160,7 +160,7 @@ class Web:
                 site.rules = None
                 return {"outcome": "error", "note": f"{host} did not answer for its rules (robots.txt)"}
         why = "skipped-site-slow" if rules.crawl_delay > self.patience else "refused-robots" if not rules.allows(address) else \
-            "refused-ai-opt-out" if rules.ai_opt_out(address) else "refused-tdm" if rules.tdm_reservation(parts.path or "/") == 1 else ""
+            "refused-tdm" if rules.tdm_reservation(parts.path or "/") == 1 else ""
         if why:
             return {"outcome": why, "note": rules.robots_note}
         with site.gate():
@@ -185,8 +185,7 @@ class Web:
         if why:
             return {"outcome": why}
         page = self._parse(answer, kind)
-        if answer.headers.get("tdm-reservation", "").strip() == "1" or "noai" in answer.headers.get("x-robots-tag", "").lower() \
-                or page.tdm_reservation == 1 or "noai" in page.robots:
+        if answer.headers.get("tdm-reservation", "").strip() == "1" or page.tdm_reservation == 1:
             return {"outcome": "refused-tdm"}
         if len(page.text) < 200:
             return {"outcome": "too-little-text"}

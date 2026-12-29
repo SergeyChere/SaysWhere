@@ -1,63 +1,112 @@
+<img src="waldoc/logo.png" alt="waldoc" width="400">
+
 # Where's the quote? Shows a reviewer the likeliest places in each cited paper.
 
 waldoc is a window for a peer reviewer. Open a manuscript (PDF, Word or text), click a phrase that cites something, and see the
 ten places of the cited paper that are closest to it; one more click opens the paper there. Whether the source bears the phrase
 out is for you to say: waldoc gives no verdicts, and there is no AI in it.
 
+![A manuscript, and beside it the places of the cited paper that are closest to a phrase](docs/check.png)
+
 ## Start
 
-It needs Python 3.11 or newer, on Windows or Linux, and a browser; Chrome jumps to a place in a PDF as well.
+Take the file for your system from the [releases](https://github.com/SergeyChere/waldoc/releases) and open it: the window appears
+in your browser, and nothing else is needed. The files are not signed yet, so your system will ask first. Windows: "More info",
+then "Run anyway". macOS: "Open Anyway" in System Settings, Privacy & Security. The file for Linux is an archive with one program.
+
+If there is no file for your system, it takes Python 3.11 or newer, on Windows, macOS or Linux:
 
     git clone https://github.com/SergeyChere/waldoc
     cd waldoc
     python -m waldoc          # on Windows a double click on waldoc.cmd does the same
 
-At the first start it puts the one library it needs (pypdfium2) into `~/.waldoc` and asks for two things:
+Then it puts the one library it needs (pypdfium2) into `~/.waldoc` at the first start.
+
+"Quit" at the top right stops waldoc. The program from the releases also stops by itself two minutes after its window was closed.
+Any browser will do; Chrome jumps to a place in a PDF as well.
+
+At the first start it asks for two things:
 
 - your e-mail, which signs the requests to Crossref, doi.org, Europe PMC, arXiv, OpenAlex and the sites of open papers;
 - a key of OpenAlex, free at <https://openalex.org/settings/api>. You can leave it out, but then open copies outside PubMed
-  Central and arXiv are hardly ever found.
+  Central and arXiv are hardly ever found. With it waldoc also gets the texts that OpenAlex has read out of open PDFs, about a
+  hundred a day.
 
 `python -m waldoc services` checks that all of them answer.
+
+## What it cannot do
+
+- It compares words, not meanings. The right sentence is among the ten places 63 times of 100, and a source in another language
+  than the manuscript shares no words with it.
+- It reads only what is open: PubMed Central, arXiv, the pages of open papers and the texts that OpenAlex keeps. A closed paper
+  you open yourself, or you give its file.
+- A scanned page is a picture to it, and an old Word file (.doc) it does not open. A table whose cells the file holds column by
+  column falls apart into paragraphs.
+- It takes some citations for something else, and something else for citations. The number at the top says how many it could not
+  tie to a source, and "References" which entries no citation was tied to.
 
 ## Check
 
 Drop a manuscript into the window. The sources are read in the background while you read. A check is a phrase and one of its
-sources: `1` this place confirms it, `2` the source does not, `3` no such place found; `U` takes the last answer back, `L` puts a
-phrase off. The arrows pick a place, `Enter` opens the paper there, `C` shows the sentences around it.
+sources: `1` this place confirms it, `2` the source does not, `3` the place is not among these; `U` takes the last answer back,
+`L` puts a phrase off. The arrows pick a place, `Enter` opens the paper there, `C` shows the sentences around it. A row of a
+table is one phrase, shown with the head of its table; numbers that stand there without a word are no check.
 
-Two hints may stand there; they compare words, and the answer is yours. "Passes on another work's finding": the place itself
-carries a reference. "The source may be about something else": of ten or more sources read, at least two thirds of the others
-share more words with the phrase. In 498 real papers 2 genuine citations of 100 got the second one, and 14 of 100 wrong ones.
+The right sentence is among the ten places 63 times of 100, and among twenty 77 times. So before you press `3`, `M` shows ten
+more and `F` finds words of your own in the whole text of the source. The report says how far it was looked for, never that the
+source has no such place.
 
-Pale phrases have a source that could not be opened: open the paper yourself, or give its file, and the places are looked for in
+Two hints may stand there; they compare words, and the answer is yours. "Cites another work": the place itself carries a
+reference, so the finding may be taken from there; the report says so beside what you confirmed. "The source may be about
+something else": of ten or more sources read in the manuscript's language, at least two thirds of the others share more words
+with the phrase. In 498 real papers 2 genuine citations of 100 got the second one, and 14 of 100 wrong ones: that it is not
+there proves nothing, and where it is, it is often wrong.
+
+At the top stands what could be read of the sources: "full text 15, abstract 6, web page 4, no text 19". Pale phrases have a
+source that could not be opened: open the paper yourself, or give its file, and the places are looked for in
 it. A dotted frame is a citation that could not be tied to a source. You can click any phrase and name its source: a number or a
 name from the list, a DOI, an address, a title, or a file. "References" shows what is wrong with the entries themselves: a DOI
-that does not exist or leads to another work, a retraction; when a service does not answer, it says so and asks again. "Report"
-is your own answers, ready to print or to copy.
+that does not exist or leads to another work, a retraction; when a service does not answer, it says so and asks again. What was
+only not found stands apart from that: many books, reports and web sites are neither at Crossref nor at OpenAlex, and it says
+nothing against them. "Report" is your own answers, ready to print or to copy:
+
+![The report: what is wrong with the references, what the source does not confirm, what was not looked at](docs/report.png)
 
 ## Measure
 
 At the top stands how many checks you answered in the last ten minutes of work. To see what the places are worth, open a
 manuscript, wait until its sources are read, and press "Measure": twenty checks are picked at random; in every other one the
-places are shown, in the rest you search the source yourself. At the end you see the median seconds of both and how many times
-faster the places made you. The aim is at least twice.
+places are shown, in the rest you search the source yourself. If nothing moves in the window for more than three minutes, it
+asks whether that was a break. At the end you see the usual seconds of an answer in both halves (the geometric mean) and how
+many times faster the places made you. The aim is at least twice. A second look at every "not found" and at a few other
+answers, with the places and the whole text at hand, tells how many of them stay the same.
 
 Every answer is a line in `~/.waldoc/answers.jsonl`: the DOI, the quote, the fingerprint of the text, the phrase, the answer, the
 hints, when the check was shown and when it was answered.
 
 ## What leaves the computer
 
-Only what is needed to find the cited works: their identifiers, titles and entries of the list. The manuscript, its phrases,
-your answers and the files that you give stay in `~/.waldoc`, and the window is served to this computer alone. A web address
-that the manuscript itself gives may belong to its author, who would see who reads it: waldoc opens it only when you say so, and
-without your e-mail. robots.txt and TDMRep are kept to; a site gets one page at a time, with 10 seconds between two.
+Only what is needed to find the cited works: the entries of the list of references, or what a reference manager wrote, and the
+numbers of works (DOI, PubMed, arXiv, OpenAlex). Of the rest of the manuscript nothing goes out unasked. A source that the text or a
+footnote describes in words, an interview, say, or the title of another paper, is shown to you first in exactly the words that
+would go to Crossref, and goes there only if you say so. The manuscript, its phrases, your answers and the files that you give
+stay in `~/.waldoc`.
+
+The window is served to this computer alone, and it opens with a key made anew at every start, so that nobody else with an
+account on the computer can look into it. If it says that it is locked, start waldoc once more.
+
+A web address that the manuscript itself gives may belong to its author, who would see who reads it: waldoc opens it only when
+you say so, and without your e-mail. robots.txt and TDMRep are kept to; a site gets one page at a time, with 10 seconds between
+two. What a site says to the crawlers that train AI is not said to waldoc, which has no AI in it.
 
 ## Tests
 
 `python -m unittest` takes seconds and no network; `python tests/browser.py` walks the reviewer's way in Chrome; `python
-tests/latex.py` reads a manuscript in 44 layouts. `python -m waldoc corpus` measures, on 2,441 citations that people checked
+tests/latex.py` reads a manuscript in 44 layouts and a table in 20. `python -m waldoc corpus` measures, on 2,441 citations that people checked
 (Citation-Integrity, Sarol and others, 2024), how often a sentence that they marked is among the first 1, 3, 5, 10 and 20 places:
-25, 42, 50, 63 and 77 times of 100.
+24, 42, 50, 63 and 77 times of 100.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to change it, [SECURITY.md](SECURITY.md) how to report a hole, [RELEASE.md](RELEASE.md)
+how the files for the releases are made.
 
 waldoc began as a part of Minga. Licence: AGPL-3.0-only.
