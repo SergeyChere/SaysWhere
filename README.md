@@ -52,6 +52,6 @@ TDMRep are kept to; a site gets one page at a time, with 10 seconds between two.
 `python -m unittest` takes seconds and no network; `python tests/browser.py` walks the reviewer's way in Chrome; `python
 tests/latex.py` reads a manuscript in 44 layouts. `python -m waldoc corpus` measures, on 2,441 citations that people checked
 (Citation-Integrity, Sarol and others, 2024), how often a sentence that they marked is among the first 1, 3, 5, 10 and 20 places:
-24, 39, 48, 61 and 76 times of 100.
+25, 42, 50, 63 and 77 times of 100.
 
 waldoc began as a part of Minga. Licence: AGPL-3.0-only.

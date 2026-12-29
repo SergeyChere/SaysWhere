@@ -55,6 +55,24 @@ class PdfTests(unittest.TestCase):
         page = column(["About a \x1cfth of the e\x1bort was \x10wasted\x11 on pages 5\x159."], 72, 700)
         self.assertEqual(documents.read("a.pdf", make_pdf([page])).text, "About a fifth of the effort was \u201cwasted\u201d on pages 5\u20139.")
 
+    def test_what_real_papers_do(self):
+        """An accent that the file sets after its line, a name broken at its hyphen, a power before a sign, a sign without
+        a name."""
+        lines = column(["We thank Nunez and Addison-", "Wesley for the dx^{2} = 4 and the ds^{2}/2, and well-", "known others.^{3} It is \x03 big."], 72, 700)
+        page = [lines[0], (72 + 58.6, 700, 10, "\u02dc"), *lines[1:]]
+        self.assertEqual(documents.read("a.pdf", make_pdf([page])).text, "We thank Nu\u00f1ez and Addison-Wesley for the dx^2 = 4 and the ds^2 /2, and wellknown others.[3] It is big.")
+
+    def test_entries_that_stand_apart(self):
+        """A list without numbers, initials before the names, the year at the end: an entry begins after a wider space."""
+        entries = [("A. B. Smith, C. Roe, and D. E. Poe. Aspirin after a stroke, seen from the town where the", "trial of the first year was held. Lancet, 5:1-9, 2010."), ("C. Roe. Walking.", "NIPS, 2011."),
+                   ("F. Lee and G. Kim. The nurses of the trial and the families that they called up twice in a", "Brain, 7(1), 2012."), ("H. Poe. Sleep.", "2013."), ("K. Zola. Soil and", "barley in the north. Agronomy, 2014.")]
+        lines, y = [(60, 740, 12, "It helps (Smith et al., 2010)."), (60, 700, 12, "References")], 670.0
+        for first, second in entries:
+            lines += [(60, y, 10, first), (74, y - 12, 10, second)]
+            y -= 32
+        reading = documents.read("a.pdf", make_pdf([lines]))
+        self.assertEqual(reading.text.split("References\n")[1].strip().split("\n"), [f"{first} {second}" for first, second in entries])
+
     def test_a_pdf_in_two_columns(self):
         reading = documents.read("article.pdf", ARTICLE)
         self.assertEqual(reading.text.split("\n"), [
@@ -265,6 +283,19 @@ class OtherTests(unittest.TestCase):
         self.assertEqual(documents.read("a.txt", cyrillic.encode("cp1251")).text, cyrillic)
         self.assertEqual(documents.read("a.txt", "A caf\ufb01 of \ufb01ne co\ufb00ee.\u00b9\u00b2 On 5 cm\u00b2.".encode("utf-8")).text,
                          "A caffi of fine coffee.[12] On 5 cm^2.")  # a ligature is its letters
+
+    def test_word_on_the_web(self):
+        """It names its parts document2.xml and footnotes2.xml, and says so in the file."""
+        whole = docx(paragraph("It helps.", '<w:r><w:footnoteReference w:id="2"/></w:r>'), footnotes=f'<w:footnote w:id="2">{paragraph("Smith A. Aspirin. Lancet 2001;1:1.")}</w:footnote>')
+        kind, moved = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", io.BytesIO()
+        with zipfile.ZipFile(io.BytesIO(whole)) as old, zipfile.ZipFile(moved, "w") as new:
+            new.writestr("_rels/.rels", f'<Relationships><Relationship Type="{kind}/officeDocument" Target="/word/document2.xml" Id="r1"/></Relationships>')
+            new.writestr("word/_rels/document2.xml.rels", f'<Relationships><Relationship Type="{kind}/footnotes" Target="footnotes2.xml" Id="r1"/></Relationships>')
+            for part in ("document", "footnotes"):
+                new.writestr(f"word/{part}2.xml", old.read(f"word/{part}.xml"))
+        reading = documents.read("a.docx", moved.getvalue())
+        self.assertEqual(reading.text, documents.read("a.docx", whole).text)
+        self.assertIn("Smith A. Aspirin.", reading.text)
 
     def test_what_is_refused(self):
         for name, data, why in (

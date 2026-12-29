@@ -449,8 +449,8 @@ function check() {
 }
 const label = (one) => { const source = paper.sources[one.source]; return source.label ? `[${source.label}]` : source.text.slice(0, 28) + (source.text.length > 28 ? "\u2026" : ""); };
 const away = {target: "_blank", rel: "noopener noreferrer"};  // the place is found on the page only in a tab of its own
-const link = () => [view.link && h("a", {href: view.link, ...away}, "Open the paper"), view.pdf && [" \u00b7 ", h("a", {href: view.pdf, ...away}, "open copy (PDF)")],
-  !view.alone && view.outcome !== "read" && view.state === "done" && [" \u00b7 ", h("button", {onclick: file}, "Give the file")]];
+const link = () => [view.link && h("a", {href: view.link, ...away}, "Open the paper"), view.pdf && h("a", {href: view.pdf, ...away}, "open copy (PDF)"),
+  !view.alone && view.outcome !== "read" && view.state === "done" && h("button", {onclick: file}, "Give the file")].filter(Boolean).flatMap((one, n) => n ? [" \u00b7 ", one] : [one]);
 function shown(one, n) {
   const words = []; let done = 0;
   for (const [a, b] of one.words) { words.push(one.text.slice(done, a), h("mark", {}, one.text.slice(a, b))); done = b; }

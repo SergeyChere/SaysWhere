@@ -307,16 +307,17 @@ class Parser:
         headings = [i + 1 for i, (_, line) in enumerate(lines) if HEADING.match(line) and any(l.strip() for _, l in lines[i + 1:])]
         if headings:
             return headings
-        best, run = None, []  # a list without a heading: [1], [2], [3], most of them with a year
+        best, run, last, other = None, [], 0, 0  # a list without a heading: [1], [2], [3], most of them with a year
         for i, (_, line) in enumerate(lines):
             entry = ENTRY.match(line) or BARE.match(line)
             number = int(next(g for g in entry.groups() if g and g.isdigit())) if entry else 0
-            if number and number == len(run) + 1:
-                run.append(i)
-            elif number == 1:
-                run = [i]
+            if number == 1:
+                run, last, other = [i], 1, 0
+            elif run and 0 < number - last <= 1 + 2 * (len(run) >= 5):  # a number may be read badly
+                run, last, other = [*run, i], number, 0
             elif line.strip() and run and not line[:1].isspace():
-                run = []
+                other += 1
+                run = run if len(run) >= 5 and other <= 2 else []
             if len(run) >= 3 and 2 * sum(bool(YEAR.search(lines[k][1]) or URL.search(lines[k][1])) for k in run) >= len(run):
                 best = run[0]
         return [] if best is None else [best]
@@ -345,7 +346,8 @@ class Parser:
         counts = {"square": sum(map(named, square)) - sum(map(named, above)), "raised": sum(map(named, above)),
                   "round": sum(named(m[1]) for m in ROUND.finditer(body) if not m[1].isdigit() or re.match(r"\s*(?:[.,;:]|$)", body[m.end():m.end() + 9])),
                   "glued": 0 if self.reading.at or raised else sum(named(m[1] or m[2]) for m in GLUED.finditer(body))}
-        self.squares = len(square)
+        apart = re.findall(r"(?<![\w)\]])\[(\d[\d,;\s\u2013-]*)\]", body)  # and not glued to a word, as in a program
+        self.squares = len(apart) if {1, 2} <= {n for one in apart for n in numbers_of(one)} else 0  # sources are counted from one
         best = max(counts, key=counts.get)
         return best if counts[best] else "square"
 
@@ -457,6 +459,8 @@ class Parser:
             add(*m.span(), "label", [{"found": self.checked([self.labels[inner.strip().lower()]], *m.span())}], closed=True)
             return
         items = self.numbers(said, shift)
+        if items is not None and (raised and self.is_label(*m.span(), start) or square and not raised and not self.meant(said, m.start())):
+            return
         if items is not None:
             label = inner.strip()
             if raised and not note and any(a == m.start() for a, *_ in self.reading.marks) and not (self.style == "raised" and label in self.labels):
@@ -499,6 +503,23 @@ class Parser:
         for part in re.finditer(r"(?:[^;]|(?<=\d);(?=\s*\d+\s*[(:]))+", said):
             items += self.part(part.group(), shift + part.start())
         add(*m.span(), "named", items, closed=True)
+
+    def is_label(self, a: int, b: int, start: int) -> bool:
+        """Whether a raised number is no source's: it stands before its text, as the number of an address does, or behind
+        a name in the line of the authors."""
+        before, line = self.text[start:a], self.text[start:].split("\n", 1)[0]
+        if not before.strip() or before[-1].isspace() and self.text[b:b + 1].isalpha():
+            return True
+        words = re.findall(r"[^\W\d_][\w'\u2019-]*", re.sub(r"\[[^\]]*\]", " ", line))
+        return len(words) > 1 and sum(w[0].islower() and w not in AND | PARTICLES for w in words) < 0.1 * len(words)
+
+    def meant(self, said: str, start: int) -> bool:
+        """Whether a number in square brackets may be a source's, and not a piece of a program or of a formula: "state[748]",
+        "C[, 2]", "[0, 1]"."""
+        most = max((int(label) for label in self.labels if label.isdigit()), default=0)
+        glued = start > 0 and (self.text[start - 1].isalnum() or self.text[start - 1] in "_)]")
+        return said.strip()[:1].isdigit() and (bool(most) or not (glued and self.found_list)) and (
+            not most or all(int(n) <= 3 * most + 50 for n in re.findall(r"\d+", said)[:1]))
 
     def counting(self, start: int) -> set[int]:
         """Where the paragraph that begins at `start` counts things in round brackets: "(1) to ask and (2) to tell" cites

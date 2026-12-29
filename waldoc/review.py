@@ -535,7 +535,7 @@ class Home:
     def set(self, email: str, key: str) -> None:
         """The e-mail that signs the requests, and the key of OpenAlex, "" to do without."""
         email, key = email.strip(), key.strip()
-        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or not re.fullmatch(r"[\w.-]*", key):
+        if not re.fullmatch(r"[!-?A-~]+@[!-?A-~]+\.[!-?A-~]+", email) or not re.fullmatch(r"[\w.-]*", key, re.A):
             raise ValueError("an e-mail address, please, and the key as OpenAlex shows it, or nothing")
         home.save(home.folder() / "settings.json", {"email": email, "openalex_key": key})
         self._begin()

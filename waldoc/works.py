@@ -159,37 +159,57 @@ def without_tags(text: str) -> str:
 
 def about(item: dict) -> dict:
     """What Crossref says of a work, plainly: its title, its first author, its year, its journal, its volume and page."""
-    first = next((a.get("family") or a.get("name") for a in item.get("author") or []), "") or ""
+    first, second = ([a.get("family") or a.get("name") or "" for a in item.get("author") or []] + ["", ""])[:2]
     year = (((item.get("issued") or {}).get("date-parts") or [[None]])[0] or [None])[0]
     names = [*(item.get("container-title") or []), *(item.get("short-container-title") or [])]
     page = str(item.get("page") or item.get("article-number") or "")
-    return {"title": " ".join(" ".join(item.get("title") or []).split()), "author": first, "year": year, "journal": " | ".join(names),
+    title = html.unescape(re.sub(r"<[^>]+>", " ", " ".join(item.get("title") or [])))
+    return {"title": " ".join(title.split()), "author": first, "second": second, "year": year, "journal": html.unescape(" | ".join(names)),
             "volume": str(item.get("volume") or ""), "page": re.split(r"[-\u2013,]", page)[0].strip()}
+
+
+def names(entry: str, author: str) -> bool:
+    return bool(re.search(r"(?<!\w)" + re.escape(plainly(author)) + r"(?!\w)", plainly(entry)))
 
 
 def same_people(work: dict, entry: str) -> bool | None:
     """Whether a reference names the first author of a work and its year, give or take one; None if no author is known."""
     if not work["author"]:
         return None
-    near = not work["year"] or any(str(y) in entry for y in (work["year"] - 1, work["year"], work["year"] + 1))
-    return near and bool(re.search(r"(?<!\w)" + re.escape(plainly(work["author"])) + r"(?!\w)", plainly(entry)))
+    return (not work["year"] or any(str(y) in entry for y in (work["year"] - 1, work["year"], work["year"] + 1))) and names(entry, work["author"])
 
 
 def same_place(work: dict, entry: str) -> bool:
     """Whether a reference gives a work's volume and first page and names its journal, each word of the journal's short
-    name beginning a word of the long one: "N Engl J Med"."""
-    numbers = set(re.findall(r"[A-Za-z]?\d+", entry))
-    if not work["volume"] or not work["page"] or work["volume"] not in numbers or not numbers & {work["page"], work["page"].lstrip("eE")}:
+    name beginning a word of the long one: "N Engl J Med". In a journal whose every paper begins at page 1 the page says
+    little, and the second author has to stand there too."""
+    numbers, page = set(re.findall(r"\w*\d\w*", entry.lower())), work["page"].lower()
+    if not work["volume"] or work["volume"].lower() not in numbers or not numbers & {page, page.lstrip("e"), page.rstrip("abcdefgh")} - {""}:
+        return False
+    if page == "1" and not (work["second"] and names(entry, work["second"])):
         return False
     whole = [w for w in WORD.findall(plainly(work["journal"])) if len(w) > 2]
     written = [w for w in WORD.findall(plainly(entry)) if w.isalpha()]
     return any(w == name or (len(w) > 2 and name.startswith(w)) for w in written for name in whole)
 
 
+def is_titled(work: dict, entry: str) -> bool:
+    """Whether a reference gives a title of a word or two as a title, with a stop before it and after it."""
+    title = r"\W+".join(map(re.escape, WORD.findall(plainly(work["title"]))))
+    return len(title) > 4 and bool(re.search(rf"[.:)\"\u201c]\s*{title}\s*[.,?!\"\u201d]", plainly(entry)))
+
+
+def in_latin(text: str) -> bool:
+    letters = [c for c in text if c.isalpha()]
+    return 2 * sum(c < "\u0250" for c in letters) >= len(letters)
+
+
 def is_other(work: dict, entry: str) -> bool:
-    """Whether a reference describes another work: neither the title nor the first author stands in it."""
-    want, have = words(work["title"]), words(entry)
-    return bool(entry) and len(have) >= 5 and len(want) >= 3 and len(want & have) < 0.5 * len(want) and same_people(work, entry) is not True
+    """Whether a reference describes another work: neither the title nor the first author stands in it. A work whose title
+    is kept in another alphabet than the reference cannot be told."""
+    want, have, people = words(work["title"]), words(entry), same_people(work, entry)
+    return len(have) >= 5 and people is not True and len(want & have) < 0.5 * len(want) and (people is False or len(want) >= 3) \
+        and in_latin(entry) == in_latin(work["title"])
 
 
 class Service:
@@ -285,6 +305,8 @@ class Works:
             want = words(one["title"])
             if len(want) >= 3 and len(want & have) >= 0.85 * len(want) and (
                     len(want & have) >= 0.9 * len(have) if titled else same_people(one, entry) is not False):
+                return {**item, "by": "title"}
+            if len(want) < 3 and not titled and same_people(one, entry) and is_titled(one, entry):
                 return {**item, "by": "title"}
         for item in items:
             one = about(item)

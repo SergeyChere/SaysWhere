@@ -288,7 +288,7 @@ class WindowTests(ReviewCase):
         self.assertEqual((status, body, headers["Content-Type"]), (200, b"A text of plain words, long enough.", "text/plain; charset=utf-8"))
         self.assertIn(b"Citations of my paper.pdf", self.ask(at + "/report")[1])
         for path, body, status in (("/api/documents/0123456789abcdef", None, 404), (at + "/nothing", None, 404), (at + "/view?phrase=999&source=x", None, 400), (at + "/pages/99", None, 400),
-                                   (at + "/answer", {"phrase": i, "source": one["source"], "answer": "maybe"}, 400), (at + "/choose", {"phrase": i, "said": ""}, 400), ("/api/settings", {"email": "nobody"}, 400)):
+                                   (at + "/answer", {"phrase": i, "source": one["source"], "answer": "maybe"}, 400), (at + "/choose", {"phrase": i, "said": ""}, 400), ("/api/settings", {"email": "nobody"}, 400), ("/api/settings", {"email": "\u0438@b.cd"}, 400)):
             self.assertEqual(self.ask(path, body)[0], status, path)
         self.assertEqual(self.ask("/api/documents", b"\x00\x01\x02 no text", name="a.bin")[0], 400)
         self.assertEqual(self.ask(at + "/remove", {"sure": True})[0], 200)

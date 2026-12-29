@@ -7,7 +7,7 @@ import unittest
 
 from waldoc.sentences import GAP
 from waldoc.works import Works, identifiers, jats_text, link_of
-from tests.sites import CONTACT, JATS, Services
+from tests.sites import CONTACT, JATS, Services, record
 
 
 class TextTests(unittest.TestCase):
@@ -66,6 +66,17 @@ class WorksTests(unittest.TestCase):
             self.assertEqual((work["found"], work.get("why")), (False, why), entry)
         other = self.resolved("Nobody C. Exercise halves recurrent stroke: a cohort study. Stroke 2022. doi:10.1000/barley")
         self.assertEqual((other["found"], other.get("other"), other["title"]), (True, True, "Soil acidity and the growth of barley in northern Finland"))
+
+    def test_what_cannot_be_told(self):
+        """A title in another alphabet; a title of one word; a page with a letter; papers that all begin at page 1."""
+        self.assertFalse(self.resolved("\u0418\u0432\u0430\u043d\u043e\u0432 \u0418. \u0418. \u0421\u043e\u043d \u0438 \u0440\u0435\u0447\u044c \u0443 \u0432\u0437\u0440\u043e\u0441\u043b\u044b\u0445. \u0412\u043e\u043f\u0440\u043e\u0441\u044b, 2017. doi:10.1000/good").get("other"))
+        self.services.known.update({"10.1000/short": record("Torticollis", "Simmons", 1915, "JAMA", "JAMA", "64", "645a"), "10.1000/one": record("A first", "Wang", 2021, "Aerospace", "Aerosp", "2021", "1-12"),
+                                    "10.1000/two": {**record("Sleep in space", "Wang", 2021, "Aerospace", "Aerosp", "2021", "1-9"), "author": [{"family": "Wang"}, {"family": "Zhou"}]}})
+        self.assertEqual(self.resolved("Simmons HJ. Torticollis. JAMA 1915;64:645.")["ids"].get("doi"), "10.1000/short")
+        self.assertFalse(self.resolved("Simmons HJ. A cure for torticollis in horses. The Lancet 1915;7:12.")["found"])
+        self.assertEqual(self.resolved("HJ Simmons, JAMA 64, 645 (1915)")["ids"].get("doi"), "10.1000/short")
+        self.assertEqual(self.resolved("W. Wang, Q. Zhou, Aerosp. 2021, 1 (2021)")["ids"].get("doi"), "10.1000/two")
+        self.assertNotEqual(self.resolved("W. Wang, B. Roe, Aerosp. 2021, 1 (2021)")["ids"].get("doi"), "10.1000/two")
 
     def test_a_source_without_a_title(self):
         """By its first author, journal, year, volume and first page: all of them must agree."""

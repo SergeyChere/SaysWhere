@@ -53,9 +53,11 @@ ACCENTS = {"\u00a8": "\u0308", "\u00b4": "\u0301", "`": "\u0300", "\u02c6": "\u0
 # its encodings keep where other files have no letter.
 LATEX = dict(zip([*range(0x0B, 0x10), *range(0x1B, 0x20), *range(0x10, 0x17)],
                  "\ufb00\ufb01\ufb02\ufb03\ufb04" * 2 + "\u201c\u201d\u201e\u00ab\u00bb\u2013\u2014"))
+SYMBOLS = {0xF000 + code: chr(code) for code in range(0x21, 0x7F) if not chr(code).isalpha()}  # of Word's font of symbols
 PDFIUM = threading.RLock()  # PDFium is not made for several threads at once
-# How an entry by author and year begins: "Smith, J.", "Smith JP," or whatever stands before "(2020)"
-AUTHOR = re.compile(r"[^\W\d_][\w'\u2019-]+,?\s+(?:[^\W\d_a-z]\.|[A-Z]{1,3}[,.\s]|\()|[^\W\d_](?:[^.:;()]|(?<=\b[A-Z])\.){2,150}?[\s,.]\(?(?:19|20)\d\d[a-z]?\)?[.:,]")
+# How an entry by author and year begins: "Smith, J.", "Smith JP,", "J. P. Smith," or whatever stands before "(2020)"
+AUTHOR = re.compile(r"[^\W\d_][\w'\u2019-]+,?\s+(?:[^\W\d_a-z]\.|[A-Z]{1,3}[,.\s]|\()|(?:[^\W\d_a-z]\.[ -]?){1,4}\s*[^\W\d_][\w'\u2019-]+(?:[,.]|\s+and\b|\s+[^\W\d_a-z])|"
+                    r"[^\W\d_](?:[^.:;()]|(?<=\b[A-Z])\.){2,150}?[\s,.]\(?(?:19|20)\d\d[a-z]?\)?[.:,]")
 HEADING = re.compile(r"^\s{0,3}(?:#{1,6}\s*)?(?:\*\*|__)?\s*(?:(?:\d{1,3}|[IVX]{1,5})[.)]?\s+)?"
                      r"(?:r ?eferences(?: and notes| cited)?|notes and references|reference list|list of references|b ?ibliography|works cited|"
                      r"literature(?: cited)?|sources|citations|(?:\u0441\u043f\u0438\u0441\u043e\u043a (?:\u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u043d\u043e\u0439 |\u0446\u0438\u0442\u0438\u0440\u0443\u0435\u043c\u043e\u0439 )?)?\u043b\u0438\u0442\u0435\u0440\u0430\u0442\u0443\u0440[\u0430\u044b]|\u0431\u0438\u0431\u043b\u0438\u043e\u0433\u0440\u0430\u0444\u0438\u044f|"
@@ -175,7 +177,7 @@ def power_follows(before: str) -> bool:
     after a bracket that closes a formula rather than words: (n - 1) squared, but not (2019) or (see below)."""
     if not before or before[-1].isspace():
         return False
-    last = before[-1]
+    last = before.rstrip("\u0300\u0301\u0302\u0303\u0304\u0307\u0308\u20d7")[-1:] or " "  # a letter with a hat is a letter
     if last.isdigit() or "\U0001D400" <= last <= "\U0001D7FF":
         return True
     if last.isalpha():
@@ -188,10 +190,11 @@ def power_follows(before: str) -> bool:
     return False
 
 
-def raised(before: str, text: str) -> str:
+def raised(before: str, text: str, after: str = "") -> str:
     """A run of raised characters as text, after what stands before it: a power becomes "^2" (a number with a sign
-    is one wherever it stands), the numbers of sources become "[12]", anything else stays as it is."""
-    if POWER.fullmatch(text) and (not text[0].isdigit() or power_follows(before)):
+    is one wherever it stands, and so is one before a sign), the numbers of sources become "[12]", anything else stays as
+    it is."""
+    if POWER.fullmatch(text) and (not text[0].isdigit() or after[:1] in tuple("=+\u2212\u00d7\u00b1<>\u2264\u2265/\u221d\u223c\u2248") or power_follows(before)):
         return "^" + text.replace("\u2212", "-").replace("\u2013", "-")
     return f"[{text}]" if any(ch.isdigit() for ch in text) and CITED.fullmatch(text) else text
 
@@ -277,12 +280,12 @@ def written(line: list, main: float, base: float) -> tuple[str, list[int]]:
     run: list[tuple[str, int]] = []
     said, broken = "", False  # what stands before, as the file writes it: a letter of mathematics tells a power
 
-    def end_run() -> None:
+    def end_run(after: str = "") -> None:
         nonlocal said
         text = "".join(c for c, _ in run)
         inside = run[:len(text.rstrip())]
         if inside:
-            mark = raised(said, text.rstrip())
+            mark = raised(said, text.rstrip(), after)
             if mark.startswith("^"):
                 inside = [("^", NOWHERE), *((c, i) for c, (_, i) in zip(mark[1:], inside))]
             elif len(mark) > len(inside):
@@ -303,7 +306,7 @@ def written(line: list, main: float, base: float) -> tuple[str, list[int]]:
             run.append((" ", NOWHERE))
         else:
             closes = bool(run) and c.text in ".,;:)]"  # a mark right after a raised number stands next to it
-            end_run()
+            end_run(c.text)
             if broken and not closes:
                 out.append((" ", NOWHERE))
                 said += " "
@@ -328,19 +331,23 @@ def written(line: list, main: float, base: float) -> tuple[str, list[int]]:
 
 def accented(line: list) -> list:
     """The line with an accent that the file sets beside its letter put on it: LaTeX's older fonts have no letter with
-    an accent, and "Muller" with its two dots comes as the dots, then the u under them."""
-    out: list = []
-    for c in line:
-        if c is not None and c.text.isalpha():
-            k = next((k for k in range(len(out) - 1, max(-1, len(out) - 4), -1) if out[k] is not None and out[k].text.strip()), None)
-            mark = out[k] if k is not None else None
-            if mark is not None and mark.text in ACCENTS and mark.left < c.right and c.left < mark.right:
-                whole = unicodedata.normalize("NFC", ("i" if c.text == "\u0131" else c.text) + ACCENTS[mark.text])
-                if len(whole) == 1:
-                    out[k:] = [c._replace(text=whole)]
-                    continue
-        out.append(c)
-    return out
+    an accent, and "Muller" with its two dots comes as the dots and the u under them, near one another or not."""
+    out = list(line)
+    for k, mark in enumerate(line):
+        if mark is None or mark.text not in ACCENTS:
+            continue
+        middle = (mark.left + mark.right) / 2
+        under = [n for n, c in enumerate(out) if c is not None and len(c.text) == 1 and c.text.isalpha() and c.text not in ACCENTS
+                 and c.left < mark.right and mark.left < c.right]
+        for n in sorted(under, key=lambda n: abs((out[n].left + out[n].right) / 2 - middle))[:1]:
+            whole = unicodedata.normalize("NFC", ("i" if out[n].text == "\u0131" else out[n].text) + ACCENTS[mark.text])
+            if len(whole) == 1:
+                out[n], out[k] = out[n]._replace(text=whole), mark._replace(text="")
+                # PDFium parts the letters around an accent that it finds out of its place
+                for side in (k - 1, k + 1):
+                    if 0 <= side < len(out) and out[side] is not None and out[side].place == NOWHERE and not out[side].text.strip():
+                        out[side] = out[side]._replace(text="")
+    return [c for c in out if c is None or c.text]
 
 
 def page_lines(textpage, raw, number: int, frame, height: float, places: list) -> list[Line]:
@@ -354,6 +361,8 @@ def page_lines(textpage, raw, number: int, frame, height: float, places: list) -
     def close() -> None:
         whole = accented(line)
         real = [c for c in whole if c is not None and c.text.strip()]
+        # PDFium marks a word broken at the line's end so; anywhere else it is a sign that the file does not name
+        whole = [c._replace(text=" ") if c is not None and c.text == "\x02" and c is not real[-1] else c for c in whole]
         if real:
             main = Counter(round(c.size, 1) for c in real).most_common(1)[0][0]
             base = Counter(round(c.base, 1) for c in real if round(c.size, 1) == main).most_common(1)[0][0]
@@ -383,7 +392,8 @@ def page_lines(textpage, raw, number: int, frame, height: float, places: list) -
             if line:
                 line.append(None if character in "\r\n" else Char(" ", 0.0, 0.0, 0.0, 0.0, NOWHERE))
             continue
-        character = LATEX.get(code, character)
+        if code != 2 and unicodedata.category(character) in ("Cc", "Co"):  # a letter that the file does not name
+            character = LATEX.get(code) or SYMBOLS.get(code) or " "
         size = raw.FPDFText_GetFontSize(textpage, i)
         if raw.FPDFText_GetMatrix(textpage, i, ctypes.byref(matrix)):
             across, up = math.hypot(matrix.a, matrix.b), math.hypot(matrix.c, matrix.d)
@@ -458,22 +468,28 @@ def joined(first: tuple[str, list], line: tuple[str, list]) -> tuple[str, list]:
     text, at = first
     if not text:
         return line
-    if text[-1:] in HYPHENS and len(text) > 1 and text[-2].isalpha() and line[0][:1].islower():
-        text, at = text[:-1], at[:-1]
+    if text[-1:] in HYPHENS and len(text) > 1 and text[-2].isalpha() and line[0][:1].isalnum():
+        if line[0][0].islower():
+            text, at = text[:-1], at[:-1]
+        elif text[-1] != "-":  # a name of two parts, or a letter and a number: Addison-Wesley, COVID-19
+            text = text[:-1] + "-"
     elif not (text[-1:] in "-\u2013" and text[-2:-1].isdigit() and line[0][:1].isdigit()):  # a range of pages, 11-19, goes on
         text, at = text + " ", at + [NOWHERE]
     return text + line[0], at + line[1]
 
 
-def footnotes(lines: list[Line], body: float) -> tuple[list[Line], list[tuple[str, tuple]]]:
+def footnotes(lines: list[Line], body: float, last: int | None = None) -> tuple[list[Line], list[tuple[str, tuple]]]:
     """A page's lines without its footnotes, and the footnotes, each with its label: lines smaller than the text's at the
-    foot of a column, the first of them beginning with a mark."""
+    foot of a column, the first of them beginning with a mark. A number in brackets of the file's own begins an entry of a
+    list and no footnote. Beside a list, whose entries look much the same, only the footnote after the `last` one counts."""
     rest: list[Line] = []
     notes: list[tuple[str, tuple]] = []
     i = 0
     while i < len(lines):
         first = lines[i]
         mark = NOTE.match(first.text)
+        if mark and (mark[1] and first.at[0] != ABOVE or last is not None and (first.at[0] != ABOVE or mark[1] != str(last + 1))):
+            mark = None
         j = i + 1
         while j < len(lines) and lines[j].size < 0.95 * body and lines[j].base < lines[j - 1].base + 0.002:
             j += 1
@@ -597,19 +613,58 @@ def moved_right(line: Line, lines: list[Line]) -> bool | None:
 
 def entries_begin(pages: list[list[Line]]) -> bool | None:
     """Where the entries of a list without numbers begin: at the edge, their other lines moved right (False), or moved
-    right themselves (True); None where nothing tells."""
+    right themselves (True); None where nothing tells. The first line of the list begins an entry, unless the others say
+    clearly otherwise."""
     seen: dict = {True: [0, 0], False: [0, 0], None: [0, 0]}
-    before, listed = "", False
+    before, listed, first = "", False, None
     for lines in pages:
         for l in lines:
             if listed:
                 moved = moved_right(l, lines)
+                first = moved if not sum(seen[k][0] for k in seen) else first
                 seen[moved][0] += 1
-                seen[moved][1] += bool(AUTHOR.match(l.text)) and before[-1:] in ".)" or before[-1:].isdigit()
+                seen[moved][1] += (before[-1:] in ".)" or before[-1:].isdigit()) and bool(AUTHOR.match(l.text))
             listed, before = listed or bool(HEADING.match(l.text)), l.text
     if seen[True][0] < 2 or not seen[False][0]:
         return None
-    return seen[True][1] / seen[True][0] > seen[False][1] / seen[False][0]
+    share = {moved: good / whole for moved, (whole, good) in seen.items() if whole}
+    return first if first is not None and 2 * share[first] >= share[not first] else share[True] > share[False]
+
+
+def entries_parted(pages: list[list[Line]]) -> float:
+    """The space between two lines, in shares of the page, above which an entry begins in a list whose entries stand a
+    little apart; 0.0 for a list whose lines are all as far from one another."""
+    gaps, before = [], None
+    for l, lines in ((l, lines) for lines in pages for l in lines):
+        if before is not None and lines is before[1] and abs(l.left - before[0].left) < 60 and 0 < before[0].base - l.base < 0.1:
+            gaps.append(before[0].base - l.base)
+        before = (l, lines) if before is not None or HEADING.match(l.text) else None
+    gaps = sorted(gaps[1:])
+    usual = gaps[len(gaps) // 5] if gaps else 0.0
+    wide = [gap for gap in gaps if 1.25 * usual < gap < 3 * usual]
+    return 1.2 * usual if len(wide) >= 3 and len(wide) > 0.12 * len(gaps) else 0.0
+
+
+def list_without_heading(pages: list[list[Line]]) -> tuple[int, int] | None:
+    """The page and the line where a list of references begins that has no heading, as physicists print it: the first of
+    five lines or more that begin with [1], [2], [3], each soon after the last; None if there is a heading."""
+    first, number, since, count, best = None, 0, 0, 0, None
+    for n, lines in enumerate(pages):
+        for i, l in enumerate(lines):
+            if HEADING.match(l.text):
+                return None
+            entry, since = ENTRY.match(l.text), since + 1
+            if not entry or not entry[1] or l.at[0] == ABOVE:
+                continue
+            if entry[1] == "1":
+                first, count = (n, i), 1
+            elif first and since <= 15 and 0 < int(entry[1]) - number <= 3:
+                count += 1
+            else:
+                continue
+            number, since = int(entry[1]), 0
+            best = first if count >= 5 else best
+    return best
 
 
 def word_width(line: Line, reading: Reading, page: int) -> float:
@@ -627,13 +682,14 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
     size = 0.0  # of the letters of its entries
     before = None  # the line before: (left, whether it ran to the right edge of its column, size, right)
     unfinished = None  # a paragraph of the text that a figure or a table interrupted
-    edges, begin = right_edges(pages, body), entries_begin(pages)
+    edges, begin, bare_list, parted = right_edges(pages, body), entries_begin(pages), list_without_heading(pages), entries_parted(pages)
     for n, lines in enumerate(pages):
-        if not references:
-            heading = next((i for i, l in enumerate(lines) if HEADING.match(l.text)), len(lines))
-            kept, found = footnotes(lines[:heading], body)
-            lines = kept + lines[heading:]
-            notes += [(label, text, n) for label, text in found]
+        heading = 0 if references else next((i for i, l in enumerate(lines) if HEADING.match(l.text) or (n, i) == bare_list), len(lines))
+        kept, found = footnotes(lines[:heading], body)
+        listed, later = footnotes(lines[heading:], body, max((int(label) for label, *_ in [*notes, *found] if label.isdigit()), default=0))
+        begins = len(kept) if (n, heading) == bare_list else -1
+        lines = kept + listed
+        notes += [(label, text, n) for label, text in found + later]
         linked = led_to(lines, [(x, y) for _, _, (to, x, y) in (k for k in links if isinstance(k[2], tuple)) if to == n and y is not None], reading.pages[n])
         for i, l in enumerate(lines):
             # this line's column, by the lines of its size that begin near it; a title may run across columns
@@ -651,10 +707,11 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
             if references and size and (l.size > 1.08 * size or LEGEND.match(l.text)) and (before is None or not before[1] or i == 0):
                 references, before = False, None  # the text again, and perhaps another list after it
                 out.append(empty)
-            if HEADING.match(l.text):
+            if HEADING.match(l.text) or i == begins:
                 references, following, size, before, unfinished = True, 1, 0.0, None, None
-                out += [empty, line, empty]
-                continue
+                out += [empty, line, empty] if i != begins else [empty]
+                if i != begins:
+                    continue
             last = next((i for i in range(len(out) - 1, -1, -1) if out[i][0]), None)
             if references:  # an entry begins with its number, or at the left edge after a line that ended short
                 # or stood further right, or with an author after a full stop; a line moved right from the edge
@@ -663,16 +720,21 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
                 dash = out[-1][0][-1:] in "-\u2013" and bool(out[-1][0])
                 entry, unmarked = ENTRY.match(l.text) or LABELLED.match(l.text), bare(l.text, following)
                 following = following + 1 if unmarked else 0 if entry and following == 1 else following
-                if before is None or i in linked or ((entry or unmarked) and not dash) or (
+                gap = lines[i - 1].base - l.base if parted and i > 0 and before is not None and near else 0.0
+                if gap > 0 and following == 1 and i not in linked:
+                    starts = gap > parted
+                else:
+                    starts = before is None or i in linked or ((entry or unmarked) and not dash) or (
                         begin is not None and following == 1 and not dash and moved_right(l, lines) is begin) or (
                         begin is not True and l.left - margin < 5 and not dash and (
-                        not before[1] or (near and l.left < before[0] - 5)
-                        or (out[-1][0][-1:] == "." and AUTHOR.match(l.text)))):
+                            not before[1] or (near and l.left < before[0] - 5)
+                            or (out[-1][0][-1:] == "." and AUTHOR.match(l.text))))
+                if starts:
                     out.append(line)
                 else:
                     out[-1] = joined(out[-1], line)
             elif last is not None and before is not None and abs(l.size - before[2]) < 0.1 * l.size and not CAPTION.match(l.text) and (
-                    before[1] or (out[last][0][-1] not in ENDS and l.text[:1].islower())):
+                    before[1] or (out[last][0][-1] not in ENDS and (l.text[:1].islower() or out[last][0][-1] in HYPHENS and out[last][0][-2:-1].isalpha()))):
                 out[last] = joined(out[last], line)  # the paragraph goes on, here or in the next column or page;
                 # a line of another size, such as a heading, is no part of it
             elif unfinished is not None and l.text[:1].islower() and abs(l.size - body) < 0.05 * body:
@@ -690,7 +752,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
     for paragraph, where in out:
         text.append(paragraph)
         at += where + [NOWHERE]
-    reading.text = "\n".join(text)
+    reading.text = "\n".join(text).replace("\x02", "-")
     reading.end = len(reading.text)
     for label, (paragraph, where), page in notes:
         start = len(reading.text) + 1
@@ -790,8 +852,14 @@ class Word:
         self.parts: list[str] = []
         self.length = 0
         self.fields: list[dict] = []  # the fields that are open, one inside another
+        # Word on the web names its parts document2.xml, footnotes2.xml: each part says where the next one is
+        self.main = next((r.get("Target", "").lstrip("/") for r in self._part("_rels/.rels") if r.get("Type", "").endswith("/officeDocument")), "word/document.xml")
+        folder, _, name = self.main.rpartition("/")
+        related = list(self._part(f"{folder}/_rels/{name}.rels".lstrip("/")))
+        self.links = {r.get("Id"): r.get("Target", "") for r in related}
+        self.names = {r.get("Type", "").rsplit("/", 1)[-1]: r.get("Target", "").lstrip("/") if r.get("Target", "")[:1] == "/" else f"{folder}/{r.get('Target', '')}"
+                      for r in related if r.get("TargetMode") != "External"}
         self.starts, self.styles = self._lists()
-        self.links = {r.get("Id"): r.get("Target", "") for r in self._part("word/_rels/document.xml.rels")}
         self.found: dict[tuple[str, str], tuple[int, int, str]] = {}  # (kind, id) of a note -> its mark in the text, its label
         self.counted: Counter = Counter()
 
@@ -802,7 +870,7 @@ class Word:
 
     def _lists(self) -> tuple[dict[str, int], dict[str, str]]:
         """The lists that Word numbers in digits, each with its first number, and the list of each style of paragraphs."""
-        numbering, starts, styles = self._part("word/numbering.xml"), {}, {}
+        numbering, starts, styles = self._part(self.names.get("numbering", "word/numbering.xml")), {}, {}
         levels = {a.get(W + "abstractNumId"): a.find(W + "lvl") for a in numbering.iter(W + "abstractNum")}
         for num in numbering.iter(W + "num"):
             kind = num.find(W + "abstractNumId")
@@ -812,7 +880,7 @@ class Word:
                 if form is None or form.get(W + "val") == "decimal":
                     first = start.get(W + "val", "") if start is not None else ""
                     starts[num.get(W + "numId")] = int(first) if first.isdecimal() else 1
-        for style in self._part("word/styles.xml").iter(W + "style"):
+        for style in self._part(self.names.get("styles", "word/styles.xml")).iter(W + "style"):
             number = style.find(f"{W}pPr/{W}numPr/{W}numId")
             if number is not None:
                 styles[style.get(W + "styleId")] = number.get(W + "val")
@@ -823,14 +891,14 @@ class Word:
         self.length += len(text)
 
     def read(self) -> Reading:
-        root = self._part("word/document.xml")
+        root = self._part(self.main)
         if root.tag == "none":
             raise DocumentError("not a DOCX that can be read: it holds no document")
         self.paragraphs(root)
         reading = self.reading
         reading.end = self.length
-        for kind, name in (("footnote", "word/footnotes.xml"), ("endnote", "word/endnotes.xml")):
-            for note in self._part(name):
+        for kind in ("footnote", "endnote"):
+            for note in self._part(self.names.get(f"{kind}s", f"word/{kind}s.xml")):
                 mark = self.found.get((kind, note.get(W + "id", "")))
                 if mark is not None:
                     self.add("\n")
@@ -959,7 +1027,7 @@ class Word:
 def docx_reading(data: bytes) -> Reading:
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
-            if archive.getinfo("word/document.xml").file_size > 4 * MAX_TEXT:  # a small file that unpacks into a huge one
+            if any(part.file_size > 4 * MAX_TEXT for part in archive.infolist() if part.filename.endswith(".xml")):  # a small file that unpacks into a huge one
                 raise DocumentError("the DOCX unpacks into more than a document can be")
             return Word(archive).read()
     except (KeyError, zipfile.BadZipFile, ElementTree.ParseError) as error:

@@ -17,7 +17,7 @@ WORD = re.compile(r"\w+")
 # After these a full stop ends no sentence, whatever follows: a name does, a number, or what the word speaks of.
 NEVER_ENDS = frozenset("""mr mrs ms dr prof st mt ft gen col lt sgt capt sen rep gov rev hon fig figs eq eqs ref refs p pp cf
 vs viz approx ca resp e.g i.e op suppl \u0441\u043c \u0441\u0442\u0440 \u0440\u0438\u0441 \u0442\u0430\u0431\u043b \u0441\u0440 \u043d\u0430\u043f\u0440 \u0446\u0438\u0442 \u0443\u043a \u0434\u0438\u0432""".split())
-COUNTED = frozenset("""no nos n\u00b0 vol vols ch chap sec art tab jan feb mar apr jun jul aug sep sept oct nov dec
+COUNTED = frozenset("""no nos n\u00b0 wt vol vols ch chap sec art tab jan feb mar apr jun jul aug sep sept oct nov dec
 \u0441 \u0442 \u0433\u043b \u0438\u0437\u0434 \u0432\u044b\u043f \u0442\u043e\u043c""".split())  # and before a number neither does it after these
 LETTERS_WITH_DOTS = re.compile(r"(?:[^\W\d_]\.)+|Ph\.D\.")  # J. or U.S. or a.m.
 # The words that often begin an English sentence: after letters with dots, one of them says that the sentence has ended
@@ -50,12 +50,14 @@ def ends_sentence(text: str, stop: int, nxt: int) -> bool:
     follows = after.group().lower() if after else ""
     if bare in NEVER_ENDS or (bare in ("al", "\u0434\u0440", "\u0456\u043d") and before.lower() in ("et", "\u0438", "\u0442\u0430")):
         return False
-    if bare in COUNTED and follows[:1].isdigit():
+    if bare in COUNTED and re.search(r"\d", follows):
         return False
     if not LETTERS_WITH_DOTS.fullmatch(word):
         return True
     if len(word) == 2 and word[0].isupper() and "\u0400" <= word[0] <= "\u04ff":
         return False  # an initial of a Russian or a Ukrainian name
+    if words[-1][0] in OPENING and len(word) == 2 and word[0].isupper():
+        return False  # "(T. Schirmer, private communication)"
     if len(word) == 2 and (not word[0].isupper() or before.lower() in ("war", "part", "chapter", "act", "type", "phase")
                            or (before[:1].islower() and before.lower() not in STARTERS)):
         return True  # "World War I. Germany", "vitamin C. Oranges": a letter that is no initial
@@ -95,15 +97,23 @@ def sentences_of(text: str) -> list[str]:
     return [sentence for sentence in found if QUOTED[0] <= len(sentence) <= QUOTED[1]]
 
 
+ENDING = re.compile(r"(?:at(?:ions?|ing|e[ds]?)|ings?|ions?|ments?|ness|[eo]rs?|ed|[ei]s|ly|(?:ic)?al|ive|ic|(?<!s)s|e)$")
+
+
 def key_of(word: str) -> str:
-    """A word as it is compared, "" for one that says nothing: its first four letters, which stand for its stem in any
-    language well enough ("directed" and "director"), a plural without its s ("cows" and "cow"); a number stays whole."""
+    """A word as it is compared, "" for one that says nothing: an English one without its ending, so that "lowers" and
+    "lowered" are one, one of Russian or Ukrainian by its first four letters; a number stays whole."""
     word = word.lower()
     if word.isdigit():
         return word
     if len(word) < 3 or word[:4] in STOP:
         return ""
-    return (word[:-1] if len(word) > 3 and word[-1] == "s" and word[-2] != "s" else word)[:4]
+    if word[0] >= "\u0400":
+        return word[:4]
+    if len(word) == 4 and word[3] == "s" != word[2]:
+        return word[:3]
+    ending = ENDING.search(word, 4)
+    return (word[:ending.start()] if ending else word)[:7]
 
 
 def keys(text: str) -> set[str]:

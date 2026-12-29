@@ -84,7 +84,26 @@ class ListsTests(unittest.TestCase):
         self.assertIn("It was new then, as others said and as we said before [5].", [reading.text[slice(*phrase["at"])] for phrase in parsed["phrases"]])
 
 
+    def test_a_list_without_a_heading(self):
+        """As physicists print it: small letters at the end of the text, and no footnotes."""
+        text = column(["Dark matter may be cold [1, 2], or warm [3-5]. We follow others [6] here, and go", "on for a line or two, so that there is a text before the list of what was cited."], 60, 740, 12, 15)
+        listed = column([f"[{i}] A. Name{i}, B. Other, and C. Third, Phys. Rev. D {i}0, {i}23 (200{i})." for i in range(1, 7)], 60, 400, 9, 11)
+        self.assertEqual(names("", name="a.pdf", data=make_pdf([[*text, *listed]])), ["A"] * 6)
+        parsed = read("", "a.pdf", make_pdf([[*text, *listed]]))[1]
+        self.assertEqual([c["found"] for c in parsed["cites"]], [[0], [1], [2], [3], [4], [5]])
+
+
 class NumberTests(unittest.TestCase):
+    def test_authors_and_addresses(self):
+        """The raised numbers behind the authors' names and before their addresses are no citations."""
+        page = column(["Small doses of aspirin after a stroke", "", "Anna B. Smith^{1,2}, Carl Roe^{1} and Eve van der Poe^{3}", "", "^{1}Department of Neurology, Lyon, France", "^{2}Institute of Health, Turin, Italy; ^{3}Hospital of Oslo, Norway", "",
+                       "Many adults take aspirin.^{1} It lowers the risk of stroke.^{2,3} The dose was 10 mg/m^{2} a day.", "", "References", "", *NUMBERED.split("\n")[3:9]], 60, 740)
+        self.assertEqual(names("", name="a.pdf", data=make_pdf([page])), ["Author1", "Author2", "Author3"])
+
+    def test_pieces_of_programs(self):
+        self.assertEqual(names("It loads state[748] and C[, 2] first. It holds [2]." + NUMBERED), ["Author2"])
+        self.assertEqual(names("The grid was [5, 10, 15] and [50, 100], then x[2] and y[1] and z[3] and [7]. It helps (Doe 2001)." + NAMED), ["Doe"])
+
     def test_every_form(self):
         for written, want in (
                 ("It holds [12].", ["12"]), ("It holds [1, 3].", ["1", "3"]), ("It holds [7\u20139].", ["7", "8", "9"]), ("It holds [7-9].", ["7", "8", "9"]),
@@ -265,6 +284,8 @@ class PhraseTests(unittest.TestCase):
             "George W. Bush was there [1].", "It is so (Fig. 2).[2]", "The next one is here.", "See p. 15 of ref. 3 for more.", "As was shown.", "[4] says the same.",
             "By Dr. Smith et al. (2020) it was seen.", "\u041f\u043e \u0434\u0430\u043d\u043d\u044b\u043c \u0418. \u0418. \u0418\u0432\u0430\u043d\u043e\u0432\u0430 (\u0441\u043c. \u0440\u0438\u0441. 2) \u044d\u0442\u043e \u0442\u0430\u043a."])
         self.assertEqual([len(p["cites"]) for p in parsed["phrases"]], [1, 1, 0, 1, 0, 1, 1, 0])
+        for whole in ("It was seen in crystals (T. Schirmer, private communication) and later.", "The gene (accession no. AI979399) was bought."):
+            self.assertEqual(len(read(whole)[1]["phrases"]), 1, whole)
 
     def test_the_words_that_are_looked_for(self):
         reading, parsed = read("Aspirin lowers [1], as Smith et al. (2020) say, the risk of stroke [2, 3]." + NUMBERED)
