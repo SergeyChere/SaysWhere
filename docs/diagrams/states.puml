@@ -1,0 +1,28 @@
+@startuml states
+!include style.iuml
+' What reader.Reader knows of a source: its "state", and once that is "done", the "outcome"
+hide empty description
+skinparam state {
+  BackgroundColor $own
+  BorderColor #41505E
+}
+state "waiting" as waiting : its turn comes by the order of the manuscript;\none that the reviewer looks at goes first
+state "reading" as reading : a thread of its own asks the services and the sites
+state "done: it may go better" as trouble $out : ""error"", ""site-busy"",\nor a service did not answer
+state "done: it waits for a yes" as consent $ask : ""unasked"", ""address""
+state "done: no text" as nothing $disk : ""not-found"", ""closed"",\n""only-pdf"", ""no-copy"" ...
+state "done: it was read" as read $good : ""read"": a full text,\na web page, an abstract
+
+[*] -> waiting : want
+waiting --> reading
+reading --> trouble
+reading --> consent
+reading --> nothing
+reading --> read
+trouble -up-> waiting : after two minutes,\nthree times at most
+consent -up-> waiting : the reviewer agrees
+nothing -up-> waiting : the reviewer says\nwhich work it is
+nothing -> read : the reviewer\ngives the file
+trouble -[hidden]> consent
+consent -[hidden]> nothing
+@enduml

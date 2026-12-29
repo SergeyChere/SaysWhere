@@ -1,0 +1,117 @@
+# How waldoc works
+
+For whoever wants to change waldoc, or to see what it does with a manuscript. How to use it stands in the [README](../README.md),
+how to change it in [CONTRIBUTING.md](../CONTRIBUTING.md), what it promises in [SECURITY.md](../SECURITY.md).
+
+In the diagrams blue is waldoc itself, red is the world outside the computer, yellow is what the reviewer sees or has to say, green
+is a text that was read, and grey is what is kept on the disk, or has no text.
+
+## What it talks to
+
+![The browser talks to waldoc on the same computer; waldoc talks to its folder, to five services and to the sites of papers](diagrams/context.svg)
+
+waldoc is one process. Its window is one page, `waldoc/window.html`, which a browser shows and waldoc serves at 127.0.0.1. A request
+is answered only if this page made it and brings the key of this start, so that neither a web site that is open beside it nor
+another person of the computer can ask for anything.
+
+Of a manuscript only the entries of its list of references, or what a reference manager wrote, and the numbers of works go out
+unasked. What else reads like a reference, an interview in a footnote, say, is shown to the reviewer first, in the very words that
+would go out.
+
+Two more addresses are asked, and neither hears of a manuscript: pypi.org at the first start from the source code, for the one
+library that waldoc needs (pypdfium2), and GitHub by `python -m waldoc corpus`, for the citations that it is measured on.
+
+## The modules
+
+![Who uses whom: the commands, the window, the manuscript and the sources](diagrams/modules.svg)
+
+An arrow means "uses".
+
+- `window` and `window.html` are a good beginning: what the reviewer sees, and the requests by which it comes.
+- `review` holds a manuscript together: its phrases and sources, what the reviewer chose and answered, and a measurement.
+- `documents` and `citations` read the manuscript. They hold most of the rules and are the hardest to change.
+- `reader` decides which source is read next and which of its texts is taken. `works` knows the services, `fetch` the sites, and
+  `policy` what a site allows.
+- `sentences` says for a manuscript and for its sources alike what a sentence is and what a word is, so that the two can be compared.
+
+## From a file to its citations
+
+![A PDF, a DOCX or a text becomes one text; its lists of references are cut into sources, its paragraphs into phrases with their citations](diagrams/manuscript.svg)
+
+What the file itself says goes before what waldoc would guess: a link of a PDF that leads to an entry, or a source that Zotero,
+Mendeley or EndNote wrote into the field of a citation.
+
+Nothing is dropped in silence. A citation that fits several sources, or none, is counted at the top of the window as not resolved,
+and the reviewer says what it means. That then holds for every citation written the same way in this manuscript.
+
+`tests/latex.py` and `tests/joss.py` measure this part, on files that LaTeX sets and on published papers.
+
+## From a reference to its text
+
+![The questions in their order, from whether a source may be asked about to whether there is at least an abstract](diagrams/source.svg)
+
+The best kinds of text are asked for first, and the first one that is there is taken.
+
+A work without a number is looked up at Crossref by the words of its entry. Of the five works that Crossref names at most, one is
+taken only if nearly all the words of its title stand in the entry, together with its first author and its year, or if author,
+journal, year, volume and first page all agree. A number that leads to another work than the entry describes is told to the
+reviewer, and so is a retraction.
+
+What a site does not let programs read (robots.txt, TDMRep) is not taken by another door either, unless its licence is open.
+
+![A source waits, is read, and is done in one of four ways](diagrams/states.svg)
+
+Up to 64 sources are in work at once, each in a thread, but every service and every site is asked at the pace it allows: a site gets
+one page at a time, with ten seconds between two. `fetch.Gate` lets those through first that are needed soonest: the sources go by
+the order of the manuscript, and one that the reviewer is looking at goes before them all.
+
+What was read is kept, and taken from the disk at the next start. An error is not kept, nor is the answer that a day's allowance is
+used up. When a newer waldoc looks for sources or cuts them otherwise, `CUT` in `waldoc/reader.py` goes up by one, and all of them
+are asked for anew.
+
+## From a click to an answer
+
+![The reviewer opens a manuscript, its sources are read in the background, a phrase is clicked and answered](diagrams/check.svg)
+
+The places are found by words alone. The phrase, without its citations, and each sentence of the source become sets of words, the
+commonest ones left out: an English word stands there without its ending, a Russian or a Ukrainian one with its first four letters.
+For each word that it shares with the phrase a sentence gets ln((N + 1) / n), where N is the number of sentences in the source and
+n the number of those that have the word: a rare word tells more than one that stands everywhere. Sentences on the page that the
+author names come first. `python -m waldoc corpus` measures how often the right sentence is among the first.
+
+An answer is written down with what it rested on: the phrase, the entry, the quote, the fingerprint of the source's text, how many
+places were shown, and when.
+
+## What is kept
+
+    ~/.waldoc                  or the folder that WALDOC_HOME names
+    ├── settings.json          the e-mail and the key of OpenAlex
+    ├── window.json            the port and the key of the window, while it is open
+    ├── answers.jsonl          every answer, a line each
+    ├── documents
+    │   └── 1f0c4be27a9d3e58   a manuscript, by the fingerprint of its file
+    │       ├── original       the file itself
+    │       ├── meta.json      its name, and when it was added
+    │       ├── mine.json      what the reviewer chose and put off, and a measurement
+    │       ├── sources        KEY.json: what was read of each source
+    │       └── given          KEY.file and KEY.json: the files that the reviewer gave
+    ├── lib                    pypdfium2, for a start from the source code
+    └── corpus                 what python -m waldoc corpus has downloaded
+
+To remove a manuscript is to remove its folder. Its answers stay, in `answers.jsonl`.
+
+![A manuscript has phrases, citations and sources; a check is a phrase and one of its sources, and gets an answer](diagrams/data.svg)
+
+Phrases and sources go by the fingerprints of their words, not by their numbers. When a newer waldoc reads a file a little
+otherwise, `Document._moved` looks for the closest text, so that an answer finds its check again. The report names those that fit
+none.
+
+## Changing a diagram
+
+The diagrams are written in [PlantUML](https://plantuml.com), as `docs/diagrams/*.puml`. GitHub does not draw them, so each has its
+picture beside it. After a change:
+
+    plantuml -tsvg docs/diagrams/*.puml
+
+That takes a PlantUML of 2024 or later, and Graphviz. `tests/test_docs.py` fails when a picture was not drawn from the source beside
+it, when an arrow between two modules is no import of the code, or when a diagram names something that the code does not have.

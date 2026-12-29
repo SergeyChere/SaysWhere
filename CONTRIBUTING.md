@@ -30,7 +30,6 @@ here is public. Say what you saw, what you expected, your system, and what `pyth
 3. If waldoc reads files otherwise than before, answers given earlier have to find their phrases again: see `Document._moved` in
    `waldoc/review.py`. If it cuts sources otherwise, raise `CUT` in `waldoc/reader.py`.
 
-A good way into the code: `waldoc/window.py` and `window.html` (what the person sees), `review.py` (what is kept), `reader.py` (the
-sources), then `documents.py` and `citations.py`, which hold most of the rules and are the hardest to change.
+A good way into the code is [docs/architecture.md](docs/architecture.md): the modules, and the ways through them, in diagrams.
 
 By sending a change you agree that it is published under the licence of waldoc, AGPL-3.0-only.

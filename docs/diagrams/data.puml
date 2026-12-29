@@ -1,0 +1,66 @@
+@startuml data
+!include style.iuml
+' What there is, in the words that the code uses, and who holds it. Only Reading is a class of Python; the others are
+' dictionaries, and an answer is a line of a file.
+set separator none
+hide empty members
+hide circle
+skinparam classBackgroundColor $own
+skinparam classBorderColor #41505E
+skinparam packageStyle rectangle
+skinparam nodesep 30
+skinparam ranksep 46
+
+package "review.Document: one manuscript" {
+  class "documents.Reading" as reading {
+    text, a paragraph or an entry on a line
+    at, places: where each character stands
+    links, notes, rows: what the file says of it
+  }
+  class phrase {
+    at: a sentence, or a row of a table
+    head: what the table's head says
+  }
+  class citation {
+    {field} written: "[7-9]", "(Smith, 2018)"
+    how: number, named, address, link ...
+    found, unsure
+    page: the one that the author names
+  }
+  class source {
+    text: an entry of the list, or what
+    the text itself describes
+    label, ids, listed
+  }
+}
+class check $ask {
+  a phrase and one source of it
+}
+class "answer: a line of answers.jsonl" as answer $disk {
+  confirms, does not confirm,
+  or place not found
+  phrase, source, quote, sha256
+  shown, answered, worked
+}
+class "item: what reader.Reader knows" as item $good {
+  state, outcome
+  part: full text, web page, abstract
+  title, notices, ids
+  sentences, sha256
+}
+class place $good {
+  one of its sentences, with the
+  words that it shares with the phrase
+}
+
+reading --> "0..*" phrase : is cut into
+reading --> "0..*" source : lists
+phrase --> "0..*" citation : has
+citation --> "0..*" source : means
+phrase <-- check
+source <-- check
+answer --> check : is given to
+source --> item : is read as
+check --> "10 at first" place : shows
+place --> item : comes from
+@enduml
