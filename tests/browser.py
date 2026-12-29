@@ -280,6 +280,7 @@ def main(pictures: str) -> None:
         page.click("text=Back to the phrase")
         page.click("text=Take it as the source")
         until("view && view.title && !view.near && !view.wrong.length && view.outcome !== 'not-found'")
+        assert "The work: \u201cSoil acidity and the growth of barley in northern Finland\u201d" in page.locator("#panel").inner_text(), page.locator("#panel").inner_text()
         seen("the work taken")
         page.click("text=Quit")
         until("document.body.innerText.includes('waldoc is closed')")

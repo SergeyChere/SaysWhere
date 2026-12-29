@@ -236,6 +236,17 @@ class ReviewTests(ReviewCase):
         paper.choose(i, one["source"], one["cite"], said="https://doi.org/10.1000/barley")
         self.read(paper)
         self.assertEqual((paper.item(one["source"])["title"][:12], paper.state()["sources"][one["source"]]["wrong"]), ("Soil acidity", []))
+        title = "Soil acidity and the growth of barley in northern Finland"  # it is told which work that is: the DOI may be mistyped
+        self.assertEqual((paper.view(i, one["source"])["called"], paper.state()["sources"][one["source"]]["called"]), (title, title))
+
+    def test_the_title_of_a_work_whose_entry_gives_none(self):
+        """An entry that is nothing but a number, or a name with a journal: the person sees what work it is."""
+        paper = self.home.add("a.txt", b"Aspirin helps after a stroke [1]. Barley grows in acid soils [2]. It was withdrawn later [3].\n\nReferences\n\n1. https://doi.org/10.1000/good\n"
+                              b"2. Virtanen et al., Agronomy 1999;3:44\n3. Roe A. A study that was withdrawn. J Neurol 2015;5:1-9. doi:10.1000/retracted\n")
+        self.read(paper)
+        for words, called in (("Aspirin helps", "Aspirin and stroke: a trial"), ("Barley grows", "Soil acidity and the growth of barley in northern Finland"), ("It was withdrawn", "")):
+            i, one = self.check(paper, words)
+            self.assertEqual((paper.view(i, one["source"])["called"], paper.state()["sources"][one["source"]]["called"]), (called, called), words)
 
     def test_an_address_of_the_manuscript(self):
         """It is opened when the person agrees, and the agreement is kept; an address that is no web page is no link."""
