@@ -184,10 +184,6 @@ class Page:
         value = self.meta.get("tdm-reservation", "").strip()
         return int(value) if value in ("0", "1") else None
 
-    @property
-    def robots(self) -> set[str]:
-        return {w.strip().lower() for w in self.meta.get("robots", "").split(",") if w.strip()}
-
 
 def tidied(text: str) -> str:
     """One gap where several things were left out side by side, no space before a full stop or a comma, and no brackets
