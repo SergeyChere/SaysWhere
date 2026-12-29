@@ -174,6 +174,10 @@ class NumberTests(unittest.TestCase):
         for text in ("It lies in [0, 1] for all.", "We saw [sic] it.", "It was in May 2020 that it began.", "It took 5 (of 12) days.", "He said \"this is what I think of it\" to us."):
             self.assertEqual(found(text + NUMBERED), [], text)
 
+    def test_a_raised_range(self):
+        """Unicode has a raised minus, and no raised dash; ten to the 5th or 6th is no range of sources."""
+        self.assertEqual(names("It is so.\u00b9\u207b\u00b3 It was so,\u2075\u207b\u2076,\u2078 with 10\u2075\u207b\u2076 cells in a dish." + NUMBERED), [f"Author{n}" for n in (1, 2, 3, 5, 6, 8)])
+
     def test_a_raised_number_in_doubt(self):
         """It may be a power, or a source's: the person is asked, and only where the text cites by raised numbers. Of an entry
         that nothing else cites, the place is asked for that stands in the order of the numbers."""
