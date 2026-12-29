@@ -13,6 +13,7 @@ package "Commands" {
 }
 package "Window" {
   component "window\nthe server and its key" as window $own
+  component "callers\nwhose program is calling" as callers $own
   component "report\nwhat the reviewer decided" as report $own
 }
 package "Manuscript" {
@@ -35,6 +36,7 @@ package "Used by nearly all of them: no arrows" {
 __main__ --> window
 __main__ --> corpus
 __main__ --> services
+window --> callers
 window --> report
 window --> review
 window --> reader

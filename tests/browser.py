@@ -16,6 +16,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ["WALDOC_HOME"] = tempfile.mkdtemp(prefix="waldoc-browser-")
@@ -24,6 +25,7 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 
 from tests.made import column, make_pdf  # noqa: E402
 from tests.sites import FILLER, HTML, Services, Site, html, near_web  # noqa: E402
+from waldoc import home, window  # noqa: E402
 from waldoc.review import Home  # noqa: E402
 from waldoc.window import make_server  # noqa: E402
 
@@ -81,14 +83,40 @@ def main(pictures: str) -> None:
             return at
 
         claim = lambda: page.locator(".claim").inner_text()  # noqa: E731
-        page.goto(f"http://127.0.0.1:{server.server_address[1]}/")
-        until("document.body.innerText.includes('This window is locked')")
-        seen("locked")
-        faults.clear()  # the browser reports the refusal
-        page.goto(f"http://127.0.0.1:{server.server_address[1]}/?key={server.ticket()}")
-        assert "key=" not in page.url, page.url
+        base = f"http://127.0.0.1:{server.server_address[1]}/"
+        with mock.patch.object(window, "own", return_value=False):  # the system does not say whose browser it is
+            page.goto(base)
+            until("document.body.innerText.includes('This window is locked')")
+            seen("locked")
+            other = chrome.new_page()
+            with page.expect_event("load", timeout=15000):  # the key comes to this browser, and the locked page opens as well
+                other.goto(f"{base}?key={server.ticket()}")
+            assert other.url == base, other.url
+            other.close()
+            until("document.querySelector('#email')")
+            seen("unlocked by another tab")
+            server.key = "of a later start"
+            page.reload()
+            until("document.body.innerText.includes('This window is locked')")
+        with mock.patch.object(window, "own", return_value=True):
+            page.reload()
+            until("document.querySelector('#email')")
+            seen("open to its own person")
+            server.key = "of a still later one"
+            page.evaluate("ask('here', {})")  # the page goes on, and its next request brings the new key
+            assert page.locator("#email").count() == 1
+        faults.clear()  # the browser reports the refusals
         page.fill("#email", "tests@example.org")
+        page.fill("#key", "a-made-up-key-9Zk4")
         page.click("text=Save")
+        until("document.querySelector('#key').value === '\u2022'.repeat(8) + '9Zk4'")  # it is seen that a key is kept, and which
+        page.click("summary")
+        page.click("#key")
+        seen("the key is kept")
+        page.keyboard.type("another-key-1234")  # in the place of what was shown
+        page.keyboard.press("Enter")
+        until("document.querySelector('#key').value.endsWith('\u20221234')")
+        assert home.settings() == {"email": "tests@example.org", "openalex_key": "another-key-1234"}, home.settings()
         with page.expect_file_chooser() as chooser:
             page.click("text=Choose a file")
         chooser.value.set_files(str(folder / "manuscript.pdf"))
@@ -97,6 +125,11 @@ def main(pictures: str) -> None:
         seen("manuscript")
         assert "sources: full text 2, no text 2" in page.locator("header").inner_text(), page.locator("header").inner_text()
         assert page.evaluate("paper.citations.join()") == "23,1", page.evaluate("paper.citations.join()")
+        with page.expect_event("load", timeout=15000):
+            server.start = "a later one"  # waldoc was started anew beside the open page, which asks every four seconds
+        until("now && now.read === now.of && document.querySelector('.page img')")  # the manuscript is open again
+        faults.clear()
+        seen("loaded anew")
         walked = []
         for _ in range(page.evaluate("checks.filter(able).length")):  # "Next" comes to each of them once, also to a phrase that stands there twice
             page.keyboard.press("n")

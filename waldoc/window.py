@@ -7,9 +7,10 @@ browser says that this page made it, so that no web site open beside it can ask 
 page; and it lets nothing be kept in the browser's cache.
 
 Other people may have accounts on the same computer, and 127.0.0.1 is theirs as well. So the window opens with a key, made
-anew at every start: the address that opens it brings the key, a cookie keeps it, and without it there is no answer. The
-address for the browser holds a ticket instead, good for one opening, since the list of a computer's programs shows it to
-everybody while the browser starts. Where the system tells whose program is asking (Linux), nobody else's is answered.
+anew at every start: a cookie keeps it, and without it there is no answer. The person's own browsers get it at the door, since
+the system says whose they are (callers.py). Where it does not, the address that opens the window brings the key; the one for
+the browser holds a ticket instead, good for one opening, since the list of a computer's programs shows it to everybody while
+the browser starts. Linux also says whose the others are, and none of them is answered.
 
 The window has a button that stops waldoc. The built program (packaging/), which has no terminal, stops by itself as well, soon
 after its page was closed (Server.rest)."""
@@ -32,6 +33,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from . import __version__, documents, home
+from .callers import own, whose
 from .reader import PLACES
 from .report import report
 from .review import Home
@@ -53,7 +55,8 @@ class Server(ThreadingHTTPServer):
     def __init__(self, address: tuple, handler: type):
         super().__init__(address, handler)
         self.key, self.tickets = secrets.token_urlsafe(32), set()
-        self.asked, self.left = 0, False  # how many requests there were, and whether the last one said that the page was closed
+        self.start = secrets.token_urlsafe(6)  # by which a page is known that an earlier start has served
+        self.asked, self.left = 0, False  # how many requests were let in, and whether the last one said that the page was closed
         self.cookie = f"waldoc-{self.server_address[1]}"  # a browser sends the cookies of 127.0.0.1 to all its ports
 
     def server_bind(self) -> None:
@@ -75,6 +78,10 @@ class Server(ThreadingHTTPServer):
         except KeyError:
             return secrets.compare_digest(key.encode(), self.key.encode())
 
+    def handle_error(self, request, client_address) -> None:
+        """Tells a fault on the console, as the parent does; but it is none that a page was closed before its answer came."""
+        if not isinstance(sys.exception(), ConnectionError):
+            super().handle_error(request, client_address)
 
     def rest(self, step: float = 5.0, closed: float = 130.0, quiet: float = 600.0) -> None:
         """Stops when nobody needs it: two minutes after its page was closed, or when no page has asked for anything for ten. An
@@ -85,20 +92,6 @@ class Server(ThreadingHTTPServer):
             time.sleep(step)
             still = still + step if self.asked == before else 0.0
         self.shutdown()
-
-
-def whose(port: int, asked: int) -> int | None:
-    """The number of the person whose program asks from one port of this computer at another; None where the system does not
-    tell (it is Linux that does)."""
-    for table in ("tcp", "tcp6"):
-        try:
-            for line in Path("/proc/net", table).read_text(encoding="ascii").splitlines()[1:]:
-                _, own, other, _, _, _, _, person, *_ = line.split()
-                if own.endswith(f":{port:04X}") and other.endswith(f":{asked:04X}"):
-                    return int(person)
-        except (OSError, ValueError):
-            continue
-    return None
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -123,19 +116,24 @@ class Handler(BaseHTTPRequestHandler):
         """A request that this page made: its address is this computer's own, so that no web site's name was pointed here
         (DNS rebinding), and the browser names no other site as the one that asks. The page itself, which holds nothing, may
         be opened from anywhere (`at_the_door`)."""
-        self.server.asked, self.server.left = self.server.asked + 1, False
         host = (self.headers.get("Host") or "").strip().lower()
         origin, site = self.headers.get("Origin"), self.headers.get("Sec-Fetch-Site")
         return host.rsplit(":", 1)[0] in ("127.0.0.1", "localhost") and origin in (None, f"http://{host}") and \
             (at_the_door or site in (None, "same-origin", "none"))
 
+    def _has_the_key(self) -> bool:
+        given = dict(part.strip().partition("=")[::2] for part in (self.headers.get("Cookie") or "").split(";"))
+        return secrets.compare_digest(given.get(self.server.cookie, "").encode("utf-8", "replace"), self.server.key.encode())
+
     def _refused(self) -> tuple | None:
         """Why a request is not answered, and the status that says so; None for one of this page that brings the key."""
         if not self._from_this_page():
             return "only the window itself may ask this; open it as http://127.0.0.1:PORT", HTTPStatus.FORBIDDEN
-        given = dict(part.strip().partition("=")[::2] for part in (self.headers.get("Cookie") or "").split(";"))
-        if self._of_another() or not secrets.compare_digest(given.get(self.server.cookie, "").encode("utf-8", "replace"), self.server.key.encode()):
-            return "this window is locked: start waldoc again, it opens the window with its key", HTTPStatus.UNAUTHORIZED
+        if self._of_another() or not self._has_the_key():
+            return "this window is locked: start waldoc once more, without stopping it", HTTPStatus.UNAUTHORIZED
+        if self.headers.get("X-Start") not in (None, self.server.start):  # a newer waldoc may read a manuscript otherwise, and number its phrases so
+            return "waldoc was started anew: load this page once more", HTTPStatus.CONFLICT
+        self.server.asked, self.server.left = self.server.asked + 1, False
         return None
 
     def _of_another(self) -> bool:
@@ -186,10 +184,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802 (the name is set by http.server)
         parts, query = [unquote(p) for p in urlsplit(self.path).path.split("/") if p], {k: v[0] for k, v in parse_qs(urlsplit(self.path).query).items()}
         if not parts and self._from_this_page(at_the_door=True):
-            if "key" in query and not self._of_another() and self.server.opens(query["key"]):  # out of the address, into a cookie that no page can read
-                self._send(HTTPStatus.SEE_OTHER, b"", "text/plain", ("Location", "/"), ("Set-Cookie", f"{self.server.cookie}={self.server.key}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict"))
+            let_in = (not self._of_another() and self.server.opens(query.get("key", ""))) or (not self._has_the_key() and own(self.client_address[1], self.server.server_address[1]))
+            key = [("Set-Cookie", f"{self.server.cookie}={self.server.key}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict")] if let_in else []  # no page can read it
+            if let_in and "key" in query:  # out of the address
+                self._send(HTTPStatus.SEE_OTHER, b"", "text/plain", ("Location", "/"), *key)
             else:
-                self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+                self._send(200, PAGE.read_bytes().replace(b"{START}", self.server.start.encode()), "text/html; charset=utf-8", *key)
         elif parts == ["favicon.ico"]:
             self._send(200, b"", "image/x-icon")
         elif parts == ["logo.png"] and self._from_this_page():  # a picture that came to another site would tell it who uses waldoc
@@ -198,7 +198,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"error": no[0]}, no[1])
         elif parts == ["api", "state"]:
             settings = home.settings()
-            self._json({"waldoc": str(home.folder()), "version": __version__, "email": settings["email"], "key": bool(settings["openalex_key"]), "documents": self.owner.listed()})
+            self._json({"waldoc": str(home.folder()), "version": __version__, "email": settings["email"], "key": home.shown(settings["openalex_key"]), "documents": self.owner.listed()})
         else:
             self._answered(lambda: self._found(parts, query))
 
@@ -237,7 +237,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _told(self, parts: list[str], said: dict):
         if parts == ["api", "settings"]:
-            self.owner.set(str(said["email"]), str(said.get("key") or (home.settings()["openalex_key"] if said.get("same") else "")))
+            key, kept = str(said.get("key") or ""), home.settings()["openalex_key"]
+            self.owner.set(str(said["email"]), kept if key == home.shown(kept) else key)
             return {}
         if parts == ["api", "ticket"]:
             return {"ticket": self.server.ticket()}
