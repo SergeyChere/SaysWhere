@@ -5,6 +5,7 @@ its entry of the list, or to a source described where it is cited; what fits two
 instant."""
 
 import json
+import random
 import re
 import time
 import unittest
@@ -195,6 +196,11 @@ class NumberTests(unittest.TestCase):
         body = paragraph("It holds.", run("1", above=True), " We used the ", '<w:hyperlink r:id="r1">' + run("R") + "</w:hyperlink>", run("4", above=True), " package.", run("2", above=True), " And so on.", run("3", above=True))
         self.assertEqual(names("", name="a.docx", data=docx(body + "".join(paragraph(line) for line in NUMBERED.strip().split("\n")), rels=links))[-1], "unsure: Author4")
 
+    def test_a_raised_number_in_doubt_beside_a_name_in_doubt(self):
+        """Two entries that only a doubtful citation names have their place in the order of the numbers, too."""
+        listed = "\n\nReferences\n1. Roe A. Barley. J Test 2001;1:1-9.\n2. Smith J. Costs. J Test 2020;6:1-9.\n3. Smith J. More costs. J Test 2020;7:1-9.\n4. Poe B. A shell. J Test 2004;4:1-9.\n5. Lee C. Oats. J Test 2005;5:1-9.\n"
+        self.assertEqual(names("It holds.\u00b9 So says Smith (2020) of it. We used the shell a\u2074 for it.\u2075 It holds.\u00b9" + listed), ["Roe", "unsure: Smith|Smith", "Lee", "Roe", "unsure: Poe"])
+
     def test_what_is_not_resolved(self):
         self.assertEqual(names("Lost [57]. LaTeX lost it [?]. And again (?)." + NUMBERED), ["unknown: "] * 3)
         self.assertEqual(names("It holds [12]. It is so (Smith, 2020)."), ["unknown: ", "unknown: "])  # no list at all
@@ -315,6 +321,26 @@ class NameTests(unittest.TestCase):
         self.assertEqual([[parsed["sources"][n]["text"][-1] for n in cite["found"]] for cite in parsed["cites"]], [["c"], ["b"], ["c"], ["a"], []])
         self.assertEqual(names("It is so (Abs et al., n.d., 2018)." + listed.replace("Inc., T. (n.d.-a)", "Abs, M. (2018)")), ["Abs", "Abs"])
         self.assertEqual(names("Abs (n.d.) says so. In Mice (n.d.) and in men (n.d.) it was not seen; Roe (submitted) says more. It was so (n.d., not determined)." + listed), ["Abs"])
+
+
+class AnyTextTests(unittest.TestCase):
+    """What citations and lists are made of, thrown together two thousand times: whatever it means, it is read."""
+    PIECES = [["Smith", "Lee", "van der Berg", "Das", "World Tensor Organization", "The tables team", "Inc.", "He", "Will", "O\u2019Neil", "J. Smith", "\u0418\u0432\u0430\u043d\u043e\u0432", "pyread"],
+              ["2018", "2018a", "2018a-c", "2018; 2019a", "2019", "2020", "n.d.", "n.d.-a", "in press", "submitted, 2020", "1900/1955", "[1900] 1955", "2010\u20132014"],
+              ["(", ")", "[", "]", ";", ",", "&", "and", "et al.", "see", "e.g.,", "p. 5", "Theorem 2", "Sections 2 and 3", "and references therein", "\u2013", ".", "?", "ibid.", "(WTO)", "\n", "\n\n", "A towns' sentence."],
+              ["1", "2", "3", "12", "57", "\u00b9", "\u00b2", "\u2074", "\u207b", "^3", "[1]", "[2, 3]", "(1)", "x[1]", "f(x, y[2])", "10", "a", "cm", "H1N1", "10.1000/a", "https://example.org/a"]]
+    ENTRIES = ["Smith, J. (2018a). One. J Test, 1, 1-9.", "Smith, J. (2018b). Two. J Test, 1, 1-9.", "Lee, C., & Smith, J. (2019). Three. J Test, 2, 3-4.", "\u2014\u2014\u2014. 2020. Four. J Test, 3, 4-5.", "World Tensor Organization. (2020). Five. Oslo.",
+               "The tables team. (2018). Six. https://example.org/six", "Inc., D. (n.d.-a). Seven. https://example.org/7", "Das, S. (in press). Eight. J Test.", "He, K. (2019). Nine. J Test, 9, 1-9.", "239. doi:10.1000/b", "", "Table 1. No entry", "\u2014, and K. Doe, 2005: More."]
+
+    def test_no_text_breaks_the_reading(self):
+        for seed in range(2000):
+            some = random.Random(seed)
+            text = "".join(some.choice(some.choice(self.PIECES)) + some.choice(("", " ", " ")) for _ in range(some.randint(1, 90)))
+            style, listed = some.choice(("%s", "%s", "[{n}] %s", "{n}. %s", "{n} %s")), some.sample(self.ENTRIES, some.randint(0, len(self.ENTRIES)))
+            text += some.choice(("\n\nReferences\n", "\n\n")) + "\n".join(style.replace("{n}", str(n)).replace("%s", one) for n, one in enumerate(listed, 1))
+            with self.subTest(seed=seed):
+                reading, parsed = read(text)
+                self.assertTrue(all(0 <= cite["at"][0] <= cite["at"][1] <= len(reading.text) for cite in parsed["cites"]))
 
 
 class HereTests(unittest.TestCase):

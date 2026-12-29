@@ -327,7 +327,7 @@ class Parser:
                 self.asked(n, *m.span(), m.end(1))
             elif n not in tied and not re.search(r"(?:^|\D)10$|(?:^|\W|\d)(?:[cdkmn\u00b5\u03bc]?m|s)$", m[1]):
                 alone.setdefault(n, []).append((*m.span(), m.end(1)))
-        first = {n: min(one["at"][0] for one in self.cites if one["found"] == [n]) for n in tied}
+        first = {n: min(one["at"][0] for one in self.cites if n in one["found"]) for n in tied}
         for n, places in alone.items():
             after, before = (first.get(next((k for k in side if k in first), -1)) for side in (range(n - 1, -1, -1), range(n + 1, self.listed)))
             fit = [place for place in places if (after or 0) <= place[0] < (before or self.reading.end)]
