@@ -277,10 +277,35 @@ class Parser:
                         if self.text.count("(", m.start(), end) > self.text.count(")", m.start(), end):
                             end = max(end, self.text.find(")", end, end + 60) + 1)  # "Nagle (Riddle of the Month, March 2004, a puzzle)"
                         self.asked(n, m.start(), end)
+        if self.style == "raised":
+            self.raised_in_doubt(tied)
 
-    def asked(self, n: int, a: int, b: int) -> None:
-        """A question whether a piece of the text cites an entry, unless a citation there has its source."""
-        there = [one for one in self.cites if one["span"][0] < b and a < one["span"][1]]
+    def raised_in_doubt(self, tied: set[int]) -> None:
+        """Where sources are cited by raised numbers, one that was read as a power may be a source's all the same: behind a name
+        with a digit in it or of one capital letter, "H1N1", "p53", "vitamin D"; and, if no citation was tied to its entry, behind
+        anything but a ten or a unit, there where the numbers, counted in the order of the text, have their gap."""
+        alone: dict[int, list[tuple[int, int]]] = {}
+        for m in re.finditer(r"([^\s()\[\]/=^]+|\((?:[^()\n]|\([^()\n]*\)){1,80}\))\^(\d{1,3})(?!\d)", self.text[:self.reading.end]):
+            self.at_part(m.start())
+            n = self.labels.get(m[2])
+            if n is None or "\\" in m[1] or any(a <= m.start() < b for a, b in self.theirs):
+                continue
+            named = m[1][0] != "(" and re.search(r"\d", m[1]) and re.search(r"[^\W\d_]", m[1]) or re.fullmatch(r"[A-Z]", m[1])
+            if named and not (m[2] in "23" and re.fullmatch(r"[^\W\d_]\d?|\d+[^\W\d_]", m[1])):  # R^2 and x1^2 are squares
+                self.asked(n, *m.span(), m.end(1))
+            elif n not in tied and not re.search(r"(?:^|\D)10$|(?:^|\W|\d)(?:[cdkmn\u00b5\u03bc]?m|s)$", m[1]):
+                alone.setdefault(n, []).append((*m.span(), m.end(1)))
+        first = {n: min(one["at"][0] for one in self.cites if one["found"] == [n]) for n in tied}
+        for n, places in alone.items():
+            after, before = (first.get(next((k for k in side if k in first), -1)) for side in (range(n - 1, -1, -1), range(n + 1, self.listed)))
+            fit = [place for place in places if (after or 0) <= place[0] < (before or self.reading.end)]
+            if fit or len(places) == 1:
+                self.asked(n, *(fit or places)[0])
+
+    def asked(self, n: int, a: int, b: int, mark: int = 0) -> None:
+        """A question whether a piece of the text cites an entry, unless a citation there has its source, or, of a raised number,
+        where it stands (`mark`): the word before it may be a link to an address."""
+        there = [one for one in self.cites if one["span"][0] < b and max(a, mark) < one["span"][1]]
         for one in there:
             if not one["found"]:
                 one.update(found=[n], unsure=True)

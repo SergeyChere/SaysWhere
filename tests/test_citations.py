@@ -144,6 +144,21 @@ class NumberTests(unittest.TestCase):
         for text in ("It lies in [0, 1] for all.", "We saw [sic] it.", "It was in May 2020 that it began.", "It took 5 (of 12) days.", "He said \"this is what I think of it\" to us."):
             self.assertEqual(found(text + NUMBERED), [], text)
 
+    def test_a_raised_number_in_doubt(self):
+        """It may be a power, or a source's: the person is asked, and only where the text cites by raised numbers. Of an entry
+        that nothing else cites, the place is asked for that stands in the order of the numbers."""
+        text = ("It holds.\u00b9 So it is in men\u00b2 and in women\u00b3. We used the shell a\u2074 for it.\u2075 The strain H1N1\u2076 came, and vitamin D\u2077 with it.\u2078 "
+                "It took 10\u2074 steps; R\u00b2 was 0.4, x1\u00b2 was 3, and b\u2074 was 2.")
+        self.assertEqual(names(text + NUMBERED), [*(f"Author{n}" for n in (1, 2, 3, 5, 8)), *(f"unsure: Author{n}" for n in (6, 7, 4))])
+        reading, parsed = read(text + NUMBERED)
+        self.assertEqual([reading.text[slice(*c["at"])] for c in parsed["cites"] if c.get("unsure")], ["H1N1^6", "D^7", "a^4"])
+        self.assertEqual(names("It holds [1]. So it is [2]. The strain H1N1\u2076 came." + NUMBERED), ["Author1", "Author2"])
+        text = "It holds.\u00b9 So it is in men.\u00b2 We used the shell (R)\u00b3 for it.\u2074 The rest is known (see the parts (I-IV))\u2075 as well.\u2076 It was (n - 1)\u00b2 and (n - 1)\u00b3."
+        self.assertEqual(names(text + NUMBERED), [*(f"Author{n}" for n in (1, 2, 4, 6)), "unsure: Author3", "unsure: Author5"])
+        links = '<Relationship Id="r1" Target="https://example.org/r" TargetMode="External"/>'
+        body = paragraph("It holds.", run("1", above=True), " We used the ", '<w:hyperlink r:id="r1">' + run("R") + "</w:hyperlink>", run("4", above=True), " package.", run("2", above=True), " And so on.", run("3", above=True))
+        self.assertEqual(names("", name="a.docx", data=docx(body + "".join(paragraph(line) for line in NUMBERED.strip().split("\n")), rels=links))[-1], "unsure: Author4")
+
     def test_what_is_not_resolved(self):
         self.assertEqual(names("Lost [57]. LaTeX lost it [?]. And again (?)." + NUMBERED), ["unknown: "] * 3)
         self.assertEqual(names("It holds [12]. It is so (Smith, 2020)."), ["unknown: ", "unknown: "])  # no list at all

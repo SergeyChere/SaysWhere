@@ -553,6 +553,7 @@ function untied() {
   const pick = at.choose && at.choose.length;
   const what = at.bare ? "This phrase cites nothing that waldoc has seen. Name its source, if it needs one." :
     pick > 1 ? `More than one entry fits \u201c${at.written}\u201d. Which one is it?` :
+    pick && /\^\d+$/.test(at.written) ? `\u201c${at.written}\u201d may be a power, or cite this entry. Is it the one? If not, go on.` :
     pick ? `This entry fits \u201c${at.written}\u201d, though not in everything the text says. Is it the one?` :
     `\u201c${at.written}\u201d looks like a citation and fits no entry of the list. Which source is it?`;
   const one = (key, name, does) => h("button", {onclick: does}, h("kbd", {}, key), " ", name);
