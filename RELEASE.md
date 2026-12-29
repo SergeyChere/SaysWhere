@@ -2,8 +2,9 @@
 
 1. Set the version in `waldoc/__init__.py`, and see that the tests on GitHub are green.
 2. Push a tag with the same version, `v0.2.0`. `.github/workflows/release.yml` builds a program on each system, tries it there
-   (`tests/built.py`), and puts the files into a draft of a release. Started by hand on the page "Actions", it only builds and
-   tries them.
+   (`tests/built.py`), and puts the four files into a draft of a release. Without a tag it only builds and tries them: when a
+   pull request touches the building, or when it is started by hand on the page "Actions". The page of such a run keeps the
+   files for two weeks.
 3. Take the files from the draft and open each on a computer without Python. Then publish the draft.
 
 In a public repository GitHub also keeps a record of the code from which each file was built:
