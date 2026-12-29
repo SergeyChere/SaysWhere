@@ -61,6 +61,8 @@ INTERVAL = re.compile(r"(?:\d\s?%\s(?:CI|CrI|HDI|(?:confidence|credible) interva
 # a year with a place of the source and no name before it: "(2017, Section 5.2)"; a figure or a table is the paper's own
 PART = re.compile(r"\s*,?\s*(?:pp?\.|pages?|sections?|sec\.|\u00a7+|chapters?|ch\.|theorem|lemma)\s*[A-Z]?\d", re.I)
 SHORT = re.compile(r"\s*(?:\([" + UP + r"][\w.&/-]*[" + UP + r"][\w.-]*\)|\[[" + UP + r"][\w.&/-]*[" + UP + r"][\w.-]*\])$")  # "World Health Organization (WHO)"
+FIRST_PRINT = re.compile(r"(?:1[4-9]|20)\d\d/(?=(?:1[6-9]|20)\d\d(?!\d))|\[(?:1[4-9]|20)\d\d\]\s*(?=(?:1[6-9]|20)\d\d(?!\d))")  # "(Freud, 1900/1955)", "Freud ([1900] 1955)"
+PIECES = re.compile(r"(?:[^;]|(?<=\d);(?=\s*\d+\s*[(:])|(?<=[\da-z]);(?=\s*(?:1[6-9]|20)\d\d[a-z]?\s*(?:[,;]|$)))+")  # of a pair of brackets; "2020;395(1):497" and "2018; 2019a" are one
 PERIOD = re.compile(r"(?:" + DASH + r"|\s+to\s+)(?:(?:1[6-9]|20)?\d\d(?!\d)|present|now|today|ongoing|\u043d\. ?\u0432|\u043d\u0430\u0441\u0442)", re.I)  # "(2010-2014)", behind its first year
 IBID = re.compile(r"\s*(?:see\s+|\u0441\u043c\.\s+)?(?:ibid(?:em)?\b\.?|\u0442\u0430\u043c \u0436\u0435\b|\u0442\u0430\u043c \u0441\u0430\u043c\u043e\b)\.?", re.I)
 PROSE = re.compile(r"\b(?:refs?\b\.?|references?|citations?|\u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a(?:\u0438|\u0430|\u0435)?)\s+(?:nos?\.?\s*|\u2116\s*)?(" + NUMBER + "(?:(?:" + DASH + r"|\s*,\s*(?:and\s+)?|\s+(?:and|&|to|\u0438)\s+)" + NUMBER + ")*)", re.I)
@@ -75,7 +77,7 @@ VOLUME = re.compile(r"(?:1[6-9]|20)\d\d\s*;\s*\d|\d\s*\(\s*\w+\s*\)\s*:\s*\w?\d|
                     + DASH + r"\d|" + NO_YEAR + r"\d{1,4}\s*,\s*" + NO_YEAR + r"[eE]?\d+(?:" + DASH + r"\d+)?\s*[(,.]")
 INITIALS = re.compile(r"\b[" + UP + r"][\w'\u2019-]+,?\s+(?:[" + UP + r"]\.\s?){1,3}|\b(?:[" + UP + r"]\.\s?){1,3}[" + UP + r"][\w'\u2019-]+|\b[" + UP + r"][\w'\u2019-]+\s+[A-Z]{1,3}\b")
 NOTES = re.compile(r"^\s*(?:(?:\d{1,2}|[IVX]+)[.)]?\s+)?(?:end\s?notes?|foot\s?notes?|notes|\u043f\u0440\u0438\u043c\u0435\u0447\u0430\u043d\u0438\u044f|\u0441\u043d\u043e\u0441\u043a\u0438|\u043f\u0440\u0438\u043c\u0456\u0442\u043a\u0438)\s*:?\s*$", re.I)
-UNDATED = re.compile(r"\b(?:in press|in prep(?:aration)?\b|in revi(?:ew|sion)\b(?!\s+[a-z])|forthcoming|n\.\s?d\.|submitted|accepted|\u0432 \u043f\u0435\u0447\u0430\u0442\u0438|\u0431\. \u0433\.)", re.I)
+UNDATED = re.compile(r"\b(?:in press|in prep(?:aration)?\b|in revi(?:ew|sion)\b(?!\s+[a-z])|forthcoming|n\.\s?d\.(?:-[a-h]\b)?|submitted|accepted|\u0432 \u043f\u0435\u0447\u0430\u0442\u0438|\u0431\. \u0433\.)", re.I)
 ROUND = re.compile(r"\((" + NUMBER + "(?:(?:" + DASH + r"|\s*[,;]\s*)" + NUMBER + r")*)\)")
 # numbers raised above the line that came out of a file glued to the text: "state.3 Next", "state3,5."
 GLUED = re.compile(r"(?<=[A-Za-z)\]\"\u201d%])(?<!\bFig)(?<!\bNo)(?<!\bEq)(?<!\bTab)(?<!\bp)(?<!\bvol)[.,;:](\d{1,3}(?:[,\u2013-]\d{1,3})*)(?=\s|$)|(?<=[a-z]{4})(\d{1,3}(?:[,\u2013-]\d{1,3})*)(?![\w-])")
@@ -622,7 +624,7 @@ class Parser:
         raised = any(a == m.start() for a, _ in self.reading.raised)
         lead = LEADS.match(inner)
         said = inner[lead.end():] if lead else inner
-        shift = at + (lead.end() if lead else 0)
+        said, shift = FIRST_PRINT.sub(lambda year: " " * len(year[0]), said), at + (lead.end() if lead else 0)
         if re.fullmatch(r"[\s?]*\?[\s?]*|(?:author|citation|ref(?:erence)?)\?", inner.strip(), re.I):
             add(*m.span(), "unknown", [{"found": []}], closed=True)  # LaTeX writes "[?]" for a source it does not know
             return
@@ -669,13 +671,20 @@ class Parser:
                 fit = [n for n, one in enumerate(self.known) if (one.year == year[1] if one.year else any(y == year[1] for y, _ in one.years))]
                 add(*m.span(), "named", [{"found": fit if len(fit) < 9 else [], "unsure": True}], closed=True)
             if names and not re.search(r"[^\s'\u2019s]", SHORT.sub("", re.sub(ET_AL, "", self.text[names[-1][2]:m.start()]).rstrip())):
-                items = self.years(names, said, shift)
+                first, *others = PIECES.finditer(said)
+                items = self.years(names, first.group(), shift)
                 if any(item["found"] for item in items) or (
-                        re.fullmatch(r"[\s\w,.\u2013:-]*", said) and not PERIOD.match(said.lstrip(), year.end()) and self.by_authors(self.text[names[0][1]:m.start()])):
+                        re.fullmatch(r"[\s\w,.\u2013:-]*", first.group()) and not PERIOD.match(said.lstrip(), year.end()) and self.by_authors(self.text[names[0][1]:m.start()])):
+                    items += [item for one in others for item in self.part(one.group(), shift + one.start())]  # "Smith (2018; see also Lee, 2020)"
                     add(items[0].get("from", names[0][1]), m.end(), "named", items)
             return
+        if (mark := UNDATED.match(inner.lstrip())) and (names := self.names_before(m.start(), start)) and not self.text[names[-1][2]:m.start()].strip():
+            items = self.undated(names, mark[0], "", (names[0][1], m.end()))  # "Smith (in press)", "Inc. (n.d.-a)"
+            if items[0]["found"]:
+                add(names[0][1], m.end(), "named", items)
+                return
         items = []
-        for part in re.finditer(r"(?:[^;]|(?<=\d);(?=\s*\d+\s*[(:]))+", said):
+        for part in PIECES.finditer(said):
             items += self.part(part.group(), shift + part.start())
         add(*m.span(), "named", items, closed=True)
 
@@ -712,28 +721,31 @@ class Parser:
         return bool(re.search(ET_AL + r"|&|\band\b|\s\u0438\s", names)) if self.labels else True
 
     def part(self, part: str, at: int) -> list[dict]:
-        """One of the sources in a pair of brackets: "Smith and Lee, 2018, 2020a", or a source described in full."""
-        years = list(YEAR.finditer(part))
-        undated = UNDATED.search(part)
-        if not years and undated:
-            names = names_before(part, undated.start(), 0, self.words_and_names)
-            fit = [n for n, one in enumerate(self.known) if names and UNDATED.search(one.text) and one.begins_with(names[0][0])] or self.word_for_word(part[:undated.start()])
-            return [{"found": fit, "at": (at, at + len(part))}] if names or fit else []
-        out: list[dict] = []
-        looks, stop, last = False, 0, []
-        for i, year in enumerate(years):
+        """One of the sources in a pair of brackets: "Smith and Lee, 2018, 2020a", "Smith, in press", "Inc., n.d.-a", or a source
+        described in full. There may be more: "the store (Smith, n.d.) or the shop (Lee, 2018)"."""
+        marks = sorted([*YEAR.finditer(part), *UNDATED.finditer(part)], key=lambda m: m.start())
+        out, looks, stop, last = [], False, 0, []
+        for i, year in enumerate(marks):
             if year.start() < stop:
                 continue
-            names = names_before(part, year.start(), stop, self.words_and_names)
+            between = part[stop:year.start()]
+            names = names_before(part, year.start(), stop, self.words_and_names) or ([] if between.strip(" ,") else last)  # "Smith, n.d., 2018"
+            if year.re is UNDATED:
+                if year[0][:2] == "n." or not YEAR.match(part[year.end():].lstrip(" ,")):  # "Smith, submitted, 2018" has its year
+                    out += self.undated(names, year[0], between, (at + (names[0][1] if names else stop), at + year.end()))
+                    looks = looks or bool(out)
+                stop, last = year.end(), names
+                continue
             if not names or names[-1][0].lower() in MONTHS and not re.search(",", part[names[-1][2]:year.start()]):  # "(May 2016)" is a date
                 continue
             said = part[names[0][1]:year.start()]
             looks = looks or bool(re.search(r",|&|\band\b|\s\u0438\s|" + ET_AL, said)) or bool(year[2])
-            until = next((found[0][1] for y in years[i + 1:] if (found := names_before(part, y.start(), year.end(), self.words_and_names))), len(part))
+            until = next((found[0][1] for y in marks[i + 1:] if (found := names_before(part, y.start(), year.end(), self.words_and_names))), len(part))
             items = self.years([(name, at + a, at + b) for name, a, b in names], part[year.start():until], at + year.start())
             items[0]["at"] = (items[0].get("from", at + names[0][1]), items[0]["at"][1])
             out += items
             stop = until
+        years = [m for m in marks if m.re is YEAR]
         if any(item["found"] for item in out):
             return out
         if years and (fit := self.word_for_word(part[:years[-1].start()], years[-1][1], years[-1][2] or "")):
@@ -742,11 +754,18 @@ class Parser:
             return [{"found": [self.source(part)], "at": (at, at + len(part))}]
         return out if looks or self.names_without_commas() else []
 
+    def undated(self, names: list[tuple], mark: str, said: str, at: tuple[int, int]) -> list[dict]:
+        """A work without a year, "Smith, in press", "Inc., n.d.-a": the entries without one of these names, or that begin with
+        these words, and of several the one with this mark. "n.d." with no name before it means "not determined"."""
+        fit = [n for n, one in enumerate(self.known) if names and UNDATED.search(one.text) and one.begins_with(names[0][0])] or self.word_for_word(said.rsplit("(", 1)[-1])
+        fit = [n for n in fit if mark in self.known[n].text] or fit
+        return [{"found": fit, "at": at}] if fit or names or mark[:2] == "n." and re.search("[" + UP + r"].*,\s*$", said) else []
+
     def word_for_word(self, said: str, year: str = "", letter: str = "") -> list[int]:
         """The entries that begin with these very words and have this year, or none: "The pandas development team, 2020",
         "pysam, 2018b"."""
         said = in_words(said)
-        fit = [n for n, one in enumerate(self.known) if len(said) > 3 and f"{one.said} ".startswith(f"{said} ") and (any(y == year for y, _ in one.years) if year else UNDATED.search(one.text))]
+        fit = [n for n, one in enumerate(self.known) if len(said) > (3 if year else 2) and f"{one.said} ".startswith(f"{said} ") and (any(y == year for y, _ in one.years) if year else UNDATED.search(one.text))]
         return [n for n in fit if (year, letter) in self.known[n].years] or fit
 
     def names_without_commas(self) -> bool:
@@ -755,20 +774,23 @@ class Parser:
         return sum(1 for c in self.cites if c["how"] == "named" and c["found"] and re.search(r"\([^,;]*\w \d{4}[a-z]?\)$", c["written"])) >= 2
 
     def years(self, names: list[tuple], said: str, at: int) -> list[dict]:
-        """What follows the names: "2020", "2018, 2020a", "2020a, b", "2020, p. 15", "2020: 15"."""
+        """What follows the names: "2020", "2018, 2020a", "2018; 2020a", "2020a, b", "2020a-c", "2020, p. 15", "2020: 15"."""
         first = next(YEAR.finditer(said))
         year, stop = first[1], first.end()
         out = [{**self.by_name(names, year, first[2] or ""), "at": (at + first.start(), at + first.end())}]
-        lettered = bool(first[2])
+        last = first[2]
         while True:
-            letter = re.compile(r"\s*,\s*(?:and\s+)?([a-h])(?![\w.])").match(said, stop) if lettered else None
-            other = re.compile(r"[\s,/]+(?:and\s+|&\s*|\u0438\s+)?((?:1[6-9]|20)\d\d)([a-z](?![a-z]))?(?![\d/])").match(said, stop)
-            if not letter and not other:
+            letter = re.compile(r"(?:\s*,\s*(?:and\s+|&\s*)?|\s+(?:and|&|\u0438)\s+|(?P<to>\s?[\u2013-]\s?))(?P<one>[a-h])(?![\w.])").match(said, stop) if last else None
+            other = re.compile(r"[\s,;/]+(?:and\s+|&\s*|\u0438\s+)?((?:1[6-9]|20)\d\d)([a-z](?![a-z]))?(?![\d/])").match(said, stop)
+            if letter and letter["one"] > last:
+                for one in map(chr, range(ord(last) + 1, ord(letter["one"]) + 1)) if letter["to"] else letter["one"]:
+                    out.append({**self.by_name(names, year, one), "at": (at + letter.start("one"), at + letter.end())})
+                last, stop = letter["one"], letter.end()
+            elif other:
+                year, last, stop = other[1], other[2], other.end()
+                out.append({**self.by_name(names, year, last or ""), "at": (at + other.start(1), at + stop)})
+            else:
                 break
-            mark = letter or other
-            year, stop = (year if letter else other[1]), mark.end()
-            lettered = bool(letter or other[2])
-            out.append({**self.by_name(names, year, letter[1] if letter else other[2] or ""), "at": (at + mark.start(1), at + mark.end())})
         place = re.search(PLACE + r"|^\s*,\s*(?P<plain>\d{1,4}(?:" + DASH + r"\d{1,4})?)(?!\w)", said[stop:], re.I)
         if place:
             out[-1]["page"] = place["page"] or place["plain"] or ""

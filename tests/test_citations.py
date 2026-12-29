@@ -267,6 +267,16 @@ class NameTests(unittest.TestCase):
                            ("It is so (R Special Interest Group on Rows (R-SIG) et al., 2021; Moor, 2009).", ["R", "Moor"]), ("It is so (Zuse Tensor Group (ZTG), 2011).", ["unknown: "])):
             self.assertEqual(names(said + listed), want, said)
 
+    def test_several_works_of_the_same_authors(self):
+        """However their years, letters and marks are strung together, every one of them is found."""
+        listed = ("\n\nReferences\n\nAbs, M. (2015). Tensors one. J Test, 1, 1-9.\nBerg, P., & Doe, J. (2018). Tensors two. J Test, 2, 1-9.\nBerg, P., & Doe, J. (2019a). Tensors three. J Test, 3, 1-9.\n"
+                  "Berg, P., & Doe, J. (2019b). Tensors four. J Test, 4, 1-9.\nBerg, P., & Doe, J. (2019c). Tensors five. J Test, 5, 1-9.\nLee, C. (in press). Tensors six. J Test.\nZuse, K. (1955). Tensors seven (first published 1900). The Press.\n")
+        for written, want in (("(Berg & Doe, 2018, 2019a, b)", "two three four"), ("(Berg & Doe, 2019a-c)", "three four five"), ("(Berg & Doe, 2019a\u2013b; Abs, 2015)", "three four one"), ("(Berg & Doe, 2019a and c)", "three five"),
+                              ("(Berg & Doe, 2019a and a few others)", "three"), ("(Berg and Doe 2018; 2019b)", "two four"), ("by Berg and Doe (2018; 2019a)", "two three"), ("by Abs (2015; see also Berg & Doe, 2018; Lee, in press)", "one two six"),
+                              ("(Abs, 2015, Lee, in press)", "one six"), ("(Lee, n.d., Berg & Doe, submitted, 2018, 2019a)", "six two three"), ("by Lee (in press)", "six"), ("(Zuse, 1900/1955)", "seven"), ("by Zuse ([1900] 1955)", "seven"), ("(Zuse, [1900] 1955, p. 3)", "seven")):
+            _, parsed = read(f"It was shown {written} that tensors are small." + listed)
+            self.assertEqual(" ".join(parsed["sources"][n]["text"].split("Tensors ")[1].split(".")[0].split(" ")[0] for cite in parsed["cites"] if citations.state_of(cite) == "found" for n in cite["found"]), want, written)
+
     def test_the_years_of_a_grant(self):
         """A span of years behind a name is no citation, unless the list has it."""
         for said in ("The town paid for it (Grant DE1401013 (2014\u20132019)).", "We thank the Low and High Fund (2021\u2013present), Contract 66001-10-C-2008 (2010\u20132014) and Intellectual Tensors (2019 to 2021).",
@@ -285,6 +295,11 @@ class NameTests(unittest.TestCase):
                               ("Moor, 2009; in the winter of 2018", ["Moor"]), ("in the winter, 2018", []), ("Moor, 2009; the curves that Stone drew in 2019", ["Moor", "unsure: Stone"]),
                               ("Moor, 2009; Second, Olip, & [Poe], 2011", ["Moor", "unsure: Second"])):
             self.assertEqual(names(f"It is so ({written})." + listed), want, written)
+        listed = "\n\nReferences\n\nAbs, M. (n.d.). A store of tensors. https://example.org/a\nInc., T. (n.d.-a). Tensor desktop. https://example.org/b\nInc., T. (n.d.-b). Tensor machine. https://example.org/c\n"
+        _, parsed = read("It uses a machine (Inc., n.d.-b) and a desktop (Inc., n.d.-a). Others exist (a machine by Inc (Inc., n.d.-b) or a store by Abs (Abs, n.d.)), and more (Zuse & [Poe], n.d.)." + listed)
+        self.assertEqual([[parsed["sources"][n]["text"][-1] for n in cite["found"]] for cite in parsed["cites"]], [["c"], ["b"], ["c"], ["a"], []])
+        self.assertEqual(names("It is so (Abs et al., n.d., 2018)." + listed.replace("Inc., T. (n.d.-a)", "Abs, M. (2018)")), ["Abs", "Abs"])
+        self.assertEqual(names("Abs (n.d.) says so. In Mice (n.d.) and in men (n.d.) it was not seen; Roe (submitted) says more. It was so (n.d., not determined)." + listed), ["Abs"])
 
 
 class HereTests(unittest.TestCase):
