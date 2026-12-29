@@ -12,6 +12,7 @@ from unittest import mock
 from urllib.parse import unquote
 
 from waldoc import services as command
+from waldoc.fetch import Web
 from waldoc.page import parse_html
 from waldoc.reader import ADDRESS, Reader, as_text, cut, find, from_file, is_it, jump, pages_named, places
 from waldoc.sentences import GAP, REF, keys, language, relays
@@ -97,6 +98,18 @@ class PlaceTests(unittest.TestCase):
         self.assertEqual((first["page"], "named" in first), (0, True))  # though another page is closer to the phrase
         self.assertTrue(is_it(item, "Aspirin and stroke: a trial") and not is_it(item, "Soil acidity and the growth of barley"))
 
+    def test_a_page_that_the_person_saved(self):
+        """It is read as a page of the web is, whatever its name says and in the encoding that it names."""
+        page = ("<!-- saved -->\n<!DOCTYPE html><html><head><title>A trial</title><meta charset=\"windows-1251\"><script>var hidden = 'aspirin and stroke';</script></head><body>"
+                "<nav>Menu Home</nav><p>\u0410\u0441\u043f\u0438\u0440\u0438\u043d \u0441\u043d\u0438\u0436\u0430\u0435\u0442 <b>\u0440\u0438\u0441\u043a</b>.</p><p>Aspirin lowered it by a <i>fifth</i>.<sup>3</sup></p></body></html>").encode("cp1251")
+        for name in ("saved.html", "saved.HTM", "saved"):
+            item = from_file(name, page)
+            self.assertEqual([one["text"].rstrip(GAP) for one in item["sentences"]], ["\u0410\u0441\u043f\u0438\u0440\u0438\u043d \u0441\u043d\u0438\u0436\u0430\u0435\u0442 \u0440\u0438\u0441\u043a.", "Aspirin lowered it by a fifth."])
+            self.assertEqual((item["kind"], item["file"], "url" in item, item["sentences"][1]["relays"]), ("html", name, False, True))
+        self.assertEqual(from_file("plain.txt", b"If a < b, the <p> of the test is small.")["kind"], "text")
+        with self.assertRaisesRegex(ValueError, "no text in it"):
+            from_file("empty.html", b"<html><body><script>1</script></body></html>")
+
     def test_a_place_that_passes_on_what_another_work_found(self):
         """A sentence that carries a reference of its own, in the forms that journals print; also where the reader left the
         number out."""
@@ -169,6 +182,19 @@ class ReaderTests(unittest.TestCase):
 
     def look(self, entry: str, **more) -> dict:
         return self.reader.look({"text": entry, "ids": identifiers(entry), "listed": True, **more})
+
+    def test_who_gets_the_e_mail(self):
+        """The services, which ask for it. The site of an open copy may be the author's own: it learns that waldoc reads there,
+        and not for whom."""
+        with mock.patch("waldoc.reader.Web", lambda contact: Web(contact, interval=0.0, allow_private=True, proxies={})):
+            self.reader = Reader(CONTACT, works=self.services.works())
+        copy = self.look("Lee. A study with a copy in a repository. doi:10.1000/elsewhere")
+        page = self.look("Lyon Hospital. News of the day. " + self.site.base + "/news", agreed=True)
+        self.assertEqual((copy["part"], page["part"]), ("full text", "web page"))
+        self.assertEqual({path for path, _, _ in self.site.hits}, {"/robots.txt", "/.well-known/tdmrep.json", "/open", "/news"})
+        for _, _, agent in self.site.hits:
+            self.assertRegex(agent, r"^waldoc/\S+ \(\+https://github\.com/SergeyChere/waldoc; ")
+        self.assertTrue(all(CONTACT in agent for _, _, agent in self.services.hits))
 
     def test_what_is_read_of_a_source(self):
         good = self.look("Peto R. Aspirin and stroke: a trial. J Neurol 2018. doi:10.1000/good")
@@ -243,6 +269,22 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual([self.look(page, listed=False, agreed=agreed)["outcome"] for agreed in (False, True)], ["address", "read"])
         self.assertEqual(self.services.hits, [])
 
+    def test_a_disk_that_is_full(self):
+        """What was read cannot be kept, so it will be read again at the next start. It is known until then, and the sources
+        behind it have their turn."""
+        def full(key: str, item: dict) -> None:
+            raise OSError(28, "No space left on device")
+        reader = Reader(CONTACT, works=self.services.works(), web=near_web(), keep=full)
+        entry = "Peto R. Aspirin and stroke: a trial. J Neurol 2018. doi:10.1000/good"
+        with mock.patch("waldoc.reader.AT_ONCE", 2):
+            for n in range(6):
+                reader.want(f"source {n}", {"text": entry, "ids": identifiers(entry), "listed": True}, n)
+            until = time.monotonic() + 5
+            while time.monotonic() < until and (reader.workers or any(reader.known(f"source {n}")["state"] != "done" for n in range(6))):
+                time.sleep(0.01)
+        self.assertEqual([(reader.known(f"source {n}")["state"], reader.known(f"source {n}").get("part")) for n in range(6)], [("done", "full text")] * 6)
+        self.assertEqual(reader.workers, 0)
+
     def test_what_was_not_answered_is_asked_again(self):
         """By itself, a little later, three times at most; what is known so far stays on the screen until then."""
         self.services.failing = {"/crossref/": [403] * 2}
@@ -278,7 +320,7 @@ class ReaderTests(unittest.TestCase):
         for silent in ({}, {"/handles/": [403] * 9}):
             self.services.failing, out = silent, io.StringIO()
             with (mock.patch("waldoc.home.settings", return_value={"email": CONTACT, "openalex_key": "a-key"}), mock.patch("waldoc.reader.ARXIV", self.site.base + "/html/"),
-                  mock.patch.object(command, "Works", lambda email, key: self.services.works(openalex_key=key)), mock.patch.object(command, "Web", lambda email: near_web()),
+                  mock.patch.object(command, "Works", lambda email, key: self.services.works(openalex_key=key)), mock.patch("waldoc.reader.Web", lambda contact: near_web()),
                   contextlib.redirect_stdout(out)):
                 said.append((command.main(), [line.split(" (")[0] for line in out.getvalue().splitlines()]))
         self.assertEqual((said[0][0], [line[:6] for line in said[0][1]]), (0, ["ok    "] * 9), said[0][1])

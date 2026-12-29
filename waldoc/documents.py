@@ -44,10 +44,11 @@ from xml.etree import ElementTree
 MAX_TEXT = 50_000_000  # characters of one document: a very long book; more is refused
 EDGE = 0.08  # the share of a page's height, at its top and at its bottom, where running lines stand
 ENDS = ".!?:;\u2026\"'\u201d\u00bb)]"  # how a finished paragraph ends
-CITED = re.compile(r"[\d,;\u2013\u2014\s-]+")  # what a superscript of sources holds: 3 or 3,5 or 7-9
+CITED = re.compile(r"[\d,;\u2013\u2014\u2212\s-]+")  # what a superscript of sources holds: 3 or 3,5 or 7-9; Unicode has a raised minus and no raised dash
 POWER = re.compile(r"[+\u2212\u2013-]?\d{1,3}")  # what a power holds: 2, 10, -1
 LETTERS = re.compile(r"[+\u2212\u2013-]?\d{0,2}[dijklmnpqstwxyzDKLMNT](?:[+\u2212\u2013-]\d{1,2})?|\d{1,2}/\d{1,2}")  # or n, 2n, n-1, 1/2; a, b and c are marks of notes
 UNITS = {"cm", "mm", "km", "nm", "dm", "\u00b5m", "\u03bcm"}  # lengths of more than a letter, raised to areas and volumes
+NO_BASE = re.compile(r"[^\W\d_]{2}|(?:^|[^\d.])(?!2048)(?:1[6-9]|20)\d\ds?$|^v?\d+\.\d+\.\d+$|^v\d+\.\d+$")  # a name with a digit in it, a year, a version
 HYPHENS = "-\u2010\u00ad\x02"  # how a word broken at a line's end is marked; PDFium writes the last
 RAISED = "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079\u207a\u207b\u2071\u207f"
 ACCENTS = {"\u00a8": "\u0308", "\u00b4": "\u0301", "`": "\u0300", "\u02c6": "\u0302", "^": "\u0302", "\u02dc": "\u0303", "~": "\u0303",
@@ -64,6 +65,8 @@ AUTHOR = re.compile(r"[^\W\d_][\w'\u2019-]+,?\s+(?:[^\W\d_a-z]\.|[A-Z]{1,3}[,.\s
 # the names that begin an entry, written "Roe, A." or "Anna B. Roe and" or "Roe A,"; and no "MMLU (Roe et al., 2020)"
 NAMED = re.compile(r"[^\W\d_a-z][\w'\u2019-]+(?:,\s+[^\W\d_a-z][\w.'\u2019-]*(?:[,;.]| [^\W\d_a-z]| and\b)|\s+[A-Z]{1,3}[,.])|"
                    r"[^\W\d_a-z][\w.'\u2019-]*(?:\s+[^\W\d_a-z][\w.'\u2019-]*){1,3}(?:,|\.\s| and\b)")
+# what stands for the authors of the entry before: "———. 2017b.", "---. Title", "—, 2005"; a dash before a name is a bullet
+SAME = re.compile(r"[\u2014\u2015\u2e3a\u2e3b_](?:\s?[\u2014\u2015\u2e3a\u2e3b_])+|[\u2013-](?:\s?[\u2013-]){2,}|[\u2014\u2015\u2e3a\u2e3b](?=\s?[.,:;(])")
 HEADING = re.compile(r"^\s{0,3}(?:#{1,6}\s*)?(?:\*\*|__)?\s*(?:(?:\d{1,3}|[IVX]{1,5})[.)]?\s+)?"
                      r"(?:r ?eferences(?: and notes| cited)?|notes and references|reference list|list of references|b ?ibliography|works cited|"
                      r"literature(?: cited)?|sources|citations|(?:\u0441\u043f\u0438\u0441\u043e\u043a (?:\u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u043d\u043e\u0439 |\u0446\u0438\u0442\u0438\u0440\u0443\u0435\u043c\u043e\u0439 )?)?\u043b\u0438\u0442\u0435\u0440\u0430\u0442\u0443\u0440[\u0430\u044b]|\u0431\u0438\u0431\u043b\u0438\u043e\u0433\u0440\u0430\u0444\u0438\u044f|"
@@ -180,21 +183,25 @@ def plain_reading(data: bytes) -> Reading:
 # ---- raised numbers ------------------------------------------------------------------------------------------------
 
 def power_follows(before: str) -> bool:
-    """Whether a raised number right after this text is a power and not the number of a source: after a digit (10 to
-    the 9th), after a letter that stands alone or is set as mathematics (n, x, R), after a unit of length (cm), and
-    after a bracket that closes a formula rather than words: (n - 1) squared, but not (2019) or (see below)."""
+    """Whether a raised number right after this text is a power and not the number of a source: after a number (10 to the
+    9th, x1 squared), though not where its digits are part of a name ("COVID-19", "CP2K"), a year or a version ("v2.0"); after a
+    letter that stands alone or is set as mathematics (n, x, R), after a unit of length (cm), and after a bracket that closes
+    a formula rather than words: (n - 1) squared, but not (2019), (see below) or (AI)."""
     if not before or before[-1].isspace():
         return False
     last = before.rstrip("\u0300\u0301\u0302\u0303\u0304\u0307\u0308\u20d7")[-1:] or " "  # a letter with a hat is a letter
-    if last.isdecimal() or "\U0001D400" <= last <= "\U0001D7FF":
+    if "\U0001D400" <= last <= "\U0001D7FF":
         return True
+    word = re.search(r"[^\s()\[\]/=+*,;\u00d7\u00b7]*$", before).group()
+    if last.isdecimal() or re.search(r"\d[^\W\d_]$", word):
+        return not NO_BASE.search(word)
     if last.isalpha():
         letters = re.search(r"[^\W\d_]+$", before).group()
-        return len(letters) == 1 or letters in UNITS
+        return letters in UNITS or len(letters) == 1 and not re.search(r"[^\W\d_]{2}\w*_|['\u2019]", word)  # but not "binary_c", nor "Eaton's"
     if last in ")|":
         opening = before.rfind("(|"[")|".index(last)], 0, len(before) - 1)
         inside = before[opening + 1:-1] if opening >= 0 else ""
-        return bool(re.search(r"[^\W\d_]|[+\u2212\u00b7\u00d7/=<>-]", inside)) and not re.search(r"[^\W\d_]{3,}", inside)
+        return bool(re.search(r"[^\W\d_]|[+\u2212\u00b7\u00d7/=<>-]", inside)) and not re.search(r"[^\W\d_]{3,}|^\w*[A-Z]\w*[A-Z]\w*$", inside)
     return False
 
 
@@ -202,7 +209,8 @@ def raised(before: str, text: str, after: str = "") -> str:
     """A run of raised characters as text, after what stands before it: a power becomes "^2" or "^(n-1)" (a number with a sign
     is one wherever it stands, and so is one before a sign), the numbers of sources become "[12]", anything else stays as
     it is."""
-    if POWER.fullmatch(text) and (not text[0].isdecimal() or after[:1] in tuple("=+\u2212\u00d7\u00b1<>\u2264\u2265/\u221d\u223c\u2248") or power_follows(before)) \
+    tens = re.search(r"(?<![\w.])10$", before) and re.fullmatch(r"\d{1,2}\s?[\u2212\u2013-]\s?\d{1,2}", text)  # ten to the 4th or 5th
+    if tens or POWER.fullmatch(text) and (not text[0].isdecimal() or after[:1] in tuple("=+\u2212\u00d7\u00b1<>\u2264\u2265/\u221d\u223c\u2248") or power_follows(before)) \
             or LETTERS.fullmatch(text) and power_follows(before):
         text = text.replace("\u2212", "-").replace("\u2013", "-")
         return f"^{text}" if re.fullmatch(r"-?\w+", text) else f"^({text})"
@@ -625,6 +633,52 @@ def pdf_reading(data: bytes) -> Reading:
     return assembled(pages, body, Reading("", places=places, pages=sizes, numbers=numbers), links)
 
 
+def onto_lines(pages: list[list[Line]], reading: Reading, links: list, first: tuple[int, int], begin: bool | None) -> None:
+    """Most files name a place above the line to which a link leads. Others, such as those that pandoc makes, name the foot of this
+    line itself, and the one under it would be taken for it. Which of the two a file does its links into the list of references
+    tell, whose heading is `first`, a page and a line: "Smith et al., 2018" leads to the entry that begins with Smith, "[12]" to
+    the one with this number; where the words do not tell it, the way does in which the entries begin. The places at the foot of a
+    line are moved up, onto it."""
+    votes, at_foot = 0, {}
+    for k, (n, where, what) in enumerate(links):
+        if not isinstance(what, tuple) or what[2] is None:
+            continue
+        to, x, y = what
+        width, height = reading.pages[to]
+        near = [((1 - l.base - y) * height / l.size, i) for i, l in enumerate(pages[to]) if (to, i) > first and (x is None or abs(l.left / width - x) < 0.12)]
+        foot, under = [i for by, i in near if abs(by) <= 0.25], min(((by, i) for by, i in near if by > 0.25), default=None)
+        if not foot:
+            continue
+        lines = [pages[to][i] for i in (foot[0], under[1] if under else foot[0])]
+        at_foot[k] = 0.5 * lines[0].size / height
+        said = covered_by(where, pages[n], reading)
+        fits = [begins_with(l.text, said) for l in lines]
+        if fits[0] == fits[1] and begin is not None:
+            fits = [moved_right(l, pages[to]) is begin for l in lines]
+        votes += fits[0] - fits[1]
+    for k, up in at_foot.items() if votes > 0 else ():
+        n, where, (to, x, y) = links[k]
+        links[k] = (n, where, (to, x, y - up))
+
+
+def covered_by(where: tuple, lines: list[Line], reading: Reading) -> str:
+    """The words that a link covers; if they are a year alone, as in "Smith et al. (2018)", with those before them."""
+    left, top, right, bottom = where
+    out = ""
+    for l in (l for l in lines if top - 0.02 < 1 - l.base < bottom + 0.02):
+        on = [p for p, i in enumerate(l.at) if i >= 0 and left <= (reading.places[i][1] + reading.places[i][3]) / 2 <= right and top <= (reading.places[i][2] + reading.places[i][4]) / 2 <= bottom]
+        if on:
+            said = l.text[on[0]:on[-1] + 1]
+            out += " " + (l.text[max(0, on[0] - 60):on[0]] if re.fullmatch(r"\W*(?:19|20)\d\d[a-z]?\W*", said) else "") + said
+    return out
+
+
+def begins_with(line: str, said: str) -> bool:
+    """Whether an entry that begins with this line may be meant by a citation: by its number, or by its first author."""
+    number, name = re.match(r"\W*(\d{1,3})\b", line), re.search(r"[^\W\d_]{3,}", line)
+    return bool(number and number[1] == said.strip(" ()[],.;") or name and name.group() in said)
+
+
 def led_to(lines: list[Line], targets: list[tuple], size: tuple[float, float]) -> set[int]:
     """The lines of a page to which links lead, by their numbers: of the lines under the place where a link leads, the
     nearest one, in its column if the link says how far to the right."""
@@ -881,18 +935,24 @@ def tables_as_rows(lines: list[Line], reading: Reading, n: int) -> list[Line]:
     return out
 
 
+def closes(before: str, line: str) -> bool:
+    """Whether a line closes a round bracket that the text before it left open: "(Smith, Lee, & Roe," and "2000) say so"."""
+    return before.rfind("(", -300) > before.rfind(")", -300) and bool(re.match(r"[^()]{0,120}\)", line))
+
+
 def assembled(pages: list[list[Line]], body: float, reading: Reading, links: list) -> Reading:
     """The lines of a PDF's pages as paragraphs, entries and footnotes; and the file's links, on the text they cover."""
     out: list[tuple[str, list]] = []
     notes: list[tuple[str, tuple, int]] = []
     empty = ("", [])
-    references, following = False, 1  # whether the list has begun, and the next number of one whose numbers stand bare
+    references, following, plain = False, 1, False  # whether the list has begun, the next number of one whose numbers stand bare, and whether it has none
     size = title = 0.0  # of the letters of its entries, and of its heading
     before = None  # the line before: (left, whether it ran to the right edge of its column, size, right)
     unfinished = on = None  # a paragraph of the text that a figure or a table interrupted; and the one that goes on after it
     held, aside, number = None, [], 0  # a list interrupted so: its lines, the size of its letters; what stood inside it; its last number
     whole = lambda: [*held[0], empty, *aside, *out] if held else [*out, empty, *aside] if aside else out  # noqa: E731
     edges, begin, bare_list, parted = right_edges(pages, body), entries_begin(pages), list_without_heading(pages), entries_parted(pages)
+    onto_lines(pages, reading, links, next(((n, i) for n, lines in enumerate(pages) for i, l in enumerate(lines) if HEADING.match(l.text) or (n, i) == bare_list), (len(pages), 0)), begin)
     for n, lines in enumerate(pages):
         heading = 0 if references else next((i for i, l in enumerate(lines) if HEADING.match(l.text) or (n, i) == bare_list), len(lines))
         kept, found = footnotes(lines[:heading], body)
@@ -945,12 +1005,15 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
                 size = size or l.size
                 dash = out[-1][0][-1:] in "-\u2013" and bool(out[-1][0])
                 entry, unmarked = ENTRY.match(l.text) or LABELLED.match(l.text), bare(l.text, following)
+                plain = not (entry or unmarked) if before is None and not number else plain
+                if plain and entry and ENTRY.match(l.text) and (entry[1] or entry[2]) != "1":
+                    entry = None  # "239. doi:10.1000/a": the page on which the work stands
                 following = following + 1 if unmarked else 0 if entry and following == 1 else following
                 gap = lines[i - 1].base - l.base if parted and i > 0 and before is not None and near else 0.0
                 if gap > 0 and following == 1 and i not in linked:
                     starts = gap > parted
                 else:
-                    starts = before is None or i in linked or ((entry or unmarked) and not dash) or (
+                    starts = before is None or i in linked or ((entry or unmarked) and not dash) or bool(SAME.match(l.text)) or (
                         begin is not None and following == 1 and not dash and moved_right(l, lines) is begin) or (
                         begin is not True and l.left - margin < 5 and not dash and (
                             not before[1] or (near and l.left < before[0] - 5)
@@ -964,7 +1027,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
                     before[1] or (out[last][0][-1] not in ENDS and (l.text[:1].islower() or out[last][0][-1] in HYPHENS and out[last][0][-2:-1].isalpha()))):
                 out[last] = joined(out[last], line)  # the paragraph goes on, here or in the next column or page;
                 # a line of another size, such as a heading, is no part of it
-            elif unfinished is not None and l.text[:1].islower() and abs(l.size - body) < 0.05 * body:
+            elif unfinished is not None and (l.text[:1].islower() or closes(out[unfinished][0], l.text)) and abs(l.size - body) < 0.05 * body:
                 out[unfinished], on, unfinished = joined(out[unfinished], line), unfinished, None
             else:
                 if last is not None and before is not None and before[1] and abs(before[2] - body) < 0.05 * body and out[last][0][-1] not in ENDS:
@@ -1005,7 +1068,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
 
 
 def covered(reading: Reading, links: list) -> list[tuple]:
-    """The links as pieces of the text: the characters whose middle is inside a link's rectangle."""
+    """The links as pieces of the text: the characters whose middle is inside a link's rectangle, or close to one with none."""
     standing: dict[int, list[tuple]] = {}  # of each page with links, its characters
     pages = {page for page, _, _ in links}
     for position, i in enumerate(reading.at):
@@ -1014,7 +1077,8 @@ def covered(reading: Reading, links: list) -> list[tuple]:
             standing.setdefault(reading.places[i][0], []).append(((left + right) / 2, (top + bottom) / 2, position))
     out = []
     for page, (left, top, right, bottom), what in links:
-        inside = sorted(p for u, v, p in standing.get(page, ()) if left <= u <= right and top - 0.002 <= v <= bottom + 0.002)
+        beside = [(v, p) for u, v, p in standing.get(page, ()) if left <= u <= right and top - 0.002 <= v <= bottom + 0.002]
+        inside = sorted(p for v, p in beside if top <= v <= bottom) or sorted(p for _, p in beside)  # not the lowered 1 of "T1", a line above
         for piece in runs(inside):
             out.append((piece[0], piece[-1] + 1, what))
     return sorted(out, key=lambda one: one[:2])

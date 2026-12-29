@@ -44,7 +44,7 @@ CONFIRMS, DENIES, NOWHERE = ANSWERS = ("confirms", "does not confirm", "place no
 MEASURED = 20  # checks in a measurement, half of them with the places shown
 PACE = 600  # seconds of work that the counter looks back
 # A source may be about something else when two thirds of the others share more words with the phrase, by the beginnings of the
-# texts and by the whole; for an abstract, nine tenths by the beginnings. In 498 real papers 2% of the citations are marked wrongly.
+# texts and by the whole; for an abstract, nine tenths by the beginnings. corpus.py measures how often that is right.
 APART, FEW, BEGINNING = (2 / 3, 0.9), 10, 2000  # fewer sources than ten tell nothing
 SAME = 0.75  # how alike two readings of one phrase are at least, or of one entry (difflib): less may be another phrase
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
@@ -72,11 +72,28 @@ def wrong_with(item: dict) -> list[str]:
 
 
 def closest(text: str, texts: dict[str, str]) -> str:
-    """The key of the text that is most like this one; "" if none is like enough."""
+    """The key of the text that is most like this one; "" if none is like enough. What was torn apart before, or was two in one,
+    goes to the only text in which it stands whole, or with which it begins."""
+    said = text.rstrip("-\u2010\u00ad ")
+    whole = [key for key, other in texts.items() if min(len(said), len(other)) > 25 and (said in other or said.startswith(other))]
+    if len(whole) == 1:
+        return whole[0]
     want, best = keys(text), (SAME, "")
     for key in sorted(texts, key=lambda key: -len(want & keys(texts[key])))[:5]:
         best = max(best, (difflib.SequenceMatcher(None, text[:2000], texts[key][:2000], autojunk=False).ratio(), key))
     return best[1]
+
+
+def far(want: set[str], read: dict, key) -> list[int]:
+    """Whether the words of a phrase are further from one source than from most of the others: how many share more with it, and
+    of how many; [] if that says nothing. `read`: the words of each source, of its beginning and of the whole."""
+    out: list[list[int]] = []
+    for part in (0, 1):
+        some = {one: words[part] for one, words in read.items() if words[part]}
+        if key in some and len(some) >= FEW:
+            near = dict(zip(some, scores(want, list(some.values()))))
+            out.append([sum(score > near[key] for score in near.values()), len(some) - 1])
+    return out[-1] if out and all(above >= APART[len(out) == 1] * of for above, of in out) else []
 
 
 def unfound(item: dict) -> str:
@@ -278,10 +295,12 @@ class Document:
 
     def kept(self, key: str, item: dict) -> None:
         """A source was read: what was read is kept, unless another try may go better."""
-        if item["outcome"] not in AGAIN and TOMORROW not in (item["outcome"], item.get("without")) and not item.get("unreached"):
-            (self.folder / "sources").mkdir(exist_ok=True)
-            home.save(self.folder / "sources" / f"{key}.json", {**item, "cut": CUT})
-        self.changed()
+        try:
+            if item["outcome"] not in AGAIN and TOMORROW not in (item["outcome"], item.get("without")) and not item.get("unreached"):
+                (self.folder / "sources").mkdir(exist_ok=True)
+                home.save(self.folder / "sources" / f"{key}.json", {**item, "cut": CUT})
+        finally:
+            self.changed()
 
     def changed(self, layout: bool = False) -> None:
         with self.lock:
@@ -392,14 +411,8 @@ class Document:
         """Whether a source may be about something else than a phrase that cites it: how many of the other sources read share
         more words with the phrase, and of how many; [] if it need not be. The phrase's other sources are left out, and so is
         every source in another language than the manuscript's, which shares no words with it whatever it says."""
-        beside, want, out = {one["source"] for one in self.checks(i)}, keys(self.claims[i]), []
-        read = {one: words for one in dict.fromkeys([key, *self.entries]) if (one == key or one not in beside) and (words := self._words(one))}
-        for part in (0, 1):
-            some = {one: words[part] for one, words in read.items() if words[part]}
-            if key in some and len(some) >= FEW:
-                near = dict(zip(some, scores(want, list(some.values()))))
-                out.append([sum(score > near[key] for score in near.values()), len(some) - 1])
-        return out[-1] if out and all(above >= APART[len(out) == 1] * of for above, of in out) else []
+        beside = {one["source"] for one in self.checks(i)}
+        return far(keys(self.claims[i]), {one: words for one in dict.fromkeys([key, *self.entries]) if (one == key or one not in beside) and (words := self._words(one))}, key)
 
     def _words(self, key: str) -> tuple:
         """The words of a source: of its beginning, which names its subject, and of the whole, if it was read whole; none of
@@ -420,7 +433,7 @@ class Document:
         around = [" ".join(one["text"].replace(GAP, "") for one in sentences[a:b]) for a, b in ((max(0, n - 2), n), (n + 1, n + 3))]
         words = jump(sentences, n, want)
         if file:  # a file that the person gave; a DOCX is opened by no browser
-            opens = f"{file}#page={place['page'] + 1}&{words}".rstrip("&") if "page" in place else f"{file}#{words}" if item["kind"] == "text" else ""
+            opens = f"{file}#page={place['page'] + 1}&{words}".rstrip("&") if "page" in place else f"{file}#{words}" if item["kind"] in ("text", "html") else ""
         else:
             opens = f"{item['url'].split('#')[0]}#{words}".rstrip("#")
         number = item["numbers"][place["page"]] if "page" in place and item.get("numbers") else ""

@@ -164,7 +164,7 @@ const start = tried(async () => {
   const settings = h("details", {class: "box", open: !state.email},
     h("summary", {}, state.email ? `Requests are signed ${state.email}; OpenAlex key: ${state.key ? "yes" : "no"}` : "Before the first manuscript"),
     h("p", {}, "waldoc looks up the cited works at Crossref, doi.org, Europe PMC, arXiv and OpenAlex and reads open papers " +
-      "at their sites. They ask that every request carry an e-mail. What goes out is the entries of the list of references; " +
+      "at their sites. These services ask that every request carry an e-mail; the sites do not get it. What goes out is the entries of the list of references; " +
       "of the rest of the manuscript nothing does, unless you have seen the words and say so."),
     h("form", {onsubmit: (e) => { e.preventDefault(); save(state.key && !key.value); }}, h("label", {}, "Your e-mail", email),
       h("label", {}, "OpenAlex key, free at ", h("a", {href: "https://openalex.org/settings/api", target: "_blank", rel: "noopener noreferrer"}, "openalex.org/settings/api"),
@@ -511,7 +511,7 @@ function check() {
   if (view.mute) return [...out, h("p", {class: "note"}, "The manuscript says nothing here in words, so there is nothing to check in the source."), keys(), other()];
   if (view.unreached && view.outcome !== "error") out.push(h("p", {class: "note"}, `${view.unreached}, so the reference is not fully checked. `, h("button", {onclick: again}, "Try again")));
   if (view.apart && view.apart.length) out.push(h("p", {class: "hint"}, `The source may be about something else: ${view.apart[0]} of the ${view.apart[1]} others read share more words with the phrase. `,
-    h("small", {}, "This hint finds one wrong citation in seven or so, and is often wrong itself.", view.hinted[1] > 4 && ` Under it you have confirmed ${view.hinted[0]} of ${view.hinted[1]} sources so far.`)));
+    h("small", {}, "This hint finds one wrong source in eight or so, and may stand at a right one.", view.hinted[1] > 4 && ` Under it you have confirmed ${view.hinted[0]} of ${view.hinted[1]} sources so far.`)));
   if (view.places && !view.places.length) out.push(h("p", {}, view.said ? "No sentence has all these words; try fewer, or their beginnings." : "No sentence of the source shares a word with the phrase."));
   if (view.places) out.push(h("ol", {class: "places"}, view.places.map(shown)), ...looking());
   return [...out, keys(), other()];
@@ -521,7 +521,7 @@ function looking() {  // what there is to do before "not among these": further p
     onkeydown: (e) => { if (e.key === "Enter") search(field.value); if (e.key === "Escape") field.blur(); }});
   return [h("p", {class: "note"}, view.said ? [`${view.places.length === 50 ? "The first 50" : view.places.length} of its ${view.size} sentences have these words. `, h("button", {class: "link", onclick: () => search("")}, "Back to the closest places")] :
       view.places.length < count && view.size > view.places.length ? `Of its ${view.size} sentences no other shares a word with the phrase.` :
-      [`The ${view.places.length} closest of its ${view.size} sentences. ${view.size > view.places.length ? `The right one is among the first ten about ${view.likely[10]} times of 100, among the first twenty ${view.likely[20]}.` : ""} `,
+      [`The ${view.places.length} closest of its ${view.size} sentences. ${view.size > view.places.length ? `The right one is among the first ten about ${view.likely[10]} times of 100, but ${view.likely.wrong} where the manuscript has its source wrong; among the first twenty ${view.likely[20]}.` : ""} `,
         view.more && h("button", {onclick: further}, h("kbd", {}, "M"), " Show ten more")]),
     h("div", {class: "find"}, h("kbd", {}, "F"), field)];
 }
@@ -553,6 +553,7 @@ function untied() {
   const pick = at.choose && at.choose.length;
   const what = at.bare ? "This phrase cites nothing that waldoc has seen. Name its source, if it needs one." :
     pick > 1 ? `More than one entry fits \u201c${at.written}\u201d. Which one is it?` :
+    pick && /\^\d+$/.test(at.written) ? `\u201c${at.written}\u201d may be a power, or cite this entry. Is it the one? If not, go on.` :
     pick ? `This entry fits \u201c${at.written}\u201d, though not in everything the text says. Is it the one?` :
     `\u201c${at.written}\u201d looks like a citation and fits no entry of the list. Which source is it?`;
   const one = (key, name, does) => h("button", {onclick: does}, h("kbd", {}, key), " ", name);
@@ -575,7 +576,7 @@ function other() {  // the way by hand, for any case
     h("p", {class: "note"}, h("button", {onclick: file}, at.source ? "Give the source as a file" : "Give it as a file"), " or drop a PDF, a Word file or text here. ",
       at.source && (at.mine || view.given || view.work) && h("button", {onclick: forget}, view.given ? "Take the file back" : "Forget my choice")));
 }
-function file() { const pick = h("input", {type: "file", accept: ".pdf,.docx,.txt,.md,.html", onchange: () => pick.files[0] && give(pick.files[0])}); pick.click(); }
+function file() { const pick = h("input", {type: "file", accept: ".pdf,.docx,.txt,.md,.html,.htm", onchange: () => pick.files[0] && give(pick.files[0])}); pick.click(); }
 function sources() {  // the whole list, checked in the background
   const rows = Object.entries(paper.sources), bad = rows.filter(([key]) => (now.sources[key] || {wrong: []}).wrong.length);
   const hand = rows.filter(([key]) => (now.sources[key] || {}).unfound);  // no reproach: most of them are books and the like

@@ -11,7 +11,6 @@ from __future__ import annotations
 import time
 
 from . import home
-from .fetch import Web
 from .reader import Reader
 from .works import Works, identifiers
 
@@ -22,7 +21,7 @@ def main() -> int:
     settings = home.settings()
     email = settings["email"] or input("Your e-mail, which signs the requests: ").strip()
     works = Works(email, settings["openalex_key"])
-    reader = Reader(email, works=works, web=Web(email))
+    reader = Reader(email, works=works)
     known = lambda entry: works.resolve(identifiers(entry), entry)  # noqa: E731
     read = lambda entry: reader.look({"text": entry, "ids": identifiers(entry)})  # noqa: E731
     copies = lambda entry: {**(work := known(entry)), "copies": works.open_copies(work)["access"], "unreached": work["unreached"]}  # noqa: E731

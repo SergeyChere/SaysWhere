@@ -140,6 +140,10 @@ class PdfTests(unittest.TestCase):
             "The winters of the north are long and hard, as everybody who was asked there in the towns by the sea knows and that people live there all the same, in towns by the river, "
             "and they keep their houses warm, as long as there is wood for them, and sing songs in the evening, all together.", "", "Figure 1. A town by the sea in winter, and its people"])
 
+        lines = [*column(["The winters of the north are long and hard (Abs, Berg, & Poe,"], 72, 700), *column(["Figure 1. A town by the sea in winter, and its people"], 72, 640, 8),
+                 *column(["2010) and nobody who was asked there knew why (for once)."], 72, 600)]  # inside a pair of brackets
+        self.assertEqual(documents.read("a.pdf", make_pdf([lines])).text.split("\n")[0], "The winters of the north are long and hard (Abs, Berg, & Poe, 2010) and nobody who was asked there knew why (for once).")
+
     def test_a_list_that_a_figure_interrupts(self):
         """A figure or a table at the head of a page stands after the list, whose entries go on: by their numbers, or by the
         way they are set where they have none. An appendix after the list ends it."""
@@ -250,6 +254,10 @@ class PdfTests(unittest.TestCase):
         for before, text, written in (
                 ("2.03 \u00b7 10", "9", "^9"), ("of side n", "2", "^2"), ("T(n", "2", "^2"), ("4 cm", "2", "^2"),
                 ("the class \U0001D441\U0001D443", "2", "^2"), ("(n \u2212 1)", "2", "^2"), ("|x|", "2", "^2"), ("kg", "\u22121", "^-1"),
+                ("a board of 10", "5", "^5"), ("the node x1", "2", "^2"), ("12.5", "3", "^3"), ("a grid of 2048", "2", "^2"), ("COVID-19", "3", "[3]"), ("SARS-CoV-2", "4", "[4]"),
+                ("in 2021", "2", "[2]"), ("(2019\u20132021", "7", "[7]"), ("since the 1990s", "5", "[5]"), ("an HDF5", "11", "[11]"), ("such as CP2K", "21", "[21]"),
+                ("Tool v1.8.2", "12", "[12]"), ("Tool v2.0", "2", "[2]"), ("learning (RL)", "8", "[8]"), ("the code tiller_n", "6", "[6]"), ("the method of Eaton\u2019s", "4", "[4]"), ("the node x_n", "2", "^2"), ("the strain (H1N1)", "9", "[9]"),
+                ("a dose of 10", "5\u20136", "^(5-6)"), ("up to 10", "4\u22125", "^(4-5)"), ("the strain H10", "5\u20136", "[5\u20136]"), ("since 2010", "5\u20136", "[5\u20136]"), ("in the tissue", "1\u22123", "[1\u22123]"),
                 ("in the tissue", "18", "[18]"), ("the next day.", "12,13", "[12,13]"), ("Smith (2019)", "1", "[1]"),
                 ("(see below)", "3", "[3]"), ("the dose ", "2", "[2]"), ("of side n", "2,3", "[2,3]"), ("The 19", "th", "th"), ("", "1", "[1]"),
                 ("8", "n", "^n"), ("2", "n\u22121", "^(n-1)"), ("n", "1/2", "^(1/2)"), ("A", "T", "^T"), ("Roe", "n", "n"), ("12.40", "a", "a"), ("the 2", "nd", "nd")):
@@ -309,6 +317,10 @@ class PdfTests(unittest.TestCase):
         self.assertEqual((reading.text[a:b], page, reading.text[c:d], address), ("1", 1, "this page", "https://example.org/a"))
         self.assertAlmostEqual(x, 54 / 612, places=3)
         self.assertAlmostEqual(y, 1 - 628 / 792, places=3)
+        page = column(["The T_{1} of the towns was long, and nobody knew how", "it was, before Moor, 2009, told them."], 54, 700)
+        for top in (699.6, 690.0):  # one that all but touches the lowered 1 in the line above, and one that is lower than its own words
+            reading = documents.read("m.pdf", make_pdf([page], links=[(0, (54, 685, 172, top), "https://example.org/a")]))
+            self.assertEqual([reading.text[a:b] for a, b, _ in reading.links], ["it was, before Moor, 2009,"], top)
 
     def test_a_picture_of_a_page(self):
         png = documents.picture(ARTICLE, 1, 306)

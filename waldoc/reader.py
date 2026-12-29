@@ -15,6 +15,7 @@ that confirms the phrase is for the person to decide."""
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import re
 import threading
@@ -23,12 +24,13 @@ from urllib.parse import quote, urlsplit
 
 from . import citations, documents
 from .fetch import RANK, Web, clean
+from .page import decoded, is_html, parse_html
 from .sentences import GAP, QUOTED, REF, TOKEN, key_of, keys, marks, plainly, relays, scores, sentence_spans
 from .works import Works, sent, words
 
 PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
-LIKELY = {10: 63, 20: 77}  # of 100 phrases, so many have the right sentence among the first ten and the first twenty (corpus.py)
-CUT = 3  # the way a source is looked for and cut into sentences: what an older waldoc has kept of it, a text or none, is asked for anew
+LIKELY = {10: 63, 20: 77, "wrong": 55}  # of 100 phrases, so many have the right sentence among the first ten and the first twenty; and of those that have the source wrong, among the first ten (corpus.py)
+CUT = 4  # the way a source is looked for and cut into sentences: what an older waldoc has kept of it, a text or none, is asked for anew
 AT_ONCE = 64  # sources in work at once; most of them wait for their turn at a service or a site
 WORDS = (5, 8)  # the words by which the browser finds a place on a page
 MARKS = "\"'\u201c\u201d\u2018\u2019(),;:."
@@ -41,6 +43,7 @@ LEGAL = re.compile(r"\bdistributed under the terms\b|\bunder the terms (?:and co
                    r"\bprovided the original (?:work|author)|^\s*licen[cs]e\s*:|^\s*(?:\u00a9|copyright\b.{0,12}\b(?:19|20)\d\d)", re.I)
 ABOUT = ("ids", "title", "found", "why", "by", "other", "notices", "retracted", "link", "unreached", "openalex")  # told of a work
 ARXIV = "https://arxiv.org/html/"
+HOMEPAGE = "https://github.com/SergeyChere/waldoc"  # it signs the requests to the sites of papers: one may be the author's, who need not know who reads
 # an address, also one that leaves out how it begins: "oeis.org/A000045"; small letters only, so that "J.Org.Chem." is none
 ADDRESS = re.compile(r"[hH]ttps?://[^\s<>\"\u201c\u201d]+|(?<![\w@./-])(?:(?:www\.(?:[a-z\d-]+\.)+[a-z]{2,}|(?:[a-z\d-]{2,}\.)+[a-z]{2,}(?=/[\w~]))(?:/[^\s<>\"\u201c\u201d]*)?|(?:[a-z\d-]{3,}\.)+(?:org|com|net|edu|gov|int|io)(?![\w./]))")
 
@@ -138,7 +141,14 @@ def jump(sentences: list[dict], i: int, want: set[str]) -> str:
 
 def from_file(name: str, data: bytes) -> dict:
     """A source that the person gave as a file: its sentences, each of a PDF with its page, and the numbers printed on
-    the pages. A gap stands where the reader of files changed something: a raised number, a word joined at a line's end."""
+    the pages. A gap stands where the reader of files changed something: a raised number, a word joined at a line's end. A
+    page that the person saved is read as one of the web is."""
+    given = {"where": "a file you gave", "file": name}
+    if is_html(name, data):
+        text = parse_html(decoded(data)).text
+        if not text.strip():
+            raise documents.DocumentError(f"{name}: no text in it")
+        return {key: value for key, value in as_text({"outcome": "read", "text": text, "url": ""}, "full text").items() if key != "url"} | {**given, "kind": "html", "numbers": []}
     reading = documents.read(name, data)
     text, pages, last = [], [], None
     for i, letter in enumerate(reading.text if reading.at else ""):
@@ -151,7 +161,7 @@ def from_file(name: str, data: bytes) -> dict:
         pages.append(reading.places[place][0] if place >= 0 else -1)
         last = place
     kind = "pdf" if reading.pages else "docx" if data[:4] == b"PK\x03\x04" else "text"
-    return {"outcome": "read", "cut": CUT, "part": "full text", "where": "a file you gave", "file": name, "kind": kind, "numbers": reading.numbers,
+    return {"outcome": "read", "cut": CUT, "part": "full text", **given, "kind": kind, "numbers": reading.numbers,
             "sentences": cut("".join(text) or reading.text, pages, entries(reading)),
             "sha256": hashlib.sha256(reading.text.encode("utf-8")).hexdigest()}
 
@@ -189,8 +199,7 @@ class Reader:
     site did not answer is asked again after `patience` seconds, three times at most."""
 
     def __init__(self, contact: str, openalex_key: str = "", works: Works | None = None, web: Web | None = None, keep=None, patience: float = 120.0):
-        self.works, self.web = works or Works(contact, openalex_key), web or Web(contact)
-        self.unsigned = web or Web("https://github.com/SergeyChere/waldoc")  # for the addresses that a manuscript gives
+        self.works, self.web = works or Works(contact, openalex_key), web or Web(HOMEPAGE)
         self.keep = keep or (lambda key, item: None)
         self.items: dict[str, dict] = {}
         self.order: dict[str, float] = {}
@@ -276,7 +285,8 @@ class Reader:
                 self.items[key] = item
                 if item["outcome"] in AGAIN or item.get("unreached"):
                     self._later(key, source, item)
-            self.keep(key, item)
+            with contextlib.suppress(Exception):  # the disk is full, say: what was read is known until waldoc stops, and the others go on
+                self.keep(key, item)
 
     def _later(self, key: str, source: dict, item: dict) -> None:
         self.tries[key] = self.tries.get(key, 0) + 1
@@ -313,7 +323,7 @@ class Reader:
         if not known and address and not source.get("agreed"):  # its owner, who may be the author, would see who reads
             return {"found": True, "link": address, "outcome": "address"}
         if not known and address:
-            page = self.unsigned.read(address)
+            page = self.web.read(address)
             return {"found": True, "link": address, "title": page.get("title", ""), **as_text(page, "web page")}
         if not known:
             return {**about(), **({"outcome": "error", "note": work["unreached"]} if work["unreached"] else {"outcome": "not-found"})}

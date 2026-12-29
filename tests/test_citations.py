@@ -5,6 +5,7 @@ its entry of the list, or to a source described where it is cited; what fits two
 instant."""
 
 import json
+import random
 import re
 import time
 import unittest
@@ -108,14 +109,38 @@ class NumberTests(unittest.TestCase):
                        "Many adults take aspirin.^{1} It lowers the risk of stroke.^{2,3} The dose was 10 mg/m^{2} a day.", "", "References", "", *NUMBERED.split("\n")[3:9]], 60, 740)
         self.assertEqual(names("", name="a.pdf", data=make_pdf([page])), ["Author1", "Author2", "Author3"])
 
+    def test_the_last_author_on_a_line_of_his_own(self):
+        """His family name stands alone where the line of the authors broke: "[1]" behind it is the number of his address."""
+        page = [(54, 720, 14, "Small doses of tensors"), (54, 690, 10, "Mia Abs^{1}, Peter Berg^{2}, and Karla"), (54, 670, 10, "Kuhn^{1,2}"), (54, 640, 8, "1 University of the North 2 University of the South")]
+        text = column(["Many people in the north have used small tensors every day for a long time, as was", "said before (Doe, 2014), and nobody knows what they are good for in the end."], 54, 600)
+        listed = [(54, 540, 12, "References"), *column(["Doe, J. (2014). Medians and means. J Test, 24(3), 13.", "Moor, P. (2009). Glass. J Test, 3, 1-9."], 54, 520)]
+        self.assertEqual(names("", name="m.pdf", data=make_pdf([[*page, *text, *listed]])), ["Doe"])
+
+    def test_names_in_a_list_and_in_a_table(self):
+        """Once the text has begun, a line of nothing but names is no line of authors."""
+        text = ("Small doses of aspirin\n\nAnna B. Smith\u00b9, Carl Roe\u00b2\n\nMany adults take aspirin every day, and in the towns where we asked them it lowered the risk of a stroke by "
+                "a fifth.\u00b9 These ways were tried:\n\nDirect Collocation\u00b2\n\nDeep Policy Gradient (DPG)\u00b3\n\nThe Town Group: Eve Poe\u00b9, Bela Kuhn\u00b2, Carl Roe\u00b9\n\nIt holds.\u2074")
+        self.assertEqual(names(text + NUMBERED), ["Author1", "Author2", "Author3", "Author4"])
+        cell = lambda *inside: "<w:tc>" + paragraph(*inside) + "</w:tc>"  # noqa: E731
+        rows = "".join("<w:tr>" + a + b + "</w:tr>" for a, b in ((cell("Task"), cell("Method")), (cell("Speech"), cell("Majority Vote", run("1", above=True))), (cell("Text"), cell("Language Model", run("2", above=True)))))
+        body = paragraph("It holds.", run("3", above=True)) + f"<w:tbl>{rows}</w:tbl>" + "".join(paragraph(line) for line in NUMBERED.strip().split("\n"))
+        self.assertEqual(names("", name="a.docx", data=docx(body)), ["Author3", "Author1", "Author2"])
+
     def test_pieces_of_programs(self):
         self.assertEqual(names("It loads state[748] and C[, 2] first. It holds [2]." + NUMBERED), ["Author2"])
         self.assertEqual(names("The grid was [5, 10, 15] and [50, 100], then x[2] and y[1] and z[3] and [7]. It helps (Doe 2001)." + NAMED), ["Doe"])
+        self.assertEqual(names("It takes f(x, pts[1]) and then (y, pts[3]) of the array [[4, 5], [6, 7]]. It holds [1]. So it does [2]." + NUMBERED), ["Author1", "Author2"])
+        self.assertEqual(names("It fell by 4 (95% CI [2, 9]), for x = [3, 5]. It holds (n = 12 [1])." + NUMBERED), ["Author1"])
+        self.assertEqual(names("It holds [1]. So does it [2]. Other tools (e.g., tiller[3] and sower[4]) do it, as a library(Roe et al. [5]) does, but not f(y, pts[6]) or (y[6])." + NUMBERED), [f"Author{n}" for n in range(1, 6)])
+        self.assertEqual(names("It holds [1]. So does it [2]. Another tool (a tiller[3]) does it." + NUMBERED), ["Author1", "Author2", "unsure: Author3"])
 
     def test_every_form(self):
         for written, want in (
                 ("It holds [12].", ["12"]), ("It holds [1, 3].", ["1", "3"]), ("It holds [7\u20139].", ["7", "8", "9"]), ("It holds [7-9].", ["7", "8", "9"]),
                 ("It holds [1][3].", ["1", "3"]), ("It holds [7]\u2013[9] and [2] - [4].", ["7", "8", "9", "2", "3", "4"]), ("It holds [9]\u2013[7].", ["9", "7"]), ("It holds.\u00b9\u00b2 So it is.", ["12"]), ("It holds in men\u00b3,\u2075 and women.", ["3", "5"]),
+                ("It holds (see, e.g., [3]).", ["3"]), ("The net (ResNet [2]) holds.", ["2"]), ("It holds (as in [1], but see Roe [4, 5]).", ["1", "4", "5"]),
+                ("It holds (Smith et al., 2018 [3]).", ["3"]), ("It holds (see [3] (and [4])).", ["3", "4"]), ("It holds [see Roe [6]; Poe [7]].", ["6", "7"]), ("It holds [e.g. [2], [3]].", ["2", "3"]),
+                ("It holds [e.g.[2],[3]].", ["2", "3"]),
                 ("As in see ref. 12 it holds.", ["12"]), ("As in refs 3 and 5 it holds.", ["3", "5"]), ("It holds (ref. 4).", ["4"]),
                 ("It holds (refs. 2, 4 and 6).", ["2", "4", "6"]), ("It holds [see 2].", ["2"]), ("It holds [1, 3; 5\u20136].", ["1", "3", "5", "6"])):
             self.assertEqual(names(written + NUMBERED), [f"Author{n}" for n in want], written)
@@ -130,14 +155,51 @@ class NumberTests(unittest.TestCase):
         self.assertEqual(names("It lowers the risk.1 Both p53 and cxcr6 rose in Fig.1 by 0.926. It fell later.99 It was common.2" + NUMBERED[:NUMBERED.index("\n6. ")]),
                          ["Author1", "Author2"])
 
+    def test_arrays_beside_raised_numbers(self):
+        text = "It holds.\u00b9 So it does here.\u00b2 The payoffs are [[3, 3], [3, 2]], [[2, 2], [5, 6]] and [[1, 3], [6, 1]]. So it is.\u00b3 And again.\u2074"
+        self.assertEqual(names(text + NUMBERED[:NUMBERED.index("\n7. ")]), ["Author1", "Author2", "Author3", "Author4"])
+
     def test_labels(self):
         listed = "\n\nReferences\n[Smi20] Smith J. One. 2020.\n[LR+19a] Lee A, Roe B. Two. 2019.\n[Doe et al., 2001] Doe J. Three. 2001."
         self.assertEqual(names("It holds [Smi20]. So it is [Smi20, LR+19a, p. 5]. Others [Doe et al., 2001] agree. Lost [Abc21]." + listed),
                          ["Smith", "Smith", "Lee", "Doe", "unknown: "])
 
+    def test_words_beside_the_numbers(self):
+        """What a source is cited for, "[1, Theorem 2.1]", is no source; words that lead to more of them hide none; and where
+        waldoc does not know the words, it asks."""
+        for written, want in (("[1, Theorem 2.1]", ["1"]), ("[1, Lemma A.2; 3, Prop. 4(b)]", ["1", "3"]), ("[2, Eq. (3)]", ["2"]), ("[2, Chapter IV]", ["2"]), ("[2, Appendix A]", ["2"]), ("[1, Sections 2 and 3]", ["1"]), ("[1, Figs. 2-4]", ["1"]),
+                              ("[1, 3, Section 2]", ["1", "3"]), ("[1, see also 2]", ["1", "2"]), ("[1 but see 2, 3]", ["1", "2", "3"]), ("[1, 2 and references therein]", ["1", "2"]), ("[1, for a review]", ["1"]), ("[1 to 3]", ["1", "2", "3"]), ("[1 (p. 5), 2]", ["1", "2"]),
+                              ("[1, \u0441\u043c. \u0442\u0430\u043a\u0436\u0435 2]", ["1", "2"]), ("[1, \u0442\u0435\u043e\u0440\u0435\u043c\u0430 2]", ["1"]), ("[2 \u0438 \u0441\u0441\u044b\u043b\u043a\u0438 \u0432 \u043d\u0435\u0439]", ["2"]), ("[1, which nobody has read since]", ["unsure: 1"]),
+                              ("[2, T]", []), ("[12, IQR 5-9]", []), ("[3, 5 and 7 years]", []), ("[mean 5]", [])):
+            self.assertEqual(names(f"It was so {written} in the towns. It is so [9]." + NUMBERED), [one.replace("1", "Author1").replace("2", "Author2").replace("3", "Author3") for one in want] + ["Author9"], written)
+
     def test_what_is_no_citation(self):
         for text in ("It lies in [0, 1] for all.", "We saw [sic] it.", "It was in May 2020 that it began.", "It took 5 (of 12) days.", "He said \"this is what I think of it\" to us."):
             self.assertEqual(found(text + NUMBERED), [], text)
+
+    def test_a_raised_range(self):
+        """Unicode has a raised minus, and no raised dash; ten to the 5th or 6th is no range of sources."""
+        self.assertEqual(names("It is so.\u00b9\u207b\u00b3 It was so,\u2075\u207b\u2076,\u2078 with 10\u2075\u207b\u2076 cells in a dish." + NUMBERED), [f"Author{n}" for n in (1, 2, 3, 5, 6, 8)])
+
+    def test_a_raised_number_in_doubt(self):
+        """It may be a power, or a source's: the person is asked, and only where the text cites by raised numbers. Of an entry
+        that nothing else cites, the place is asked for that stands in the order of the numbers."""
+        text = ("It holds.\u00b9 So it is in men\u00b2 and in women\u00b3. We used the shell a\u2074 for it.\u2075 The strain H1N1\u2076 came, and vitamin D\u2077 with it.\u2078 "
+                "It took 10\u2074 steps; R\u00b2 was 0.4, x1\u00b2 was 3, and b\u2074 was 2.")
+        self.assertEqual(names(text + NUMBERED), [*(f"Author{n}" for n in (1, 2, 3, 5, 8)), *(f"unsure: Author{n}" for n in (6, 7, 4))])
+        reading, parsed = read(text + NUMBERED)
+        self.assertEqual([reading.text[slice(*c["at"])] for c in parsed["cites"] if c.get("unsure")], ["H1N1^6", "D^7", "a^4"])
+        self.assertEqual(names("It holds [1]. So it is [2]. The strain H1N1\u2076 came." + NUMBERED), ["Author1", "Author2"])
+        text = "It holds.\u00b9 So it is in men.\u00b2 We used the shell (R)\u00b3 for it.\u2074 The rest is known (see the parts (I-IV))\u2075 as well.\u2076 It was (n - 1)\u00b2 and (n - 1)\u00b3."
+        self.assertEqual(names(text + NUMBERED), [*(f"Author{n}" for n in (1, 2, 4, 6)), "unsure: Author3", "unsure: Author5"])
+        links = '<Relationship Id="r1" Target="https://example.org/r" TargetMode="External"/>'
+        body = paragraph("It holds.", run("1", above=True), " We used the ", '<w:hyperlink r:id="r1">' + run("R") + "</w:hyperlink>", run("4", above=True), " package.", run("2", above=True), " And so on.", run("3", above=True))
+        self.assertEqual(names("", name="a.docx", data=docx(body + "".join(paragraph(line) for line in NUMBERED.strip().split("\n")), rels=links))[-1], "unsure: Author4")
+
+    def test_a_raised_number_in_doubt_beside_a_name_in_doubt(self):
+        """Two entries that only a doubtful citation names have their place in the order of the numbers, too."""
+        listed = "\n\nReferences\n1. Roe A. Barley. J Test 2001;1:1-9.\n2. Smith J. Costs. J Test 2020;6:1-9.\n3. Smith J. More costs. J Test 2020;7:1-9.\n4. Poe B. A shell. J Test 2004;4:1-9.\n5. Lee C. Oats. J Test 2005;5:1-9.\n"
+        self.assertEqual(names("It holds.\u00b9 So says Smith (2020) of it. We used the shell a\u2074 for it.\u2075 It holds.\u00b9" + listed), ["Roe", "unsure: Smith|Smith", "Lee", "Roe", "unsure: Poe"])
 
     def test_what_is_not_resolved(self):
         self.assertEqual(names("Lost [57]. LaTeX lost it [?]. And again (?)." + NUMBERED), ["unknown: "] * 3)
@@ -205,6 +267,80 @@ class NameTests(unittest.TestCase):
         for written in ("He moved to Kyiv in 2016 and stayed there.", "You may ask in 2020 whether it holds.", "Will it hold in 2009? In May 1972 it did.", "An early trial of 2019 failed.", "It began in Lyon (May 1972).", "He was there in 2016."):
             self.assertEqual(names(written + listed), [], written)
         self.assertEqual(names("He et al. (2016) showed it. You and Li (2020) did too." + NAMED), ["unknown: "])  # no such names in this list
+
+
+    def test_works_that_are_not_out_and_works_without_an_author(self):
+        listed = ("\n\nReferences\n\nOpen Data Oslo. (2020). Cases in the city. https://example.org/a\nPace, R., & Hill, P. (2022). A report of the north. J Test, 5, 1-9.\n"
+                  "Ratel, C., Doe, J., & Roe, E. (in review). Whales in the winter. J Test.\nSharp, S. M., & Lane, W. (2019). Whales in the summer. J Test, 6, 1-9.\n"
+                  "Status of Cases in Oslo. (2020). https://example.org/b\n")
+        self.assertEqual(len(read("It is so." + listed)[1]["sources"]), 5)
+        for written, want in (("They go (Ratel et al., in review; Sharp & Lane, 2019).", ["Ratel", "Sharp"]), ("They go (Ratel et al., in prep).", ["Ratel"]), ("They go (Moor et al., in preparation).", ["unknown: "]),
+                              ("It is told in review articles (Pace & Hill, 2022).", ["Pace"]), ("It fell (Status of Cases in Oslo, 2020).", ["Status"]), ("It fell (Open Data Oslo, 2020).", ["Open"])):
+            self.assertEqual(names(written + listed), want, written)
+
+
+    def test_an_organisation_with_its_abbreviation(self):
+        """As APA and others write it where it is cited first."""
+        listed = ("\n\nReferences\n\nAmerican Tensor Association. (2020). Manual of tensors. The Association.\nMoor, P. (2009). Glass. J Test, 3, 1-9.\n"
+                  "R Special Interest Group on Rows, Will, H., & Kuhn, K. (2021). A table interface. https://example.org/d\nWorld Tensor Organization. (2020). Guidelines on tensors. Oslo.\n")
+        for said, want in (("It is so (World Tensor Organization [WTO], 2020).", ["World"]), ("It is so (World Tensor Organization (WTO), 2020).", ["World"]), ("World Tensor Organization (WTO) (2020) says so.", ["World"]),
+                           ("The World Tensor Organization\u2019s [WTO] (2020) list.", ["World"]), ("It is so (Moor, 2009; American Tensor Association [ATA], 2020).", ["Moor", "American"]),
+                           ("It is so (R Special Interest Group on Rows (R-SIG) et al., 2021; Moor, 2009).", ["R", "Moor"]), ("It is so (Zuse Tensor Group (ZTG), 2011).", ["unknown: "])):
+            self.assertEqual(names(said + listed), want, said)
+
+    def test_several_works_of_the_same_authors(self):
+        """However their years, letters and marks are strung together, every one of them is found."""
+        listed = ("\n\nReferences\n\nAbs, M. (2015). Tensors one. J Test, 1, 1-9.\nBerg, P., & Doe, J. (2018). Tensors two. J Test, 2, 1-9.\nBerg, P., & Doe, J. (2019a). Tensors three. J Test, 3, 1-9.\n"
+                  "Berg, P., & Doe, J. (2019b). Tensors four. J Test, 4, 1-9.\nBerg, P., & Doe, J. (2019c). Tensors five. J Test, 5, 1-9.\nLee, C. (in press). Tensors six. J Test.\nZuse, K. (1955). Tensors seven (first published 1900). The Press.\n")
+        for written, want in (("(Berg & Doe, 2018, 2019a, b)", "two three four"), ("(Berg & Doe, 2019a-c)", "three four five"), ("(Berg & Doe, 2019a\u2013b; Abs, 2015)", "three four one"), ("(Berg & Doe, 2019a and c)", "three five"),
+                              ("(Berg & Doe, 2019a and a few others)", "three"), ("(Berg and Doe 2018; 2019b)", "two four"), ("by Berg and Doe (2018; 2019a)", "two three"), ("by Abs (2015; see also Berg & Doe, 2018; Lee, in press)", "one two six"),
+                              ("(Abs, 2015, Lee, in press)", "one six"), ("(Lee, n.d., Berg & Doe, submitted, 2018, 2019a)", "six two three"), ("by Lee (in press)", "six"), ("(Zuse, 1900/1955)", "seven"), ("by Zuse ([1900] 1955)", "seven"), ("(Zuse, [1900] 1955, p. 3)", "seven")):
+            _, parsed = read(f"It was shown {written} that tensors are small." + listed)
+            self.assertEqual(" ".join(parsed["sources"][n]["text"].split("Tensors ")[1].split(".")[0].split(" ")[0] for cite in parsed["cites"] if citations.state_of(cite) == "found" for n in cite["found"]), want, written)
+
+    def test_the_years_of_a_grant(self):
+        """A span of years behind a name is no citation, unless the list has it."""
+        for said in ("The town paid for it (Grant DE1401013 (2014\u20132019)).", "We thank the Low and High Fund (2021\u2013present), Contract 66001-10-C-2008 (2010\u20132014) and Intellectual Tensors (2019 to 2021).",
+                     "\u041c\u044b \u0431\u043b\u0430\u0433\u043e\u0434\u0430\u0440\u0438\u043c \u0424\u043e\u043d\u0434 \u043f\u043e\u0438\u0441\u043a\u0430 (2019\u2013\u043d.\u0432.)."):
+            self.assertEqual(names(said + NAMED), [], said)
+        self.assertEqual(names("Smith (2018\u20132019) said so. It was so before (Zuse, 2010\u20132014), as Zuse (2015) says." + NAMED), ["Smith", "unknown: ", "unknown: "])
+
+    def test_one_of_several_sources_in_brackets(self):
+        """None is dropped because the others were found: names that are small words as well, names that are words, "& others", and
+        what only the list tells to be a name."""
+        listed = ("\n\nReferences\n\nA small tool - a java library. (n.d.). https://example.org/a\nDas, S. P. (2004). Theory of glass. J Test, 5, 1-9.\nJones, E., Olip, T., & others. (n.d.). A toolbox. https://example.org/b\n"
+                  "Moor, P. (2009). Glass. J Test, 3, 1-9.\npyread. (2018a). A tool. https://example.org/c\npyread. (2018b). Its issues. https://example.org/d\nThe tables development team. (2020). Tables. https://example.org/e\n"
+                  "Second, S., Olip, T., & Poe, E. (2011). Goats. J Test, 6, 1-9.\nStone, K. (2019). Curves. J Test, 1, 2-3.\nvan der Berg, P., & Das, K. (2012). Sleep. J Test, 3, 1-9.\n")
+        for written, want in (("Moor, 2009; Das, 2004", ["Moor", "Das"]), ("Das, 2004", ["Das"]), ("van der Berg & Das, 2012; Moor, 2009", ["van", "Moor"]), ("Moor, 2009; The tables development team, 2020", ["Moor", "The"]), ("pyread, 2018b, 2018a", ["pyread", "pyread"]),
+                              ("see The tables development team, 2020", ["The"]), ("Jones, Olip, & others, n.d.", ["Jones"]), ("pyread, 2018b", ["pyread"]), ("A small tool - a Java library, n.d.", ["A"]),
+                              ("Moor, 2009; in the winter of 2018", ["Moor"]), ("in the winter, 2018", []), ("Moor, 2009; the curves that Stone drew in 2019", ["Moor", "unsure: Stone"]),
+                              ("Moor, 2009; Second, Olip, & [Poe], 2011", ["Moor", "unsure: Second"])):
+            self.assertEqual(names(f"It is so ({written})." + listed), want, written)
+        listed = "\n\nReferences\n\nAbs, M. (n.d.). A store of tensors. https://example.org/a\nInc., T. (n.d.-a). Tensor desktop. https://example.org/b\nInc., T. (n.d.-b). Tensor machine. https://example.org/c\n"
+        _, parsed = read("It uses a machine (Inc., n.d.-b) and a desktop (Inc., n.d.-a). Others exist (a machine by Inc (Inc., n.d.-b) or a store by Abs (Abs, n.d.)), and more (Zuse & [Poe], n.d.)." + listed)
+        self.assertEqual([[parsed["sources"][n]["text"][-1] for n in cite["found"]] for cite in parsed["cites"]], [["c"], ["b"], ["c"], ["a"], []])
+        self.assertEqual(names("It is so (Abs et al., n.d., 2018)." + listed.replace("Inc., T. (n.d.-a)", "Abs, M. (2018)")), ["Abs", "Abs"])
+        self.assertEqual(names("Abs (n.d.) says so. In Mice (n.d.) and in men (n.d.) it was not seen; Roe (submitted) says more. It was so (n.d., not determined)." + listed), ["Abs"])
+
+
+class AnyTextTests(unittest.TestCase):
+    """What citations and lists are made of, thrown together two thousand times: whatever it means, it is read."""
+    PIECES = [["Smith", "Lee", "van der Berg", "Das", "World Tensor Organization", "The tables team", "Inc.", "He", "Will", "O\u2019Neil", "J. Smith", "\u0418\u0432\u0430\u043d\u043e\u0432", "pyread"],
+              ["2018", "2018a", "2018a-c", "2018; 2019a", "2019", "2020", "n.d.", "n.d.-a", "in press", "submitted, 2020", "1900/1955", "[1900] 1955", "2010\u20132014"],
+              ["(", ")", "[", "]", ";", ",", "&", "and", "et al.", "see", "e.g.,", "p. 5", "Theorem 2", "Sections 2 and 3", "and references therein", "\u2013", ".", "?", "ibid.", "(WTO)", "\n", "\n\n", "A towns' sentence."],
+              ["1", "2", "3", "12", "57", "\u00b9", "\u00b2", "\u2074", "\u207b", "^3", "[1]", "[2, 3]", "(1)", "x[1]", "f(x, y[2])", "10", "a", "cm", "H1N1", "10.1000/a", "https://example.org/a"]]
+    ENTRIES = ["Smith, J. (2018a). One. J Test, 1, 1-9.", "Smith, J. (2018b). Two. J Test, 1, 1-9.", "Lee, C., & Smith, J. (2019). Three. J Test, 2, 3-4.", "\u2014\u2014\u2014. 2020. Four. J Test, 3, 4-5.", "World Tensor Organization. (2020). Five. Oslo.",
+               "The tables team. (2018). Six. https://example.org/six", "Inc., D. (n.d.-a). Seven. https://example.org/7", "Das, S. (in press). Eight. J Test.", "He, K. (2019). Nine. J Test, 9, 1-9.", "239. doi:10.1000/b", "", "Table 1. No entry", "\u2014, and K. Doe, 2005: More."]
+
+    def test_no_text_breaks_the_reading(self):
+        for seed in range(2000):
+            some = random.Random(seed)
+            text = "".join(some.choice(some.choice(self.PIECES)) + some.choice(("", " ", " ")) for _ in range(some.randint(1, 90)))
+            style, listed = some.choice(("%s", "%s", "[{n}] %s", "{n}. %s", "{n} %s")), some.sample(self.ENTRIES, some.randint(0, len(self.ENTRIES)))
+            text += some.choice(("\n\nReferences\n", "\n\n")) + "\n".join(style.replace("{n}", str(n)).replace("%s", one) for n, one in enumerate(listed, 1))
+            with self.subTest(seed=seed):
+                reading, parsed = read(text)
+                self.assertTrue(all(0 <= cite["at"][0] <= cite["at"][1] <= len(reading.text) for cite in parsed["cites"]))
 
 
 class HereTests(unittest.TestCase):
@@ -277,6 +413,26 @@ class FileTests(unittest.TestCase):
         pages = [column(["It is so [7-9]."], 54, 700) + [(54, 620, 12, "References")] + listed]
         self.assertEqual(names("", name="m.pdf", data=make_pdf(pages)), ["Author7", "Author8", "Author9"])
 
+    def test_links_that_lead_to_the_foot_of_a_line(self):
+        """Files that pandoc makes name the foot of the first line of an entry, not a place above it (but for the first entry): the
+        entry is this line's, and goes on under it."""
+        named = ["Berg, A., & Abs, P. (2010). A swarm for the best low", ">tensors. J Test, 6(1), 1-9. https://doi.org/10.1000/a", "Doe, J. (2014). Medians and means in", ">curved spaces. J Test, 24. https://doi.org/10.1000/b",
+                 "Roe, R., Chan, R., & Poe, E. (2016). Half a step of the", ">minimum. J Test, 8(1). https://doi.org/10.1000/c", "Roe, R., Poe, E., & Hall, G. (2016). A parallel way to", ">the minimum. J Test, 9. https://doi.org/10.1000/d",
+                 "Stone, K. (2019). Curves again. J Test, 1, 2-3."]
+        numbered = [f"[{n}] {line}" if n else line[1:] for n, line in zip((1, 0, 2, 0, 3, 0, 4, 0, 5), named)]  # its lines all begin at the edge
+        for listed, said, words in ((named, "It helps (Roe, Poe, et al., 2016), as was known (Doe, 2014; Berg & Abs, 2010). So it does (Stone, 2019).", ("Roe, Poe, et al., 2016", "Doe, 2014", "Berg & Abs, 2010", "Stone, 2019")),
+                                    (named, "It helps, says Poe (2016), and so it does for Stone (2019) and for Doe (2014).", ("2016", "2019", "2014")), (numbered, "It helps [4], as was known [2, 1]. So it does [5].", "4215")):
+            page = [*column([said], 54, 700), (54, 630, 12, "References"), *column(listed, 54, 600)]
+            plain, links = documents.read("m.pdf", make_pdf([page])), []
+            for word, y in zip(words, {"R": (528, 576, 614, 504), "2": (528, 504, 576), "4": (528, 576, 614, 504)}[words[0][0]]):
+                at = plain.text.index(word)
+                (_, left, top, right, bottom), = plain.rectangles(at, at + len(word))
+                links.append((0, (left * 612, (1 - bottom) * 792, right * 612, (1 - top) * 792), (0, 54, y)))
+            reading, parsed = read("", "m.pdf", make_pdf([page], links=links))
+            self.assertEqual([one["text"] for one in parsed["sources"]], [one["text"] for one in citations.parse(plain)["sources"]])
+            self.assertEqual(len(parsed["sources"]), 5)
+            self.assertEqual([c["found"] for c in parsed["cites"]], [[{528: 3, 576: 1, 614: 0, 504: 4}[y]] for _, _, (_, _, y) in links])
+
     def test_a_table_and_the_contents(self):
         """A row is a phrase of its own, checked with what the head says of its cells. A line of the contents leads to the
         heading of the list, and cites nothing; a link to an entry does, though it stands right under the heading."""
@@ -324,6 +480,40 @@ class ListTests(unittest.TestCase):
         _, parsed = read("It holds [1]." + NUMBERED + "\n\nFigure legends\nFigure 1. The risk by year, as in [2] and [3].")
         self.assertEqual((len(parsed["sources"]), len(parsed["cites"])), (20, 3))
         self.assertEqual([p["cites"] for p in parsed["phrases"]][-1], [1, 2])
+
+
+    def test_a_section_called_notes(self):
+        """Right before the list it is a part of the text, unless notes with numbers stand in it."""
+        self.assertEqual(names("It holds [1].\n\nNotes\nThe towns were asked by Roe et al. [17].\n" + NUMBERED.strip()), ["Author1", "Author17"])
+
+    def test_a_page_at_the_beginning_of_a_line(self):
+        """In a list without numbers "239." is the page on which a work stands, and begins no entry."""
+        listed = ["Berg, A., & Abs, P. (2010). A swarm for the best low tensors. J Test, 17(1),", ">239. doi:10.1000/a", "Doe, J. (2014). Medians and means in curved spaces. J Test, 24(3),", ">13. https://doi.org/10.1000/b",
+                  "Moor, P. (2009). Glass. J Test, 3, 1-9."]
+        pdf = make_pdf([[*column(["It helps (Doe, 2014), as was known (Berg & Abs, 2010; Moor, 2009)."], 54, 700), (54, 630, 12, "References"), *column(listed, 54, 600)]])
+        _, parsed = read("", "m.pdf", pdf)
+        self.assertEqual([(one["text"].split(",")[0], one["ids"].get("doi", ""), one["label"]) for one in parsed["sources"]], [("Berg", "10.1000/a", ""), ("Doe", "10.1000/b", ""), ("Moor", "", "")])
+        self.assertEqual(names("", name="m.pdf", data=pdf), ["Doe", "Berg", "Moor"])
+
+
+    def test_a_dash_for_the_same_authors(self):
+        """"———. 2017b." has the authors of the entry before; without them "Abs 2018" would lead to somebody else, or nowhere."""
+        listed = ["Abs, Mia, and others. 2017a. \u201cLow tensors.\u201d J Test 5: 1-9.", "\u2014\u2014\u2014. 2017b. \u201cHigh tensors.\u201d J Test 6: 1-9.", "\u2014\u2014\u2014. 2018. \u201cA store of tensors.\u201d J Test 7: 1-9.",
+                  "Berg, Paul. 2016. \u201cSwarms.\u201d J Test 4: 1-9.", "---. 2019. \u201cMore swarms.\u201d J Test 8: 1-9.", "Doe, J., and A. Roe, 2000: Glass. J. Test, 1, 2-3.", "\u2014, and K. Poe, 2001: More glass. J. Test, 2, 3-4.", "\u2014\u2014, 2003: Less glass. J. Test, 3, 4-5."]
+        body = "It holds (Abs and others 2017b). It is so (Abs and others 2018). They swarm (Berg 2019). It breaks (Doe and Poe 2001). It melts (Doe 2003)."
+        want = ["Abs, Mia, and others. 2017b. \u201cHigh tensors.\u201d J Test 6: 1-9.", "Abs, Mia, and others. 2018. \u201cA store of tensors.\u201d J Test 7: 1-9.", "Berg, Paul. 2019. \u201cMore swarms.\u201d J Test 8: 1-9.",
+                "Doe, and K. Poe, 2001: More glass. J. Test, 2, 3-4.", "Doe, 2003: Less glass. J. Test, 3, 4-5."]
+        lines = body.replace(". They", ".|They").split("|")
+        pdf = make_pdf([[*column(lines, 54, 700), (54, 630, 12, "References"), *column(listed, 54, 600)]])
+        for name, data in (("m.txt", "\n\n".join([body, "References", *listed]).encode("utf-8")), ("m.docx", docx("".join(map(paragraph, [body, "References", *listed])))), ("m.pdf", pdf)):
+            _, parsed = read("", name, data)
+            self.assertEqual([[parsed["sources"][n]["text"] for n in cite["found"]] for cite in parsed["cites"]], [[one] for one in want], name)
+        wide = ["Abs, Mia, and others. 2017a. \u201cLow tensors and their many different uses.\u201d J Test 5: 1-9.", "\u2014\u2014\u2014. 2017b. \u201cHigh tensors and the very many different uses of them.\u201d J Test 6: 1.",
+                "\u2014\u2014\u2014. 2018. \u201cA store of tensors, and what else a store of such things is.\u201d J Test 7.", "Berg, Paul. 2016. \u201cSwarms of tensors, and what they are used for in the north.\u201d J Test 4: 1."]
+        _, parsed = read("", "m.pdf", make_pdf([[*column(["It holds (Abs and others 2017b)."], 54, 700), (54, 630, 12, "References"), *column(wide, 54, 600)]]))  # no line ends short
+        self.assertEqual([one["text"].split(" \u201c")[0] for one in parsed["sources"]], ["Abs, Mia, and others. 2017a.", "Abs, Mia, and others. 2017b.", "Abs, Mia, and others. 2018.", "Berg, Paul. 2016."])
+        _, parsed = read("\n\n".join(["It is so (Doe 2004).", "References", "\u2014 Doe, K. 2004. A bullet. J Test, 2, 3-4.", "\u2014 Roe, P. 2005. Another one. J Test, 3, 4-5."]))
+        self.assertEqual([one["text"][:7] for one in parsed["sources"]], ["\u2014 Doe, ", "\u2014 Roe, "])
 
 
 class PhraseTests(unittest.TestCase):
