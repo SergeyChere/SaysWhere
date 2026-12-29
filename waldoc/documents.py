@@ -1062,7 +1062,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
 
 
 def covered(reading: Reading, links: list) -> list[tuple]:
-    """The links as pieces of the text: the characters whose middle is inside a link's rectangle."""
+    """The links as pieces of the text: the characters whose middle is inside a link's rectangle, or close to one with none."""
     standing: dict[int, list[tuple]] = {}  # of each page with links, its characters
     pages = {page for page, _, _ in links}
     for position, i in enumerate(reading.at):
@@ -1071,7 +1071,8 @@ def covered(reading: Reading, links: list) -> list[tuple]:
             standing.setdefault(reading.places[i][0], []).append(((left + right) / 2, (top + bottom) / 2, position))
     out = []
     for page, (left, top, right, bottom), what in links:
-        inside = sorted(p for u, v, p in standing.get(page, ()) if left <= u <= right and top - 0.002 <= v <= bottom + 0.002)
+        beside = [(v, p) for u, v, p in standing.get(page, ()) if left <= u <= right and top - 0.002 <= v <= bottom + 0.002]
+        inside = sorted(p for v, p in beside if top <= v <= bottom) or sorted(p for _, p in beside)  # not the lowered 1 of "T1", a line above
         for piece in runs(inside):
             out.append((piece[0], piece[-1] + 1, what))
     return sorted(out, key=lambda one: one[:2])

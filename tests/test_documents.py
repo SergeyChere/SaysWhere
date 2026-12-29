@@ -312,6 +312,10 @@ class PdfTests(unittest.TestCase):
         self.assertEqual((reading.text[a:b], page, reading.text[c:d], address), ("1", 1, "this page", "https://example.org/a"))
         self.assertAlmostEqual(x, 54 / 612, places=3)
         self.assertAlmostEqual(y, 1 - 628 / 792, places=3)
+        page = column(["The T_{1} of the towns was long, and nobody knew how", "it was, before Moor, 2009, told them."], 54, 700)
+        for top in (699.6, 690.0):  # one that all but touches the lowered 1 in the line above, and one that is lower than its own words
+            reading = documents.read("m.pdf", make_pdf([page], links=[(0, (54, 685, 172, top), "https://example.org/a")]))
+            self.assertEqual([reading.text[a:b] for a, b, _ in reading.links], ["it was, before Moor, 2009,"], top)
 
     def test_a_picture_of_a_page(self):
         png = documents.picture(ARTICLE, 1, 306)
