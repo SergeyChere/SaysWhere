@@ -220,9 +220,9 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual((spent["outcome"], self.look(entry)["outcome"], sum(path.startswith("/content/") for path in self.services.paths())), ("allowance", "allowance", 2))  # it is not asked again
         self.reader.works.wake()
         self.assertEqual(self.look(entry)["part"], "full text")
-        self.site.routes["/robots.txt"] = (200, {}, b"User-agent: GPTBot\nDisallow: /\n")
+        self.site.routes["/robots.txt"] = (200, {}, b"User-agent: waldoc\nDisallow: /\n")
         self.reader.web, entry = near_web(interval=0.0), "Lee. A study with a copy in a repository. doi:10.1000/elsewhere"
-        self.assertEqual(self.look(entry)["outcome"], "refused-ai-opt-out")
+        self.assertEqual(self.look(entry)["outcome"], "refused-robots")
         self.services.licence = "cc-by"
         self.assertEqual(self.look(entry)["where"], "OpenAlex, out of its PDF")
 

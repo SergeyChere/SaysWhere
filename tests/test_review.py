@@ -308,7 +308,8 @@ class ReviewTests(ReviewCase):
         self.assertEqual(paper.apart(i, one["source"]), [])  # nine are read
 
     def test_what_an_older_waldoc_has_kept(self):
-        """It is cut into sentences anew, so that it has all its marks: a source of the web is read again, a file is there."""
+        """It is cut into sentences anew, so that it has all its marks: a source of the web is read again, a file is there. A source
+        whose site shuts out the crawlers that train AI was not read then, and is now."""
         paper = self.home.add("short.txt", TEXT.encode())
         self.read(paper)
         i, one = self.check(paper, "Aspirin lowers the risk")
@@ -322,6 +323,12 @@ class ReviewTests(ReviewCase):
         self.read(paper)
         self.assertTrue(paper.view(i, one["source"])["places"][0]["relays"])
         self.assertEqual([(place["text"], place["relays"]) for place in paper.view(walk, key)["places"]], [("People who walk live longer [3], says this file of plain text.", True)])
+        file = paper.folder / "sources" / f"{one['source']}.json"
+        kept = {k: v for k, v in json.loads(file.read_text(encoding="utf-8")).items() if k not in ("cut", "sentences")}
+        file.write_text(json.dumps({**kept, "outcome": "refused-ai-opt-out"}), encoding="utf-8")
+        paper = self.begun().document(paper.id)
+        self.read(paper)
+        self.assertTrue(paper.view(i, one["source"])["places"])
 
     def test_a_table(self):
         """A phrase is shown and printed word for word, with the head of its table. Numbers alone say nothing that could be

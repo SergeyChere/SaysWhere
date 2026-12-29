@@ -262,7 +262,7 @@ class Document:
             name = f"{self.id}/{key}"
             new = self.owner.reader.known(name)["state"] == "none"
             kept = home.load(self.folder / "sources" / f"{key}.json", None) if new else None
-            if kept and ("sentences" not in kept or kept.get("cut") == CUT):
+            if kept and kept.get("cut") == CUT:
                 self.owner.reader.take(name, kept)
             elif not self.sources[key].get("file"):
                 source = self.mine["works"].get(key) or self.sources[key]
@@ -280,7 +280,7 @@ class Document:
         """A source was read: what was read is kept, unless another try may go better."""
         if item["outcome"] not in AGAIN and TOMORROW not in (item["outcome"], item.get("without")) and not item.get("unreached"):
             (self.folder / "sources").mkdir(exist_ok=True)
-            home.save(self.folder / "sources" / f"{key}.json", item)
+            home.save(self.folder / "sources" / f"{key}.json", {**item, "cut": CUT})
         self.changed()
 
     def changed(self, layout: bool = False) -> None:

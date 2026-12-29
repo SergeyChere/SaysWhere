@@ -63,7 +63,7 @@ class PageTests(unittest.TestCase):
         self.assertFalse(Rules(robots_from(403, b"")[0]).allows("http://x/a"))
         self.assertTrue(Rules(robots_from(404, b"")[0]).allows("http://x/a"))
         rules = Rules(robots_from(200, b"User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nDisallow: /private\n")[0])
-        self.assertTrue(rules.allows("http://x/a") and rules.ai_opt_out("http://x/a"))
+        self.assertTrue(rules.allows("http://x/a"))  # another crawler is kept out, and waldoc is none of its kind
         self.assertFalse(rules.allows("http://x/private/b"))
         self.assertFalse(Rules(robots_from(200, b"User-agent: waldoc\nDisallow: /\n")[0]).allows("http://x/a"))
         tdm = tdm_from(200, b'[{"location": "/books/*", "tdm-reservation": 1}, {"location": "/books/free$", "tdm-reservation": 0}, {"location": 5}]')
@@ -93,15 +93,15 @@ class WebTests(unittest.TestCase):
         self.addCleanup(d.close)
         self.addCleanup(e.close)
         web = near_web(interval=0.0)
-        for address, outcome in ((a.base + "/open", "read"), (a.base + "/noai", "refused-tdm"), (a.base + "/tdm-header", "refused-tdm"), (a.base + "/tdm-meta", "refused-tdm"),
+        for address, outcome in ((a.base + "/open", "read"), (a.base + "/noai", "read"), (a.base + "/tdm-header", "refused-tdm"), (a.base + "/tdm-meta", "refused-tdm"),
                                  (a.base + "/pdf", "pdf"), (a.base + "/big", "too-big"), (a.base + "/short", "too-little-text"), (a.base + "/missing", "http-error"),
                                  (a.base + "/redirect", "read"), (a.base + "/away", "read"), (a.base + "/loop", "error"), (b.base + "/private/x", "refused-robots"),
-                                 (b.base + "/reserved/y", "refused-tdm"), (c.base + "/any", "refused-ai-opt-out"), (d.base + "/x", "error"),
+                                 (b.base + "/reserved/y", "refused-tdm"), (c.base + "/any", "read"), (d.base + "/x", "error"),
                                  (e.base + "/one", "site-busy"), (e.base + "/two", "site-busy"), ("mailto:a@b.c", "no-address")):
             self.assertEqual(web.read(address)["outcome"], outcome, address)
         self.assertEqual(web.read(a.base + "/away#ref")["url"], b.base + "/public")
         self.assertEqual((a.paths().count("/open"), b.paths().count("/public")), (1, 1))  # read once in a session
-        for site, path in ((b, "/private/x"), (b, "/reserved/y"), (c, "/any"), (d, "/x"), (e, "/two")):  # what is forbidden is not asked for
+        for site, path in ((b, "/private/x"), (b, "/reserved/y"), (d, "/x"), (e, "/two")):  # what is forbidden is not asked for
             self.assertNotIn(path, site.paths())
         self.assertTrue(all("waldoc/" in h[2] and CONTACT in h[2] for h in a.hits))
         self.assertEqual(near_web(allow_private=False).read(a.base + "/open")["outcome"], "refused-private-address")

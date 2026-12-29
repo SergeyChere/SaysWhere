@@ -95,7 +95,7 @@ account on the computer can look into it. If it says that it is locked, start wa
 
 A web address that the manuscript itself gives may belong to its author, who would see who reads it: waldoc opens it only when
 you say so, and without your e-mail. robots.txt and TDMRep are kept to; a site gets one page at a time, with 10 seconds between
-two.
+two. What a site says to the crawlers that train AI is not said to waldoc, which has no AI in it.
 
 ## Tests
 

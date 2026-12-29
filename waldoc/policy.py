@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 The Minga contributors
-"""What a site allows: robots.txt (RFC 9309), the well-known file of TDMRep, and whether it shuts out AI-training crawlers.
+"""What a site allows: robots.txt (RFC 9309) and the well-known file of TDMRep, by which it reserves its texts against mining.
 
 robots.txt that cannot be reached (a server error, a timeout) means that nothing may be fetched, as RFC 9309 requires; a
 robots.txt that is missing (another 4xx answer) means that everything may be, except that we treat 401 and 403 as "nothing",
-to be careful. A site whose robots.txt keeps out any of the well-known AI-training crawlers is taken to reserve its pages
-against text and data mining, though it names some other crawler: its owner has said what they want."""
+to be careful. The rules are those for waldoc, or those for everybody. What a site says to a crawler of another name, one that
+collects pages for training AI, say, is no rule for waldoc: there is no AI in it, and it reads a page for one person."""
 
 from __future__ import annotations
 
@@ -15,10 +15,6 @@ import urllib.robotparser
 from dataclasses import dataclass, field
 
 AGENT = "waldoc"
-
-# Crawlers that collect pages for training AI models. A site that keeps any of them out has opted out of AI training.
-AI_CRAWLERS = ("GPTBot", "CCBot", "Google-Extended", "anthropic-ai", "ClaudeBot", "Applebot-Extended", "Bytespider",
-               "PerplexityBot", "meta-externalagent", "cohere-ai")
 
 
 @dataclass
@@ -32,10 +28,6 @@ class Rules:
 
     def allows(self, url: str) -> bool:
         return self.robots is not None and self.robots.can_fetch(AGENT, url)
-
-    def ai_opt_out(self, url: str) -> bool:
-        """Some AI-training crawler is kept out of this URL, while crawlers in general are let in."""
-        return self.robots is not None and any(not self.robots.can_fetch(agent, url) for agent in AI_CRAWLERS)
 
     def tdm_reservation(self, path: str) -> int | None:
         """The well-known file's value for a path: the longest location that matches it wins, None when none does."""
