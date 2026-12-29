@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from waldoc import citations, documents  # noqa: E402
+from sayswhere import citations, documents  # noqa: E402
 
 # the key, the authors as "Family, Given", the title, the journal, the year with its letter, the volume, the pages
 WORKS = [("peto", ["Peto, Richard", "Lee, Ann", "Kim, Bo"], "Aspirin and the risk of a second stroke in adults who have had a first one: a trial in twelve towns", "J Neurol", "2018", 5, "1--9"),
@@ -236,7 +236,7 @@ def main() -> int:
     keep = words[words.index("--keep") + 1] if "--keep" in words else ""
     words = [w for i, w in enumerate(words) if w != "--keep" and (i == 0 or words[i - 1] != "--keep")]
     total = [0, 0]
-    with tempfile.TemporaryDirectory(prefix="waldoc-latex-") as folder:
+    with tempfile.TemporaryDirectory(prefix="sayswhere-latex-") as folder:
         place = Path(keep or folder)
         place.mkdir(parents=True, exist_ok=True)
         chosen = {name: how for name, how in layouts().items() if all(word in name for word in words)}

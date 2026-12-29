@@ -33,7 +33,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m unittest -v
       - if: runner.os == 'Windows'
-        run: .\waldoc.cmd --version
+        run: .\sayswhere.cmd --version
 
   browser: # the reviewer's way through the window, in the Chrome that the machine has
     runs-on: ubuntu-24.04

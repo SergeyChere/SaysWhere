@@ -11,7 +11,7 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CODE, DIAGRAMS = ROOT / "waldoc", ROOT / "docs" / "diagrams"
+CODE, DIAGRAMS = ROOT / "sayswhere", ROOT / "docs" / "diagrams"
 EVERYWHERE = {"home", "sentences"}  # the diagram of the modules leaves out the arrows to these
 ITS_LETTERS = str.maketrans("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_", "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/")
 
@@ -23,7 +23,7 @@ def drawn_from(picture: str) -> str:
 
 
 def imports(module: Path) -> set[str]:
-    """The modules of waldoc that one of them uses."""
+    """The modules of SaysWhere that one of them uses."""
     nodes = [node for node in ast.walk(ast.parse(module.read_text(encoding="utf-8"))) if isinstance(node, ast.ImportFrom) and node.level == 1]
     return {name for node in nodes for name in ([node.module] if node.module else [one.name for one in node.names]) if (CODE / f"{name}.py").is_file()}
 

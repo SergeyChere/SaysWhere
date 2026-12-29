@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 The Minga contributors
-"""The person's own folder, ~/.waldoc or what WALDOC_HOME names, apart from the program: the settings (an e-mail and a
+"""The person's own folder, ~/.sayswhere or what SAYSWHERE_HOME names, apart from the program: the settings (an e-mail and a
 key), the manuscripts, the answers, and the one library that the program needs."""
 
 from __future__ import annotations
@@ -12,6 +12,7 @@ import os
 import subprocess
 import sys
 import threading
+import urllib.request
 from pathlib import Path
 
 BUILT = bool(getattr(sys, "frozen", False))  # one program with Python inside (packaging/): it has its library
@@ -20,10 +21,39 @@ VERSION = 5  # its major version
 
 
 def folder() -> Path:
-    path = Path(os.environ.get("WALDOC_HOME") or Path.home() / ".waldoc")
+    named = os.environ.get("SAYSWHERE_HOME")
+    path, old = Path(named or Path.home() / ".sayswhere"), Path.home() / ".waldoc"
+    if not path.is_dir() and not named and old.is_dir():
+        _take_over(old, path)
     if not path.is_dir():
         path.mkdir(parents=True, mode=0o700)  # nobody else on this computer needs to look into it
     return path
+
+
+def _take_over(old: Path, new: Path) -> None:
+    """The folder of the time when the program was called waldoc, until the end of 2026, gets the new name, with the manuscripts, the
+    answers and the settings in it. Not while that program is open, which would go on writing under the old name; and nothing is
+    begun beside it, for the person would take their work for lost."""
+    note = load(old / "window.json", {})
+    if running(note.get("port") or 0, note.get("key") or "", "waldoc"):
+        why = "waldoc is still open. Press Quit in its window, or Ctrl+C where it was started"
+    else:
+        try:
+            old.rename(new)
+            return
+        except OSError as error:
+            why = f"the folder cannot be renamed ({error}). Close waldoc, if it is open, and whatever else shows that folder or a file in it"
+    raise SystemExit(f"SaysWhere was called waldoc before. Your manuscripts and answers, in {old}, come along, but {why}; then start SaysWhere once more.")
+
+
+def running(port: int, key: str, name: str = "sayswhere") -> str:
+    """A ticket to the window that is open already, from the note of it in the person's folder; "" if nobody answers to it."""
+    request = urllib.request.Request(f"http://127.0.0.1:{port}/api/ticket", b"{}", {"Content-Type": "application/json", "Cookie": f"{name}-{port}={key}"})
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=2) as answer:
+            return str(json.loads(answer.read())["ticket"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return ""
 
 
 def load(path: Path, default):
@@ -48,7 +78,7 @@ def save(path: Path, value) -> None:
 def settings() -> dict:
     """The e-mail that signs the requests and the key of OpenAlex, "" where there is none yet."""
     kept = load(folder() / "settings.json", {})
-    return {"email": kept.get("email", ""), "openalex_key": os.environ.get("WALDOC_OPENALEX_KEY") or kept.get("openalex_key", "")}
+    return {"email": kept.get("email", ""), "openalex_key": os.environ.get("SAYSWHERE_OPENALEX_KEY") or kept.get("openalex_key", "")}
 
 
 def shown(key: str) -> str:
@@ -58,7 +88,7 @@ def shown(key: str) -> str:
 
 
 def library() -> None:
-    """The one library that waldoc needs, put into the person's folder at the first start, so that nothing else on the
+    """The one library that SaysWhere needs, put into the person's folder at the first start, so that nothing else on the
     computer changes."""
     if BUILT:
         return
@@ -67,7 +97,7 @@ def library() -> None:
         sys.path.insert(0, str(own))
     if _there():
         return
-    print(f"waldoc needs one library, {NEEDS}: putting it into {own}", file=sys.stderr, flush=True)
+    print(f"SaysWhere needs one library, {NEEDS}: putting it into {own}", file=sys.stderr, flush=True)
     if str(own) not in sys.path:
         sys.path.insert(0, str(own))
     done = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "--target", str(own),

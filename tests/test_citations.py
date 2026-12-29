@@ -10,7 +10,7 @@ import re
 import time
 import unittest
 
-from waldoc import citations, documents
+from sayswhere import citations, documents
 from tests.made import column, docx, field, make_pdf, paragraph, run
 
 NUMBERED = "\n\nReferences\n" + "\n".join(f"{i}. Author{i} A. Title number {i} of a work. J Test {2000 + i};{i}:1-9." for i in range(1, 21))
@@ -166,7 +166,7 @@ class NumberTests(unittest.TestCase):
 
     def test_words_beside_the_numbers(self):
         """What a source is cited for, "[1, Theorem 2.1]", is no source; words that lead to more of them hide none; and where
-        waldoc does not know the words, it asks."""
+        SaysWhere does not know the words, it asks."""
         for written, want in (("[1, Theorem 2.1]", ["1"]), ("[1, Lemma A.2; 3, Prop. 4(b)]", ["1", "3"]), ("[2, Eq. (3)]", ["2"]), ("[2, Chapter IV]", ["2"]), ("[2, Appendix A]", ["2"]), ("[1, Sections 2 and 3]", ["1"]), ("[1, Figs. 2-4]", ["1"]),
                               ("[1, 3, Section 2]", ["1", "3"]), ("[1, see also 2]", ["1", "2"]), ("[1 but see 2, 3]", ["1", "2", "3"]), ("[1, 2 and references therein]", ["1", "2"]), ("[1, for a review]", ["1"]), ("[1 to 3]", ["1", "2", "3"]), ("[1 (p. 5), 2]", ["1", "2"]),
                               ("[1, \u0441\u043c. \u0442\u0430\u043a\u0436\u0435 2]", ["1", "2"]), ("[1, \u0442\u0435\u043e\u0440\u0435\u043c\u0430 2]", ["1"]), ("[2 \u0438 \u0441\u0441\u044b\u043b\u043a\u0438 \u0432 \u043d\u0435\u0439]", ["2"]), ("[1, which nobody has read since]", ["unsure: 1"]),

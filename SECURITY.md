@@ -1,21 +1,21 @@
 # Reporting a hole
 
-waldoc handles manuscripts that are under review. If you find a way by which a manuscript, its phrases, an answer or a key could
+SaysWhere handles manuscripts that are under review. If you find a way by which a manuscript, its phrases, an answer or a key could
 reach anybody else, or by which a web site or another person of the computer could use the window, please do not open a public
 issue. Report it here on GitHub in private: the tab "Security" of this repository, then "Report a vulnerability". Please leave real
 manuscripts out of the report.
 
 Only the newest version gets corrections.
 
-## What waldoc promises
+## What SaysWhere promises
 
-- Of a manuscript only the entries of its list of references and the numbers of works go out unasked; anything else only after the
-  person has seen the words and says so.
+- Of a manuscript only the entries of its list of references and the numbers of works go out unasked; anything else only after
+  the person has seen the words and says so.
 - The person's e-mail goes to Crossref, doi.org, Europe PMC, arXiv and OpenAlex, and to no site whose pages are read.
-- The window answers at 127.0.0.1 only, only to its own page, and only with a key that is made anew at every start. The key goes to
-  the browser that waldoc opens, and to one that the system says is the same person's (on Windows: that runs in the same session);
-  to nobody else on the computer.
-- What is kept stays in the person's own folder, `~/.waldoc`, which nobody else on the computer can open.
+- The window answers at 127.0.0.1 only, only to its own page, and only with a key that is made anew at every start. The key goes
+  to the browser that SaysWhere opens, and to one that the system says is the same person's (on Windows: that runs in the same
+  session); to nobody else on the computer.
+- What is kept stays in the person's own folder, `~/.sayswhere`, which nobody else on the computer can open.
 
 It does not protect from programs that run under the person's own name, nor from what comes through such a program (a tunnel that
 leads to port 8425, say), nor from an administrator of the computer.

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 The Minga contributors
-"""Whether the services answer as waldoc expects, asked for a few well-known works:
+"""Whether the services answer as SaysWhere expects, asked for a few well-known works:
 
-    python -m waldoc services
+    python -m sayswhere services
 
 The tests of the program run without a network, on stand-ins of these services; this command is the check of the real ones."""
 
@@ -34,7 +34,7 @@ def main() -> int:
              lambda work: work["ids"].get("doi") == "10.1038/nature14539", lambda work: work["ids"].get("doi", "nothing")),
             ("Crossref, a retraction", known, "Wakefield AJ, et al. Lancet 1998;351:637-41. doi:10.1016/S0140-6736(97)11096-0",
              lambda work: work["retracted"], lambda work: "; ".join(f"{n['label']} {n['date']}" for n in work["notices"])),
-            ("doi.org, a DOI that is made up", known, "Nobody N. A paper that was never written. doi:10.1234/waldoc-made-this-up",
+            ("doi.org, a DOI that is made up", known, "Nobody N. A paper that was never written. doi:10.1234/sayswhere-made-this-up",
              lambda work: work.get("why") == "no such DOI", lambda work: work.get("why", "found")),
             ("doi.org, a DOI of another agency", known, "The pandas development team. pandas-dev/pandas: Pandas. Zenodo. doi:10.5281/zenodo.3509134",
              lambda work: work["found"], lambda work: work.get("why", "exists, though Crossref does not know it")),

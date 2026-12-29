@@ -29,7 +29,7 @@ from xml.etree import ElementTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from waldoc import citations, documents  # noqa: E402
+from sayswhere import citations, documents  # noqa: E402
 
 WAS = {"PDF": 98.0, "square": 100.0, "raised": 99.2}  # percent of the sources that 200 papers cite, on 29 December 2026
 LAST = 11821  # the newest paper on that day: later ones would change which are drawn
@@ -71,7 +71,7 @@ def marked_up(file: Path) -> tuple[dict[str, dict], list[tuple[str, list[str]]]]
 
 
 def entries(sources: list[dict], works: dict[str, dict]) -> dict[int, set[str]]:
-    """Which works the entries are that waldoc has read: a whole entry has the title of its work, or its DOI. A title of one
+    """Which works the entries are that SaysWhere has read: a whole entry has the title of its work, or its DOI. A title of one
     short word, "Pip", stands in many entries, so there the author and the year have to be the work's as well."""
     texts, out = [bare(one["text"]) for one in sources], {}
     for key, work in works.items():
@@ -84,7 +84,7 @@ def entries(sources: list[dict], works: dict[str, dict]) -> dict[int, set[str]]:
     return out
 
 
-# ---- what waldoc makes of it ---------------------------------------------------------------------------------------
+# ---- what SaysWhere makes of it ---------------------------------------------------------------------------------------
 
 def read(name: str, data: bytes, works: dict, cites: list) -> dict | None:
     """How many sources are cited, how many of them are tied to the text or shown as not resolved, and what is wrong: the
@@ -150,7 +150,7 @@ def rewritten(part):
 def as_word(jats: Path, works: dict, form: str) -> bytes:
     """The paper as a Word file that cites by numbers."""
     pandoc = lambda *how, **more: subprocess.run(["pandoc", *how], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=120, check=True, **more).stdout  # noqa: E731
-    with tempfile.TemporaryDirectory(prefix="waldoc-joss-") as folder:
+    with tempfile.TemporaryDirectory(prefix="sayswhere-joss-") as folder:
         style = Path(folder) / "numbers.csl"
         style.write_text(STYLE.replace("{layout}", NUMBERS[form]), encoding="utf-8")
         listed = Path(folder) / "works.json"  # pandoc itself finds them in half of the papers

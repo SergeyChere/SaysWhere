@@ -47,7 +47,7 @@ def report(document: Document) -> str:
            f"<h1>Citations of {name}</h1>",
            f"<p>{len(found)} checks, each of a phrase and one source of it: {count[CONFIRMS]} confirmed, {count[DENIES]} not confirmed, "
            f"{count[NOWHERE]} not found among the places shown, {unseen} not looked at." + (f" {silent} more citations stand beside numbers alone, as in a table without a head: there is nothing to check." if silent else "") + "</p>",
-           "<p class=of>The answers are the reviewer's own. waldoc showed places in the sources and judged nothing.</p>"]
+           "<p class=of>The answers are the reviewer's own. SaysWhere showed places in the sources and judged nothing.</p>"]
     if not document.parsed["list"]:
         out.append("<p><b>No list of references was found in this manuscript.</b></p>")
     wrong = [(one["text"], what) for key, one in document.sources.items() if (what := wrong_with(document.item(key)))]
@@ -66,7 +66,7 @@ def report(document: Document) -> str:
         if count[group]:
             out += [f"<h2>{title}: {count[group]}</h2><ol>", *(as_item(row) for row in found if row["group"] == group), "</ol>"]
     if lost := document.homeless():
-        out += [f"<h2>Answers to phrases that this version of waldoc reads otherwise: {len(lost)}</h2>", "<p class=of>Look at these phrases once more: the answers fit none of the checks above.</p><ol>",
+        out += [f"<h2>Answers to phrases that this version of SaysWhere reads otherwise: {len(lost)}</h2>", "<p class=of>Look at these phrases once more: the answers fit none of the checks above.</p><ol>",
                 *(f"<li>{escape(short(line['phrase'], 600))}<br><span class=of>{escape(line['answer'])}: {escape(short(line['source'], 300))}</span></li>" for line in lost), "</ol>"]
     return "\n".join(out) + "\n</html>\n"
 

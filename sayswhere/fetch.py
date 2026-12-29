@@ -40,7 +40,7 @@ def rank() -> float:
 
 
 def agent(contact: str) -> str:
-    return f"waldoc/{__version__} (+{contact}; follows robots.txt and TDMRep)"
+    return f"SaysWhere/{__version__} (+{contact}; follows robots.txt and TDMRep)"
 
 
 class Gate:

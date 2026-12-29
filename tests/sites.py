@@ -12,9 +12,9 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from waldoc.fetch import Web
-from waldoc.window import Server
-from waldoc.works import Works
+from sayswhere.fetch import Web
+from sayswhere.window import Server
+from sayswhere.works import Works
 
 CONTACT = "tests@example.org"
 HTML = {"Content-Type": "text/html; charset=utf-8"}

@@ -1,14 +1,14 @@
 @startuml context
 !include style.iuml
-' What waldoc talks to, and what it says there. In words: README.md, "What leaves the computer", and SECURITY.md
+' What SaysWhere talks to, and what it says there. In words: README.md, "What leaves the computer", and SECURITY.md
 skinparam componentStyle rectangle
 skinparam nodesep 40
 skinparam ranksep 30
 
 rectangle "The reviewer's computer" {
   component "**Browser**\nthe page window.html" as page $ask
-  component "**waldoc**\na server at 127.0.0.1" as waldoc $own
-  folder "**<U+007E>/.waldoc**\nmanuscripts, answers,\nwhat was read, settings" as kept $disk
+  component "**SaysWhere**\na server at 127.0.0.1" as SaysWhere $own
+  folder "**<U+007E>/.sayswhere**\nmanuscripts, answers,\nwhat was read, settings" as kept $disk
 }
 rectangle papers $out [
 **Sites of papers**
@@ -27,9 +27,9 @@ rectangle services $out [
 | **OpenAlex** | open copies, texts out of PDFs | a DOI, or the title in an entry; a key |
 ]
 
-page <-> waldoc : only with the key\nof this start
-waldoc <-> kept
+page <-> SaysWhere : only with the key\nof this start
+SaysWhere <-> kept
 page ..> papers : a click opens the\npaper in the browser
-waldoc --> papers : signed "waldoc",\nwithout the e-mail
-waldoc --> services : signed with the\nreviewer's e-mail
+SaysWhere --> papers : signed "SaysWhere",\nwithout the e-mail
+SaysWhere --> services : signed with the\nreviewer's e-mail
 @enduml

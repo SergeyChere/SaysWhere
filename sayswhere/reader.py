@@ -30,7 +30,7 @@ from .works import Works, sent, words
 
 PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
 LIKELY = {10: 63, 20: 77, "wrong": 55}  # of 100 phrases, so many have the right sentence among the first ten and the first twenty; and of those that have the source wrong, among the first ten (corpus.py)
-CUT = 5  # the way a source is looked for and cut into sentences: what an older waldoc has kept of it, a text or none, is asked for anew
+CUT = 5  # the way a source is looked for and cut into sentences: what an older SaysWhere has kept of it, a text or none, is asked for anew
 AT_ONCE = 64  # sources in work at once; most of them wait for their turn at a service or a site
 WORDS = (5, 8)  # the words by which the browser finds a place on a page
 MARKS = "\"'\u201c\u201d\u2018\u2019(),;:."
@@ -43,7 +43,7 @@ LEGAL = re.compile(r"\bdistributed under the terms\b|\bunder the terms (?:and co
                    r"\bprovided the original (?:work|author)|^\s*licen[cs]e\s*:|^\s*(?:\u00a9|copyright\b.{0,12}\b(?:19|20)\d\d)", re.I)
 ABOUT = ("ids", "title", "found", "why", "near", "by", "other", "notices", "retracted", "link", "unreached", "openalex")  # told of a work
 ARXIV = "https://arxiv.org/html/"
-HOMEPAGE = "https://github.com/SergeyChere/waldoc"  # it signs the requests to the sites of papers: one may be the author's, who need not know who reads
+HOMEPAGE = "https://github.com/SergeyChere/sayswhere"  # it signs the requests to the sites of papers: one may be the author's, who need not know who reads
 # an address, also one that leaves out how it begins: "oeis.org/A000045"; small letters only, so that "J.Org.Chem." is none
 ADDRESS = re.compile(r"[hH]ttps?://[^\s<>\"\u201c\u201d]+|(?<![\w@./-])(?:(?:www\.(?:[a-z\d-]+\.)+[a-z]{2,}|(?:[a-z\d-]{2,}\.)+[a-z]{2,}(?=/[\w~]))(?:/[^\s<>\"\u201c\u201d]*)?|(?:[a-z\d-]{3,}\.)+(?:org|com|net|edu|gov|int|io)(?![\w./]))")
 
@@ -285,7 +285,7 @@ class Reader:
                 self.items[key] = item
                 if item["outcome"] in AGAIN or item.get("unreached"):
                     self._later(key, source, item)
-            with contextlib.suppress(Exception):  # the disk is full, say: what was read is known until waldoc stops, and the others go on
+            with contextlib.suppress(Exception):  # the disk is full, say: what was read is known until SaysWhere stops, and the others go on
                 self.keep(key, item)
 
     def _later(self, key: str, source: dict, item: dict) -> None:

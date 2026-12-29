@@ -15,7 +15,7 @@ the folder. The answers are lines of answers.jsonl, beside the folders, and stay
 
 What the person says a citation means is remembered for every citation written the same way in this manuscript, and what
 they say an entry of the list is, for the entry. All of it, and the answers, is kept under the fingerprints of phrases and
-entries; where a newer waldoc reads some of them a little otherwise, it goes over to the closest text (Document._moved)."""
+entries; where a newer SaysWhere reads some of them a little otherwise, it goes over to the closest text (Document._moved)."""
 
 from __future__ import annotations
 
@@ -152,7 +152,7 @@ class Answers:
             return [line for line in self._standing() if line["document"] == document and line.get("run") == run]
 
     def hinted(self) -> list[int]:
-        """Of the sources that waldoc said may be about something else, how many the person confirmed, and of how many."""
+        """Of the sources that SaysWhere said may be about something else, how many the person confirmed, and of how many."""
         with self.lock:
             last = {(line["document"], line["phrase_id"], line["source_id"]): line for line in self._standing()}
             said = [line["answer"] for line in last.values() if line.get("apart") and line["answer"] != NOWHERE]
@@ -196,13 +196,13 @@ class Document:
             kept = home.load(file, {})
             self.given[file.stem] = kept if kept.get("cut") == CUT else {**kept, **from_file(kept["file"], file.with_suffix(".file").read_bytes())}
 
-    # ---- what a newer waldoc reads otherwise ----------------------------------------------------------------------------
+    # ---- what a newer SaysWhere reads otherwise ----------------------------------------------------------------------------
 
     def _moved(self) -> dict[str, str]:
         """The phrases and the entries by which something is kept, and which are not here under that name: the fingerprint
         that each had -> the one that the same phrase or entry has now. What the person chose goes over to the new ones, and
         the files that they gave; the answers stay as they were written, and are read by this."""
-        cells = lambda claim, head: claim.removeprefix(f"{head}{documents.CELLS}").replace(documents.CELLS, " ")  # noqa: E731 (an older waldoc knew no rows)
+        cells = lambda claim, head: claim.removeprefix(f"{head}{documents.CELLS}").replace(documents.CELLS, " ")  # noqa: E731 (an older SaysWhere knew no rows)
         now_, entries = {key: cells(claim, phrase.get("head", "")) for key, claim, phrase in zip(self.ids, self.claims, self.phrases)}, {key: one["text"] for key, one in self.sources.items()}
         was, out = [dict(self.mine["texts"]), dict(self.mine["texts"])], {}
         for line in self.owner.answers.of(self.id).values():

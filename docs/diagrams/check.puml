@@ -17,7 +17,7 @@ participant "Browser\nwindow.html" as page $ask
 participant "window\nHandler" as window $own
 participant "review\nDocument" as review $own
 participant "reader\nReader" as reader $own
-database "<U+007E>/.waldoc" as kept $disk
+database "<U+007E>/.sayswhere" as kept $disk
 participant "the network\nworks, fetch" as net $out
 
 == a manuscript is opened ==
