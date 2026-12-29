@@ -108,6 +108,16 @@ class NumberTests(unittest.TestCase):
                        "Many adults take aspirin.^{1} It lowers the risk of stroke.^{2,3} The dose was 10 mg/m^{2} a day.", "", "References", "", *NUMBERED.split("\n")[3:9]], 60, 740)
         self.assertEqual(names("", name="a.pdf", data=make_pdf([page])), ["Author1", "Author2", "Author3"])
 
+    def test_names_in_a_list_and_in_a_table(self):
+        """Once the text has begun, a line of nothing but names is no line of authors."""
+        text = ("Small doses of aspirin\n\nAnna B. Smith\u00b9, Carl Roe\u00b2\n\nMany adults take aspirin every day, and in the towns where we asked them it lowered the risk of a stroke by "
+                "a fifth.\u00b9 These ways were tried:\n\nDirect Collocation\u00b2\n\nDeep Policy Gradient (DPG)\u00b3\n\nThe Town Group: Eve Poe\u00b9, Bela Kuhn\u00b2, Carl Roe\u00b9\n\nIt holds.\u2074")
+        self.assertEqual(names(text + NUMBERED), ["Author1", "Author2", "Author3", "Author4"])
+        cell = lambda *inside: "<w:tc>" + paragraph(*inside) + "</w:tc>"  # noqa: E731
+        rows = "".join("<w:tr>" + a + b + "</w:tr>" for a, b in ((cell("Task"), cell("Method")), (cell("Speech"), cell("Majority Vote", run("1", above=True))), (cell("Text"), cell("Language Model", run("2", above=True)))))
+        body = paragraph("It holds.", run("3", above=True)) + f"<w:tbl>{rows}</w:tbl>" + "".join(paragraph(line) for line in NUMBERED.strip().split("\n"))
+        self.assertEqual(names("", name="a.docx", data=docx(body)), ["Author3", "Author1", "Author2"])
+
     def test_pieces_of_programs(self):
         self.assertEqual(names("It loads state[748] and C[, 2] first. It holds [2]." + NUMBERED), ["Author2"])
         self.assertEqual(names("The grid was [5, 10, 15] and [50, 100], then x[2] and y[1] and z[3] and [7]. It helps (Doe 2001)." + NAMED), ["Doe"])
