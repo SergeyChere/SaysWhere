@@ -556,8 +556,11 @@ class Parser:
         for m in GROUP.finditer(self.text, start, end):
             if free(*m.span()):
                 before = len(out)
-                for one in self.inside(m):
+                for one, sure in self.inside(m):
+                    count = len(out)
                     self.group(one, start, note, add)
+                    for item in [item for more in out[count:] for item in more["items"] if not sure]:
+                        item["unsure"] = True
                 if len(out) == before:
                     self.group(m, start, note, add)
         if self.style == "glued":
@@ -614,15 +617,17 @@ class Parser:
 
     # ---- what stands in brackets -----------------------------------------------------------------------------------
 
-    def inside(self, m: re.Match) -> list[re.Match]:
-        """The square brackets inside a pair of brackets that may hold numbers of sources: "(see, e.g., [3])", "[e.g. [3], [4]]". The
-        brackets of a call or of an array hold none, "f(x, pts[1])", "[[1, 2], [3, 4]]"; nor does an index in a text whose
-        numbers stand apart from the word before them, "(x, pts[1])"."""
+    def inside(self, m: re.Match) -> list[tuple[re.Match, bool]]:
+        """The square brackets inside a pair of brackets that may hold numbers of sources, "(see, e.g., [3])", "[e.g. [3], [4]]", and
+        whether they surely do. The brackets of a call or of an array hold none, "f(x, pts[1])", "[[1, 2], [3, 4]]"; nor does an
+        index in a text whose numbers stand apart from the word before them, "(x[1])", though of "(a tiller[1])" the person is asked."""
         glued = lambda at: at > 0 and re.match(r"[\w)\]]", self.text[at - 1])  # noqa: E731
-        beside = re.sub(r"\[.*?\]", " ", m[1] or "")
-        if not self.labels or glued(m.start()) or m[1] and not LEADS.match(beside) and not re.search(r"[^\W\d_]{3}", beside):
+        beside = re.sub(r"\[.*?\]", " ", m[1] or m[2])
+        prose = bool(LEADS.match(beside) or re.search(ET_AL, beside))
+        if not self.labels or not prose and (glued(m.start()) or m[1] and not re.search(r"[^\W\d_]{3}", beside)):
             return []
-        return [one for one in SQUARE.finditer(self.text, *m.span(1 if m[1] else 2)) if self.style == "raised" or not self.squares or not glued(one.start())]
+        found = [(one, self.style == "raised" or not self.squares or prose or not glued(one.start())) for one in SQUARE.finditer(self.text, *m.span(1 if m[1] else 2))]
+        return [(one, sure) for one, sure in found if sure or re.search(r"[^\W\d_]{4}$", self.text[max(0, one.start() - 9):one.start()])]
 
     def group(self, m: re.Match, start: int, note: bool, add) -> None:
         """A pair of brackets: numbers, labels, authors and years, a source described, or nothing of the kind."""
@@ -758,8 +763,9 @@ class Parser:
         years = [m for m in marks if m.re is YEAR]
         if any(item["found"] for item in out):
             return out
-        if years and (fit := self.word_for_word(part[:years[-1].start()], years[-1][1], years[-1][2] or "")):
-            return [{"found": fit, "at": (at, at + len(part))}]
+        for said in {part[:year.start()]: 0 for year in years[:1] + years[-1:]}:  # "The tables development team, 2019, 2020"; "Riddle of 2004, 2005"
+            if fits := [(fit, year) for year in years if year.start() >= len(said) and (fit := self.word_for_word(said, year[1], year[2] or ""))]:
+                return [{"found": fit, "at": (at + (n and year.start()), at + year.end())} for n, (fit, year) in enumerate(fits)]
         if describes(part):
             return [{"found": [self.source(part)], "at": (at, at + len(part))}]
         return out if looks or self.names_without_commas() else []

@@ -130,6 +130,8 @@ class NumberTests(unittest.TestCase):
         self.assertEqual(names("The grid was [5, 10, 15] and [50, 100], then x[2] and y[1] and z[3] and [7]. It helps (Doe 2001)." + NAMED), ["Doe"])
         self.assertEqual(names("It takes f(x, pts[1]) and then (y, pts[3]) of the array [[4, 5], [6, 7]]. It holds [1]. So it does [2]." + NUMBERED), ["Author1", "Author2"])
         self.assertEqual(names("It fell by 4 (95% CI [2, 9]), for x = [3, 5]. It holds (n = 12 [1])." + NUMBERED), ["Author1"])
+        self.assertEqual(names("It holds [1]. So does it [2]. Other tools (e.g., tiller[3] and sower[4]) do it, as a library(Roe et al. [5]) does, but not f(y, pts[6]) or (y[6])." + NUMBERED), [f"Author{n}" for n in range(1, 6)])
+        self.assertEqual(names("It holds [1]. So does it [2]. Another tool (a tiller[3]) does it." + NUMBERED), ["Author1", "Author2", "unsure: Author3"])
 
     def test_every_form(self):
         for written, want in (
@@ -303,7 +305,7 @@ class NameTests(unittest.TestCase):
         listed = ("\n\nReferences\n\nA small tool - a java library. (n.d.). https://example.org/a\nDas, S. P. (2004). Theory of glass. J Test, 5, 1-9.\nJones, E., Olip, T., & others. (n.d.). A toolbox. https://example.org/b\n"
                   "Moor, P. (2009). Glass. J Test, 3, 1-9.\npyread. (2018a). A tool. https://example.org/c\npyread. (2018b). Its issues. https://example.org/d\nThe tables development team. (2020). Tables. https://example.org/e\n"
                   "Second, S., Olip, T., & Poe, E. (2011). Goats. J Test, 6, 1-9.\nStone, K. (2019). Curves. J Test, 1, 2-3.\nvan der Berg, P., & Das, K. (2012). Sleep. J Test, 3, 1-9.\n")
-        for written, want in (("Moor, 2009; Das, 2004", ["Moor", "Das"]), ("Das, 2004", ["Das"]), ("van der Berg & Das, 2012; Moor, 2009", ["van", "Moor"]), ("Moor, 2009; The tables development team, 2020", ["Moor", "The"]),
+        for written, want in (("Moor, 2009; Das, 2004", ["Moor", "Das"]), ("Das, 2004", ["Das"]), ("van der Berg & Das, 2012; Moor, 2009", ["van", "Moor"]), ("Moor, 2009; The tables development team, 2020", ["Moor", "The"]), ("pyread, 2018b, 2018a", ["pyread", "pyread"]),
                               ("see The tables development team, 2020", ["The"]), ("Jones, Olip, & others, n.d.", ["Jones"]), ("pyread, 2018b", ["pyread"]), ("A small tool - a Java library, n.d.", ["A"]),
                               ("Moor, 2009; in the winter of 2018", ["Moor"]), ("in the winter, 2018", []), ("Moor, 2009; the curves that Stone drew in 2019", ["Moor", "unsure: Stone"]),
                               ("Moor, 2009; Second, Olip, & [Poe], 2011", ["Moor", "unsure: Second"])):
