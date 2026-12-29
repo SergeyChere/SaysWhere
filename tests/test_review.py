@@ -204,6 +204,15 @@ class ReviewTests(ReviewCase):
         with self.assertRaises(ValueError):
             paper.choose(walk, said=" ")
 
+    def test_a_doi_pasted_as_a_link(self):
+        """The person names the right DOI of an entry, as the browser's address has it; nothing is held against the author for that."""
+        paper = self.home.add("a.txt", TEXT.encode())
+        self.read(paper)
+        i, one = self.check(paper, "A closed study says")
+        paper.choose(i, one["source"], one["cite"], said="https://doi.org/10.1000/barley")
+        self.read(paper)
+        self.assertEqual((paper.item(one["source"])["title"][:12], paper.state()["sources"][one["source"]]["wrong"]), ("Soil acidity", []))
+
     def test_an_address_of_the_manuscript(self):
         """It is opened when the person agrees, and the agreement is kept; an address that is no web page is no link."""
         text = f"People who walk live longer [1]. It is so [2].\n\nReferences\n\n1. Lyon Hospital. News. {self.site.base}/news\n2. Roe A. A book. javascript:alert(1), 1950.\n3. Poe B. Another. 1951."

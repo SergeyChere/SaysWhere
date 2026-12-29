@@ -44,6 +44,8 @@ PMID = re.compile(r"(?:\bPMID:?\s*|pubmed\.ncbi\.nlm\.nih\.gov/|ncbi\.nlm\.nih\.
 PMCID = re.compile(r"\bPMC\s?(\d{4,9})\b", re.I)
 # a line's end may leave a space inside a number
 ARXIV = re.compile(r"(?:\barXiv:\s*|arxiv\.org/(?:abs|pdf|html)/|10\.48550/arXiv\.)(\d{4}\.\s?\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\s?\d{7})", re.I)
+# what names a work and says nothing of it: an address, a number, and the day when somebody looked
+NAMES_ONLY = re.compile(r"https?://\S+|\b(?:doi:?\s*)?10\.\d{4,9}/\S+|\barXiv:\s*\S+|\bPMID:?\s*\d+|\bPMC\s?\d+|\b(?:available|accessed|retrieved|viewed|visited|online)\b[^.;()\[\]]*", re.I)
 RETRACTS = {"retraction", "withdrawal", "removal"}
 MAX_ANSWER = 20_000_000  # bytes of one answer of a service
 # What a paper's text is not: the numbers of references, tables, figures and long formulas; and what is printed with it, reviews,
@@ -284,11 +286,12 @@ def in_latin(text: str) -> bool:
 def is_other(work: dict, entry: str) -> bool:
     """Whether a reference describes another work: neither the title nor the first author stands in it. A work whose title
     is kept in another alphabet than the reference cannot be told, nor one that a group signs without giving its title,
-    "ATLAS Collaboration, Phys. Lett. B 716 (2012) 1": the record names a person."""
+    "ATLAS Collaboration, Phys. Lett. B 716 (2012) 1": the record names a person. A number that stands alone describes none."""
     want, have, people = words(work["title"]), words(entry), same_people(work, entry)
     if GROUP.search(entry) and sum(w.isalpha() and len(w) > 4 for w in have - want - words(work.get("journal", ""))) < 5:
         return False
-    return len(have) >= 5 and people is not True and len(want & have) < 0.5 * len(want) and (people is False or len(want) >= 3) \
+    return len(have) >= 5 and sum(w.isalpha() for w in words(NAMES_ONLY.sub(" ", entry))) >= 2 and people is not True \
+        and len(want & have) < 0.5 * len(want) and (people is False or len(want) >= 3) \
         and in_latin(entry) == in_latin(work["title"])
 
 

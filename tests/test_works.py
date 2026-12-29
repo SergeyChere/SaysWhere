@@ -115,6 +115,16 @@ class WorksTests(unittest.TestCase):
         self.assertEqual((cut["found"], cut["ids"], cut["title"]), (True, {"doi": "10.1000/film.2007.12.043"}, "Families on the screen of a small town"))
         self.services.known["10.1000/film"] = record("Something else that is about horses", "Roe", 1990)  # what is left of it may be another work's
         self.assertFalse(self.resolved("Lee A. Families on the screen of a small town. J Neurol 2007. doi:10.1000/film. 2007.12.043.").get("other"))
+
+    def test_a_number_alone_describes_no_work(self):
+        """An address or a number, with the day when it was seen at most, says nothing that could speak against the work; a name with
+        a journal does."""
+        for entry in ("https://doi.org/10.1000/barley", "http://dx.doi.org/10.1000/barley", "doi:10.1000/barley", "10.1000/barley", "[3] https://doi.org/10.1000/barley.", "Available from: https://doi.org/10.1000/barley (accessed 12 May 2023).",
+                      "https://doi.org/10.1000/barley. Accessed March 5, 2021", "https://doi.org/10.1000/barley; May 2021.", "Virtanen. https://doi.org/10.1000/barley", "https://www.agronomy.example/articles/soils/north/10.1000/barley"):
+            work = self.resolved(entry)
+            self.assertEqual((work["title"][:12], work["other"]), ("Soil acidity", False), entry)
+        for entry in ("Smith J. J Neurol 2018;5:1-9. https://doi.org/10.1000/barley", "Smith J. Aspirin and stroke in older adults. 2018. Available from: https://doi.org/10.1000/barley (accessed 12 May 2023)."):
+            self.assertTrue(self.resolved(entry)["other"], entry)
         self.services.hits.clear()
         self.assertEqual(self.resolved("Peto R. Aspirin and stroke: a trial. doi:10.1000/good. 2018;5:1-9.")["ids"], {"doi": "10.1000/good"})
         self.assertEqual(len(self.services.hits), 1)  # a number that is right is asked for once
