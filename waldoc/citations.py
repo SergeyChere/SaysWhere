@@ -457,13 +457,17 @@ class Parser:
 
     def how_numbered(self) -> str:
         """How the text writes the numbers of its sources: in square brackets, in round ones, raised, or raised once and
-        glued to the word since; the form with the most marks that name entries of the list."""
+        glued to the word since; the form with the most marks that name entries of the list. Raised ones that count through half
+        of the list, each new one a step further, go before square ones that do not: those are arrays, "[[3, 3], [3, 2]]"."""
         named = lambda digits: all(str(n) in self.labels for n in numbers_of(digits))  # noqa: E731
         body = "".join(line + "\n" for start, line in self.lines() if not any(a <= start < b for a, b in self.theirs))
         raised = {a for a, _ in self.reading.raised}
-        above = [self.text[a + 1:b - 1] for a, b in self.reading.raised if a < self.reading.end and not any(s <= a < e for s, e in self.theirs)]
-        square = [m[1] for m in re.finditer(r"\[(" + NUMBER + r"(?:(?:" + DASH + r"|\s*[,;]\s*)" + NUMBER + r")*)\]", body)]
-        counts = {"square": sum(map(named, square)) - sum(map(named, above)), "raised": sum(map(named, above)),
+        marks = [m for m in re.finditer(r"\[(" + NUMBER + r"(?:(?:" + DASH + r"|\s*[,;]\s*)" + NUMBER + r")*)\]", self.text[:self.reading.end])
+                 if not any(a <= m.start() < b for a, b in self.theirs)]
+        above, square = ([m[1] for m in marks if (m.start() in raised) is up and named(m[1])] for up in (True, False))
+        if counted(above) >= max(3, 0.5 * len(self.labels)) and counted(square) < 3:
+            square = []
+        counts = {"square": len(square), "raised": len(above),
                   "round": sum(named(m[1]) for m in ROUND.finditer(body) if not m[1].isdecimal() or re.match(r"\s*(?:[.,;:]|$)", body[m.end():m.end() + 9])),
                   "glued": 0 if self.reading.at or raised else sum(named(m[1] or m[2]) for m in GLUED.finditer(body))}
         apart = re.findall(r"(?<![\w)\]])\[(\d[\d,;\s\u2013-]*)\]", body)  # and not glued to a word, as in a program
@@ -886,6 +890,14 @@ def numbers_of(group: str) -> list[int]:
         ends = [int(n) for n in re.findall(r"\d+", part)]
         out += range(ends[0], ends[1] + 1) if len(ends) == 2 and 0 < ends[1] - ends[0] <= 60 else ends
     return out
+
+
+def counted(marks: list[str]) -> int:
+    """How far the numbers of these marks count from one on, in the order in which they come: 1, 2, 1, 3 to three."""
+    last = 0
+    for n in (n for mark in marks for n in numbers_of(mark)):
+        last += n == last + 1
+    return last
 
 
 def trimmed(address: str) -> str:

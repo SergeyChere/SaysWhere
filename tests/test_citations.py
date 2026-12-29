@@ -145,6 +145,10 @@ class NumberTests(unittest.TestCase):
         self.assertEqual(names("It lowers the risk.1 Both p53 and cxcr6 rose in Fig.1 by 0.926. It fell later.99 It was common.2" + NUMBERED[:NUMBERED.index("\n6. ")]),
                          ["Author1", "Author2"])
 
+    def test_arrays_beside_raised_numbers(self):
+        text = "It holds.\u00b9 So it does here.\u00b2 The payoffs are [[3, 3], [3, 2]], [[2, 2], [5, 6]] and [[1, 3], [6, 1]]. So it is.\u00b3 And again.\u2074"
+        self.assertEqual(names(text + NUMBERED[:NUMBERED.index("\n7. ")]), ["Author1", "Author2", "Author3", "Author4"])
+
     def test_labels(self):
         listed = "\n\nReferences\n[Smi20] Smith J. One. 2020.\n[LR+19a] Lee A, Roe B. Two. 2019.\n[Doe et al., 2001] Doe J. Three. 2001."
         self.assertEqual(names("It holds [Smi20]. So it is [Smi20, LR+19a, p. 5]. Others [Doe et al., 2001] agree. Lost [Abc21]." + listed),
