@@ -508,6 +508,16 @@ class ReviewTests(ReviewCase):
         self.assertIn("20 of its 61 sentences were shown, the closest to the phrase; the whole text was searched for \u201cnurse help\u201d.", told)
         self.assertIn("Not found among the places shown: 1", told)
 
+    def test_a_book_for_all_its_phrases(self):
+        """A file that is given once, a whole book, say, is the source of every phrase that cites it."""
+        paper = self.home.add("short.txt", b"The king may stand still [1]. The rook runs far [1]. The bishop is slow in winter [1].\n\nReferences\n\n1. Mole K. Pieces on a farm. 6th ed. Farm Press; 2013.\n")
+        self.read(paper)
+        (first, one), (last, _) = self.check(paper, "The king"), self.check(paper, "The bishop")
+        self.assertEqual(paper.view(last, one["source"])["outcome"], "not-found")
+        paper.give(first, one["source"], one["cite"], "pieces.txt", ("Pieces on a farm\n\n" + "The barn is old. " * 400 + "In winter the bishop is slow, and nobody knows why.").encode())
+        view = paper.view(last, one["source"])
+        self.assertEqual((view["outcome"], view["places"][0]["text"]), ("read", "In winter the bishop is slow, and nobody knows why."))
+
     def test_an_abstract_alone(self):
         paper = self.home.add("short.txt", b"Walking helps after a stroke [1].\n\nReferences\n\n1. Fox D. A study with nothing but an abstract. J Neurol 2013;10:1-9. doi:10.1000/abstract\n")
         self.read(paper)
