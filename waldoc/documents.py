@@ -32,6 +32,7 @@ import io
 import json
 import math
 import re
+import statistics
 import threading
 import unicodedata
 import zipfile
@@ -538,6 +539,19 @@ def footnotes(lines: list[Line], body: float, last: int | None = None) -> tuple[
     return rest, notes
 
 
+def without_lone_numbers(lines: list[Line], height: float) -> list[Line]:
+    """The lines of a page without the numbers that stand alone, those of pages and of a margin's lines. A number with words to
+    the left of it at its height stays, as the last cell of a table's row, unless it stands in a column that counts."""
+    lone = [l for l in lines if re.fullmatch(r"\d{1,5}", l.text)]
+    cells = [l for l in lone if 0.1 < l.base < 0.9 and any(o.right < l.left and abs(o.base - l.base) * height < 0.3 * l.size for o in lines if o not in lone)] if lone else []
+    for side, edge in {(side, round(l[side])) for l in cells for side in (0, 1)}:  # by their left edges, or by their right ones
+        column = sorted((l for l in cells if abs(l[side] - edge) < 2), key=lambda l: -l.base)
+        steps = {int(two.text) - int(one.text) for one, two in zip(column, column[1:])}
+        if len(column) > 2 and len(steps) == 1 and min(steps) > 0:
+            cells = [l for l in cells if l not in column]
+    return [l for l in lines if l not in lone or l in cells]
+
+
 def printed_numbers(pdf, raw, pages: list[list[Line]], alone: list[set[int]]) -> list[str]:
     """The number printed on each page: the file's own labels, or the numbers at the top or the bottom of the pages that
     grow by one from page to page; "" where neither says."""
@@ -583,7 +597,7 @@ def pdf_reading(data: bytes) -> Reading:
                 frame, textpage = frame_of(page, raw), page.get_textpage()
                 lines = page_lines(textpage, raw, n, frame, height, places)
                 alone.append({int(l.text) for l in lines if re.fullmatch(r"\d{1,5}", l.text) and not 0.1 < l.base < 0.9})
-                pages.append([l for l in lines if not re.fullmatch(r"\d{1,5}", l.text)])  # the numbers of lines and of pages
+                pages.append(without_lone_numbers(lines, height))
                 frames.append((frame, height))
                 links += [(n, where, what) for where, what in page_links(pdf, page, raw, frame)]
                 textpage.close()
@@ -715,40 +729,44 @@ def word_width(line: Line, reading: Reading, page: int) -> float:
     return (max(p[3] for p in word) - min(p[1] for p in word)) * reading.pages[page][0] if word else 0.0
 
 
-def wide_gaps(line: Line, reading: Reading, width: float) -> list[int]:
-    """Where the parts of a line begin that stand apart, as the cells of a table do: 0, and behind each wide gap."""
+def wide_gaps(line: Line, reading: Reading, width: float, least: float) -> list[int]:
+    """Where the parts of a line begin that may stand apart, as the cells of a table do: 0, and behind each gap that is wider than
+    so many letters are high; not inside brackets."""
     out, edge = [0], None
     for i, place in enumerate(line.at):
         if place >= 0:
             _, left, _, right, _ = reading.places[place]
-            if edge is not None and (left - edge) * width > 0.75 * line.size:
+            if edge is not None and (left - edge) * width > least * line.size and line.text[i] not in ")]" and line.text[:i].rstrip()[-1:] not in tuple("(["):
                 out.append(i)
             edge = right
     return out
 
 
 def pieces(line: Line, starts: list[int], reading: Reading, width: float) -> list[Line]:
-    """A line cut at these characters, each piece with its own edges."""
+    """A line cut at these characters, each piece with its own edges and its own foot: what the file gives as one line may be
+    cells of several heights, each set in the middle of its row."""
     out = []
     for a, b in zip(starts, [*starts[1:], len(line.text)]):
         text = line.text[a:b].rstrip()
         at = line.at[a:a + len(text)]
         seen = [reading.places[p] for p in at if p >= 0]
         if seen:
-            out.append(line._replace(left=min(p[1] for p in seen) * width, right=max(p[3] for p in seen) * width, text=text, at=at, apart={}))
+            out.append(line._replace(left=min(p[1] for p in seen) * width, right=max(p[3] for p in seen) * width, base=1 - statistics.median_low(p[4] for p in seen), text=text, at=at, apart={}))
     return out or [line]
 
 
 def tables_as_rows(lines: list[Line], reading: Reading, n: int) -> list[Line]:
     """The lines of a page with each row of a table as one line of its own (`apart` holds "row", the head of the table). A row
-    is cells that begin at one height, one to the right of another, whether the file has them as one line with wide gaps or
-    each as a small paragraph; a table is two such rows or more, one under another, whose cells stand under one another: by
+    is cells that begin at one height, or end there, or have their middles there, one to the right of another, whether the
+    file has them as one line with wide gaps or each as a small paragraph; a table is two such rows or more, one under another, whose cells stand under one another: by
     their left edges, their right ones or their middles, two at least and not only at the edges of the column."""
     width, height = reading.pages[n]
-    gaps = [wide_gaps(l, reading, width) for l in lines]
-    if not any(len(starts) > 1 for starts in gaps) and not any(abs(a.base - c.base) * height < 1 and c.left > a.right for a, c in zip(lines, lines[2:])):
-        return lines  # nothing stands beside anything
+    gaps = [wide_gaps(l, reading, width, 0.45) for l in lines]  # a cell may stand hardly further from the one before it than a word does
     parts = [pieces(l, starts, reading, width) for l, starts in zip(lines, gaps)]
+    apart = [part if len(part) < 2 else pieces(l, wide_gaps(l, reading, width, 0.75), reading, width) for l, part in zip(lines, parts)]
+    spread = [any(two.left - one.right > 1.2 * l.size for one, two in zip(part, part[1:])) for l, part in zip(lines, apart)]
+    if not any(spread) and not any(abs(a.base - c.base) * height < 1 and c.left > a.right for i, a in enumerate(lines) for c in lines[i + 2:i + 9]):
+        return lines  # nothing stands beside anything
 
     def begins(i: int, k: int, cell: float) -> bool:
         """Whether a piece of a line begins a cell. It may as well be a word of the cell before it, where a narrow line was
@@ -756,15 +774,15 @@ def tables_as_rows(lines: list[Line], reading: Reading, n: int) -> list[Line]:
         cell has others near by that begin right there, or stands under them by its right edge or its middle."""
         one, two, size = parts[i][k - 1], parts[i][k], lines[i].size
         gap, near = two.left - one.right, [j for j in range(max(0, i - 15), min(len(lines), i + 16)) if j != i]
-        behind = [p for j in near for q, p in zip(parts[j], parts[j][1:]) if p.left - q.right > 1.2 * size]
+        behind = [p for j in near for q, p in zip(apart[j], apart[j][1:]) if p.left - q.right > 1.2 * size]
         edge = min((lines[j].left for j in near), default=0.0)
         begin = [p.left for p in behind] + [lines[j].left for j in near if lines[j].left > edge + size]
         wide = 0.7 * max((lines[j].right - lines[j].left for j in near), default=0.0)  # a line of the text around is no cell
-        table = [j for j in near if len(parts[j]) > 1] or [i]
-        through = sum(abs(p.left - cell) < 2 and p.right > two.left - 0.8 * size and p.right - p.left < wide for j in near if table[0] <= j <= table[-1] for p in parts[j])
+        table = [j for j in near if spread[j]] or [i]
+        through = sum(abs(p.left - cell) < 2 and p.right > two.left - 0.8 * size and p.right - p.left < wide for j in near if table[0] <= j <= table[-1] for p in apart[j])
         few, there = 1 if gap > 1.2 * size else 2, sum(abs(left - two.left) < 2 for left in begin)
         under = sum(abs(p.right - two.right) < 2 or abs(p.left + p.right - two.left - two.right) < 4 for p in behind)
-        return there >= max(few, through) or not through and (under >= few or gap > 4 * size)
+        return there >= few and there > through or not through and gap > 0.75 * size and (under >= few or gap > 4 * size)
 
     cells_of = []
     for i, (l, starts, part) in enumerate(zip(lines, gaps, parts)):
@@ -773,17 +791,36 @@ def tables_as_rows(lines: list[Line], reading: Reading, n: int) -> list[Line]:
             if begins(i, k, cell):
                 kept, cell = [*kept, starts[k]], part[k].left
         cells_of.append(pieces(l, kept, reading, width) if len(kept) < len(part) else part)
+
+    def below(cell: list[Line], p: Line) -> bool:  # the next line of a cell
+        return 0 < (cell[-1].base - p.base) * height < 1.7 * p.size and abs(p.left - cell[0].left) < 3 * p.size
+
+    def beside(cells: list, p: Line, j: int) -> bool:
+        """Whether a further cell of a row begins with this piece of line j: at the height where another one begins, or so
+        that it ends where that one ends, or has its middle there."""
+        whole = [p]
+        for new in cells_of[j + 1:j + 12]:
+            if not below(whole, new[0]):
+                break
+            whole.append(new[0])
+            if len(new) > 1:
+                break
+        same = lambda a, b: abs(a - b) * height < 0.3 * p.size  # noqa: E731
+        return p.left > cells[-1][0].left + p.size and any(same(cell[0].base, p.base) or len(cell) + len(whole) > 2 and (
+            same(cell[-1].base, whole[-1].base) or same(cell[0].base + cell[-1].base, whole[0].base + whole[-1].base)) for cell in cells)
+
     rows, i = [], 0  # of each: its first line, the one after its last, its cells, each a list of lines
     while i < len(lines):
-        top, cells, j = lines[i].base, [[p] for p in cells_of[i]], i + 1
+        cells, j = [[p] for p in cells_of[i]], i + 1
         while j < len(lines):
-            l, new, cell = lines[j], cells_of[j], cells[-1]
-            if new and abs(l.base - top) * height < 0.3 * l.size and l.left > cell[0].left + l.size:
-                cells += [[p] for p in new]  # back at the height where the row began: its next cell
-            elif len(new) == 1 and 0 < (cell[-1].base - l.base) * height < 1.7 * l.size and abs(l.left - cell[0].left) < 3 * l.size:
-                cell.append(new[0])
-            else:
+            new = cells_of[j]
+            alone = len(cells) > 1 or len(new) == 1 or abs(new[0].base - new[1].base) * height > 0.2 * new[0].size  # not the next row of a table set line by line
+            if alone and below(cells[-1], new[0]):
+                cells[-1].append(new[0])
+                new = new[1:]
+            elif not beside(cells, new[0], j):
                 break
+            cells += [[p] for p in new]
             j += 1
         rows.append((i, j, cells))
         i = j
@@ -808,6 +845,9 @@ def tables_as_rows(lines: list[Line], reading: Reading, n: int) -> list[Line]:
     def words(cells: list) -> bool:  # two columns of a text, which some files hold line by line
         return len(cells) == 2 and all(len(cell) == 1 and len(cell[0].text.split()) > 5 for cell in cells)
 
+    def clear(cells: list) -> bool:  # its cells stand further apart than the words of a line set to a width ever do
+        return any(min(p.left for p in two) - max(p.right for p in one) > 1.2 * two[0].size for one, two in zip(cells, cells[1:]))
+
     def told(cells: list) -> tuple[str, list]:
         text, at = "", []
         for cell in cells:
@@ -818,7 +858,7 @@ def tables_as_rows(lines: list[Line], reading: Reading, n: int) -> list[Line]:
         return text, at
 
     def under(one: tuple, two: tuple, far: float) -> bool:  # not further than so many letters are high
-        return 0 < (min(p.base for cell in one[2] for p in cell) - lines[two[0]].base) * height < far * lines[two[0]].size
+        return 0 < (min(p.base for cell in one[2] for p in cell) - max(p.base for cell in two[2] for p in cell)) * height < far * lines[two[0]].size
 
     out, k = [], 0
     before = ("", 0)  # the head of the table before, and where its rows end: a line across it may part a table into groups
@@ -826,12 +866,12 @@ def tables_as_rows(lines: list[Line], reading: Reading, n: int) -> list[Line]:
         end = k
         while end < len(rows) and is_row(rows[end][2]) and (end == k or under(rows[end - 1], rows[end], 4.5) and alike(rows[end - 1][2], rows[end][2])):
             end += 1
-        if end - k < 2 or sum(words(cells) for _, _, cells in rows[k:end]) > 0.6 * (end - k):
+        if end - k < 2 or sum(words(cells) for _, _, cells in rows[k:end]) > 0.6 * (end - k) or 2 * sum(clear(cells) for _, _, cells in rows[k:end]) < end - k:
             out += lines[rows[k][0]:rows[k][1]]
             k += 1
             continue
         goes_on = 0 < k - before[1] < 3 and before[1] > 0 and under(rows[before[1] - 1], rows[k], 9) and alike(rows[before[1] - 1][2], rows[k][2])
-        first = None if goes_on else rows[k - 1] if k and is_row(rows[k - 1][2]) and under(rows[k - 1], rows[k], 3) else rows[k]
+        first = None if goes_on else rows[k - 1] if k and is_row(rows[k - 1][2]) and under(rows[k - 1], rows[k], 4.5) else rows[k]
         head = before[0] if goes_on else told(first[2])[0]  # of a head whose cells stand otherwise than the rows, or of the first row
         head = "" if re.search(r"\b(?:19|20)\d\d\b|\[\d", head) else head
         for a, _, cells in rows[k:end]:
@@ -1212,8 +1252,8 @@ class Word:
                 self.found[kind, node.get(W + "id", "")] = (self.length - len(label) - 2, self.length, label)
                 self.reading.raised.append((self.length - len(label) - 2, self.length))
         text = "".join(parts)
-        above = run.find(f"{W}rPr/{W}vertAlign")
-        lifted = above is not None and above.get(W + "val") == "superscript"
+        above, higher = run.find(f"{W}rPr/{W}vertAlign"), run.find(f"{W}rPr/{W}position")  # LibreOffice says how high
+        lifted = above is not None and above.get(W + "val") == "superscript" or higher is not None and higher.get(W + "val", "").isdecimal() and higher.get(W + "val") != "0"
         if not text:
             return
         for piece in [text] if lifted else re.split(f"([{RAISED}]+(?:[,\u2013\u2014-][{RAISED}]+)*)", text):

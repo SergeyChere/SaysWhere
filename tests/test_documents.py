@@ -82,6 +82,22 @@ class PdfTests(unittest.TestCase):
         groups = documents.read("a.pdf", page(*table([head, rows[0], rows[1], ("Diet and vessels",), rows[2], rows[0]])))  # a line across parts it
         self.assertEqual([said for _, said in groups.rows.values()], [""] + ["Work | Patients | Change"] * 4)
 
+    def test_cells_of_several_heights(self):
+        """Word and LibreOffice set a cell at the top of its row, in its middle or at its bottom, and close to the next one; and a
+        whole number in a cell of its own is neither the number of a page nor of a line."""
+        words = [("Peto et al. (2018)", ("People who walked for", "half an hour every day"), "41"), ("Doe (2020)", ("People who slept",), "38"), ("Kim (2012)", ("People trained at", "home by their own", "families"), "35")]
+        listed = [(72, 300, 12, "References")] + column(["Peto R, Lee A, Hill C. Aspirin in twelve towns. J Neurol 2018.", "Doe J. Low doses. Lancet 2020.", "Kim D. Diet and vessels. Nutrients 2012."], 72, 280)
+        for way, height in (("top", lambda n: 0), ("middle", lambda n: 6 * (n - 1)), ("bottom", lambda n: 12 * (n - 1))):
+            page = [(72, 640, 10, "Trial"), (160, 640, 10, "Who took part"), (330, 640, 10, "Gain")]
+            for n, (who, cell, gain) in enumerate(words):
+                y = 610 - 42 * n
+                page += [(72, y - height(len(cell)), 10, who), *((160, y - 12 * k, 10, part) for k, part in enumerate(cell)), (336, y - height(len(cell)), 10, gain)]
+            reading = documents.read("a.pdf", make_pdf([[*page, *listed]]))
+            self.assertEqual([(reading.text[a:b], said) for a, (b, said) in reading.rows.items()][-3:], [(f"{who} | {' '.join(cell)} | {gain}", "Trial | Who took part | Gain") for who, cell, gain in words], way)
+        lines = column(["The first line of the text stands here, and it is long", "and so is the second one, which nobody has to read, and", "the third one, which is as long as they are, and then", "the last one says that it ends."], 72, 700)
+        numbered = [*lines, *((560, line[1], 10, str(n + 7)) for n, line in enumerate(lines))]
+        self.assertEqual(documents.read("a.pdf", make_pdf([numbered])).text, " ".join(line[3] for line in lines))  # these count the lines
+
     def test_what_is_no_table(self):
         """Two columns of text, points of a list and formulas with their numbers stand apart as well."""
         left = ["The nurses called every family twice a year and", "wrote down what they had heard there, and it was", "read aloud in the evening, so that nobody in the", "town was asked to pay for it."]
@@ -416,6 +432,8 @@ class OtherTests(unittest.TestCase):
                          "A caffi of fine coffee.[12] On 5 cm^2.")  # a ligature is its letters
         self.assertEqual(documents.read("a.txt", "There are 8\u207f of them, 10\u207b\u2079 of all, as is known.\u2079".encode("utf-8")).text, "There are 8^n of them, 10^-9 of all, as is known.[9]")
         self.assertEqual(documents.read("a.docx", docx(paragraph("There are 8\u207f, 10\u207b\u2079 of all.\u2079"))).text, "There are 8^n, 10^-9 of all.[9]")
+        higher = lambda text: f'<w:r><w:rPr><w:position w:val="8"/><w:sz w:val="19"/></w:rPr><w:t>{text}</w:t></w:r>'  # noqa: E731 (as LibreOffice writes it)
+        self.assertEqual(documents.read("a.docx", docx(paragraph("There are 10", higher("5"), " cells, as is known.", higher("2")))).text, "There are 10^5 cells, as is known.[2]")
 
     def test_word_on_the_web(self):
         """It names its parts document2.xml and footnotes2.xml, and says so in the file."""
