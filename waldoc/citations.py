@@ -17,7 +17,9 @@ as [Smi20]; authors and years; a source described where it is cited, by its addr
 footnotes, and "ibid.".
 
 Nothing is guessed. Where two entries fit, "found" holds both and the person chooses; what looks like a citation and fits
-nothing has an empty "found". Both are counted as not resolved, and shown."""
+nothing has an empty "found". Both are counted as not resolved, and shown. Nothing is passed over in silence either: for an
+entry that no citation was tied to, the text is read once more for its author's name with its year near by, and what is found
+is a question to the person ("unsure"). "named" of an entry without any citation says where its author's name stands."""
 
 from __future__ import annotations
 
@@ -29,7 +31,7 @@ from .works import identifiers
 
 YEAR = re.compile(r"(?<![\w.:/-])((?:1[6-9]|20)\d\d)([a-z](?![a-z]))?(?![\d/])")
 UP = "A-Z\u00c0-\u00d6\u00d8-\u00de\u0100-\u017f\u0410-\u042f\u0401\u0404\u0406\u0407\u0490"  # the capitals names begin with
-ET_AL = r"(?:et\.?\s+al\b\.?|and\s+(?:colleagues|others|co-?workers)|\u0438\s+(?:\u0434\u0440|\u0441\u043e\u0430\u0432\u0442)\b\.?|\u0442\u0430\s+(?:\u0456\u043d|\u0441\u043f\u0456\u0432\u0430\u0432\u0442)\b\.?)"
+ET_AL = r"(?:et\.?\s+al\b\.?|and\s+(?:colleagues|others|co-?workers|co-?authors)|\u0438\s+(?:\u0434\u0440|\u0441\u043e\u0430\u0432\u0442)\b\.?|\u0442\u0430\s+(?:\u0456\u043d|\u0441\u043f\u0456\u0432\u0430\u0432\u0442)\b\.?)"
 AND = {"and", "&", "\u0438", "\u0442\u0430", "et", "und", "y", "with"}
 PARTICLES = {"van", "von", "de", "der", "den", "del", "della", "di", "da", "dos", "das", "du", "la", "le", "ten", "ter", "el", "al", "bin",
              "ibn", "af", "av", "zu", "zur", "zum", "'t", "\u2019t", "vande", "vander", "\u0444\u043e\u043d", "\u0432\u0430\u043d", "\u0434\u0435"}
@@ -42,6 +44,7 @@ from earlier later year years between covid total whereas although compared unli
 results. notably importantly specifically indeed overall additionally interestingly consistent
 \u0432 \u043d\u0430 \u043f\u043e \u0438\u0437 \u0441 \u0443 \u043a \u043e \u043e\u0431 \u0441\u043c \u0440\u0438\u0441 \u0442\u0430\u0431\u043b \u0433\u043b\u0430\u0432\u0430 \u0440\u0438\u0441\u0443\u043d\u043e\u043a \u0442\u0430\u0431\u043b\u0438\u0446\u0430 \u0442\u0430\u043a \u043e\u0434\u043d\u0430\u043a\u043e \u0441\u043e\u0433\u043b\u0430\u0441\u043d\u043e \u0434\u043b\u044f \u043f\u0440\u0438 \u0430 \u043d\u043e
 \u044f\u043d\u0432\u0430\u0440\u044f \u0444\u0435\u0432\u0440\u0430\u043b\u044f \u043c\u0430\u0440\u0442\u0430 \u0430\u043f\u0440\u0435\u043b\u044f \u043c\u0430\u044f \u0438\u044e\u043d\u044f \u0438\u044e\u043b\u044f \u0430\u0432\u0433\u0443\u0441\u0442\u0430 \u0441\u0435\u043d\u0442\u044f\u0431\u0440\u044f \u043e\u043a\u0442\u044f\u0431\u0440\u044f \u043d\u043e\u044f\u0431\u0440\u044f \u0434\u0435\u043a\u0430\u0431\u0440\u044f""".split())
+MONTHS = frozenset("january february march april may june july august september october november december jan feb mar apr jun jul aug sep sept oct nov dec".split())
 NUMBER = r"(?<![\d.])\d{1,3}(?![\d]|\.\d)"
 DASH = r"\s*(?:[\u2013\u2014\u2212-]|--)\s*"
 # the place in the source that the author names: p. 45, pp. 45-47, with the Russian letters as well, : 45, Fig. 2, ch. 3
@@ -52,6 +55,8 @@ IN_NUMBERS = re.compile(r"(?P<place>" + PLACE + r")|(?P<range>" + NUMBER + DASH 
 LEADS = re.compile(r"^\s*(?:(?:see|also|e\.?\s?g\.?|i\.?\s?e\.?|cf\.?|refs?\.?|references?|in|as in|for (?:example|instance|review|a review),?|reviewed in|"
                    r"compare|but|adapted from|data from|from|\u0441\u043c\.?|\u0442\u0430\u043a\u0436\u0435|\u043d\u0430\u043f\u0440\.?|\u043d\u0430\u043f\u0440\u0438\u043c\u0435\u0440|\u0441\u0440\.?|\u0446\u0438\u0442\. \u043f\u043e|\u0434\u0438\u0432\.?|\u043f\u043e)[\s,:]+)+", re.I)
 GROUP = re.compile(r"\[((?:[^\[\]\n]|\[[^\[\]\n]*\]){1,600})\]|\(((?:[^()\n]|\([^()\n]*\)){1,600})\)")
+# a year with a place of the source and no name before it: "(2017, Section 5.2)"; a figure or a table is the paper's own
+PART = re.compile(r"\s*,?\s*(?:pp?\.|pages?|sections?|sec\.|\u00a7+|chapters?|ch\.|theorem|lemma)\s*[A-Z]?\d", re.I)
 IBID = re.compile(r"\s*(?:see\s+|\u0441\u043c\.\s+)?(?:ibid(?:em)?\b\.?|\u0442\u0430\u043c \u0436\u0435\b|\u0442\u0430\u043c \u0441\u0430\u043c\u043e\b)\.?", re.I)
 PROSE = re.compile(r"\b(?:refs?\b\.?|references?|citations?|\u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a(?:\u0438|\u0430|\u0435)?)\s+(?:nos?\.?\s*|\u2116\s*)?(" + NUMBER + "(?:(?:" + DASH + r"|\s*,\s*(?:and\s+)?|\s+(?:and|&|to|\u0438)\s+)" + NUMBER + ")*)", re.I)
 LABEL = re.compile(r"[" + UP + r"][A-Za-z+]{1,12}\d{2,4}[a-z]?")
@@ -94,11 +99,24 @@ def same_name(cited: str, listed: str) -> bool:
     return common >= max(5, min(len(a), len(b)) - 2) or (common == len(b) and len(a) - len(b) <= 2)  # a name in another case
 
 
-def is_name(word: str) -> bool:
-    return bool(re.match("[" + UP + "]", word)) and (word.lower().strip(".'\u2019") not in NOT_NAMES or (len(word) > 2 and word.isupper()))
+def is_name(word: str, known: frozenset | set = frozenset()) -> bool:
+    """Whether a word may be a name. "He", "You" and "Will" are words of the language; `known` are those that the list of
+    references has as names."""
+    bare = word.strip(".'\u2019")
+    return bool(re.match("[" + UP + "]", word)) and (bare.lower() not in NOT_NAMES or (len(word) > 2 and word.isupper()) or bare in known)
 
 
-def names_before(text: str, stop: int, start: int = 0) -> list[tuple[str, int, int]]:
+BESIDE = re.compile(r"\b([" + UP + r"][\w'\u2019-]+),?\s+(?:[" + UP + r"]\.|[A-Z]{1,3}\b)|\b[" + UP + r"]\.[ -]?([" + UP + r"][\w'\u2019-]+)")
+
+
+def names_that_are_words(entry: str) -> set[str]:
+    """The names of an entry's authors that are words of the language as well: "He K, Zhang X", "T. Will". Its initials tell."""
+    end = re.search(r"(?<![" + UP + r"])\.\s|\(|[\"\u201c]", entry[:400])  # where the authors end: a stop that no initial has
+    names = {a or b for a, b in BESIDE.findall(entry[:end.start() + 1 if end else 400])}
+    return {name for name in names if name.lower() in NOT_NAMES and name.lower() != "in"}
+
+
+def names_before(text: str, stop: int, start: int = 0, known: frozenset | set = frozenset()) -> list[tuple[str, int, int]]:
     """The names that end right before a place of the text, each with where it begins and ends: "Smith", "Smith and Lee",
     "J. Smith, K. Lee, et al.", "van der Berg", "World Health Organization"; none if something else stands there."""
     start = max(start, stop - 200)
@@ -120,7 +138,7 @@ def names_before(text: str, stop: int, start: int = 0) -> list[tuple[str, int, i
                 taken.append(token)  # "van der" is a part of the name
             else:
                 held.append(token)
-        elif is_name(word) and (not word.endswith(".") or re.fullmatch(r"(?:[" + UP + r"]\w?\.-?)+", word)):
+        elif is_name(word, known) and (not word.endswith(".") or re.fullmatch(r"(?:[" + UP + r"]\w?\.-?)+", word)):
             taken += [*held, token]
             held = []
         else:
@@ -149,6 +167,28 @@ class Source:
         self.years = {(m[1], m[2] or "") for m in YEAR.finditer(text)}
         first = re.search(r"\(((?:1[6-9]|20)\d\d)[a-z]?\)|[,.;]\s*((?:1[6-9]|20)\d\d)[a-z]?\s*(?:[;.,:)]|$)", text)
         self.year = (first[1] or first[2]) if first else ""
+
+    def called(self) -> list[str]:
+        """What a text may call this entry by: its first author's family name, or the whole name of an organisation, a site or
+        a book without an author."""
+        out: list[str] = []
+        for m in re.finditer(r"[^\W\d_][\w'\u2019-]*", self.text[:120]):
+            word, after = m.group(), self.text[m.end():m.end() + 1]
+            initial = len(word) == 1 or word.isupper() and len(word) < 3
+            if initial and out:
+                break
+            if not initial and (word[0].isupper() or word.lower() in SMALL):
+                out.append(word)
+            elif not initial:
+                break
+            if after in tuple(",;:(") or after == "." and not initial:
+                break
+        until = re.match(r"[^,;:(\"\u201c]{3,60}?(?=[,;(]|\s+(?:and|&)\s)", self.text)  # "Anna B. Smith, Carl Roe": the given name goes first
+        last = re.findall(r"[" + UP + r"][\w'\u2019-]{2,}", until.group()) if until and re.search(r"\b[" + UP + r"]\.", until.group()) else []
+        capitals = [word for word in out if word.isupper() and len(word) > 2]
+        while out and out[-1].lower() in SMALL:
+            out.pop()
+        return list(dict.fromkeys(name for name in (" ".join(out), *last[-1:], *capitals[:1]) if len(name) > 1 and name.lower() not in ("the", "a", "an", "in")))
 
     def begins_with(self, name: str) -> bool:
         """Whether this name stands first in the entry, or after the given names or their initials."""
@@ -190,10 +230,12 @@ class Parser:
         self.last: list[int] = []  # the source cited last, for "ibid."
         self.found_list = False
         self.style = "square"
+        self.words_and_names: set[str] = set()  # "He", "Will": the names of the list that are words of the language as well
 
     def parse(self) -> dict:
         self.lists()
         self.listed = len(self.sources)
+        self.words_and_names = {name for one in self.known for name in names_that_are_words(one.text)}
         self.links = [(a, b, self.led_to(what)) for a, b, what in self.reading.links if isinstance(what, tuple) and a < self.reading.end]
         self.links = [link for link in self.links if link[2] is not None]
         self.labels = {label: n for _, labels, _ in reversed(self.parts) for label, n in labels.items()}
@@ -202,7 +244,45 @@ class Parser:
             if not any(a <= start < b for a, b in self.theirs):
                 self.at_part(start)
                 self.paragraph(start, line)
+        self.second_look()
         return {"phrases": self.phrases, "cites": self.cites, "sources": self.sources, "list": self.found_list}
+
+    def names_before(self, stop: int, start: int = 0) -> list[tuple[str, int, int]]:
+        return names_before(self.text, stop, start, self.words_and_names)
+
+    def second_look(self) -> None:
+        """The entries of the list that no citation was tied to: their author's name with their year near by is a citation that
+        the first reading did not see, or a question to the person. Of an entry that has not even that, where its author's
+        name stands is told."""
+        tied = {n for one in self.cites for n in one["found"]}
+        for n, entry in enumerate(self.known):
+            if n in tied:
+                continue
+            for name in entry.called():
+                word = name in self.words_and_names  # "He" alone says nothing; "He et al.", "He and Li" and "He (" do
+                after = r"(?=\s+(?:" + ET_AL + r"|and\b|&)|\s*\()" if word else r"(?!\w)"
+                said = re.compile(r"(?<!\w)" + re.escape(name).replace(r"\ ", r"\s+") + after)
+                places = [m for m in said.finditer(self.text, 0, self.reading.end) if not any(a <= m.start() < b for a, b in self.theirs)]
+                if places and "named" not in self.sources[n]:
+                    self.sources[n]["named"] = places[0].start()
+                for m in places:
+                    near = re.compile(r"(?:(?![)\];]|[.!?]\s+[" + UP + r"])[\s\S]){0,80}?(?<!\d)(" + (entry.year or "|".join(y for y, _ in entry.years) or "(?!)") + r")[a-z]?(?!\d)").match(self.text, m.end())
+                    if near:
+                        end = near.end()
+                        if self.text.count("(", m.start(), end) > self.text.count(")", m.start(), end):
+                            end = max(end, self.text.find(")", end, end + 60) + 1)  # "Nagle (Riddle of the Month, March 2004, a puzzle)"
+                        self.asked(n, m.start(), end)
+
+    def asked(self, n: int, a: int, b: int) -> None:
+        """A question whether a piece of the text cites an entry, unless a citation there has its source."""
+        there = [one for one in self.cites if one["span"][0] < b and a < one["span"][1]]
+        for one in there:
+            if not one["found"]:
+                one.update(found=[n], unsure=True)
+        k = next((k for k, phrase in enumerate(self.phrases) if phrase["at"][0] <= a < phrase["at"][1]), None)
+        if not there and k is not None:
+            self.phrases[k]["cites"].append(len(self.cites))
+            self.cites.append({"span": [a, b], "written": " ".join(self.text[a:b].split()), "how": "second look", "phrase": k, "page": "", "found": [n], "unsure": True, "at": [a, b]})
 
     def at_part(self, start: int) -> None:
         """The list that this place of the text goes by: a list stands after its text, so it is the next one; a number or
@@ -419,7 +499,9 @@ class Parser:
             if start <= a < end and isinstance(what, str) and free(a, b) and self.text[a:b].strip():
                 add(a, b, "address", [{"found": [self.at_address(what)]}])
         for m in YEAR.finditer(self.text, start, end):  # "Smith and Lee 2018", "Smith's 2020 trial": only what the list has
-            names = names_before(self.text, m.start(), start) if free(*m.span()) else []
+            names = self.names_before(m.start(), start) if free(*m.span()) else []
+            if len(names) == 1 and names[0][0] in self.words_and_names and not re.search(ET_AL, self.text[names[0][2]:m.start()]):
+                continue  # "Will 2018 be better", "In May 2016"
             if names and not re.search(r"[(\[]", self.text[names[-1][2]:m.start()]):
                 item = self.by_name(names, m[1], m[2] or "")
                 if item["found"] and free(item["from"], m.end()):
@@ -437,6 +519,13 @@ class Parser:
                     before, after = a, b - 1
                 add(before, after + 1, "link", [{"found": [n], "at": (a, b)}], closed=before != a)
         out.sort(key=lambda one: one["span"])
+        for one, two in reversed(list(zip(out, out[1:]))):  # "[7]-[9]" is a range as well
+            if one["how"] == two["how"] == "number" and re.fullmatch(DASH, self.text[one["span"][1]:two["span"][0]]):
+                first, last = (int(re.findall(r"\d+", self.text[slice(*it["span"])])[k]) for it, k in ((one, -1), (two, 0)))
+                if 0 < last - first <= 60:
+                    between = [{"found": [self.labels[str(n)]] if str(n) in self.labels else [], "at": (one["span"][0], two["span"][1])} for n in range(first + 1, last)]
+                    one.update(items=[*one["items"], *between, *two["items"]], span=(one["span"][0], two["span"][1]))
+                    out.remove(two)
         for one in out:  # in the order of the text, for "ibid."
             for item in one["items"]:
                 if item["found"] == "ibid":
@@ -496,7 +585,10 @@ class Parser:
         if URL.fullmatch(said.strip()) or NUMBERED.fullmatch(said.strip()):
             return  # read as an address
         if YEAR.match(said.lstrip()) and not lead:  # "Smith et al. (2020, p. 15)"
-            names = names_before(self.text, m.start(), start)
+            names, year = self.names_before(m.start(), start), YEAR.match(said.lstrip())
+            if not names and PART.match(said.lstrip(), year.end()):  # "(2017, Section 5.2)", the name a sentence back
+                fit = [n for n, one in enumerate(self.known) if (one.year == year[1] if one.year else any(y == year[1] for y, _ in one.years))]
+                add(*m.span(), "named", [{"found": fit if len(fit) < 9 else [], "unsure": True}], closed=True)
             if names and not re.search(r"[^\s'\u2019s]", re.sub(ET_AL, "", self.text[names[-1][2]:m.start()])):
                 items = self.years(names, said, shift)
                 if any(item["found"] for item in items) or (re.fullmatch(r"[\s\w,.\u2013:-]*", said) and self.by_authors(self.text[names[0][1]:m.start()])):
@@ -541,7 +633,7 @@ class Parser:
         years = list(YEAR.finditer(part))
         undated = UNDATED.search(part)
         if not years and undated:
-            names = names_before(part, undated.start())
+            names = names_before(part, undated.start(), 0, self.words_and_names)
             fit = [n for n, one in enumerate(self.known) if names and UNDATED.search(one.text) and one.begins_with(names[0][0])]
             return [{"found": fit, "at": (at, at + len(part))}] if names else []
         out: list[dict] = []
@@ -549,12 +641,12 @@ class Parser:
         for i, year in enumerate(years):
             if year.start() < stop:
                 continue
-            names = names_before(part, year.start(), stop)
-            if not names:
+            names = names_before(part, year.start(), stop, self.words_and_names)
+            if not names or names[-1][0].lower() in MONTHS and not re.search(",", part[names[-1][2]:year.start()]):  # "(May 2016)" is a date
                 continue
             said = part[names[0][1]:year.start()]
             looks = looks or bool(re.search(r",|&|\band\b|\s\u0438\s|" + ET_AL, said)) or bool(year[2])
-            until = next((names_before(part, y.start(), year.end())[0][1] for y in years[i + 1:] if names_before(part, y.start(), year.end())), len(part))
+            until = next((found[0][1] for y in years[i + 1:] if (found := names_before(part, y.start(), year.end(), self.words_and_names))), len(part))
             items = self.years([(name, at + a, at + b) for name, a, b in names], part[year.start():until], at + year.start())
             items[0]["at"] = (items[0].get("from", at + names[0][1]), items[0]["at"][1])
             out += items
@@ -763,10 +855,11 @@ def state_of(cite: dict) -> str:
 
 
 def claim_of(text: str, parsed: dict, phrase: dict) -> str:
-    """A phrase without its citations: the words that are looked for in the source."""
+    """A phrase without its citations: the words that are looked for in the source. What the second look found is no more
+    than a question, and may hold words of the phrase."""
     a, b = phrase["at"]
     out, at = [], a
-    for start, end in sorted({tuple(parsed["cites"][c]["span"]) for c in phrase["cites"]}):
+    for start, end in sorted({tuple(parsed["cites"][c]["span"]) for c in phrase["cites"] if parsed["cites"][c]["how"] != "second look"}):
         out.append(text[at:max(at, start)])
         at = max(at, min(end, b))
     return re.sub(r"\s+([.,;:!?])", r"\1", " ".join("".join([*out, text[at:b]]).split()))

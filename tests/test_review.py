@@ -228,6 +228,15 @@ class ReviewTests(ReviewCase):
         self.assertEqual((paper.shown()["citations"], other["source"], other["mine"]), ([2, 0], paper.entries[0], True))  # remembered for the same words
         self.assertEqual("".join(piece[0] for block in paper.shown()["text"] for piece in block), text.replace("\n", ""))
 
+    def test_an_entry_that_no_citation_was_tied_to(self):
+        """The window says that it was not tied, and where its author is named; "not cited" is said of the others alone."""
+        listed = "\n\nReferences\n\nSmith, A. (2020). Sleep and memory in adults. Sleep, 5, 1-9.\nNagle, G. (2004). Stones in a box. Boxes, 6, 1-9.\nZola, E. (1990). Nothing to do with it. Paris Press.\n"
+        paper = self.home.add("named.txt", ("Sleep helps memory (Smith, 2020). We follow Nagle in the rest of it." + listed).encode())
+        told = {one["text"][:4]: one.get("named") for one in paper.shown()["sources"].values()}
+        self.assertEqual(told, {"Smit": None, "Nagl": {"phrase": 1, "page": -1}, "Zola": None})
+        paper = self.home.add("named.pdf", make_pdf([column(["Sleep helps memory (Smith, 2020)."], 54, 740), column(["We follow Nagle in the rest of it, as others did before us."], 54, 740) + [(54, 600, 12, "References")] + column(listed.split("\n")[4:], 54, 580)]))
+        self.assertEqual([one["named"]["page"] for one in paper.shown()["sources"].values() if "named" in one], [1])
+
     def test_a_source_as_a_file(self):
         paper = self.home.add("manuscript.pdf", manuscript())
         self.read(paper)

@@ -219,7 +219,9 @@ class Document:
         """The manuscript for the page: its pages, or its text cut at its phrases, and where the citing ones stand."""
         cited = {i: {"checks": checks} for i in range(len(self.phrases)) if (checks := self.checks(i))}
         open_cites = {one["cite"] for phrase in cited.values() for one in phrase["checks"] if not one["source"]}
-        sources = {key: {"text": one["text"], "label": one.get("label") or "", "listed": bool(one.get("listed"))}
+        starts = [phrase["at"][0] for phrase in self.phrases]
+        named = lambda at: {"phrase": max(0, bisect.bisect_right(starts, at) - 1), "page": self.reading.page_of(at)}  # noqa: E731
+        sources = {key: {"text": one["text"], "label": one.get("label") or "", "listed": bool(one.get("listed")), **({"named": named(one["named"])} if "named" in one and starts else {})}
                    for key, one in self.sources.items()}
         out = {"id": self.id, "name": self.meta["name"], "layout": self.layout, "list": self.parsed["list"], "pages": self.reading.pages,
                "sources": sources, "phrases": cited, "citations": [len(self.parsed["cites"]) - len(open_cites), len(open_cites)]}
