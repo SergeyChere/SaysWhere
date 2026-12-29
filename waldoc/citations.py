@@ -55,7 +55,9 @@ IN_NUMBERS = re.compile(r"(?P<place>" + PLACE + r")|(?P<range>" + NUMBER + DASH 
                         r"|(?P<between>[\s,;]+|and\b|&|\u0438\b)|(?P<other>.)", re.I | re.S)
 LEADS = re.compile(r"^\s*(?:(?:see|also|e\.?\s?g\.?|i\.?\s?e\.?|cf\.?|refs?\.?|references?|in|as in|for (?:example|instance|review|a review),?|reviewed in|"
                    r"compare|but|adapted from|data from|from|\u0441\u043c\.?|\u0442\u0430\u043a\u0436\u0435|\u043d\u0430\u043f\u0440\.?|\u043d\u0430\u043f\u0440\u0438\u043c\u0435\u0440|\u0441\u0440\.?|\u0446\u0438\u0442\. \u043f\u043e|\u0434\u0438\u0432\.?|\u043f\u043e)[\s,:]+)+", re.I)
-GROUP = re.compile(r"\[((?:[^\[\]\n]|\[[^\[\]\n]*\]){1,600})\]|\(((?:[^()\n]|\([^()\n]*\)){1,600})\)")
+SQUARE = re.compile(r"\[((?:[^\[\]\n]|\[[^\[\]\n]*\]){1,600})\]")
+GROUP = re.compile(SQUARE.pattern + r"|\(((?:[^()\n]|\([^()\n]*\)){1,600})\)")
+INTERVAL = re.compile(r"(?:\d\s?%\s(?:CI|CrI|HDI|(?:confidence|credible) intervals?)|\bIQR|[=\u2208\u2248])\s*[:=,]?\s*$")  # what stands before "[2, 9]" where it cites nothing
 # a year with a place of the source and no name before it: "(2017, Section 5.2)"; a figure or a table is the paper's own
 PART = re.compile(r"\s*,?\s*(?:pp?\.|pages?|sections?|sec\.|\u00a7+|chapters?|ch\.|theorem|lemma)\s*[A-Z]?\d", re.I)
 IBID = re.compile(r"\s*(?:see\s+|\u0441\u043c\.\s+)?(?:ibid(?:em)?\b\.?|\u0442\u0430\u043c \u0436\u0435\b|\u0442\u0430\u043c \u0441\u0430\u043c\u043e\b)\.?", re.I)
@@ -490,7 +492,11 @@ class Parser:
                     add(a, b, "note", [{**item, "at": (a, b), "note": [s, e]} for item in self.note(k, s, e)], closed=True)
         for m in GROUP.finditer(self.text, start, end):
             if free(*m.span()):
-                self.group(m, start, note, add)
+                before = len(out)
+                for one in self.inside(m):
+                    self.group(one, start, note, add)
+                if len(out) == before:
+                    self.group(m, start, note, add)
         if self.style == "glued":
             for m in GLUED.finditer(self.text, start, end):
                 digits = m[1] or m[2]
@@ -544,6 +550,16 @@ class Parser:
         return out
 
     # ---- what stands in brackets -----------------------------------------------------------------------------------
+
+    def inside(self, m: re.Match) -> list[re.Match]:
+        """The square brackets inside a pair of brackets that may hold numbers of sources: "(see, e.g., [3])", "[e.g. [3], [4]]". The
+        brackets of a call or of an array hold none, "f(x, pts[1])", "[[1, 2], [3, 4]]"; nor does an index in a text whose
+        numbers stand apart from the word before them, "(x, pts[1])"."""
+        glued = lambda at: at > 0 and re.match(r"[\w)\]]", self.text[at - 1])  # noqa: E731
+        beside = re.sub(r"\[.*?\]", " ", m[1] or "")
+        if not self.labels or glued(m.start()) or m[1] and not LEADS.match(beside) and not re.search(r"[^\W\d_]{3}", beside):
+            return []
+        return [one for one in SQUARE.finditer(self.text, *m.span(1 if m[1] else 2)) if self.style == "raised" or not self.squares or not glued(one.start())]
 
     def group(self, m: re.Match, start: int, note: bool, add) -> None:
         """A pair of brackets: numbers, labels, authors and years, a source described, or nothing of the kind."""
@@ -618,11 +634,11 @@ class Parser:
         return len(words) > 1 and sum(w[0].islower() and w not in AND | PARTICLES for w in words) < 0.1 * len(words)
 
     def meant(self, said: str, start: int) -> bool:
-        """Whether a number in square brackets may be a source's, and not a piece of a program or of a formula: "state[748]",
-        "C[, 2]", "[0, 1]"."""
+        """Whether a number in square brackets may be a source's, and not a piece of a program, of a formula or of a finding:
+        "state[748]", "C[, 2]", "[0, 1]", "95% CI [2, 9]"."""
         most = max((int(label) for label in self.labels if label.isdecimal()), default=0)
         glued = start > 0 and (self.text[start - 1].isalnum() or self.text[start - 1] in "_)]")
-        return said.strip()[:1].isdecimal() and (bool(most) or not (glued and self.found_list)) and (
+        return said.strip()[:1].isdecimal() and not INTERVAL.search(self.text[max(0, start - 40):start]) and (bool(most) or not (glued and self.found_list)) and (
             not most or all(int(n) <= 3 * most + 50 for n in re.findall(r"\d+", said)[:1]))
 
     def counting(self, start: int) -> set[int]:

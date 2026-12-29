@@ -111,11 +111,16 @@ class NumberTests(unittest.TestCase):
     def test_pieces_of_programs(self):
         self.assertEqual(names("It loads state[748] and C[, 2] first. It holds [2]." + NUMBERED), ["Author2"])
         self.assertEqual(names("The grid was [5, 10, 15] and [50, 100], then x[2] and y[1] and z[3] and [7]. It helps (Doe 2001)." + NAMED), ["Doe"])
+        self.assertEqual(names("It takes f(x, pts[1]) and then (y, pts[3]) of the array [[4, 5], [6, 7]]. It holds [1]. So it does [2]." + NUMBERED), ["Author1", "Author2"])
+        self.assertEqual(names("It fell by 4 (95% CI [2, 9]), for x = [3, 5]. It holds (n = 12 [1])." + NUMBERED), ["Author1"])
 
     def test_every_form(self):
         for written, want in (
                 ("It holds [12].", ["12"]), ("It holds [1, 3].", ["1", "3"]), ("It holds [7\u20139].", ["7", "8", "9"]), ("It holds [7-9].", ["7", "8", "9"]),
                 ("It holds [1][3].", ["1", "3"]), ("It holds [7]\u2013[9] and [2] - [4].", ["7", "8", "9", "2", "3", "4"]), ("It holds [9]\u2013[7].", ["9", "7"]), ("It holds.\u00b9\u00b2 So it is.", ["12"]), ("It holds in men\u00b3,\u2075 and women.", ["3", "5"]),
+                ("It holds (see, e.g., [3]).", ["3"]), ("The net (ResNet [2]) holds.", ["2"]), ("It holds (as in [1], but see Roe [4, 5]).", ["1", "4", "5"]),
+                ("It holds (Smith et al., 2018 [3]).", ["3"]), ("It holds (see [3] (and [4])).", ["3", "4"]), ("It holds [see Roe [6]; Poe [7]].", ["6", "7"]), ("It holds [e.g. [2], [3]].", ["2", "3"]),
+                ("It holds [e.g.[2],[3]].", ["2", "3"]),
                 ("As in see ref. 12 it holds.", ["12"]), ("As in refs 3 and 5 it holds.", ["3", "5"]), ("It holds (ref. 4).", ["4"]),
                 ("It holds (refs. 2, 4 and 6).", ["2", "4", "6"]), ("It holds [see 2].", ["2"]), ("It holds [1, 3; 5\u20136].", ["1", "3", "5", "6"])):
             self.assertEqual(names(written + NUMBERED), [f"Author{n}" for n in want], written)
