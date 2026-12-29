@@ -65,6 +65,8 @@ AUTHOR = re.compile(r"[^\W\d_][\w'\u2019-]+,?\s+(?:[^\W\d_a-z]\.|[A-Z]{1,3}[,.\s
 # the names that begin an entry, written "Roe, A." or "Anna B. Roe and" or "Roe A,"; and no "MMLU (Roe et al., 2020)"
 NAMED = re.compile(r"[^\W\d_a-z][\w'\u2019-]+(?:,\s+[^\W\d_a-z][\w.'\u2019-]*(?:[,;.]| [^\W\d_a-z]| and\b)|\s+[A-Z]{1,3}[,.])|"
                    r"[^\W\d_a-z][\w.'\u2019-]*(?:\s+[^\W\d_a-z][\w.'\u2019-]*){1,3}(?:,|\.\s| and\b)")
+# what stands for the authors of the entry before: "———. 2017b.", "---. Title", "—, 2005"; a dash before a name is a bullet
+SAME = re.compile(r"[\u2014\u2015\u2e3a\u2e3b_](?:\s?[\u2014\u2015\u2e3a\u2e3b_])+|[\u2013-](?:\s?[\u2013-]){2,}|[\u2014\u2015\u2e3a\u2e3b](?=\s?[.,:;(])")
 HEADING = re.compile(r"^\s{0,3}(?:#{1,6}\s*)?(?:\*\*|__)?\s*(?:(?:\d{1,3}|[IVX]{1,5})[.)]?\s+)?"
                      r"(?:r ?eferences(?: and notes| cited)?|notes and references|reference list|list of references|b ?ibliography|works cited|"
                      r"literature(?: cited)?|sources|citations|(?:\u0441\u043f\u0438\u0441\u043e\u043a (?:\u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u043d\u043e\u0439 |\u0446\u0438\u0442\u0438\u0440\u0443\u0435\u043c\u043e\u0439 )?)?\u043b\u0438\u0442\u0435\u0440\u0430\u0442\u0443\u0440[\u0430\u044b]|\u0431\u0438\u0431\u043b\u0438\u043e\u0433\u0440\u0430\u0444\u0438\u044f|"
@@ -1005,7 +1007,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
                 if gap > 0 and following == 1 and i not in linked:
                     starts = gap > parted
                 else:
-                    starts = before is None or i in linked or ((entry or unmarked) and not dash) or (
+                    starts = before is None or i in linked or ((entry or unmarked) and not dash) or bool(SAME.match(l.text)) or (
                         begin is not None and following == 1 and not dash and moved_right(l, lines) is begin) or (
                         begin is not True and l.left - margin < 5 and not dash and (
                             not before[1] or (near and l.left < before[0] - 5)

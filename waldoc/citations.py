@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import re
 
-from .documents import AUTHOR, BARE, CELLS, ENTRY, HEADING, LABELLED, LEGEND, Reading, bare
+from .documents import AUTHOR, BARE, CELLS, ENTRY, HEADING, LABELLED, LEGEND, SAME, Reading, bare
 from .sentences import CITED, STARTERS, plainly, sentence_spans
 from .works import identifiers
 
@@ -219,6 +219,19 @@ class Source:
         return any(same_name(words[-1], w) or same_name(words[0], w) for w, _ in self.words)
 
 
+def with_names(entry: str, before: str) -> str:
+    """An entry with the names for which a long dash at its beginning stands: those of the entry before, or the first of them
+    alone where other names follow it, or where they do not end at a year or a title in quotes."""
+    dash = SAME.match(entry)
+    end = re.search(YEAR.pattern + r"|(?<![" + UP + r"])\.\s|\(|[\"\u201c]", before[:400]) if dash else None
+    if not dash or not end:
+        return entry
+    names, rest = before[:end.start()].rstrip(" ,;:"), entry[dash.end():]
+    if re.match(r"\s*(?:[,;]\s*(?!\(?\d)|and\b|&)", rest) or set(re.findall(r"(?<![\w'\u2019-])[a-z]\w*", names)) - AND - SMALL - {"others", "al", "ed", "eds", "editor", "editors"}:
+        names = next(iter(Source(before).called()), "")
+    return (names.removesuffix(".") if rest[:1] == "." else names) + rest if names else entry
+
+
 # ---- the manuscript ------------------------------------------------------------------------------------------------
 
 class Parser:
@@ -404,6 +417,8 @@ class Parser:
             if name and name.lower() not in labels:  # what begins again with [1] is no part of the list
                 labels[name.lower()] = len(self.sources) + len(sources)
             sources.append(current)
+        for before, one in zip(sources, sources[1:]):
+            one["text"] = with_names(one["text"], before["text"])
         good = sum(bool(one["label"] or AUTHOR.match(one["text"])) and any(says.search(one["text"]) for says in (YEAR, URL, NUMBERED, UNDATED)) for one in sources)
         if not sources or not only and good < max(3, 0.6 * len(sources)):
             return
