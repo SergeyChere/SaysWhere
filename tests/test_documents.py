@@ -50,6 +50,11 @@ def cited(name: str, data: bytes) -> list[tuple[str, list[str]]]:
 
 
 class PdfTests(unittest.TestCase):
+    def test_the_ligatures_of_old_latex(self):
+        """Fonts that are pictures of letters: the file has codes there that no other file uses."""
+        page = column(["About a \x1cfth of the e\x1bort was \x10wasted\x11 on pages 5\x159."], 72, 700)
+        self.assertEqual(documents.read("a.pdf", make_pdf([page])).text, "About a fifth of the effort was \u201cwasted\u201d on pages 5\u20139.")
+
     def test_a_pdf_in_two_columns(self):
         reading = documents.read("article.pdf", ARTICLE)
         self.assertEqual(reading.text.split("\n"), [

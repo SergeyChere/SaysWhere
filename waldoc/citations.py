@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import re
 
-from .documents import BARE, ENTRY, HEADING, LABELLED, Reading, bare
+from .documents import AUTHOR, BARE, ENTRY, HEADING, LABELLED, LEGEND, Reading, bare
 from .sentences import CITED, STARTERS, plainly, sentence_spans
 from .works import identifiers
 
@@ -65,7 +65,6 @@ VOLUME = re.compile(r"(?:1[6-9]|20)\d\d\s*;\s*\d|\d\s*\(\s*\w+\s*\)\s*:\s*\w?\d|
                     + DASH + r"\d|" + NO_YEAR + r"\d{1,4}\s*,\s*" + NO_YEAR + r"[eE]?\d+(?:" + DASH + r"\d+)?\s*[(,.]")
 INITIALS = re.compile(r"\b[" + UP + r"][\w'\u2019-]+,?\s+(?:[" + UP + r"]\.\s?){1,3}|\b(?:[" + UP + r"]\.\s?){1,3}[" + UP + r"][\w'\u2019-]+|\b[" + UP + r"][\w'\u2019-]+\s+[A-Z]{1,3}\b")
 NOTES = re.compile(r"^\s*(?:(?:\d{1,2}|[IVX]+)[.)]?\s+)?(?:end\s?notes?|foot\s?notes?|notes|\u043f\u0440\u0438\u043c\u0435\u0447\u0430\u043d\u0438\u044f|\u0441\u043d\u043e\u0441\u043a\u0438|\u043f\u0440\u0438\u043c\u0456\u0442\u043a\u0438)\s*:?\s*$", re.I)
-LEGEND = re.compile(r"^\s*(?:(?:supplementary |extended data )?(?:figures?|fig\.|tables?|appendix|supplement\w*|legends?)\b|\u0440\u0438\u0441\u0443\u043d\u043e\u043a|\u0440\u0438\u0441\.|\u0442\u0430\u0431\u043b\u0438\u0446\u0430|\u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435)", re.I)
 UNDATED = re.compile(r"\b(?:in press|forthcoming|n\.\s?d\.|submitted|accepted|\u0432 \u043f\u0435\u0447\u0430\u0442\u0438|\u0431\. \u0433\.)", re.I)
 ROUND = re.compile(r"\((" + NUMBER + "(?:(?:" + DASH + r"|\s*[,;]\s*)" + NUMBER + r")*)\)")
 # numbers raised above the line that came out of a file glued to the text: "state.3 Next", "state3,5."
@@ -177,7 +176,9 @@ class Parser:
         self.reading, self.text = reading, reading.text
         self.sources: list[dict] = []
         self.known: list[Source] = []  # the entries of the list, as many as `listed`
-        self.labels: dict[str, int] = {}  # "12" or "smi20" -> the number of its source
+        self.labels: dict[str, int] = {}  # "12" or "smi20" -> the number of its source, in the list of this part of the text
+        self.parts: list[tuple[int, dict, range]] = []  # of each list: where it ends, its labels, its sources
+        self.near: range = range(0)  # the sources of the list of this part of the text
         self.cites: list[dict] = []
         self.phrases: list[dict] = []
         self.theirs: list[tuple[int, int]] = []  # the lines of the list of references and of the notes: no phrases
@@ -193,11 +194,21 @@ class Parser:
         self.listed = len(self.sources)
         self.links = [(a, b, self.led_to(what)) for a, b, what in self.reading.links if isinstance(what, tuple) and a < self.reading.end]
         self.links = [link for link in self.links if link[2] is not None]
+        self.labels = {label: n for _, labels, _ in reversed(self.parts) for label, n in labels.items()}
         self.style = self.how_numbered()
         for start, line in self.lines():
             if not any(a <= start < b for a, b in self.theirs):
+                self.at_part(start)
                 self.paragraph(start, line)
         return {"phrases": self.phrases, "cites": self.cites, "sources": self.sources, "list": self.found_list}
+
+    def at_part(self, start: int) -> None:
+        """The list that this place of the text goes by: a list stands after its text, so it is the next one; a number or
+        a name that it does not have is looked for in the others."""
+        if self.parts:
+            part = next((p for p in self.parts if p[0] > start), self.parts[-1])
+            self.near = part[2]
+            self.labels = {**{label: n for _, labels, _ in reversed(self.parts) for label, n in labels.items()}, **part[1]}
 
     def lines(self) -> list[tuple[int, str]]:
         out, at = [], 0
@@ -219,9 +230,15 @@ class Parser:
 
     def lists(self) -> None:
         """The entries of the list of references: what follows its heading, what a reference manager marked as its list,
-        or, without either, a run of numbered entries at the end of the text. Notes at the end are found as well."""
+        or, without either, a run of numbered entries at the end of the text. A manuscript that was put together with its
+        supplement, or a thesis, has several lists. Notes at the end are found as well."""
         lines = self.lines()
-        first = self.first_line_of_the_list(lines)
+        firsts = self.first_lines_of_lists(lines)
+        for first in firsts:
+            self.one_list(lines, first, len(firsts) == 1)
+        if firsts and not self.parts:
+            self.one_list(lines, firsts[-1], True)
+        first = firsts[0] if firsts else None
         notes = next((i for i, (_, line) in enumerate(lines) if NOTES.match(line) and any(ENTRY.match(l) for _, l in lines[i + 1:i + 4])), None)
         if notes is not None:
             stop = next((i for i in range(notes + 1, len(lines)) if HEADING.match(lines[i][1]) or (first is not None and i >= first)), len(lines))
@@ -232,8 +249,12 @@ class Parser:
                     label = entry[1] or entry[2]
                     self.ends[label] = (start + entry.start(3), start + len(line))
             self.theirs.append((lines[notes][0], lines[stop][0] if stop < len(lines) else self.reading.end + 1))
-        if first is None:
-            return
+
+    def one_list(self, lines: list[tuple[int, str]], first: int, only: bool) -> None:
+        """The entries from a line on, up to the next heading, a figure or the text again. One of several lists has to look
+        like one, or its heading was a line of the contents, or the name of a section."""
+        sources: list[dict] = []
+        labels: dict[str, int] = {}
         current: dict | None = None  # the entry that the next line may go on with
         following, numbered, empty, last = 1, 0, True, first
         for i in range(first, len(lines)):
@@ -246,7 +267,8 @@ class Parser:
                 name, body = (entry[1] or entry[2], entry[3]) if entry else (unmarked or label).groups()
                 following = following + 1 if unmarked else 0 if following == 1 else following
                 numbered += 1
-            elif self.sources and (LEGEND.match(line) or HEADING.match(line) or (numbered >= 3 and empty)):
+            elif HEADING.match(line) or sources and LEGEND.match(line) or empty and len(sources) >= 3 and (
+                    numbered >= 3 or not (AUTHOR.match(line) or DATED.match(line) or YEAR.search(line[:120]))):
                 break  # figures, tables and appendices after the list are the text again
             elif DATED.match(line) or (not numbered and not (current and line[:1].isspace()) and any(
                     says.search(line) for says in (YEAR, URL, NUMBERED, UNDATED))):
@@ -258,17 +280,20 @@ class Parser:
                 continue
             empty, last = False, i
             current = {"text": body.strip(), "label": name, "at": [start + line.index(body), start + len(line)], "listed": True, "ids": {}}
-            if name:
-                self.labels[name.lower()] = len(self.sources)
-            self.sources.append(current)
-        if not self.sources:
+            if name and name.lower() not in labels:  # what begins again with [1] is no part of the list
+                labels[name.lower()] = len(self.sources) + len(sources)
+            sources.append(current)
+        good = sum(bool(one["label"] or AUTHOR.match(one["text"])) and any(says.search(one["text"]) for says in (YEAR, URL, NUMBERED, UNDATED)) for one in sources)
+        if not sources or not only and good < max(3, 0.6 * len(sources)):
             return
+        self.parts.append((lines[last][0] + 1, labels, range(len(self.sources), len(self.sources) + len(sources))))
+        self.sources += sources
         self.found_list = True
         end = lines[last][0] + len(lines[last][1])
         heading = lines[first - 1][0] if first and HEADING.match(lines[first - 1][1]) else lines[first][0]
         self.theirs.append((heading, end + 1))
         addresses = [link for link in self.reading.links if isinstance(link[2], str) and heading <= link[0] <= end]
-        for one in self.sources:
+        for one in sources:
             a, b = one["at"]
             hidden = [what for s, e, what in addresses if s < b and a < e]  # an address behind the words of an entry
             one["ids"] = identifiers(one["text"]) or next(filter(None, map(identifiers, hidden)), {})
@@ -276,12 +301,12 @@ class Parser:
                 one["address"] = hidden[0]
             self.known.append(Source(one["text"]))
 
-    def first_line_of_the_list(self, lines: list[tuple[int, str]]) -> int | None:
+    def first_lines_of_lists(self, lines: list[tuple[int, str]]) -> list[int]:
         if self.reading.listed:
-            return next((i for i, (start, line) in enumerate(lines) if start + len(line) > self.reading.listed[0]), None)
-        headings = [i for i, (_, line) in enumerate(lines) if HEADING.match(line) and any(l.strip() for _, l in lines[i + 1:])]
+            return [i for i, (start, line) in enumerate(lines) if start + len(line) > self.reading.listed[0]][:1]
+        headings = [i + 1 for i, (_, line) in enumerate(lines) if HEADING.match(line) and any(l.strip() for _, l in lines[i + 1:])]
         if headings:
-            return headings[-1] + 1
+            return headings
         best, run = None, []  # a list without a heading: [1], [2], [3], most of them with a year
         for i, (_, line) in enumerate(lines):
             entry = ENTRY.match(line) or BARE.match(line)
@@ -294,7 +319,7 @@ class Parser:
                 run = []
             if len(run) >= 3 and 2 * sum(bool(YEAR.search(lines[k][1]) or URL.search(lines[k][1])) for k in run) >= len(run):
                 best = run[0]
-        return best
+        return [] if best is None else [best]
 
     def led_to(self, what: tuple) -> int | None:
         """The entry to which a link of a PDF leads: the nearest one under the place, in its column."""
@@ -365,7 +390,8 @@ class Parser:
                 add(a, b, "field", [{"found": [self.of_field(one)], "page": one.get("page", "")} for one in what], closed=True)
         if not note:
             for a, b, k in self.reading.marks:
-                if start <= a < end and free(a, b) and not (self.style == "raised" and self.text[a + 1:b - 1] in self.labels):
+                # in a PDF a raised number may be the list's as well as a footnote's; in a DOCX the file itself tells them apart
+                if start <= a < end and free(a, b) and not (self.reading.pages and self.style == "raised" and self.text[a + 1:b - 1] in self.labels):
                     s, e, *_ = self.reading.notes[k]
                     add(a, b, "note", [{**item, "at": (a, b), "note": [s, e]} for item in self.note(k, s, e)], closed=True)
         for m in GROUP.finditer(self.text, start, end):
@@ -586,6 +612,7 @@ class Parser:
                    and all(one.holds(name) for name in want[1:4])]
             if len(fit) > 1:
                 fit = [n for n in fit if self.known[n].year in ("", year)] or fit
+            fit = [n for n in fit if n in self.near] or fit  # its own list goes before the others
             exact = [n for n in fit if (year, letter) in self.known[n].years]
             if fit:
                 return {"found": exact or fit, "from": names[skip][1], **({"unsure": True} if letter and not exact else {})}

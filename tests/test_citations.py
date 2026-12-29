@@ -46,6 +46,44 @@ def names(text: str, **more) -> list[str]:
     return [name if state == "found" else f"{state}: {name}" for name, _, state in found(text, **more)]
 
 
+class ListsTests(unittest.TestCase):
+    """A manuscript put together with its supplement has two lists of references: each part goes by its own."""
+    MAIN = "\n".join(f"{i}. Main{i} A. Title number {i} of a work. J Test {2000 + i};{i}:1-9." for i in range(1, 6))
+    MORE = "\n".join(f"{i}. More{i} A. Another title number {i}. J Test {1990 + i};{i}:1-9." for i in range(1, 4))
+
+    def test_two_lists(self):
+        text = (f"Contents\n\nIntroduction\n\nReferences\n\nAppendix\n\nAspirin helps many people [1]. Walking helps them too [2, 5].\n\nReferences\n\n{self.MAIN}\n\n"
+                f"Figure 1. The scale of the first trial [3].\n\nSupplementary methods\n\nWe used a known scale [1]. It was new then [3]. We said so before [5].\n\nReferences\n\n{self.MORE}\n")
+        self.assertEqual(names(text), ["Main1", "Main2", "Main5", "More3", "More1", "More3", "Main5"])
+        parsed = read(text)[1]
+        self.assertEqual((len(parsed["sources"]), parsed["list"]), (8, True))
+
+    def test_a_list_that_goes_on(self):
+        more = self.MORE.replace("1. More", "6. More").replace("2. More", "7. More").replace("3. More", "8. More")
+        self.assertEqual(names(f"Aspirin helps many people [1, 7].\n\nReferences\n\n{self.MAIN}\n\nMethods\n\nWe walked a lot [6].\n\nReferences\n\n{more}\n"), ["Main1", "More2", "More1"])
+
+    def test_names_in_two_lists(self):
+        one = "Smith A. First. Lancet 2020;5:1-9.\nRoe B. Second. Lancet 2019;5:1-9.\nPoe C. Third. Lancet 2018;5:1-9."
+        two = one.replace("First", "Fourth").replace("Second", "Fifth").replace("Poe C. Third", "Zola D. Sixth")
+        parsed = read(f"It helps (Smith 2020).\n\nReferences\n\n{one}\n\nMethods\n\nIt helps again (Smith 2020; Poe 2018).\n\nReferences\n\n{two}\n")[1]
+        self.assertEqual([parsed["sources"][c["found"][0]]["text"].split(". ")[1] for c in parsed["cites"] if len(c["found"]) == 1], ["First", "Fourth", "Third"])
+
+    def test_a_section_that_is_called_like_a_list(self):
+        text = ("Sources\n\nWe took the data of 2019 from the town. It was a good year for the town, as the mayor said in 2020.\n\nIn 2021 we went back [1].\n\nIn 2022 we did not go.\n\n"
+                "Citations\n\n1. Every phrase is read.\n2. Every place is shown.\n3. Nobody is asked twice.\n4. Nothing is sent.\n\n"
+                f"References\n\n{self.MAIN}\n")
+        self.assertEqual(names(text), ["Main1"])
+        self.assertEqual(len(read(text)[1]["sources"]), 5)
+
+    def test_in_a_pdf(self):
+        first = column(["Aspirin helps many people [1]. Walking helps them too [2, 5].", "", "References", "", *self.MAIN.split("\n")], 72, 700)
+        second = column(["Supplementary methods", "", "We used a known scale [1]. It was new then, as others said and as", "we said before [5]. The scale has ten steps.", "", "References", "", *self.MORE.split("\n")], 72, 700)
+        data = make_pdf([first, second])
+        self.assertEqual(names("", name="a.pdf", data=data), ["Main1", "Main2", "Main5", "More1", "Main5"])
+        parsed, reading = read("", "a.pdf", data)[1], read("", "a.pdf", data)[0]
+        self.assertIn("It was new then, as others said and as we said before [5].", [reading.text[slice(*phrase["at"])] for phrase in parsed["phrases"]])
+
+
 class NumberTests(unittest.TestCase):
     def test_every_form(self):
         for written, want in (

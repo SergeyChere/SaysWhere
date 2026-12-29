@@ -49,6 +49,10 @@ HYPHENS = "-\u2010\u00ad\x02"  # how a word broken at a line's end is marked; PD
 RAISED = "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079"
 ACCENTS = {"\u00a8": "\u0308", "\u00b4": "\u0301", "`": "\u0300", "\u02c6": "\u0302", "^": "\u0302", "\u02dc": "\u0303", "~": "\u0303",
            "\u00b8": "\u0327", "\u02c7": "\u030c", "\u02d8": "\u0306", "\u02da": "\u030a", "\u00af": "\u0304", "\u02d9": "\u0307", "\u02dd": "\u030b"}
+# Where LaTeX's fonts are pictures of letters, the file does not say what they are: the ligatures, dashes and quotes that
+# its encodings keep where other files have no letter.
+LATEX = dict(zip([*range(0x0B, 0x10), *range(0x1B, 0x20), *range(0x10, 0x17)],
+                 "\ufb00\ufb01\ufb02\ufb03\ufb04" * 2 + "\u201c\u201d\u201e\u00ab\u00bb\u2013\u2014"))
 PDFIUM = threading.RLock()  # PDFium is not made for several threads at once
 # How an entry by author and year begins: "Smith, J.", "Smith JP," or whatever stands before "(2020)"
 AUTHOR = re.compile(r"[^\W\d_][\w'\u2019-]+,?\s+(?:[^\W\d_a-z]\.|[A-Z]{1,3}[,.\s]|\()|[^\W\d_](?:[^.:;()]|(?<=\b[A-Z])\.){2,150}?[\s,.]\(?(?:19|20)\d\d[a-z]?\)?[.:,]")
@@ -57,10 +61,12 @@ HEADING = re.compile(r"^\s{0,3}(?:#{1,6}\s*)?(?:\*\*|__)?\s*(?:(?:\d{1,3}|[IVX]{
                      r"literature(?: cited)?|sources|citations|(?:\u0441\u043f\u0438\u0441\u043e\u043a (?:\u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u043d\u043e\u0439 |\u0446\u0438\u0442\u0438\u0440\u0443\u0435\u043c\u043e\u0439 )?)?\u043b\u0438\u0442\u0435\u0440\u0430\u0442\u0443\u0440[\u0430\u044b]|\u0431\u0438\u0431\u043b\u0438\u043e\u0433\u0440\u0430\u0444\u0438\u044f|"
                      r"(?:\u0441\u043f\u0438\u0441\u043e\u043a (?:\u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u043d\u044b\u0445 )?)?\u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a(?:\u0438|\u043e\u0432)|(?:\u0441\u043f\u0438\u0441\u043e\u043a )?\u043b\u0456\u0442\u0435\u0440\u0430\u0442\u0443\u0440[\u0430\u0438]|(?:\u0441\u043f\u0438\u0441\u043e\u043a (?:\u0432\u0438\u043a\u043e\u0440\u0438\u0441\u0442\u0430\u043d\u0438\u0445 )?)?\u0434\u0436\u0435\u0440\u0435\u043b(?:\u0430)?)"
                      r"\s*:?\s*(?:\*\*|__)?\s*:?\s*$", re.I)
-# [3] a source, 3. a source, or (3) a source; a raised number may touch its source; and [Smi20] a source
-ENTRY = re.compile(r"^\s{0,3}(?:\[(\d{1,3})\](?:\s+|(?=[^\W\d_]))|\(?(\d{1,3})[.)]\s+)(\S.*)$")
+# [3] a source, 3. a source, or (3) a source; the number may touch its source; and [Smi20] a source
+ENTRY = re.compile(r"^\s{0,3}(?:\[(\d{1,3})\]|\(?(\d{1,3})[.)])(?:\s+|(?=[^\W\d_]))(\S.*)$")
 LABELLED = re.compile(r"^\s{0,3}\[((?=[^\]]*[^\W\d_])[^\]\n]{2,80})\]\s+(\S.*)$")
 BARE = re.compile(r"^\s{0,3}(\d{1,3})\s+((?:[^\W\d_]|[\"'\u2018\u201c]).*)$")  # 3 A source, as BMJ and The Lancet print it
+# what comes after a list of references: figures, tables, appendices
+LEGEND = re.compile(r"^\s*(?:(?:supplementary |extended data )?(?:figures?|fig\.|tables?|appendix|supplement\w*|legends?)\b|\u0440\u0438\u0441\u0443\u043d\u043e\u043a|\u0440\u0438\u0441\.|\u0442\u0430\u0431\u043b\u0438\u0446\u0430|\u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435)", re.I)
 NOTE = re.compile(r"^\s*(?:\[(\d{1,3})\]|(\d{1,3})[.)]?(?=\s|[^\W\d_])|([*\u2020\u2021\u00a7\u00b6]{1,3}))\s*")
 CAPTION = re.compile(r"(?:Figure|Fig\.|Table|Scheme|Box|\u0420\u0438\u0441\u0443\u043d\u043e\u043a|\u0420\u0438\u0441\.|\u0422\u0430\u0431\u043b\u0438\u0446\u0430|Appendix)\s*[A-Z]?\d+\s*[.:|]")
 NOWHERE, ABOVE = -1, -2  # in `at`: a character that the file does not have, and the brackets put around a raised number
@@ -377,6 +383,7 @@ def page_lines(textpage, raw, number: int, frame, height: float, places: list) -
             if line:
                 line.append(None if character in "\r\n" else Char(" ", 0.0, 0.0, 0.0, 0.0, NOWHERE))
             continue
+        character = LATEX.get(code, character)
         size = raw.FPDFText_GetFontSize(textpage, i)
         if raw.FPDFText_GetMatrix(textpage, i, ctypes.byref(matrix)):
             across, up = math.hypot(matrix.a, matrix.b), math.hypot(matrix.c, matrix.d)
@@ -617,6 +624,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
     notes: list[tuple[str, tuple, int]] = []
     empty = ("", [])
     references, following = False, 1  # whether the list has begun, and the next number of one whose numbers stand bare
+    size = 0.0  # of the letters of its entries
     before = None  # the line before: (left, whether it ran to the right edge of its column, size, right)
     unfinished = None  # a paragraph of the text that a figure or a table interrupted
     edges, begin = right_edges(pages, body), entries_begin(pages)
@@ -640,14 +648,18 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
             if near and before[1] and before[3] + word_width(l, reading, n) + 0.4 * l.size < max(r for _, r in column) and before[3] > l.left:
                 before = (before[0], False, *before[2:])  # the first word of this line had room on the line before: that one was the last
             line = (l.text, l.at)
+            if references and size and (l.size > 1.08 * size or LEGEND.match(l.text)) and (before is None or not before[1] or i == 0):
+                references, before = False, None  # the text again, and perhaps another list after it
+                out.append(empty)
             if HEADING.match(l.text):
-                references, following, before, unfinished = True, 1, None, None
+                references, following, size, before, unfinished = True, 1, 0.0, None, None
                 out += [empty, line, empty]
                 continue
             last = next((i for i in range(len(out) - 1, -1, -1) if out[i][0]), None)
             if references:  # an entry begins with its number, or at the left edge after a line that ended short
                 # or stood further right, or with an author after a full stop; a line moved right from the edge
                 # goes on with its entry, and so does one after a dash
+                size = size or l.size
                 dash = out[-1][0][-1:] in "-\u2013" and bool(out[-1][0])
                 entry, unmarked = ENTRY.match(l.text) or LABELLED.match(l.text), bare(l.text, following)
                 following = following + 1 if unmarked else 0 if entry and following == 1 else following
@@ -735,6 +747,8 @@ def picture(data: bytes, number: int, width: int) -> bytes:
     with PDFIUM:
         pdf, _ = opened(data)
         try:
+            if not 0 <= number < len(pdf):
+                raise ValueError("no such page")
             page = pdf[number]
             bitmap = page.render(scale=width / max(page.get_width(), 1.0), rev_byteorder=True, prefer_bgrx=False)
             channels, stride, size = bitmap.n_channels, bitmap.stride, (bitmap.width, bitmap.height)
