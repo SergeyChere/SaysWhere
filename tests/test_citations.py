@@ -245,7 +245,7 @@ class NameTests(unittest.TestCase):
         near by looked for, and what is found is asked."""
         more = NAMED + "Nagle G. Stones in a box. Riddle of the Month, March 2004.\nHouse of Tiles. Patterns on a floor. Blog post, 2025.\nLinden. A long proof. openXiv:2503.00071, 2025.\n"
         for written, want in (("As Peto and co-authors (2015, Section 5) say.", "Peto"), ("The puzzle of Nagle (Riddle of the Month, March 2004) is known.", "unsure: Nagle"), ("The site House of Tiles (April 2025) has it.", "unsure: House"),
-                              ("Linden (openXiv:2503.00071, 4 March 2025) says so.", "unsure: Linden"), ("Stones stay wet\n(Peto et al.,\n2015)\nthe other column", "unsure: Peto"),
+                              ("Linden (openXiv:2503.00071, 4 March 2025) says so.", "Linden"), ("Linden (Archive of Proofs, 4 March 2025) says so.", "unsure: Linden"), ("Stones stay wet\n(Peto et al.,\n2015)\nthe other column", "unsure: Peto"),
                               ("The study by van der Berg and his group, of 2017, says so.", "unsure: van"), ("It holds for each of them (2001, Section 5.2).", "unsure: Doe"), ("It holds (1999, p. 5).", "unknown: ")):
             self.assertEqual(names(written + more), [want], written)
         for written in ("It was tested on a computer (Windows 2010) and in Kyiv (May 2019).", "It was opened in April 2025 and closed (see Section 5.2).", "Nagle was not there in the spring.", "The second wave (2017, Fig. 3) was longer.",
@@ -354,6 +354,16 @@ class HereTests(unittest.TestCase):
                          [{}, {"doi": "10.1000/xyz.12"}, {"pmid": "1234567"}, {"arxiv": "2104.12345"}])
         listed = "\n\nReferences\n1. Doe J. A thing. Nature 2001. doi:10.1000/XYZ.12"
         self.assertEqual(names("It is so (https://doi.org/10.1000/xyz.12)." + listed), ["Doe"])  # the entry with that number
+
+    def test_the_number_of_a_preprint(self):
+        """Of any server that numbers its preprints: the entry with that number is meant. A server that is only spoken of is none."""
+        listed = "\n\nReferences\n\nHen A. How to count eggs. J Farms 2019;1:1-9.\n\nOwl B. The growth of a barn. farmXiv:2612.00012, version 1, 12 December 2026.\n"
+        for said in ("the preprint of Owl (farmXiv:2612.00012) appeared", "On the preprint of Owl (farmXiv:2612.00012, 12 December 2026).", "It grows (farmXiv: 2612.00012v2) every year.", "It grows, see FarmXiv:2612.00012."):
+            self.assertEqual(names(said + listed), ["Owl"], said)
+        for said in ("It grows, says farmXiv: a server for farms.", "It grows, says arXiv: the first of them."):
+            self.assertEqual(names(said + listed), [], said)
+        reading, parsed = read("It shrinks (farmXiv:2612.0001) as well." + listed)  # another number: a source that no list has
+        self.assertEqual([parsed["sources"][c["found"][0]]["text"] for c in parsed["cites"]], ["farmXiv:2612.0001"])
 
     def test_a_description(self):
         for written in ("Roe E, Lancet 2020;395:497-506", "Roe E. Aspirin and stroke in older people. Lancet 2020", "R. Roe, J. Neurol. 5, 1 (2018)",

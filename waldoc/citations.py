@@ -76,7 +76,7 @@ IBID = re.compile(r"\s*(?:see\s+|\u0441\u043c\.\s+)?(?:ibid(?:em)?\b\.?|\u0442\u
 PROSE = re.compile(r"\b(?:refs?\b\.?|references?|citations?|\u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a(?:\u0438|\u0430|\u0435)?)\s+(?:nos?\.?\s*|\u2116\s*)?(" + NUMBER + "(?:(?:" + DASH + r"|\s*,\s*(?:and\s+)?|\s+(?:and|&|to|\u0438)\s+)" + NUMBER + ")*)", re.I)
 LABEL = re.compile(r"[" + UP + r"][A-Za-z+]{1,12}\d{2,4}[a-z]?")
 URL = re.compile(r"https?://[^\s<>\"\u201c\u201d\u00ab\u00bb]+", re.I)
-NUMBERED = re.compile(r"\b(?:doi:?\s*)?10\.\d{4,9}/[^\s\"<>\u201d\u00bb;]+|\bPMID:?\s*\d{4,9}|\bPMC\s?\d{4,9}|\barXiv:\s*[\w.-]+(?:/\d+)?", re.I)
+NUMBERED = re.compile(r"\b(?:doi:?\s*)?10\.\d{4,9}/[^\s\"<>\u201d\u00bb;]+|\bPMID:?\s*\d{4,9}|\bPMC\s?\d{4,9}|\b[a-z]{0,8}xiv:\s*(?=[\w./-]*\d)[\w.-]+(?:/\d+)?", re.I)  # arXiv:, bioRxiv: and what is called like them
 QUOTED = re.compile(r"[\u201c\"\u00ab]([^\u201c\u201d\"\u00ab\u00bb\n]{15,250})[\u201d\"\u00bb]")
 A_WORK = re.compile(r"\b(?:paper|article|study|review|report|preprint|book|chapter|thesis|dissertation|titled|entitled|\u0441\u0442\u0430\u0442\u044c\w+|\u0440\u0430\u0431\u043e\u0442\w+|\u043a\u043d\u0438\u0433\w+)\W+(?:\w+\W+){0,2}$", re.I)
 # a volume and pages, however a journal is cited: 2020;395:497, 395(2):497, vol. 5, pp. 1-9, 5, 1 (2018)
@@ -887,9 +887,11 @@ class Parser:
         return None
 
     def at_address(self, address: str) -> int:
-        ids = identifiers(address)
+        """The entry with an address or a number, that of a preprint in any of its versions; a source of its own where none has it."""
+        ids, plain = identifiers(address), lambda text: re.sub(r"(xiv:)\s+", r"\1", text, flags=re.I).lower()
+        said = re.compile(re.escape(re.sub(r"(?<=\d)v\d+$", "", plain(address.rstrip("/")))) + r"(?!\d)") if NUMBERED.fullmatch(address) else None
         for n, one in enumerate(self.sources):
-            if (ids and any(one["ids"].get(k) == v for k, v in ids.items())) or (not ids and address.rstrip("/") in one["text"]):
+            if any(one["ids"].get(k) == v for k, v in ids.items()) if ids else said.search(plain(one["text"])) if said else address.rstrip("/") in one["text"]:
                 return n
         return self.source(address)
 
