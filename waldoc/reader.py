@@ -167,6 +167,7 @@ class Reader:
 
     def __init__(self, contact: str, openalex_key: str = "", works: Works | None = None, web: Web | None = None, keep=None):
         self.works, self.web = works or Works(contact, openalex_key), web or Web(contact)
+        self.unsigned = web or Web("https://github.com/SergeyChere/waldoc")  # for the addresses that a manuscript gives
         self.keep = keep or (lambda key, item: None)
         self.items: dict[str, dict] = {}
         self.order: dict[str, float] = {}
@@ -197,6 +198,11 @@ class Reader:
             self.order[key] = -float(self.asked)
             if key in self.waiting:  # everybody is busy: one more for it
                 self._one_more()
+
+    def stop(self) -> None:
+        """Nothing more is begun."""
+        with self.lock:
+            self.waiting.clear()
 
     def forget(self, key: str) -> None:
         with self.lock:
@@ -243,13 +249,18 @@ class Reader:
     def look(self, source: dict, tell=lambda so_far: None) -> dict:
         """What a source is, and its text: the work ("found", "why", "other", "notices", "retracted", "title", "link"),
         then "outcome": "read" with "sentences", "part" and "url", or why there is no text."""
-        ids, entry = dict(source.get("ids") or {}), source["text"]
+        ids, entry, titled = dict(source.get("ids") or {}), source["text"], bool(source.get("titled"))
         address = clean(source.get("address") or next(iter(ADDRESS.findall(entry)), "").rstrip(".,;)")) or ""
-        if not ids and address:  # a page, which is no work of a journal
-            page = self.web.read(address)
-            return {"found": True, "link": address, "title": page.get("title", ""), **as_text(page, "web page")}
-        work = self.works.resolve(ids, entry, bool(source.get("titled")))
+        described = titled or citations.is_reference(ADDRESS.sub(" ", entry))
+        if not ids and not address and not described:
+            return {"outcome": "not-asked"}
+        work = self.works.resolve(ids, entry, titled) if ids or described else {"ids": {}}
         about = lambda: {key: work[key] for key in ABOUT if work.get(key)}  # noqa: E731
+        if not work["ids"] and address and not source.get("agreed"):  # its owner, who may be the author, would see who reads
+            return {"found": True, "link": address, "outcome": "address"}
+        if not work["ids"] and address:
+            page = self.unsigned.read(address)
+            return {"found": True, "link": address, "title": page.get("title", ""), **as_text(page, "web page")}
         if not work["ids"]:
             return {**about(), "outcome": "error" if work.get("unreached") else "not-found"}
         tell(about())

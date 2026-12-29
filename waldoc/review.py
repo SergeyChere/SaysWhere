@@ -122,7 +122,7 @@ class Document:
         self.data = (folder / "original").read_bytes()
         self.reading = reading or documents.read(self.meta["name"], self.data)
         self.parsed = citations.parse(self.reading)
-        self.mine = {"cites": {}, "phrases": {}, "sources": {}, "works": {}, "later": [], "measure": None, **home.load(folder / "mine.json", {})}
+        self.mine = {"cites": {}, "phrases": {}, "sources": {}, "works": {}, "agreed": [], "later": [], "measure": None, **home.load(folder / "mine.json", {})}
         self.phrases = self.parsed["phrases"]
         self.claims = [citations.claim_of(self.reading.text, self.parsed, phrase) for phrase in self.phrases]
         self.ids = [fingerprint(claim) for claim in self.claims]
@@ -133,7 +133,6 @@ class Document:
         self.version = self.layout = 1  # of what the page shows, and of which phrase cites what
         for file in (folder / "given").glob("*.json"):
             self.given[file.stem] = home.load(file, {})
-        self.ask()
 
     # ---- what a phrase cites ---------------------------------------------------------------------------------------
 
@@ -181,7 +180,8 @@ class Document:
             if kept:
                 self.owner.reader.take(name, kept)
             elif not self.sources[key].get("file"):
-                self.owner.reader.want(name, self.mine["works"].get(key) or self.sources[key], place)
+                source = self.mine["works"].get(key) or self.sources[key]
+                self.owner.reader.want(name, {**source, "agreed": source.get("agreed") or key in self.mine["agreed"]}, place)
 
     def item(self, key: str) -> dict:
         """What is known of a source: the work, and its text, from the file that the person gave if there is one."""
@@ -274,6 +274,7 @@ class Document:
         out = {"id": check, "phrase": i, "source": key, "claim": claim, "entry": source["text"], "label": source.get("label") or "",
                "work": self.mine["works"].get(key, {}).get("text", ""), "given": key in self.given}
         link = item.get("link") or link_of(source.get("ids") or {}) or source.get("address") or ""
+        link = link if re.match("https?://", link) else ""  # a manuscript may hold any address, a script as well
         if key in self.given:
             link = f"/api/documents/{self.id}/files/{key}/{quote(self.given[key]['file'], safe='')}"
         if self._alone(check):
@@ -371,7 +372,7 @@ class Document:
             if not said:
                 raise ValueError("a number or a name from the list, a DOI, an address or a title, please")
             address = said if re.match(r"https?://\S+$", said) else ""
-            source = {"text": said, "ids": identifiers(said), "listed": False}
+            source = {"text": said, "ids": identifiers(said), "listed": False, "agreed": True}
             source.update({"address": address} if address else {} if source["ids"] else {"titled": True})
             if key:
                 self._work(key, source)
@@ -430,13 +431,17 @@ class Document:
                 self.mine["works"][key] = source
             else:
                 self.mine["works"].pop(key, None)
-            (self.folder / "sources" / f"{key}.json").unlink(missing_ok=True)
             self._save()
         self.again(key)
 
     def again(self, key: str) -> None:
-        """A source is looked up and read once more, before the others."""
+        """A source is looked up and read once more, before the others; an address of the manuscript, with the person's
+        consent."""
         if self.owner.reader:
+            if self.item(key).get("outcome") == "address":
+                self.mine["agreed"].append(key)
+                self._save()
+            (self.folder / "sources" / f"{key}.json").unlink(missing_ok=True)
             self.owner.reader.forget(f"{self.id}/{key}")
             self.ask()
             self.owner.reader.first(f"{self.id}/{key}")
@@ -538,6 +543,8 @@ class Home:
         if not re.fullmatch(r"[!-?A-~]+@[!-?A-~]+\.[!-?A-~]+", email) or not re.fullmatch(r"[\w.-]*", key, re.A):
             raise ValueError("an e-mail address, please, and the key as OpenAlex shows it, or nothing")
         home.save(home.folder() / "settings.json", {"email": email, "openalex_key": key})
+        if self.reader:
+            self.reader.stop()
         self._begin()
         for document in list(self.open.values()):
             document.ask()
@@ -562,6 +569,7 @@ class Home:
         with self.lock:
             if key not in self.open and re.fullmatch(r"[0-9a-f]{16}", key) and (self.folder / key / "meta.json").is_file():
                 self.open[key] = Document(self.folder / key, self, reading)
+                self.open[key].ask()  # what is read from now on finds the manuscript open
             return self.open.get(key)
 
     def remove(self, key: str) -> None:

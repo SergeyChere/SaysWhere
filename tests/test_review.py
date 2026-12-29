@@ -166,6 +166,23 @@ class ReviewTests(ReviewCase):
         with self.assertRaises(ValueError):
             paper.choose(walk, said=" ")
 
+    def test_an_address_of_the_manuscript(self):
+        """It is opened when the person agrees, and the agreement is kept; an address that is no web page is no link."""
+        text = f"People who walk live longer [1]. It is so [2].\n\nReferences\n\n1. Lyon Hospital. News. {self.site.base}/news\n2. Roe A. A book. javascript:alert(1), 1950.\n3. Poe B. Another. 1951."
+        paper = self.home.add("web.txt", text.encode())
+        self.read(paper)
+        i, one = self.check(paper, "People who walk")
+        self.assertEqual((paper.view(i, one["source"])["outcome"], self.site.paths()), ("address", []))
+        paper.again(one["source"])
+        self.read(paper)
+        self.assertEqual((paper.view(i, one["source"])["outcome"], paper.view(i, one["source"])["places"][0]["text"]), ("read", "People who walk every day live longer."))
+        again = self.begun().document(paper.id)
+        self.read(again)
+        self.assertEqual(again.view(i, one["source"])["outcome"], "read")
+        i, one = self.check(paper, "It is so")
+        paper.sources[one["source"]]["address"] = "javascript:alert(1)"
+        self.assertEqual(paper.view(i, one["source"])["link"], "")
+
     def test_two_entries_that_fit(self):
         text = ("Sleep helps memory (Smith, 2020). Food helps too (Smith, 2020).\n\nReferences\n\nSmith, A. (2020). Sleep and memory in adults. Sleep, 5, 1-9.\n"
                 "Smith, B. (2020). Food and memory in adults. Food, 6, 1-9.\nZola, E. (1990). Nothing to do with it. Paris Press.\n")

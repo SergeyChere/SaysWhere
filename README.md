@@ -44,8 +44,9 @@ the check was shown and when it was answered.
 ## What leaves the computer
 
 Only what is needed to find the cited works: their identifiers, titles and entries of the list. The manuscript, its phrases,
-your answers and the files that you give stay in `~/.waldoc`, and the window is served to this computer alone. robots.txt and
-TDMRep are kept to; a site gets one page at a time, with 10 seconds between two.
+your answers and the files that you give stay in `~/.waldoc`, and the window is served to this computer alone. A web address
+that the manuscript itself gives may belong to its author, who would see who reads it: waldoc opens it only when you say so, and
+without your e-mail. robots.txt and TDMRep are kept to; a site gets one page at a time, with 10 seconds between two.
 
 ## Tests
 

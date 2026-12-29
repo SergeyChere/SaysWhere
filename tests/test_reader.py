@@ -100,8 +100,16 @@ class ReaderTests(unittest.TestCase):
         self.services.open_page = self.site.base + "/short"
         short = self.look("Lee. A study with a copy in a repository. doi:10.1000/elsewhere")
         self.assertEqual((short["outcome"], short["part"]), ("read", "web page"))  # too short to be the paper, and called so
-        page = self.look(self.site.base + "/news", address=self.site.base + "/news")
+        page = self.look("Lyon Hospital. News of the day. " + self.site.base + "/news")
+        self.assertEqual((page["outcome"], page["link"]), ("address", self.site.base + "/news"))  # not opened unasked
+        self.assertNotIn("/news", self.site.paths())
+        page = self.look("Lyon Hospital. News of the day. " + self.site.base + "/news", agreed=True)
         self.assertEqual((page["outcome"], page["part"], page["title"]), ("read", "web page", "News of the day"))
+        known = self.look("Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. " + self.site.base + "/news")
+        self.assertEqual((known["ids"]["doi"], known["part"]), ("10.1000/good", "full text"))  # a work that Crossref knows
+        asked = len(self.services.hits)
+        self.assertEqual(self.look("In 2019 we took fifty adults who had had a stroke, and we asked them what they ate and how far they walked.")["outcome"], "not-asked")
+        self.assertEqual(len(self.services.hits), asked)  # a paragraph taken for an entry is not sent anywhere
         nothing = self.look("Nobody N. A book that no one registered anywhere at all. 1950.")
         self.assertEqual((nothing["outcome"], nothing["why"]), ("not-found", "not at Crossref"))
 

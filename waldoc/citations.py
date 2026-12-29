@@ -71,6 +71,8 @@ ROUND = re.compile(r"\((" + NUMBER + "(?:(?:" + DASH + r"|\s*[,;]\s*)" + NUMBER 
 GLUED = re.compile(r"(?<=[A-Za-z)\]\"\u201d%])(?<!\bFig)(?<!\bNo)(?<!\bEq)(?<!\bTab)(?<!\bp)(?<!\bvol)[.,;:](\d{1,3}(?:[,\u2013-]\d{1,3})*)(?=\s|$)|(?<=[a-z]{4})(\d{1,3}(?:[,\u2013-]\d{1,3})*)(?![\w-])")
 DATED = re.compile(r"[^\W\d_][^()\n]{3,250}\((?:19|20)\d\d[a-z]?\)[.,:]")  # an entry that no number begins: "Smith, J. (2020)."
 MIN_WORDS = 3
+SPEAKS = frozenset("""we our us was were is are has have had been this these they it which that can may not but such both each
+\u043c\u044b \u043d\u0430\u0448 \u0431\u044b\u043b \u0431\u044b\u043b\u0430 \u0431\u044b\u043b\u043e \u0431\u044b\u043b\u0438 \u044d\u0442\u043e \u044d\u0442\u0438 \u0447\u0442\u043e \u043a\u0430\u043a \u043d\u0435 \u043d\u043e \u043e\u043d\u0438 \u043a\u043e\u0442\u043e\u0440\u044b\u0439 \u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u043c\u0438 \u0431\u0443\u0432 \u0431\u0443\u043b\u0430 \u0431\u0443\u043b\u043e \u0449\u043e \u0432\u043e\u043d\u0438 \u044f\u043a\u0456""".split())
 UMLAUTS = str.maketrans({"\u00e4": "ae", "\u00f6": "oe", "\u00fc": "ue", "\u00df": "ss", "\u00f8": "oe", "\u00e5": "aa", "\u00e6": "ae"})
 
 
@@ -714,6 +716,15 @@ def describes(text: str, whole: bool = False) -> bool:
         return True
     rest = INITIALS.sub(" ", text)
     return bool(INITIALS.search(text) or QUOTED.search(text)) and len(re.findall(r"[^\W\d_]{3,}", rest)) >= (3 if whole else 4) and "." in text
+
+
+def is_reference(text: str) -> bool:
+    """Whether an entry may be sent out to look it up. A paragraph of the manuscript that was taken for an entry never is:
+    it is long, it speaks in sentences (we, was, which), it cites others in its midst, or has neither a year nor a place."""
+    said = re.findall(r"\w+", text.lower())
+    inside = re.search(r"\((?:see |e\.g\.,? )?[" + UP + r"][^()]{2,60},? (?:19|20)\d\d[a-z]?(?:[;,][^()]*)?\)(?=.{40})", text)
+    return len(text) <= 1200 and sum(word in SPEAKS for word in said) <= max(1, 0.05 * len(said)) and not inside and any(
+        sign.search(text) for sign in (YEAR, UNDATED, VOLUME, URL, NUMBERED))
 
 
 def names_or_journal(text: str) -> bool:
