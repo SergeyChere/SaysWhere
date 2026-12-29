@@ -41,7 +41,7 @@ CONFIRMS, DENIES, NOWHERE = ANSWERS = ("confirms", "does not confirm", "place no
 MEASURED = 20  # checks in a measurement, half of them with the places shown
 PACE = 600  # seconds of work that the counter looks back
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
-TOLD = ("state", "outcome", "note", "title", "notices", "part", "where", "without", "pdf", "file", "doubt")  # of a source
+TOLD = ("state", "outcome", "note", "title", "notices", "part", "where", "without", "pdf", "file", "doubt", "unreached", "sha256")  # of a source
 
 
 def fingerprint(*parts) -> str:
@@ -193,7 +193,7 @@ class Document:
 
     def kept(self, key: str, item: dict) -> None:
         """A source was read: what was read is kept, unless another try may go better."""
-        if item["outcome"] not in AGAIN:
+        if item["outcome"] not in AGAIN and not item.get("unreached"):
             (self.folder / "sources").mkdir(exist_ok=True)
             home.save(self.folder / "sources" / f"{key}.json", item)
         self.changed()
@@ -258,7 +258,7 @@ class Document:
         sources = {}
         for key in self.sources:
             item = self.item(key)
-            sources[key] = {"state": item["state"], "outcome": item.get("outcome", ""), "part": item.get("part", ""), "wrong": wrong_with(item)}
+            sources[key] = {"state": item["state"], "outcome": item.get("outcome", ""), "part": item.get("part", ""), "wrong": wrong_with(item), "unreached": item.get("unreached", "")}
         entries = [sources[key]["state"] for key in dict.fromkeys(self.entries)]
         answers = {"-".join(pair): line["answer"] for pair, line in self.owner.answers.of(self.id).items()}
         return {"v": version, "layout": self.layout, "read": entries.count("done"), "of": len(entries), "sources": sources,
@@ -326,6 +326,8 @@ class Document:
         if answer not in ANSWERS or key not in self.sources or not 0 <= i < len(self.phrases):
             raise ValueError("no such check, or no such answer")
         item, place, check = self.item(key), said.get("place"), f"{self.ids[i]}-{key}"
+        if place is not None and said.get("sha256", "") != item.get("sha256", ""):
+            raise ValueError("the source was read anew meanwhile: look at its places once more")
         quoted = item["sentences"][int(place)] if place is not None and answer != NOWHERE else {}
         spent, worked, paused = (max(0.0, float(said.get(name) or 0)) for name in ("spent", "worked", "paused"))
         shown = datetime.fromtimestamp(time.time() - spent).astimezone().isoformat(timespec="milliseconds")
@@ -443,6 +445,7 @@ class Document:
                 self._save()
             (self.folder / "sources" / f"{key}.json").unlink(missing_ok=True)
             self.owner.reader.forget(f"{self.id}/{key}")
+            self.owner.reader.works.wake()
             self.ask()
             self.owner.reader.first(f"{self.id}/{key}")
             self.changed()

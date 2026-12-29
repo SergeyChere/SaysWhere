@@ -44,6 +44,7 @@ JATS_SKIP = {"xref", "table-wrap", "fig", "ref-list", "supplementary-material", 
              "object-id", "journal-meta", "contrib-group", "aff", "author-notes", "history", "permissions", "funding-group", "back",
              "fn-group", "ack", "glossary", "app-group"}
 WORD = re.compile(r"\w+")
+GROUP = re.compile(r"\b(?:collaborat|consorti|investigators\b|group\b|team\b)", re.IGNORECASE)
 SELECT = "DOI,title,author,issued,container-title,short-container-title,volume,page,article-number"
 
 
@@ -151,7 +152,7 @@ def jats_text(xml: bytes) -> tuple[str, str]:
 def without_tags(text: str) -> str:
     """An abstract as a service gives it, with tags of HTML or JATS, as paragraphs."""
     text = re.sub(r"<(?:jats:)?(?:title|h\d)>\s*Abstract\s*</[^>]+>", "", text, flags=re.I)
-    text = re.sub(r"</(?:jats:)?(?:p|title|sec|h\d)>", "\n\n", text)
+    text = re.sub(r"</?(?:jats:)?(?:p|title|sec|h\d)\b[^>]*>", "\n\n", text)
     return "\n\n".join(" ".join(html.unescape(part).split()) for part in re.sub(r"<[^>]+>", "", text).split("\n\n") if part.strip())
 
 
@@ -179,18 +180,19 @@ def same_people(work: dict, entry: str) -> bool | None:
     return (not work["year"] or any(str(y) in entry for y in (work["year"] - 1, work["year"], work["year"] + 1))) and names(entry, work["author"])
 
 
-def same_place(work: dict, entry: str) -> bool:
+def same_place(work: dict, entry: str, known: bool = False) -> bool:
     """Whether a reference gives a work's volume and first page and names its journal, each word of the journal's short
     name beginning a word of the long one: "N Engl J Med". In a journal whose every paper begins at page 1 the page says
-    little, and the second author has to stand there too."""
+    little, and the second author has to stand there too, unless the work is `known` by its DOI."""
     numbers, page = set(re.findall(r"\w*\d\w*", entry.lower())), work["page"].lower()
     if not work["volume"] or work["volume"].lower() not in numbers or not numbers & {page, page.lstrip("e"), page.rstrip("abcdefgh")} - {""}:
         return False
-    if page == "1" and not (work["second"] and names(entry, work["second"])):
+    if page == "1" and not known and not (work["second"] and names(entry, work["second"])):
         return False
     whole = [w for w in WORD.findall(plainly(work["journal"])) if len(w) > 2]
     written = [w for w in WORD.findall(plainly(entry)) if w.isalpha()]
-    return any(w == name or (len(w) > 2 and name.startswith(w)) for w in written for name in whole)
+    return any(w == name or (len(w) > 2 and name.startswith(w)) for w in written for name in whole) or \
+        any(names(entry, name) for name in work["journal"].split(" | ") if name)  # "AJ", "A&A"
 
 
 def is_titled(work: dict, entry: str) -> bool:
@@ -206,51 +208,66 @@ def in_latin(text: str) -> bool:
 
 def is_other(work: dict, entry: str) -> bool:
     """Whether a reference describes another work: neither the title nor the first author stands in it. A work whose title
-    is kept in another alphabet than the reference cannot be told."""
+    is kept in another alphabet than the reference cannot be told, nor one that a group signs without giving its title,
+    "ATLAS Collaboration, Phys. Lett. B 716 (2012) 1": the record names a person."""
     want, have, people = words(work["title"]), words(entry), same_people(work, entry)
+    if GROUP.search(entry) and sum(w.isalpha() and len(w) > 4 for w in have - want - words(work.get("journal", ""))) < 5:
+        return False
     return len(have) >= 5 and people is not True and len(want & have) < 0.5 * len(want) and (people is False or len(want) >= 3) \
         and in_latin(entry) == in_latin(work["title"])
 
 
 class Service:
-    """One service, asked politely: a few requests at a time, a pause between them, the contact in the User-Agent."""
+    """One service, asked politely: a few requests at a time, a pause between them, the contact in the User-Agent. One that
+    failed three times in a row is left alone for a minute."""
 
-    def __init__(self, contact: str, pause: float, at_once: int = 1, proxies: dict | None = None, timeout: float = 30.0):
-        self.agent, self.gate, self.timeout = agent(contact), Gate(pause, at_once), timeout
-        self.state = threading.local()
+    def __init__(self, name: str, contact: str, pause: float, at_once: int = 1, proxies: dict | None = None, timeout: float = 30.0):
+        self.name, self.agent, self.gate, self.timeout = name, agent(contact), Gate(pause, at_once), timeout
+        self.state, self.failed, self.until = threading.local(), 0, 0.0
         self.opener = urllib.request.build_opener(*([urllib.request.ProxyHandler(proxies)] if proxies is not None else []))
 
     @property
-    def down(self) -> bool:
-        """Whether this thread's last request could not reach the service at all."""
-        return getattr(self.state, "down", False)
+    def trouble(self) -> str:
+        """Why this thread's last request got no answer. "There is no such thing" is an answer; an error is none."""
+        return getattr(self.state, "trouble", "")
 
-    def get(self, url: str, accept: str = "application/json") -> tuple[int, bytes]:
-        """The status and the body of an answer; 0 and nothing when the service could not be reached."""
+    def _ended(self, status: int, trouble: str = "", body: bytes = b"") -> tuple[int, bytes]:
+        self.state.trouble = f"{self.name} {trouble}" if trouble else ""
+        self.failed, self.until = self.failed + 1 if trouble else 0, time.monotonic() + (60.0 if self.gate.pause else 0.0)
+        return status, body
+
+    def get(self, url: str, accept: str = "application/json", none: tuple = (404,)) -> tuple[int, bytes]:
+        """The status and the body of an answer; 0 when nothing came. `none`: what says that there is no such thing."""
+        if self.failed >= 3 and time.monotonic() < self.until:
+            self.state.trouble = f"{self.name} did not answer"
+            return 0, b""
         request = urllib.request.Request(url, headers={"User-Agent": self.agent, "Accept": accept})
-        for attempt in range(3):
+        for left in (2, 1, 0):
             with self.gate():
                 try:
                     with self.opener.open(request, timeout=self.timeout) as answer:
-                        self.state.down = False
-                        return answer.status, answer.read(MAX_ANSWER)
+                        return self._ended(answer.status, body=answer.read(MAX_ANSWER))
                 except urllib.error.HTTPError as error:
-                    self.state.down = error.code in (429, 503)  # it did not say; it asked for patience
-                    if not self.state.down:
-                        return error.code, b""
-                    asked = error.headers.get("Retry-After") or ""
-                    self.gate.hold(min(30.0, float(asked)) if asked.isdigit() else 5.0 if self.gate.pause else 0.0)
+                    if left and (error.code in (429, 503) or error.code >= 500 and left == 2):  # it asks for patience, or has stumbled
+                        asked = error.headers.get("Retry-After") or ""
+                        self.gate.hold(min(30.0, float(asked)) if asked.isdigit() else 5.0 if self.gate.pause else 0.0)
+                        continue
+                    return self._ended(error.code, "" if error.code in none else f"answered with an error ({error.code})")
                 except (urllib.error.URLError, OSError, ValueError):
-                    self.state.down = True
-                    return 0, b""
-        return 0, b""
+                    break
+        return self._ended(0, "did not answer")
 
-    def json(self, url: str):
+    def json(self, url: str, key: str) -> tuple[int, dict]:
+        """The status and an answer in JSON, {} for none; what does not hold `key` is no answer."""
         status, body = self.get(url)
         try:
-            return status, json.loads(body) if status == 200 else None
+            data = json.loads(body) if status == 200 else {}
         except ValueError:
-            return status, None
+            data = {}
+        if status == 200 and not (isinstance(data, dict) and key in data):
+            self._ended(status, "gave an answer that cannot be read")
+            data = {}
+        return status, data
 
 
 class Works:
@@ -263,30 +280,37 @@ class Works:
         self.openalex_key, self.mail = openalex_key, contact if "@" in contact and "://" not in contact else ""
         # Crossref lets one who names an e-mail ask for ten works a second and three searches, three at once; arXiv asks for
         # three seconds between requests, one at a time.
-        self.at_crossref, self.at_europepmc, self.at_openalex, self.at_doi = (Service(contact, pause, 3, proxies) for _ in range(4))
-        self.searches, self.at_arxiv = Service(contact, 3 * pause, 1, proxies), Service(contact, 25 * pause, 1, proxies)
+        self.at_crossref, self.at_europepmc, self.at_openalex, self.at_doi = (
+            Service(name, contact, pause, 3, proxies) for name in ("Crossref", "Europe PMC", "OpenAlex", "doi.org"))
+        self.searches, self.at_arxiv = Service("Crossref", contact, 3 * pause, 1, proxies), Service("arXiv", contact, 25 * pause, 1, proxies)
 
     # ---- what a work is ---------------------------------------------------------------------------------------------
+
+    def wake(self) -> None:
+        """The person wants another try: a service that failed is asked again at once."""
+        for one in (self.at_crossref, self.searches, self.at_doi, self.at_europepmc, self.at_arxiv, self.at_openalex):
+            one.failed = 0
 
     def resolve(self, ids: dict, entry: str = "", titled: bool = False) -> dict:
         """A work: its identifiers, its title, its notices and whether it was retracted. "found" is False for a reference
         that matched nothing, and for a DOI that does not exist ("why"); "other" says that the reference describes another
-        work than its DOI; "unreached" that Crossref could not be asked. `titled`: the reference is a title and no more."""
+        work than its DOI; "unreached" which service did not answer. `titled`: the reference is a title and no more."""
         work = {"ids": dict(ids), "title": "", "notices": [], "retracted": False, "found": True, "open": False, "abstract": ""}
         ids = work["ids"]
         if not ids:
             item = self._look_up(entry, titled)
-            work["unreached"] = self.searches.down
+            work["unreached"] = self.searches.trouble
             if item:
                 ids["doi"], work["by"] = str(item["DOI"]).lower(), item["by"]
-            else:
+            elif not work["unreached"]:
                 work.update(found=False, why="not at Crossref")
         if ids.get("doi"):
             self._crossref(work, "" if work.get("by") == "title" else entry)
-            work["unreached"] = self.at_crossref.down
+            work["unreached"] = self.at_crossref.trouble
             if work.get("crossref") == 404:  # not at Crossref: at another agency (DataCite, say), or nowhere
-                status, data = self.at_doi.json(f"{self.handles}/{quote(ids['doi'], safe='/')}")
-                if status == 404 or (data or {}).get("responseCode") == 100:
+                status, data = self.at_doi.json(f"{self.handles}/{quote(ids['doi'], safe='/')}", "responseCode")
+                work["unreached"] = self.at_doi.trouble
+                if status == 404 or data.get("responseCode") == 100:
                     work["found"], work["why"] = False, "no such DOI"
         work["link"] = link_of(ids)
         return work
@@ -296,10 +320,11 @@ class Works:
         the reference, and its first author and year; or one with the same author, journal, year, volume and first page."""
         have = words(entry)
         if len(have) < 2:
+            self.searches.state.trouble = ""
             return None
         query = urlencode({"query.bibliographic": entry[:400], "rows": "5", "select": SELECT, **self._mail()})
-        _, data = self.searches.json(f"{self.crossref}/works?{query}")
-        items = [i for i in ((data or {}).get("message") or {}).get("items") or [] if i.get("DOI")]
+        _, data = self.searches.json(f"{self.crossref}/works?{query}", "message")
+        items = [i for i in (data.get("message") or {}).get("items") or [] if i.get("DOI")]
         for item in items:
             one = about(item)
             want = words(one["title"])
@@ -319,18 +344,18 @@ class Works:
 
     def _crossref(self, work: dict, entry: str) -> None:
         query = urlencode(self._mail())
-        status, data = self.at_crossref.json(f"{self.crossref}/works/{quote(work['ids']['doi'], safe='/')}" + (f"?{query}" if query else ""))
-        message = (data or {}).get("message")
+        status, data = self.at_crossref.json(f"{self.crossref}/works/{quote(work['ids']['doi'], safe='/')}" + (f"?{query}" if query else ""), "message")
+        message = data.get("message")
         if not isinstance(message, dict):
             work["crossref"] = status  # not registered at Crossref, or Crossref not reached
             return
         one = about(message)
         work.update(title=one["title"], author=one["author"], year=one["year"], abstract=without_tags(str(message.get("abstract") or "")))
-        if work.get("by") == "place":  # a title that the reference gives must be the work's own
-            left = words(entry) - words(one["title"]) - words(one["journal"]) - {plainly(a.get("family") or "") for a in message.get("author") or []}
-            work["other"] = sum(1 for w in left if w.isalpha() and len(w) > 3) >= 5
-        elif is_other(one, entry):
-            work["other"] = True
+        # Where the journal, the volume and the page agree, only a title speaks against the work: one that the reference gives
+        # and that is not the work's own. A title in brackets is a translation, "[On the soils of Finland]", and does not.
+        left = words(entry) - words(one["title"]) - words(one["journal"]) - words(" ".join(a.get("family") or a.get("name") or "" for a in message.get("author") or []))
+        titled = sum(w.isalpha() and len(w) > 3 for w in left) >= 5 and in_latin(entry) == in_latin(one["title"]) and not re.search(r"\[[^\[\]]{15,}\]", entry)
+        work["other"] = titled if work.get("by") == "place" else is_other(one, entry) and (titled or not same_place(one, entry, known=True))
         for update in message.get("updated-by") or []:
             kind = str(update.get("type") or "").lower().replace("-", "_")
             date = ((update.get("updated") or {}).get("date-parts") or [[]])[0]
@@ -354,10 +379,11 @@ class Works:
         if not query:
             return None
         params = urlencode({"query": query, "resultType": "core", "format": "json", "pageSize": "1", **({"email": self.mail} if self.mail else {})})
-        _, data = self.at_europepmc.json(f"{self.europepmc}/search?{params}")
-        found = next(iter(((data or {}).get("resultList") or {}).get("result") or []), None)
+        _, data = self.at_europepmc.json(f"{self.europepmc}/search?{params}", "resultList")
+        work["unreached"] = work.get("unreached") or self.at_europepmc.trouble
+        found = next(iter((data.get("resultList") or {}).get("result") or []), None)
         if not found:
-            if not self.at_europepmc.down and not ids.get("doi") and not ids.get("arxiv"):
+            if not self.at_europepmc.trouble and not ids.get("doi") and not ids.get("arxiv"):
                 work.update(found=False, why="no such number at PubMed")
             return None
         for key in ("pmcid", "pmid", "doi"):
@@ -378,6 +404,7 @@ class Works:
         if not ids.get("pmcid") or found.get("isOpenAccess") != "Y":
             return None
         status, body = self.at_europepmc.get(f"{self.europepmc}/{ids['pmcid']}/fullTextXML", accept="application/xml")
+        work["unreached"] = work.get("unreached") or self.at_europepmc.trouble
         try:
             title, text = jats_text(body) if status == 200 and body else ("", "")
         except ElementTree.ParseError:
@@ -388,12 +415,13 @@ class Works:
     def at_arxiv_api(self, work: dict, entry: str = "") -> None:
         """An arXiv paper's title and abstract, from arXiv's own API; a number that arXiv does not have."""
         number = work["ids"].get("arxiv")
-        status, body = self.at_arxiv.get(f"{self.arxiv}?{urlencode({'id_list': number})}", accept="application/atom+xml")
+        status, body = self.at_arxiv.get(f"{self.arxiv}?{urlencode({'id_list': number})}", "application/atom+xml", none=(400, 404))
         try:
-            root = ElementTree.fromstring(body) if status == 200 and body else None
+            root = ElementTree.fromstring(body) if status == 200 else ElementTree.Element("none")
         except ElementTree.ParseError:
-            root = None
-        if root is None:
+            self.at_arxiv.state.trouble = "arXiv gave an answer that cannot be read"
+        work["unreached"] = work.get("unreached") or self.at_arxiv.trouble
+        if self.at_arxiv.trouble:
             return
         atom = "{http://www.w3.org/2005/Atom}"
         found = root.find(f"{atom}entry")
@@ -418,9 +446,11 @@ class Works:
             return {"access": "unknown", "pages": [], "pdf": ""}
         params = {"select": "open_access,best_oa_location,locations,abstract_inverted_index",
                   **({"api_key": self.openalex_key} if self.openalex_key else {"mailto": self.mail} if self.mail else {})}
-        _, data = self.at_openalex.json(f"{self.openalex}/works/https://doi.org/{quote(doi, safe='/')}?{urlencode(params)}")
+        _, data = self.at_openalex.json(f"{self.openalex}/works/https://doi.org/{quote(doi, safe='/')}?{urlencode(params)}", "open_access")
+        if self.openalex_key:  # without a key it hardly ever answers
+            work["unreached"] = work.get("unreached") or self.at_openalex.trouble
         pages, pdf, access = [], "", "unknown"
-        if isinstance(data, dict) and isinstance(data.get("open_access"), dict):
+        if isinstance(data.get("open_access"), dict):
             access = "open" if data["open_access"].get("is_oa") else "closed"
             for one in [data.get("best_oa_location") or {}, *(data.get("locations") or [])]:
                 if one.get("is_oa", True) and one:

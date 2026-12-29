@@ -22,10 +22,8 @@ AGENT = "waldoc"
 
 # Crawlers that collect pages for training AI models. A site that keeps any of
 # them out has opted out of AI training, whoever asks.
-AI_CRAWLERS = (
-    "GPTBot", "CCBot", "Google-Extended", "anthropic-ai", "ClaudeBot", "Applebot-Extended", "Bytespider",
-    "PerplexityBot", "meta-externalagent", "cohere-ai",
-)
+AI_CRAWLERS = ("GPTBot", "CCBot", "Google-Extended", "anthropic-ai", "ClaudeBot", "Applebot-Extended", "Bytespider",
+               "PerplexityBot", "meta-externalagent", "cohere-ai")
 
 
 @dataclass
@@ -48,14 +46,9 @@ class Rules:
         return any(not self.robots.can_fetch(agent, url) for agent in AI_CRAWLERS)
 
     def tdm_reservation(self, path: str) -> int | None:
-        """The well-known file's value for a path: the most specific matching
-        location wins; None when nothing matches."""
-        best = None
-        for pattern, value in self.tdm:
-            if _location_matches(pattern, path):
-                if best is None or len(pattern) > len(best[0]):
-                    best = (pattern, value)
-        return best[1] if best else None
+        """The well-known file's value for a path: the longest location that matches it wins, None when none does."""
+        fit = [(len(pattern), -n, value) for n, (pattern, value) in enumerate(self.tdm) if _location_matches(pattern, path)]
+        return max(fit)[2] if fit else None
 
 
 def robots_from(status: int | None, body: bytes) -> tuple[urllib.robotparser.RobotFileParser | None, float, str]:

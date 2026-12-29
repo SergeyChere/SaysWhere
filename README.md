@@ -29,7 +29,8 @@ phrase off. The arrows pick a place, `Enter` opens the paper there, `C` shows th
 Pale phrases have a source that could not be opened: open the paper yourself, or give its file, and the places are looked for in
 it. A dotted frame is a citation that could not be tied to a source. You can click any phrase and name its source: a number or a
 name from the list, a DOI, an address, a title, or a file. "References" shows what is wrong with the entries themselves: a DOI
-that does not exist or leads to another work, a retraction. "Report" is your own answers, ready to print or to copy.
+that does not exist or leads to another work, a retraction; when a service does not answer, it says so and asks again. "Report"
+is your own answers, ready to print or to copy.
 
 ## Measure
 

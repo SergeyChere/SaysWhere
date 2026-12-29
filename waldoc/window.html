@@ -328,7 +328,7 @@ const answer = tried(async (said) => {
   if (!at || !at.source || !view || pausedAt) return;
   const one = at, spent = (performance.now() - shownAt) / 1000, picked = (view.places || [])[place];
   tick();
-  const body = {phrase: one.phrase, source: one.source, answer: said, spent, worked: worked / 1000, paused: paused / 1000, place: picked && said !== NOWHERE ? picked.n : null};
+  const body = {phrase: one.phrase, source: one.source, answer: said, spent, worked: worked / 1000, paused: paused / 1000, place: picked && said !== NOWHERE ? picked.n : null, sha256: view.sha256};
   worked = 0;
   const fresh = await ask(mine("/answer"), body);
   if (at === one) at = one;
@@ -456,6 +456,7 @@ function check() {
   else out.push(h("p", {class: "note"}, "Read: ", view.given ? `your file, ${view.file}. ` : `${PARTS[view.part] || view.part}${view.where ? `, ${view.where}` : ""}. `,
     view.without && `${WHY[view.without] || ""} `, link()));
   if (view.outcome !== "read") out.push(h("p", {}, link()));
+  if (view.unreached && view.outcome !== "error") out.push(h("p", {class: "note"}, `${view.unreached}, so the reference is not fully checked. `, h("button", {onclick: again}, "Try again")));
   if (view.places && !view.places.length) out.push(h("p", {}, "No sentence of the source shares a word with the phrase."));
   if (view.places) out.push(h("ol", {class: "places"}, view.places.map(shown)));
   return [...out, keys(), other()];
@@ -512,12 +513,14 @@ function other() {  // the way by hand, for any case
 function file() { const pick = h("input", {type: "file", accept: ".pdf,.docx,.txt,.md,.html", onchange: () => pick.files[0] && give(pick.files[0])}); pick.click(); }
 function sources() {  // the whole list, checked in the background
   const rows = Object.entries(paper.sources), bad = rows.filter(([key]) => (now.sources[key] || {wrong: []}).wrong.length);
+  const open = rows.filter(([key]) => (now.sources[key] || {}).unreached).length;
   const state = (one) => one.state !== "done" ? "being looked up" : one.outcome === "read" ? PARTS[one.part] || "your file" : one.outcome === "not-found" ? "" :
     one.outcome === "address" ? "a web address, not opened yet" : "its text could not be opened";
   const row = ([key, one]) => { const about = now.sources[key] || {state: "", wrong: []}, cited = checks.find((check) => check.source === key);
     return h("button", {onclick: () => cited ? go(cited) : say("No phrase of the manuscript cites it")}, one.label && `[${one.label}] `, one.text,
-      h("div", {class: "note"}, [state(about), !cited && "not cited in the text"].filter(Boolean).join("; ")), about.wrong.map((what) => h("div", {class: "bad"}, "\u26a0 ", what))); };
-  return [h("h3", {}, bad.length ? `Look at these: ${bad.length} of ${rows.length}` : `${rows.length} sources${now.read < now.of ? ", still being checked" : ", nothing wrong found"}`),
+      h("div", {class: "note"}, [state(about), about.unreached && `not fully checked: ${about.unreached}`, !cited && "not cited in the text"].filter(Boolean).join("; ")), about.wrong.map((what) => h("div", {class: "bad"}, "\u26a0 ", what))); };
+  return [h("h3", {}, bad.length ? `Look at these: ${bad.length} of ${rows.length}` : `${rows.length} sources${now.read < now.of ? ", still being checked" : open ? "" : ", nothing wrong found"}`),
+    open ? h("p", {class: "bad"}, `${open} could not be fully checked, for a service did not answer. waldoc asks again by itself.`) : "",
     h("div", {class: "list"}, bad.map(row)),
     bad.length ? h("h3", {}, "The others") : "", h("div", {class: "list"}, rows.filter((one) => !bad.includes(one)).map(row))];
 }

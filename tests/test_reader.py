@@ -3,16 +3,20 @@
 """The sources of a manuscript, read ahead from stand-ins of the services and small sites on this computer: what each of
 them is, what was read of it, the places closest to a phrase, and the words by which a browser finds a place."""
 
+import contextlib
+import io
 import threading
 import time
 import unittest
+from unittest import mock
 from urllib.parse import unquote
 
+from waldoc import services as command
 from waldoc.reader import Reader, cut, from_file, is_it, jump, pages_named, places
 from waldoc.sentences import GAP, keys
 from waldoc.works import identifiers
 from tests.made import column, make_pdf
-from tests.sites import CONTACT, FILLER, HTML, Services, Site, html, near_web
+from tests.sites import CONTACT, FILLER, HTML, JATS, Services, Site, html, near_web, notice, record
 
 LONG = "".join(f"<p>In town number {n} the nurses of the trial wrote down what every family ate and how far it walked.</p>" for n in range(120))
 
@@ -70,6 +74,13 @@ class PlaceTests(unittest.TestCase):
         self.assertEqual([pages_named(numbers, said) for said in ("1045", "1045-1047", "1045-7", "12", "", "p")], [{1}, {1, 2, 3}, {1, 2, 3}, set(), set(), set()])
 
 
+def until(true, seconds: float = 10.0) -> None:
+    end = time.monotonic() + seconds
+    while not true():
+        assert time.monotonic() < end, "it took too long"
+        time.sleep(0.01)
+
+
 class ReaderTests(unittest.TestCase):
     def setUp(self):
         self.site = Site({"/robots.txt": (200, {}, b"User-agent: *\nAllow: /\n"),
@@ -115,6 +126,48 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(len(self.services.hits), asked)  # a paragraph taken for an entry is not sent anywhere
         nothing = self.look("Nobody N. A book that no one registered anywhere at all. 1950.")
         self.assertEqual((nothing["outcome"], nothing["why"]), ("not-found", "not at Crossref"))
+
+    def test_what_was_not_answered_is_asked_again(self):
+        """By itself, a little later, three times at most; what is known so far stays on the screen until then."""
+        self.services.failing = {"/crossref/": [403] * 2}
+        reader = Reader(CONTACT, works=self.services.works(), web=near_web(), keep=lambda key, item: seen.append((key, item)), patience=0.1)
+        seen, good = [], "Peto R. Aspirin and stroke: a trial. J Neurol 2018. doi:10.1000/good"
+        reader.want("k", {"text": good, "ids": identifiers(good)}, 0.0)
+        until(lambda: len(seen) == 1)
+        self.assertEqual((reader.known("k")["state"], reader.known("k")["part"], reader.known("k")["unreached"][:8]), ("done", "full text", "Crossref"))
+        until(lambda: len(seen) == 3)
+        self.assertEqual([bool(item.get("unreached")) for _, item in seen], [True, True, False])
+        self.services.failing = {"/crossref/": [403] * 99}
+        nothing = "Ghost D. Aspirin and stroke in outer space: a randomised trial. Radiology 2023;301:12-19."
+        reader.want("lost", {"text": nothing, "ids": {}}, 0.0)
+        until(lambda: len(seen) == 7)
+        time.sleep(0.3)
+        self.assertEqual(([item["outcome"] for _, item in seen[3:]], seen[-1][1]["note"][:8]), (["error"] * 4, "Crossref"))
+        reader.want("mine", {"text": nothing, "ids": {}}, 0.0)
+        until(lambda: len(seen) == 8)
+        reader.take("mine", {"state": "done", "outcome": "read"})  # given by hand meanwhile
+        time.sleep(0.3)
+        self.assertEqual((len(seen), reader.known("mine")["outcome"]), (8, "read"))
+
+    def test_the_check_of_the_real_services(self):
+        """The command that asks the real ones, here on stand-ins that know its works: when all is well, and when one is silent."""
+        why, deep, withdrawn = "10.1371/journal.pmed.0020124", "10.1038/nature14539", "10.1016/s0140-6736(97)11096-0"
+        self.services.known.update({
+            why: record("Why most published research findings are false", "Ioannidis", 2005, "PLoS Medicine", "PLoS Med", "2", "e124"),
+            deep: record("Deep learning", "LeCun", 2015, "Nature", "Nature", "521", "436-444"),
+            withdrawn: record("Ileal-lymphoid-nodular hyperplasia", "Wakefield", 1998, "The Lancet", "The Lancet", "351", "637-641", **{"updated-by": [notice("retraction", 2010, 2, 1)]})})
+        self.services.full[why] = JATS
+        self.site.routes["/html/1706.03762"] = (200, HTML, html("Attention", body=LONG))
+        said = []
+        for silent in ({}, {"/handles/": [403] * 9}):
+            self.services.failing, out = silent, io.StringIO()
+            with (mock.patch("waldoc.home.settings", return_value={"email": CONTACT, "openalex_key": "a-key"}), mock.patch("waldoc.reader.ARXIV", self.site.base + "/html/"),
+                  mock.patch.object(command, "Works", lambda email, key: self.services.works(openalex_key=key)), mock.patch.object(command, "Web", lambda email: near_web()),
+                  contextlib.redirect_stdout(out)):
+                said.append((command.main(), [line.split(" (")[0] for line in out.getvalue().splitlines()]))
+        self.assertEqual((said[0][0], [line[:6] for line in said[0][1]]), (0, ["ok    "] * 8), said[0][1])
+        self.assertEqual((said[1][0], [n for n, line in enumerate(said[1][1]) if line.startswith("FAILED")]), (1, [3, 4]), said[1][1])
+        self.assertIn("doi.org answered with an error", said[1][1][4])
 
     def test_read_ahead_in_order_and_out_of_turn(self):
         """The sources are read in the order of the manuscript; the one that the person has clicked on goes first."""

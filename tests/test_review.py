@@ -79,7 +79,7 @@ class ReviewCase(unittest.TestCase):
 
     def answer(self, document, words: str, answer: str, n: int = 0, **more) -> dict:
         i, one = self.check(document, words, n)
-        return document.answer({"phrase": i, "source": one["source"], "answer": answer, "spent": 5, "worked": 20, **more})
+        return document.answer({"phrase": i, "source": one["source"], "answer": answer, "spent": 5, "worked": 20, "sha256": document.item(one["source"]).get("sha256", ""), **more})
 
 
 class ReviewTests(ReviewCase):
@@ -225,6 +225,22 @@ class ReviewTests(ReviewCase):
             paper.give(walk, "", None, "scan.pdf", make_pdf([[]]))
         self.assertEqual(paper.checks(walk), [])
 
+    def test_a_service_that_does_not_answer(self):
+        """The reference is called neither right nor wrong; it is said in the list and in the report, and asked again when
+        the manuscript is opened the next time."""
+        self.services.failing = {"/crossref/": [403] * 99}
+        paper = self.home.add("short.txt", b"Aspirin helps [1]. Walking helps [2].\n\nReferences\n\n1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good\n"
+                              b"2. Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1999;3:44-50.\n")
+        self.read(paper)
+        told = [paper.state()["sources"][key] for key in paper.entries]
+        self.assertEqual([(one["outcome"], one["wrong"], one["unreached"][:8]) for one in told], [("read", [], "Crossref"), ("error", [], "Crossref")])
+        self.assertIn("Not fully checked, for a service did not answer: 2", report(paper))
+        self.services.failing = {}
+        paper = self.begun().document(paper.id)
+        self.read(paper)
+        self.assertEqual([one["unreached"] for one in paper.state()["sources"].values()], ["", ""])
+        self.assertNotIn("Not fully checked", report(paper))
+
     def test_an_abstract_alone(self):
         paper = self.home.add("short.txt", b"Walking helps after a stroke [1].\n\nReferences\n\n1. Fox D. A study with nothing but an abstract. J Neurol 2013;10:1-9. doi:10.1000/abstract\n")
         self.read(paper)
@@ -309,8 +325,11 @@ class WindowTests(ReviewCase):
         _, left, top, right, bottom = json.loads(self.ask(at)[1])["phrases"][str(i)]["at"][0]
         self.assertEqual(json.loads(self.ask(f"{at}/phrase?page=0&x={(left + right) / 2}&y={(top + bottom) / 2}")[1])["phrase"], i)
         self.assertEqual(json.loads(self.ask(f"{at}/phrase?page=0&x=0.99&y=0.99")[1]), {})
-        self.assertEqual(json.loads(self.ask(f"{at}/view?phrase={i}&source={one['source']}")[1])["outcome"], "read")
-        said = json.loads(self.ask(at + "/answer", {"phrase": i, "source": one["source"], "answer": CONFIRMS, "place": 1})[1])
+        view = json.loads(self.ask(f"{at}/view?phrase={i}&source={one['source']}")[1])
+        self.assertEqual(view["outcome"], "read")
+        said = {"phrase": i, "source": one["source"], "answer": CONFIRMS, "place": 1}
+        self.assertIn("read anew", json.loads(self.ask(at + "/answer", {**said, "sha256": "of another text"})[1])["error"])
+        said = json.loads(self.ask(at + "/answer", {**said, "sha256": view["sha256"]})[1])
         self.assertEqual(said["answers"], {one["id"]: CONFIRMS})
         self.assertEqual(json.loads(self.ask(at + "/undo", {})[1])["back"], {"phrase": i, "source": one["source"]})
         self.assertIsNone(json.loads(self.ask(at + "/undo", {})[1])["back"])

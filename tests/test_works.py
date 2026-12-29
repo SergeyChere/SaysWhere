@@ -6,7 +6,7 @@ paper's text, notices, made-up references, references without a title, and servi
 import unittest
 
 from waldoc.sentences import GAP
-from waldoc.works import Works, identifiers, jats_text, link_of
+from waldoc.works import Works, identifiers, jats_text, link_of, without_tags
 from tests.sites import CONTACT, JATS, Services, record
 
 
@@ -31,6 +31,7 @@ class TextTests(unittest.TestCase):
         typed = (b'<?xml version="1.0"?><!DOCTYPE article PUBLIC "-//NLM//DTD JATS v1.2//EN" "JATS.dtd">'
                  b"<article><body><p>Fish &amp; chips cost 5&nbsp;&euro;, a &beta;-test &unknown; said.</p></body></article>")
         self.assertEqual(jats_text(typed)[1], "Fish & chips cost 5 \u20ac, a \u03b2-test said.")  # named characters
+        self.assertEqual(without_tags("<h4>Aim</h4>  To help. <h4>Methods</h4>  We <i>asked</i>. "), "Aim\n\nTo help.\n\nMethods\n\nWe asked.")  # as Europe PMC writes
 
 
 class WorksTests(unittest.TestCase):
@@ -89,6 +90,23 @@ class WorksTests(unittest.TestCase):
         stretched = self.resolved("Virtanen O. Barley cures every known disease of horses, cows and people. Agronomy 1999;3:44-50.")
         self.assertTrue(stretched.get("other"))  # the place is right and the title is another
 
+    def test_what_does_not_speak_against_a_work(self):
+        """A DOI whose work has the journal, the volume and the page of the reference is that work, though a name is spelled
+        otherwise, a group signs it, or its title is translated; a title of its own that the reference gives does speak."""
+        self.services.known["10.1000/boson"] = record("Observation of a new particle in the search for the Standard Model Higgs boson with a detector", "Aad", 2012,
+                                                      "Physics Letters B", "Phys Lett B", "716", "1-29")
+        self.services.known["10.1000/star"] = record("Elemental abundances in the halo of a galaxy", "Wojno", 2020, "The Astronomical Journal", "AJ", "159", "46")
+        for entry in ("ATLAS Collaboration, Phys. Lett. B 716 (2012) 1, doi:10.1000/boson", "ATLAS and CMS Collaborations, arXiv, Phys. Lett. (2013), doi:10.1000/boson",
+                      "Aadh G, Schmidt K, Vogel H, Weber M. Phys. Lett. B 716, 1 (2012), doi:10.1000/boson",
+                      "O. Virtanen, Mueller K. [On the sour soils of Finland and what grows on them in summer]. Agronomy 1999;3:44-50.", "J. Woyno et al., AJ 159, 46 (2020). doi:10.1000/star"):
+            work = self.resolved(entry)
+            self.assertEqual((work["found"], bool(work.get("other"))), (True, False), entry)
+        self.assertEqual(self.resolved("J. Wojno, AJ 159, 46 (2020).")["ids"].get("doi"), "10.1000/star")
+        for entry in ("Nobody C. Exercise halves recurrent stroke: a cohort study. Phys Lett B 2012;716:1-29. doi:10.1000/boson",
+                      "SPRINT Research Group. Exercise halves recurrent stroke in adults: a randomised trial. Stroke 2022;1:7. doi:10.1000/boson",
+                      "Garcia Lopez A, Schmidt K. Phys. Rev. 5, 77 (1960). doi:10.1000/boson"):
+            self.assertTrue(self.resolved(entry).get("other"), entry)
+
     def test_a_title_alone(self):
         self.assertEqual(self.resolved("Aspirin and stroke: a trial", titled=True)["ids"].get("doi"), "10.1000/good")
         self.assertFalse(self.resolved("Aspirin and stroke: a trial of horses in Finland, repeated", titled=True)["found"])
@@ -106,6 +124,39 @@ class WorksTests(unittest.TestCase):
             self.works.at_arxiv_api(work, entry)
         self.assertEqual((paper["title"], paper["other"], paper["abstract"][:12]), ("Fact or Fiction: Verifying Scientific Claims", False, "We introduce"))
         self.assertEqual((other["other"], gone["found"], gone["why"]), (True, False, "no such number at arXiv"))
+
+    def test_an_error_is_no_answer(self):
+        """Only "there is no such thing" says that a work does not exist. Of a service that answers with an error, or with
+        some other page, the name is told, and nothing is said against the reference."""
+        for path, entry, name in (("/crossref/works", "Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9.", "Crossref"), ("/crossref/works/", "Peto R. doi:10.1000/good", "Crossref"),
+                                  ("/handles/", "Nobody N. doi:10.9999/nowhere", "doi.org"), ("/europepmc/", "Roe. PMID: 99999", "Europe PMC"),
+                                  ("/arxiv", "Someone. arXiv:2004.99999", "arXiv"), ("/openalex/", "Poe. doi:10.1000/closed", "OpenAlex")):
+            for status in (500, 504, 403, 429, 200):
+                self.services.failing, works = {path: [status] * 9}, self.services.works(openalex_key="a-key")
+                work = works.resolve(identifiers(entry), entry)
+                works.at_pmc(work, entry)
+                if work["ids"].get("arxiv"):
+                    works.at_arxiv_api(work, entry)
+                works.open_copies(work)
+                self.assertTrue(work["unreached"].startswith(name), (path, status, work["unreached"]))
+                self.assertEqual((work["found"], work.get("why")), (True, None), (path, status))
+        self.services.failing = {"/crossref/works": [504]}  # one stumble is got over
+        work = self.resolved("Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9.")
+        self.assertEqual((work["ids"].get("doi"), work["unreached"]), ("10.1000/good", ""))
+        self.services.failing = {"/arxiv": [400]}  # so arXiv says that a number is none
+        work = self.resolved("Someone. arXiv:2099.99999")
+        self.works.at_arxiv_api(work)
+        self.assertEqual((work["unreached"], work["why"]), ("", "no such number at arXiv"))
+
+    def test_a_service_that_fails_is_left_alone(self):
+        """For a minute, after three failures in a row, unless the person wants another try."""
+        self.services.failing = {"/crossref/": [403] * 9}
+        works = self.services.works(pause=0.001)
+        self.assertEqual({works.resolve({"doi": "10.1000/good"})["unreached"][:8] for _ in range(6)}, {"Crossref"})
+        self.assertEqual(len(self.services.hits), 3)
+        self.services.failing = {}
+        works.wake()
+        self.assertEqual(works.resolve({"doi": "10.1000/good"})["unreached"], "")
 
     def test_services_that_cannot_be_reached(self):
         nowhere = "http://127.0.0.1:9"  # nothing listens there

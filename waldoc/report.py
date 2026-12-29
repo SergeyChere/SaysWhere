@@ -53,6 +53,8 @@ def report(document: Document) -> str:
     if wrong:
         out += [f"<h2>Something is wrong with the reference itself: {len(wrong)}</h2><ol>",
                 *(f"<li>{escape(short(text, 400))}<br><b>{escape('; '.join(what))}</b></li>" for text, what in wrong), "</ol>"]
+    if unknown := [one["text"] for key, one in document.sources.items() if document.item(key).get("unreached")]:
+        out += [f"<h2>Not fully checked, for a service did not answer: {len(unknown)}</h2><ol>", *(f"<li>{escape(short(text, 400))}</li>" for text in unknown), "</ol>"]
     for group, title in GROUPS.items():
         if count[group]:
             out += [f"<h2>{title}: {count[group]}</h2><ol>", *(as_item(row) for row in found if row["group"] == group), "</ol>"]

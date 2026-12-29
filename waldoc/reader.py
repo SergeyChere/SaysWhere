@@ -163,15 +163,19 @@ def pages_named(numbers: list[str], said: str) -> set[int]:
 # ---- the sources, in the background ------------------------------------------------------------------------------------
 
 class Reader:
-    """Reads sources ahead. `keep(key, item)` is called with each one that was read, from its thread."""
+    """Reads sources ahead. `keep(key, item)` is called with each one that was read, from its thread. What a service or a
+    site did not answer is asked again after `patience` seconds, three times at most."""
 
-    def __init__(self, contact: str, openalex_key: str = "", works: Works | None = None, web: Web | None = None, keep=None):
+    def __init__(self, contact: str, openalex_key: str = "", works: Works | None = None, web: Web | None = None, keep=None, patience: float = 120.0):
         self.works, self.web = works or Works(contact, openalex_key), web or Web(contact)
         self.unsigned = web or Web("https://github.com/SergeyChere/waldoc")  # for the addresses that a manuscript gives
         self.keep = keep or (lambda key, item: None)
         self.items: dict[str, dict] = {}
         self.order: dict[str, float] = {}
         self.waiting: dict[str, dict] = {}  # the sources whose turn has not come
+        self.late: dict[str, tuple] = {}  # those to be asked again, and what is known of them so far
+        self.tries: dict[str, int] = {}
+        self.patience, self.stopped = patience, False
         self.lock = threading.RLock()
         self.asked = self.workers = 0
 
@@ -202,12 +206,13 @@ class Reader:
     def stop(self) -> None:
         """Nothing more is begun."""
         with self.lock:
+            self.stopped = True
             self.waiting.clear()
 
     def forget(self, key: str) -> None:
         with self.lock:
-            self.items.pop(key, None)
-            self.waiting.pop(key, None)
+            for known in (self.items, self.waiting, self.tries):
+                known.pop(key, None)
 
     def known(self, key: str) -> dict:
         with self.lock:
@@ -224,15 +229,16 @@ class Reader:
                     self.workers -= 1
                     return
                 key = min(self.waiting, key=lambda k: self.order[k])
-                source = self.waiting.pop(key)
-                mine = self.items[key] = {"state": "reading"}
+                source, mine = self.waiting.pop(key), self.items[key]
+                if mine["state"] != "done":  # what is asked again stays as it is until then
+                    mine = self.items[key] = {"state": "reading"}
             RANK.of = lambda key=key: self.order.get(key, 0.0)
             started = time.monotonic()
 
             def tell(so_far: dict, key=key) -> None:
                 nonlocal mine
                 with self.lock:
-                    if self.items.get(key) is mine:
+                    if self.items.get(key) is mine and mine["state"] != "done":
                         mine = self.items[key] = {**so_far, "state": "reading"}
 
             try:
@@ -243,8 +249,30 @@ class Reader:
             with self.lock:
                 if self.items.get(key) is not mine:  # removed, or given by hand meanwhile
                     continue
+                if mine.get("sentences") and not item.get("sentences"):
+                    item = mine
                 self.items[key] = item
+                if item["outcome"] in AGAIN or item.get("unreached"):
+                    self._later(key, source, item)
             self.keep(key, item)
+
+    def _later(self, key: str, source: dict, item: dict) -> None:
+        self.tries[key] = self.tries.get(key, 0) + 1
+        if self.tries[key] <= 3 and not self.stopped:
+            self.late[key] = source, item
+            if len(self.late) == 1:
+                timer = threading.Timer(self.patience, self._once_more)
+                timer.daemon = True
+                timer.start()
+
+    def _once_more(self) -> None:
+        with self.lock:
+            late, self.late = self.late, {}
+            for key, (source, item) in late.items():
+                if self.items.get(key) is item and not self.stopped:  # neither removed nor given by hand meanwhile
+                    self.waiting[key] = source
+                    if self.workers < AT_ONCE:
+                        self._one_more()
 
     def look(self, source: dict, tell=lambda so_far: None) -> dict:
         """What a source is, and its text: the work ("found", "why", "other", "notices", "retracted", "title", "link"),
@@ -262,7 +290,7 @@ class Reader:
             page = self.unsigned.read(address)
             return {"found": True, "link": address, "title": page.get("title", ""), **as_text(page, "web page")}
         if not work["ids"]:
-            return {**about(), "outcome": "error" if work.get("unreached") else "not-found"}
+            return {**about(), **({"outcome": "error", "note": work["unreached"]} if work["unreached"] else {"outcome": "not-found"})}
         tell(about())
         entry = "" if work.get("by") else entry
         full = self.works.at_pmc(work, entry)
@@ -294,7 +322,8 @@ class Reader:
             why = "error" if work.get("unreached") else "no-copy"
         else:
             why = page["outcome"]
-        out = {**about(), "pdf": copies["pdf"], "outcome": why, **({"note": page["note"]} if page.get("note") else {})}
+        note = page.get("note") or (why == "error" and work.get("unreached"))
+        out = {**about(), "pdf": copies["pdf"], "outcome": why, **({"note": note} if note else {})}
         if size > len(work["abstract"]):  # a page of the paper, which holds little more than its abstract
             out.update(text, part="web page", where=urlsplit(text["url"]).netloc, without=why)
         elif work["abstract"]:

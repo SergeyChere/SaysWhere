@@ -93,9 +93,11 @@ ATOM = """<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2
 
 class Services(Site):
     """Crossref, doi.org, Europe PMC, arXiv and OpenAlex on one port, each under its own path; `more` works by their DOI, and
-    `full`: a DOI -> the paper in JATS, which Europe PMC then has."""
+    `full`: a DOI -> the paper in JATS, which Europe PMC then has. `failing`: the beginning of a path -> the statuses, each of
+    an answer that is none, which the next requests there get."""
 
     def __init__(self, open_page: str = "", more: dict | None = None, full: dict | None = None):
+        self.failing: dict[str, list[int]] = {}
         self.open_page, self.known, self.full = open_page, {**CROSSREF, **(more or {})}, {"10.1000/good": JATS, **(full or {})}
         super().__init__({}, self.reply)
 
@@ -105,6 +107,9 @@ class Services(Site):
         return Works(CONTACT, **{"pause": 0.0, "proxies": {}, **base, **more})
 
     def reply(self, path: str, query: dict) -> tuple:
+        for start, statuses in self.failing.items():
+            if path.startswith(start) and statuses:
+                return statuses.pop(), {"Content-Type": "text/html"}, b"<html>The proxy of your hospital says hello</html"
         found = self.found(path, query)
         if isinstance(found, bytes):
             return 200, {"Content-Type": "application/xml"}, found
@@ -129,12 +134,12 @@ class Services(Site):
         if path.startswith("/europepmc/PMC"):
             return self.full[list(self.known)[int(path.split("/")[2][3:-2]) - 1]].encode()
         if path == "/arxiv":
-            return ATOM.encode() if query.get("id_list") == "2004.14974" else b"<feed/>"
+            return ATOM.encode() if query.get("id_list") in ("2004.14974", "1706.03762") else b"<feed/>"
         if path.startswith("/openalex/works/https://doi.org/"):
             doi = path[len("/openalex/works/https://doi.org/"):]
             where = {"10.1000/elsewhere": (self.open_page, None), "10.1000/pdf": (None, self.open_page + ".pdf")}.get(doi)
-            if doi in self.known and doi not in self.full:
-                return {"open_access": {"is_oa": bool(where)}, "best_oa_location": {"landing_page_url": where[0], "pdf_url": where[1]} if where else None}
+            if doi in self.known:
+                return {"open_access": {"is_oa": bool(where) or doi in self.full}, "best_oa_location": {"landing_page_url": where[0], "pdf_url": where[1]} if where else None}
         return None
 
 
