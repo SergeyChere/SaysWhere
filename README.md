@@ -61,8 +61,9 @@ says how far it was looked for, never that the source has no such place.
 Two hints may stand there; they compare words, and the answer is yours. "Cites another work": the place itself carries a
 reference, so the finding may be taken from there; the report says so beside what you confirmed. "The source may be about
 something else": of ten or more sources read in the manuscript's language, at least two thirds of the others share more words
-with the phrase. In 498 real papers 2 genuine citations of 100 got the second one, and 14 of 100 wrong ones: that it is not
-there proves nothing, and where it is, it is often wrong.
+with the phrase. It finds 13 of 100 wrong sources in the corpus that `python -m waldoc corpus` measures it on, so that it is not
+there proves nothing. At right ones it hardly ever stands there; but those papers are far from one another, and the sources of one
+manuscript are closer, so with yours it will be wrong more often.
 
 At the top stands what could be read of the sources: "full text 15, abstract 6, web page 4, no text 19". Pale phrases have a
 source that could not be opened: open the paper yourself, or give its file, and the places are looked for in

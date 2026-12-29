@@ -511,7 +511,7 @@ function check() {
   if (view.mute) return [...out, h("p", {class: "note"}, "The manuscript says nothing here in words, so there is nothing to check in the source."), keys(), other()];
   if (view.unreached && view.outcome !== "error") out.push(h("p", {class: "note"}, `${view.unreached}, so the reference is not fully checked. `, h("button", {onclick: again}, "Try again")));
   if (view.apart && view.apart.length) out.push(h("p", {class: "hint"}, `The source may be about something else: ${view.apart[0]} of the ${view.apart[1]} others read share more words with the phrase. `,
-    h("small", {}, "This hint finds one wrong citation in seven or so, and is often wrong itself.", view.hinted[1] > 4 && ` Under it you have confirmed ${view.hinted[0]} of ${view.hinted[1]} sources so far.`)));
+    h("small", {}, "This hint finds one wrong source in eight or so, and may stand at a right one.", view.hinted[1] > 4 && ` Under it you have confirmed ${view.hinted[0]} of ${view.hinted[1]} sources so far.`)));
   if (view.places && !view.places.length) out.push(h("p", {}, view.said ? "No sentence has all these words; try fewer, or their beginnings." : "No sentence of the source shares a word with the phrase."));
   if (view.places) out.push(h("ol", {class: "places"}, view.places.map(shown)), ...looking());
   return [...out, keys(), other()];

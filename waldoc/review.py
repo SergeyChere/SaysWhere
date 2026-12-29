@@ -44,7 +44,7 @@ CONFIRMS, DENIES, NOWHERE = ANSWERS = ("confirms", "does not confirm", "place no
 MEASURED = 20  # checks in a measurement, half of them with the places shown
 PACE = 600  # seconds of work that the counter looks back
 # A source may be about something else when two thirds of the others share more words with the phrase, by the beginnings of the
-# texts and by the whole; for an abstract, nine tenths by the beginnings. In 498 real papers 2% of the citations are marked wrongly.
+# texts and by the whole; for an abstract, nine tenths by the beginnings. corpus.py measures how often that is right.
 APART, FEW, BEGINNING = (2 / 3, 0.9), 10, 2000  # fewer sources than ten tell nothing
 SAME = 0.75  # how alike two readings of one phrase are at least, or of one entry (difflib): less may be another phrase
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
@@ -77,6 +77,18 @@ def closest(text: str, texts: dict[str, str]) -> str:
     for key in sorted(texts, key=lambda key: -len(want & keys(texts[key])))[:5]:
         best = max(best, (difflib.SequenceMatcher(None, text[:2000], texts[key][:2000], autojunk=False).ratio(), key))
     return best[1]
+
+
+def far(want: set[str], read: dict, key) -> list[int]:
+    """Whether the words of a phrase are further from one source than from most of the others: how many share more with it, and
+    of how many; [] if that says nothing. `read`: the words of each source, of its beginning and of the whole."""
+    out: list[list[int]] = []
+    for part in (0, 1):
+        some = {one: words[part] for one, words in read.items() if words[part]}
+        if key in some and len(some) >= FEW:
+            near = dict(zip(some, scores(want, list(some.values()))))
+            out.append([sum(score > near[key] for score in near.values()), len(some) - 1])
+    return out[-1] if out and all(above >= APART[len(out) == 1] * of for above, of in out) else []
 
 
 def unfound(item: dict) -> str:
@@ -394,14 +406,8 @@ class Document:
         """Whether a source may be about something else than a phrase that cites it: how many of the other sources read share
         more words with the phrase, and of how many; [] if it need not be. The phrase's other sources are left out, and so is
         every source in another language than the manuscript's, which shares no words with it whatever it says."""
-        beside, want, out = {one["source"] for one in self.checks(i)}, keys(self.claims[i]), []
-        read = {one: words for one in dict.fromkeys([key, *self.entries]) if (one == key or one not in beside) and (words := self._words(one))}
-        for part in (0, 1):
-            some = {one: words[part] for one, words in read.items() if words[part]}
-            if key in some and len(some) >= FEW:
-                near = dict(zip(some, scores(want, list(some.values()))))
-                out.append([sum(score > near[key] for score in near.values()), len(some) - 1])
-        return out[-1] if out and all(above >= APART[len(out) == 1] * of for above, of in out) else []
+        beside = {one["source"] for one in self.checks(i)}
+        return far(keys(self.claims[i]), {one: words for one in dict.fromkeys([key, *self.entries]) if (one == key or one not in beside) and (words := self._words(one))}, key)
 
     def _words(self, key: str) -> tuple:
         """The words of a source: of its beginning, which names its subject, and of the whole, if it was read whole; none of

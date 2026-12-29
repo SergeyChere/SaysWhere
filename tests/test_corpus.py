@@ -29,6 +29,18 @@ class CorpusTests(unittest.TestCase):
         self.assertEqual({kind: (count, shares[10]) for kind, (count, shares) in now.items()},
                          {corpus.ALL: (3, 66.7), corpus.RIGHT: (1, 100.0), corpus.WRONG: (2, 50.0), corpus.OPPOSITE: (1, 0.0)})
 
+    def test_the_hint(self):
+        """Every fifth paper of forty shares no word with the claims of the others: where it stands in the place of the cited
+        one, the hint does; where the right one stands, it does not."""
+        papers = [{"doc_id": n, "abstract": [f"Barley grows well in the wet field number {n}."] if n % 5 == 0 else [f"Aspirin lowered the risk of stroke in village number {n}."]} for n in range(40)]
+        claims = [{"claim": (f"In village {n} aspirin lowers the risk of stroke" if n % 5 else f"In field {n} barley grows well") + " [<|cit|>].", "cited_doc_ids": [n], "evidence": {}} for n in range(40)]
+        with tempfile.TemporaryDirectory() as folder:
+            for name, rows in {"corpus.jsonl": papers, "claims-dev.jsonl": [], "claims-test.jsonl": claims, "claims-train.jsonl": []}.items():
+                (Path(folder) / name).write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+            right, wrong = corpus.hinted(Path(folder))
+        self.assertEqual(right, 0.0)
+        self.assertTrue(5 < wrong < 35, wrong)  # 16 of 100, by lot
+
 
 if __name__ == "__main__":
     unittest.main()
