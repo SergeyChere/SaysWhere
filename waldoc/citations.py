@@ -60,6 +60,7 @@ GROUP = re.compile(SQUARE.pattern + r"|\(((?:[^()\n]|\([^()\n]*\)){1,600})\)")
 INTERVAL = re.compile(r"(?:\d\s?%\s(?:CI|CrI|HDI|(?:confidence|credible) intervals?)|\bIQR|[=\u2208\u2248])\s*[:=,]?\s*$")  # what stands before "[2, 9]" where it cites nothing
 # a year with a place of the source and no name before it: "(2017, Section 5.2)"; a figure or a table is the paper's own
 PART = re.compile(r"\s*,?\s*(?:pp?\.|pages?|sections?|sec\.|\u00a7+|chapters?|ch\.|theorem|lemma)\s*[A-Z]?\d", re.I)
+SHORT = re.compile(r"\s*(?:\([" + UP + r"][\w.&/-]*[" + UP + r"][\w.-]*\)|\[[" + UP + r"][\w.&/-]*[" + UP + r"][\w.-]*\])$")  # "World Health Organization (WHO)"
 PERIOD = re.compile(r"(?:" + DASH + r"|\s+to\s+)(?:(?:1[6-9]|20)?\d\d(?!\d)|present|now|today|ongoing|\u043d\. ?\u0432|\u043d\u0430\u0441\u0442)", re.I)  # "(2010-2014)", behind its first year
 IBID = re.compile(r"\s*(?:see\s+|\u0441\u043c\.\s+)?(?:ibid(?:em)?\b\.?|\u0442\u0430\u043c \u0436\u0435\b|\u0442\u0430\u043c \u0441\u0430\u043c\u043e\b)\.?", re.I)
 PROSE = re.compile(r"\b(?:refs?\b\.?|references?|citations?|\u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a(?:\u0438|\u0430|\u0435)?)\s+(?:nos?\.?\s*|\u2116\s*)?(" + NUMBER + "(?:(?:" + DASH + r"|\s*,\s*(?:and\s+)?|\s+(?:and|&|to|\u0438)\s+)" + NUMBER + ")*)", re.I)
@@ -122,11 +123,11 @@ def names_that_are_words(entry: str) -> set[str]:
 
 def names_before(text: str, stop: int, start: int = 0, known: frozenset | set = frozenset()) -> list[tuple[str, int, int]]:
     """The names that end right before a place of the text, each with where it begins and ends: "Smith", "Smith and Lee",
-    "J. Smith, K. Lee, et al.", "van der Berg", "World Health Organization"; none if something else stands there."""
+    "J. Smith, K. Lee, et al.", "van der Berg", "World Health Organization [WHO]"; none if something else stands there."""
     start = max(start, stop - 200)
     before = re.sub(r"['\u2019]s?$", "", text[start:stop].rstrip(" ,(["))
     others = re.search(r"[\s,]*" + ET_AL + r"$", before)
-    before = before[:others.start()] if others else before
+    before = SHORT.sub("", before[:others.start()] if others else before)
     taken: list[re.Match] = []
     held: list[re.Match] = []  # small words and commas, kept only when a name stands before them
     for token in reversed(list(re.finditer(r"[^\s,;()\[\]]+|[,;()\[\]]", before))):
@@ -667,7 +668,7 @@ class Parser:
             if not names and PART.match(said.lstrip(), year.end()):  # "(2017, Section 5.2)", the name a sentence back
                 fit = [n for n, one in enumerate(self.known) if (one.year == year[1] if one.year else any(y == year[1] for y, _ in one.years))]
                 add(*m.span(), "named", [{"found": fit if len(fit) < 9 else [], "unsure": True}], closed=True)
-            if names and not re.search(r"[^\s'\u2019s]", re.sub(ET_AL, "", self.text[names[-1][2]:m.start()])):
+            if names and not re.search(r"[^\s'\u2019s]", SHORT.sub("", re.sub(ET_AL, "", self.text[names[-1][2]:m.start()]).rstrip())):
                 items = self.years(names, said, shift)
                 if any(item["found"] for item in items) or (
                         re.fullmatch(r"[\s\w,.\u2013:-]*", said) and not PERIOD.match(said.lstrip(), year.end()) and self.by_authors(self.text[names[0][1]:m.start()])):

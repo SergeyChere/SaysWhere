@@ -258,6 +258,15 @@ class NameTests(unittest.TestCase):
             self.assertEqual(names(written + listed), want, written)
 
 
+    def test_an_organisation_with_its_abbreviation(self):
+        """As APA and others write it where it is cited first."""
+        listed = ("\n\nReferences\n\nAmerican Tensor Association. (2020). Manual of tensors. The Association.\nMoor, P. (2009). Glass. J Test, 3, 1-9.\n"
+                  "R Special Interest Group on Rows, Will, H., & Kuhn, K. (2021). A table interface. https://example.org/d\nWorld Tensor Organization. (2020). Guidelines on tensors. Oslo.\n")
+        for said, want in (("It is so (World Tensor Organization [WTO], 2020).", ["World"]), ("It is so (World Tensor Organization (WTO), 2020).", ["World"]), ("World Tensor Organization (WTO) (2020) says so.", ["World"]),
+                           ("The World Tensor Organization\u2019s [WTO] (2020) list.", ["World"]), ("It is so (Moor, 2009; American Tensor Association [ATA], 2020).", ["Moor", "American"]),
+                           ("It is so (R Special Interest Group on Rows (R-SIG) et al., 2021; Moor, 2009).", ["R", "Moor"]), ("It is so (Zuse Tensor Group (ZTG), 2011).", ["unknown: "])):
+            self.assertEqual(names(said + listed), want, said)
+
     def test_the_years_of_a_grant(self):
         """A span of years behind a name is no citation, unless the list has it."""
         for said in ("The town paid for it (Grant DE1401013 (2014\u20132019)).", "We thank the Low and High Fund (2021\u2013present), Contract 66001-10-C-2008 (2010\u20132014) and Intellectual Tensors (2019 to 2021).",
