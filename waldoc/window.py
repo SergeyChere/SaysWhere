@@ -39,7 +39,8 @@ from .review import Home
 PAGE, LOGO = Path(__file__).with_name("window.html"), Path(__file__).with_name("logo.png")
 PORT = 8425
 MOST = 200_000_000  # bytes of a file
-KINDS = {"pdf": "application/pdf", "text": "text/plain; charset=utf-8"}
+KINDS = {"pdf": "application/pdf", "text": "text/plain; charset=utf-8", "html": "text/html"}
+SANDBOX = ("Content-Security-Policy", "sandbox; default-src 'none'; style-src 'unsafe-inline'")  # a page that the person saved runs no program here, and loads nothing
 HEADERS = (("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"), ("Cross-Origin-Resource-Policy", "same-origin"))
 POLICY = ("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; "
                                      "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
@@ -212,7 +213,7 @@ class Handler(BaseHTTPRequestHandler):
                 document.phrase_at(int(query["page"]), float(query["x"]), float(query["y"])) or {},
                 "pages": lambda: (documents.picture(document.data, int(key), min(4000, max(200, int(query.get("width", 1200))))), "image/png"),
                 "files": lambda: ((document.folder / "given" / f"{key}.file").read_bytes(),
-                                  KINDS.get(document.given[key]["kind"], "application/octet-stream")) if key in document.given else None,
+                                  KINDS.get(document.given[key]["kind"], "application/octet-stream"), *([SANDBOX] if document.given[key]["kind"] == "html" else [])) if key in document.given else None,
                 "report": lambda: (report(document).encode("utf-8"), "text/html; charset=utf-8")}.get(what)
         return does() if does else None
 

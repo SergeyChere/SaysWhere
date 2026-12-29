@@ -98,6 +98,18 @@ class PlaceTests(unittest.TestCase):
         self.assertEqual((first["page"], "named" in first), (0, True))  # though another page is closer to the phrase
         self.assertTrue(is_it(item, "Aspirin and stroke: a trial") and not is_it(item, "Soil acidity and the growth of barley"))
 
+    def test_a_page_that_the_person_saved(self):
+        """It is read as a page of the web is, whatever its name says and in the encoding that it names."""
+        page = ("<!-- saved -->\n<!DOCTYPE html><html><head><title>A trial</title><meta charset=\"windows-1251\"><script>var hidden = 'aspirin and stroke';</script></head><body>"
+                "<nav>Menu Home</nav><p>\u0410\u0441\u043f\u0438\u0440\u0438\u043d \u0441\u043d\u0438\u0436\u0430\u0435\u0442 <b>\u0440\u0438\u0441\u043a</b>.</p><p>Aspirin lowered it by a <i>fifth</i>.<sup>3</sup></p></body></html>").encode("cp1251")
+        for name in ("saved.html", "saved.HTM", "saved"):
+            item = from_file(name, page)
+            self.assertEqual([one["text"].rstrip(GAP) for one in item["sentences"]], ["\u0410\u0441\u043f\u0438\u0440\u0438\u043d \u0441\u043d\u0438\u0436\u0430\u0435\u0442 \u0440\u0438\u0441\u043a.", "Aspirin lowered it by a fifth."])
+            self.assertEqual((item["kind"], item["file"], "url" in item, item["sentences"][1]["relays"]), ("html", name, False, True))
+        self.assertEqual(from_file("plain.txt", b"If a < b, the <p> of the test is small.")["kind"], "text")
+        with self.assertRaisesRegex(ValueError, "no text in it"):
+            from_file("empty.html", b"<html><body><script>1</script></body></html>")
+
     def test_a_place_that_passes_on_what_another_work_found(self):
         """A sentence that carries a reference of its own, in the forms that journals print; also where the reader left the
         number out."""

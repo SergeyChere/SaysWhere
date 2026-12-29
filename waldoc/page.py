@@ -210,6 +210,15 @@ def parse_text(text: str) -> Page:
     return Page(text.split("\n", 1)[0][:200], text, {})
 
 
-def sniff_charset(head: bytes) -> str | None:
-    m = re.search(rb"<meta[^>]+charset=[\"']?([A-Za-z0-9_\-]+)", head[:4096], re.I)
-    return m.group(1).decode("ascii", "replace") if m else None
+def is_html(name: str, data: bytes) -> bool:
+    """Whether a file is a page that a person saved, by its name or by how it begins."""
+    return name.lower().endswith((".html", ".htm", ".xhtml")) or bool(re.match(rb"(?:\xef\xbb\xbf)?\s*(?:<\?xml[^>]*>\s*|<!--.*?-->\s*)*<(?:!doctype\s+html|html)\b", data[:4096], re.I | re.S))
+
+
+def decoded(data: bytes, charset: str = "") -> str:
+    """The bytes of a page as text, in the encoding that its server or the page itself names."""
+    named = re.search(rb"<meta[^>]+charset=[\"']?([A-Za-z0-9_\-]+)", data[:4096], re.I)
+    try:
+        return data.decode(charset or (named[1].decode("ascii") if named else "utf-8"), "replace")
+    except LookupError:
+        return data.decode("utf-8", "replace")

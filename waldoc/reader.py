@@ -23,6 +23,7 @@ from urllib.parse import quote, urlsplit
 
 from . import citations, documents
 from .fetch import RANK, Web, clean
+from .page import decoded, is_html, parse_html
 from .sentences import GAP, QUOTED, REF, TOKEN, key_of, keys, marks, plainly, relays, scores, sentence_spans
 from .works import Works, sent, words
 
@@ -139,7 +140,14 @@ def jump(sentences: list[dict], i: int, want: set[str]) -> str:
 
 def from_file(name: str, data: bytes) -> dict:
     """A source that the person gave as a file: its sentences, each of a PDF with its page, and the numbers printed on
-    the pages. A gap stands where the reader of files changed something: a raised number, a word joined at a line's end."""
+    the pages. A gap stands where the reader of files changed something: a raised number, a word joined at a line's end. A
+    page that the person saved is read as one of the web is."""
+    given = {"where": "a file you gave", "file": name}
+    if is_html(name, data):
+        text = parse_html(decoded(data)).text
+        if not text.strip():
+            raise documents.DocumentError(f"{name}: no text in it")
+        return {key: value for key, value in as_text({"outcome": "read", "text": text, "url": ""}, "full text").items() if key != "url"} | {**given, "kind": "html", "numbers": []}
     reading = documents.read(name, data)
     text, pages, last = [], [], None
     for i, letter in enumerate(reading.text if reading.at else ""):
@@ -152,7 +160,7 @@ def from_file(name: str, data: bytes) -> dict:
         pages.append(reading.places[place][0] if place >= 0 else -1)
         last = place
     kind = "pdf" if reading.pages else "docx" if data[:4] == b"PK\x03\x04" else "text"
-    return {"outcome": "read", "cut": CUT, "part": "full text", "where": "a file you gave", "file": name, "kind": kind, "numbers": reading.numbers,
+    return {"outcome": "read", "cut": CUT, "part": "full text", **given, "kind": kind, "numbers": reading.numbers,
             "sentences": cut("".join(text) or reading.text, pages, entries(reading)),
             "sha256": hashlib.sha256(reading.text.encode("utf-8")).hexdigest()}
 

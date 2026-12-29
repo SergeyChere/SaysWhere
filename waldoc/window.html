@@ -576,7 +576,7 @@ function other() {  // the way by hand, for any case
     h("p", {class: "note"}, h("button", {onclick: file}, at.source ? "Give the source as a file" : "Give it as a file"), " or drop a PDF, a Word file or text here. ",
       at.source && (at.mine || view.given || view.work) && h("button", {onclick: forget}, view.given ? "Take the file back" : "Forget my choice")));
 }
-function file() { const pick = h("input", {type: "file", accept: ".pdf,.docx,.txt,.md,.html", onchange: () => pick.files[0] && give(pick.files[0])}); pick.click(); }
+function file() { const pick = h("input", {type: "file", accept: ".pdf,.docx,.txt,.md,.html,.htm", onchange: () => pick.files[0] && give(pick.files[0])}); pick.click(); }
 function sources() {  // the whole list, checked in the background
   const rows = Object.entries(paper.sources), bad = rows.filter(([key]) => (now.sources[key] || {wrong: []}).wrong.length);
   const hand = rows.filter(([key]) => (now.sources[key] || {}).unfound);  // no reproach: most of them are books and the like

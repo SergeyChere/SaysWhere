@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
 from . import __version__
-from .page import Page, parse_html, parse_text, sniff_charset
+from .page import Page, decoded, parse_html, parse_text
 from .policy import Rules, robots_from, tdm_from
 
 TEXT_TYPES = ("text/html", "application/xhtml+xml", "text/plain")
@@ -247,11 +247,7 @@ class Web:
     @staticmethod
     def _parse(answer: Answer, kind: str) -> Page:
         named = (part.strip().partition("=") for part in answer.headers.get("content-type", "").split(";")[1:])
-        charset = next((value.strip("\"' ") for key, _, value in named if key.lower() == "charset"), None) or sniff_charset(answer.body) or "utf-8"
-        try:
-            text = answer.body.decode(charset, "replace")
-        except LookupError:
-            text = answer.body.decode("utf-8", "replace")
+        text = decoded(answer.body, next((value.strip("\"' ") for key, _, value in named if key.lower() == "charset"), ""))
         return parse_text(text) if kind == "text/plain" else parse_html(text)
 
 

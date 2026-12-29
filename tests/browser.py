@@ -138,9 +138,21 @@ def main(pictures: str) -> None:
 
         page.locator(f'i[data-phrase="{page.evaluate("checks[2].phrase")}"]').first.click()
         until("view && view.outcome === 'closed'")
+        (folder / "saved.html").write_text("<!DOCTYPE html><title>Saved</title><script>document.title = 'It ran'</script>" + FILLER * 30 + "<p>Walking every day helped them to recover.</p>" + FILLER * 9, encoding="utf-8")
         with page.expect_file_chooser() as chooser:
             page.locator("button", has_text="Give the file").first.click()
+        chooser.value.set_files(str(folder / "saved.html"))
+        until("view && view.given && view.places")
+        with chrome.expect_page() as other:
+            page.keyboard.press("Enter")
+        time.sleep(1.5)
+        assert (other.value.title(), other.value.evaluate("scrollY") > 500) == ("Saved", True), (other.value.title(), other.value.url)
+        seen("a saved page", other.value)
+        other.value.close()
+        with page.expect_file_chooser() as chooser:
+            page.locator("button", has_text="Give the source as a file").first.click()
         chooser.value.set_files(str(folder / "poe.pdf"))
+        until("view && view.places && view.places[0].opens.includes('.pdf')")
         until("view && view.given && view.places")
         assert "page=2&:~:text=" in page.locator("li.on a").get_attribute("href")
         seen("file given")

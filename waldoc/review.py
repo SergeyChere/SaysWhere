@@ -420,7 +420,7 @@ class Document:
         around = [" ".join(one["text"].replace(GAP, "") for one in sentences[a:b]) for a, b in ((max(0, n - 2), n), (n + 1, n + 3))]
         words = jump(sentences, n, want)
         if file:  # a file that the person gave; a DOCX is opened by no browser
-            opens = f"{file}#page={place['page'] + 1}&{words}".rstrip("&") if "page" in place else f"{file}#{words}" if item["kind"] == "text" else ""
+            opens = f"{file}#page={place['page'] + 1}&{words}".rstrip("&") if "page" in place else f"{file}#{words}" if item["kind"] in ("text", "html") else ""
         else:
             opens = f"{item['url'].split('#')[0]}#{words}".rstrip("#")
         number = item["numbers"][place["page"]] if "page" in place and item.get("numbers") else ""

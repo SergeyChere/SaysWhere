@@ -577,6 +577,13 @@ class WindowTests(ReviewCase):
         self.ask(f"{at}/file?phrase={i}&source={one['source']}&cite={one['cite']}", b"A text of plain words, long enough.", name="a.txt")
         status, body, headers = self.ask(f"{at}/files/{one['source']}/a.txt")
         self.assertEqual((status, body, headers["Content-Type"]), (200, b"A text of plain words, long enough.", "text/plain; charset=utf-8"))
+        saved = b"<!DOCTYPE html><html><body><script>alert(1)</script><p>Aspirin lowers the risk of stroke, says this page.</p></body></html>"
+        self.ask(f"{at}/file?phrase={i}&source={one['source']}&cite={one['cite']}", saved, name="saved.html")
+        place = json.loads(self.ask(f"{at}/view?phrase={i}&source={one['source']}")[1])["places"][0]
+        self.assertEqual((place["text"], place["opens"].split("#")[0]), ("Aspirin lowers the risk of stroke, says this page.", f"{at}/files/{one['source']}/saved.html"))
+        with urllib.request.urlopen(urllib.request.Request(self.base + place["opens"].split("#")[0], headers={"Cookie": self.cookie}), timeout=20) as answer:
+            self.assertEqual((answer.read(), answer.headers["Content-Type"]), (saved, "text/html"))
+            self.assertTrue(any(rule.startswith("sandbox; default-src 'none'") for rule in answer.headers.get_all("Content-Security-Policy")))  # no program in it runs
         self.assertIn(b"Citations of my paper.pdf", self.ask(at + "/report")[1])
         for path, body, status in (("/api/documents/0123456789abcdef", None, 404), (at + "/nothing", None, 404), (at + "/view?phrase=999&source=x", None, 400), (at + "/pages/99", None, 400),
                                    (at + "/answer", {"phrase": i, "source": one["source"], "answer": "maybe"}, 400), (at + "/choose", {"phrase": i, "said": ""}, 400), ("/api/settings", {"email": "nobody"}, 400), ("/api/settings", {"email": "\u0438@b.cd"}, 400)):
