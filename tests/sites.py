@@ -94,9 +94,9 @@ Nobody was asked to pay for the tablets, and the family doctors kept the lists o
 family twice a year. The effect was the same in men and in women, and in those who had smoked. The dose was <inline-formula>x</inline-formula> a day.</p></sec></body>
 <back><ref-list><ref id="b1"><mixed-citation>An older trial.</mixed-citation></ref></ref-list></back></article>"""
 TEI = """<?xml version="1.0"?><TEI xmlns="http://www.tei-c.org/ns/1.0"><teiHeader><fileDesc><titleStmt><title level="a" type="main">A study whose open copy is a file</title></titleStmt>
-<sourceDesc><biblStruct><title level="j">A journal</title></biblStruct></sourceDesc></fileDesc><profileDesc><abstract><div><p>We asked who walks.</p></div></abstract></profileDesc></teiHeader>
-<text><body><div><head n="1">Results</head><p>Walking for half an hour a day helped many people to recover their speech <ref type="bibr" target="#b0">[1]</ref>, as Poe <ref type="bibr" target="#b1">(2018)</ref>
-had said, see Figure <ref type="figure" target="#f0">2</ref>.</p><formula>x = 1 (3)</formula></div><figure><head>Fig. 2</head><figDesc>Not text.</figDesc></figure><note place="foot">Nor is this.</note></body>
+<sourceDesc><biblStruct><title level="j">A journal</title></biblStruct></sourceDesc></fileDesc><profileDesc><abstract><div><p><s>We asked who walks.</s></p></div></abstract></profileDesc></teiHeader>
+<text><body><div><head n="1">Results</head><p><s>Walking for half an hour a day helped many people to recover their speech <ref type="bibr" target="#b0">[1]</ref>, as Poe <ref type="bibr" target="#b1">(2018)</ref>
+had said, see Figure <ref type="figure" target="#f0">2</ref>.</s><s>They were asked in Lyon <ref type="bibr" target="#b0">[1]</ref>.</s><s coords="1,72.0,9.0">Nobody was asked twice.</s></p><formula>x = 1 (3)</formula></div><figure><head>Fig. 2</head><figDesc>Not text.</figDesc></figure><note place="foot">Nor is this.</note></body>
 <back><div type="references"><listBibl><biblStruct><title>An older study</title></biblStruct></listBibl></div></back></text></TEI>"""
 ATOM = """<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><id>http://arxiv.org/abs/2104.12345v6</id>
 <title>Fact or Fiction: Verifying Scientific Claims</title><published>2020-04-30T00:00:00Z</published><author><name>David Wadden</name></author>

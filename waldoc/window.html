@@ -497,11 +497,13 @@ function check() {
   if (!view) return [...out, h("p", {class: "note"}, "\u2026")];
   out.push(h("p", {class: "claim"}, view.head && h("span", {class: "head"}, view.head), view.text));
   if (!at.source) return [...out, ...untied()];
-  out.push(h("p", {class: "entry"}, view.label && `[${view.label}] `, view.entry, view.work && h("div", {}, h("b", {}, "By your choice: "), view.work)));
+  out.push(h("p", {class: "entry"}, view.label && `[${view.label}] `, view.entry, view.work && h("div", {}, h("b", {}, "By your choice: "), view.work), view.called && h("div", {}, `The work: \u201c${view.called}\u201d`)));
   if (view.alone) return [...out, h("p", {}, link()), keys()];
   out.push(...(view.wrong || []).map((what) => h("p", {class: "bad"}, "\u26a0 ", what)));
   out.push(...(view.notices || []).filter((one) => !(view.wrong || []).some((what) => what.startsWith(one.label))).map((one) => h("p", {class: "note"}, `${one.label} ${one.date}`)));
-  if (view.unfound) out.push(h("p", {class: "note"}, `${view.unfound}.`));
+  if (view.near) out.push(h("p", {}, `Not found as it is written. ${view.near.says}. `, h("button", {onclick: () => choose({said: view.near.doi})}, "Take it as the source"), " ",
+    h("a", {href: `https://doi.org/${encodeURI(view.near.doi)}`, ...away}, "Look at it first")));
+  else if (view.unfound) out.push(h("p", {class: "note"}, `${view.unfound}.`));
   if (view.doubt) out.push(h("p", {class: "bad"}, view.doubt));
   if (view.page) out.push(h("p", {class: "note"}, `The author names page ${view.page}. ${view.on ? "The places on it come first." : ""}`));
   if (view.state === "waiting" || view.state === "reading") out.push(h("p", {class: "note"}, view.title && `\u201c${view.title}\u201d. `, "The source is being read, before all the others\u2026"));
@@ -579,7 +581,7 @@ function other() {  // the way by hand, for any case
     oninput: () => { typed = field.value; fits = null; under.replaceChildren(...fitting().map(entry)); },
     onkeydown: (e) => { if (e.key === "Enter" && typed.trim()) choose({said: typed}); if (e.key === "Escape") field.blur(); }});
   return h("div", {class: "other"}, h("label", {for: "other"}, at.source ? "Another source, or the right DOI of this one" : "Its source"), field, under,
-    h("p", {class: "note"}, h("button", {onclick: file}, at.source ? "Give the source as a file" : "Give it as a file"), " or drop a PDF, a Word file or text here. ",
+    h("p", {class: "note"}, h("button", {onclick: file}, at.source ? "Give the source as a file" : "Give it as a file"), " or drop a PDF, a Word file or text here", at.source ? ", a whole book as well: all phrases that cite it will use it. " : ". ",
       at.source && (at.mine || view.given || view.work) && h("button", {onclick: forget}, view.given ? "Take the file back" : "Forget my choice")));
 }
 function file() { const pick = h("input", {type: "file", accept: ".pdf,.docx,.txt,.md,.html,.htm", onchange: () => pick.files[0] && give(pick.files[0])}); pick.click(); }
@@ -588,12 +590,13 @@ function sources() {  // the whole list, checked in the background
   const hand = rows.filter(([key]) => (now.sources[key] || {}).unfound);  // no reproach: most of them are books and the like
   const open = rows.filter(([key]) => (now.sources[key] || {}).unreached).length;
   const state = (one) => one.state !== "done" ? "being looked up" : one.outcome === "read" ? PARTS[one.part] || "your file" : one.outcome === "not-found" ? "" :
-    one.outcome === "address" ? "a web address, not opened yet" : one.outcome === "unasked" ? "described in the text, not looked up" : "its text could not be opened";
+    one.outcome === "address" ? "a web address, not opened yet" : one.outcome === "unasked" ? "described in the text, not looked up" :
+    one.outcome === "not-asked" ? "not looked up, for it does not look like a reference: check it by hand" : "its text could not be opened";
   const row = ([key, one]) => { const about = now.sources[key] || {state: "", wrong: []};
     const cited = checks.find((check) => check.source === key) || checks.find((check) => (check.choose || []).includes(key)), named = !cited && one.named;
     const tied = cited ? !cited.source && "a citation that is not resolved may mean it" : named ? `no citation was tied to it, though its name stands in the text${named.page >= 0 ? `, page ${named.page + 1}` : ""}` : "not cited in the text";
     return h("button", {onclick: () => cited ? go(cited) : named ? meet(named.phrase) : say("Neither a citation of it nor its author's name was found in the text")}, one.label && `[${one.label}] `, one.text,
-      h("div", {class: "note"}, [state(about), about.unreached && `not fully checked: ${about.unreached}`, tied].filter(Boolean).join("; ")), about.wrong.map((what) => h("div", {class: "bad"}, "\u26a0 ", what))); };
+      h("div", {class: "note"}, [about.called && `\u201c${about.called}\u201d`, state(about), about.near, about.unreached && `not fully checked: ${about.unreached}`, tied].filter(Boolean).join("; ")), about.wrong.map((what) => h("div", {class: "bad"}, "\u26a0 ", what))); };
   return [h("h3", {}, bad.length ? `Something is wrong with these: ${bad.length} of ${rows.length}` : `${rows.length} sources${now.read < now.of ? ", still being checked" : open ? "" : ", nothing wrong found"}`),
     open ? h("p", {class: "bad"}, `${open} could not be fully checked, for a service did not answer. waldoc asks again by itself.`) : "",
     waiting().length ? h("p", {}, "Not looked up, for no list has them: ", all(`${waiting().length} described in the text`), ".") : "",

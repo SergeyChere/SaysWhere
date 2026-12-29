@@ -229,6 +229,23 @@ class ReaderTests(unittest.TestCase):
         nothing = self.look("Nobody N. A book that no one registered anywhere at all. 1950.")
         self.assertEqual((nothing["outcome"], nothing["why"]), ("not-found", "not at Crossref"))
 
+    def test_what_has_no_stops(self):
+        """A table or a list that a file gives as one line of text: too long to be shown as a sentence, it is shown in parts, each on
+        its own page. Nothing that was read is left out in silence."""
+        cells = [f"antibody{n} rabbit 1:{n}" for n in range(400)]
+        text = "The table lists what was used.\n" + "; ".join(cells) + "\nNobody was asked twice."
+        pages = [int(k > 5000) for k in range(len(text))]
+        parts = cut(text, pages)
+        self.assertEqual([parts[0]["text"], parts[-1]["text"]], ["The table lists what was used.", "Nobody was asked twice."])
+        self.assertEqual(" ".join(one["text"] for one in parts[1:-1]), "; ".join(cells))
+        self.assertLess(max(len(one["text"]) for one in parts), 501)
+        self.assertTrue(all(one["text"].endswith(";") for one in parts[1:-2]), [one["text"][-20:] for one in parts[1:-2]])
+        self.assertEqual({one["page"] for one in parts}, {0, 1})
+        self.assertEqual([one["text"] for one in find("antibody399", parts)][0][-24:], "antibody399 rabbit 1:399")
+        self.assertEqual([len(one["text"]) for one in cut("A" * 1600)], [500, 500, 500, 100])  # no word ends in it
+        long = ("It was a long sentence of a law, " * 40)[:-2] + "."
+        self.assertEqual([one["text"] for one in cut(long)], [long])  # as long as it may be
+
     def test_a_text_that_openalex_keeps(self):
         """Where no open page can be read, with the person's key: what GROBID has read out of an open PDF. Not where the paper's
         site keeps programs out, unless the licence is open; and when the free allowance of a day is used up, it says so."""
@@ -238,7 +255,7 @@ class ReaderTests(unittest.TestCase):
         self.reader.works = self.services.works(openalex_key="a-key")
         kept = self.look(entry)
         self.assertEqual([kept[k] for k in ("outcome", "part", "where", "url")], ["read", "full text", "OpenAlex, out of its PDF", self.site.base + "/open.pdf"])
-        self.assertEqual([(one["text"][:19], one.get("relays", False)) for one in kept["sentences"]], [("We asked who walks.", False), ("Walking for half an", True)])
+        self.assertEqual([(one["text"][:19], one.get("relays", False)) for one in kept["sentences"]], [("We asked who walks.", False), ("Walking for half an", True), ("They were asked in ", True), ("Nobody was asked tw", False)])
         self.services.failing = {"/openalex/works/https": [400]}  # it does not know one of the fields that are asked for
         self.assertEqual(self.look(entry)["outcome"], "only-pdf")
         self.services.failing = {"/content/": [429]}

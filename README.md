@@ -67,11 +67,13 @@ manuscript are closer, so with yours it will be wrong more often.
 
 At the top stands what could be read of the sources: "full text 15, abstract 6, web page 4, no text 19". Pale phrases have a
 source that could not be opened: open the paper yourself, or give its file, and the places are looked for in
-it. A dotted frame is a citation that could not be tied to a source. You can click any phrase and name its source: a number or a
+it. A book will do as well: drop its PDF once, and every phrase that cites it has it; one of 800 pages is read in half a
+minute. A dotted frame is a citation that could not be tied to a source. You can click any phrase and name its source: a number or a
 name from the list, a DOI, an address, a title, or a file. "References" shows what is wrong with the entries themselves: a DOI
 that does not exist or leads to another work, a retraction; when a service does not answer, it says so and asks again. What was
 only not found stands apart from that: many books, reports and web sites are neither at Crossref nor at OpenAlex, and it says
-nothing against them. "Report" is your own answers, ready to print or to copy:
+nothing against them. Where Crossref has a work with the same title and another year or first author, you are told: the entry may
+have a slip. "Report" is your own answers, ready to print or to copy:
 
 ![The report: what is wrong with the references, what the source does not confirm, what was not looked at](docs/report.png)
 

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from html import escape
 
-from .review import ANSWERS, CONFIRMS, DENIES, NOWHERE, Document, unfound, wrong_with
+from .review import ANSWERS, CONFIRMS, DENIES, NOWHERE, Document, near, unfound, wrong_with
 from .sentences import short
 
 UNTIED, CLOSED, OPEN = "untied", "closed", "open"
@@ -54,9 +54,12 @@ def report(document: Document) -> str:
     if wrong:
         out += [f"<h2>Something is wrong with the reference itself: {len(wrong)}</h2><ol>",
                 *(f"<li>{escape(short(text, 400))}<br><b>{escape('; '.join(what))}</b></li>" for text, what in wrong), "</ol>"]
-    if by_hand := [one["text"] for key, one in document.sources.items() if unfound(document.item(key))]:
+    if by_hand := [(one["text"], near(item)) for key, one in document.sources.items() if unfound(item := document.item(key))]:
         out += [f"<h2>Not found at Crossref: check by hand: {len(by_hand)}</h2>", "<p class=of>That says nothing against them: many books, reports and web sites are not there.</p><ol>",
-                *(f"<li>{escape(short(text, 400))}</li>" for text in by_hand), "</ol>"]
+                *(f"<li>{escape(short(text, 400))}{f'<br><b>{escape(other)}.</b>' if other else ''}</li>" for text, other in by_hand), "</ol>"]
+    if unasked := [one["text"] for key, one in document.sources.items() if document.item(key).get("outcome") == "not-asked"]:
+        out += [f"<h2>Not looked up, for it does not look like a reference: {len(unasked)}</h2>", "<p class=of>Nothing of it was sent out, since it may be the manuscript's own text. Check it by hand.</p><ol>",
+                *(f"<li>{escape(short(text, 400))}</li>" for text in unasked), "</ol>"]
     if unknown := [one["text"] for key, one in document.sources.items() if document.item(key).get("unreached")]:
         out += [f"<h2>Not fully checked, for a service did not answer: {len(unknown)}</h2><ol>", *(f"<li>{escape(short(text, 400))}</li>" for text in unknown), "</ol>"]
     for group, title in GROUPS.items():

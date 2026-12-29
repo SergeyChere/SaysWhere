@@ -58,8 +58,8 @@ The best kinds of text are asked for first, and the first one that is there is t
 
 A work without a number is looked up at Crossref by the words of its entry. Of the five works that Crossref names at most, one is
 taken only if nearly all the words of its title stand in the entry, together with its first author and its year, or if author,
-journal, year, volume and first page all agree. A number that leads to another work than the entry describes is told to the
-reviewer, and so is a retraction.
+journal, year, volume and first page all agree. One that has the title and another author or year is not taken, and the reviewer is
+told of it: the entry may have a slip. So is a number that leads to another work than the entry describes, and a retraction.
 
 What a site does not let programs read (robots.txt, TDMRep) is not taken by another door either, unless its licence is open.
 

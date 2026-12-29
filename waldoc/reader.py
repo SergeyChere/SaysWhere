@@ -25,12 +25,12 @@ from urllib.parse import quote, urlsplit
 from . import citations, documents
 from .fetch import RANK, Web, clean
 from .page import decoded, is_html, parse_html
-from .sentences import GAP, QUOTED, REF, TOKEN, key_of, keys, marks, plainly, relays, scores, sentence_spans
+from .sentences import GAP, QUOTED, REF, TOKEN, in_parts, key_of, keys, marks, plainly, relays, scores, sentence_spans
 from .works import Works, sent, words
 
 PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
 LIKELY = {10: 63, 20: 77, "wrong": 55}  # of 100 phrases, so many have the right sentence among the first ten and the first twenty; and of those that have the source wrong, among the first ten (corpus.py)
-CUT = 4  # the way a source is looked for and cut into sentences: what an older waldoc has kept of it, a text or none, is asked for anew
+CUT = 5  # the way a source is looked for and cut into sentences: what an older waldoc has kept of it, a text or none, is asked for anew
 AT_ONCE = 64  # sources in work at once; most of them wait for their turn at a service or a site
 WORDS = (5, 8)  # the words by which the browser finds a place on a page
 MARKS = "\"'\u201c\u201d\u2018\u2019(),;:."
@@ -41,7 +41,7 @@ WHOLE = 8000  # characters: a page of a paper with less text than this is not th
 # what a paper says of its licence, and not of its subject
 LEGAL = re.compile(r"\bdistributed under the terms\b|\bunder the terms (?:and conditions )?of the creative commons\b|\bthis is an open[- ]access article\b|\ball rights reserved\b|"
                    r"\bprovided the original (?:work|author)|^\s*licen[cs]e\s*:|^\s*(?:\u00a9|copyright\b.{0,12}\b(?:19|20)\d\d)", re.I)
-ABOUT = ("ids", "title", "found", "why", "by", "other", "notices", "retracted", "link", "unreached", "openalex")  # told of a work
+ABOUT = ("ids", "title", "found", "why", "near", "by", "other", "notices", "retracted", "link", "unreached", "openalex")  # told of a work
 ARXIV = "https://arxiv.org/html/"
 HOMEPAGE = "https://github.com/SergeyChere/waldoc"  # it signs the requests to the sites of papers: one may be the author's, who need not know who reads
 # an address, also one that leaves out how it begins: "oeis.org/A000045"; small letters only, so that "J.Org.Chem." is none
@@ -56,7 +56,7 @@ def cut(text: str, pages: list[int] | None = None, skip: frozenset | set = froze
     out."""
     out, at, marked = [], 0, marked or marks(text)
     for n, line in enumerate(text.split("\n")):
-        for a, b in sentence_spans(line) if n not in skip else ():
+        for a, b in [part for span in sentence_spans(line) for part in in_parts(line, *span)] if n not in skip else ():
             whole = " ".join(line[a:b].split())
             text = whole.replace(REF, GAP)
             if QUOTED[0] <= len(text.replace(GAP, "")) <= QUOTED[1] and not LEGAL.search(text):

@@ -44,6 +44,8 @@ PMID = re.compile(r"(?:\bPMID:?\s*|pubmed\.ncbi\.nlm\.nih\.gov/|ncbi\.nlm\.nih\.
 PMCID = re.compile(r"\bPMC\s?(\d{4,9})\b", re.I)
 # a line's end may leave a space inside a number
 ARXIV = re.compile(r"(?:\barXiv:\s*|arxiv\.org/(?:abs|pdf|html)/|10\.48550/arXiv\.)(\d{4}\.\s?\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\s?\d{7})", re.I)
+# what names a work and says nothing of it: an address, a number, and the day when somebody looked
+NAMES_ONLY = re.compile(r"https?://\S+|\b(?:doi:?\s*)?10\.\d{4,9}/\S+|\barXiv:\s*\S+|\bPMID:?\s*\d+|\bPMC\s?\d+|\b(?:available|accessed|retrieved|viewed|visited|online)\b[^.;()\[\]]*", re.I)
 RETRACTS = {"retraction", "withdrawal", "removal"}
 MAX_ANSWER = 20_000_000  # bytes of one answer of a service
 # What a paper's text is not: the numbers of references, tables, figures and long formulas; and what is printed with it, reviews,
@@ -198,7 +200,7 @@ def paper_text(xml: bytes) -> tuple[str, str]:
                 parts.append((inside or text_of(child)) + REF * cites(child))
             else:
                 parts.append(REF if cites(child) else GAP)
-            parts.append(child.tail or "")
+            parts.append(" " * (tei is not None and local(child) == "s") + (child.tail or ""))  # GROBID marks the sentences, and leaves out the space between them
         return "".join(parts)
 
     def paragraphs(element, out: list[str]) -> None:
@@ -248,11 +250,22 @@ def names(entry: str, author: str) -> bool:
     return bool(re.search(r"(?<!\w)" + re.escape(plainly(author)) + r"(?!\w)", plainly(entry)))
 
 
+def same_year(work: dict, entry: str) -> bool:
+    return not work["year"] or any(str(y) in entry for y in (work["year"] - 1, work["year"], work["year"] + 1))
+
+
 def same_people(work: dict, entry: str) -> bool | None:
     """Whether a reference names the first author of a work and its year, give or take one; None if no author is known."""
-    if not work["author"]:
-        return None
-    return (not work["year"] or any(str(y) in entry for y in (work["year"] - 1, work["year"], work["year"] + 1))) and names(entry, work["author"])
+    return same_year(work, entry) and names(entry, work["author"]) if work["author"] else None
+
+
+def slip(work: dict, entry: str) -> str:
+    """What a reference has otherwise than the work with its very title: "first author", "year" or both. "" for a work with
+    another title, or with one of a few words, which many have; and for one that agrees."""
+    want = words(PART.sub("", work["title"]))
+    if sum(len(w) > 3 for w in want) < 4 or len(want & words(entry)) < 0.9 * len(want) or same_people(work, entry) is not False:
+        return ""
+    return " and ".join(what for what, same in (("first author", names(entry, work["author"])), ("year", same_year(work, entry))) if not same)
 
 
 def same_place(work: dict, entry: str, known: bool = False) -> bool:
@@ -284,11 +297,12 @@ def in_latin(text: str) -> bool:
 def is_other(work: dict, entry: str) -> bool:
     """Whether a reference describes another work: neither the title nor the first author stands in it. A work whose title
     is kept in another alphabet than the reference cannot be told, nor one that a group signs without giving its title,
-    "ATLAS Collaboration, Phys. Lett. B 716 (2012) 1": the record names a person."""
+    "ATLAS Collaboration, Phys. Lett. B 716 (2012) 1": the record names a person. A number that stands alone describes none."""
     want, have, people = words(work["title"]), words(entry), same_people(work, entry)
     if GROUP.search(entry) and sum(w.isalpha() and len(w) > 4 for w in have - want - words(work.get("journal", ""))) < 5:
         return False
-    return len(have) >= 5 and people is not True and len(want & have) < 0.5 * len(want) and (people is False or len(want) >= 3) \
+    return len(have) >= 5 and sum(w.isalpha() for w in words(NAMES_ONLY.sub(" ", entry))) >= 2 and people is not True \
+        and len(want & have) < 0.5 * len(want) and (people is False or len(want) >= 3) \
         and in_latin(entry) == in_latin(work["title"])
 
 
@@ -395,7 +409,7 @@ class Works:
         work = {"ids": dict(ids), "title": "", "notices": [], "retracted": False, "found": True, "open": False, "abstract": ""}
         ids = work["ids"]
         if not ids:
-            item = self._look_up(entry, titled)
+            item = self._look_up(work, entry, titled)
             work["unreached"] = self.searches.trouble
             if item:
                 ids["doi"], work["by"] = str(item["DOI"]).lower(), item["by"]
@@ -416,9 +430,10 @@ class Works:
         work["link"] = work.get("link") or link_of(ids)
         return work
 
-    def _look_up(self, entry: str, titled: bool) -> dict | None:
+    def _look_up(self, work: dict, entry: str, titled: bool) -> dict | None:
         """The work of a reference that gives no identifier, if Crossref has one with nearly all the words of its title in
-        the reference, and its first author and year; or one with the same author, journal, year, volume and first page."""
+        the reference, and its first author and year; or one with the same author, journal, year, volume and first page. One that
+        has the title and another author or year is none, and is told ("near")."""
         if len(words(entry)) < 2:
             self.searches.state.trouble = ""
             return None
@@ -432,6 +447,10 @@ class Works:
             one = about(item)
             if not titled and same_people(one, entry) and same_place(one, entry):
                 return {**item, "by": "place"}
+        for item in items if not titled else ():
+            if differs := slip(one := about(item), entry):
+                work["near"] = {"doi": item["DOI"].lower(), "author": one["author"], "year": one["year"], "differs": differs}
+                break
         return None
 
     def _at_openalex(self, work: dict, entry: str, titled: bool) -> bool:

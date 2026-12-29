@@ -70,9 +70,10 @@ class ReviewCase(unittest.TestCase):
         return Home(self.services.works(), near_web(interval=0.0))
 
     def read(self, document, seconds: float = 10.0) -> None:
-        """Waits until every source is read."""
+        """Waits until every source is read, and until the reader's threads have ended: they write down what they have read after they
+        have shown it."""
         for _ in range(int(seconds / 0.02)):
-            if all(document.item(key)["state"] in ("done", "none") for key in document.sources):
+            if all(document.item(key)["state"] in ("done", "none") for key in document.sources) and not (document.owner.reader and document.owner.reader.workers):
                 return
             time.sleep(0.02)
         self.fail({key: document.item(key) for key in document.sources})
@@ -203,6 +204,50 @@ class ReviewTests(ReviewCase):
         self.assertEqual(again.view(book, one["source"])["outcome"], "not-found")
         with self.assertRaises(ValueError):
             paper.choose(walk, said=" ")
+
+    def test_a_slip_in_an_entry(self):
+        """Another year than the work with its very title has: the person sees both, in the check, in the list and in the report, and
+        may take the work with one press; nothing is said to be wrong."""
+        paper = self.home.add("a.txt", b"Barley grows in acid soils [1].\n\nReferences\n\n1. Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;3:44-50.\n")
+        self.read(paper)
+        i, one = self.check(paper, "Barley grows")
+        view, state, said = paper.view(i, one["source"]), paper.state()["sources"][one["source"]], "Crossref has a work with this title by Virtanen, 1999; the entry gives another year"
+        self.assertEqual((view["outcome"], view["wrong"], view["near"], state["near"]), ("not-found", [], {"doi": "10.1000/barley", "says": said}, said))
+        self.assertIn(f"1989;3:44-50.<br><b>{said}.</b></li>", report(paper))
+        paper.choose(i, one["source"], one["cite"], said=view["near"]["doi"])
+        self.read(paper)
+        view = paper.view(i, one["source"])
+        self.assertEqual((view["title"][:12], view["wrong"], view["near"], view["work"]), ("Soil acidity", [], None, "10.1000/barley"))
+
+    def test_an_entry_that_was_not_looked_up(self):
+        """What does not look like a reference is not sent out; the report says so, and not only that it could not be opened."""
+        paper = self.home.add("a.txt", b"Aspirin helps after a stroke [1]. Walking helps [2].\n\nReferences\n\n1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good\n"
+                              b"2. We asked the nurses in 2019 what they had seen, and they have told us that it was so.\n")
+        self.read(paper)
+        self.assertEqual([paper.item(key)["outcome"] for key in paper.sources], ["read", "not-asked"])
+        said = report(paper)
+        self.assertIn("Not looked up, for it does not look like a reference: 1</h2>", said)
+        self.assertGreater(said.count("We asked the nurses in 2019"), 1)
+
+    def test_a_doi_pasted_as_a_link(self):
+        """The person names the right DOI of an entry, as the browser's address has it; nothing is held against the author for that."""
+        paper = self.home.add("a.txt", TEXT.encode())
+        self.read(paper)
+        i, one = self.check(paper, "A closed study says")
+        paper.choose(i, one["source"], one["cite"], said="https://doi.org/10.1000/barley")
+        self.read(paper)
+        self.assertEqual((paper.item(one["source"])["title"][:12], paper.state()["sources"][one["source"]]["wrong"]), ("Soil acidity", []))
+        title = "Soil acidity and the growth of barley in northern Finland"  # it is told which work that is: the DOI may be mistyped
+        self.assertEqual((paper.view(i, one["source"])["called"], paper.state()["sources"][one["source"]]["called"]), (title, title))
+
+    def test_the_title_of_a_work_whose_entry_gives_none(self):
+        """An entry that is nothing but a number, or a name with a journal: the person sees what work it is."""
+        paper = self.home.add("a.txt", b"Aspirin helps after a stroke [1]. Barley grows in acid soils [2]. It was withdrawn later [3].\n\nReferences\n\n1. https://doi.org/10.1000/good\n"
+                              b"2. Virtanen et al., Agronomy 1999;3:44\n3. Roe A. A study that was withdrawn. J Neurol 2015;5:1-9. doi:10.1000/retracted\n")
+        self.read(paper)
+        for words, called in (("Aspirin helps", "Aspirin and stroke: a trial"), ("Barley grows", "Soil acidity and the growth of barley in northern Finland"), ("It was withdrawn", "")):
+            i, one = self.check(paper, words)
+            self.assertEqual((paper.view(i, one["source"])["called"], paper.state()["sources"][one["source"]]["called"]), (called, called), words)
 
     def test_an_address_of_the_manuscript(self):
         """It is opened when the person agrees, and the agreement is kept; an address that is no web page is no link."""
@@ -462,6 +507,16 @@ class ReviewTests(ReviewCase):
         told = report(paper)
         self.assertIn("20 of its 61 sentences were shown, the closest to the phrase; the whole text was searched for \u201cnurse help\u201d.", told)
         self.assertIn("Not found among the places shown: 1", told)
+
+    def test_a_book_for_all_its_phrases(self):
+        """A file that is given once, a whole book, say, is the source of every phrase that cites it."""
+        paper = self.home.add("short.txt", b"The king may stand still [1]. The rook runs far [1]. The bishop is slow in winter [1].\n\nReferences\n\n1. Mole K. Pieces on a farm. 6th ed. Farm Press; 2013.\n")
+        self.read(paper)
+        (first, one), (last, _) = self.check(paper, "The king"), self.check(paper, "The bishop")
+        self.assertEqual(paper.view(last, one["source"])["outcome"], "not-found")
+        paper.give(first, one["source"], one["cite"], "pieces.txt", ("Pieces on a farm\n\n" + "The barn is old. " * 400 + "In winter the bishop is slow, and nobody knows why.").encode())
+        view = paper.view(last, one["source"])
+        self.assertEqual((view["outcome"], view["places"][0]["text"]), ("read", "In winter the bishop is slow, and nobody knows why."))
 
     def test_an_abstract_alone(self):
         paper = self.home.add("short.txt", b"Walking helps after a stroke [1].\n\nReferences\n\n1. Fox D. A study with nothing but an abstract. J Neurol 2013;10:1-9. doi:10.1000/abstract\n")

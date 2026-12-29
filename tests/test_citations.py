@@ -245,7 +245,7 @@ class NameTests(unittest.TestCase):
         near by looked for, and what is found is asked."""
         more = NAMED + "Nagle G. Stones in a box. Riddle of the Month, March 2004.\nHouse of Tiles. Patterns on a floor. Blog post, 2025.\nLinden. A long proof. openXiv:2503.00071, 2025.\n"
         for written, want in (("As Peto and co-authors (2015, Section 5) say.", "Peto"), ("The puzzle of Nagle (Riddle of the Month, March 2004) is known.", "unsure: Nagle"), ("The site House of Tiles (April 2025) has it.", "unsure: House"),
-                              ("Linden (openXiv:2503.00071, 4 March 2025) says so.", "unsure: Linden"), ("Stones stay wet\n(Peto et al.,\n2015)\nthe other column", "unsure: Peto"),
+                              ("Linden (openXiv:2503.00071, 4 March 2025) says so.", "Linden"), ("Linden (Archive of Proofs, 4 March 2025) says so.", "unsure: Linden"), ("Stones stay wet\n(Peto et al.,\n2015)\nthe other column", "unsure: Peto"),
                               ("The study by van der Berg and his group, of 2017, says so.", "unsure: van"), ("It holds for each of them (2001, Section 5.2).", "unsure: Doe"), ("It holds (1999, p. 5).", "unknown: ")):
             self.assertEqual(names(written + more), [want], written)
         for written in ("It was tested on a computer (Windows 2010) and in Kyiv (May 2019).", "It was opened in April 2025 and closed (see Section 5.2).", "Nagle was not there in the spring.", "The second wave (2017, Fig. 3) was longer.",
@@ -355,12 +355,43 @@ class HereTests(unittest.TestCase):
         listed = "\n\nReferences\n1. Doe J. A thing. Nature 2001. doi:10.1000/XYZ.12"
         self.assertEqual(names("It is so (https://doi.org/10.1000/xyz.12)." + listed), ["Doe"])  # the entry with that number
 
+    def test_the_number_of_a_preprint(self):
+        """Of any server that numbers its preprints: the entry with that number is meant. A server that is only spoken of is none."""
+        listed = "\n\nReferences\n\nHen A. How to count eggs. J Farms 2019;1:1-9.\n\nOwl B. The growth of a barn. farmXiv:2612.00012, version 1, 12 December 2026.\n"
+        for said in ("the preprint of Owl (farmXiv:2612.00012) appeared", "On the preprint of Owl (farmXiv:2612.00012, 12 December 2026).", "It grows (farmXiv: 2612.00012v2) every year.", "It grows, see FarmXiv:2612.00012."):
+            self.assertEqual(names(said + listed), ["Owl"], said)
+        for said in ("It grows, says farmXiv: a server for farms.", "It grows, says arXiv: the first of them."):
+            self.assertEqual(names(said + listed), [], said)
+        reading, parsed = read("It shrinks (farmXiv:2612.0001) as well." + listed)  # another number: a source that no list has
+        self.assertEqual([parsed["sources"][c["found"][0]]["text"] for c in parsed["cites"]], ["farmXiv:2612.0001"])
+
     def test_a_description(self):
         for written in ("Roe E, Lancet 2020;395:497-506", "Roe E. Aspirin and stroke in older people. Lancet 2020", "R. Roe, J. Neurol. 5, 1 (2018)",
                         "Roe E, Poe B. Walking at night. BMJ 2020;5(2):7"):
             reading, parsed = read(f"It is so ({written}), as was said." + NAMED)
             self.assertEqual([parsed["sources"][c["found"][0]]["text"] for c in parsed["cites"]], [written])
         self.assertEqual(names("It is so (Doe J, Nature 2001;1:1)." + NAMED), ["Doe"])  # the list has it
+
+    def test_a_title_that_speaks(self):
+        """An entry of the list is looked up though its title is a sentence, or names a conference in brackets; a paragraph of the
+        manuscript that was taken for an entry is not sent anywhere, whatever stands in it."""
+        for entry in ("Mole DG, Burrow JM. The absence of a tunnel is not a tunnel of absence. J Soil 1995;311:485.",
+                      "Knot H., Thread T. G., Loop G. J. Drawings of trees: finding one is easy, finding the best is hard. J. Drawn Graphs 36(5), 2008, 594\u2013596 (after a second source).",
+                      "[12] T. Owl, What is it like to be a hen?, Barn Rev. 83(4), 435 (1974).", "Owl, T., & Hen, K. (2019). Not what they say but how. Barnyard Press.",
+                      "Mole K. Pieces that do not attack. 6th ed. Oslo; 2013.", "Mole K. Pieces that do not attack. Farm Press; 2013.",
+                      "Mole, R. A. (1988). The training of moles: It\u2019s not what you think it is. The Farm Psychologist, 43(3), 151\u2013160",
+                      "Fox, Susanne A, Olaf RP Goose, and Andy Hen. 2009. \u201cSmall is good, but not in the barn.\u201d Farm Letters 12 (6): 538\u201349.",
+                      "Hen, Y., & Lun, X. (Feb. 2020). A way of counting eggs in four baskets. Journal of Farm Engineering, 17(1), 016048.",
+                      "Hen, Y., & Lun, X. (Forthcoming 2018). A way of counting eggs out of grouped baskets. International Journal of Farms.",
+                      "Hen, L., & Fox, J. A. (2023). Coordinates of a farmyard with lattices. In E. W. Goose & J. Owl (Eds.), 39th Symposium on Farms (FaCG 2023) (Vol. 258, pp. 57:1\u201357:20).",
+                      "\u0421\u043e\u0432\u0430 \u0418. \u0418. \u041a\u0430\u043a \u043d\u0435 \u043d\u0430\u0434\u043e \u0441\u0447\u0438\u0442\u0430\u0442\u044c \u044f\u0439\u0446\u0430. \u0424\u0435\u0440\u043c\u0430. 2015. \u0422. 5, \u2116 2. \u0421. 3\u20139."):
+            self.assertTrue(citations.is_reference(entry), entry)
+        for prose in ("We thank the farmers, who were asked in 2019, and it is not clear that they had been told of this.", "The hens were kept in the dark for 12 days, and this was not known to the staff until 2018.",
+                      "J. Owl was supported by the grant 12(3) of 2019, which had no part in this work; A. Hen was not paid, and they have both seen the text.",
+                      "Owl J. and Hen K. were the first who saw in 2018 that this may be so, and we have shown here that it is.",
+                      "The EGG methods have been reported previously (Hen, Fox, et al., 2018). They were used as they are.",
+                      "The barn (March et al., 2017) was opened by the farmers in September 2018, before the eggs.", "The API can be used from any language; we use two of them here, with the code of others (Hen, 2021), which is open."):
+            self.assertFalse(citations.is_reference(prose), prose)
 
     def test_a_title(self):
         self.assertEqual(names("In \u201cWalking at home\u201d it is said." + NAMED), ["M\u00fcller"])

@@ -65,8 +65,10 @@ class TextTests(unittest.TestCase):
                 self.assertEqual(paper_text(xml.encode())[1], f"It was{GAP} {said}{GAP} there.", xml)
 
     def test_a_paper_out_of_a_pdf(self):
-        """In TEI, as GROBID writes it; an older one in small letters, inside a page of HTML."""
-        said = f"We asked who walks.\n\nResults\n\nWalking for half an hour a day helped many people to recover their speech{REF}, as Poe{REF} had said, see Figure 2."
+        """In TEI, as GROBID writes it: it marks the sentences, and leaves out the space between two of them. An older one is in small
+        letters, inside a page of HTML."""
+        said = (f"We asked who walks.\n\nResults\n\nWalking for half an hour a day helped many people to recover their speech{REF}, as Poe{REF} had said, see Figure 2. "
+                f"They were asked in Lyon{REF}. Nobody was asked twice.")
         self.assertEqual(paper_text(TEI.encode()), ("A study whose open copy is a file", said))
         older = re.sub(r"</?\w+", lambda m: m.group().lower(), TEI.split("?>", 1)[1])
         self.assertEqual(paper_text(f"<html><body>{older}</body></html>".encode())[1], said)
@@ -113,6 +115,16 @@ class WorksTests(unittest.TestCase):
         self.assertEqual((cut["found"], cut["ids"], cut["title"]), (True, {"doi": "10.1000/film.2007.12.043"}, "Families on the screen of a small town"))
         self.services.known["10.1000/film"] = record("Something else that is about horses", "Roe", 1990)  # what is left of it may be another work's
         self.assertFalse(self.resolved("Lee A. Families on the screen of a small town. J Neurol 2007. doi:10.1000/film. 2007.12.043.").get("other"))
+
+    def test_a_number_alone_describes_no_work(self):
+        """An address or a number, with the day when it was seen at most, says nothing that could speak against the work; a name with
+        a journal does."""
+        for entry in ("https://doi.org/10.1000/barley", "http://dx.doi.org/10.1000/barley", "doi:10.1000/barley", "10.1000/barley", "[3] https://doi.org/10.1000/barley.", "Available from: https://doi.org/10.1000/barley (accessed 12 May 2023).",
+                      "https://doi.org/10.1000/barley. Accessed March 5, 2021", "https://doi.org/10.1000/barley; May 2021.", "Virtanen. https://doi.org/10.1000/barley", "https://www.agronomy.example/articles/soils/north/10.1000/barley"):
+            work = self.resolved(entry)
+            self.assertEqual((work["title"][:12], work["other"]), ("Soil acidity", False), entry)
+        for entry in ("Smith J. J Neurol 2018;5:1-9. https://doi.org/10.1000/barley", "Smith J. Aspirin and stroke in older adults. 2018. Available from: https://doi.org/10.1000/barley (accessed 12 May 2023)."):
+            self.assertTrue(self.resolved(entry)["other"], entry)
         self.services.hits.clear()
         self.assertEqual(self.resolved("Peto R. Aspirin and stroke: a trial. doi:10.1000/good. 2018;5:1-9.")["ids"], {"doi": "10.1000/good"})
         self.assertEqual(len(self.services.hits), 1)  # a number that is right is asked for once
@@ -135,6 +147,18 @@ class WorksTests(unittest.TestCase):
             self.assertEqual((self.resolved(entry)["found"], self.resolved(entry)["why"]), (False, "not at Crossref, nor at OpenAlex"), entry)
         self.services.failing = {"/openalex/": [500] * 9}
         self.assertEqual((self.resolved(book)["why"], self.resolved(book)["unreached"]), ("not at Crossref", ""))
+
+    def test_a_work_with_the_same_title(self):
+        """A reference with a slip in its year or its first author is not found as it is written. The work that has its very title is
+        told, with what is different, and is not taken for it; a title of a few words, which many works have, is not enough."""
+        for entry, differs in (("Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;3:44-50.", "year"),
+                               ("Koskinen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1999;3:44-50.", "first author"),
+                               ("Koskinen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;3:44-50.", "first author and year")):
+            work = self.resolved(entry)
+            self.assertEqual((work["found"], work["why"], work["ids"], work["near"]), (False, "not at Crossref", {}, {"doi": "10.1000/barley", "author": "Virtanen", "year": 1999, "differs": differs}), entry)
+        for entry in ("Virtanen O. Soil acidity and the growth of oats in southern Finland. Agronomy 1989;3:44-50.", "Ghost D. Aspirin and stroke: a trial. Radiology 2023;301:12-19."):
+            self.assertNotIn("near", self.resolved(entry), entry)
+        self.assertNotIn("near", self.resolved("Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1999;3:44-50."))
 
     def test_what_cannot_be_told(self):
         """A title in another alphabet; a title of one word; a page with a letter; papers that all begin at page 1."""
