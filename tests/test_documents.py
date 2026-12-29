@@ -324,6 +324,17 @@ class WordTests(unittest.TestCase):
         self.assertEqual([found for _, found in cited("m.docx", data)], [["Doe"], ["htt"]])
 
 
+class JoinedTests(unittest.TestCase):
+    def test_an_address_that_a_line_has_cut(self):
+        """It goes on without a space, and with its hyphen; the sentence after an address does not."""
+        for one, other, whole in (("See https://doi.org/", "10.1000/xyz for it.", "See https://doi.org/10.1000/xyz for it."), ("https://example.org/some-", "path and more", "https://example.org/some-path and more"),
+                                  ("doi:10.1007/978-3-", "540-1234", "doi:10.1007/978-3-540-1234"), ("www.example.org/a_", "b_c.html.", "www.example.org/a_b_c.html."), ("See https://example.org/", "Accessed in May.", "See https://example.org/ Accessed in May."),
+                                  ("See https://example.org/", "in May.", "See https://example.org/ in May."), ("either/", "or2", "either/ or2"), ("an exam-", "ple", "an example")):
+            self.assertEqual(documents.joined((one, [0] * len(one)), (other, [0] * len(other)))[0], whole)
+            text, at = documents.joined((one, [0] * len(one)), (other, [0] * len(other)))
+            self.assertEqual(len(text), len(at))
+
+
 class OtherTests(unittest.TestCase):
     def test_text(self):
         self.assertEqual(documents.read("a.txt", "\ufeffParis is a city.\r\nSo is Kyiv.".encode("utf-8")).text, "Paris is a city.\nSo is Kyiv.")

@@ -23,8 +23,12 @@ At the first start it puts the one library it needs (pypdfium2) into `~/.waldoc`
 ## Check
 
 Drop a manuscript into the window. The sources are read in the background while you read. A check is a phrase and one of its
-sources: `1` this place confirms it, `2` the source does not, `3` no such place found; `U` takes the last answer back, `L` puts a
-phrase off. The arrows pick a place, `Enter` opens the paper there, `C` shows the sentences around it.
+sources: `1` this place confirms it, `2` the source does not, `3` the place is not among these; `U` takes the last answer back,
+`L` puts a phrase off. The arrows pick a place, `Enter` opens the paper there, `C` shows the sentences around it.
+
+The right sentence is among the ten places 63 times of 100, and among twenty 77 times. So before you press `3`, `M` shows ten
+more and `F` finds words of your own in the whole text of the source. The report says how far it was looked for, never that the
+source has no such place.
 
 Two hints may stand there; they compare words, and the answer is yours. "Passes on another work's finding": the place itself
 carries a reference. "The source may be about something else": of ten or more sources read, at least two thirds of the others
@@ -33,8 +37,9 @@ share more words with the phrase. In 498 real papers 2 genuine citations of 100 
 Pale phrases have a source that could not be opened: open the paper yourself, or give its file, and the places are looked for in
 it. A dotted frame is a citation that could not be tied to a source. You can click any phrase and name its source: a number or a
 name from the list, a DOI, an address, a title, or a file. "References" shows what is wrong with the entries themselves: a DOI
-that does not exist or leads to another work, a retraction; when a service does not answer, it says so and asks again. "Report"
-is your own answers, ready to print or to copy.
+that does not exist or leads to another work, a retraction; when a service does not answer, it says so and asks again. What was
+only not found stands apart from that: many books, reports and web sites are neither at Crossref nor at OpenAlex, and it says
+nothing against them. "Report" is your own answers, ready to print or to copy.
 
 ## Measure
 

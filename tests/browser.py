@@ -42,7 +42,7 @@ def main(pictures: str) -> None:
     (folder / "manuscript.pdf").write_bytes(make_pdf([column(BODY, 60, 740, 11, 15), column(LIST, 60, 740, 10, 14)]))
     (folder / "poe.pdf").write_bytes(make_pdf([[*column(lines, 72, 700, 11, 14), (300, 30, 10, str(33 + n))] for n, lines in enumerate(POE)]))
     site = Site({"/robots.txt": (200, {}, b"User-agent: *\nAllow: /\n"),
-                 "/open": (200, HTML, html("A copy", body=TOWNS + "<p>In the copy, aspirin lowered the risk of stroke in older adults by a sixth.<sup><a href='#r'>4</a></sup></p>" + TOWNS)),
+                 "/open": (200, HTML, html("A copy", body=TOWNS + "<p>In the copy, aspirin lowered the risk of stroke in older adults by a sixth.<sup><a href='#r'>4</a></sup></p>" + "".join(f"<p>The risk of frost in town number {n} is low.</p>" for n in range(30)) + TOWNS)),
                  "/news": (200, HTML, html("News", body="<p>People who walk every day live longer, a town says.</p>" + FILLER))})
     services = Services(site.base + "/open")
     server = make_server(Home(services.works(), near_web(interval=0.2)))
@@ -104,6 +104,17 @@ def main(pictures: str) -> None:
         assert page.locator("ol.places .hint").count() == 1
         seen("phrase")
         assert opened(lambda: page.locator("li.on a").click()) > 1000  # far down the page, at the words
+        page.keyboard.press("m")
+        until("view.places.length === 20")
+        assert page.locator("li.on").get_attribute("data-place") == "10"  # the first of the further ones
+        page.keyboard.press("f")
+        page.keyboard.type("sixth stroke")
+        page.keyboard.press("Enter")
+        until("view.said === 'sixth stroke' && view.places.length === 1")
+        assert page.locator("li.on mark").all_inner_texts() == ["stroke", "sixth"]
+        seen("found in the whole text")
+        page.click("text=Back to the closest places")
+        until("!view.said && view.places.length === 20")
         page.keyboard.press("1")
         until("Object.values(now.answers).length === 1")
         page.keyboard.press("u")

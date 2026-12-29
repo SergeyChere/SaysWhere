@@ -6,7 +6,7 @@ paper's text, notices, made-up references, references without a title, and servi
 import unittest
 
 from waldoc.sentences import GAP, REF
-from waldoc.works import Works, identifiers, jats_text, link_of, without_tags
+from waldoc.works import Works, identifiers, jats_text, link_of, mended, title_in, without_tags
 from tests.sites import CONTACT, JATS, Services, record
 
 
@@ -18,6 +18,19 @@ class TextTests(unittest.TestCase):
                            ("https://pubmed.ncbi.nlm.nih.gov/31415926/", {"pmid": "31415926"}), ("A book of 2001, pages 10.1 to 12.", {})):
             self.assertEqual(identifiers(entry), ids)
         self.assertEqual(link_of({"pmcid": "PMC111"}), "https://pmc.ncbi.nlm.nih.gov/articles/PMC111/")
+
+    def test_numbers_that_a_line_has_cut(self):
+        for entry, ids in (("Tarr R. A long walk. arXiv:math/ 0211159, 2002.", {"arxiv": "math/0211159"}), ("Roe A. Sleep. arXiv:2104. 12345 [cs]", {"arxiv": "2104.12345"})):
+            self.assertEqual(identifiers(entry), ids)
+        for entry, doi, whole in (("Bell J. Boards. Disc Math 2009. doi:10.1016/j.disc. 2007.12.043.", "10.1016/j.disc", "10.1016/j.disc.2007.12.043"), ("doi: 10.1007/978-3- 540-1234_5, p. 7", "10.1007/978-3-", "10.1007/978-3-540-1234_5"),
+                                  ("doi:10.1000/one. Accessed in May.", "10.1000/one", ""), ("doi:10.1000/one", "10.1000/one", ""), ("Roe A. Sleep. 2004.", "10.1000/one", "")):
+            self.assertEqual(mended(entry, doi), whole, entry)
+
+    def test_the_title_in_a_reference(self):
+        for entry, title in (("Smith J, Lee K. Videos and their makers in the north. Online Culture 2020;3:40-55.", "Videos and their makers in the north"), ("Smith, J., & Roe, L. (2020). Videos and their makers. Online Culture, 3, 40-55.", "Videos and their makers"),
+                             ("A. Smith and B. Roe. Is a video a picture that moves? Culture, 5:1-9, 2010.", "Is a video a picture that moves"), ("Davis A, \u201cThe Art of Requirements Triage\u201d, IEEE Computer 36", "The Art of Requirements Triage"),
+                             ("O. Virtanen, Agron. 3, 44-50 (1999).", "")):
+            self.assertEqual(title_in(entry), title, entry)
 
     def test_a_papers_text(self):
         """The numbers of references and the formulas go, and a gap stands where each was; the name of a table stays."""
@@ -67,6 +80,36 @@ class WorksTests(unittest.TestCase):
             self.assertEqual((work["found"], work.get("why")), (False, why), entry)
         other = self.resolved("Nobody C. Exercise halves recurrent stroke: a cohort study. Stroke 2022. doi:10.1000/barley")
         self.assertEqual((other["found"], other.get("other"), other["title"]), (True, True, "Soil acidity and the growth of barley in northern Finland"))
+
+    def test_before_a_doi_is_said_not_to_exist(self):
+        """A line may have cut it: what stands behind the space is tried with it, and only then is anything said."""
+        self.services.known["10.1000/film.2007.12.043"] = record("Families on the screen of a small town", "Lee", 2007)
+        cut = self.resolved("Lee A. Families on the screen of a small town. J Neurol 2007. doi:10.1000/film. 2007.12.043.")
+        self.assertEqual((cut["found"], cut["ids"], cut["title"]), (True, {"doi": "10.1000/film.2007.12.043"}, "Families on the screen of a small town"))
+        self.services.known["10.1000/film"] = record("Something else that is about horses", "Roe", 1990)  # what is left of it may be another work's
+        self.assertFalse(self.resolved("Lee A. Families on the screen of a small town. J Neurol 2007. doi:10.1000/film. 2007.12.043.").get("other"))
+        self.services.hits.clear()
+        self.assertEqual(self.resolved("Peto R. Aspirin and stroke: a trial. doi:10.1000/good. 2018;5:1-9.")["ids"], {"doi": "10.1000/good"})
+        self.assertEqual(len(self.services.hits), 1)  # a number that is right is asked for once
+        self.assertEqual(self.resolved("Nobody N. A paper. doi:10.9999/no-such. 2021;5:1-9.")["why"], "no such DOI")
+
+    def test_a_chapter(self):
+        """Crossref has the titles of chapters with their numbers, which nobody cites."""
+        self.services.known["10.1000/chapter"] = record("Chapter 7. Proof Complexity and SAT Solving", "Buss", 2021, "Handbook", "Handbook", "336", "233-350")
+        self.assertEqual(self.resolved("Buss S., Nordstrom J. Proof complexity and SAT solving. Handbook of Satisfiability, IOS Press, 2021, 233-350.")["ids"].get("doi"), "10.1000/chapter")
+
+    def test_a_second_source(self):
+        """What Crossref does not have is looked for at OpenAlex, with a key, before it is said to be found nowhere."""
+        book, data = "Bridge M. A handbook of rivers and their bridges. Oslo Press; 1987.", "River O. Counts of the rivers of the north. Zenodo; 2021."
+        self.assertEqual((self.resolved(book)["why"], [path for path in self.services.paths() if path.startswith("/openalex")]), ("not at Crossref", []))
+        self.works.openalex_key = "a-key"
+        found = self.resolved(book)
+        self.assertEqual([found[k] for k in ("found", "ids", "title", "author", "year", "link", "openalex")], [True, {}, "A handbook of rivers and their bridges", "Bridge", 1987, "https://library.example.org/rivers", "W77"])
+        self.assertEqual((self.resolved(data)["ids"], self.resolved(data)["found"]), ({"doi": "10.5281/zenodo.77"}, True))
+        for entry in ("Lake M. A handbook of rivers and their bridges. Oslo Press; 1987.", "Bridge M. A handbook of rivers and their bridges, volume two, on lakes. Oslo Press; 1999.", "Bridge M. Rivers. 1987."):
+            self.assertEqual((self.resolved(entry)["found"], self.resolved(entry)["why"]), (False, "not at Crossref, nor at OpenAlex"), entry)
+        self.services.failing = {"/openalex/": [500] * 9}
+        self.assertEqual((self.resolved(book)["why"], self.resolved(book)["unreached"]), ("not at Crossref", ""))
 
     def test_what_cannot_be_told(self):
         """A title in another alphabet; a title of one word; a page with a letter; papers that all begin at page 1."""

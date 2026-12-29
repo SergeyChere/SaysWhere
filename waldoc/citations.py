@@ -379,7 +379,8 @@ class Parser:
         for one in sources:
             a, b = one["at"]
             hidden = [what for s, e, what in addresses if s < b and a < e]  # an address behind the words of an entry
-            one["ids"] = identifiers(one["text"]) or next(filter(None, map(identifiers, hidden)), {})
+            said, behind = identifiers(one["text"]), next(filter(None, map(identifiers, hidden)), {})
+            one["ids"] = {**behind, **{kind: number for kind, number in said.items() if not behind.get(kind, "").startswith(number)}}  # the text may have cut it
             if not one["ids"] and not URL.search(one["text"]) and hidden and "scholar.google" not in hidden[0]:
                 one["address"] = hidden[0]
             self.known.append(Source(one["text"]))

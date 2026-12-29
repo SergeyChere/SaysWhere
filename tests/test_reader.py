@@ -13,7 +13,7 @@ from urllib.parse import unquote
 
 from waldoc import services as command
 from waldoc.page import parse_html
-from waldoc.reader import Reader, cut, from_file, is_it, jump, pages_named, places
+from waldoc.reader import ADDRESS, Reader, cut, find, from_file, is_it, jump, pages_named, places
 from waldoc.sentences import GAP, keys, relays
 from waldoc.works import identifiers
 from tests.made import column, make_pdf
@@ -32,6 +32,19 @@ class PlaceTests(unittest.TestCase):
         self.assertEqual([found[0]["text"][a:b] for a, b in found[0]["words"]], ["Aspirin", "lowered", "risk", "stroke"])
         many = cut("\n".join(f"Aspirin and stroke, sentence number {n}." for n in range(30)))
         self.assertEqual((len(places("aspirin and stroke", many)), len(places("barley", many))), (10, 0))
+
+    def test_every_place_with_the_words_that_the_person_types(self):
+        sentences = cut("Aspirin lowered the risk by 0.5 a year. Caf\u00e9s were open. The risk of bleeding rose.\nNobody took aspirin at risk of a bleed. It was 5 or 0.")
+        said = lambda words: [(one["n"], [one["text"][a:b] for a, b in one["words"]]) for one in find(words, sentences)]  # noqa: E731
+        self.assertEqual(said("risk"), [(0, ["risk"]), (2, ["risk"]), (3, ["risk"])])
+        self.assertEqual(said("Bleed RISK"), [(2, ["risk", "bleeding"]), (3, ["risk", "bleed"])])
+        self.assertEqual((said("cafe"), said("0.5"), said("horse"), said(" ,"), said("isk")), ([(1, ["Caf\u00e9s"])], [(0, ["0.5"])], [], [], []))
+        self.assertEqual(len(find("risk", sentences, 2)), 2)
+
+    def test_addresses(self):
+        for entry, address in (("OEIS, oeis.org/A000045, 2026.", "oeis.org/A000045,"), ("See www.example.org.", "www.example.org"), ("At example.org, 2020.", "example.org"), ("https://x.org/a b", "https://x.org/a"),
+                               ("J.Org.Chem. 2001;5:1.", None), ("doi:10.1000/film.org/a", None), ("a.smith@example.org", None), ("e.g. this one, i.e. that.", None), ("Vol.3/4, pp.5", None)):
+            self.assertEqual(next(iter(ADDRESS.findall(entry)), None), address, entry)
 
     def test_the_words_for_the_browser(self):
         """5 to 8 whole words in a row, from a piece where nothing was left out, found once in the source."""

@@ -125,10 +125,11 @@ class ReviewTests(ReviewCase):
         self.assertRegex(view["places"][0]["opens"], r"^https://pmc\.ncbi\.nlm\.nih\.gov/articles/PMC\d+/#:~:text=\w+(%20\w+){4,7}$")
         self.assertIn("Bleeding was more common", view["places"][0]["around"][1])
         self.assertEqual([len(paper.checks(self.check(paper, words)[0])) for words in ("It was withdrawn", "Nobody has read", "People who walk")], [2, 2, 0])
-        for words, n, wrong in (("It was withdrawn", 0, "Retraction, 2019-07-26"), ("Nobody has read", 0, "Not found at Crossref: it may be a book or a report, or not exist"),
-                                ("A made-up number", 0, "It does not exist: no such DOI")):
+        by_hand = "Not found at Crossref: check it by hand. Many books, reports and web sites are not there"
+        for words, n, wrong, unfound in (("It was withdrawn", 0, ["Retraction, 2019-07-26"], ""), ("Nobody has read", 0, [], by_hand), ("A made-up number", 0, ["It does not exist: no such DOI"], "")):
             i, one = self.check(paper, words, n)
-            self.assertEqual(paper.view(i, one["source"])["wrong"], [wrong])
+            self.assertEqual([paper.view(i, one["source"])[k] for k in ("wrong", "unfound")], [wrong, unfound])
+            self.assertEqual([paper.state()["sources"][one["source"]][k] for k in ("wrong", "unfound")], [wrong, unfound])
         i, one = self.check(paper, "walking helps")
         closed = paper.view(i, one["source"])
         self.assertEqual((closed["outcome"], closed["link"], "places" in closed), ("closed", "https://doi.org/10.1000/closed", False))
@@ -150,9 +151,10 @@ class ReviewTests(ReviewCase):
         self.assertEqual(paper.state()["later"], [one["id"]])
 
         text = report(paper)
-        for part in ("9 checks", "1 confirmed, 1 not confirmed, 0 place not found, 7 not looked at", "Not confirmed by the source: 1", "the source could not be opened: 5",
-                     "fit no entry of the list, or more than one: 1", "Something is wrong with the reference itself: 3", "<q>Daily aspirin lowered"):
+        for part in ("9 checks", "1 confirmed, 1 not confirmed, 0 not found among the places shown, 7 not looked at", "Not confirmed by the source: 1", "the source could not be opened: 5",
+                     "fit no entry of the list, or more than one: 1", "Something is wrong with the reference itself: 2", "Not found at Crossref: check by hand: 1", "<q>Daily aspirin lowered"):
             self.assertIn(part, text)
+        self.assertLess(text.index("check by hand"), text.index("A book that no one registered"))  # there, and not among what is wrong
         self.assertNotIn("not borne out", text)
 
         lines = (home.folder() / "answers.jsonl").read_text(encoding="utf-8").splitlines()
@@ -327,6 +329,24 @@ class ReviewTests(ReviewCase):
         self.read(paper)
         self.assertEqual([one["unreached"] for one in paper.state()["sources"].values()], ["", ""])
         self.assertNotIn("Not fully checked", report(paper))
+
+    def test_not_among_these(self):
+        """Before the person says so there are further places and the whole text to search, and the report tells how far it
+        was looked for, not that the source has no such place."""
+        paper = self.home.add("short.txt", b"Aspirin was tried in the towns of the north [1].\n\nReferences\n\n1. Lee C. A study of many towns. J Neurol 2017;8:1-9.\n")
+        self.read(paper)
+        (i, one), key = self.check(paper, "Aspirin was tried"), paper.entries[0]
+        text = " ".join(f"Aspirin was tried in town number {n}, and in the towns near it." for n in range(60)) + " A nurse of the last town said that it did not help."
+        self.home.reader.take(f"{paper.id}/{key}", {"state": "done", "outcome": "read", "part": "full text", "url": "https://x.org/", "sha256": "s", "sentences": cut(text)})
+        self.assertEqual([(len(view["places"]), view["more"], view["size"]) for count in (10, 20, 50, 90) for view in [paper.view(i, key, count)]], [(10, True, 61), (20, True, 61), (50, False, 61), (50, False, 61)])
+        found = paper.view(i, key, said="nurse help")
+        self.assertEqual(([place["text"] for place in found["places"]], found["said"], found["more"]), (["A nurse of the last town said that it did not help."], "nurse help", False))
+        self.assertTrue(found["places"][0]["opens"].startswith("https://x.org/#:~:text="))
+        line = self.answer(paper, "Aspirin was tried", NOWHERE, seen=20, searched=["nurse help"])
+        self.assertEqual([line[k] for k in ("seen", "of", "searched")], [20, 61, ["nurse help"]])
+        told = report(paper)
+        self.assertIn("20 of its 61 sentences were shown, the closest to the phrase; the whole text was searched for \u201cnurse help\u201d.", told)
+        self.assertIn("Not found among the places shown: 1", told)
 
     def test_an_abstract_alone(self):
         paper = self.home.add("short.txt", b"Walking helps after a stroke [1].\n\nReferences\n\n1. Fox D. A study with nothing but an abstract. J Neurol 2013;10:1-9. doi:10.1000/abstract\n")

@@ -6,7 +6,8 @@ places in it that are closest to a phrase.
     reader.want(key, source, order)     # it will be read in its turn: the order of the manuscript
     reader.first(key)                   # the person has just asked for it
     reader.known(key)                   # what is known of it so far
-    places(phrase, text)                # the likeliest places, the closest first
+    places(phrase, sentences)           # the likeliest places, the closest first
+    find(words, sentences)              # every place that has these words
 
 A source is read in the background, each in a thread of its own; every service and every site is asked one request at a
 time, and there the sources go by their order (fetch.Gate). The places say what the source says, word for word; whether
@@ -22,10 +23,11 @@ from urllib.parse import quote, urlsplit
 
 from . import citations, documents
 from .fetch import RANK, Web, clean
-from .sentences import GAP, QUOTED, REF, key_of, keys, relays, scores, sentence_spans
+from .sentences import GAP, QUOTED, REF, key_of, keys, plainly, relays, scores, sentence_spans
 from .works import Works, sent, words
 
-PLACES = 10  # shown for a phrase
+PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
+LIKELY = {10: 63, 20: 77}  # of 100 phrases, so many have the right sentence among the first ten and the first twenty (corpus.py)
 CUT = 2  # the way a source is cut into sentences: what an older waldoc has kept is read anew
 AT_ONCE = 64  # sources in work at once; most of them wait for their turn at a service or a site
 WORDS = (5, 8)  # the words by which the browser finds a place on a page
@@ -33,9 +35,10 @@ MARKS = "\"'\u201c\u201d\u2018\u2019(),;:."
 PLAIN = re.compile(r"[(\"'\u201c\u2018]*[^\W\d_](?:[\w'\u2019-]*[^\W\d_])?[,;:.)\"'\u201d\u2019]*")  # a word that is on the page as it is here
 AGAIN = {"error", "site-busy"}  # what may go better at another try
 WHOLE = 8000  # characters: a page of a paper with less text than this is not the whole paper
-ABOUT = ("ids", "title", "found", "why", "by", "other", "notices", "retracted", "link", "unreached")  # told of a work
+ABOUT = ("ids", "title", "found", "why", "by", "other", "notices", "retracted", "link", "unreached", "openalex")  # told of a work
 ARXIV = "https://arxiv.org/html/"
-ADDRESS = re.compile(r"https?://[^\s<>\"\u201c\u201d]+")
+# an address, also one that leaves out how it begins: "oeis.org/A000045"; small letters only, so that "J.Org.Chem." is none
+ADDRESS = re.compile(r"[hH]ttps?://[^\s<>\"\u201c\u201d]+|(?<![\w@./-])(?:(?:www\.(?:[a-z\d-]+\.)+[a-z]{2,}|(?:[a-z\d-]{2,}\.)+[a-z]{2,}(?=/[\w~]))(?:/[^\s<>\"\u201c\u201d]*)?|(?:[a-z\d-]{3,}\.)+(?:org|com|net|edu|gov|int|io)(?![\w./]))")
 
 
 # ---- places ----------------------------------------------------------------------------------------------------------
@@ -81,6 +84,18 @@ def shown(sentences: list[dict], i: int, want: set[str]) -> dict:
     text = sentences[i]["text"].replace(GAP, "")
     return {"n": i, "text": text, "words": [[m.start(), m.end()] for m in re.finditer(r"\w+", text) if key_of(m.group()) in want],
             **{key: value for key, value in sentences[i].items() if key != "text"}}
+
+
+def find(said: str, sentences: list[dict], count: int = MOST) -> list[dict]:
+    """The sentences of a source that hold every one of the words that the person typed, each the beginning of a word there,
+    in the order of the source, as `places` gives them."""
+    want, out = [plainly(word) for word in re.findall(r"[\w.]*\w", said)], []
+    for i in range(len(sentences)) if want else ():
+        one = shown(sentences, i, set())
+        spans = [[m.start(), m.end()] for m in re.finditer(r"\w+(?:\.\w+)*", one["text"]) if plainly(m.group()).startswith(tuple(want))]
+        if all(any(plainly(one["text"][a:b]).startswith(word) for a, b in spans) for word in want):
+            out.append({**one, "words": spans})
+    return out[:count]
 
 
 def jump(sentences: list[dict], i: int, want: set[str]) -> str:
@@ -278,7 +293,8 @@ class Reader:
         """What a source is, and its text: the work ("found", "why", "other", "notices", "retracted", "title", "link"),
         then "outcome": "read" with "sentences", "part" and "url", or why there is no text."""
         ids, entry, titled = dict(source.get("ids") or {}), source["text"], bool(source.get("titled"))
-        address = clean(source.get("address") or next(iter(ADDRESS.findall(entry)), "").rstrip(".,;)")) or ""
+        address = source.get("address") or next(iter(ADDRESS.findall(entry)), "").rstrip(".,;)")
+        address = clean(address if "://" in address or not address else f"https://{address}") or ""
         reads = titled or citations.is_reference(ADDRESS.sub(" ", entry))
         # The words of an entry of the list go out unasked, and of what a reference manager wrote. Whatever else reads like a
         # reference is the manuscript's own text: the title of an unpublished paper, an interview in a footnote. The person
@@ -288,12 +304,13 @@ class Reader:
             return {"outcome": "unasked", "query": sent(entry)} if reads else {"outcome": "not-asked"}
         work = self.works.resolve(ids, entry, titled) if ids or described else {"ids": {}}
         about = lambda: {key: work[key] for key in ABOUT if work.get(key)}  # noqa: E731
-        if not work["ids"] and address and not source.get("agreed"):  # its owner, who may be the author, would see who reads
+        known = work["ids"] or work.get("openalex")
+        if not known and address and not source.get("agreed"):  # its owner, who may be the author, would see who reads
             return {"found": True, "link": address, "outcome": "address"}
-        if not work["ids"] and address:
+        if not known and address:
             page = self.unsigned.read(address)
             return {"found": True, "link": address, "title": page.get("title", ""), **as_text(page, "web page")}
-        if not work["ids"]:
+        if not known:
             return {**about(), **({"outcome": "error", "note": work["unreached"]} if work["unreached"] else {"outcome": "not-found"})}
         tell(about())
         entry = "" if work.get("by") else entry

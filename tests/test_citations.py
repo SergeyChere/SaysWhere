@@ -290,6 +290,9 @@ class FileTests(unittest.TestCase):
         pages = [column(["It is so [1]."], 54, 700) + [(54, 620, 12, "References")] + column(["1. Doe J. A thing. Nature 2001;1:1. [CrossRef]"], 54, 600)]
         _, parsed = read("", "m.pdf", make_pdf(pages, links=[(0, (54, 590, 400, 612), "https://doi.org/10.1000/one")]))
         self.assertEqual(parsed["sources"][0]["ids"], {"doi": "10.1000/one"})
+        for said, behind, ids in (("doi:10.1000/one. two.3", "https://doi.org/10.1000/one.two.3", "10.1000/one.two.3"), ("doi:10.1000/one", "https://doi.org/10.1000/another", "10.1000/one")):
+            pages = [column(["It is so [1]."], 54, 700) + [(54, 620, 12, "References")] + column([f"1. Doe J. A thing. Nature 2001;1:1. {said}"], 54, 600)]
+            self.assertEqual(read("", "m.pdf", make_pdf(pages, links=[(0, (54, 590, 400, 612), behind)]))[1]["sources"][0]["ids"], {"doi": ids})  # whole behind the words; a different one is not believed
 
 
 class ListTests(unittest.TestCase):

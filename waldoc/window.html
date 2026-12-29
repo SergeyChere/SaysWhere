@@ -67,6 +67,7 @@ ol.places .near { color: var(--soft); font-size: 14px; }
 .keys button.said { box-shadow: inset 0 0 0 2px var(--key); }
 .other { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
 .other input[type=text] { width: 100%; padding: 6px 8px; border: 1px solid #b9b8b0; border-radius: 6px; }
+.find { display: flex; gap: 6px; align-items: center; margin: 8px 0; } .find input { flex: 1; padding: 4px 8px; border: 1px solid #b9b8b0; border-radius: 6px; }
 .fits { display: grid; gap: 4px; margin: 6px 0; }
 .fits button { text-align: left; font-size: 14px; overflow-wrap: anywhere; }
 .list { display: grid; gap: 6px; }
@@ -97,6 +98,7 @@ let checks = [];       // every check in the order of the manuscript: {id, phras
 let at = null, view = null, place = 0;  // the check that is open, what the server says of it, and the place picked in it
 let walk = "new";      // what comes after an answer: "new", the next one without; "later", the next of those put off; "measure"
 let near = false, side = "check", typed = "";  // the neighbours of the picked place are shown; what the panel shows; the field
+let count = 10, seen = 0, sought = "", searched = [];  // the places asked for, the most that were shown, the words looked for in the whole source
 let shownAt = 0, worked = 0, moved = performance.now(), paused = 0, pausedAt = 0, timer = 0, sayTimer = 0;
 
 function h(tag, more, ...inside) {  // an element; text put into it is text, never markup
@@ -296,6 +298,7 @@ function bring() {  // the phrase of the open check into sight
 async function go(one) {
   if (!one) return;
   at = one; view = null; place = 0; near = false; side = "check"; typed = ""; fits = null; paused = 0;
+  count = 10; seen = 0; sought = ""; searched = [];
   $("panel").scrollTop = 0;
   bring(); draw();
   shownAt = performance.now();
@@ -304,13 +307,17 @@ async function go(one) {
 const look = tried(async (fresh) => {  // what the server knows of the open check
   const one = at;
   if (!one) return;
-  const found = await ask(mine(one.source ? `/view?phrase=${one.phrase}&source=${one.source}` : `/phrase?phrase=${one.phrase}`));
+  const found = await ask(mine(one.source ? `/view?phrase=${one.phrase}&source=${one.source}&count=${count}&said=${encodeURIComponent(sought)}` : `/phrase?phrase=${one.phrase}`));
   if (at !== one) return;
   view = found;
+  if (view.places && !view.said) seen = Math.max(seen, view.places.length);
+  if (view.said && !searched.includes(view.said)) searched.push(view.said);
   if (fresh || place >= (view.places || []).length) place = 0;
   draw();
   if (fresh) shownAt = performance.now();
 });
+const further = tried(async () => { if (!view || !view.more) return; place = view.places.length; count += 10; await look(false); });  // ten more places
+const search = tried(async (words) => { sought = words.trim(); place = 0; await look(false); });
 const answered = () => checks.filter((one) => now.answers[one.id]).length;
 const able = (one) => one.source && (now.sources[one.source].state !== "done" || now.sources[one.source].outcome === "read");  // it has places, or will
 function next(back) {  // the next check to look at, or the one before: first those with places, then what was put off, then the rest
@@ -339,7 +346,7 @@ const answer = tried(async (said) => {
   if (!at || !at.source || !view || pausedAt) return;
   const one = at, spent = (performance.now() - shownAt) / 1000, picked = (view.places || [])[place];
   tick();
-  const body = {phrase: one.phrase, source: one.source, answer: said, spent, worked: worked / 1000, paused: paused / 1000, place: picked && said !== NOWHERE ? picked.n : null, sha256: view.sha256, apart: Boolean((view.apart || []).length)};
+  const body = {phrase: one.phrase, source: one.source, answer: said, spent, worked: worked / 1000, paused: paused / 1000, place: picked && said !== NOWHERE ? picked.n : null, sha256: view.sha256, apart: Boolean((view.apart || []).length), seen, searched};
   worked = 0;
   const fresh = await ask(mine("/answer"), body);
   if (at === one) at = one;
@@ -445,7 +452,7 @@ const intro = () => [h("p", {}, "Read the manuscript. Click a highlighted phrase
   h("p", {}, "A dotted frame marks what looks like a citation and could not be tied to a source. You can click any other phrase, too, and name its source."),
   h("button", {class: "main", onclick: () => { walk = "new"; next(); }}, "Begin with the first phrase"), h("div", {class: "other"}, help())];
 const help = () => h("div", {class: "note"}, [["1", "this place confirms the phrase"], ["2", "the source does not confirm it"],
-  ["3", "no such place found"], ["L", "put off"], ["U", "undo"], ["\u2191 \u2193", "pick a place"], ["Enter", "open the source there"], ["C", "its neighbours"], ["N P", "next, previous"], ["/", "name another source"]]
+  ["3", "the place is not among these"], ["M F", "ten more places, find words in the whole text"], ["L", "put off"], ["U", "undo"], ["\u2191 \u2193", "pick a place"], ["Enter", "open the source there"], ["C", "its neighbours"], ["N P", "next, previous"], ["/", "name another source"]]
     .map(([key, does]) => h("div", {}, h("kbd", {}, key), " ", does)));
 function check() {
   const own = checks.filter((one) => one.phrase === at.phrase), out = [];
@@ -460,6 +467,7 @@ function check() {
   if (view.alone) return [...out, h("p", {}, link()), keys()];
   out.push(...(view.wrong || []).map((what) => h("p", {class: "bad"}, "\u26a0 ", what)));
   out.push(...(view.notices || []).filter((one) => !(view.wrong || []).some((what) => what.startsWith(one.label))).map((one) => h("p", {class: "note"}, `${one.label} ${one.date}`)));
+  if (view.unfound) out.push(h("p", {class: "note"}, `${view.unfound}.`));
   if (view.doubt) out.push(h("p", {class: "bad"}, view.doubt));
   if (view.page) out.push(h("p", {class: "note"}, `The author names page ${view.page}. ${view.on ? "The places on it come first." : ""}`));
   if (view.state === "waiting" || view.state === "reading") out.push(h("p", {class: "note"}, view.title && `\u201c${view.title}\u201d. `, "The source is being read, before all the others\u2026"));
@@ -474,9 +482,18 @@ function check() {
   if (view.outcome !== "read") out.push(h("p", {}, link()));
   if (view.unreached && view.outcome !== "error") out.push(h("p", {class: "note"}, `${view.unreached}, so the reference is not fully checked. `, h("button", {onclick: again}, "Try again")));
   if (view.apart && view.apart.length) out.push(h("p", {class: "hint"}, `The source may be about something else: ${view.apart[0]} of the ${view.apart[1]} others read share more words with the phrase.`));
-  if (view.places && !view.places.length) out.push(h("p", {}, "No sentence of the source shares a word with the phrase."));
-  if (view.places) out.push(h("ol", {class: "places"}, view.places.map(shown)));
+  if (view.places && !view.places.length) out.push(h("p", {}, view.said ? "No sentence has all these words; try fewer, or their beginnings." : "No sentence of the source shares a word with the phrase."));
+  if (view.places) out.push(h("ol", {class: "places"}, view.places.map(shown)), ...looking());
   return [...out, keys(), other()];
+}
+function looking() {  // what there is to do before "not among these": further places, and the whole text
+  const field = h("input", {type: "text", id: "find", value: sought, placeholder: "words to find in its whole text", spellcheck: "false",
+    onkeydown: (e) => { if (e.key === "Enter") search(field.value); if (e.key === "Escape") field.blur(); }});
+  return [h("p", {class: "note"}, view.said ? [`${view.places.length === 50 ? "The first 50" : view.places.length} of its ${view.size} sentences have these words. `, h("button", {class: "link", onclick: () => search("")}, "Back to the closest places")] :
+      view.places.length < count && view.size > view.places.length ? `Of its ${view.size} sentences no other shares a word with the phrase.` :
+      [`The ${view.places.length} closest of its ${view.size} sentences. ${view.size > view.places.length ? `The right one is among the first ten about ${view.likely[10]} times of 100, among the first twenty ${view.likely[20]}.` : ""} `,
+        view.more && h("button", {onclick: further}, h("kbd", {}, "M"), " Show ten more")]),
+    h("div", {class: "find"}, h("kbd", {}, "F"), field)];
 }
 const label = (one) => { const source = paper.sources[one.source]; return source.label ? `[${source.label}]` : source.text.slice(0, 28) + (source.text.length > 28 ? "\u2026" : ""); };
 const away = {target: "_blank", rel: "noopener noreferrer"};  // the place is found on the page only in a tab of its own
@@ -498,7 +515,7 @@ function mark() { const list = $("panel").querySelector("ol.places"); if (list) 
 function keys() {
   const said = now.answers[at.id], one = (key, what, does, code) => h("button", {class: code && said === code ? "said" : "", onclick: does}, h("kbd", {}, key), " ", what);
   return h("div", {class: "keys"}, h("div", {class: "row"}, one("1", "Confirms", () => answer(CONFIRMS), CONFIRMS),
-      one("2", "Does not confirm", () => answer(DENIES), DENIES), one("3", "Not found", () => answer(NOWHERE), NOWHERE)),
+      one("2", "Does not confirm", () => answer(DENIES), DENIES), one("3", view && view.places ? "Not among these" : "Not found", () => answer(NOWHERE), NOWHERE)),
     h("div", {class: "row"}, one("U", "Undo", undo), !(now.measure && now.measure.next) && [
       one("L", now.later.includes(at.id) ? "Not later" : "Later", putOff), one("P", "Previous", () => next(true)), one("N", "Next", () => next())]));
 }
@@ -531,6 +548,7 @@ function other() {  // the way by hand, for any case
 function file() { const pick = h("input", {type: "file", accept: ".pdf,.docx,.txt,.md,.html", onchange: () => pick.files[0] && give(pick.files[0])}); pick.click(); }
 function sources() {  // the whole list, checked in the background
   const rows = Object.entries(paper.sources), bad = rows.filter(([key]) => (now.sources[key] || {wrong: []}).wrong.length);
+  const hand = rows.filter(([key]) => (now.sources[key] || {}).unfound);  // no reproach: most of them are books and the like
   const open = rows.filter(([key]) => (now.sources[key] || {}).unreached).length;
   const state = (one) => one.state !== "done" ? "being looked up" : one.outcome === "read" ? PARTS[one.part] || "your file" : one.outcome === "not-found" ? "" :
     one.outcome === "address" ? "a web address, not opened yet" : one.outcome === "unasked" ? "described in the text, not looked up" : "its text could not be opened";
@@ -539,11 +557,12 @@ function sources() {  // the whole list, checked in the background
     const tied = cited ? !cited.source && "a citation that is not resolved may mean it" : named ? `no citation was tied to it, though its name stands in the text${named.page >= 0 ? `, page ${named.page + 1}` : ""}` : "not cited in the text";
     return h("button", {onclick: () => cited ? go(cited) : named ? meet(named.phrase) : say("Neither a citation of it nor its author's name was found in the text")}, one.label && `[${one.label}] `, one.text,
       h("div", {class: "note"}, [state(about), about.unreached && `not fully checked: ${about.unreached}`, tied].filter(Boolean).join("; ")), about.wrong.map((what) => h("div", {class: "bad"}, "\u26a0 ", what))); };
-  return [h("h3", {}, bad.length ? `Look at these: ${bad.length} of ${rows.length}` : `${rows.length} sources${now.read < now.of ? ", still being checked" : open ? "" : ", nothing wrong found"}`),
+  return [h("h3", {}, bad.length ? `Something is wrong with these: ${bad.length} of ${rows.length}` : `${rows.length} sources${now.read < now.of ? ", still being checked" : open ? "" : ", nothing wrong found"}`),
     open ? h("p", {class: "bad"}, `${open} could not be fully checked, for a service did not answer. waldoc asks again by itself.`) : "",
     waiting().length ? h("p", {}, "Not looked up, for no list has them: ", all(`${waiting().length} described in the text`), ".") : "",
     h("div", {class: "list"}, bad.map(row)),
-    bad.length ? h("h3", {}, "The others") : "", h("div", {class: "list"}, rows.filter((one) => !bad.includes(one)).map(row))];
+    hand.length ? [h("h3", {}, `Not found at Crossref: ${hand.length}`), h("p", {class: "note"}, "That says nothing against them: many books, reports and web sites are not there. Check them by hand.")] : "", h("div", {class: "list"}, hand.map(row)),
+    bad.length + hand.length ? h("h3", {}, "The others") : "", h("div", {class: "list"}, rows.filter((one) => !bad.includes(one) && !hand.includes(one)).map(row))].flat();
 }
 
 const all = (words) => h("button", {class: "link", onclick: () => { side = "words"; draw(); }}, words);
@@ -575,6 +594,7 @@ addEventListener("keydown", (e) => {
   const does = {Digit1: () => answer(CONFIRMS), Digit2: () => answer(DENIES), Digit3: () => answer(NOWHERE), KeyL: putOff, KeyU: undo,
     KeyN: () => next(), KeyP: () => next(true), ArrowRight: () => next(), ArrowLeft: () => next(true),
     ArrowDown: () => step(1), ArrowUp: () => step(-1), KeyC: () => { near = !near; mark(); }, Slash: () => $("other") && $("other").focus(),
+    KeyM: further, KeyF: () => $("find") && $("find").focus(),
     Enter: () => { if (e.target.closest("button, a")) return false; const a = $("panel").querySelector("li.on a"); if (a) a.click(); }}[e.code.replace("Numpad", "Digit")];
   if (does && !(e.code.startsWith("Arrow") && !at) && does() !== false) e.preventDefault();
 });

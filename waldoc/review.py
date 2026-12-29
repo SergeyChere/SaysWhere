@@ -33,7 +33,7 @@ from urllib.parse import quote
 
 from . import citations, documents, home
 from .fetch import Web
-from .reader import AGAIN, CUT, Reader, from_file, is_it, jump, pages_named, places
+from .reader import AGAIN, CUT, LIKELY, MOST, PLACES, Reader, find, from_file, is_it, jump, pages_named, places
 from .sentences import GAP, keys, plainly, scores
 from .works import Works, identifiers, link_of
 
@@ -62,10 +62,16 @@ def wrong_with(item: dict) -> list[str]:
     if item.get("other"):
         leads = "Its journal, volume and page lead" if item.get("by") == "place" else "Its number leads"
         out.append(f"{leads} to another work: \u201c{item.get('title', '')}\u201d")
-    if item.get("outcome") == "not-found":
-        why = item.get("why") or "not at Crossref"
-        out.append("Not found at Crossref: it may be a book or a report, or not exist" if why == "not at Crossref" else f"It does not exist: {why}")
+    if item.get("outcome") == "not-found" and not unfound(item):
+        out.append(f"It does not exist: {item['why']}")
     return out
+
+
+def unfound(item: dict) -> str:
+    """What is to be looked up by hand: a reference that no service has. That speaks against nothing: of Crossref's own sample
+    of 2,000 real references 40 in 100 had no record there, and its best search missed 5 of 100 of the others."""
+    why = item.get("why") or "not at Crossref"
+    return f"Not found {why.removeprefix('not ')}: check it by hand. Many books, reports and web sites are not there" if item.get("outcome") == "not-found" and why.startswith("not at ") else ""
 
 
 class Answers:
@@ -266,15 +272,16 @@ class Document:
         sources = {}
         for key in self.sources:
             item = self.item(key)
-            sources[key] = {"state": item["state"], "outcome": item.get("outcome", ""), "part": item.get("part", ""), "wrong": wrong_with(item), "unreached": item.get("unreached", ""), "query": item.get("query", "")}
+            sources[key] = {"state": item["state"], "outcome": item.get("outcome", ""), "part": item.get("part", ""), "wrong": wrong_with(item), "unfound": unfound(item), "unreached": item.get("unreached", ""), "query": item.get("query", "")}
         entries = [sources[key]["state"] for key in dict.fromkeys(self.entries)]
         answers = {"-".join(pair): line["answer"] for pair, line in self.owner.answers.of(self.id).items()}
         return {"v": version, "layout": self.layout, "read": entries.count("done"), "of": len(entries), "sources": sources,
                 "answers": answers, "later": self.mine["later"], "pace": self.owner.answers.pace(), "measure": self.measured()}
 
-    def view(self, i: int, key: str) -> dict:
-        """One check: the phrase, the entry, what was read of the source, and the places closest to the phrase. In the half
-        of a measurement where the person searches alone, no more than the phrase, the entry and a link."""
+    def view(self, i: int, key: str, count: int = PLACES, said: str = "") -> dict:
+        """One check: the phrase, the entry, what was read of the source, and the places closest to the phrase, so many as
+        asked for, or, where the person has typed words, every place that has them. In the half of a measurement where the
+        person searches alone, no more than the phrase, the entry and a link."""
         source, item, claim = self.sources[key], self.item(key), self.claims[i]
         if item["state"] in ("waiting", "reading"):
             self.owner.reader.first(f"{self.id}/{key}")
@@ -287,12 +294,15 @@ class Document:
             link = f"/api/documents/{self.id}/files/{key}/{quote(self.given[key]['file'], safe='')}"
         if self._alone(check):
             return {**out, "link": link, "state": item["state"], "alone": True}
-        out.update({k: item[k] for k in TOLD if k in item}, link=link, wrong=wrong_with(item))
+        out.update({k: item[k] for k in TOLD if k in item}, link=link, wrong=wrong_with(item), unfound=unfound(item))
         if item.get("sentences"):
             page = next((one["page"] for one in self.checks(i) if one["source"] == key), "")
             on = pages_named(item.get("numbers") or [], page)
-            out.update(page=page, on=bool(on), size=len(item["sentences"]))
-            out["places"] = [self._place(item, place, keys(claim), link if key in self.given else "") for place in places(claim, item["sentences"], on=on)]
+            out.update(page=page, on=bool(on), size=len(item["sentences"]), said=said, likely=LIKELY)
+            count = max(1, min(count, MOST))
+            found = find(said, item["sentences"]) if said else places(claim, item["sentences"], count + 1, on)
+            out["more"] = not said and len(found) > count < MOST  # whether further ones may be asked for
+            out["places"] = [self._place(item, place, keys(said or claim), link if key in self.given else "") for place in (found if said else found[:count])]
             out["apart"] = self.apart(i, key)
         return out
 
@@ -368,6 +378,7 @@ class Document:
                 "doi": ids.get("doi", ""), "answer": answer, "quote": quoted.get("text", "").replace(GAP, ""),
                 "page": quoted["page"] + 1 if "page" in quoted else None, "read": item.get("part", ""), "sha256": item.get("sha256", ""),
                 "relays": bool(quoted.get("relays")), "apart": bool(said.get("apart")),  # the hints that were shown
+                "seen": int(said.get("seen") or 0), "of": len(item.get("sentences") or ()), "searched": [str(words)[:200] for words in said.get("searched") or ()][:20],  # how it was looked for
                 "shown": shown, "answered": now(), "worked": round(worked, 1)}
         run = self.mine["measure"]
         if run and check in run["checks"]:

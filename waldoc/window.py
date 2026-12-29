@@ -25,6 +25,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from . import documents, home
+from .reader import PLACES
 from .report import report
 from .review import Home
 
@@ -165,7 +166,7 @@ class Handler(BaseHTTPRequestHandler):
             return None
         what, key = (parts[3:5] + ["", ""])[:2]
         does = {"": document.shown, "state": lambda: document.state(int(query.get("since", 0))),
-                "view": lambda: document.view(int(query["phrase"]), query["source"]),
+                "view": lambda: document.view(int(query["phrase"]), query["source"], int(query.get("count", PLACES)), query.get("said", "")),
                 "phrase": lambda: document.phrase(int(query["phrase"])) if "phrase" in query else
                 document.phrase_at(int(query["page"]), float(query["x"]), float(query["y"])) or {},
                 "pages": lambda: (documents.picture(document.data, int(key), min(4000, max(200, int(query.get("width", 1200))))), "image/png"),

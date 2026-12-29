@@ -78,6 +78,11 @@ CROSSREF = {
     "10.1000/pdf": record("A study whose open copy is a file", "Kim", 2016, volume="9"),
     "10.1000/abstract": record("A study with nothing but an abstract", "Fox", 2013, volume="10", abstract="<jats:p>Walking after a stroke helps many people.</jats:p>"),
     "10.1000/barley": record("Soil acidity and the growth of barley in northern Finland", "Virtanen", 1999, "Agronomy", "Agron", "3", "44-50")}
+OPENALEX = {  # works that Crossref does not have
+    "W77": {"id": "https://openalex.org/W77", "doi": None, "ids": {"openalex": "https://openalex.org/W77"}, "title": "A handbook of rivers and their bridges", "publication_year": 1987,
+            "authorships": [{"author": {"display_name": "Maria Bridge"}}], "primary_location": {"landing_page_url": "https://library.example.org/rivers"}},
+    "W78": {"id": "https://openalex.org/W78", "doi": "https://doi.org/10.5281/zenodo.77", "ids": {}, "title": "Counts of the rivers of the north", "publication_year": 2021,
+            "authorships": [{"author": {"display_name": "Olga River"}}], "primary_location": {"landing_page_url": "https://zenodo.org/records/77"}}}
 JATS = """<?xml version="1.0"?><article><front><journal-meta><journal-title>A journal</journal-title></journal-meta><article-meta><title-group>
 <article-title>Aspirin and stroke: a trial</article-title></title-group><abstract><p>We tested aspirin in 1,200 adults.</p></abstract></article-meta></front>
 <body><sec><title>Results</title><p>Daily aspirin lowered the risk of stroke by a fifth over five years <xref ref-type="bibr" rid="b1">1</xref>. Bleeding was
@@ -143,6 +148,9 @@ class Services(Site):
             return self.full[list(self.known)[int(path.split("/")[2][3:-2]) - 1]].encode()
         if path == "/arxiv":
             return ATOM.encode() if query.get("id_list") in ("2104.12345", "1706.03762") else b"<feed/>"
+        if path == "/openalex/works":
+            asked = query["search.title"].split()
+            return {"results": [work for work in OPENALEX.values() if all(word in work["title"].lower().split() for word in asked)]}
         if path.startswith("/openalex/works/https://doi.org/"):
             doi = path[len("/openalex/works/https://doi.org/"):]
             where = {"10.1000/elsewhere": (self.open_page, None), "10.1000/pdf": (None, self.open_page + ".pdf")}.get(doi)

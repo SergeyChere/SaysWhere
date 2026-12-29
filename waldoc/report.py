@@ -7,12 +7,12 @@ from __future__ import annotations
 
 from html import escape
 
-from .review import CONFIRMS, DENIES, NOWHERE, Document, wrong_with
+from .review import CONFIRMS, DENIES, NOWHERE, Document, unfound, wrong_with
 from .sentences import short
 
 UNTIED, CLOSED, OPEN = "untied", "closed", "open"
 GROUPS = {DENIES: "Not confirmed by the source",
-          NOWHERE: "No place found in the source that speaks of it",
+          NOWHERE: "Not found among the places shown",
           UNTIED: "Not looked at: citations that fit no entry of the list, or more than one",
           CLOSED: "Not looked at: the source could not be opened",
           OPEN: "Not looked at",
@@ -45,7 +45,7 @@ def report(document: Document) -> str:
     out = [f"<!DOCTYPE html><html lang=en><meta charset=utf-8><title>Citations of {name}</title><style>{STYLE}</style>",
            f"<h1>Citations of {name}</h1>",
            f"<p>{len(found)} checks, each of a phrase and one source of it: {count[CONFIRMS]} confirmed, {count[DENIES]} not confirmed, "
-           f"{count[NOWHERE]} place not found, {unseen} not looked at.</p>",
+           f"{count[NOWHERE]} not found among the places shown, {unseen} not looked at.</p>",
            "<p class=of>The answers are the reviewer's own. waldoc showed places in the sources and judged nothing.</p>"]
     if not document.parsed["list"]:
         out.append("<p><b>No list of references was found in this manuscript.</b></p>")
@@ -53,6 +53,9 @@ def report(document: Document) -> str:
     if wrong:
         out += [f"<h2>Something is wrong with the reference itself: {len(wrong)}</h2><ol>",
                 *(f"<li>{escape(short(text, 400))}<br><b>{escape('; '.join(what))}</b></li>" for text, what in wrong), "</ol>"]
+    if by_hand := [one["text"] for key, one in document.sources.items() if unfound(document.item(key))]:
+        out += [f"<h2>Not found at Crossref: check by hand: {len(by_hand)}</h2>", "<p class=of>That says nothing against them: many books, reports and web sites are not there.</p><ol>",
+                *(f"<li>{escape(short(text, 400))}</li>" for text in by_hand), "</ol>"]
     if unknown := [one["text"] for key, one in document.sources.items() if document.item(key).get("unreached")]:
         out += [f"<h2>Not fully checked, for a service did not answer: {len(unknown)}</h2><ol>", *(f"<li>{escape(short(text, 400))}</li>" for text in unknown), "</ol>"]
     for group, title in GROUPS.items():
@@ -68,4 +71,8 @@ def as_item(row: dict) -> str:
     if quote and line.get("page"):
         quote += f" (p. {line['page']} of the file)"
     read = " Only the abstract was read." if line.get("read") == "abstract" else ""
-    return f"<li>{page}{escape(short(row['claim'], 600))}{quote}<br><span class=of>{escape(short(row['entry'], 300))}{read}</span></li>"
+    looked = ""
+    if row["group"] == NOWHERE and line.get("seen"):
+        looked = f" {line['seen']} of its {line['of']} sentences were shown, the closest to the phrase" + (
+            "; the whole text was searched for " + ", ".join(f"\u201c{words}\u201d" for words in line["searched"]) if line.get("searched") else "") + "."
+    return f"<li>{page}{escape(short(row['claim'], 600))}{quote}<br><span class=of>{escape(short(row['entry'], 300))}{read}{escape(looked)}</span></li>"

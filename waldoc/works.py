@@ -5,7 +5,9 @@ text if it is open.
 
 A reference is brought to its identifiers (a DOI, a PubMed or PubMed Central number, an arXiv number); one without any is
 looked up at Crossref by its title, or, where it gives no title, by its first author, journal, year, volume and first page,
-all of them together. Then:
+all of them together. One that Crossref does not have is looked for by its title at OpenAlex, with the person's key: it knows
+what other agencies, repositories and libraries have. That neither has a work says little: many books, reports and web sites
+are nowhere there. Then:
 
 - a DOI that Crossref does not know is asked for at doi.org, which knows the DOIs of every agency: one that is nowhere is
   "no such DOI"; one that leads to another work than the reference describes is said to;
@@ -37,7 +39,8 @@ from .sentences import GAP, REF, plainly
 DOI = re.compile(r"\b(10\.\d{4,9}/[^\s\"<>\u201d\u00bb]+)", re.I)
 PMID = re.compile(r"(?:\bPMID:?\s*|pubmed\.ncbi\.nlm\.nih\.gov/|ncbi\.nlm\.nih\.gov/pubmed/)(\d{4,9})\b", re.I)
 PMCID = re.compile(r"\bPMC\s?(\d{4,9})\b", re.I)
-ARXIV = re.compile(r"(?:\barXiv:\s*|arxiv\.org/(?:abs|pdf|html)/|10\.48550/arXiv\.)(\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\d{7})", re.I)
+# a line's end may leave a space inside a number
+ARXIV = re.compile(r"(?:\barXiv:\s*|arxiv\.org/(?:abs|pdf|html)/|10\.48550/arXiv\.)(\d{4}\.\s?\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\s?\d{7})", re.I)
 RETRACTS = {"retraction", "withdrawal", "removal"}
 MAX_ANSWER = 20_000_000  # bytes of one answer of a service
 # What a paper's text is not: the numbers of references, tables, figures and formulas.
@@ -45,6 +48,7 @@ JATS_SKIP = {"xref", "table-wrap", "fig", "ref-list", "supplementary-material", 
              "object-id", "journal-meta", "contrib-group", "aff", "author-notes", "history", "permissions", "funding-group", "back",
              "fn-group", "ack", "glossary", "app-group"}
 WORD = re.compile(r"\w+")
+PART = re.compile(r"^(?:chapter|section|part|kapitel|chapitre|\u0433\u043b\u0430\u0432\u0430)\s+[\dIVXLC]+\W+(?=\w)", re.I)  # "Chapter 7. Proof complexity", as Crossref has the titles of chapters
 GROUP = re.compile(r"\b(?:collaborat|consorti|investigators\b|group\b|team\b)", re.IGNORECASE)
 SELECT = "DOI,title,author,issued,container-title,short-container-title,volume,page,article-number"
 
@@ -54,7 +58,7 @@ def identifiers(text: str) -> dict:
     ids: dict[str, str] = {}
     found = ARXIV.search(text)
     if found:
-        ids["arxiv"] = found[1]
+        ids["arxiv"] = re.sub(r"\s", "", found[1])
     found = DOI.search(text)
     if found:
         doi = found[1]
@@ -75,6 +79,15 @@ def identifiers(text: str) -> dict:
     if found:
         ids["pmid"] = found[1]
     return ids
+
+
+def mended(entry: str, doi: str) -> str:
+    """A DOI with what stands after it in the reference, behind a space: a line of the file may have ended inside it, and a
+    reader has to take such a space out (RFC 3986, appendix C). "" where nothing there may belong to it."""
+    at = entry.lower().find(doi.lower())
+    more = re.match(r"([^\s\w]{0,2})\s+(\w[^\s\"<>\u201d\u00bb]*\d[^\s\"<>\u201d\u00bb]*)", entry[at + len(doi):]) if at >= 0 else None
+    longer = identifiers(f"doi:{doi}{more[1]}{more[2]}").get("doi", "") if more else ""
+    return longer if longer != doi.lower() else ""
 
 
 def link_of(ids: dict) -> str:
@@ -223,6 +236,25 @@ def is_other(work: dict, entry: str) -> bool:
         and in_latin(entry) == in_latin(work["title"])
 
 
+def is_it(work: dict, entry: str, titled: bool) -> bool:
+    """Whether a work that a service has found is the one of a reference: nearly all the words of its title stand there, and
+    its first author and year; `titled`: the reference is a title and no more."""
+    have, want = words(entry), words(PART.sub("", work["title"]))
+    if len(want) < 3:
+        return bool(not titled and same_people(work, entry) and is_titled(work, entry))
+    return len(want & have) >= 0.85 * len(want) and (len(want & have) >= 0.9 * len(have) if titled else same_people(work, entry) is not False)
+
+
+def title_in(entry: str) -> str:
+    """The title that a reference gives, as far as its form tells: what stands in quotation marks, or the piece between two
+    stops with the most words of the language; "" where there is none."""
+    quoted = re.search(r"[\u201c\"\u00ab]([^\u201c\u201d\"\u00ab\u00bb]{12,300})[\u201d\"\u00bb]", entry)
+    pieces = [quoted[1]] if quoted else re.split(r"(?<=[^\W\d_]{3})[.?!]\s+|(?<=[\d)])\.\s+|(?<=\b[A-Z])\.\s+(?=[^\W\d_]+\s+[a-z])|\(\d{4}[a-z]?\)[.,:]?\s*", re.sub(r"https?://\S+", " ", entry))
+    small = lambda piece: sum(w.islower() and len(w) > 2 for w in WORD.findall(piece))  # noqa: E731
+    best = max(pieces, key=small)
+    return " ".join(WORD.findall(best)[:25]) if small(best) >= 2 or quoted else ""
+
+
 class Service:
     """One service, asked politely: a few requests at a time, a pause between them, the contact in the User-Agent. One that
     failed three times in a row is left alone for a minute."""
@@ -308,8 +340,8 @@ class Works:
             work["unreached"] = self.searches.trouble
             if item:
                 ids["doi"], work["by"] = str(item["DOI"]).lower(), item["by"]
-            elif not work["unreached"]:
-                work.update(found=False, why="not at Crossref")
+            elif not work["unreached"] and not self._at_openalex(work, entry, titled):
+                work.update(found=False, why="not at Crossref" + (", nor at OpenAlex" if self.openalex_key and not self.at_openalex.trouble else ""))
         if ids.get("doi"):
             self._crossref(work, "" if work.get("by") == "title" else entry)
             work["unreached"] = self.at_crossref.trouble
@@ -318,32 +350,51 @@ class Works:
                 work["unreached"] = self.at_doi.trouble
                 if status == 404 or data.get("responseCode") == 100:
                     work["found"], work["why"] = False, "no such DOI"
-        work["link"] = link_of(ids)
+            if (not work["found"] or work.get("other")) and (longer := mended(entry, ids["doi"])):  # before anything is said against it
+                again = self.resolve({**ids, "doi": longer}, entry)
+                if again["found"] and not again.get("other") and not again["unreached"]:
+                    return again
+        work["link"] = work.get("link") or link_of(ids)
         return work
 
     def _look_up(self, entry: str, titled: bool) -> dict | None:
         """The work of a reference that gives no identifier, if Crossref has one with nearly all the words of its title in
         the reference, and its first author and year; or one with the same author, journal, year, volume and first page."""
-        have = words(entry)
-        if len(have) < 2:
+        if len(words(entry)) < 2:
             self.searches.state.trouble = ""
             return None
         query = urlencode({"query.bibliographic": sent(entry), "rows": "5", "select": SELECT, **self._mail()})
         _, data = self.searches.json(f"{self.crossref}/works?{query}", "message")
         items = [i for i in (data.get("message") or {}).get("items") or [] if i.get("DOI")]
         for item in items:
-            one = about(item)
-            want = words(one["title"])
-            if len(want) >= 3 and len(want & have) >= 0.85 * len(want) and (
-                    len(want & have) >= 0.9 * len(have) if titled else same_people(one, entry) is not False):
-                return {**item, "by": "title"}
-            if len(want) < 3 and not titled and same_people(one, entry) and is_titled(one, entry):
+            if is_it(about(item), entry, titled):
                 return {**item, "by": "title"}
         for item in items:
             one = about(item)
             if not titled and same_people(one, entry) and same_place(one, entry):
                 return {**item, "by": "place"}
         return None
+
+    def _at_openalex(self, work: dict, entry: str, titled: bool) -> bool:
+        """Whether OpenAlex has the work of a reference that Crossref does not have; then its numbers, if it has any, its name
+        there and where a person finds it go into `work`."""
+        title = entry if titled else title_in(entry)
+        if not self.openalex_key or len(words(title)) < 2:
+            return False
+        query = urlencode({"search.title": " ".join(WORD.findall(title.lower())[:25]), "per_page": "5", "select": "id,doi,ids,title,authorships,publication_year,primary_location", "api_key": self.openalex_key})
+        _, data = self.at_openalex.json(f"{self.openalex}/works?{query}", "results")
+        for item in data.get("results") or []:
+            people = [str((one.get("author") or {}).get("display_name") or "").split() for one in item.get("authorships") or []]
+            one = {"title": str(item.get("title") or ""), "author": people[0][-1] if people and people[0] else "", "year": item.get("publication_year")}
+            if not one["title"] or not is_it(one, entry, titled):
+                continue
+            place = item.get("primary_location") or {}
+            page = str(place.get("landing_page_url") or "")
+            numbers = {**identifiers(page), **identifiers(str(item.get("doi") or "")), **identifiers(str((item.get("ids") or {}).get("pmid") or ""))}
+            work["ids"].update({kind: number for kind, number in numbers.items() if kind != "doi" or item.get("doi")})
+            work.update(**one, by="title", openalex=str(item.get("id") or "").rsplit("/", 1)[-1], link=link_of(work["ids"]) or page)
+            return True
+        return False
 
     def _mail(self) -> dict:
         return {"mailto": self.mail} if self.mail else {}
