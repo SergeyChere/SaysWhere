@@ -934,6 +934,11 @@ def tables_as_rows(lines: list[Line], reading: Reading, n: int) -> list[Line]:
     return out
 
 
+def closes(before: str, line: str) -> bool:
+    """Whether a line closes a round bracket that the text before it left open: "(Smith, Lee, & Roe," and "2000) say so"."""
+    return before.rfind("(", -300) > before.rfind(")", -300) and bool(re.match(r"[^()]{0,120}\)", line))
+
+
 def assembled(pages: list[list[Line]], body: float, reading: Reading, links: list) -> Reading:
     """The lines of a PDF's pages as paragraphs, entries and footnotes; and the file's links, on the text they cover."""
     out: list[tuple[str, list]] = []
@@ -1021,7 +1026,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
                     before[1] or (out[last][0][-1] not in ENDS and (l.text[:1].islower() or out[last][0][-1] in HYPHENS and out[last][0][-2:-1].isalpha()))):
                 out[last] = joined(out[last], line)  # the paragraph goes on, here or in the next column or page;
                 # a line of another size, such as a heading, is no part of it
-            elif unfinished is not None and l.text[:1].islower() and abs(l.size - body) < 0.05 * body:
+            elif unfinished is not None and (l.text[:1].islower() or closes(out[unfinished][0], l.text)) and abs(l.size - body) < 0.05 * body:
                 out[unfinished], on, unfinished = joined(out[unfinished], line), unfinished, None
             else:
                 if last is not None and before is not None and before[1] and abs(before[2] - body) < 0.05 * body and out[last][0][-1] not in ENDS:

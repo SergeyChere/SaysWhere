@@ -140,6 +140,10 @@ class PdfTests(unittest.TestCase):
             "The winters of the north are long and hard, as everybody who was asked there in the towns by the sea knows and that people live there all the same, in towns by the river, "
             "and they keep their houses warm, as long as there is wood for them, and sing songs in the evening, all together.", "", "Figure 1. A town by the sea in winter, and its people"])
 
+        lines = [*column(["The winters of the north are long and hard (Abs, Berg, & Poe,"], 72, 700), *column(["Figure 1. A town by the sea in winter, and its people"], 72, 640, 8),
+                 *column(["2010) and nobody who was asked there knew why (for once)."], 72, 600)]  # inside a pair of brackets
+        self.assertEqual(documents.read("a.pdf", make_pdf([lines])).text.split("\n")[0], "The winters of the north are long and hard (Abs, Berg, & Poe, 2010) and nobody who was asked there knew why (for once).")
+
     def test_a_list_that_a_figure_interrupts(self):
         """A figure or a table at the head of a page stands after the list, whose entries go on: by their numbers, or by the
         way they are set where they have none. An appendix after the list ends it."""
