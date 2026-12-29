@@ -117,7 +117,7 @@ sentence that they marked is among the first 1, 3, 5, 10 and 20 places: 24, 42, 
 66 times of 100 for a citation that is true to its source, 55 for one with an error, and 44 for one that says the opposite of its
 source.
 
-[CONTRIBUTING.md](CONTRIBUTING.md) says how to change it, [SECURITY.md](SECURITY.md) how to report a hole, [RELEASE.md](RELEASE.md)
-how the files for the releases are made.
+[docs/architecture.md](docs/architecture.md) shows in diagrams how waldoc works inside, [CONTRIBUTING.md](CONTRIBUTING.md) says how to
+change it, [SECURITY.md](SECURITY.md) how to report a hole, [RELEASE.md](RELEASE.md) how the files for the releases are made.
 
 waldoc began as a part of Minga. Licence: AGPL-3.0-only.

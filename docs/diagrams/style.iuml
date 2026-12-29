@@ -1,0 +1,44 @@
+' The look of all the diagrams. Blue is waldoc, red the world outside the computer, yellow waits for the reviewer, green is a
+' text that was read, grey is kept on the disk.
+!$own = "#E6F0FF"
+!$out = "#FFE9E7"
+!$ask = "#FFF4CC"
+!$good = "#E3F5E6"
+!$disk = "#EEF0F2"
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontSize 13
+skinparam ArrowColor #41505E
+skinparam ArrowFontColor #41505E
+skinparam ArrowFontSize 12
+skinparam NoteBackgroundColor white
+skinparam NoteBorderColor #A9B4BE
+skinparam NoteFontSize 12
+skinparam PackageBorderColor #A9B4BE
+skinparam PackageFontColor #41505E
+<style>
+activityDiagram {
+  activity {
+    BackgroundColor $own
+    LineColor #41505E
+    FontSize 13
+  }
+  diamond {
+    BackgroundColor white
+    LineColor #41505E
+    FontColor #1C1C1A
+    FontSize 13
+  }
+  arrow { FontSize 12 }
+  partition {
+    LineColor #A9B4BE
+    FontColor #41505E
+    FontStyle bold
+  }
+  .good { BackgroundColor $good }
+  .ask { BackgroundColor $ask }
+  .out { BackgroundColor $out }
+  .disk { BackgroundColor $disk }
+}
+</style>

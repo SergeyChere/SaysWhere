@@ -1,0 +1,57 @@
+@startuml check
+!include style.iuml
+' From a file to an answer: who asks whom, and what is written down when
+hide footbox
+skinparam sequenceMessageAlign left
+skinparam sequence {
+  LifeLineBorderColor #A9B4BE
+  ParticipantBorderColor #41505E
+  GroupBorderColor #A9B4BE
+  GroupHeaderFontColor #41505E
+  DividerBackgroundColor white
+  DividerBorderColor #A9B4BE
+  DividerFontColor #41505E
+}
+actor Reviewer as reviewer
+participant "Browser\nwindow.html" as page $ask
+participant "window\nHandler" as window $own
+participant "review\nDocument" as review $own
+participant "reader\nReader" as reader $own
+database "<U+007E>/.waldoc" as kept $disk
+participant "the network\nworks, fetch" as net $out
+
+== a manuscript is opened ==
+reviewer -> page : drops a file
+page -> window : POST /api/documents
+window -> review : Home.add
+review -> review : documents.read
+review -> kept : original, meta.json
+review -> review : citations.parse
+review -> reader : want(source, order)\nfor each of its sources
+page -> window : GET the manuscript
+window --> page : pages, phrases, citations
+
+loop in the background, up to 64 at once
+  reader -> net : look(source)
+  net --> reader : the work, its text
+  reader -> review : keep
+  review -> kept : sources/KEY.json
+end
+loop every second, later every four
+  page -> window : GET state?since=...
+  window --> page : what has changed
+end
+
+== a phrase is checked ==
+reviewer -> page : clicks the phrase
+page -> window : GET view?phrase=...
+window -> review : view
+review -> reader : first(source), if not read
+review -> review : places(phrase, sentences)
+window --> page : the ten closest places
+reviewer -> page : 1, this place confirms it
+page -> window : POST answer
+window -> review : answer
+review -> kept : a line of answers.jsonl
+window --> page : the new state
+@enduml

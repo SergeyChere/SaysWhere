@@ -1,0 +1,30 @@
+@startuml source
+!include style.iuml
+' How a source is found, and which of its texts is taken: reader.Reader.look, which asks works.Works and fetch.Web
+!pragma useVerticalIf on
+start
+if (may it be asked about? An entry of the list may,\na number of a work, and what the reviewer agreed to) then (no)
+  :""unasked"": words that only the text has
+  ""address"": a web address of its own
+  the reviewer sees them first; <<ask>>
+(yes) elseif (**Crossref**, or else doi.org, OpenAlex, arXiv:\nis there such a work?) then (no)
+  :""not-found"": to be looked up by hand,
+  or its number does not exist; <<out>>
+(yes) elseif (**Europe PMC**: is it open access\nin PubMed Central?) then (yes)
+  :full text; <<good>>
+(no) elseif (**arxiv.org**, or the page of an open copy that\nOpenAlex knows: is it a whole paper,\n8,000 characters or more?) then (yes)
+  :full text; <<good>>
+(no) elseif (**OpenAlex**: does it keep the text of an open\nPDF, and may a program read that?) then (yes)
+  :full text; <<good>>
+(no) elseif (did the page say more\nthan the abstract does?) then (yes)
+  :web page; <<good>>
+(no) elseif (is there an abstract?) then (yes)
+  :abstract; <<good>>
+else (no)
+  :no text, and why: ""closed"", ""only-pdf"",
+  ""no-copy"", ""refused-robots"" and others; <<disk>>
+endif
+:kept in sources/KEY.json,
+a text as its sentences; <<disk>>
+stop
+@enduml

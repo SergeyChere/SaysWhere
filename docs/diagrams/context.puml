@@ -1,0 +1,35 @@
+@startuml context
+!include style.iuml
+' What waldoc talks to, and what it says there. In words: README.md, "What leaves the computer", and SECURITY.md
+skinparam componentStyle rectangle
+skinparam nodesep 40
+skinparam ranksep 30
+
+rectangle "The reviewer's computer" {
+  component "**Browser**\nthe page window.html" as page $ask
+  component "**waldoc**\na server at 127.0.0.1" as waldoc $own
+  folder "**<U+007E>/.waldoc**\nmanuscripts, answers,\nwhat was read, settings" as kept $disk
+}
+rectangle papers $out [
+**Sites of papers**
+arxiv.org, journals, repositories
+get the address of a page, one at
+a time, 10 seconds apart, after
+their robots.txt was read
+]
+rectangle services $out [
+**Services**
+|= |= give |= get |
+| **Crossref** | what a work is, its notices | a DOI, or the words of an entry |
+| **doi.org** | the DOIs of other agencies | a DOI |
+| **Europe PMC** | full texts, abstracts | a DOI, a PubMed or a PMC number |
+| **arXiv** | titles, abstracts | an arXiv number |
+| **OpenAlex** | open copies, texts out of PDFs | a DOI, or the title in an entry; a key |
+]
+
+page <-> waldoc : only with the key\nof this start
+waldoc <-> kept
+page ..> papers : a click opens the\npaper in the browser
+waldoc --> papers : signed "waldoc",\nwithout the e-mail
+waldoc --> services : signed with the\nreviewer's e-mail
+@enduml

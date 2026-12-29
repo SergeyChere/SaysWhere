@@ -1,0 +1,56 @@
+@startuml manuscript
+!include style.iuml
+' From a file to phrases, citations and sources: documents.read, then citations.parse
+
+start
+partition "documents.read" {
+  split
+    :**a PDF**
+    PDFium gives every character
+    with its place on the page;
+    :line numbers and running heads go;
+    :broken words and paragraphs are joined,
+    a row of a table is one line;
+    :a raised number is a source's, ""[12]"",
+    or a power, ""^2"";
+  split again
+    :**a DOCX**
+    the XML gives paragraphs,
+    tables and notes;
+    :the fields of Zotero, Mendeley
+    and EndNote give their sources;
+  split again
+    :**a text**
+    in UTF-8, or the encoding
+    that it seems to be in;
+  end split
+  :Reading: the text, a paragraph or an entry of the list on a line,
+  and what the file itself says: links, notes, fields, rows;
+}
+partition "citations.parse" {
+  :the lists of references are cut into sources, each with its label and its identifiers;
+  :how the text writes the numbers of its sources: ""[3]"", ""(3)"", raised, or glued to a word;
+  while (another paragraph?) is (yes)
+    :what a reference manager wrote, and the marks of notes;
+    :brackets: numbers, labels, names and years, a source described in full;
+    :"ref. 3", addresses, "Smith and Lee 2018" in the running text, titles in quotation marks;
+    :links to an entry of the list that nothing else has seen;
+    :the paragraph is cut into phrases;
+  endwhile (no)
+  :second look: for every source that no citation was tied to,
+  the text is read once more for its author's name and its year;
+}
+split
+  :**found**
+  one source, for sure; <<good>>
+split again
+  :**unsure**
+  several fit, or one in part:
+  the reviewer picks; <<ask>>
+split again
+  :**unknown**
+  no source fits: the
+  reviewer names it; <<ask>>
+end split
+stop
+@enduml

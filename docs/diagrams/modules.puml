@@ -1,0 +1,66 @@
+@startuml modules
+!include style.iuml
+' Which module uses which: an arrow is an import, and tests/test_docs.py compares them with the code. Nearly every module uses
+' sentences and home; these arrows are left out.
+skinparam componentStyle rectangle
+skinparam nodesep 22
+skinparam ranksep 34
+
+package "Commands" {
+  component "<U+005F>_main__\nwhat python -m waldoc runs" as __main__ $own
+  component "corpus\nare the right places found?" as corpus $own
+  component "services\ndo the services answer?" as services $own
+}
+package "Window" {
+  component "window\nthe server and its key" as window $own
+  component "report\nwhat the reviewer decided" as report $own
+}
+package "Manuscript" {
+  component "review\nchecks, answers, what is kept" as review $own
+  component "citations\nwhat is cited, and where" as citations $own
+  component "documents\nPDF, DOCX and text as text" as documents $own
+}
+package "Sources" {
+  component "reader\nreads ahead, finds places" as reader $own
+  component "works\nwhich work it is, open texts" as works $own
+  component "fetch\npages, asked politely" as fetch $own
+  component "page\nHTML as text" as page $own
+  component "policy\nrobots.txt, TDMRep" as policy $own
+}
+package "Used by nearly all of them: no arrows" {
+  component "sentences\nsentences, words, scores" as sentences $own
+  component "home\nthe folder <U+007E>/.waldoc" as home $own
+}
+
+__main__ --> window
+__main__ --> corpus
+__main__ --> services
+window --> report
+window --> review
+window --> reader
+window --> documents
+report --> review
+review --> reader
+review --> citations
+review --> documents
+review --> works
+review --> fetch
+reader --> works
+reader --> fetch
+reader --> page
+reader --> citations
+reader --> documents
+citations --> documents
+citations --> works
+works --> fetch
+works --> page
+works --> documents
+fetch --> page
+fetch --> policy
+page --> documents
+corpus --> review
+services --> reader
+services --> works
+documents -[hidden]-> sentences
+sentences -[hidden]> home
+@enduml
