@@ -14,6 +14,7 @@ REF = "\ue002"  # stands for a gap where a reference was, until the text is cut 
 CITED = "\ue000"  # stands in the manuscript's text, while it is cut, for each character of a citation
 OPENING = "\"'\u00ab\u201c\u201e(["
 SENTENCE_END = re.compile(r"[.!?\u2026][\"'\u00bb\u201d)\]]*(?:[\s" + GAP + REF + "]*" + CITED + r"++[.]?)*[\s" + GAP + REF + r"]+")
+POINT = re.compile(r"(?<=\s)[\u2022\u25e6\u25aa\u2023\u25cf\u25a0](?=\s)")
 WORD = re.compile(r"\w+")
 # After these a full stop ends no sentence, whatever follows: a name does, a number, or what the word speaks of.
 NEVER_ENDS = frozenset("""mr mrs ms dr prof st mt ft gen col lt sgt capt sen rep gov rev hon fig figs eq eqs ref refs p pp cf
@@ -67,7 +68,11 @@ def ends_sentence(text: str, stop: int, nxt: int) -> bool:
 
 def sentence_spans(text: str) -> list[tuple[int, int]]:
     """Where the sentences of a paragraph begin and end: a full stop, a question or an exclamation mark, with the
-    citations that stand right after it, then a capital letter or a digit, in any alphabet."""
+    citations that stand right after it, then a capital letter or a digit, in any alphabet. A point of a list is a sentence
+    of its own, whatever stands before its mark."""
+    points = [m.start() for m in POINT.finditer(text) if text[:m.start()].strip()]
+    if points:
+        return [(a + s, a + e) for a, b in zip([0, *points], [*points, len(text)]) for s, e in sentence_spans(text[a:b])]
     spans, start = [], 0
     for end in SENTENCE_END.finditer(text):
         nxt = end.end()

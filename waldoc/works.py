@@ -32,6 +32,7 @@ import xml.etree.ElementTree as ElementTree
 from urllib.parse import quote, urlencode
 from xml.sax.saxutils import escape
 
+from .documents import raised
 from .fetch import Gate, agent
 from .page import FORMULA, tidied
 from .sentences import GAP, REF, plainly
@@ -135,11 +136,16 @@ def jats_text(xml: bytes) -> tuple[str, str]:
     def local(element) -> str:
         return element.tag.rsplit("}", 1)[-1] if isinstance(element.tag, str) else ""
 
+    marked = any(local(element) == "xref" and element.get("ref-type") == "bibr" for element in root.iter())
+
     def text_of(element) -> str:
         parts = [element.text or ""]
         for child in element:
             inside, cites = text_of(child) if local(child) == "xref" else "", child.get("ref-type") == "bibr"
-            if local(child) not in JATS_SKIP or re.search(r"[^\W\d_]{2}", inside):  # "Table 2", "Smith et al." are words
+            above = text_of(child).strip() if local(child) == "sup" else ""
+            if above and (mark := raised("".join(parts)[-60:], above)) != above:  # 10^5; or the number of a reference or a note
+                parts.append(GAP + mark + GAP if mark.startswith("^") else GAP if marked else REF)
+            elif local(child) not in JATS_SKIP or re.search(r"[^\W\d_]{2}", inside):  # "Table 2", "Smith et al." are words
                 parts.append((inside or text_of(child)) + REF * cites)
             else:
                 parts.append(FORMULA if "formula" in local(child) else REF if cites else GAP)
@@ -172,6 +178,7 @@ def without_tags(text: str) -> str:
     """An abstract as a service gives it, with tags of HTML or JATS, as paragraphs."""
     text = re.sub(r"<(?:jats:)?(?:title|h\d)>\s*Abstract\s*</[^>]+>", "", text, flags=re.I)
     text = re.sub(r"</?(?:jats:)?(?:p|title|sec|h\d)\b[^>]*>", "\n\n", text)
+    text = re.sub(r"<((?:jats:)?sup)\b[^>]*>([^<]*)</\1>", lambda m: GAP + mark + GAP if (mark := raised(m.string[max(0, m.start() - 60):m.start()], m[2].strip())).startswith("^") else m[2], text)
     return "\n\n".join(" ".join(html.unescape(part).split()) for part in re.sub(r"<[^>]+>", "", text).split("\n\n") if part.strip())
 
 

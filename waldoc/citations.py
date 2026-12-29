@@ -4,7 +4,8 @@
 
     parsed = parse(reading)       # a documents.Reading
 
-    parsed["phrases"]   {"at": [start, end], "cites": [numbers of citations]}: every sentence, whether it cites or not
+    parsed["phrases"]   {"at": [start, end], "cites": [numbers of citations]}: every sentence, whether it cites or not; a row
+                        of a table is one, and "head" is what the table's head says
     parsed["cites"]     {"at", "written": "[7-9]", "found": [numbers of sources], "page": "15", "how": "number", "phrase"},
                         and "unsure" where the text says something of the source that its entry does not have
     parsed["sources"]   {"text", "label", "listed", "ids"}: the entries of the list of references, then what is described
@@ -25,7 +26,7 @@ from __future__ import annotations
 
 import re
 
-from .documents import AUTHOR, BARE, ENTRY, HEADING, LABELLED, LEGEND, Reading, bare
+from .documents import AUTHOR, BARE, CELLS, ENTRY, HEADING, LABELLED, LEGEND, Reading, bare
 from .sentences import CITED, STARTERS, plainly, sentence_spans
 from .works import identifiers
 
@@ -236,6 +237,8 @@ class Parser:
         self.lists()
         self.listed = len(self.sources)
         self.words_and_names = {name for one in self.known for name in names_that_are_words(one.text)}
+        self.headings = [place for start, line in self.lines() if HEADING.match(line)
+                         for place in [next((self.reading.places[i] for i in self.reading.at[start:start + len(line)] if i >= 0), None)] if place]
         self.links = [(a, b, self.led_to(what)) for a, b, what in self.reading.links if isinstance(what, tuple) and a < self.reading.end]
         self.links = [link for link in self.links if link[2] is not None]
         self.labels = {label: n for _, labels, _ in reversed(self.parts) for label, n in labels.items()}
@@ -407,9 +410,13 @@ class Parser:
         return [] if best is None else [best]
 
     def led_to(self, what: tuple) -> int | None:
-        """The entry to which a link of a PDF leads: the nearest one under the place, in its column."""
+        """The entry to which a link of a PDF leads: the nearest one under the place, in its column. A line of the contents
+        leads to the heading of the list, and to no entry."""
         page, x, y = what
         best = None
+        for heading in self.headings:
+            if heading[0] == page and y is not None and 0 <= heading[4] - 0.22 * (heading[4] - heading[2]) - y < 1.6 * (heading[4] - heading[2]):
+                return None
         for n, one in enumerate(self.sources):
             place = next((self.reading.places[i] for i in self.reading.at[one["at"][0]:one["at"][1]] if i >= 0), None) if one.get("at") else None
             if place and place[0] == page and (x is None or abs(place[1] - x) < 0.2):  # its number stands to the left of it
@@ -445,9 +452,10 @@ class Parser:
             a, b = one["span"][0] - start, one["span"][1] - start
             masked[a:b] = ("N" if one["how"] in ("named", "address", "title") and not one.get("closed") else CITED) * (b - a)
         first = len(self.phrases)
-        for a, b in sentence_spans("".join(masked)):
+        row = self.reading.rows.get(start)
+        for a, b in [(0, len(line))] if row and line.strip() else sentence_spans("".join(masked)):
             if len(re.findall(r"[^\W\d_]+", line[a:b])) >= MIN_WORDS or any(start + a <= one["span"][0] < start + b for one in found):
-                self.phrases.append({"at": [start + a, start + b], "cites": []})
+                self.phrases.append({"at": [start + a, start + b], "cites": [], **({"head": row[1]} if row else {})})
         for one in found:
             n = next((n for n in range(first, len(self.phrases)) if self.phrases[n]["at"][0] <= one["span"][0] < self.phrases[n]["at"][1]),
                      len(self.phrases) - 1)
@@ -863,4 +871,7 @@ def claim_of(text: str, parsed: dict, phrase: dict) -> str:
     for start, end in sorted({tuple(parsed["cites"][c]["span"]) for c in phrase["cites"] if parsed["cites"][c]["how"] != "second look"}):
         out.append(text[at:max(at, start)])
         at = max(at, min(end, b))
-    return re.sub(r"\s+([.,;:!?])", r"\1", " ".join("".join([*out, text[at:b]]).split()))
+    said = re.sub(r"\s+([.,;:!?])", r"\1", " ".join("".join([*out, text[at:b]]).split()))
+    if "head" in phrase:  # of a row the cells that hold words or numbers, after what the head says of them
+        return CELLS.join(filter(None, [phrase["head"], *(cell.strip() for cell in said.split(CELLS.strip()) if re.search(r"\w", cell))]))
+    return said

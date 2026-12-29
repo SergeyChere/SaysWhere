@@ -47,6 +47,7 @@ main.start { display: block; overflow: auto; }
 .text span.open { border-bottom: 2px dotted var(--bad); }
 .text span[data-tell]::after { content: attr(data-tell); position: static; display: inline-block; transform: none; margin-left: 3px; vertical-align: super; }
 .claim { font: 17px/1.5 Georgia, serif; margin: 6px 0 12px; }
+.claim .head { display: block; font: 13px/1.4 system-ui, sans-serif; color: var(--soft); }
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 .tabs button.on { border-color: var(--key); box-shadow: inset 0 0 0 1px var(--key); }
 .entry { font-size: 14px; color: var(--soft); border-left: 3px solid var(--line); padding-left: 10px; margin: 0 0 8px; overflow-wrap: anywhere; }
@@ -94,7 +95,7 @@ const PAUSE = 180000;  // a pause longer than three minutes is no work
 const $ = (id) => document.getElementById(id);
 let paper = null;      // the manuscript as the server shows it
 let now = null;        // what changes: the sources, the answers, the pace
-let checks = [];       // every check in the order of the manuscript: {id, phrase, source, cite, choose, page, mine}
+let checks = [];       // every check in the order of the manuscript: {id, phrase, source, cite, choose, page, mine, mute}
 let at = null, view = null, place = 0;  // the check that is open, what the server says of it, and the place picked in it
 let walk = "new";      // what comes after an answer: "new", the next one without; "later", the next of those put off; "measure"
 let near = false, side = "check", typed = "";  // the neighbours of the picked place are shown; what the panel shows; the field
@@ -210,7 +211,7 @@ async function news(fresh) {  // what changed since: the sources that were read 
   draw();
 }
 function layout() {  // the checks in their order, and the pages with the phrases on them
-  checks = Object.entries(paper.phrases).flatMap(([i, one]) => one.checks.map((check) => ({...check, phrase: +i})));
+  checks = Object.entries(paper.phrases).flatMap(([i, one]) => one.checks.map((check) => ({...check, phrase: +i, mute: one.mute})));
   const box = $("paper"), top = box.scrollTop;
   if (!paper.pages.length) {
     box.replaceChildren(h("div", {class: "text"}, paper.text.map((block) => h("p", {}, block.map(([words, i, unsure]) =>
@@ -319,7 +320,7 @@ const look = tried(async (fresh) => {  // what the server knows of the open chec
 const further = tried(async () => { if (!view || !view.more) return; place = view.places.length; count += 10; await look(false); });  // ten more places
 const search = tried(async (words) => { sought = words.trim(); place = 0; await look(false); });
 const answered = () => checks.filter((one) => now.answers[one.id]).length;
-const able = (one) => one.source && (now.sources[one.source].state !== "done" || now.sources[one.source].outcome === "read");  // it has places, or will
+const able = (one) => one.source && !one.mute && (now.sources[one.source].state !== "done" || now.sources[one.source].outcome === "read");  // it has places, or will
 function next(back) {  // the next check to look at, or the one before: first those with places, then what was put off, then the rest
   if (walk === "measure") {
     if (now.measure && now.measure.next) return go(checks.find((one) => one.id === now.measure.next));
@@ -329,7 +330,7 @@ function next(back) {  // the next check to look at, or the one before: first th
   const n = at ? checks.findIndex((one) => one.id === at.id) : -1;
   const from = n >= 0 || !at ? n : checks.findIndex((one) => one.phrase > at.phrase) - (back ? 0 : 1);
   const turn = back ? [...checks.slice(0, Math.max(from, 0)).reverse(), ...checks.slice(from + 1).reverse()] : [...checks.slice(from + 1), ...checks.slice(0, Math.max(from, 0))];
-  const left = (one) => one.source && !now.answers[one.id] && !now.later.includes(one.id), put = (one) => now.later.includes(one.id);
+  const left = (one) => one.source && !one.mute && !now.answers[one.id] && !now.later.includes(one.id), put = (one) => now.later.includes(one.id);
   const ways = back ? [["", () => true]] : [["", (one) => left(one) && able(one)], ["These you put off", put],
     ["The sources of the rest could not be opened: open the paper yourself, or give the file", left]];
   if (walk === "later") ways.unshift(["", put]);
@@ -343,7 +344,7 @@ function next(back) {  // the next check to look at, or the one before: first th
 }
 const later = () => { walk = "later"; at = null; next(); };
 const answer = tried(async (said) => {
-  if (!at || !at.source || !view || pausedAt) return;
+  if (!at || !at.source || at.mute || !view || pausedAt) return;
   const one = at, spent = (performance.now() - shownAt) / 1000, picked = (view.places || [])[place];
   tick();
   const body = {phrase: one.phrase, source: one.source, answer: said, spent, worked: worked / 1000, paused: paused / 1000, place: picked && said !== NOWHERE ? picked.n : null, sha256: view.sha256, apart: Boolean((view.apart || []).length), seen, searched};
@@ -362,7 +363,7 @@ const undo = tried(async () => {
   go(checks.find((one) => one.phrase === back.phrase && one.source === back.source));
 });
 const putOff = tried(async () => {
-  if (!at || at.bare || walk === "measure") return;
+  if (!at || at.bare || at.mute || walk === "measure") return;
   const on = !now.later.includes(at.id);
   await news(await ask(mine("/later"), {check: at.id, on}));
   if (on) next(); else draw();
@@ -427,7 +428,7 @@ function head() {
   const [good, open] = paper.citations, pace = now.pace, left = now.later.length;
   $("top").replaceChildren(h("b", {}, h("button", {class: "link", title: "All manuscripts", onclick: start}, "waldoc")), h("span", {class: "name", title: paper.name}, paper.name),
     h("span", {}, `citations: ${good} resolved, `, open ? h("button", {class: "link", onclick: () => { walk = "new"; unresolved(); }}, `${open} not resolved`) : "0 not resolved"),
-    h("span", {}, `sources read: ${now.read} of ${now.of}`), h("span", {}, `answered: ${answered()} of ${checks.length}`),
+    h("span", {}, `sources read: ${now.read} of ${now.of}`), h("span", {}, `answered: ${answered()} of ${checks.filter((one) => !one.mute || now.answers[one.id]).length}`),
     left ? h("button", {class: "link", onclick: later}, `put off: ${left}`) : "",
     pace.answers ? h("span", {class: "pace", title: "Checks answered in the last ten minutes of work; pauses of more than three minutes are left out"},
       `${pace.answers} checked in ${pace.seconds >= 600 ? 10 : Math.max(1, Math.round(pace.seconds / 60))} min`) : "",
@@ -461,7 +462,7 @@ function check() {
     {class: one.id === at.id ? "on" : "", onclick: () => (now.measure && now.measure.next) || go(one)},
     `${n + 1}: ${one.source ? label(one) : one.written} ${now.answers[one.id] ? glyph(now.answers[one.id]) : ""}`))));
   if (!view) return [...out, h("p", {class: "note"}, "\u2026")];
-  out.push(h("p", {class: "claim"}, view.claim));
+  out.push(h("p", {class: "claim"}, view.head && h("span", {class: "head"}, view.head), view.text));
   if (!at.source) return [...out, ...untied()];
   out.push(h("p", {class: "entry"}, view.label && `[${view.label}] `, view.entry, view.work && h("div", {}, h("b", {}, "By your choice: "), view.work)));
   if (view.alone) return [...out, h("p", {}, link()), keys()];
@@ -480,6 +481,7 @@ function check() {
   else out.push(h("p", {class: "note"}, "Read: ", view.given ? `your file, ${view.file}. ` : `${PARTS[view.part] || view.part}${view.where ? `, ${view.where}` : ""}. `,
     view.without && `${WHY[view.without] || ""} `, link()));
   if (view.outcome !== "read") out.push(h("p", {}, link()));
+  if (view.mute) return [...out, h("p", {class: "note"}, "The manuscript says nothing here in words, so there is nothing to check in the source."), keys(), other()];
   if (view.unreached && view.outcome !== "error") out.push(h("p", {class: "note"}, `${view.unreached}, so the reference is not fully checked. `, h("button", {onclick: again}, "Try again")));
   if (view.apart && view.apart.length) out.push(h("p", {class: "hint"}, `The source may be about something else: ${view.apart[0]} of the ${view.apart[1]} others read share more words with the phrase.`));
   if (view.places && !view.places.length) out.push(h("p", {}, view.said ? "No sentence has all these words; try fewer, or their beginnings." : "No sentence of the source shares a word with the phrase."));
@@ -514,10 +516,10 @@ function shown(one, n) {
 function mark() { const list = $("panel").querySelector("ol.places"); if (list) { list.replaceChildren(...view.places.map(shown)); list.children[place].scrollIntoView({block: "nearest"}); } }
 function keys() {
   const said = now.answers[at.id], one = (key, what, does, code) => h("button", {class: code && said === code ? "said" : "", onclick: does}, h("kbd", {}, key), " ", what);
-  return h("div", {class: "keys"}, h("div", {class: "row"}, one("1", "Confirms", () => answer(CONFIRMS), CONFIRMS),
+  return h("div", {class: "keys"}, !at.mute && h("div", {class: "row"}, one("1", "Confirms", () => answer(CONFIRMS), CONFIRMS),
       one("2", "Does not confirm", () => answer(DENIES), DENIES), one("3", view && view.places ? "Not among these" : "Not found", () => answer(NOWHERE), NOWHERE)),
     h("div", {class: "row"}, one("U", "Undo", undo), !(now.measure && now.measure.next) && [
-      one("L", now.later.includes(at.id) ? "Not later" : "Later", putOff), one("P", "Previous", () => next(true)), one("N", "Next", () => next())]));
+      !at.mute && one("L", now.later.includes(at.id) ? "Not later" : "Later", putOff), one("P", "Previous", () => next(true)), one("N", "Next", () => next())]));
 }
 function untied() {
   const pick = at.choose && at.choose.length;

@@ -14,13 +14,14 @@ superscript becomes "[12]", and a power becomes "^2" (raised); a letter of mathe
 two halves, is one character again; an accent that the file sets beside its letter is put on it; the numbers of lines in a
 manuscript's margin and the lines repeated at the top or bottom of the pages go; a word broken at a line's end is joined; a
 paragraph that goes on in the next column, on the next page or after a figure is joined; a footnote is taken out of the
-text it interrupts. The links that the file has are kept: where in the file each leads, or its address.
+text it interrupts; a row of a table is a line of its own, its cells parted by " | ", and what the head of the table says is
+kept with it (tables_as_rows). The links that the file has are kept: where in the file each leads, or its address.
 
-A DOCX is a zip of XML, read with the standard library: its footnotes and endnotes, and what Zotero, Mendeley and EndNote
-wrote into the fields of their citations. Anything else is text.
+A DOCX is a zip of XML, read with the standard library: its footnotes and endnotes, its tables, and what Zotero, Mendeley
+and EndNote wrote into the fields of their citations. Anything else is text.
 
-shortcut: tables and captions come out as paragraphs among the rest, text set sideways is left out, and a scanned page
-gives nothing; a reader of images when manuscripts show the need."""
+shortcut: a table whose cells the file holds column by column comes out as paragraphs, text set sideways is left out, and a
+scanned page gives nothing; a reader of images when manuscripts show the need."""
 
 from __future__ import annotations
 
@@ -44,6 +45,7 @@ EDGE = 0.08  # the share of a page's height, at its top and at its bottom, where
 ENDS = ".!?:;\u2026\"'\u201d\u00bb)]"  # how a finished paragraph ends
 CITED = re.compile(r"[\d,;\u2013\u2014\s-]+")  # what a superscript of sources holds: 3 or 3,5 or 7-9
 POWER = re.compile(r"[+\u2212\u2013-]?\d{1,3}")  # what a power holds: 2, 10, -1
+LETTERS = re.compile(r"[+\u2212\u2013-]?\d{0,2}[dijklmnpqstwxyzDKLMNT](?:[+\u2212\u2013-]\d{1,2})?|\d{1,2}/\d{1,2}")  # or n, 2n, n-1, 1/2; a, b and c are marks of notes
 UNITS = {"cm", "mm", "km", "nm", "dm", "\u00b5m", "\u03bcm"}  # lengths of more than a letter, raised to areas and volumes
 HYPHENS = "-\u2010\u00ad\x02"  # how a word broken at a line's end is marked; PDFium writes the last
 RAISED = "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079"
@@ -77,6 +79,10 @@ CAPTION = re.compile(r"(?:Figure|Fig\.|Table|Scheme|Box|\u0420\u0438\u0441\u0443
 # an address or a DOI at a line's end, and what goes on with it on the next line
 CUT_ADDRESS = re.compile(r"(?:https?://|www\.|\b10\.\d{4,9}/)[^\s<>\"\u201c\u201d]*$", re.I)
 GOES_ON = re.compile(r"[a-z\d][^\s/._=%&?-]*[/._=%&?-]?[^\s]*\d|[a-z\d]+[/._=%&?-]\S")
+BULLET = re.compile(r"[\u2022\u25e6\u25aa\u2023\u25cf\u25a0]\s")  # what begins a point of a list
+MARK = re.compile(r"(?:[\u2022\u25e6\u25aa\u2023\u25cf\u25a0*\u2013\u2014-]|\(?(?:\d{1,3}|[a-z]|[ivx]{1,4})[.)]|\[\d{1,3}\])", re.I)  # and its number, a cell of no table
+FORMULA_NUMBER = re.compile(r"\(\d+(?:\.\d+)*[a-z]?\)")
+CELLS, ROW = " | ", "\ue003"  # between the cells of a row; around the head of its table, before the row, until the text is whole
 NOWHERE, ABOVE = -1, -2  # in `at`: a character that the file does not have, and the brackets put around a raised number
 
 
@@ -102,6 +108,7 @@ class Reading:
     notes: list[tuple[int, int, str, int]] = field(default_factory=list)  # footnotes: start, end, label, page
     marks: list[tuple[int, int, int]] = field(default_factory=list)  # start, end of a footnote's mark, and which note
     listed: tuple[int, int] | None = None  # where a reference manager's list of references stands
+    rows: dict[int, tuple[int, str]] = field(default_factory=dict)  # a row of a table: its start -> its end, the head of its table
 
     def rectangles(self, start: int, end: int) -> list[list[float]]:
         """Where a piece of the text stands on the pages: a rectangle a line, [page, left, top, right, bottom]."""
@@ -190,10 +197,11 @@ def power_follows(before: str) -> bool:
 
 
 def raised(before: str, text: str, after: str = "") -> str:
-    """A run of raised characters as text, after what stands before it: a power becomes "^2" (a number with a sign
+    """A run of raised characters as text, after what stands before it: a power becomes "^2" or "^n" (a number with a sign
     is one wherever it stands, and so is one before a sign), the numbers of sources become "[12]", anything else stays as
     it is."""
-    if POWER.fullmatch(text) and (not text[0].isdecimal() or after[:1] in tuple("=+\u2212\u00d7\u00b1<>\u2264\u2265/\u221d\u223c\u2248") or power_follows(before)):
+    if POWER.fullmatch(text) and (not text[0].isdecimal() or after[:1] in tuple("=+\u2212\u00d7\u00b1<>\u2264\u2265/\u221d\u223c\u2248") or power_follows(before)) \
+            or LETTERS.fullmatch(text) and power_follows(before):
         return "^" + text.replace("\u2212", "-").replace("\u2013", "-")
     return f"[{text}]" if any(ch.isdecimal() for ch in text) and CITED.fullmatch(text) else text
 
@@ -691,6 +699,131 @@ def word_width(line: Line, reading: Reading, page: int) -> float:
     return (max(p[3] for p in word) - min(p[1] for p in word)) * reading.pages[page][0] if word else 0.0
 
 
+def wide_gaps(line: Line, reading: Reading, width: float) -> list[int]:
+    """Where the parts of a line begin that stand apart, as the cells of a table do: 0, and behind each wide gap."""
+    out, edge = [0], None
+    for i, place in enumerate(line.at):
+        if place >= 0:
+            _, left, _, right, _ = reading.places[place]
+            if edge is not None and (left - edge) * width > 0.75 * line.size:
+                out.append(i)
+            edge = right
+    return out
+
+
+def pieces(line: Line, starts: list[int], reading: Reading, width: float) -> list[Line]:
+    """A line cut at these characters, each piece with its own edges."""
+    out = []
+    for a, b in zip(starts, [*starts[1:], len(line.text)]):
+        text = line.text[a:b].rstrip()
+        at = line.at[a:a + len(text)]
+        seen = [reading.places[p] for p in at if p >= 0]
+        if seen:
+            out.append(line._replace(left=min(p[1] for p in seen) * width, right=max(p[3] for p in seen) * width, text=text, at=at, apart={}))
+    return out or [line]
+
+
+def tables_as_rows(lines: list[Line], reading: Reading, n: int) -> list[Line]:
+    """The lines of a page with each row of a table as one line of its own (`apart` holds "row", the head of the table). A row
+    is cells that begin at one height, one to the right of another, whether the file has them as one line with wide gaps or
+    each as a small paragraph; a table is two such rows or more, one under another, whose cells stand under one another: by
+    their left edges, their right ones or their middles, two at least and not only at the edges of the column."""
+    width, height = reading.pages[n]
+    gaps = [wide_gaps(l, reading, width) for l in lines]
+    if not any(len(starts) > 1 for starts in gaps) and not any(abs(a.base - c.base) * height < 1 and c.left > a.right for a, c in zip(lines, lines[2:])):
+        return lines  # nothing stands beside anything
+    parts = [pieces(l, starts, reading, width) for l, starts in zip(lines, gaps)]
+
+    def begins(i: int, k: int, cell: float) -> bool:
+        """Whether a piece of a line begins a cell. It may as well be a word of the cell before it, where a narrow line was
+        filled by setting its words wide: then other lines of that cell, which begin at this edge, run through the gap. A
+        cell has others near by that begin right there, or stands under them by its right edge or its middle."""
+        one, two, size = parts[i][k - 1], parts[i][k], lines[i].size
+        gap, near = two.left - one.right, [j for j in range(max(0, i - 15), min(len(lines), i + 16)) if j != i]
+        behind = [p for j in near for q, p in zip(parts[j], parts[j][1:]) if p.left - q.right > 1.2 * size]
+        edge = min((lines[j].left for j in near), default=0.0)
+        begin = [p.left for p in behind] + [lines[j].left for j in near if lines[j].left > edge + size]
+        wide = 0.7 * max((lines[j].right - lines[j].left for j in near), default=0.0)  # a line of the text around is no cell
+        through = sum(abs(p.left - cell) < 2 and p.right > two.left - 0.8 * size and p.right - p.left < wide for j in near for p in parts[j])
+        few, there = 1 if gap > 1.2 * size else 2, sum(abs(left - two.left) < 2 for left in begin)
+        under = sum(abs(p.right - two.right) < 2 or abs(p.left + p.right - two.left - two.right) < 4 for p in behind)
+        return there >= max(few, through) or not through and (under >= few or gap > 4 * size)
+
+    cells_of = []
+    for i, (l, starts, part) in enumerate(zip(lines, gaps, parts)):
+        kept, cell = [0], part[0].left
+        for k in range(1, len(part)) if len(part) == len(starts) else ():
+            if begins(i, k, cell):
+                kept, cell = [*kept, starts[k]], part[k].left
+        cells_of.append(pieces(l, kept, reading, width) if len(kept) < len(part) else part)
+    rows, i = [], 0  # of each: its first line, the one after its last, its cells, each a list of lines
+    while i < len(lines):
+        top, cells, j = lines[i].base, [[p] for p in cells_of[i]], i + 1
+        while j < len(lines):
+            l, new, cell = lines[j], cells_of[j], cells[-1]
+            if new and abs(l.base - top) * height < 0.3 * l.size and l.left > cell[0].left + l.size:
+                cells += [[p] for p in new]  # back at the height where the row began: its next cell
+            elif len(new) == 1 and 0 < (cell[-1].base - l.base) * height < 1.7 * l.size and abs(l.left - cell[0].left) < 3 * l.size:
+                cell.append(new[0])
+            else:
+                break
+            j += 1
+        rows.append((i, j, cells))
+        i = j
+
+    def is_row(cells: list) -> bool:  # and no formula with its number, nor a point of a list behind its mark
+        return 1 < len(cells) and max(map(len, cells)) <= 12 and not FORMULA_NUMBER.fullmatch(cells[-1][0].text) and not (len(cells) == 2 and MARK.fullmatch(cells[0][0].text))
+
+    def stand(cells: list) -> list[tuple]:
+        edges = [(min(p.left for p in cell), max(p.right for p in cell)) for cell in cells]
+        return [(left, right, (left + right) / 2, k > 0, k < len(edges) - 1) for k, (left, right) in enumerate(edges)]
+
+    def alike(one: list, two: list) -> bool:
+        shared = inner = 0
+        for left, right, middle, after, before in stand(two):
+            for a, b, m, _, _ in stand(one):
+                same = (abs(left - a) < 3, abs(right - b) < 3, abs(middle - m) < 3)
+                if any(same):
+                    shared, inner = shared + 1, inner + (same[0] and after or same[1] and before or same[2] and (after or before))
+                    break
+        return shared >= 2 and inner >= 1
+
+    def words(cells: list) -> bool:  # two columns of a text, which some files hold line by line
+        return len(cells) == 2 and all(len(cell) == 1 and len(cell[0].text.split()) > 5 for cell in cells)
+
+    def told(cells: list) -> tuple[str, list]:
+        text, at = "", []
+        for cell in cells:
+            whole = ("", [])
+            for p in cell:
+                whole = joined(whole, (p.text, p.at))
+            text, at = (text + CELLS + whole[0], [*at, *[NOWHERE] * len(CELLS), *whole[1]]) if text else (whole[0], list(whole[1]))
+        return text, at
+
+    def under(one: tuple, two: tuple, far: float) -> bool:  # not further than so many letters are high
+        return 0 < (min(p.base for cell in one[2] for p in cell) - lines[two[0]].base) * height < far * lines[two[0]].size
+
+    out, k = [], 0
+    before = ("", 0)  # the head of the table before, and where its rows end: a line across it may part a table into groups
+    while k < len(rows):
+        end = k
+        while end < len(rows) and is_row(rows[end][2]) and (end == k or under(rows[end - 1], rows[end], 4.5) and alike(rows[end - 1][2], rows[end][2])):
+            end += 1
+        if end - k < 2 or sum(words(cells) for _, _, cells in rows[k:end]) > 0.6 * (end - k):
+            out += lines[rows[k][0]:rows[k][1]]
+            k += 1
+            continue
+        goes_on = 0 < k - before[1] < 3 and before[1] > 0 and under(rows[before[1] - 1], rows[k], 9) and alike(rows[before[1] - 1][2], rows[k][2])
+        first = None if goes_on else rows[k - 1] if k and is_row(rows[k - 1][2]) and under(rows[k - 1], rows[k], 3) else rows[k]
+        head = before[0] if goes_on else told(first[2])[0]  # of a head whose cells stand otherwise than the rows, or of the first row
+        head = "" if re.search(r"\b(?:19|20)\d\d\b|\[\d", head) else head
+        for a, _, cells in rows[k:end]:
+            text, at = told(cells)
+            out.append(lines[a]._replace(text=text, at=at, right=max(p.right for cell in cells for p in cell), apart={"row": head if goes_on or cells is not first[2] else ""}))
+        before, k = (head, end), end
+    return out
+
+
 def assembled(pages: list[list[Line]], body: float, reading: Reading, links: list) -> Reading:
     """The lines of a PDF's pages as paragraphs, entries and footnotes; and the file's links, on the text they cover."""
     out: list[tuple[str, list]] = []
@@ -699,13 +832,14 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
     references, following = False, 1  # whether the list has begun, and the next number of one whose numbers stand bare
     size = title = 0.0  # of the letters of its entries, and of its heading
     before = None  # the line before: (left, whether it ran to the right edge of its column, size, right)
-    unfinished = None  # a paragraph of the text that a figure or a table interrupted
+    unfinished = on = None  # a paragraph of the text that a figure or a table interrupted; and the one that goes on after it
     held, aside, number = None, [], 0  # a list interrupted so: its lines, the size of its letters; what stood inside it; its last number
     whole = lambda: [*held[0], empty, *aside, *out] if held else [*out, empty, *aside] if aside else out  # noqa: E731
     edges, begin, bare_list, parted = right_edges(pages, body), entries_begin(pages), list_without_heading(pages), entries_parted(pages)
     for n, lines in enumerate(pages):
         heading = 0 if references else next((i for i, l in enumerate(lines) if HEADING.match(l.text) or (n, i) == bare_list), len(lines))
         kept, found = footnotes(lines[:heading], body)
+        kept = tables_as_rows(kept, reading, n)
         listed, later = footnotes(lines[heading:], body, max((int(label) for label, *_ in [*notes, *found] if label.isdecimal()), default=0))
         begins = len(kept) if (n, heading) == bare_list else -1
         lines = kept + listed
@@ -713,7 +847,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
         linked = led_to(lines, [(x, y) for _, _, (to, x, y) in (k for k in links if isinstance(k[2], tuple)) if to == n and y is not None], reading.pages[n])
         for i, l in enumerate(lines):
             # this line's column, by the lines of its size that begin near it; a title may run across columns
-            column = [(o.left, o.right) for o in lines if abs(o.left - l.left) < 40 and abs(o.size - l.size) < 0.1 * l.size]
+            column = [(o.left, o.right) for o in lines if abs(o.left - l.left) < 40 and abs(o.size - l.size) < 0.1 * l.size and ("row" not in o.apart or o is l)]
             longest = sorted(r for _, r in column)[-max(1, len(column) // 3):]
             edge, margin = longest[len(longest) // 2], min(left for left, _ in column)
             full = len(column) >= 3 and 0.8 * (edge - l.left) < l.right - l.left < 1.1 * (edge - l.left)
@@ -728,18 +862,26 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
                 continue  # "74 References", at the top of the list's second page
             top = i == 0 or l.base > lines[i - 1].base + 0.1  # of a page, or of a column
             if references and size and ((l.size > 1.08 * size or LEGEND.match(l.text)) and (before is None or not before[1] or top) or top and l.size < 0.8 * size):
-                held, out, references, before, unfinished = (out, size), [], False, None, None  # a figure, or the text again
+                held, out, references, before, unfinished, on = (out, size), [], False, None, None, None  # a figure, or the text again
             elif held and goes_on(lines, i, number, following, held[1], begin):
                 if before is not None and abs(before[2] - held[1]) < 0.05 * held[1] and out and out[-1][0] and not LEGEND.match(out[-1][0]):
                     held[0][-1] = joined(held[0][-1], out.pop())  # the end of an entry that was parted
-                aside, (out, size), held, references, before, unfinished = aside + out, held, None, True, None, None
+                aside, (out, size), held, references, before, unfinished, on = aside + out, held, None, True, None, None, None
             if HEADING.match(l.text) or i == begins:
                 title = l.size
-                out, held, aside, references, following, number, size, before, unfinished = whole(), None, [], True, 1, 0, 0.0, None, None
+                out, held, aside, references, following, number, size, before, unfinished, on = whole(), None, [], True, 1, 0, 0.0, None, None, None
                 out += [empty, line, empty] if i != begins else [empty]
                 if i != begins:
                     continue
-            last = next((i for i in range(len(out) - 1, -1, -1) if out[i][0]), None)
+            last = on if on is not None else next((i for i in range(len(out) - 1, -1, -1) if out[i][0]), None)
+            if "row" in l.apart:  # it goes with nothing before it or after it; the paragraph that the table interrupts goes on below
+                if last is not None and before is not None and abs(before[2] - body) < 0.05 * body and out[last][0][-1] not in ENDS and (
+                        before[1] or unfinished is None and not CAPTION.match(out[last][0])):
+                    unfinished = last
+                mark = ROW + l.apart["row"] + ROW
+                out += [empty, (mark + l.text, [NOWHERE] * len(mark) + l.at), empty]
+                before = on = None
+                continue
             if references:  # an entry begins with its number, or at the left edge after a line that ended short
                 # or stood further right, or with an author after a full stop; a line moved right from the edge
                 # goes on with its entry, and so does one after a dash
@@ -761,16 +903,16 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
                     number = int(entry[1] or entry[2]) if entry and ENTRY.match(l.text) else number
                 else:
                     out[-1] = joined(out[-1], line)
-            elif last is not None and before is not None and abs(l.size - before[2]) < 0.1 * l.size and not CAPTION.match(l.text) and (
+            elif last is not None and before is not None and abs(l.size - before[2]) < 0.1 * l.size and not CAPTION.match(l.text) and not BULLET.match(l.text) and (
                     before[1] or (out[last][0][-1] not in ENDS and (l.text[:1].islower() or out[last][0][-1] in HYPHENS and out[last][0][-2:-1].isalpha()))):
                 out[last] = joined(out[last], line)  # the paragraph goes on, here or in the next column or page;
                 # a line of another size, such as a heading, is no part of it
             elif unfinished is not None and l.text[:1].islower() and abs(l.size - body) < 0.05 * body:
-                out[unfinished], last, unfinished = joined(out[unfinished], line), unfinished, None
+                out[unfinished], on, unfinished = joined(out[unfinished], line), unfinished, None
             else:
                 if last is not None and before is not None and before[1] and abs(before[2] - body) < 0.05 * body and out[last][0][-1] not in ENDS:
                     unfinished = last
-                out += [empty, line]
+                out, on = [*out, empty, line], None
             before = (l.left, full, l.size, l.right)
     out = whole()
     while out and not out[0][0]:
@@ -779,6 +921,10 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
         out.pop()
     text, at = [], []
     for paragraph, where in out:
+        if paragraph[:1] == ROW:
+            _, head, paragraph = paragraph.split(ROW, 2)
+            where = where[len(where) - len(paragraph):]
+            reading.rows[len(at)] = (len(at) + len(paragraph), head)
         text.append(paragraph)
         at += where + [NOWHERE]
     reading.text = "\n".join(text).replace("\x02", "-")
@@ -939,25 +1085,46 @@ class Word:
         reading.text = "".join(self.parts)
         return reading
 
+    def _rows(self, root) -> dict[int, tuple]:
+        """The paragraphs that stand in a table: each -> what parts it from the one before, and, for the first of a row, the
+        paragraphs of the row and those of the table's first row, its head."""
+        out: dict[int, tuple] = {}
+        for table in root.iter(W + "tbl"):
+            rows = [[list(cell.iter(W + "p")) for cell in row.findall(W + "tc")] for row in table.findall(W + "tr")]
+            head = [id(p) for cell in rows[0] for p in cell] if rows and len(rows[0]) > 1 else []
+            for row in rows if any(len(row) > 1 for row in rows) else ():  # a table of one column is a frame around text
+                whole = [id(p) for cell in row for p in cell]
+                for cell in row:
+                    for k, p in enumerate(cell):
+                        out[id(p)] = ("\n" if id(p) == whole[0] else " " if k else CELLS, whole if id(p) == whole[0] else None, head)
+        return out
+
     def paragraphs(self, root, between: str = "\n") -> None:
         twice = {id(p) for box in root.iter(TWICE) for p in box.iter(W + "p")}
+        tables, texts, rows = self._rows(root) if between == "\n" else {}, {}, []
         listed = {id(p) for box in root.iter(W + "sdt") if self._tag(box).startswith("MENDELEY_BIBLIOGRAPHY") for p in box.iter(W + "p")}
         references, first = False, True
         for paragraph in root.iter(W + "p"):
             if id(paragraph) in twice:
                 continue
+            parted, row, head = tables.get(id(paragraph), (between, None, []))
             if not first:
-                self.add(between)
+                self.add(parted)
             first = False
             start, part = self.length, len(self.parts)
+            if row:
+                rows.append((start, row, head))
             if between == "\n" and (references or id(paragraph) in listed or any(f.get("list") for f in self.fields)):
                 number = self._number(paragraph)
                 if number is not None and any((t.text or "").strip() for t in paragraph.iter(W + "t")):
                     self.add(f"{number}. ")
             self.walk(paragraph)
+            texts[id(paragraph)] = (self.length, "".join(self.parts[part:]))
             references = references or bool(HEADING.match("".join(self.parts[part:])))
             if id(paragraph) in listed:
                 self.reading.listed = ((self.reading.listed or (start,))[0], self.length)
+        for start, row, head in rows:
+            self.reading.rows[start] = (max(texts[p][0] for p in row if p in texts), CELLS.join(texts[p][1] for p in head if p in texts and texts[p][1]) if row != head else "")
 
     @staticmethod
     def _tag(box) -> str:

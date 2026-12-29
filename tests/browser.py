@@ -136,7 +136,7 @@ def main(pictures: str) -> None:
         seen("file given")
         opened(lambda: page.keyboard.press("Enter"))
 
-        bare = page.evaluate("async () => { for (let i = 0; ; i++) { const p = await ask(mine(`/phrase?phrase=${i}`)); if (p.claim.startsWith('People who walk')) return p.at[0]; } }")
+        bare = page.evaluate("async () => { for (let i = 0; ; i++) { const p = await ask(mine(`/phrase?phrase=${i}`)); if (p.text.startsWith('People who walk')) return p.at[0]; } }")
         frame = page.locator(".page").first.bounding_box()
         page.mouse.click(frame["x"] + frame["width"] * (bare[1] + bare[3]) / 2, frame["y"] + frame["height"] * (bare[2] + bare[4]) / 2)
         until("at && at.bare && view")

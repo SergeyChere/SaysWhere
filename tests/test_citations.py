@@ -277,6 +277,19 @@ class FileTests(unittest.TestCase):
         pages = [column(["It is so [7-9]."], 54, 700) + [(54, 620, 12, "References")] + listed]
         self.assertEqual(names("", name="m.pdf", data=make_pdf(pages)), ["Author7", "Author8", "Author9"])
 
+    def test_a_table_and_the_contents(self):
+        """A row is a phrase of its own, checked with what the head says of its cells. A line of the contents leads to the
+        heading of the list, and cites nothing; a link to an entry does, though it stands right under the heading."""
+        listed = [(54, 420, 12, "References")] + column(["[1] Peto R. Aspirin in twelve towns. J Neurol 2018.", "[2] Doe J. Low doses. Lancet 2020."], 54, 400)
+        rows = [("Work", "Patients", "Change"), ("Peto [1]", "Twelve towns", "12.40"), ("Doe [2]", "Older patients", "3.75")]
+        page = [(54, 740, 10, "1 Introduction"), (500, 740, 10, "1"), (54, 726, 10, "References"), (500, 726, 10, "24"), *column(["The towns of the north were studied by many people [1]."], 54, 700),
+                *[(x, 600 - 14 * n, 10, cell) for n, row in enumerate(rows) for x, cell in zip((54, 190, 330), row)], *column(["The text after the table is another sentence [2]."], 54, 520), *listed]
+        links = [(0, (54, 724, 110, 736), (0, 54, 432)), (0, (290, 698, 305, 710), (0, 54, 410))]  # to the heading, and to the first entry
+        reading, parsed = read("", "m.pdf", make_pdf([page], links=links))
+        cited = [(citations.claim_of(reading.text, parsed, p), [n for c in p["cites"] for n in parsed["cites"][c]["found"]]) for p in parsed["phrases"] if p["cites"]]
+        self.assertEqual(cited, [("The towns of the north were studied by many people.", [0]), ("Work | Patients | Change | Peto | Twelve towns | 12.40", [0]),
+                                 ("Work | Patients | Change | Doe | Older patients | 3.75", [1]), ("The text after the table is another sentence.", [1])])
+
     def test_fields_of_word(self):
         """The entry of the list with the same title or number; without a list, the source as the field describes it."""
         items = [{"itemData": {"title": f"Title number {i} of a work", "author": [{"family": f"Author{i}", "given": "A"}], "issued": {"date-parts": [[2000 + i]]}}, "locator": "7"}
@@ -325,6 +338,10 @@ class PhraseTests(unittest.TestCase):
         self.assertEqual([len(p["cites"]) for p in parsed["phrases"]], [1, 1, 0, 1, 0, 1, 1, 0])
         for whole in ("It was seen in crystals (T. Schirmer, private communication) and later.", "The gene (accession no. AI979399) was bought."):
             self.assertEqual(len(read(whole)[1]["phrases"]), 1, whole)
+
+    def test_points_of_a_list(self):
+        reading, parsed = read("Walls stop the light [1]. \u2022 holes let it through [2] \u2022 nobody knows why." + NUMBERED)
+        self.assertEqual([(reading.text[slice(*p["at"])], len(p["cites"])) for p in parsed["phrases"]], [("Walls stop the light [1].", 1), ("\u2022 holes let it through [2]", 1), ("\u2022 nobody knows why.", 0)])
 
     def test_the_words_that_are_looked_for(self):
         reading, parsed = read("Aspirin lowers [1], as Smith et al. (2020) say, the risk of stroke [2, 3]." + NUMBERED)

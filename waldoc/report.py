@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from html import escape
 
-from .review import CONFIRMS, DENIES, NOWHERE, Document, unfound, wrong_with
+from .review import ANSWERS, CONFIRMS, DENIES, NOWHERE, Document, unfound, wrong_with
 from .sentences import short
 
 UNTIED, CLOSED, OPEN = "untied", "closed", "open"
@@ -23,17 +23,18 @@ h1{font-size:1.4rem} h2{font-size:1.1rem;margin:2rem 0 .5rem;border-bottom:1px s
 
 
 def rows(document: Document) -> list[dict]:
-    """Every check of a manuscript in its order, with the group it stands in."""
-    answers, out = document.owner.answers.of(document.id), []
-    for i, claim in enumerate(document.claims):
-        page = document.reading.page_of(document.phrases[i]["at"][0]) + 1
+    """Every check of a manuscript in its order, with the group it stands in; none of a row of numbers without a word."""
+    answers, out = document.answers(), []
+    for i in range(len(document.phrases)):
+        page, said = document.reading.page_of(document.phrases[i]["at"][0]) + 1, document.wording(i)
         for one in document.checks(i):
             key = one["source"]
             line, item = answers.get((document.ids[i], key), {}), document.item(key) if key else {}
             shut = item.get("state") == "done" and item.get("outcome") != "read"
             group = line.get("answer") or (UNTIED if not key else CLOSED if shut else OPEN)
             entry = document.sources[key]["text"] if key else document.parsed["cites"][one["cite"]]["written"]
-            out.append({"group": group, "claim": claim, "page": page, "entry": entry, "line": line})
+            if group in (UNTIED, *ANSWERS) or not document.mute[i]:
+                out.append({"group": group, "phrase": said["text"], "head": said["head"], "page": page, "entry": entry, "line": line})
     return out
 
 
@@ -41,11 +42,11 @@ def report(document: Document) -> str:
     """The report as a page of HTML that stands alone, to print or to copy into a review."""
     found, name = rows(document), escape(document.meta["name"])
     count = {group: sum(row["group"] == group for row in found) for group in GROUPS}
-    unseen = count[OPEN] + count[CLOSED] + count[UNTIED]
+    unseen, silent = count[OPEN] + count[CLOSED] + count[UNTIED], sum(len(document.checks(i)) for i, mute in enumerate(document.mute) if mute)
     out = [f"<!DOCTYPE html><html lang=en><meta charset=utf-8><title>Citations of {name}</title><style>{STYLE}</style>",
            f"<h1>Citations of {name}</h1>",
            f"<p>{len(found)} checks, each of a phrase and one source of it: {count[CONFIRMS]} confirmed, {count[DENIES]} not confirmed, "
-           f"{count[NOWHERE]} not found among the places shown, {unseen} not looked at.</p>",
+           f"{count[NOWHERE]} not found among the places shown, {unseen} not looked at." + (f" {silent} more citations stand beside numbers alone, as in a table without a head: there is nothing to check." if silent else "") + "</p>",
            "<p class=of>The answers are the reviewer's own. waldoc showed places in the sources and judged nothing.</p>"]
     if not document.parsed["list"]:
         out.append("<p><b>No list of references was found in this manuscript.</b></p>")
@@ -61,6 +62,9 @@ def report(document: Document) -> str:
     for group, title in GROUPS.items():
         if count[group]:
             out += [f"<h2>{title}: {count[group]}</h2><ol>", *(as_item(row) for row in found if row["group"] == group), "</ol>"]
+    if lost := document.homeless():
+        out += [f"<h2>Answers to phrases that this version of waldoc reads otherwise: {len(lost)}</h2>", "<p class=of>Look at these phrases once more: the answers fit none of the checks above.</p><ol>",
+                *(f"<li>{escape(short(line['phrase'], 600))}<br><span class=of>{escape(line['answer'])}: {escape(short(line['source'], 300))}</span></li>" for line in lost), "</ol>"]
     return "\n".join(out) + "\n</html>\n"
 
 
@@ -75,4 +79,5 @@ def as_item(row: dict) -> str:
     if row["group"] == NOWHERE and line.get("seen"):
         looked = f" {line['seen']} of its {line['of']} sentences were shown, the closest to the phrase" + (
             "; the whole text was searched for " + ", ".join(f"\u201c{words}\u201d" for words in line["searched"]) if line.get("searched") else "") + "."
-    return f"<li>{page}{escape(short(row['claim'], 600))}{quote}<br><span class=of>{escape(short(row['entry'], 300))}{read}{escape(looked)}</span></li>"
+    head = f"<span class=of>{escape(short(row['head'], 200))}</span><br>" if row["head"] else ""
+    return f"<li>{page}{head}{escape(short(row['phrase'], 600))}{quote}<br><span class=of>{escape(short(row['entry'], 300))}{read}{escape(looked)}</span></li>"

@@ -24,7 +24,8 @@ At the first start it puts the one library it needs (pypdfium2) into `~/.waldoc`
 
 Drop a manuscript into the window. The sources are read in the background while you read. A check is a phrase and one of its
 sources: `1` this place confirms it, `2` the source does not, `3` the place is not among these; `U` takes the last answer back,
-`L` puts a phrase off. The arrows pick a place, `Enter` opens the paper there, `C` shows the sentences around it.
+`L` puts a phrase off. The arrows pick a place, `Enter` opens the paper there, `C` shows the sentences around it. A row of a
+table is one phrase, shown with the head of its table; numbers that stand there without a word are no check.
 
 The right sentence is among the ten places 63 times of 100, and among twenty 77 times. So before you press `3`, `M` shows ten
 more and `F` finds words of your own in the whole text of the source. The report says how far it was looked for, never that the

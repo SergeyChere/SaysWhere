@@ -120,7 +120,7 @@ class ReviewTests(ReviewCase):
         i, one = self.check(paper, "Aspirin lowers the risk")
         self.assertEqual({r[0] for r in shown["phrases"][i]["at"]}, {0})
         view = paper.view(i, one["source"])
-        self.assertEqual([view[k] for k in ("claim", "label", "outcome", "part", "where", "wrong")], ["Aspirin lowers the risk of stroke.", "1", "read", "full text", "PubMed Central", []])
+        self.assertEqual([view[k] for k in ("text", "head", "label", "outcome", "part", "where", "wrong")], ["Aspirin lowers the risk of stroke [1].", "", "1", "read", "full text", "PubMed Central", []])
         self.assertEqual(view["places"][0]["text"], "Daily aspirin lowered the risk of stroke by a fifth over five years.")
         self.assertRegex(view["places"][0]["opens"], r"^https://pmc\.ncbi\.nlm\.nih\.gov/articles/PMC\d+/#:~:text=\w+(%20\w+){4,7}$")
         self.assertIn("Bleeding was more common", view["places"][0]["around"][1])
@@ -152,7 +152,8 @@ class ReviewTests(ReviewCase):
 
         text = report(paper)
         for part in ("9 checks", "1 confirmed, 1 not confirmed, 0 not found among the places shown, 7 not looked at", "Not confirmed by the source: 1", "the source could not be opened: 5",
-                     "fit no entry of the list, or more than one: 1", "Something is wrong with the reference itself: 2", "Not found at Crossref: check by hand: 1", "<q>Daily aspirin lowered"):
+                     "fit no entry of the list, or more than one: 1", "Something is wrong with the reference itself: 2", "Not found at Crossref: check by hand: 1", "<q>Daily aspirin lowered",
+                     "p. 1: Aspirin lowers the risk of stroke [1].<br>"):
             self.assertIn(part, text)
         self.assertLess(text.index("check by hand"), text.index("A book that no one registered"))  # there, and not among what is wrong
         self.assertNotIn("not borne out", text)
@@ -313,6 +314,67 @@ class ReviewTests(ReviewCase):
         self.read(paper)
         self.assertTrue(paper.view(i, one["source"])["places"][0]["relays"])
         self.assertEqual([(place["text"], place["relays"]) for place in paper.view(walk, key)["places"]], [("People who walk live longer [3], says this file of plain text.", True)])
+
+    def test_a_table(self):
+        """A phrase is shown and printed word for word, with the head of its table. Numbers alone say nothing that could be
+        checked: they are no check, neither to come nor in a measurement nor in the report."""
+        rows = [("Peto R (2018)", "Risk of stroke", "0.8"), ("Virtanen O (1999)", "Growth of barley", "1.2")]
+        numbers = [("[1]", "12.4", "3"), ("[2]", "0.5", "7")]
+        cells = [(x, 640 - 14 * n, 10, cell) for n, row in enumerate([("Work", "Of what", "Change"), *rows]) for x, cell in zip((40, 200, 330), row)]
+        cells += [(x, 560 - 14 * n, 10, cell) for n, row in enumerate(numbers) for x, cell in zip((40, 200, 330), row)]
+        listed = column(["References", "", "1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good",
+                         "2. Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1999;3:44-50."], 40, 400, 9, 13)
+        paper = self.home.add("table.pdf", make_pdf([[*column(["Many adults take aspirin every day [1], and barley grows in the north [2]."], 40, 720), *cells, *listed]]))
+        self.read(paper)
+        i, one = self.check(paper, "Risk of stroke")
+        view = paper.view(i, one["source"])
+        self.assertEqual(([view[k] for k in ("text", "head", "mute")], view["places"][0]["text"][:35]), (["Peto R (2018) | Risk of stroke | 0.8", "Work | Of what | Change", False], "Daily aspirin lowered the risk of s"))
+        mute = [i for i, phrase in enumerate(paper.phrases) if phrase["cites"] and paper.mute[i]]
+        self.assertEqual([paper.wording(i)["text"] for i in mute], ["[1] | 12.4 | 3", "[2] | 0.5 | 7"])
+        self.assertEqual((paper.shown()["phrases"][mute[0]]["mute"], "places" in paper.view(mute[0], paper.checks(mute[0])[0]["source"])), (True, False))
+        self.answer(paper, "Risk of stroke", CONFIRMS, place=view["places"][0]["n"])
+        text = report(paper)
+        self.assertIn("4 checks, each of a phrase and one source of it: 1 confirmed, 0 not confirmed, 0 not found among the places shown, 3 not looked at. 2 more citations stand beside numbers alone", text)
+        self.assertIn("<span class=of>Work | Of what | Change</span><br>Peto R (2018) | Risk of stroke | 0.8<br>", text)
+        self.assertNotIn("12.4", text)
+        self.assertRaisesRegex(ValueError, "there are 1$", paper.measure)
+
+    def test_what_is_read_otherwise_now(self):
+        """A newer waldoc reads a few phrases and entries a little otherwise: a hyphen, a point, the edge of a table. What the
+        person said of them goes over to the same ones; what fits none is told in the report."""
+        paper = self.home.add("short.txt", TEXT.encode())
+        self.read(paper)
+        for words, said in (("Aspirin lowers the risk", CONFIRMS), ("It was withdrawn", DENIES), ("Barley grows", NOWHERE)):
+            self.answer(paper, words, said)
+        i, one = self.check(paper, "walking helps")
+        paper.later(one["id"], True)
+        walk, _ = self.check(paper, "People who walk")
+        mine = paper.choose(walk, said="A study of people who walk every day and live longer")["source"]
+        given = paper.give(self.check(paper, "Nobody has read")[0], self.check(paper, "Nobody has read")[1]["source"], None, "book.txt", b"This is the last book, and nobody has read it.")["source"]
+        was = {name: list(getattr(paper, name)) for name in ("ids", "entries")}
+
+        otherwise = TEXT.replace("Aspirin lowers the risk of stroke", "Aspirin low-ers the risk of stroke").replace("walking helps", "walk-ing helps").replace("People who walk live longer", "People who walk live long-er") \
+            .replace("Aspirin and stroke: a trial", "Aspirin and stroke : a trial").replace("A book that no one", "A book that no-one").replace("Barley grows in acid soils", "Something else altogether is said here")
+        read = review.documents.read
+        with mock.patch.object(review.documents, "read", lambda name, data: read(name, otherwise.encode() if data == TEXT.encode() else data)):
+            again = self.begun().document(paper.id)
+            self.read(again)
+            for words in ("Aspirin low-ers", "walk-ing helps", "People who walk"):
+                self.assertNotIn(again.ids[self.check(again, words)[0]], was["ids"])
+            answers = again.state()["answers"]
+            i, one = self.check(again, "Aspirin low-ers")
+            self.assertEqual((answers[one["id"]], answers[self.check(again, "It was withdrawn")[1]["id"]]), (CONFIRMS, DENIES))
+            self.assertNotIn(one["source"], was["entries"])  # its entry is read otherwise, too
+            self.assertEqual(again.state()["later"], [self.check(again, "walk-ing helps")[1]["id"]])
+            self.assertEqual([one["source"] for one in again.checks(self.check(again, "People who walk")[0])], [mine])
+            i, one = self.check(again, "Nobody has read")
+            self.assertEqual((one["source"] == given, again.view(i, one["source"])["file"]), (False, "book.txt"))
+            text = report(again)
+            self.assertIn("1 confirmed, 1 not confirmed, 0 not found", text)
+            self.assertIn("reads otherwise: 1</h2>", text)
+            self.assertIn("<li>Barley grows in acid soils.<br><span class=of>place not found: Virtanen O.", text)
+            self.assertIsNone(again.undo())  # the last answer: its phrase is not here
+            self.assertEqual(again.undo(), {"phrase": self.check(again, "It was withdrawn")[0], "source": self.check(again, "It was withdrawn")[1]["source"]})
 
     def test_a_service_that_does_not_answer(self):
         """The reference is called neither right nor wrong; it is said in the list and in the report, and asked again when

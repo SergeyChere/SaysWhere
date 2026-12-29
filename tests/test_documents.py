@@ -49,7 +49,47 @@ def cited(name: str, data: bytes) -> list[tuple[str, list[str]]]:
             for p in parsed["phrases"] if p["cites"]]
 
 
+LISTED = [(72, 300, 12, "References")] + column(["1. Peto R. Aspirin in twelve towns. J Neurol 2018.", "2. Doe J. Low doses. Lancet 2020.", "3. Kim D. Diet and vessels. Nutrients 2012."], 72, 280)
+
+
+def table(rows: list[tuple], across=(72, 190, 330), top: float = 600.0, points: float = 10.0) -> list[tuple]:
+    """The rows of a table, a line each, cell after cell, as most programs write them."""
+    return [(x, top - 14 * n, points, cell) for n, row in enumerate(rows) for x, cell in zip(across, row) if cell]
+
+
 class PdfTests(unittest.TestCase):
+    def test_a_table(self):
+        """Each row is a line of its own, with what the head says of it, and none is glued to the text around: whether the
+        file writes it row by row or a cell of several lines at a time, and whether the rows have a head or none."""
+        head, rows = ("Work", "Patients", "Change"), [("Peto [1]", "Twelve towns", "12.40"), ("Doe [2]", "Older patients", "3.75"), ("Kim [3]", "Diet", "7.15")]
+        before, after = column(["The winters of the north are long and hard, as everybody", "who was asked there knows and says [3] and"], 72, 700), column(["people live there all the same, in towns by the river, and", "keep their houses warm [1]."], 72, 480)
+        page = lambda *lines: make_pdf([[*before, *lines, *after, *LISTED]])  # noqa: E731
+        reading = documents.read("a.pdf", page(*table([head, *rows])))
+        self.assertEqual([(reading.text[a:b], said) for a, (b, said) in reading.rows.items()],
+                         [("Work | Patients | Change", "")] + [(" | ".join(row), "Work | Patients | Change") for row in rows])
+        self.assertIn("\nThe winters of the north are long and hard, as everybody who was asked there knows and says [3] and people live there all the same, "
+                      "in towns by the river, and keep their houses warm [1].\n", "\n" + reading.text)
+        self.assertEqual([entries for _, entries in cited("a.pdf", page(*table([head, *rows])))], [["Kim", "Pet"], ["Pet"], ["Doe"], ["Kim"]])
+        words = [["Daily aspirin lowered the", "risk of a second stroke"], ["Low doses did as much"], ["Vessels were wider, and", "nobody can say why"]]
+        cells = [line for n, (row, said) in enumerate(zip(rows, words)) for line in [(72, 586 - 30 * n, 10, row[0]), *((190, 586 - 30 * n - 12 * k, 10, part) for k, part in enumerate(said)), (330, 586 - 30 * n, 10, row[2])]]
+        reading = documents.read("a.pdf", page(*table([head]), *cells))
+        self.assertEqual([reading.text[a:b] for a, (b, _) in reading.rows.items()][1:], ["Peto [1] | Daily aspirin lowered the risk of a second stroke | 12.40", "Doe [2] | Low doses did as much | 3.75", "Kim [3] | Vessels were wider, and nobody can say why | 7.15"])
+        reading = documents.read("a.pdf", page(*table(rows)))
+        self.assertEqual([said for _, said in reading.rows.values()], [""] * 3)
+        groups = documents.read("a.pdf", page(*table([head, rows[0], rows[1], ("Diet and vessels",), rows[2], rows[0]])))  # a line across parts it
+        self.assertEqual([said for _, said in groups.rows.values()], [""] + ["Work | Patients | Change"] * 4)
+
+    def test_what_is_no_table(self):
+        """Two columns of text, points of a list and formulas with their numbers stand apart as well."""
+        left = ["The nurses called every family twice a year and", "wrote down what they had heard there, and it was", "read aloud in the evening, so that nobody in the", "town was asked to pay for it."]
+        right = ["Those who slept well regained their words sooner,", "and they kept them for a year or even for longer", "than that, as the doctors of the three towns say", "in the letters that they wrote."]
+        side_by_side = [line for n in range(4) for line in ((72, 700 - 12 * n, 10, left[n]), (320, 700 - 12 * n, 10, right[n]))]
+        points = [line for n, said in enumerate(["walls stop the light,", "holes let it through."]) for line in ((72, 600 - 14 * n, 10, "\u2022"), (90, 600 - 14 * n, 10, said))]
+        formulas = [line for n in range(2) for line in ((200, 520 - 20 * n, 10, "x = a + b"), (500, 520 - 20 * n, 10, f"({n + 1})"))]
+        reading = documents.read("a.pdf", make_pdf([[*side_by_side, *points, *formulas]]))
+        self.assertEqual(reading.rows, {})
+        self.assertIn("\u2022 walls stop the light,\n", reading.text)
+
     def test_the_ligatures_of_old_latex(self):
         """Fonts that are pictures of letters: the file has codes there that no other file uses."""
         page = column(["About a \x1cfth of the e\x1bort was \x10wasted\x11 on pages 5\x159."], 72, 700)
@@ -72,6 +112,14 @@ class PdfTests(unittest.TestCase):
             y -= 32
         reading = documents.read("a.pdf", make_pdf([lines]))
         self.assertEqual(reading.text.split("References\n")[1].strip().split("\n"), [f"{first} {second}" for first, second in entries])
+
+    def test_a_paragraph_that_a_figure_interrupts(self):
+        """It goes on below, all of it, and nothing of it is glued to what stands under the figure."""
+        lines = [*column(["The winters of the north are long and hard, as everybody", "who was asked there in the towns by the sea knows and that"], 72, 700), *column(["Figure 1. A town by the sea in winter, and its people"], 72, 640, 8),
+                 *column(["people live there all the same, in towns by the river, and they", "keep their houses warm, as long as there is wood for them, and", "sing songs in the evening, all together."], 72, 600)]
+        self.assertEqual(documents.read("a.pdf", make_pdf([lines])).text.split("\n"), [
+            "The winters of the north are long and hard, as everybody who was asked there in the towns by the sea knows and that people live there all the same, in towns by the river, "
+            "and they keep their houses warm, as long as there is wood for them, and sing songs in the evening, all together.", "", "Figure 1. A town by the sea in winter, and its people"])
 
     def test_a_list_that_a_figure_interrupts(self):
         """A figure or a table at the head of a page stands after the list, whose entries go on: by their numbers, or by the
@@ -184,7 +232,8 @@ class PdfTests(unittest.TestCase):
                 ("2.03 \u00b7 10", "9", "^9"), ("of side n", "2", "^2"), ("T(n", "2", "^2"), ("4 cm", "2", "^2"),
                 ("the class \U0001D441\U0001D443", "2", "^2"), ("(n \u2212 1)", "2", "^2"), ("|x|", "2", "^2"), ("kg", "\u22121", "^-1"),
                 ("in the tissue", "18", "[18]"), ("the next day.", "12,13", "[12,13]"), ("Smith (2019)", "1", "[1]"),
-                ("(see below)", "3", "[3]"), ("the dose ", "2", "[2]"), ("of side n", "2,3", "[2,3]"), ("The 19", "th", "th"), ("", "1", "[1]")):
+                ("(see below)", "3", "[3]"), ("the dose ", "2", "[2]"), ("of side n", "2,3", "[2,3]"), ("The 19", "th", "th"), ("", "1", "[1]"),
+                ("8", "n", "^n"), ("2", "n\u22121", "^n-1"), ("n", "1/2", "^1/2"), ("A", "T", "^T"), ("Roe", "n", "n"), ("12.40", "a", "a"), ("the 2", "nd", "nd")):
             self.assertEqual(documents.raised(before, text), written, (before, text))
 
     def test_line_numbers(self):
@@ -274,6 +323,18 @@ class WordTests(unittest.TestCase):
             self.assertEqual([found for _, found in cited("m.docx", data)], [["Doe"], ["Roe", "Lee"]], properties)
         bullets = docx(paragraph("One.", properties=in_list % 1) + paragraph("References") + paragraph("Doe J. 2001.", properties=in_list % 2), numbering=numbering)
         self.assertEqual(documents.read("m.docx", bullets).text, "One.\nReferences\nDoe J. 2001.")
+
+    def test_a_table(self):
+        cell = lambda *inside: "<w:tc>" + "".join(paragraph(one) for one in inside) + "</w:tc>"  # noqa: E731
+        rows = [["Work", "Patients"], ["Peto [1]", "Twelve towns"], ["Doe [2]", "Older patients"]]
+        body = paragraph("Before the table.") + "<w:tbl>" + "".join("<w:tr>" + "".join(cell(one) for one in row) + "</w:tr>" for row in rows[:2]) + \
+            "<w:tr>" + cell("Doe [2]") + cell("Older patients", "in two towns") + "</w:tr></w:tbl>" + paragraph("After it.")
+        reading = documents.read("a.docx", docx(body))
+        self.assertEqual(reading.text, "Before the table.\nWork | Patients\nPeto [1] | Twelve towns\nDoe [2] | Older patients in two towns\nAfter it.")
+        self.assertEqual([(reading.text[a:b], said) for a, (b, said) in reading.rows.items()],
+                         [("Work | Patients", ""), ("Peto [1] | Twelve towns", "Work | Patients"), ("Doe [2] | Older patients in two towns", "Work | Patients")])
+        frame = documents.read("a.docx", docx("<w:tbl><w:tr>" + cell("A box around text.") + "</w:tr></w:tbl>"))
+        self.assertEqual((frame.text, frame.rows), ("A box around text.", {}))
 
     def test_notes(self):
         mark = '<w:r><w:%sReference w:id="%d"/></w:r>'

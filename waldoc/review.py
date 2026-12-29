@@ -14,11 +14,13 @@ sources that the person gave (given/), and what the person chose and put off (mi
 the folder. The answers are lines of answers.jsonl, beside the folders, and stay.
 
 What the person says a citation means is remembered for every citation written the same way in this manuscript, and what
-they say an entry of the list is, for the entry."""
+they say an entry of the list is, for the entry. All of it, and the answers, is kept under the fingerprints of phrases and
+entries; where a newer waldoc reads some of them a little otherwise, it goes over to the closest text (Document._moved)."""
 
 from __future__ import annotations
 
 import bisect
+import difflib
 import hashlib
 import json
 import random
@@ -43,6 +45,7 @@ PACE = 600  # seconds of work that the counter looks back
 # A source may be about something else when two thirds of the others share more words with the phrase, by the beginnings of the
 # texts and by the whole; for an abstract, nine tenths by the beginnings. In 498 real papers 2% of the citations are marked wrongly.
 APART, FEW, BEGINNING = (2 / 3, 0.9), 10, 2000  # fewer sources than ten tell nothing
+SAME = 0.75  # how alike two readings of one phrase are at least, or of one entry (difflib): less may be another phrase
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
 TOLD = ("state", "outcome", "note", "query", "title", "notices", "part", "where", "without", "pdf", "file", "doubt", "unreached", "sha256")  # of a source
 CONSENT = ("address", "unasked")  # what waits for the person's word: an address to open, words of the text to look up
@@ -65,6 +68,14 @@ def wrong_with(item: dict) -> list[str]:
     if item.get("outcome") == "not-found" and not unfound(item):
         out.append(f"It does not exist: {item['why']}")
     return out
+
+
+def closest(text: str, texts: dict[str, str]) -> str:
+    """The key of the text that is most like this one; "" if none is like enough."""
+    want, best = keys(text), (SAME, "")
+    for key in sorted(texts, key=lambda key: -len(want & keys(texts[key])))[:5]:
+        best = max(best, (difflib.SequenceMatcher(None, text[:2000], texts[key][:2000], autojunk=False).ratio(), key))
+    return best[1]
 
 
 def unfound(item: dict) -> str:
@@ -132,19 +143,66 @@ class Document:
         self.data = (folder / "original").read_bytes()
         self.reading = reading or documents.read(self.meta["name"], self.data)
         self.parsed = citations.parse(self.reading)
-        self.mine = {"cites": {}, "phrases": {}, "sources": {}, "works": {}, "agreed": [], "later": [], "measure": None, **home.load(folder / "mine.json", {})}
+        self.mine = {"cites": {}, "phrases": {}, "sources": {}, "works": {}, "agreed": [], "later": [], "measure": None, "texts": {}, **home.load(folder / "mine.json", {})}
         self.phrases = self.parsed["phrases"]
         self.claims = [citations.claim_of(self.reading.text, self.parsed, phrase) for phrase in self.phrases]
         self.ids = [fingerprint(claim) for claim in self.claims]
+        self.mute = [not re.search(r"[^\W\d_]{2}", claim) for claim in self.claims]  # numbers alone, as in a table without a head: nothing to check
         self.entries = [fingerprint(one["text"]) for one in self.parsed["sources"]]
         self.sources = {**self.mine["sources"], **dict(zip(self.entries, self.parsed["sources"]))}
         self.given: dict[str, dict] = {}
         self.words: dict[str, tuple] = {}  # a source -> the fingerprint of its text, the words it begins with, all its words
         self.lock = threading.RLock()
         self.version = self.layout = 1  # of what the page shows, and of which phrase cites what
+        self.moved = self._moved()
         for file in (folder / "given").glob("*.json"):
             kept = home.load(file, {})
             self.given[file.stem] = kept if kept.get("cut") == CUT else {**kept, **from_file(kept["file"], file.with_suffix(".file").read_bytes())}
+
+    # ---- what a newer waldoc reads otherwise ----------------------------------------------------------------------------
+
+    def _moved(self) -> dict[str, str]:
+        """The phrases and the entries by which something is kept, and which are not here under that name: the fingerprint
+        that each had -> the one that the same phrase or entry has now. What the person chose goes over to the new ones, and
+        the files that they gave; the answers stay as they were written, and are read by this."""
+        now_, entries = dict(zip(self.ids, self.claims)), {key: one["text"] for key, one in self.sources.items()}
+        was, out = [dict(self.mine["texts"]), dict(self.mine["texts"])], {}
+        for line in self.owner.answers.of(self.id).values():
+            was[0][line["phrase_id"]], was[1][line["source_id"]] = line["phrase"], line["source"]
+        for kept, here in zip(was, (now_, entries)):
+            for key, text in kept.items():
+                if key not in now_ and key not in entries and (found := closest(text, here)):
+                    out.setdefault(key, found)
+        if out:
+            at = lambda key: out.get(key, key)  # noqa: E731
+            check = lambda one: "-".join(map(at, one.split("-")))  # noqa: E731
+            run = self.mine["measure"]
+            self.mine.update(cites={said: at(key) for said, key in self.mine["cites"].items()}, works={at(key): one for key, one in self.mine["works"].items()},
+                             phrases={at(key): [at(one) for one in chosen] for key, chosen in self.mine["phrases"].items()},
+                             agreed=[at(key) for key in self.mine["agreed"]], later=[check(one) for one in self.mine["later"]],
+                             measure=run and {**run, "checks": {check(one): shown for one, shown in run["checks"].items()}})
+            for file in (self.folder / "given").glob("*"):
+                if file.stem in out:
+                    file.replace(file.with_name(out[file.stem] + file.suffix))
+        here = {one["id"] for i in range(len(self.phrases)) for one in self.checks(i)}
+        self.mine["later"] = [one for one in self.mine["later"] if one in here]
+        if self.mine["measure"] and not here.issuperset(self.mine["measure"]["checks"]):
+            self.mine["measure"] = None  # its checks are no more
+        return out
+
+    def answers(self) -> dict[tuple, dict]:
+        """The answers that stand: (phrase, source) -> the last one, under the names that the two have now."""
+        return {tuple(self.moved.get(key, key) for key in pair): line for pair, line in self.owner.answers.of(self.id).items()}
+
+    def homeless(self) -> list[dict]:
+        """The answers to a phrase or on an entry that the manuscript, as it is read now, does not have."""
+        here = {(self.ids[i], one["source"]) for i in range(len(self.phrases)) for one in self.checks(i)}
+        return [line for pair, line in self.answers().items() if pair not in here and (line["phrase_id"] not in self.ids or line["source_id"] not in self.sources)]
+
+    def wording(self, i: int) -> dict:
+        """A phrase word for word as the manuscript has it, and, of a row of a table, what the table's head says."""
+        phrase = self.phrases[i]
+        return {"text": " ".join(self.reading.text[slice(*phrase["at"])].split()), "head": phrase.get("head", "")}
 
     # ---- what a phrase cites ---------------------------------------------------------------------------------------
 
@@ -216,6 +274,11 @@ class Document:
             self.layout += layout
 
     def _save(self, layout: bool = False) -> None:
+        mine, run = self.mine, self.mine["measure"] or {"checks": {}}
+        used = {*mine["cites"].values(), *mine["works"], *mine["agreed"], *self.given, *mine["phrases"], *(key for chosen in mine["phrases"].values() for key in chosen),
+                *(key for check in (*mine["later"], *run["checks"]) for key in check.split("-"))}
+        texts = {**dict(zip(self.ids, self.claims)), **{key: one["text"] for key, one in self.sources.items()}}
+        mine["texts"] = {**{key: text for key, text in mine["texts"].items() if key in used}, **{key: texts[key] for key in used if key in texts}}
         home.save(self.folder / "mine.json", self.mine)
         self.changed(layout)
 
@@ -223,7 +286,7 @@ class Document:
 
     def shown(self) -> dict:
         """The manuscript for the page: its pages, or its text cut at its phrases, and where the citing ones stand."""
-        cited = {i: {"checks": checks} for i in range(len(self.phrases)) if (checks := self.checks(i))}
+        cited = {i: {"checks": checks, **({"mute": True} if self.mute[i] else {})} for i in range(len(self.phrases)) if (checks := self.checks(i))}
         open_cites = {one["cite"] for phrase in cited.values() for one in phrase["checks"] if not one["source"]}
         starts = [phrase["at"][0] for phrase in self.phrases]
         named = lambda at: {"phrase": max(0, bisect.bisect_right(starts, at) - 1), "page": self.reading.page_of(at)}  # noqa: E731
@@ -274,7 +337,7 @@ class Document:
             item = self.item(key)
             sources[key] = {"state": item["state"], "outcome": item.get("outcome", ""), "part": item.get("part", ""), "wrong": wrong_with(item), "unfound": unfound(item), "unreached": item.get("unreached", ""), "query": item.get("query", "")}
         entries = [sources[key]["state"] for key in dict.fromkeys(self.entries)]
-        answers = {"-".join(pair): line["answer"] for pair, line in self.owner.answers.of(self.id).items()}
+        answers = {"-".join(pair): line["answer"] for pair, line in self.answers().items()}
         return {"v": version, "layout": self.layout, "read": entries.count("done"), "of": len(entries), "sources": sources,
                 "answers": answers, "later": self.mine["later"], "pace": self.owner.answers.pace(), "measure": self.measured()}
 
@@ -286,7 +349,7 @@ class Document:
         if item["state"] in ("waiting", "reading"):
             self.owner.reader.first(f"{self.id}/{key}")
         check = f"{self.ids[i]}-{key}"
-        out = {"id": check, "phrase": i, "source": key, "claim": claim, "entry": source["text"], "label": source.get("label") or "",
+        out = {"id": check, "phrase": i, "source": key, **self.wording(i), "mute": self.mute[i], "entry": source["text"], "label": source.get("label") or "",
                "work": self.mine["works"].get(key, {}).get("text", ""), "given": key in self.given}
         link = item.get("link") or link_of(source.get("ids") or {}) or source.get("address") or ""
         link = link if re.match("https?://", link) else ""  # a manuscript may hold any address, a script as well
@@ -295,7 +358,7 @@ class Document:
         if self._alone(check):
             return {**out, "link": link, "state": item["state"], "alone": True}
         out.update({k: item[k] for k in TOLD if k in item}, link=link, wrong=wrong_with(item), unfound=unfound(item))
-        if item.get("sentences"):
+        if item.get("sentences") and not self.mute[i]:
             page = next((one["page"] for one in self.checks(i) if one["source"] == key), "")
             on = pages_named(item.get("numbers") or [], page)
             out.update(page=page, on=bool(on), size=len(item["sentences"]), said=said, likely=LIKELY)
@@ -356,7 +419,7 @@ class Document:
         return self.phrase(n)
 
     def phrase(self, i: int) -> dict:
-        return {"phrase": i, "claim": self.claims[i], "checks": self.checks(i), "at": self.reading.rectangles(*self.phrases[i]["at"])}
+        return {"phrase": i, **self.wording(i), "checks": self.checks(i), "at": self.reading.rectangles(*self.phrases[i]["at"])}
 
     # ---- what the person says -------------------------------------------------------------------------------------------
 
@@ -374,7 +437,7 @@ class Document:
         shown = datetime.fromtimestamp(time.time() - spent).astimezone().isoformat(timespec="milliseconds")
         ids = item.get("ids") or self.sources[key].get("ids") or {}
         line = {"id": fingerprint(check, now(), random.random()), "document": self.id, "name": self.meta["name"],
-                "phrase": self.claims[i], "phrase_id": self.ids[i], "source": self.sources[key]["text"], "source_id": key,
+                "phrase": self.claims[i], "phrase_id": self.ids[i], "text": self.wording(i)["text"], "source": self.sources[key]["text"], "source_id": key,
                 "doi": ids.get("doi", ""), "answer": answer, "quote": quoted.get("text", "").replace(GAP, ""),
                 "page": quoted["page"] + 1 if "page" in quoted else None, "read": item.get("part", ""), "sha256": item.get("sha256", ""),
                 "relays": bool(quoted.get("relays")), "apart": bool(said.get("apart")),  # the hints that were shown
@@ -395,7 +458,8 @@ class Document:
         """The last answer, taken back: its check."""
         line = self.owner.answers.undo(self.id, worked)
         self.changed()
-        return {"phrase": self.ids.index(line["phrase_id"]), "source": line["source_id"]} if line and line["phrase_id"] in self.ids else None
+        phrase, source = (self.moved.get(line[name], line[name]) for name in ("phrase_id", "source_id")) if line else ("", "")
+        return {"phrase": self.ids.index(phrase), "source": source} if phrase in self.ids else None
 
     def later(self, check: str, on: bool) -> None:
         with self.lock:
@@ -509,7 +573,7 @@ class Document:
             (self.folder / "given" / f"{key}.file").write_bytes(data)
             home.save(self.folder / "given" / f"{key}.json", read)
             self.given[key] = read
-            self.changed()
+            self._save()
         return {"source": key}
 
     # ---- the measurement -------------------------------------------------------------------------------------------------
@@ -517,8 +581,8 @@ class Document:
     def measure(self) -> dict:
         """A measurement begins: twenty checks whose source was opened, not answered yet, picked at random and split at
         random; in one half the places are shown, in the other the person searches alone. The two kinds take turns."""
-        answers, able = {"-".join(pair) for pair in self.owner.answers.of(self.id)}, []
-        for one in (one for i in range(len(self.phrases)) for one in self.checks(i)):
+        answers, able = {"-".join(pair) for pair in self.answers()}, []
+        for one in (one for i in range(len(self.phrases)) if not self.mute[i] for one in self.checks(i)):
             if one["source"] and one["id"] not in answers and one["id"] not in able and self.item(one["source"]).get("outcome") == "read":
                 able.append(one["id"])
         count = min(MEASURED, len(able)) // 2 * 2
@@ -540,7 +604,7 @@ class Document:
     def _run(self) -> dict[str, dict]:
         """The answers of the measurement under way: a check -> its answer."""
         run = self.mine["measure"] or {}
-        return {"-".join(pair): line for pair, line in self.owner.answers.of(self.id).items() if run and line.get("run") == run["id"]}
+        return {"-".join(pair): line for pair, line in self.answers().items() if run and line.get("run") == run["id"]}
 
     def _alone(self, check: str) -> bool:
         """Whether the person is to answer this check without the places."""

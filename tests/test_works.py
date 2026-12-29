@@ -44,6 +44,10 @@ class TextTests(unittest.TestCase):
         typed = (b'<?xml version="1.0"?><!DOCTYPE article PUBLIC "-//NLM//DTD JATS v1.2//EN" "JATS.dtd">'
                  b"<article><body><p>Fish &amp; chips cost 5&nbsp;&euro;, a &beta;-test &unknown; said.</p></body></article>")
         self.assertEqual(jats_text(typed)[1], "Fish & chips cost 5 \u20ac, a \u03b2-test said.")  # named characters
+        powers = ("<article><body><p>We gave 5 \u00d7 10<sup>5</sup> cells per m<sup>2</sup> in 8<sup><italic>n</italic></sup> ways<sup>{}</sup>.</p></body></article>")
+        self.assertEqual(jats_text(powers.format('<xref ref-type="bibr">12</xref>').encode())[1], f"We gave 5 \u00d7 10{GAP}^5{GAP} cells per m{GAP}^2{GAP} in 8{GAP}^n{GAP} ways{REF}.")
+        self.assertIn(f"ways{REF}.", jats_text(powers.format("12").encode())[1])  # a paper that does not mark its references
+        self.assertEqual(without_tags("About 10<sup>5</sup> cells, the 5<jats:sup>th</jats:sup> time."), f"About 10{GAP}^5{GAP} cells, the 5th time.")
         self.assertEqual(without_tags("<h4>Aim</h4>  To help. <h4>Methods</h4>  We <i>asked</i>. "), "Aim\n\nTo help.\n\nMethods\n\nWe asked.")  # as Europe PMC writes
 
 

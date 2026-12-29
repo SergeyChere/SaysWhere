@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 The Minga contributors
 """One manuscript with known citations, typeset by LaTeX in every layout below and read back: how many citations find
-their own entry of the list, and whether the highlight stands exactly on its phrase. It needs pdflatex and takes a
-minute or two, so it is not one of the unit tests:
+their own entry of the list, and whether the highlight stands exactly on its phrase; then tables set in several ways: whether
+each row is a phrase of its own, with its own source. It needs pdflatex and takes a minute or two, so it is not one of the
+unit tests:
 
     python tests/latex.py [WORD ...]        only the layouts whose name holds the words
     python tests/latex.py --keep FOLDER     the PDFs stay in this folder"""
@@ -43,6 +44,15 @@ PHRASES = [("Daily aspirin lowers the hazard of a second event {p:peto}.", ["pet
            ("We followed every volunteer until the summer.", []),
            ("Pressure rises in January {p:virtanen} and falls in spring.", ["virtanen"]),
            ("{t:doe} found the same in rural clinics.", ["doe"])]
+# the rows of a table: the key of a work, a few words, a cell of several lines, a number
+ROWS = [("peto", "Twelve towns", "Daily aspirin lowered the risk of a second stroke by a fifth in all of the towns", "12.40"), ("doe", "Older patients", "Low doses did as much", "3.75"),
+        ("berg", "Sleep and speech", "Those who slept well regained their words sooner, and kept them for a year", "108.00"), ("okafor", "Home training", "No difference was seen between the two groups in the first year of it", "2.90")]
+# how a table is set: its beginning, its head, a row of the four, its end
+TABLES = {"words and numbers": ("\\begin{tabular}{lcr}", "Work & Field & Change \\\\ \\hline", "CITET & {1} & {3} \\\\", "\\end{tabular}"),
+          "the source last": ("\\begin{tabular}{lll}", "Field & Change & Work \\\\ \\hline", "{1} & {3} & CITEP \\\\", "\\end{tabular}"),
+          "cells of several lines": ("\\begin{tabular}{p{.2\\linewidth}p{.2\\linewidth}p{.4\\linewidth}}\\toprule", "Work & Field & What was found \\\\ \\midrule", "CITET & {1} & {2} \\\\", "\\bottomrule\\end{tabular}"),
+          "small and justified": ("\\small\\begin{tabularx}{\\linewidth}{lXr}\\toprule", "Work & What was found & Change \\\\ \\midrule", "CITET & {2} & {3} \\\\", "\\bottomrule\\end{tabularx}"),
+          "a head of two lines": ("\\begin{tabular}{lcc}\\toprule", "& \\multicolumn{2}{c}{Patients} \\\\ Work & Field & Change \\\\ \\midrule", "CITET & {1} & {3} \\\\", "\\bottomrule\\end{tabular}")}
 LISTS = {"[1]": "[#1]", "1.": "#1.", "(1)": "(#1)", "1": "#1"}
 
 
@@ -199,6 +209,28 @@ def check(name: str, how: dict, folder: Path) -> tuple[int, int, list[str]]:
     return found, whole, faults
 
 
+def tables(folder: Path) -> tuple[int, int]:
+    """How many rows of the tables are phrases of their own, each with its source alone, and with the cells beside it."""
+    titles, found, whole = {work[0]: work[2] for work in WORKS}, 0, 0
+    works = "\n".join(f"\\bibitem[{named(work)}({work[4]})]{{{work[0]}}} {entry_of(work, {'style': 'authors'})}" for work in WORKS)
+    for name, (begin, head, row, end) in TABLES.items():
+        for style, columns in (("authors", 1), ("authors", 2), ("numbers", 1), ("numbers", 2)):
+            rows = [row.replace("CITET", f"\\citet{{{r[0]}}}").replace("CITEP", f"\\citep{{{r[0]}}}").replace("{1}", r[1]).replace("{2}", r[2]).replace("{3}", r[3]) for r in ROWS]
+            text = "\n".join([f"\\documentclass[{'10pt,twocolumn' if columns == 2 else '11pt'}]{{article}}\\usepackage[{'authoryear,round' if style == 'authors' else 'numbers,square'}]{{natbib}}",
+                              "\\usepackage{booktabs,tabularx}\\begin{document}The text before the table speaks of old drivers \\citep{fox}.", "\\begin{table}[h]\\caption{What others have found}\\centering", begin, head,
+                              *rows, end, "\\end{table}", "The text after the table speaks of the cold winters \\citep{virtanen}.", "\\begin{thebibliography}{99}", works, "\\end{thebibliography}\\end{document}"])
+            reading = documents.read(name, typeset(text, folder, f"table {name} {style} {columns}"))
+            parsed = citations.parse(reading)
+            said = [(" ".join(reading.text[slice(*p["at"])].split()), "head" in p, {key for key, title in titles.items() for c in p["cites"] for n in parsed["cites"][c]["found"] if title in parsed["sources"][n]["text"]})
+                    for p in parsed["phrases"] if p["cites"]]
+            want = [(r[0], [r[k].split(" of ")[0].split(",")[0] for k in (1, 2, 3) if f"{{{k}}}" in row]) for r in ROWS]
+            good = [key for key, cells in want if [keys for text, is_row, keys in said if key in keys] == [{key}] and any(is_row and keys == {key} and all(cell in text for cell in cells) for text, is_row, keys in said)]
+            around = all(any(text.startswith(f"The text {side} the table") and keys == {key} for text, _, keys in said) for side, key in (("before", "fox"), ("after", "virtanen")))
+            found, whole = found + len(good) + around, whole + len(ROWS) + 1
+            print(f"{len(good):>3} of {len(ROWS)}  a table, {name}, {style}, {columns} column{'s' * (columns > 1)}" + ("" if around else "\n        the text around it is not whole"), flush=True)
+    return found, whole
+
+
 def main() -> int:
     words = sys.argv[1:]
     keep = words[words.index("--keep") + 1] if "--keep" in words else ""
@@ -213,8 +245,9 @@ def main() -> int:
             total[0] += found
             total[1] += whole
             print(f"{found:>3} of {whole}  {name}" + "".join(f"\n        {fault}" for fault in faults), flush=True)
-    print(f"\n{total[0]} of {total[1]} citations found their entry, in {len(chosen)} layouts")
-    return 0 if total[0] == total[1] else 1
+        rows = tables(place) if not words else (0, 0)
+    print(f"\n{total[0]} of {total[1]} citations found their entry, in {len(chosen)} layouts" + (f"; {rows[0]} of {rows[1]} rows of tables, and the texts around them, are as they should be" if rows[1] else ""))
+    return 0 if total[0] == total[1] and rows[0] == rows[1] else 1
 
 
 if __name__ == "__main__":
