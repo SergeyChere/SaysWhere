@@ -48,6 +48,7 @@ CITED = re.compile(r"[\d,;\u2013\u2014\s-]+")  # what a superscript of sources h
 POWER = re.compile(r"[+\u2212\u2013-]?\d{1,3}")  # what a power holds: 2, 10, -1
 LETTERS = re.compile(r"[+\u2212\u2013-]?\d{0,2}[dijklmnpqstwxyzDKLMNT](?:[+\u2212\u2013-]\d{1,2})?|\d{1,2}/\d{1,2}")  # or n, 2n, n-1, 1/2; a, b and c are marks of notes
 UNITS = {"cm", "mm", "km", "nm", "dm", "\u00b5m", "\u03bcm"}  # lengths of more than a letter, raised to areas and volumes
+NO_BASE = re.compile(r"[^\W\d_]{2}|(?:^|[^\d.])(?!2048)(?:1[6-9]|20)\d\ds?$|^v?\d+\.\d+\.\d+$|^v\d+\.\d+$")  # a name with a digit in it, a year, a version
 HYPHENS = "-\u2010\u00ad\x02"  # how a word broken at a line's end is marked; PDFium writes the last
 RAISED = "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079\u207a\u207b\u2071\u207f"
 ACCENTS = {"\u00a8": "\u0308", "\u00b4": "\u0301", "`": "\u0300", "\u02c6": "\u0302", "^": "\u0302", "\u02dc": "\u0303", "~": "\u0303",
@@ -180,21 +181,25 @@ def plain_reading(data: bytes) -> Reading:
 # ---- raised numbers ------------------------------------------------------------------------------------------------
 
 def power_follows(before: str) -> bool:
-    """Whether a raised number right after this text is a power and not the number of a source: after a digit (10 to
-    the 9th), after a letter that stands alone or is set as mathematics (n, x, R), after a unit of length (cm), and
-    after a bracket that closes a formula rather than words: (n - 1) squared, but not (2019) or (see below)."""
+    """Whether a raised number right after this text is a power and not the number of a source: after a number (10 to the
+    9th, x1 squared), though not where its digits are part of a name ("COVID-19", "CP2K"), a year or a version ("v2.0"); after a
+    letter that stands alone or is set as mathematics (n, x, R), after a unit of length (cm), and after a bracket that closes
+    a formula rather than words: (n - 1) squared, but not (2019), (see below) or (AI)."""
     if not before or before[-1].isspace():
         return False
     last = before.rstrip("\u0300\u0301\u0302\u0303\u0304\u0307\u0308\u20d7")[-1:] or " "  # a letter with a hat is a letter
-    if last.isdecimal() or "\U0001D400" <= last <= "\U0001D7FF":
+    if "\U0001D400" <= last <= "\U0001D7FF":
         return True
+    word = re.search(r"[^\s()\[\]/=+*,;\u00d7\u00b7]*$", before).group()
+    if last.isdecimal() or re.search(r"\d[^\W\d_]$", word):
+        return not NO_BASE.search(word)
     if last.isalpha():
         letters = re.search(r"[^\W\d_]+$", before).group()
-        return len(letters) == 1 or letters in UNITS
+        return letters in UNITS or len(letters) == 1 and not re.search(r"[^\W\d_]{2}\w*_|['\u2019]", word)  # but not "binary_c", nor "Eaton's"
     if last in ")|":
         opening = before.rfind("(|"[")|".index(last)], 0, len(before) - 1)
         inside = before[opening + 1:-1] if opening >= 0 else ""
-        return bool(re.search(r"[^\W\d_]|[+\u2212\u00b7\u00d7/=<>-]", inside)) and not re.search(r"[^\W\d_]{3,}", inside)
+        return bool(re.search(r"[^\W\d_]|[+\u2212\u00b7\u00d7/=<>-]", inside)) and not re.search(r"[^\W\d_]{3,}|^\w*[A-Z]\w*[A-Z]\w*$", inside)
     return False
 
 
