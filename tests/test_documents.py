@@ -1,0 +1,280 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""Files as text: a PDF written by hand here, in two columns with a running head, superscripts of sources, a word broken at
+a line's end and a list of references; line numbers in the margin; footnotes; where each phrase stands on its page; a DOCX
+with its lists, notes and the fields of reference managers; text in two encodings; and what is refused. No network; a
+second or two."""
+
+import base64
+import io
+import json
+import re
+import struct
+import unittest
+import zipfile
+import zlib
+
+from waldoc import citations, documents
+from tests.made import W, column, docx, field, make_pdf, paragraph, run
+
+HEAD = "Journal of Made-up Studies 12 (2026)"
+ARTICLE = make_pdf([
+    [(54, 760, 8, HEAD), (300, 30, 8, "1021"), (54, 730, 14, "Soul food on screen: a made-up study of films and families")]
+    + column(["Soul Food is a 1997 film that was directed by George",
+              "Tillman Jr.^{1} The film drew on the family of its direc-",
+              "tor, as accounts of the time agree.^{2,3} The air holds",
+              "CO_{2} at 420 parts in a million, as Smith et al. (2020)"], 54, 700)
+    + column(["measured over many years of patient observation.",
+              "Telemundo is an American television network that",
+              "broadcasts in Spanish [2]."], 320, 700),
+    [(54, 760, 8, HEAD), (300, 30, 8, "1022")]
+    + column(["Roman Atwood is known for his videos (Lee, 2019)."], 54, 700)
+    + [(54, 660, 12, "References")]
+    + column(["1. Tillman G. Soul Food and its making. Journal of",
+              ">Film 1998;12:1-", ">9. doi:10.1000/film.1",
+              "2. Lee A. Families on screen. Screen Studies 2001.",
+              "3. Kim B, Park C. Television in two languages. Media", ">2010;7:5-18."], 54, 640),
+    [(54, 760, 8, HEAD), (300, 30, 8, "1023")]
+    + column(["Lee, D. (2019). A third rater. Methods Journal, 5, 100.",
+              "Smith, J., Doe, K., & Roe, L. (2020). Videos and their", ">makers. Online Culture, 3, 40-55."], 54, 700)])
+TWO_ENTRIES = [(54, 640, 12, "References")] + column(["1. Doe J. Queens on a board. Journal of Boards 2001.",
+                                                      "2. Roe A. Bounds. Journal of Bounds 2002."], 54, 620)
+
+
+def cited(name: str, data: bytes) -> list[tuple[str, list[str]]]:
+    """The phrases of a file that cite something, each with the beginnings of the entries it cites."""
+    reading = documents.read(name, data)
+    parsed = citations.parse(reading)
+    return [(reading.text[slice(*p["at"])], ["|".join(parsed["sources"][n]["text"][:3] for n in parsed["cites"][c]["found"]) for c in p["cites"]])
+            for p in parsed["phrases"] if p["cites"]]
+
+
+class PdfTests(unittest.TestCase):
+    def test_a_pdf_in_two_columns(self):
+        reading = documents.read("article.pdf", ARTICLE)
+        self.assertEqual(reading.text.split("\n"), [
+            "Soul food on screen: a made-up study of films and families",
+            "",
+            "Soul Food is a 1997 film that was directed by George Tillman Jr.[1] The film drew on the family of its "
+            "director, as accounts of the time agree.[2,3] The air holds CO2 at 420 parts in a million, as Smith et al. "
+            "(2020) measured over many years of patient observation. Telemundo is an American television network that "
+            "broadcasts in Spanish [2].",
+            "",
+            "Roman Atwood is known for his videos (Lee, 2019).",
+            "",
+            "References",
+            "",
+            "1. Tillman G. Soul Food and its making. Journal of Film 1998;12:1-9. doi:10.1000/film.1",
+            "2. Lee A. Families on screen. Screen Studies 2001.",
+            "3. Kim B, Park C. Television in two languages. Media 2010;7:5-18.",
+            "Lee, D. (2019). A third rater. Methods Journal, 5, 100.",
+            "Smith, J., Doe, K., & Roe, L. (2020). Videos and their makers. Online Culture, 3, 40-55."])
+        self.assertEqual([entries for _, entries in cited("a.pdf", ARTICLE)], [["Til"], ["Lee", "Kim"], ["Smi"], ["Lee"], ["Lee"]])
+        self.assertEqual(reading.numbers, ["1021", "1022", "1023"])  # as printed at the foot of its pages
+        self.assertEqual([reading.text[a:b] for a, b in reading.raised], ["[1]", "[2,3]"])
+
+    def test_where_a_phrase_stands(self):
+        """A rectangle for each line of a phrase, across the two columns; also on a page with other edges or turned."""
+        reading = documents.read("article.pdf", ARTICLE)
+        start = reading.text.index("The air holds")
+        found = reading.rectangles(start, reading.text.index("Telemundo") - 1)
+        self.assertEqual([r[0] for r in found], [0, 0, 0])
+        for (_, left, top, right, bottom), (x, y) in zip(found, ((None, 676), (54, 664), (320, 700))):
+            if x is not None:
+                self.assertAlmostEqual(left, x / 612, places=2)
+            self.assertAlmostEqual(bottom, 1 - (y - 2.2) / 792, delta=0.002)  # a lowered 2 reaches below its line
+            self.assertAlmostEqual(bottom - top, 10 / 792, delta=0.002)
+        self.assertGreater(found[0][1], 0.3)  # it begins in the middle of a line
+        turned = documents.read("t.pdf", make_pdf([[(100, 700, 10, "A page that is shown turned by a quarter.")]], rotate=90))
+        (_, left, top, right, bottom), = turned.rectangles(0, len(turned.text))
+        self.assertGreater(bottom - top, 10 * (right - left))  # the line runs down the page as it is shown
+        self.assertEqual(reading.page_of(reading.text.index("Roman")), 1)
+
+    def test_letters_of_mathematics_and_other_characters_in_two_halves(self):
+        """A PDF holds a mathematical letter or an emoji as a character beyond Unicode's first plane, and PDFium gives it in
+        two halves: they are one character again, a mathematical letter is the plain one, a raised number after it is a
+        power and no source, and half a character alone is replaced."""
+        pdf = make_pdf([column(["We show that the class ~{P} differs from ~{NP} on a board of",
+                                "~{n} queens.^{1} The bound ~{n}^{2} holds, and a sentence ends well~{!} Half",
+                                "a letter~{?} stands in this one."], 54, 700) + TWO_ENTRIES])
+        self.assertEqual(documents.read("queens.pdf", pdf).text.split("\n")[0],
+                         "We show that the class P differs from NP on a board of n queens.[1] The bound n^2 holds, and a "
+                         "sentence ends well\U0001F600 Half a letter\ufffd stands in this one.")
+
+    def test_a_power_is_not_the_number_of_a_source(self):
+        pdf = make_pdf([column(["The search took 10^{9} steps on an area of 4 cm^{2}, for n^{2} and (n - 1)^{2} squares,",
+                                "at a rate of 10^{-9} a step, as was shown.^{2} Smith (2019)^{1} agrees with the tissue^{1,2}",
+                                "data of that year."], 54, 700) + TWO_ENTRIES])
+        self.assertEqual(documents.read("powers.pdf", pdf).text.split("\n")[0],
+                         "The search took 10^9 steps on an area of 4 cm^2, for n^2 and (n - 1)^2 squares, at a rate of "
+                         "10^-9 a step, as was shown.[2] Smith (2019)[1] agrees with the tissue[1,2] data of that year.")
+        self.assertEqual([entries for _, entries in cited("p.pdf", pdf)], [["Roe"], ["Doe", "Roe"]])
+        for before, text, written in (
+                ("2.03 \u00b7 10", "9", "^9"), ("of side n", "2", "^2"), ("T(n", "2", "^2"), ("4 cm", "2", "^2"),
+                ("the class \U0001D441\U0001D443", "2", "^2"), ("(n \u2212 1)", "2", "^2"), ("|x|", "2", "^2"), ("kg", "\u22121", "^-1"),
+                ("in the tissue", "18", "[18]"), ("the next day.", "12,13", "[12,13]"), ("Smith (2019)", "1", "[1]"),
+                ("(see below)", "3", "[3]"), ("the dose ", "2", "[2]"), ("of side n", "2,3", "[2,3]"), ("The 19", "th", "th"), ("", "1", "[1]")):
+            self.assertEqual(documents.raised(before, text), written, (before, text))
+
+    def test_line_numbers(self):
+        """In the margin, each a line of its own; and glued to the text, as LaTeX's lineno writes them, at the left or at the
+        right, every line or every fifth, beside a list whose own numbers stand in brackets or bare."""
+        apart = make_pdf([[(40, 700 - 24 * i, 8, str(i + 1)) for i in range(4)]
+                          + column(["The first sentence of a manuscript stands here and cites a source [1]. A second",
+                                    "one follows it on the next line and ends there.", "A heading of the manuscript",
+                                    "Smith et al. (2020) found the same in a later study of theirs."], 90, 700, 12, 24)])
+        self.assertEqual(documents.read("m.pdf", apart).text.split("\n"), [
+            "The first sentence of a manuscript stands here and cites a source [1]. A second one follows it on the next "
+            "line and ends there.", "", "A heading of the manuscript", "",
+            "Smith et al. (2020) found the same in a later study of theirs."])
+        lines = ["Daily aspirin lowers the risk of a second stroke (Peto et al., 2018). The effect", "is smaller in older patients [2].",
+                 "References", "[1] Richard Peto, Ann Lee, and Bo Kim. Aspirin and stroke. 2018.",
+                 "[2] J. P. A. Doe. Low doses in older patients. 2020.", "[3] Eve Roe. Another trial. 2021."]
+        for at, start, step in (("left", 27, 1), ("right", 27, 1), ("left", 27, 5), ("right", 7, 1), ("left", 8, 1)):
+            for own in ("[%s] ", "%s ", "(%s) "):
+                numbers, pieces = [start + step * i for i in range(len(lines))], []
+                for i, (number, line) in enumerate(zip(numbers, lines)):
+                    pieces.append((62 - 3.34 * len(str(number)) if at == "left" else 566 - 3.34 * len(str(number)),
+                                   700 - 24 * i, 6, str(number)))  # flush by their right edges
+                    pieces.append((72, 700 - 24 * i, 12, re.sub(r"^\[(\d)\] ", lambda m: own % m[1], line)))
+                pdf = make_pdf([pieces])
+                self.assertNotRegex(documents.read("m.pdf", pdf).text, r"\b(?:%s)\b" % "|".join(map(str, numbers)), (at, start, step, own))
+                self.assertEqual([entries for _, entries in cited("m.pdf", pdf)], [["Ric"], ["J. "]], (at, start, step, own))
+
+    def test_footnotes(self):
+        """At the foot of a page and of a column, smaller than the text: out of the sentence that they interrupt, each with
+        its label; a table in small type in the middle of the page stays where it is."""
+        pdf = make_pdf([
+            column(["Aspirin lowers the risk of stroke.^{1} The effect is smaller in older people, who bleed",
+                    "more often than others and who are, as is well known to those who care for them, seldom",
+                    "able to tell when they have taken the last tablet of the day, or whether they were ever"], 54, 700)
+            + column(["1 23 patients", "2 31 patients"], 54, 640, 7)
+            + column(["^{1} Doe J. Aspirin and stroke. Lancet 2001;5:1-9.", "^{2} See the first note for the", "number of patients."], 54, 60, 7, 9),
+            column(["asked about it.^{3}"], 54, 700) + column(["3 Ibid., p. 15."], 54, 60, 7)])
+        reading = documents.read("m.pdf", pdf)
+        self.assertIn("or whether they were ever asked about it.[3]", reading.text[:reading.end])
+        self.assertEqual([(label, page, reading.text[a:b]) for a, b, label, page in reading.notes],
+                         [("1", 0, "Doe J. Aspirin and stroke. Lancet 2001;5:1-9."), ("2", 0, "See the first note for the number of patients."), ("3", 1, "Ibid., p. 15.")])
+        self.assertEqual([(reading.text[a:b], n) for a, b, n in reading.marks], [("[1]", 0), ("[3]", 2)])
+        self.assertIn("23 patients", reading.text[:reading.end])
+
+    def test_links(self):
+        """Where a link of the file stands in the text, and where it leads."""
+        pages = [column(["Aspirin lowers the risk of stroke [1], and bleeding is", "described on this page."], 54, 700), TWO_ENTRIES]
+        plain, links = documents.read("m.pdf", make_pdf(pages)), []
+        for words, where in (("1", (1, 54, 628)), ("this page", "https://example.org/a")):
+            (_, left, top, right, bottom), = plain.rectangles(plain.text.index(words), plain.text.index(words) + len(words))
+            links.append((0, (left * 612, (1 - bottom) * 792, right * 612, (1 - top) * 792), where))
+        reading = documents.read("m.pdf", make_pdf(pages, links=links))
+        (a, b, (page, x, y)), (c, d, address) = reading.links
+        self.assertEqual((reading.text[a:b], page, reading.text[c:d], address), ("1", 1, "this page", "https://example.org/a"))
+        self.assertAlmostEqual(x, 54 / 612, places=3)
+        self.assertAlmostEqual(y, 1 - 628 / 792, places=3)
+
+    def test_a_picture_of_a_page(self):
+        png = documents.picture(ARTICLE, 1, 306)
+        self.assertEqual((png[:8], struct.unpack(">II", png[16:24])), (b"\x89PNG\r\n\x1a\n", (306, 396)))
+        at = png.index(b"IDAT")
+        rows = zlib.decompress(png[at + 4:at + 4 + struct.unpack(">I", png[at - 4:at])[0]])
+        self.assertEqual(len(rows), 396 * (1 + 3 * 306))
+        self.assertTrue(min(rows) < 80 < max(rows))  # ink on paper
+
+
+class WordTests(unittest.TestCase):
+    def test_text(self):
+        body = (paragraph("Soul Food was directed by George Tillman Jr.", run("3,4", True), " It drew on ", "his family.")
+                + paragraph("The 19", run("th", True), " century.", "<w:r><w:tab/><w:t>After a tab.</w:t></w:r>")
+                + paragraph("A board of 10", run("9", True), " squares, of side n", run("2", True), ", at 10", run("\u22129", True), " a step.\u00b2"))
+        reading = documents.read("a.docx", docx(body))
+        self.assertEqual(reading.text, "Soul Food was directed by George Tillman Jr.[3,4] It drew on his family.\n"
+                                       "The 19th century.\tAfter a tab.\nA board of 10^9 squares, of side n^2, at 10^-9 a step.[2]")
+        self.assertEqual([reading.text[a:b] for a, b in reading.raised], ["[3,4]", "[2]"])
+
+    def test_a_list_whose_numbers_word_counts(self):
+        entries = ["Doe J. Aspirin and stroke. A trial in 2001.", "Roe A, Poe B. Bleeding. A trial in 2002.", "Lee C. Cancer. A trial in 2003."]
+        in_list = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="%d"/></w:numPr>'
+        numbering = "".join(f'<w:abstractNum w:abstractNumId="{i}"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="{form}"/></w:lvl>'
+                            f"</w:abstractNum>" for i, form in ((0, "decimal"), (1, "bullet")))
+        numbering += "".join(f'<w:num w:numId="{i + 1}"><w:abstractNumId w:val="{i}"/></w:num>' for i in (0, 1))
+        styles = f'<w:style w:type="paragraph" w:styleId="Source"><w:pPr>{in_list % 1}</w:pPr></w:style>'
+        start = paragraph("Aspirin lowers the risk [1]. Bleeding is more common [2, 3].") + paragraph("References")
+        for properties in (in_list % 1, '<w:pStyle w:val="Source"/>'):
+            data = docx(start + "".join(paragraph(entry, properties=properties) for entry in entries), numbering=numbering, styles=styles)
+            self.assertEqual([found for _, found in cited("m.docx", data)], [["Doe"], ["Roe", "Lee"]], properties)
+        bullets = docx(paragraph("One.", properties=in_list % 1) + paragraph("References") + paragraph("Doe J. 2001.", properties=in_list % 2), numbering=numbering)
+        self.assertEqual(documents.read("m.docx", bullets).text, "One.\nReferences\nDoe J. 2001.")
+
+    def test_notes(self):
+        mark = '<w:r><w:%sReference w:id="%d"/></w:r>'
+        notes = '<w:footnote w:id="0"/><w:footnote w:id="2">' + paragraph("<w:r><w:footnoteRef/></w:r>", " Doe J. Aspirin and stroke. Lancet 2001.") + "</w:footnote>"
+        end = '<w:endnote w:id="5">' + paragraph("Roe A. Bleeding.") + paragraph("BMJ 2002.") + "</w:endnote>"
+        reading = documents.read("m.docx", docx(paragraph("It lowers the risk.", mark % ("footnote", 2), " It bleeds.", mark % ("endnote", 5)),
+                                                footnotes=notes, endnotes=end))
+        self.assertEqual(reading.text[:reading.end], "It lowers the risk.[1] It bleeds.[1]")
+        self.assertEqual([(reading.text[a:b], reading.text[slice(*reading.notes[n][:2])].strip()) for a, b, n in reading.marks],
+                         [("[1]", "Doe J. Aspirin and stroke. Lancet 2001."), ("[1]", "Roe A. Bleeding. BMJ 2002.")])
+
+    def test_what_reference_managers_write(self):
+        """Zotero, Mendeley (its fields and its newer boxes) and EndNote (its record in the field, or packed beside it)."""
+        item = {"itemData": {"title": "Aspirin <i>and</i> stroke", "author": [{"family": "Doe", "given": "Jane"}], "issued": {"date-parts": [["2001", 5]]},
+                             "container-title": "Lancet", "volume": 5, "page": "1-9", "DOI": "10.1000/ONE"}, "locator": "7"}
+        zotero = "ADDIN ZOTERO_ITEM CSL_CITATION " + json.dumps({"citationItems": [item]})
+        record = ("<EndNote><Cite><Pages>7</Pages><record><contributors><authors><author>Doe, Jane</author></authors></contributors><titles><title>"
+                  "<style>Aspirin and stroke</style></title><secondary-title>Lancet</secondary-title></titles><pages>1-9</pages><volume>5</volume>"
+                  "<dates><year>2001</year></dates><electronic-resource-num>10.1000/one</electronic-resource-num></record></Cite></EndNote>")
+        packed = base64.b64encode(record.encode()).decode()
+        nested = ('<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> ADDIN EN.CITE </w:instrText></w:r>'
+                  f'<w:r><w:fldChar w:fldCharType="begin"><w:fldData>{packed[:50]}\n{packed[50:]}</w:fldData></w:fldChar></w:r>'
+                  '<w:r><w:instrText> ADDIN EN.CITE.DATA </w:instrText></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>'
+                  '<w:r><w:fldChar w:fldCharType="separate"/></w:r>' + run("(Doe, 2001)") + '<w:r><w:fldChar w:fldCharType="end"/></w:r>')
+        box = ('<w:sdt><w:sdtPr><w:tag w:val="MENDELEY_CITATION_v3_' + base64.b64encode(json.dumps({"citationItems": [item]}).encode()).decode()
+               + '"/></w:sdtPr><w:sdtContent>' + run("(Doe, 2001)") + "</w:sdtContent></w:sdt>")
+        for name, inside in {"Zotero": field(zotero, "(Doe, 2001)"), "Mendeley": field("ADDIN CSL_CITATION " + json.dumps({"citationItems": [item]}), "(Doe, 2001)"),
+                             "Mendeley's box": box, "EndNote": field(" ADDIN EN.CITE " + record, "(Doe, 2001)"), "EndNote, packed": nested}.items():
+            reading = documents.read("m.docx", docx(paragraph("It lowers the risk ", inside, ".")))
+            self.assertEqual(reading.text, "It lowers the risk (Doe, 2001).", name)
+            (a, b, sources), = reading.links
+            self.assertEqual((reading.text[a:b], len(sources)), ("(Doe, 2001)", 1), name)
+            self.assertEqual({k: sources[0][k] for k in ("title", "year", "doi", "page")},
+                             {"title": "Aspirin and stroke", "year": "2001", "doi": "10.1000/one", "page": "7"}, name)
+            self.assertRegex(sources[0]["text"], r"^Doe,? J\w*\. Aspirin and stroke\. Lancet\. 2001;5:1-9\. doi:10\.1000/one\.$", name)
+        broken = documents.read("m.docx", docx(paragraph("It lowers the risk ", field("ADDIN ZOTERO_ITEM CSL_CITATION {broken", "(Doe, 2001)"), ".")))
+        self.assertEqual((broken.text, broken.links), ("It lowers the risk (Doe, 2001).", []))
+
+    def test_the_list_that_a_reference_manager_wrote_and_an_address(self):
+        listed = ('<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText>ADDIN ZOTERO_BIBL {} CSL_BIBLIOGRAPHY</w:instrText></w:r>'
+                  '<w:r><w:fldChar w:fldCharType="separate"/></w:r>')
+        body = (paragraph("It lowers the risk (Doe, 2001). It is on ", f'<w:hyperlink xmlns:r="x" r:id="a">{run("this page")}</w:hyperlink>'.replace('xmlns:r="x" ', ""), ".")
+                + paragraph(listed, "Doe J. Aspirin and stroke. Lancet 2001.") + paragraph("Roe A. Bleeding. BMJ 2002.", '<w:r><w:fldChar w:fldCharType="end"/></w:r>'))
+        data = docx(body, rels='<Relationship Id="a" Target="https://example.org/a"/>')
+        reading = documents.read("m.docx", data)
+        self.assertEqual(reading.text[slice(*reading.listed)], "Doe J. Aspirin and stroke. Lancet 2001.\nRoe A. Bleeding. BMJ 2002.")
+        self.assertEqual([(reading.text[a:b], what) for a, b, what in reading.links], [("this page", "https://example.org/a")])
+        self.assertEqual([found for _, found in cited("m.docx", data)], [["Doe"], ["htt"]])
+
+
+class OtherTests(unittest.TestCase):
+    def test_text(self):
+        self.assertEqual(documents.read("a.txt", "\ufeffParis is a city.\r\nSo is Kyiv.".encode("utf-8")).text, "Paris is a city.\nSo is Kyiv.")
+        cyrillic = "\u041a\u0438\u0457\u0432 \u0454 \u0441\u0442\u043e\u043b\u0438\u0446\u0435\u044e \u0423\u043a\u0440\u0430\u0457\u043d\u0438."
+        self.assertEqual(documents.read("a.txt", cyrillic.encode("cp1251")).text, cyrillic)
+        self.assertEqual(documents.read("a.txt", "A caf\ufb01 of \ufb01ne co\ufb00ee.\u00b9\u00b2 On 5 cm\u00b2.".encode("utf-8")).text,
+                         "A caffi of fine coffee.[12] On 5 cm^2.")  # a ligature is its letters
+
+    def test_what_is_refused(self):
+        for name, data, why in (
+                ("empty.txt", b"  \n", "no text"), ("picture.bin", b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR", "neither"),
+                ("broken.pdf", b"%PDF-1.4\nnothing of a PDF follows", "not a PDF"),
+                ("other.docx", b"PK\x03\x04 not a zip at all", "not a DOCX"), ("blank.pdf", make_pdf([[]]), "no text")):
+            with self.assertRaisesRegex(documents.DocumentError, why, msg=name):
+                documents.read(name, data)
+        other = io.BytesIO()
+        with zipfile.ZipFile(other, "w") as archive:
+            archive.writestr("mimetype", "something else")
+        with self.assertRaisesRegex(documents.DocumentError, "not a DOCX"):
+            documents.read("other.zip", other.getvalue())
+        self.assertIn("wordprocessingml", W)
+
+
+if __name__ == "__main__":
+    unittest.main()

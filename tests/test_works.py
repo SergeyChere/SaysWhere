@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""Cited works, against stand-ins of Crossref, doi.org, Europe PMC, arXiv and OpenAlex on this computer: identifiers, a
+paper's text, notices, made-up references, references without a title, and services that cannot be reached."""
+
+import unittest
+
+from waldoc.sentences import GAP
+from waldoc.works import Works, identifiers, jats_text, link_of
+from tests.sites import CONTACT, JATS, Services
+
+
+class TextTests(unittest.TestCase):
+    def test_identifiers(self):
+        for entry, ids in (("Smith J. Lancet 2020. https://doi.org/10.1016/S0140-6736(20)30183-5.", {"doi": "10.1016/s0140-6736(20)30183-5"}),
+                           ("Doe J. Nature 2001 (doi:10.1038/35012345). PMID: 12345678; PMCID: PMC7654321", {"doi": "10.1038/35012345", "pmid": "12345678", "pmcid": "PMC7654321"}),
+                           ("https://arxiv.org/abs/2004.14974v6", {"arxiv": "2004.14974"}), ("https://doi.org/10.48550/arXiv.2004.14974", {"arxiv": "2004.14974"}),
+                           ("https://pubmed.ncbi.nlm.nih.gov/31415926/", {"pmid": "31415926"}), ("A book of 2001, pages 10.1 to 12.", {})):
+            self.assertEqual(identifiers(entry), ids)
+        self.assertEqual(link_of({"pmcid": "PMC111"}), "https://pmc.ncbi.nlm.nih.gov/articles/PMC111/")
+
+    def test_a_papers_text(self):
+        """The numbers of references and the formulas go, and a gap stands where each was; the name of a table stays."""
+        title, text = jats_text(JATS.encode())
+        self.assertEqual(title, "Aspirin and stroke: a trial")
+        self.assertIn(f"by a fifth over five years{GAP}. Bleeding was more common in the aspirin group{GAP}, see Table 2.", text)
+        self.assertIn(f"The dose was{GAP} \u2026{GAP} a day.", text)
+        self.assertTrue(text.startswith("We tested aspirin in 1,200 adults.\n\nResults\n\nDaily aspirin"))
+        for absent in ("not text", "An older trial", "A journal"):
+            self.assertNotIn(absent, text)
+        typed = (b'<?xml version="1.0"?><!DOCTYPE article PUBLIC "-//NLM//DTD JATS v1.2//EN" "JATS.dtd">'
+                 b"<article><body><p>Fish &amp; chips cost 5&nbsp;&euro;, a &beta;-test &unknown; said.</p></body></article>")
+        self.assertEqual(jats_text(typed)[1], "Fish & chips cost 5 \u20ac, a \u03b2-test said.")  # named characters
+
+
+class WorksTests(unittest.TestCase):
+    def setUp(self):
+        self.services = Services()
+        self.addCleanup(self.services.close)
+        self.works = self.services.works()
+
+    def resolved(self, entry: str, titled: bool = False) -> dict:
+        return self.works.resolve(identifiers(entry), entry, titled)
+
+    def test_notices(self):
+        retracted, again, corrected = (self.resolved(f"Roe. doi:10.1000/{doi}") for doi in ("retracted", "reinstated", "closed"))
+        self.assertEqual((retracted["retracted"], retracted["notices"]),
+                         (True, [{"type": "retraction", "label": "Retraction", "date": "2019-07-26", "url": "https://doi.org/10.1000/notice"}]))
+        self.assertEqual((again["retracted"], [n["type"] for n in again["notices"]]), (False, ["retraction", "reinstatement"]))
+        self.assertEqual((corrected["retracted"], [n["type"] for n in corrected["notices"]]), (False, ["correction"]))
+        self.assertTrue(all(CONTACT in agent and "waldoc/" in agent for _, _, agent in self.services.hits))
+        self.assertTrue(any("mailto=tests%40example.org" in path for path in self.services.paths() if path.startswith("/crossref")))
+
+    def test_references_that_are_not_what_they_say(self):
+        """A DOI that does not exist, another work's DOI and a real title stretched are not "found"; a genuine reference
+        is, also with a DOI of another agency than Crossref, a shortened title, or no title at all."""
+        for entry in ("Peto R. Aspirin and stroke: a trial. J Neurol 2018. doi:10.1000/good", "Peto R, et al. Aspirin and stroke: a trial. J Neurol 2018;5:1-9.",
+                      "Peto R. Aspirin. J Neurol 2018. doi:10.1000/good", "R. Peto, J. Neurol. 5, 1 (2018), doi:10.1000/good",
+                      "Lee A. Stroke scans, a data set. Zenodo 2022. doi:10.5281/zenodo.123456"):
+            work = self.resolved(entry)
+            self.assertTrue(work["found"] and not work.get("other"), entry)
+        for entry, why in (("Fabricated A. Low-dose aspirin equals high dose. Lancet 2021. doi:10.9999/no-such-2021", "no such DOI"),
+                           ("Ghost D. Aspirin and stroke in outer space: a randomised trial. Radiology 2023;301:12-19.", "not at Crossref"),
+                           ("Phantom E. Sleep doubles the speed of recovery. Neurology 2020;95:1-9.", "not at Crossref")):
+            work = self.resolved(entry)
+            self.assertEqual((work["found"], work.get("why")), (False, why), entry)
+        other = self.resolved("Nobody C. Exercise halves recurrent stroke: a cohort study. Stroke 2022. doi:10.1000/barley")
+        self.assertEqual((other["found"], other.get("other"), other["title"]), (True, True, "Soil acidity and the growth of barley in northern Finland"))
+
+    def test_a_source_without_a_title(self):
+        """By its first author, journal, year, volume and first page: all of them must agree."""
+        for entry in ("Virtanen et al., Agronomy 1999;3:44", "O. Virtanen, Agron. 3, 44-50 (1999).", "Virtanen, Agronomy 3 (1999) 44"):
+            work = self.resolved(entry)
+            self.assertEqual((work["found"], work["ids"].get("doi"), work.get("by"), work.get("other")), (True, "10.1000/barley", "place", False), entry)
+        for entry in ("Virtanen et al., Agronomy 1999;3:45", "Virtanen et al., Agronomy 1999;4:44", "Virtanen et al., Agronomy 2009;3:44", "Koskinen et al., Agronomy 1999;3:44",
+                      "Virtanen et al., Lancet 1999;3:44"):
+            self.assertFalse(self.resolved(entry)["found"], entry)
+        stretched = self.resolved("Virtanen O. Barley cures every known disease of horses, cows and people. Agronomy 1999;3:44-50.")
+        self.assertTrue(stretched.get("other"))  # the place is right and the title is another
+
+    def test_a_title_alone(self):
+        self.assertEqual(self.resolved("Aspirin and stroke: a trial", titled=True)["ids"].get("doi"), "10.1000/good")
+        self.assertFalse(self.resolved("Aspirin and stroke: a trial of horses in Finland, repeated", titled=True)["found"])
+
+    def test_numbers_of_pubmed_and_arxiv(self):
+        work = self.resolved("Roe. PMID: 30000")
+        self.assertIsNone(self.works.at_pmc(work, ""))
+        self.assertEqual((work["ids"]["doi"], work["title"], work["found"]), ("10.1000/reinstated", "A study that stands again", True))
+        nothing = self.resolved("Nobody. PMID: 99999")
+        self.works.at_pmc(nothing, "")
+        self.assertEqual((nothing["found"], nothing["why"]), (False, "no such number at PubMed"))
+        paper, other, gone = (self.resolved(e) for e in ("Wadden D. Fact or Fiction: Verifying Scientific Claims. arXiv:2004.14974",
+                                                         "Someone. How to grow tomatoes on a balcony in winter. arXiv:2004.14974", "Someone. arXiv:2004.99999"))
+        for work, entry in ((paper, "Wadden D. Fact or Fiction: Verifying Scientific Claims. 2020"), (other, "Someone. How to grow tomatoes on a balcony in winter."), (gone, "")):
+            self.works.at_arxiv_api(work, entry)
+        self.assertEqual((paper["title"], paper["other"], paper["abstract"][:12]), ("Fact or Fiction: Verifying Scientific Claims", False, "We introduce"))
+        self.assertEqual((other["other"], gone["found"], gone["why"]), (True, False, "no such number at arXiv"))
+
+    def test_services_that_cannot_be_reached(self):
+        nowhere = "http://127.0.0.1:9"  # nothing listens there
+        works = Works(CONTACT, crossref=nowhere, europepmc=nowhere, arxiv=nowhere, openalex=nowhere, handles=nowhere, pause=0.0, proxies={})
+        for entry in ("doi:10.1000/good", "Peto R. Aspirin and stroke: a trial. 2018."):
+            work = works.resolve(identifiers(entry), entry)
+            self.assertTrue(work.get("unreached"))
+            self.assertNotEqual(work.get("why"), "no such DOI")
+
+
+if __name__ == "__main__":
+    unittest.main()

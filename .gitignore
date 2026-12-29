@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.part
+.venv/
+build/
+dist/
+*.egg-info/
+
+# Manuscripts, answers and keys live in the person's own folder (~/.waldoc), never here
+*.pdf
+*.docx
+*.jsonl
+settings.json
+/.waldoc/

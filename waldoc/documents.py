@@ -1,0 +1,1008 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""A file as text, with where each of its characters stands: a manuscript, or a paper that it cites, as a PDF, a DOCX or
+plain text, of any size. The file stays on the computer.
+
+    reading = read("manuscript.pdf", data)
+
+The text comes out as the parser of citations reads it (citations.py): a paragraph on a line, and after a heading such as
+"References" an entry of the list on a line; the footnotes stand apart, after the text.
+
+A PDF is read by PDFium, the reader that browsers use (pypdfium2), character by character in the order the file holds
+them, which is the reading order of nearly every PDF, columns included. On top of it: a number of a source set as a
+superscript becomes "[12]", and a power becomes "^2" (raised); a letter of mathematics or an emoji, which PDFium gives in
+two halves, is one character again; an accent that the file sets beside its letter is put on it; the numbers of lines in a
+manuscript's margin and the lines repeated at the top or bottom of the pages go; a word broken at a line's end is joined; a
+paragraph that goes on in the next column, on the next page or after a figure is joined; a footnote is taken out of the
+text it interrupts. The links that the file has are kept: where in the file each leads, or its address.
+
+A DOCX is a zip of XML, read with the standard library: its footnotes and endnotes, and what Zotero, Mendeley and EndNote
+wrote into the fields of their citations. Anything else is text.
+
+shortcut: tables and captions come out as paragraphs among the rest, text set sideways is left out, and a scanned page
+gives nothing; a reader of images when manuscripts show the need."""
+
+from __future__ import annotations
+
+import base64
+import ctypes
+import html
+import io
+import json
+import math
+import re
+import threading
+import unicodedata
+import zipfile
+from collections import Counter
+from dataclasses import dataclass, field
+from typing import NamedTuple
+from xml.etree import ElementTree
+
+MAX_TEXT = 50_000_000  # characters of one document: a very long book; more is refused
+EDGE = 0.08  # the share of a page's height, at its top and at its bottom, where running lines stand
+ENDS = ".!?:;\u2026\"'\u201d\u00bb)]"  # how a finished paragraph ends
+CITED = re.compile(r"[\d,;\u2013\u2014\s-]+")  # what a superscript of sources holds: 3 or 3,5 or 7-9
+POWER = re.compile(r"[+\u2212\u2013-]?\d{1,3}")  # what a power holds: 2, 10, -1
+UNITS = {"cm", "mm", "km", "nm", "dm", "\u00b5m", "\u03bcm"}  # lengths of more than a letter, raised to areas and volumes
+HYPHENS = "-\u2010\u00ad\x02"  # how a word broken at a line's end is marked; PDFium writes the last
+RAISED = "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079"
+ACCENTS = {"\u00a8": "\u0308", "\u00b4": "\u0301", "`": "\u0300", "\u02c6": "\u0302", "^": "\u0302", "\u02dc": "\u0303", "~": "\u0303",
+           "\u00b8": "\u0327", "\u02c7": "\u030c", "\u02d8": "\u0306", "\u02da": "\u030a", "\u00af": "\u0304", "\u02d9": "\u0307", "\u02dd": "\u030b"}
+PDFIUM = threading.RLock()  # PDFium is not made for several threads at once
+# How an entry by author and year begins: "Smith, J.", "Smith JP," or whatever stands before "(2020)"
+AUTHOR = re.compile(r"[^\W\d_][\w'\u2019-]+,?\s+(?:[^\W\d_a-z]\.|[A-Z]{1,3}[,.\s]|\()|[^\W\d_](?:[^.:;()]|(?<=\b[A-Z])\.){2,150}?[\s,.]\(?(?:19|20)\d\d[a-z]?\)?[.:,]")
+HEADING = re.compile(r"^\s{0,3}(?:#{1,6}\s*)?(?:\*\*|__)?\s*(?:(?:\d{1,3}|[IVX]{1,5})[.)]?\s+)?"
+                     r"(?:r ?eferences(?: and notes| cited)?|notes and references|reference list|list of references|b ?ibliography|works cited|"
+                     r"literature(?: cited)?|sources|citations|(?:\u0441\u043f\u0438\u0441\u043e\u043a (?:\u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u043d\u043e\u0439 |\u0446\u0438\u0442\u0438\u0440\u0443\u0435\u043c\u043e\u0439 )?)?\u043b\u0438\u0442\u0435\u0440\u0430\u0442\u0443\u0440[\u0430\u044b]|\u0431\u0438\u0431\u043b\u0438\u043e\u0433\u0440\u0430\u0444\u0438\u044f|"
+                     r"(?:\u0441\u043f\u0438\u0441\u043e\u043a (?:\u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u043d\u044b\u0445 )?)?\u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a(?:\u0438|\u043e\u0432)|(?:\u0441\u043f\u0438\u0441\u043e\u043a )?\u043b\u0456\u0442\u0435\u0440\u0430\u0442\u0443\u0440[\u0430\u0438]|(?:\u0441\u043f\u0438\u0441\u043e\u043a (?:\u0432\u0438\u043a\u043e\u0440\u0438\u0441\u0442\u0430\u043d\u0438\u0445 )?)?\u0434\u0436\u0435\u0440\u0435\u043b(?:\u0430)?)"
+                     r"\s*:?\s*(?:\*\*|__)?\s*:?\s*$", re.I)
+# [3] a source, 3. a source, or (3) a source; a raised number may touch its source; and [Smi20] a source
+ENTRY = re.compile(r"^\s{0,3}(?:\[(\d{1,3})\](?:\s+|(?=[^\W\d_]))|\(?(\d{1,3})[.)]\s+)(\S.*)$")
+LABELLED = re.compile(r"^\s{0,3}\[((?=[^\]]*[^\W\d_])[^\]\n]{2,80})\]\s+(\S.*)$")
+BARE = re.compile(r"^\s{0,3}(\d{1,3})\s+((?:[^\W\d_]|[\"'\u2018\u201c]).*)$")  # 3 A source, as BMJ and The Lancet print it
+NOTE = re.compile(r"^\s*(?:\[(\d{1,3})\]|(\d{1,3})[.)]?(?=\s|[^\W\d_])|([*\u2020\u2021\u00a7\u00b6]{1,3}))\s*")
+CAPTION = re.compile(r"(?:Figure|Fig\.|Table|Scheme|Box|\u0420\u0438\u0441\u0443\u043d\u043e\u043a|\u0420\u0438\u0441\.|\u0422\u0430\u0431\u043b\u0438\u0446\u0430|Appendix)\s*[A-Z]?\d+\s*[.:|]")
+NOWHERE, ABOVE = -1, -2  # in `at`: a character that the file does not have, and the brackets put around a raised number
+
+
+class DocumentError(ValueError):
+    pass
+
+
+@dataclass
+class Reading:
+    """A file as text. Of a PDF, `at` holds for each character of the text the number of its place in `places`, or
+    NOWHERE; a place is a page and the left, top, right and bottom of the character in shares of the page."""
+
+    text: str
+    end: int = 0  # where the text ends and the footnotes begin
+    at: list[int] = field(default_factory=list)
+    places: list[tuple] = field(default_factory=list)
+    pages: list[tuple[float, float]] = field(default_factory=list)  # the width and the height of each page, in points
+    numbers: list[str] = field(default_factory=list)  # the number printed on each page, "" where none is known
+    raised: list[tuple[int, int]] = field(default_factory=list)  # where a raised number of sources became "[12]"
+    # what the file itself says of a piece of its text, (start, end, what): (page, x, y), where a link leads; an address;
+    # or the list of sources that a reference manager wrote into a citation
+    links: list[tuple] = field(default_factory=list)
+    notes: list[tuple[int, int, str, int]] = field(default_factory=list)  # footnotes: start, end, label, page
+    marks: list[tuple[int, int, int]] = field(default_factory=list)  # start, end of a footnote's mark, and which note
+    listed: tuple[int, int] | None = None  # where a reference manager's list of references stands
+
+    def rectangles(self, start: int, end: int) -> list[list[float]]:
+        """Where a piece of the text stands on the pages: a rectangle a line, [page, left, top, right, bottom]."""
+        out: list[list[float]] = []
+        for i in self.at[start:end]:
+            if i < 0:
+                continue
+            page, left, top, right, bottom = self.places[i]
+            last = out[-1] if out else None
+            middle = (top + bottom) / 2
+            if last and last[0] == page and ((last[2] < middle < last[4] or top < (last[2] + last[4]) / 2 < bottom)
+                                             and left > last[1] - 0.01 and left - last[3] < 0.08
+                                             or abs(left - last[1]) + abs(right - last[3]) < 1e-4 and top - 0.05 < last[4] and bottom + 0.05 > last[2]):
+                # beside the last one on its line, or under it on a page that is shown turned
+                last[1:] = [min(last[1], left), min(last[2], top), max(last[3], right), max(last[4], bottom)]
+            else:
+                out.append([page, left, top, right, bottom])
+        return [[r[0], *(round(v, 5) for v in r[1:])] for r in out]
+
+    def page_of(self, start: int) -> int:
+        """The page, from 0, where a piece of the text begins; -1 if the file has none."""
+        return next((self.places[i][0] for i in self.at[start:] if i >= 0), -1)
+
+
+def read(name: str, data: bytes) -> Reading:
+    """A file, read: a PDF, a DOCX, or text in UTF-8 or the encoding it seems to be in."""
+    if data[:5] == b"%PDF-" or b"%PDF-" in data[:1024]:
+        reading = pdf_reading(data)
+    elif data[:4] == b"PK\x03\x04":
+        reading = docx_reading(data)
+    elif b"\x00" in data[:4096] and not data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        raise DocumentError(f"{name}: neither a PDF, a DOCX nor text")
+    else:
+        reading = plain_reading(data)
+    if not reading.text.strip():
+        raise DocumentError(f"{name}: no text in it (a scan of pages is a picture, not text)")
+    if len(reading.text) > MAX_TEXT:
+        raise DocumentError(f"{name}: {len(reading.text):,} characters; the most is {MAX_TEXT:,}")
+    return reading
+
+
+# ---- text ----------------------------------------------------------------------------------------------------------
+
+def decoded(data: bytes) -> str:
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        for encoding in ("utf-16", "cp1251") if data[:2] in (b"\xff\xfe", b"\xfe\xff") else ("cp1251",):
+            try:  # shortcut: a text that is not UTF-8 is taken for Windows' Cyrillic; a guesser when others turn up
+                return data.decode(encoding)
+            except UnicodeDecodeError:
+                continue
+        return data.decode("utf-8", errors="replace")
+
+
+def plain_reading(data: bytes) -> Reading:
+    text = decoded(data).replace("\r\n", "\n").replace("\r", "\n")
+    out, spans = [], []
+    length = 0
+    for piece in re.split(f"([{RAISED}]+(?:[,\u2013\u2014-][{RAISED}]+)*)", text):
+        if piece[:1] in RAISED and piece:
+            digits = unicodedata.normalize("NFKC", piece)
+            mark = raised("".join(out)[-60:], digits)
+            if mark.startswith("["):
+                spans.append((length, length + len(mark)))
+            piece = mark
+        else:
+            piece = unicodedata.normalize("NFKC", piece)
+        out.append(piece)
+        length += len(piece)
+    return Reading("".join(out), end=length, raised=spans)
+
+
+# ---- raised numbers ------------------------------------------------------------------------------------------------
+
+def power_follows(before: str) -> bool:
+    """Whether a raised number right after this text is a power and not the number of a source: after a digit (10 to
+    the 9th), after a letter that stands alone or is set as mathematics (n, x, R), after a unit of length (cm), and
+    after a bracket that closes a formula rather than words: (n - 1) squared, but not (2019) or (see below)."""
+    if not before or before[-1].isspace():
+        return False
+    last = before[-1]
+    if last.isdigit() or "\U0001D400" <= last <= "\U0001D7FF":
+        return True
+    if last.isalpha():
+        letters = re.search(r"[^\W\d_]+$", before).group()
+        return len(letters) == 1 or letters in UNITS
+    if last in ")|":
+        opening = before.rfind("(|"[")|".index(last)], 0, len(before) - 1)
+        inside = before[opening + 1:-1] if opening >= 0 else ""
+        return bool(re.search(r"[^\W\d_]|[+\u2212\u00b7\u00d7/=<>-]", inside)) and not re.search(r"[^\W\d_]{3,}", inside)
+    return False
+
+
+def raised(before: str, text: str) -> str:
+    """A run of raised characters as text, after what stands before it: a power becomes "^2" (a number with a sign
+    is one wherever it stands), the numbers of sources become "[12]", anything else stays as it is."""
+    if POWER.fullmatch(text) and (not text[0].isdigit() or power_follows(before)):
+        return "^" + text.replace("\u2212", "-").replace("\u2013", "-")
+    return f"[{text}]" if any(ch.isdigit() for ch in text) and CITED.fullmatch(text) else text
+
+
+# ---- PDF -----------------------------------------------------------------------------------------------------------
+
+class Char(NamedTuple):
+    text: str
+    size: float
+    base: float
+    left: float
+    right: float
+    place: int
+
+
+class Line(NamedTuple):
+    left: float
+    right: float
+    base: float  # the height on the page, 0 at its bottom, 1 at its top
+    size: float
+    text: str
+    at: list
+    apart: dict  # the numbers that stand apart at its ends: side -> (number, its edges, where the rest ends, the rest)
+
+
+def apart(real: list[Char]) -> dict[str, tuple]:
+    """The numbers that stand apart at the ends of a line on the page, wherever the file has them, as a margin's line
+    numbers do: for "left" and "right", the number, its two edges, where the text beside it begins or ends, and its
+    digits."""
+    out = {}
+    for side, line, space in (("left", sorted(real, key=lambda c: c.left), 0.4), ("right", sorted(real, key=lambda c: -c.right), 0.6)):
+        inward = (lambda a, b: b.left - a.right) if side == "left" else (lambda a, b: a.left - b.right)  # to the next character
+        run = []
+        for c in line:
+            if c.text.isdigit() and (not run or -0.3 * c.size < inward(run[-1], c) < 0.5 * c.size):
+                run.append(c)
+                continue
+            if 0 < len(run) < 5 and inward(run[-1], c) > space * c.size:
+                digits = run if side == "left" else run[::-1]
+                number = int("".join(d.text for d in digits))
+                out[side] = (number, digits[0].left, digits[-1].right, c.left if side == "left" else c.right, digits)
+            break
+    return out
+
+
+def without_line_numbers(pages: list[list[Line]]) -> list[list[Line]]:
+    """The lines without the numbers that a manuscript has in its margins, when they come glued to the text: numbers
+    one under another, growing (they may begin anew on each page), outside the block of the text, where no line of it
+    begins or ends. The numbers of a list of references, which may stand apart as well, are no margin's: they stand
+    in the block, and beside no text before the list nor beside its heading."""
+    lines = {(i, j): line for i, page in enumerate(pages) for j, line in enumerate(page)}
+    freed = set()  # the lines whose number at the left is gone
+    for side in ("left", "right"):
+        marked = {at: line.apart[side] for at, line in lines.items() if side in line.apart}
+        flush = {tuple(at for at, m in marked.items() if abs(m[k] - edge) < 2)  # by their left edges, or by the right
+                 for k in (1, 2) for edge in {round(m[k]) for m in marked.values()}}
+        for group in sorted(flush, key=len, reverse=True):
+            column = {at: marked[at] for at in group if at in marked}
+            numbers = [m[0] for m in column.values()]
+            growing = sum(1 for one, other in zip(numbers, numbers[1:]) if 1 <= other - one <= 50)
+            if len(column) < 5 or growing < 0.85 * (len(column) - 1):
+                continue
+            low, high = min(m[1] for m in column.values()), max(m[2] for m in column.values())
+            inside = sum(1 for at, line in lines.items() if at not in column
+                         and (low - 40 < line.left < high if side == "left" else low < line.right < high + 40))
+            rest = {at: lines[at].apart["both"] if at in freed else m[4] for at, m in column.items()}  # without the number
+            heading = max((at for at, line in lines.items() if HEADING.match(rest[at][0] if at in rest else line.text)), default=(len(pages), 0))
+            before = [at for at in lines if at < heading]
+            if inside > 0.2 * len(column) or (heading not in column and sum(1 for at in before if at in column) <= 0.04 * len(before)):
+                continue
+            for at in column:
+                line, ends = lines[at], marked.pop(at)[3]
+                lines[at] = line._replace(**{side: ends}, text=rest[at][0], at=rest[at][1])
+                if side == "left" and "right" in line.apart:
+                    freed.add(at)
+    return [[lines[i, j] for j in range(len(page))] for i, page in enumerate(pages)]
+
+
+def written(line: list, main: float, base: float) -> tuple[str, list[int]]:
+    """The characters of a line as text, with the place of each: a run of small raised digits is the numbers of sources
+    and becomes "[12]", or a power and becomes "^2" (raised); a lowered one, as in CO2, stays where it is."""
+    out: list[tuple[str, int]] = []
+    run: list[tuple[str, int]] = []
+    said, broken = "", False  # what stands before, as the file writes it: a letter of mathematics tells a power
+
+    def end_run() -> None:
+        nonlocal said
+        text = "".join(c for c, _ in run)
+        inside = run[:len(text.rstrip())]
+        if inside:
+            mark = raised(said, text.rstrip())
+            if mark.startswith("^"):
+                inside = [("^", NOWHERE), *((c, i) for c, (_, i) in zip(mark[1:], inside))]
+            elif len(mark) > len(inside):
+                inside = [("[", ABOVE), *inside, ("]", ABOVE)]
+            out.extend(inside)
+            if len(text) > len(text.rstrip()):
+                out.append((" ", NOWHERE))
+            said += mark
+        run.clear()
+
+    for c in line:
+        if c is None:
+            broken = True
+        elif c.text.strip() and ((c.size < 0.9 * main and c.base - base > 0.15 * main) or c.text in RAISED):
+            run += [(ch, c.place) for ch in unicodedata.normalize("NFKC", c.text)]
+            broken = False  # a raised number stands right after its word
+        elif run and not c.text.strip():
+            run.append((" ", NOWHERE))
+        else:
+            closes = bool(run) and c.text in ".,;:)]"  # a mark right after a raised number stands next to it
+            end_run()
+            if broken and not closes:
+                out.append((" ", NOWHERE))
+                said += " "
+            out += [(ch, c.place) for ch in unicodedata.normalize("NFKC", c.text)]
+            said += c.text
+            broken = False
+    end_run()
+    text: list[str] = []
+    at: list[int] = []
+    for ch, i in out:  # one space in a row, none at the ends
+        if not ch.isspace():
+            text.append(ch)
+            at.append(i)
+        elif text and text[-1] != " ":
+            text.append(" ")
+            at.append(NOWHERE)
+    if text and text[-1] == " ":
+        text.pop()
+        at.pop()
+    return "".join(text), at
+
+
+def accented(line: list) -> list:
+    """The line with an accent that the file sets beside its letter put on it: LaTeX's older fonts have no letter with
+    an accent, and "Muller" with its two dots comes as the dots, then the u under them."""
+    out: list = []
+    for c in line:
+        if c is not None and c.text.isalpha():
+            k = next((k for k in range(len(out) - 1, max(-1, len(out) - 4), -1) if out[k] is not None and out[k].text.strip()), None)
+            mark = out[k] if k is not None else None
+            if mark is not None and mark.text in ACCENTS and mark.left < c.right and c.left < mark.right:
+                whole = unicodedata.normalize("NFC", ("i" if c.text == "\u0131" else c.text) + ACCENTS[mark.text])
+                if len(whole) == 1:
+                    out[k:] = [c._replace(text=whole)]
+                    continue
+        out.append(c)
+    return out
+
+
+def page_lines(textpage, raw, number: int, frame, height: float, places: list) -> list[Line]:
+    """The lines of a PDF's page, in the file's order. The place of each character goes into `places`, in shares of the
+    page as it is shown (`frame`), as high as its line."""
+    x, y, left, right, bottom, top = (ctypes.c_double() for _ in range(6))
+    matrix = raw.FS_MATRIX()
+    lines: list[Line] = []
+    line: list = []  # its characters; None is PDFium's break
+
+    def close() -> None:
+        whole = accented(line)
+        real = [c for c in whole if c is not None and c.text.strip()]
+        if real:
+            main = Counter(round(c.size, 1) for c in real).most_common(1)[0][0]
+            base = Counter(round(c.base, 1) for c in real if round(c.size, 1) == main).most_common(1)[0][0]
+            text, at = written(whole, main, base)
+            if text:
+                own = apart(real)
+                digits = {side: {d.place for d in number[4]} for side, number in own.items()}
+                without = lambda gone: written([c for c in whole if c is None or c.place not in gone], main, base)  # noqa: E731
+                numbers = {side: (*number[:4], without(digits[side])) for side, number in own.items()}
+                if len(own) == 2:
+                    numbers["both"] = without(digits["left"] | digits["right"])
+                lines.append(Line(min(c.left for c in real), max(c.right for c in real), base / height, main, text, at, numbers))
+        line.clear()
+
+    count, second = raw.FPDFText_CountChars(textpage), False
+    for i in range(count):
+        if second:  # taken with the half before it
+            second = False
+            continue
+        code = raw.FPDFText_GetUnicode(textpage, i)
+        if 0xD800 <= code < 0xDC00 and i + 1 < count and 0xDC00 <= raw.FPDFText_GetUnicode(textpage, i + 1) < 0xE000:
+            # PDFium counts in halves: a mathematical letter or an emoji, beyond Unicode's first plane, comes as two
+            code = 0x10000 + ((code - 0xD800) << 10) + raw.FPDFText_GetUnicode(textpage, i + 1) - 0xDC00
+            second = True
+        character = chr(code) if not 0xD800 <= code < 0xE000 else "\ufffd"
+        if raw.FPDFText_IsGenerated(textpage, i) == 1:
+            if line:
+                line.append(None if character in "\r\n" else Char(" ", 0.0, 0.0, 0.0, 0.0, NOWHERE))
+            continue
+        size = raw.FPDFText_GetFontSize(textpage, i)
+        if raw.FPDFText_GetMatrix(textpage, i, ctypes.byref(matrix)):
+            across, up = math.hypot(matrix.a, matrix.b), math.hypot(matrix.c, matrix.d)
+            if abs(matrix.b) > 0.1 * across:  # set sideways: a stamp in the margin, a table turned round
+                continue
+            size *= up or 1.0
+        raw.FPDFText_GetCharOrigin(textpage, i, ctypes.byref(x), ctypes.byref(y))
+        raw.FPDFText_GetCharBox(textpage, i, ctypes.byref(left), ctypes.byref(right), ctypes.byref(bottom), ctypes.byref(top))
+        first = next((c for c in line if c is not None and c.text.strip()), None)
+        if first is not None and character.strip() and (
+                abs(y.value - first.base) > 0.6 * max(size, first.size) or left.value < first.left - 3 * first.size):
+            close()  # another line: lower, higher, or back at the left
+        place = NOWHERE
+        if character.strip():
+            place = len(places)
+            places.append((number, *frame(left.value, y.value + 0.78 * size, right.value, y.value - 0.22 * size)))
+        line.append(Char(character, size, y.value, left.value, right.value, place))
+    close()
+    return lines
+
+
+def frame_of(page, raw):
+    """How a page's own coordinates become shares of the page as it is shown, whatever its edges and its rotation."""
+    whole = 1_000_000
+    x, y = ctypes.c_int(), ctypes.c_int()
+    points = []
+    for a, b in ((0.0, 0.0), (1000.0, 0.0), (0.0, 1000.0)):
+        raw.FPDF_PageToDevice(page, 0, 0, whole, whole, 0, a, b, ctypes.byref(x), ctypes.byref(y))
+        points.append((x.value / whole, y.value / whole))
+    (e, f), (ax, ay), (bx, by) = points
+    ax, ay, bx, by = (ax - e) / 1000, (ay - f) / 1000, (bx - e) / 1000, (by - f) / 1000
+
+    def frame(left: float, top: float, right: float, bottom: float) -> tuple:
+        u = sorted((left * ax + top * bx + e, right * ax + bottom * bx + e))
+        v = sorted((left * ay + top * by + f, right * ay + bottom * by + f))
+        return u[0], v[0], u[1], v[1]
+    return frame
+
+
+def page_links(pdf, page, raw, frame) -> list[tuple]:
+    """The links of a page: the rectangle of each, in shares of the page, and where it leads: (page, x, y) in the file,
+    x or y None where the file does not say, or an address."""
+    out, position, link = [], ctypes.c_int(0), raw.FPDF_LINK()
+    has = [ctypes.c_int() for _ in range(3)]
+    x, y, zoom = (ctypes.c_float() for _ in range(3))
+    while raw.FPDFLink_Enumerate(page, ctypes.byref(position), ctypes.byref(link)):
+        box = raw.FS_RECTF()
+        if not raw.FPDFLink_GetAnnotRect(link, ctypes.byref(box)):
+            continue
+        where = frame(box.left, box.top, box.right, box.bottom)
+        target = raw.FPDFLink_GetDest(pdf, link)
+        action = raw.FPDFLink_GetAction(link)
+        if not target and action:
+            size = raw.FPDFAction_GetURIPath(pdf, action, None, 0)
+            if size > 1:
+                buffer = ctypes.create_string_buffer(size)
+                raw.FPDFAction_GetURIPath(pdf, action, buffer, size)
+                address = buffer.value.decode("utf-8", "replace").strip()
+                if address.startswith(("http://", "https://")):
+                    out.append((where, address))
+                continue
+            target = raw.FPDFAction_GetDest(pdf, action)
+        to = raw.FPDFDest_GetDestPageIndex(pdf, target) if target else -1
+        if to >= 0:
+            known = raw.FPDFDest_GetLocationInPage(target, *map(ctypes.byref, (*has, x, y, zoom)))
+            out.append((where, (to, x.value if known and has[0].value else None, y.value if known and has[1].value else None)))
+    return out
+
+
+def joined(first: tuple[str, list], line: tuple[str, list]) -> tuple[str, list]:
+    """A line added to its paragraph; a word broken at a line's end is whole again."""
+    text, at = first
+    if not text:
+        return line
+    if text[-1:] in HYPHENS and len(text) > 1 and text[-2].isalpha() and line[0][:1].islower():
+        text, at = text[:-1], at[:-1]
+    elif not (text[-1:] in "-\u2013" and text[-2:-1].isdigit() and line[0][:1].isdigit()):  # a range of pages, 11-19, goes on
+        text, at = text + " ", at + [NOWHERE]
+    return text + line[0], at + line[1]
+
+
+def footnotes(lines: list[Line], body: float) -> tuple[list[Line], list[tuple[str, tuple]]]:
+    """A page's lines without its footnotes, and the footnotes, each with its label: lines smaller than the text's at the
+    foot of a column, the first of them beginning with a mark."""
+    rest: list[Line] = []
+    notes: list[tuple[str, tuple]] = []
+    i = 0
+    while i < len(lines):
+        first = lines[i]
+        mark = NOTE.match(first.text)
+        j = i + 1
+        while j < len(lines) and lines[j].size < 0.95 * body and lines[j].base < lines[j - 1].base + 0.002:
+            j += 1
+        under = [l for l in lines[j:] if l.base < first.base and l.left < first.right and l.right > first.left and l.size >= 0.95 * body]
+        if mark and first.size < 0.95 * body and first.base < 0.5 and not under and len(first.text) > mark.end():
+            for line in lines[i:j]:
+                mark = NOTE.match(line.text)
+                label = next(filter(None, mark.groups()), "") if mark else ""
+                if label and len(line.text) > mark.end() and (line is first or not label.isdigit() or not notes[-1][0].isdigit()
+                                                              or int(label) == int(notes[-1][0]) + 1):
+                    notes.append((label, (line.text[mark.end():], line.at[mark.end():])))
+                else:
+                    notes[-1] = (notes[-1][0], joined(notes[-1][1], (line.text, line.at)))
+            i = j
+        else:
+            rest.append(first)
+            i += 1
+    return rest, notes
+
+
+def printed_numbers(pdf, raw, pages: list[list[Line]], alone: list[set[int]]) -> list[str]:
+    """The number printed on each page: the file's own labels, or the numbers at the top or the bottom of the pages that
+    grow by one from page to page; "" where neither says."""
+    labels = []
+    for n in range(len(pages)):
+        size = raw.FPDF_GetPageLabel(pdf, n, None, 0)
+        buffer = ctypes.create_string_buffer(max(size, 2))
+        raw.FPDF_GetPageLabel(pdf, n, buffer, size)
+        labels.append(buffer.raw[:max(0, size - 2)].decode("utf-16-le", "replace").strip())
+    seen = [numbers | {int(n) for line in lines if line.base < EDGE + 0.02 or line.base > 0.98 - EDGE for n in re.findall(r"\b\d{1,5}\b", line.text)}
+            for numbers, lines in zip(alone, pages)]
+    offsets = Counter(number - n for n, numbers in enumerate(seen) for number in numbers)
+    if offsets:
+        offset, times = max(offsets.items(), key=lambda pair: (pair[1], -abs(pair[0] - 1)))
+        if times >= max(2, 0.6 * len(pages)):
+            return [str(n + offset) if n + offset > 0 else "" for n in range(len(pages))]
+    return labels if any(label and label != str(n + 1) for n, label in enumerate(labels)) else [""] * len(pages)
+
+
+def opened(data: bytes):
+    """A PDF opened by PDFium, and PDFium's own functions."""
+    import pypdfium2
+    from pypdfium2 import raw
+
+    try:
+        return pypdfium2.PdfDocument(data), raw
+    except pypdfium2.PdfiumError as error:
+        raise DocumentError(f"not a PDF that can be read: {error}") from None
+
+
+def pdf_reading(data: bytes) -> Reading:
+    """A PDF in its reading order: a paragraph on a line, an entry of the list of references on a line."""
+    places: list[tuple] = []
+    pages: list[list[Line]] = []
+    alone: list[set[int]] = []  # of each page, the numbers that stand on a line of their own
+    links, sizes, frames = [], [], []
+    with PDFIUM:
+        pdf, raw = opened(data)
+        try:
+            for n, page in enumerate(pdf):
+                height = max(page.get_height(), 1.0)
+                sizes.append((page.get_width(), height))
+                frame, textpage = frame_of(page, raw), page.get_textpage()
+                lines = page_lines(textpage, raw, n, frame, height, places)
+                alone.append({int(l.text) for l in lines if re.fullmatch(r"\d{1,5}", l.text) and not 0.1 < l.base < 0.9})
+                pages.append([l for l in lines if not re.fullmatch(r"\d{1,5}", l.text)])  # the numbers of lines and of pages
+                frames.append((frame, height))
+                links += [(n, where, what) for where, what in page_links(pdf, page, raw, frame)]
+                textpage.close()
+                page.close()
+            pages = without_line_numbers(pages)
+            numbers = printed_numbers(pdf, raw, pages, alone)
+        finally:
+            pdf.close()
+    running = Counter()  # lines that stand at the top or the bottom of most pages, whatever their numbers
+    for lines in pages:
+        for where in {re.sub(r"\d+", "#", l.text) for l in lines if l.base < EDGE or l.base > 1 - EDGE}:
+            running[where] += 1
+    running = {where for where, count in running.items() if len(pages) >= 3 and count > len(pages) / 2}
+    pages = [[l for l in lines if not ((l.base < EDGE or l.base > 1 - EDGE) and re.sub(r"\d+", "#", l.text) in running)] for lines in pages]
+    weights = Counter()  # the size of the text: of most of its letters, footnotes at the foot of the pages not counted
+    for l in (l for lines in pages for l in lines):
+        weights[round(l.size, 1)] += len(l.text) * (10 if l.base > 0.4 else 1)
+    body = weights.most_common(1)[0][0] if weights else 0.0
+    for k, (n, where, what) in enumerate(links):
+        if isinstance(what, tuple):  # where it leads, in shares of the page as it is shown
+            to, x, y = what
+            frame, height = frames[to]
+            left, top, _, _ = frame(x or 0.0, height if y is None else y, x or 0.0, height if y is None else y)
+            links[k] = (n, where, (to, None if x is None else left, None if y is None else top))
+    return assembled(pages, body, Reading("", places=places, pages=sizes, numbers=numbers), links)
+
+
+def led_to(lines: list[Line], targets: list[tuple], size: tuple[float, float]) -> set[int]:
+    """The lines of a page to which links lead, by their numbers: of the lines under the place where a link leads, the
+    nearest one, in its column if the link says how far to the right."""
+    out = set()
+    for x, y in targets:
+        under = [(1 - l.base - y, i) for i, l in enumerate(lines)
+                 if 1 - l.base - y > 0.25 * l.size / size[1] and (x is None or abs(l.left / size[0] - x) < 0.12)]
+        if under and min(under)[0] < 0.06:
+            out.add(min(under)[1])
+    return out
+
+
+def right_edges(pages: list[list[Line]], body: float) -> list[float]:
+    """Where the lines of a justified text end, a place for each of its columns; none for a ragged one."""
+    rights = Counter(round(l.right) for lines in pages for l in lines if abs(l.size - body) < 0.05 * body)
+    total, edges = sum(rights.values()), []
+    for r, _ in rights.most_common(4):
+        if sum(rights[r + d] for d in (-1, 0, 1)) >= 0.15 * total and all(abs(r - e) > 3 for e in edges):
+            edges.append(r)
+    return sorted(edges) if sum(rights[e + d] for e in edges for d in (-1, 0, 1)) >= 0.5 * total else []
+
+
+def moved_right(line: Line, lines: list[Line]) -> bool | None:
+    """Whether a line stands somewhat to the right of its column's edge; None if it stands in no column."""
+    by = line.left - min(o.left for o in lines if abs(o.left - line.left) < 40 and abs(o.size - line.size) < 0.1 * line.size)
+    return True if 5 < by < 45 else False if by <= 5 else None
+
+
+def entries_begin(pages: list[list[Line]]) -> bool | None:
+    """Where the entries of a list without numbers begin: at the edge, their other lines moved right (False), or moved
+    right themselves (True); None where nothing tells."""
+    seen: dict = {True: [0, 0], False: [0, 0], None: [0, 0]}
+    before, listed = "", False
+    for lines in pages:
+        for l in lines:
+            if listed:
+                moved = moved_right(l, lines)
+                seen[moved][0] += 1
+                seen[moved][1] += bool(AUTHOR.match(l.text)) and before[-1:] in ".)" or before[-1:].isdigit()
+            listed, before = listed or bool(HEADING.match(l.text)), l.text
+    if seen[True][0] < 2 or not seen[False][0]:
+        return None
+    return seen[True][1] / seen[True][0] > seen[False][1] / seen[False][0]
+
+
+def word_width(line: Line, reading: Reading, page: int) -> float:
+    """How wide the first word of a line is, in points."""
+    word = [reading.places[i] for i in line.at[:len(line.text.split(" ", 1)[0])] if i >= 0]
+    return (max(p[3] for p in word) - min(p[1] for p in word)) * reading.pages[page][0] if word else 0.0
+
+
+def assembled(pages: list[list[Line]], body: float, reading: Reading, links: list) -> Reading:
+    """The lines of a PDF's pages as paragraphs, entries and footnotes; and the file's links, on the text they cover."""
+    out: list[tuple[str, list]] = []
+    notes: list[tuple[str, tuple, int]] = []
+    empty = ("", [])
+    references, following = False, 1  # whether the list has begun, and the next number of one whose numbers stand bare
+    before = None  # the line before: (left, whether it ran to the right edge of its column, size, right)
+    unfinished = None  # a paragraph of the text that a figure or a table interrupted
+    edges, begin = right_edges(pages, body), entries_begin(pages)
+    for n, lines in enumerate(pages):
+        if not references:
+            heading = next((i for i, l in enumerate(lines) if HEADING.match(l.text)), len(lines))
+            kept, found = footnotes(lines[:heading], body)
+            lines = kept + lines[heading:]
+            notes += [(label, text, n) for label, text in found]
+        linked = led_to(lines, [(x, y) for _, _, (to, x, y) in (k for k in links if isinstance(k[2], tuple)) if to == n and y is not None], reading.pages[n])
+        for i, l in enumerate(lines):
+            # this line's column, by the lines of its size that begin near it; a title may run across columns
+            column = [(o.left, o.right) for o in lines if abs(o.left - l.left) < 40 and abs(o.size - l.size) < 0.1 * l.size]
+            longest = sorted(r for _, r in column)[-max(1, len(column) // 3):]
+            edge, margin = longest[len(longest) // 2], min(left for left, _ in column)
+            full = len(column) >= 3 and 0.8 * (edge - l.left) < l.right - l.left < 1.1 * (edge - l.left)
+            own = next((e for e in edges if e > l.left + 0.1 * reading.pages[n][0]), None)
+            if own is not None and l.right < own + 3:  # in a justified text only the last line of a paragraph ends short
+                full = l.right > own - 3
+            near = before is not None and abs(l.left - before[0]) < 60  # the same column as the line before
+            if near and before[1] and before[3] + word_width(l, reading, n) + 0.4 * l.size < max(r for _, r in column) and before[3] > l.left:
+                before = (before[0], False, *before[2:])  # the first word of this line had room on the line before: that one was the last
+            line = (l.text, l.at)
+            if HEADING.match(l.text):
+                references, following, before, unfinished = True, 1, None, None
+                out += [empty, line, empty]
+                continue
+            last = next((i for i in range(len(out) - 1, -1, -1) if out[i][0]), None)
+            if references:  # an entry begins with its number, or at the left edge after a line that ended short
+                # or stood further right, or with an author after a full stop; a line moved right from the edge
+                # goes on with its entry, and so does one after a dash
+                dash = out[-1][0][-1:] in "-\u2013" and bool(out[-1][0])
+                entry, unmarked = ENTRY.match(l.text) or LABELLED.match(l.text), bare(l.text, following)
+                following = following + 1 if unmarked else 0 if entry and following == 1 else following
+                if before is None or i in linked or ((entry or unmarked) and not dash) or (
+                        begin is not None and following == 1 and not dash and moved_right(l, lines) is begin) or (
+                        begin is not True and l.left - margin < 5 and not dash and (
+                        not before[1] or (near and l.left < before[0] - 5)
+                        or (out[-1][0][-1:] == "." and AUTHOR.match(l.text)))):
+                    out.append(line)
+                else:
+                    out[-1] = joined(out[-1], line)
+            elif last is not None and before is not None and abs(l.size - before[2]) < 0.1 * l.size and not CAPTION.match(l.text) and (
+                    before[1] or (out[last][0][-1] not in ENDS and l.text[:1].islower())):
+                out[last] = joined(out[last], line)  # the paragraph goes on, here or in the next column or page;
+                # a line of another size, such as a heading, is no part of it
+            elif unfinished is not None and l.text[:1].islower() and abs(l.size - body) < 0.05 * body:
+                out[unfinished], last, unfinished = joined(out[unfinished], line), unfinished, None
+            else:
+                if last is not None and before is not None and before[1] and abs(before[2] - body) < 0.05 * body and out[last][0][-1] not in ENDS:
+                    unfinished = last
+                out += [empty, line]
+            before = (l.left, full, l.size, l.right)
+    while out and not out[0][0]:
+        out.pop(0)
+    while out and not out[-1][0]:
+        out.pop()
+    text, at = [], []
+    for paragraph, where in out:
+        text.append(paragraph)
+        at += where + [NOWHERE]
+    reading.text = "\n".join(text)
+    reading.end = len(reading.text)
+    for label, (paragraph, where), page in notes:
+        start = len(reading.text) + 1
+        reading.notes.append((start, start + len(paragraph), label, page))
+        reading.text += "\n" + paragraph
+        at += where + [NOWHERE]
+    reading.at = at[:len(reading.text)]
+    reading.raised = [(m.start(), m.end()) for m in re.finditer(r"\[[^\]\n]*\]", reading.text) if reading.at[m.start()] == ABOVE]
+    by_page: dict[tuple[int, str], int] = {(page, label): k for k, (_, _, label, page) in enumerate(reading.notes)}
+    reading.marks = [(a, b, by_page[reading.page_of(a), reading.text[a + 1:b - 1]]) for a, b in reading.raised
+                     if a < reading.end and (reading.page_of(a), reading.text[a + 1:b - 1]) in by_page]
+    reading.links = covered(reading, links)
+    return reading
+
+
+def covered(reading: Reading, links: list) -> list[tuple]:
+    """The links as pieces of the text: the characters whose middle is inside a link's rectangle."""
+    standing: dict[int, list[tuple]] = {}  # of each page with links, its characters
+    pages = {page for page, _, _ in links}
+    for position, i in enumerate(reading.at):
+        if i >= 0 and reading.places[i][0] in pages:
+            _, left, top, right, bottom = reading.places[i]
+            standing.setdefault(reading.places[i][0], []).append(((left + right) / 2, (top + bottom) / 2, position))
+    out = []
+    for page, (left, top, right, bottom), what in links:
+        inside = sorted(p for u, v, p in standing.get(page, ()) if left <= u <= right and top - 0.002 <= v <= bottom + 0.002)
+        for piece in runs(inside):
+            out.append((piece[0], piece[-1] + 1, what))
+    return sorted(out, key=lambda one: one[:2])
+
+
+def runs(positions: list[int]) -> list[list[int]]:
+    """Positions in the text that follow one another, spaces between them allowed."""
+    out: list[list[int]] = []
+    for p in positions:
+        if out and p - out[-1][-1] <= 2:
+            out[-1].append(p)
+        else:
+            out.append([p])
+    return out
+
+
+def bare(line: str, following: int) -> re.Match | None:
+    """An entry of a list whose numbers stand bare, "3 Roe A ...": only the list's next number begins one."""
+    entry = BARE.match(line)
+    return entry if entry and int(entry[1]) == following else None
+
+
+def picture(data: bytes, number: int, width: int) -> bytes:
+    """A page of a PDF, from 0, as a PNG so many pixels wide."""
+    import struct
+    import zlib
+
+    with PDFIUM:
+        pdf, _ = opened(data)
+        try:
+            page = pdf[number]
+            bitmap = page.render(scale=width / max(page.get_width(), 1.0), rev_byteorder=True, prefer_bgrx=False)
+            channels, stride, size = bitmap.n_channels, bitmap.stride, (bitmap.width, bitmap.height)
+            pixels = bytes(bitmap.buffer)
+            page.close()
+        finally:
+            pdf.close()
+    if channels == 4:  # the fourth is empty
+        rows = []
+        for r in range(size[1]):
+            row = pixels[r * stride:r * stride + 4 * size[0]]
+            three = bytearray(3 * size[0])
+            three[0::3], three[1::3], three[2::3] = row[0::4], row[1::4], row[2::4]
+            rows.append(b"\0" + bytes(three))
+    else:
+        rows = [b"\0" + pixels[r * stride:r * stride + channels * size[0]] for r in range(size[1])]
+
+    def chunk(name: bytes, body: bytes) -> bytes:
+        return struct.pack(">I", len(body)) + name + body + struct.pack(">I", zlib.crc32(name + body))
+
+    header = struct.pack(">IIBBBBB", *size, 8, 0 if channels == 1 else 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(b"".join(rows), 3)) + chunk(b"IEND", b"")
+
+
+# ---- DOCX ----------------------------------------------------------------------------------------------------------
+
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+RELATION = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+TWICE = "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback"  # what stands there stands in the text already
+LEFT_OUT = {W + "del", W + "moveFrom", W + "pPr", W + "rPr", TWICE}
+
+
+class Word:
+    """The text of a DOCX, a paragraph a line; with what its fields, its links and its notes say of it."""
+
+    def __init__(self, archive: zipfile.ZipFile):
+        self.archive = archive
+        self.reading = Reading("")
+        self.parts: list[str] = []
+        self.length = 0
+        self.fields: list[dict] = []  # the fields that are open, one inside another
+        self.starts, self.styles = self._lists()
+        self.links = {r.get("Id"): r.get("Target", "") for r in self._part("word/_rels/document.xml.rels")}
+        self.found: dict[tuple[str, str], tuple[int, int, str]] = {}  # (kind, id) of a note -> its mark in the text, its label
+        self.counted: Counter = Counter()
+
+    def _part(self, name: str):
+        if name not in self.archive.namelist() or self.archive.getinfo(name).file_size > 4 * MAX_TEXT:
+            return ElementTree.Element("none")
+        return ElementTree.fromstring(self.archive.read(name))
+
+    def _lists(self) -> tuple[dict[str, int], dict[str, str]]:
+        """The lists that Word numbers in digits, each with its first number, and the list of each style of paragraphs."""
+        numbering, starts, styles = self._part("word/numbering.xml"), {}, {}
+        levels = {a.get(W + "abstractNumId"): a.find(W + "lvl") for a in numbering.iter(W + "abstractNum")}
+        for num in numbering.iter(W + "num"):
+            kind = num.find(W + "abstractNumId")
+            level = levels.get(kind.get(W + "val")) if kind is not None else None
+            if level is not None:
+                form, start = level.find(W + "numFmt"), level.find(W + "start")
+                if form is None or form.get(W + "val") == "decimal":
+                    first = start.get(W + "val", "") if start is not None else ""
+                    starts[num.get(W + "numId")] = int(first) if first.isdecimal() else 1
+        for style in self._part("word/styles.xml").iter(W + "style"):
+            number = style.find(f"{W}pPr/{W}numPr/{W}numId")
+            if number is not None:
+                styles[style.get(W + "styleId")] = number.get(W + "val")
+        return starts, styles
+
+    def add(self, text: str) -> None:
+        self.parts.append(text)
+        self.length += len(text)
+
+    def read(self) -> Reading:
+        root = self._part("word/document.xml")
+        if root.tag == "none":
+            raise DocumentError("not a DOCX that can be read: it holds no document")
+        self.paragraphs(root)
+        reading = self.reading
+        reading.end = self.length
+        for kind, name in (("footnote", "word/footnotes.xml"), ("endnote", "word/endnotes.xml")):
+            for note in self._part(name):
+                mark = self.found.get((kind, note.get(W + "id", "")))
+                if mark is not None:
+                    self.add("\n")
+                    start = self.length
+                    self.paragraphs(note, " ")
+                    reading.marks.append((mark[0], mark[1], len(reading.notes)))
+                    reading.notes.append((start, self.length, mark[2], -1))
+        reading.marks.sort()
+        reading.text = "".join(self.parts)
+        return reading
+
+    def paragraphs(self, root, between: str = "\n") -> None:
+        twice = {id(p) for box in root.iter(TWICE) for p in box.iter(W + "p")}
+        listed = {id(p) for box in root.iter(W + "sdt") if self._tag(box).startswith("MENDELEY_BIBLIOGRAPHY") for p in box.iter(W + "p")}
+        references, first = False, True
+        for paragraph in root.iter(W + "p"):
+            if id(paragraph) in twice:
+                continue
+            if not first:
+                self.add(between)
+            first = False
+            start, part = self.length, len(self.parts)
+            if between == "\n" and (references or id(paragraph) in listed or any(f.get("list") for f in self.fields)):
+                number = self._number(paragraph)
+                if number is not None and any((t.text or "").strip() for t in paragraph.iter(W + "t")):
+                    self.add(f"{number}. ")
+            self.walk(paragraph)
+            references = references or bool(HEADING.match("".join(self.parts[part:])))
+            if id(paragraph) in listed:
+                self.reading.listed = ((self.reading.listed or (start,))[0], self.length)
+
+    @staticmethod
+    def _tag(box) -> str:
+        tag = box.find(f"{W}sdtPr/{W}tag")
+        return tag.get(W + "val", "") if tag is not None else ""
+
+    def _number(self, paragraph) -> int | None:
+        """The number that Word itself counts for a paragraph of the list of references: it is nowhere in the text."""
+        own, style = paragraph.find(f"{W}pPr/{W}numPr/{W}numId"), paragraph.find(f"{W}pPr/{W}pStyle")
+        which = own.get(W + "val") if own is not None else self.styles.get(style.get(W + "val"), "") if style is not None else ""
+        if which not in self.starts:
+            return None
+        self.counted[which] += 1
+        return self.starts[which] + self.counted[which] - 1
+
+    def walk(self, node) -> None:
+        for child in node:
+            if child.tag in LEFT_OUT:
+                continue
+            if child.tag == W + "r":
+                self.run(child)
+            elif child.tag == W + "hyperlink":
+                start = self.length
+                self.walk(child)
+                address = self.links.get(child.get(RELATION, ""), "")
+                if address.startswith(("http://", "https://")) and self.length > start:
+                    self.reading.links.append((start, self.length, address))
+            elif child.tag == W + "fldSimple":
+                self.fields.append({"start": self.length, "says": child.get(W + "instr", "")})
+                self.walk(child)
+                self.end_field()
+            elif child.tag == W + "sdt":
+                self.fields.append({"start": self.length, "says": self._tag(child)})
+                self.walk(child)
+                self.end_field()
+            elif child.tag != W + "p":  # a paragraph inside another, in a box, is read in its turn
+                self.walk(child)
+
+    def run(self, run) -> None:
+        parts = []
+        for node in run:
+            if node.tag == W + "t":
+                parts.append(unicodedata.normalize("NFKC", node.text or "") if not set(node.text or "") & set(RAISED) else node.text)
+            elif node.tag in (W + "tab", W + "br", W + "cr"):
+                parts.append("\t" if node.tag == W + "tab" else " ")
+            elif node.tag == W + "noBreakHyphen":
+                parts.append("-")
+            elif node.tag == W + "instrText" and self.fields:
+                self.fields[-1]["says"] += node.text or ""
+            elif node.tag == W + "fldChar":
+                kind = node.get(W + "fldCharType")
+                if kind == "begin":
+                    data = node.find(W + "fldData")
+                    self.fields.append({"start": self.length, "says": "", "data": (data.text or "") if data is not None else ""})
+                elif kind == "separate" and self.fields:
+                    self.fields[-1]["start"] = self.length
+                    self.fields[-1]["list"] = bool(re.search(r"ZOTERO_BIBL|CSL_BIBLIOGRAPHY|EN\.REFLIST", self.fields[-1]["says"]))
+                elif kind == "end" and self.fields:
+                    self.end_field()
+            elif node.tag in (W + "footnoteReference", W + "endnoteReference"):
+                kind = "footnote" if node.tag == W + "footnoteReference" else "endnote"
+                label = str(1 + sum(1 for k, _ in self.found if k == kind))
+                self.add(f"[{label}]")
+                self.found[kind, node.get(W + "id", "")] = (self.length - len(label) - 2, self.length, label)
+                self.reading.raised.append((self.length - len(label) - 2, self.length))
+        text = "".join(parts)
+        above = run.find(f"{W}rPr/{W}vertAlign")
+        lifted = above is not None and above.get(W + "val") == "superscript"
+        if not text:
+            return
+        for piece in [text] if lifted else re.split(f"([{RAISED}]+(?:[,\u2013\u2014-][{RAISED}]+)*)", text):
+            if piece.strip() and (lifted or piece[0] in RAISED):
+                digits = unicodedata.normalize("NFKC", piece.strip())
+                mark = raised("".join(self.parts[-3:]), digits)
+                if mark.startswith("[") and not digits.startswith("["):
+                    self.reading.raised.append((self.length, self.length + len(mark)))
+                piece = mark if mark != digits else unicodedata.normalize("NFKC", piece)
+            if piece:
+                self.add(piece)
+
+    def end_field(self) -> None:
+        """A field ends: a citation of a reference manager gives its sources, and its list of references its place."""
+        done = self.fields.pop()
+        if done.get("list"):
+            self.reading.listed = (done["start"], self.length)
+        elif done["start"] < self.length:
+            sources = sources_of_field(done["says"], done.get("data", ""))
+            if sources:
+                self.reading.links.append((done["start"], self.length, sources))
+        elif self.fields and not self.fields[-1]["says"].strip():
+            self.fields[-1]["says"] = done["says"]
+        if self.fields and done.get("data") and not self.fields[-1].get("data"):
+            self.fields[-1]["data"] = done["data"]  # EndNote keeps the data in a field inside its citation
+
+
+def docx_reading(data: bytes) -> Reading:
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            if archive.getinfo("word/document.xml").file_size > 4 * MAX_TEXT:  # a small file that unpacks into a huge one
+                raise DocumentError("the DOCX unpacks into more than a document can be")
+            return Word(archive).read()
+    except (KeyError, zipfile.BadZipFile, ElementTree.ParseError) as error:
+        raise DocumentError(f"not a DOCX that can be read: {error}") from None
+
+
+def sources_of_field(says: str, data: str) -> list[dict]:
+    """The sources that Zotero, Mendeley or EndNote wrote into a citation: each as an entry of a list of references would
+    say it ("text"), with its DOI and the page that the author gave."""
+    try:
+        if "CSL_CITATION" in says or says.startswith("MENDELEY_CITATION"):
+            body = says.split("CSL_CITATION", 1)[1] if "CSL_CITATION" in says else \
+                base64.b64decode(says.split("_", 3)[-1] + "==").decode("utf-8", "replace")
+            items = json.JSONDecoder().raw_decode(body[body.index("{"):])[0].get("citationItems") or []
+            return [found for item in items if (found := from_csl(item))]
+        if "EN.CITE" in says or "<EndNote>" in says:
+            if "<EndNote>" not in says and data:
+                says = base64.b64decode("".join(data.split()) + "==").decode("utf-8", "replace")
+            if "<EndNote>" in says:
+                root = ElementTree.fromstring(says[says.index("<EndNote>"):says.rindex("</EndNote>") + 10])
+                return [found for cite in root.iter("Cite") if (found := from_endnote(cite))]
+    except (ValueError, IndexError, ElementTree.ParseError, AttributeError, TypeError):
+        pass
+    return []
+
+
+def entry_text(authors: list[str], title: str, journal: str, year: str, volume: str, pages: str, doi: str) -> str:
+    where = (f"{year}" if year else "") + (f";{volume}" if volume else "") + (f":{pages}" if pages else "")
+    names = ", ".join(authors[:6]) + (", et al" if len(authors) > 6 else "")
+    return " ".join(part.rstrip(". ") + "." for part in (names, title, journal, where, f"doi:{doi}" if doi else "") if part.strip())
+
+
+def from_csl(item: dict) -> dict | None:
+    about = item.get("itemData") or {}
+    plain = lambda value: html.unescape(re.sub(r"<[^>]+>", "", str(value or ""))).strip()  # noqa: E731
+    title = plain(about.get("title"))
+    if not title:
+        return None
+    people = [" ".join(filter(None, [plain(a.get("family") or a.get("literal")), "".join(w[0] for w in plain(a.get("given")).split())]))
+              for a in about.get("author") or []]
+    dates = (about.get("issued") or {}).get("date-parts") or [[""]]
+    year = str((dates[0] or [""])[0])
+    doi = plain(about.get("DOI")).lower().removeprefix("https://doi.org/")
+    return {"text": entry_text(people, title, plain(about.get("container-title-short") or about.get("container-title")), year,
+                               plain(about.get("volume")), plain(about.get("page")), doi) + (f" {about['URL']}" if about.get("URL") and not doi else ""),
+            "title": title, "year": year, "doi": doi, "page": plain(item.get("locator"))}
+
+
+def from_endnote(cite) -> dict | None:
+    record = cite.find("record")
+    if record is None:
+        return None
+    say = lambda path: " ".join("".join(node.itertext()).strip() for node in record.findall(path)[:1])  # noqa: E731
+    title = say("titles/title")
+    if not title:
+        return None
+    people = ["".join(a.itertext()).strip() for a in record.findall("contributors/authors/author")]
+    year, doi = say("dates/year"), say("electronic-resource-num").lower().removeprefix("https://doi.org/")
+    return {"text": entry_text(people, title, say("titles/secondary-title"), year, say("volume"), say("pages"), doi),
+            "title": title, "year": year, "doi": doi, "page": (cite.findtext("Pages") or "").strip()}

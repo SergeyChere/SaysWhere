@@ -1,0 +1,143 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""Web sites made up for the tests, on this computer: small pages, and stand-ins of Crossref, doi.org, Europe PMC, arXiv and
+OpenAlex, which know a few works."""
+
+from __future__ import annotations
+
+import json
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, unquote, urlsplit
+
+from waldoc.fetch import Web
+from waldoc.works import Works
+
+CONTACT = "tests@example.org"
+HTML = {"Content-Type": "text/html; charset=utf-8"}
+FILLER = "<p>" + "The Sun is the star at the centre of the Solar System. " * 12 + "</p>"
+
+
+def html(title: str, head: str = "", body: str = FILLER) -> bytes:
+    return (f"<!DOCTYPE html><html><head><title>{title}</title>{head}</head><body><nav>Menu Home About</nav>{body}"
+            f"<script>var hidden = 1;</script><footer>Footer</footer></body></html>").encode()
+
+
+class Site:
+    """A web site on 127.0.0.1: routes map a path to (status, headers, body); `answer(path, query)` comes before them."""
+
+    def __init__(self, routes: dict, answer=None):
+        self.routes, self.hits = routes, []
+        site = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):  # noqa: N802
+                site.hits.append((self.path, time.monotonic(), self.headers.get("User-Agent", "")))
+                parts = urlsplit(self.path)
+                status, headers, body = (answer(unquote(parts.path), {k: v[0] for k, v in parse_qs(parts.query).items()}) if answer else None) \
+                    or site.routes.get(self.path, (404, {}, b"not here"))
+                self.send_response(status)
+                for key, value in headers.items():
+                    self.send_header(key, value.replace("BASE", site.base))
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
+        threading.Thread(target=self.server.serve_forever, args=(0.02,), daemon=True).start()
+
+    def paths(self) -> list[str]:
+        return [h[0] for h in self.hits]
+
+    def close(self) -> None:
+        self.server.shutdown()
+        self.server.server_close()
+
+
+def record(title: str, author: str, year: int, journal: str = "Journal of Neurology", short: str = "J Neurol", volume: str = "5", page: str = "1-9", **more) -> dict:
+    """A work as Crossref describes it."""
+    return {"title": [title], "author": [{"family": author}], "issued": {"date-parts": [[year]]}, "container-title": [journal],
+            "short-container-title": [short], "volume": volume, "page": page, **more}
+
+
+def notice(kind: str, *date: int) -> dict:
+    return {"DOI": "10.1000/notice", "type": kind, "label": kind.capitalize(), "updated": {"date-parts": [list(date)]}}
+
+
+CROSSREF = {
+    "10.1000/good": record("Aspirin and stroke: a trial", "Peto", 2018),
+    "10.1000/retracted": record("A study that was withdrawn", "Roe", 2015, **{"updated-by": [notice("retraction", 2019, 7, 26)]}),
+    "10.1000/reinstated": record("A study that stands again", "Roe", 2014, **{"updated-by": [notice("reinstatement", 2016, 3, 1), notice("retraction", 2015, 1, 2)]}),
+    "10.1000/closed": record("A study behind a paywall", "Poe", 2018, volume="7", page="33", **{"updated-by": [notice("correction", 2020, 5, 5)]}),
+    "10.1000/elsewhere": record("A study with a copy in a repository", "Lee", 2017, volume="8"),
+    "10.1000/pdf": record("A study whose open copy is a file", "Kim", 2016, volume="9"),
+    "10.1000/abstract": record("A study with nothing but an abstract", "Fox", 2013, volume="10", abstract="<jats:p>Walking after a stroke helps many people.</jats:p>"),
+    "10.1000/barley": record("Soil acidity and the growth of barley in northern Finland", "Virtanen", 1999, "Agronomy", "Agron", "3", "44-50")}
+JATS = """<?xml version="1.0"?><article><front><journal-meta><journal-title>A journal</journal-title></journal-meta><article-meta><title-group>
+<article-title>Aspirin and stroke: a trial</article-title></title-group><abstract><p>We tested aspirin in 1,200 adults.</p></abstract></article-meta></front>
+<body><sec><title>Results</title><p>Daily aspirin lowered the risk of stroke by a fifth over five years <xref ref-type="bibr" rid="b1">1</xref>. Bleeding was
+more common in the aspirin group [<xref ref-type="bibr" rid="b1">1</xref>, <xref ref-type="bibr" rid="b2">2</xref>], see <xref ref-type="table" rid="t1">Table 2</xref>.</p>
+<table-wrap><table><tr><td>not text</td></tr></table></table-wrap><p>The trial ran in Lyon and Turin, in towns where the river is wide and the winter is mild.
+Nobody was asked to pay for the tablets, and the family doctors kept the lists of the patients for as long as the trial went on. The nurses called every
+family twice a year. The effect was the same in men and in women, and in those who had smoked. The dose was <inline-formula>x</inline-formula> a day.</p></sec></body>
+<back><ref-list><ref id="b1"><mixed-citation>An older trial.</mixed-citation></ref></ref-list></back></article>"""
+ATOM = """<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><id>http://arxiv.org/abs/2004.14974v6</id>
+<title>Fact or Fiction: Verifying Scientific Claims</title><published>2020-04-30T00:00:00Z</published><author><name>David Wadden</name></author>
+<summary>  We introduce scientific claim verification, a new task. Models trained on Wikipedia do worse on scientific claims.</summary></entry></feed>"""
+
+
+class Services(Site):
+    """Crossref, doi.org, Europe PMC, arXiv and OpenAlex on one port, each under its own path; `more` works by their DOI, and
+    `full`: a DOI -> the paper in JATS, which Europe PMC then has."""
+
+    def __init__(self, open_page: str = "", more: dict | None = None, full: dict | None = None):
+        self.open_page, self.known, self.full = open_page, {**CROSSREF, **(more or {})}, {"10.1000/good": JATS, **(full or {})}
+        super().__init__({}, self.reply)
+
+    def works(self, **more) -> Works:
+        """The program's own client, asking these stand-ins, without pauses."""
+        base = {name: f"{self.base}/{name}" for name in ("crossref", "europepmc", "arxiv", "openalex", "handles")}
+        return Works(CONTACT, **{"pause": 0.0, "proxies": {}, **base, **more})
+
+    def reply(self, path: str, query: dict) -> tuple:
+        found = self.found(path, query)
+        if isinstance(found, bytes):
+            return 200, {"Content-Type": "application/xml"}, found
+        return (200, {"Content-Type": "application/json"}, json.dumps(found).encode()) if found is not None else (404, {"Content-Type": "text/plain"}, b"Resource not found.")
+
+    def found(self, path: str, query: dict):
+        if path == "/crossref/works":
+            asked = set(query["query.bibliographic"].lower().replace(".", " ").replace(",", " ").split())
+            score = lambda doi: len(asked & set(" ".join([*self.known[doi]["title"], self.known[doi]["author"][0]["family"], self.known[doi]["volume"]]).lower().split()))  # noqa: E731
+            return {"message": {"items": [{"DOI": doi.upper(), **self.known[doi]} for doi in sorted(self.known, key=lambda d: -score(d))[:5]]}}
+        if path.startswith("/crossref/works/"):
+            doi = path[len("/crossref/works/"):]
+            return {"message": {"DOI": doi, **self.known[doi]}} if doi in self.known else None
+        if path.startswith("/handles/"):
+            return {"responseCode": 1} if path.startswith("/handles/10.5281/zenodo.") else None
+        if path == "/europepmc/search":
+            asked = query["query"]
+            n, doi = next(((n, doi) for n, doi in enumerate(self.known) if f'"{doi}"' in asked or f"PMC{n + 1}11" in asked or asked.startswith(f"EXT_ID:{n + 1}0000 ")), (0, ""))
+            one = {"id": f"{n + 1}0000", "pmid": f"{n + 1}0000", "doi": doi, "title": self.known[doi]["title"][0], "authorString": self.known[doi]["author"][0]["family"] + " J.",
+                   "pubYear": str(self.known[doi]["issued"]["date-parts"][0][0]), **({"pmcid": f"PMC{n + 1}11", "isOpenAccess": "Y"} if doi in self.full else {})} if doi else None
+            return {"resultList": {"result": [one] if one else []}}
+        if path.startswith("/europepmc/PMC"):
+            return self.full[list(self.known)[int(path.split("/")[2][3:-2]) - 1]].encode()
+        if path == "/arxiv":
+            return ATOM.encode() if query.get("id_list") == "2004.14974" else b"<feed/>"
+        if path.startswith("/openalex/works/https://doi.org/"):
+            doi = path[len("/openalex/works/https://doi.org/"):]
+            where = {"10.1000/elsewhere": (self.open_page, None), "10.1000/pdf": (None, self.open_page + ".pdf")}.get(doi)
+            if doi in self.known and doi not in self.full:
+                return {"open_access": {"is_oa": bool(where)}, "best_oa_location": {"landing_page_url": where[0], "pdf_url": where[1]} if where else None}
+        return None
+
+
+def near_web(**more) -> Web:
+    """The program's own fetcher, allowed to ask this computer, with short pauses."""
+    return Web(CONTACT, **{"interval": 0.2, "allow_private": True, "proxies": {}, **more})

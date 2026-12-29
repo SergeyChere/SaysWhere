@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "waldoc"
+dynamic = ["version"]
+description = "Where's the quote? Shows a reviewer the likeliest places in each cited paper."
+readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = ["pypdfium2>=5,<6"]
+
+[project.scripts]
+waldoc = "waldoc.__main__:main"
+
+[tool.setuptools]
+packages = ["waldoc"]
+
+[tool.setuptools.dynamic]
+version = { attr = "waldoc.__version__" }
+
+[tool.setuptools.package-data]
+waldoc = ["*.html"]
