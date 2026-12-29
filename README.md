@@ -1,39 +1,40 @@
-<img src="waldoc/logo.png" alt="waldoc" width="400">
+<img src="sayswhere/logo.png" alt="SaysWhere" width="400">
 
 # Where's the quote? Shows a reviewer the likeliest places in each cited paper.
 
-waldoc is a window for a peer reviewer. Open a manuscript (PDF, Word or text), click a phrase that cites something, and see the
+SaysWhere is a window for a peer reviewer. Open a manuscript (PDF, Word or text), click a phrase that cites something, and see the
 ten places of the cited paper that are closest to it; one more click opens the paper there. Whether the source bears the phrase
-out is for you to say: waldoc gives no verdicts, and there is no AI in it.
+out is for you to say: SaysWhere gives no verdicts, and there is no AI in it.
 
 ![A manuscript, and beside it the places of the cited paper that are closest to a phrase](docs/check.png)
 
 ## Start
 
-Take the file for your system from the [releases](https://github.com/SergeyChere/waldoc/releases) and open it: the window appears
-in your browser, and nothing else is needed. The files are not signed yet, so your system will ask first. Windows: "More info",
-then "Run anyway". macOS: "Open Anyway" in System Settings, Privacy & Security. The file for Linux is an archive with one program.
+Take the file for your system from the [releases](https://github.com/SergeyChere/sayswhere/releases) and open it: the window
+appears in your browser, and nothing else is needed. The files are not signed yet, so your system will ask first. Windows: "More
+info", then "Run anyway". macOS: "Open Anyway" in System Settings, Privacy & Security. The file for Linux is an archive with one
+program.
 
 If there is no file for your system, it takes Python 3.11 or newer, on Windows, macOS or Linux:
 
-    git clone https://github.com/SergeyChere/waldoc
-    cd waldoc
-    python -m waldoc          # on Windows a double click on waldoc.cmd does the same
+    git clone https://github.com/SergeyChere/sayswhere
+    cd sayswhere
+    python -m sayswhere          # on Windows a double click on sayswhere.cmd does the same
 
-Then it puts the one library it needs (pypdfium2) into `~/.waldoc` at the first start.
+Then it puts the one library it needs (pypdfium2) into `~/.sayswhere` at the first start.
 
-"Quit" at the top right stops waldoc. The program from the releases also stops by itself two minutes after its window was closed.
-Any browser will do; Chrome jumps to a place in a PDF as well.
+"Quit" at the top right stops SaysWhere. The program from the releases also stops by itself two minutes after its window was
+closed. Any browser will do; Chrome jumps to a place in a PDF as well.
 
 At the first start it asks for two things:
 
 - your e-mail, which signs the requests to Crossref, doi.org, Europe PMC, arXiv and OpenAlex, as they ask for it. The sites where
-  waldoc reads the papers do not get it: one of them may be the author's own;
+  SaysWhere reads the papers do not get it: one of them may be the author's own;
 - a key of OpenAlex, free at <https://openalex.org/settings/api>. You can leave it out, but then open copies outside PubMed
-  Central and arXiv are hardly ever found. With it waldoc also gets the texts that OpenAlex has read out of open PDFs, about a
+  Central and arXiv are hardly ever found. With it SaysWhere also gets the texts that OpenAlex has read out of open PDFs, about a
   hundred a day.
 
-`python -m waldoc services` checks that all of them answer.
+`python -m sayswhere services` checks that all of them answer.
 
 ## What it cannot do
 
@@ -61,19 +62,19 @@ says how far it was looked for, never that the source has no such place.
 Two hints may stand there; they compare words, and the answer is yours. "Cites another work": the place itself carries a
 reference, so the finding may be taken from there; the report says so beside what you confirmed. "The source may be about
 something else": of ten or more sources read in the manuscript's language, at least two thirds of the others share more words
-with the phrase. It finds 13 of 100 wrong sources in the corpus that `python -m waldoc corpus` measures it on, so that it is not
+with the phrase. It finds 13 of 100 wrong sources in the corpus that `python -m sayswhere corpus` measures it on, so that it is not
 there proves nothing. At right ones it hardly ever stands there; but those papers are far from one another, and the sources of one
 manuscript are closer, so with yours it will be wrong more often.
 
 At the top stands what could be read of the sources: "full text 15, abstract 6, web page 4, no text 19". Pale phrases have a
-source that could not be opened: open the paper yourself, or give its file, and the places are looked for in
-it. A book will do as well: drop its PDF once, and every phrase that cites it has it; one of 800 pages is read in half a
-minute. A dotted frame is a citation that could not be tied to a source. You can click any phrase and name its source: a number or a
-name from the list, a DOI, an address, a title, or a file. "References" shows what is wrong with the entries themselves: a DOI
-that does not exist or leads to another work, a retraction; when a service does not answer, it says so and asks again. What was
-only not found stands apart from that: many books, reports and web sites are neither at Crossref nor at OpenAlex, and it says
-nothing against them. Where Crossref has a work with the same title and another year or first author, you are told: the entry may
-have a slip. "Report" is your own answers, ready to print or to copy:
+source that could not be opened: open the paper yourself, or give its file, and the places are looked for in it. A book will do
+as well: drop its PDF once, and every phrase that cites it has it; one of 800 pages is read in half a minute. A dotted frame is
+a citation that could not be tied to a source. You can click any phrase and name its source: a number or a name from the list, a
+DOI, an address, a title, or a file. "References" shows what is wrong with the entries themselves: a DOI that does not exist or
+leads to another work, a retraction; when a service does not answer, it says so and asks again. What was only not found stands
+apart from that: many books, reports and web sites are neither at Crossref nor at OpenAlex, and it says nothing against them.
+Where Crossref has a work with the same title and another year or first author, you are told: the entry may have a slip.
+"Report" is your own answers, ready to print or to copy:
 
 ![The report: what is wrong with the references, what the source does not confirm, what was not looked at](docs/report.png)
 
@@ -86,24 +87,24 @@ asks whether that was a break. At the end you see the usual seconds of an answer
 many times faster the places made you. The aim is at least twice. A second look at every "not found" and at a few other
 answers, with the places and the whole text at hand, tells how many of them stay the same.
 
-Every answer is a line in `~/.waldoc/answers.jsonl`: the DOI, the quote, the fingerprint of the text, the phrase, the answer, the
-hints, when the check was shown and when it was answered.
+Every answer is a line in `~/.sayswhere/answers.jsonl`: the DOI, the quote, the fingerprint of the text, the phrase, the answer,
+the hints, when the check was shown and when it was answered.
 
 ## What leaves the computer
 
 Only what is needed to find the cited works: the entries of the list of references, or what a reference manager wrote, and the
-numbers of works (DOI, PubMed, arXiv, OpenAlex). Of the rest of the manuscript nothing goes out unasked. A source that the text or a
-footnote describes in words, an interview, say, or the title of another paper, is shown to you first in exactly the words that
-would go to Crossref, and goes there only if you say so. The manuscript, its phrases, your answers and the files that you give
-stay in `~/.waldoc`.
+numbers of works (DOI, PubMed, arXiv, OpenAlex). Of the rest of the manuscript nothing goes out unasked. A source that the text
+or a footnote describes in words, an interview, say, or the title of another paper, is shown to you first in exactly the words
+that would go to Crossref, and goes there only if you say so. The manuscript, its phrases, your answers and the files that you
+give stay in `~/.sayswhere`.
 
 The window is served to this computer alone, and it opens with a key made anew at every start, so that nobody else with an
 account on the computer can look into it. Your own browsers get the key by themselves. If the window says that it is locked, the
-system has not said that the browser is yours: start waldoc once more, without stopping it.
+system has not said that the browser is yours: start SaysWhere once more, without stopping it.
 
-A web address that the manuscript itself gives may belong to its author, who would see that somebody reads it: waldoc opens it
+A web address that the manuscript itself gives may belong to its author, who would see that somebody reads it: SaysWhere opens it
 only when you say so. No site gets your e-mail, neither this one nor that of an open copy. robots.txt and TDMRep are kept to; a
-site gets one page at a time, with 10 seconds between two. What a site says to the crawlers that train AI is not said to waldoc,
+site gets one page at a time, with 10 seconds between two. What a site says to the crawlers that train AI is not said to SaysWhere,
 which has no AI in it.
 
 ## Tests
@@ -111,16 +112,18 @@ which has no AI in it.
 `python -m unittest` takes seconds and no network; `python tests/browser.py` walks the reviewer's way in Chrome; `python
 tests/latex.py` reads a manuscript in 44 layouts and a table in 20.
 
-`python tests/joss.py` reads 200 papers of the Journal of Open Source Software, which says of every citation what it cites. Of the
-sources cited, 98 of 100 are tied to the text in its PDFs, which cite by author and year. In Word files of the same papers it is all
-of them with numbers in square brackets and 99 of 100 with raised ones. The rest is shown as not resolved, but for one source of 2,703.
+`python tests/joss.py` reads 200 papers of the Journal of Open Source Software, which says of every citation what it cites. Of
+the sources cited, 98 of 100 are tied to the text in its PDFs, which cite by author and year. In Word files of the same papers
+it is all of them with numbers in square brackets and 99 of 100 with raised ones. The rest is shown as not resolved, but for one
+source of 2,703.
 
-`python -m waldoc corpus` measures, on 2,441 citations that people checked (Citation-Integrity, Sarol and others, 2024), how often a
-sentence that they marked is among the first 1, 3, 5, 10 and 20 places: 24, 42, 50, 63 and 77 times of 100. Among the first ten it is
-66 times of 100 for a citation that is true to its source, 55 for one with an error, and 44 for one that says the opposite of its
-source.
+`python -m sayswhere corpus` measures, on 2,441 citations that people checked (Citation-Integrity, Sarol and others, 2024), how
+often a sentence that they marked is among the first 1, 3, 5, 10 and 20 places: 24, 42, 50, 63 and 77 times of 100. Among the
+first ten it is 66 times of 100 for a citation that is true to its source, 55 for one with an error, and 44 for one that says
+the opposite of its source.
 
-[docs/architecture.md](docs/architecture.md) shows in diagrams how waldoc works inside, [CONTRIBUTING.md](CONTRIBUTING.md) says how to
-change it, [SECURITY.md](SECURITY.md) how to report a hole, [RELEASE.md](RELEASE.md) how the files for the releases are made.
+[docs/architecture.md](docs/architecture.md) shows in diagrams how SaysWhere works inside, [CONTRIBUTING.md](CONTRIBUTING.md)
+says how to change it, [SECURITY.md](SECURITY.md) how to report a hole, [RELEASE.md](RELEASE.md) how the files for the releases
+are made.
 
-waldoc began as a part of Minga. Licence: AGPL-3.0-only.
+SaysWhere began as a part of Minga. Licence: AGPL-3.0-only.

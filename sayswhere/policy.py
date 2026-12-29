@@ -4,8 +4,8 @@
 
 robots.txt that cannot be reached (a server error, a timeout) means that nothing may be fetched, as RFC 9309 requires; a
 robots.txt that is missing (another 4xx answer) means that everything may be, except that we treat 401 and 403 as "nothing",
-to be careful. The rules are those for waldoc, or those for everybody. What a site says to a crawler of another name, one that
-collects pages for training AI, say, is no rule for waldoc: there is no AI in it, and it reads a page for one person."""
+to be careful. The rules are those for SaysWhere, or those for everybody. What a site says to a crawler of another name, one that
+collects pages for training AI, say, is no rule for SaysWhere: there is no AI in it, and it reads a page for one person."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import re
 import urllib.robotparser
 from dataclasses import dataclass, field
 
-AGENT = "waldoc"
+AGENT = "sayswhere"
 
 
 @dataclass

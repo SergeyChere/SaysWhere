@@ -20,11 +20,11 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
-from waldoc import callers, home, review, window
-from waldoc.reader import cut
-from waldoc.report import report
-from waldoc.review import CONFIRMS, DENIES, NOWHERE, Answers, Home
-from waldoc.window import make_server
+from sayswhere import callers, home, review, window
+from sayswhere.reader import cut
+from sayswhere.report import report
+from sayswhere.review import CONFIRMS, DENIES, NOWHERE, Answers, Home
+from sayswhere.window import make_server
 from tests.made import column, make_pdf
 from tests.sites import HTML, Services, Site, html, near_web
 
@@ -54,9 +54,9 @@ def manuscript() -> bytes:
 
 class ReviewCase(unittest.TestCase):
     def setUp(self):
-        folder = tempfile.TemporaryDirectory(prefix="waldoc-test-", ignore_cleanup_errors=True)
+        folder = tempfile.TemporaryDirectory(prefix="sayswhere-test-", ignore_cleanup_errors=True)
         self.addCleanup(folder.cleanup)
-        kept = mock.patch.dict(os.environ, {"WALDOC_HOME": folder.name})
+        kept = mock.patch.dict(os.environ, {"SAYSWHERE_HOME": folder.name})
         kept.start()
         self.addCleanup(kept.stop)
         self.site = Site({"/robots.txt": (200, {}, b"User-agent: *\nAllow: /\n"), "/news": (200, HTML, html("News", body="<p>People who walk every day live longer.</p>" + "<p>The town has a river and a bridge.</p>" * 12))})
@@ -355,7 +355,7 @@ class ReviewTests(ReviewCase):
         read(11, "", outcome="closed")
         self.assertEqual(paper.apart(i, one["source"]), [])  # nine are read
 
-    def test_what_an_older_waldoc_has_kept(self):
+    def test_what_an_older_version_has_kept(self):
         """It is cut into sentences anew, so that it has all its marks: a source of the web is read again, a file is there. A source
         whose site shuts out the crawlers that train AI was not read then, and is now."""
         paper = self.home.add("short.txt", TEXT.encode())
@@ -403,7 +403,8 @@ class ReviewTests(ReviewCase):
         self.assertRaisesRegex(ValueError, "there are 1$", paper.measure)
 
     def test_what_was_torn_apart(self):
-        """An older waldoc took half an entry for all of it, or two for one: what was said of it goes to the whole one, or to the first."""
+        """An older SaysWhere took half an entry for all of it, or two for one: what was said of it goes to the whole one, or to the
+        first."""
         for n, old in enumerate((TEXT.replace(" a trial. J Neurol 2018;5:1-9. doi:10.1000/good", ""), TEXT.replace("doi:10.1000/good\n2. ", "doi:10.1000/good "))):
             self.assertNotEqual(old, TEXT)
             read = review.documents.read
@@ -417,7 +418,7 @@ class ReviewTests(ReviewCase):
             self.assertEqual((again.state()["answers"].get(one["id"]), again.homeless()), (CONFIRMS, []))
 
     def test_what_is_read_otherwise_now(self):
-        """A newer waldoc reads a few phrases and entries a little otherwise: a hyphen, a point, the edge of a table. What the
+        """A newer SaysWhere reads a few phrases and entries a little otherwise: a hyphen, a point, the edge of a table. What the
         person said of them goes over to the same ones; what fits none is told in the report."""
         paper = self.home.add("short.txt", TEXT.encode())
         self.read(paper)
@@ -454,7 +455,7 @@ class ReviewTests(ReviewCase):
             self.assertEqual(again.undo(), {"phrase": self.check(again, "It was withdrawn")[0], "source": self.check(again, "It was withdrawn")[1]["source"]})
 
     def test_a_table_that_was_no_table(self):
-        """An older waldoc had its rows without their bars and their head; an answer to one goes over as well."""
+        """An older SaysWhere had its rows without their bars and their head; an answer to one goes over as well."""
         rows = [("Work", "Of what", "Change"), ("Peto R (2018)", "Risk of stroke", "0.8"), ("Virtanen O (1999)", "Growth of barley", "1.2")]
         paper = self.home.add("table.pdf", make_pdf([[*[(x, 640 - 14 * n, 10, cell) for n, row in enumerate(rows) for x, cell in zip((40, 200, 330), row)],
                                                       *column(["References", "", "1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9.", "2. Virtanen O. Soil acidity and barley. Agronomy 1999;3:44-50."], 40, 500, 9, 13)]]))
@@ -633,7 +634,7 @@ class WindowTests(ReviewCase):
     def test_the_whole_way_through_the_server(self):
         status, body, headers = self.ask("/")
         self.assertEqual((status, headers["Cache-Control"], "default-src 'none'" in headers["Content-Security-Policy"]), (200, "no-store", True))
-        self.assertIn(b"waldoc", body)
+        self.assertIn(b"SaysWhere", body)
         state = json.loads(self.ask("/api/state")[1])
         self.assertEqual((state["email"], state["key"], state["documents"]), ("tests@example.org", "", []))
         key = json.loads(self.ask("/api/documents", manuscript(), name="my%20paper.pdf")[1])["id"]
@@ -676,16 +677,16 @@ class WindowTests(ReviewCase):
         with socket.socket() as free:
             free.bind(("127.0.0.1", 0))
             port = str(free.getsockname()[1])
-        start = [sys.executable, "-B", "-m", "waldoc", "--no-browser", "--port", port]
+        start = [sys.executable, "-B", "-m", "sayswhere", "--no-browser", "--port", port]
         with subprocess.Popen(start, stdout=subprocess.PIPE, text=True, cwd=Path(__file__).parent.parent) as first:
             try:
                 address = first.stdout.readline().strip().removesuffix(" (Quit in the window stops it, or Ctrl+C here)")
-                self.assertRegex(address, rf"^waldoc is at http://127\.0\.0\.1:{port}/\?key=[\w-]{{43}}$")
+                self.assertRegex(address, rf"^SaysWhere is at http://127\.0\.0\.1:{port}/\?key=[\w-]{{43}}$")
                 again = subprocess.run(start, stdout=subprocess.PIPE, text=True, timeout=30, cwd=Path(__file__).parent.parent)
                 self.assertEqual((again.returncode, again.stdout.strip()), (0, address + " (open already)"))
                 self.assertEqual((home.folder() / "window.json").stat().st_mode & 0o77 if os.name != "nt" else 0, 0)
                 key = address.split("?key=")[1]
-                quit_ = urllib.request.Request(f"http://127.0.0.1:{port}/api/quit", b"{}", {"Content-Type": "application/json", "Cookie": f"waldoc-{port}={key}"})
+                quit_ = urllib.request.Request(f"http://127.0.0.1:{port}/api/quit", b"{}", {"Content-Type": "application/json", "Cookie": f"sayswhere-{port}={key}"})
                 with urllib.request.urlopen(quit_, timeout=10) as answer:
                     self.assertEqual(answer.read(), b"{}")
                 self.assertEqual((first.wait(timeout=20), (home.folder() / "window.json").exists()), (0, False))
@@ -693,7 +694,7 @@ class WindowTests(ReviewCase):
                 first.terminate()
 
     def test_nobody_needs_it(self):
-        """A waldoc without a terminal stops soon after its page was closed, or when no page asks for long; not while one does. One
+        """A SaysWhere without a terminal stops soon after its page was closed, or when no page asks for long; not while one does. One
         that is locked asks as well, and does not count."""
         def post(server, said, key=""):
             with contextlib.suppress(OSError):  # it is refused, or nobody is there any more
@@ -736,7 +737,7 @@ class WindowTests(ReviewCase):
             self.assertEqual(server.server_address[0], "127.0.0.1")
 
     def test_a_refusal_arrives(self):
-        """Also when a large file is on its way, which nobody reads: the page says why, and not that waldoc does not run."""
+        """Also when a large file is on its way, which nobody reads: the page says why, and not that SaysWhere does not run."""
         large = b"x" * 30_000_000
         self.assertEqual(self.ask("/api/documents", large, name="a.txt", Cookie="")[0], 401)
         with mock.patch.object(window, "MOST", 1000):
@@ -770,7 +771,7 @@ class WindowTests(ReviewCase):
             self.assertEqual(said.getvalue().splitlines()[-2:-1], ["RuntimeError: a fault of the program"] if fault else [], said.getvalue())
 
     def test_a_page_of_an_earlier_start(self):
-        """waldoc was started anew, a newer one maybe, which reads the manuscript otherwise: the phrase that a page from before calls
+        """SaysWhere was started anew, a newer one maybe, which reads the manuscript otherwise: the phrase that a page from before calls
         its twelfth may be another now. The page is told so, and nothing that it says is written down."""
         paper = self.home.add("a.txt", TEXT.encode())
         self.read(paper)
@@ -779,7 +780,7 @@ class WindowTests(ReviewCase):
         said = {"phrase": i, "source": one["source"], "answer": CONFIRMS, "sha256": paper.view(i, one["source"])["sha256"], "place": 0}
         for path, body in (("/api/state", None), ("/api/here", {}), (f"/api/documents/{paper.id}/state", None), (f"/api/documents/{paper.id}/answer", said)):
             status, answer, _ = self.ask(path, body, **{"X-Start": "an earlier one"})
-            self.assertEqual((status, json.loads(answer)), (409, {"error": "waldoc was started anew: load this page once more"}), path)
+            self.assertEqual((status, json.loads(answer)), (409, {"error": "SaysWhere was started anew: load this page once more"}), path)
             self.assertEqual(paper.answers(), {}, path)
             self.assertEqual(self.ask(path, body, **{"X-Start": start})[0], 200, path)
         self.assertEqual(len(paper.answers()), 1)
@@ -790,7 +791,7 @@ class WindowTests(ReviewCase):
         """Nobody on this computer gets an answer without the key of this start, not even its settings. The key opens the window
         and goes into a cookie; the ticket that the browser's address holds does so once."""
         key = self.home.add("a.txt", TEXT.encode()).id
-        for cookie in ("", "waldoc=x", f"{self.server.cookie}=", f"{self.server.cookie}={self.server.key[:-1]}", f"waldoc-1={self.server.key}", f"{self.server.cookie}=\u00e9"):
+        for cookie in ("", "sayswhere=x", f"{self.server.cookie}=", f"{self.server.cookie}={self.server.key[:-1]}", f"sayswhere-1={self.server.key}", f"{self.server.cookie}=\u00e9"):
             for path, body, name in (("/api/state", None, ""), (f"/api/documents/{key}", None, ""), (f"/api/documents/{key}/report", None, ""), ("/api/settings", {"email": "a@b.cd"}, ""),
                                      ("/api/ticket", {}, ""), ("/api/documents", b"A text of plain words.", "a.txt")):
                 self.assertEqual(self.ask(path, body, name=name, Cookie=cookie)[0], 401, (cookie, path))
@@ -804,7 +805,7 @@ class WindowTests(ReviewCase):
             self.assertNotEqual(other.key, self.server.key)
 
     def test_the_persons_own_browser(self):
-        """It needs no key, whichever browser it is and however waldoc was started: the system says whose program is asking, and the
+        """It needs no key, whichever browser it is and however SaysWhere was started: the system says whose program is asking, and the
         door has the key for it. Nothing else of the window is answered without the key."""
         with socket.create_connection(self.server.server_address) as line:
             ports = line.getsockname()[1], self.server.server_address[1]

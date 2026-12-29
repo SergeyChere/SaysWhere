@@ -12,7 +12,7 @@ the system says whose they are (callers.py). Where it does not, the address that
 the browser holds a ticket instead, good for one opening, since the list of a computer's programs shows it to everybody while
 the browser starts. Linux also says whose the others are, and none of them is answered.
 
-The window has a button that stops waldoc. The built program (packaging/), which has no terminal, stops by itself as well, soon
+The window has a button that stops SaysWhere. The built program (packaging/), which has no terminal, stops by itself as well, soon
 after its page was closed (Server.rest)."""
 
 from __future__ import annotations
@@ -57,7 +57,7 @@ class Server(ThreadingHTTPServer):
         self.key, self.tickets = secrets.token_urlsafe(32), set()
         self.start = secrets.token_urlsafe(6)  # by which a page is known that an earlier start has served
         self.asked, self.left = 0, False  # how many requests were let in, and whether the last one said that the page was closed
-        self.cookie = f"waldoc-{self.server_address[1]}"  # a browser sends the cookies of 127.0.0.1 to all its ports
+        self.cookie = f"sayswhere-{self.server_address[1]}"  # a browser sends the cookies of 127.0.0.1 to all its ports
 
     def server_bind(self) -> None:
         """As the parent does it, but without the name of this computer, for which it would ask the network: a Mac may wait half
@@ -97,7 +97,7 @@ class Server(ThreadingHTTPServer):
 class Handler(BaseHTTPRequestHandler):
     owner: Home
     server: Server
-    server_version, sys_version = "waldoc", ""
+    server_version, sys_version = "SaysWhere", ""
 
     def log_message(self, *args) -> None:
         pass
@@ -130,9 +130,9 @@ class Handler(BaseHTTPRequestHandler):
         if not self._from_this_page():
             return "only the window itself may ask this; open it as http://127.0.0.1:PORT", HTTPStatus.FORBIDDEN
         if self._of_another() or not self._has_the_key():
-            return "this window is locked: start waldoc once more, without stopping it", HTTPStatus.UNAUTHORIZED
-        if self.headers.get("X-Start") not in (None, self.server.start):  # a newer waldoc may read a manuscript otherwise, and number its phrases so
-            return "waldoc was started anew: load this page once more", HTTPStatus.CONFLICT
+            return "this window is locked: start SaysWhere once more, without stopping it", HTTPStatus.UNAUTHORIZED
+        if self.headers.get("X-Start") not in (None, self.server.start):  # a newer SaysWhere may read a manuscript otherwise, and number its phrases so
+            return "SaysWhere was started anew: load this page once more", HTTPStatus.CONFLICT
         self.server.asked, self.server.left = self.server.asked + 1, False
         return None
 
@@ -156,7 +156,7 @@ class Handler(BaseHTTPRequestHandler):
     def _leave(self, still: float = 5.0, whole: float = 60.0) -> None:
         """Closes the connection of a request that brings what is not wanted, a file for a locked window, say. The rest of it is
         let in first and thrown away: a connection that is closed on a sender is reset, and the answer may be lost with it, so that
-        the page would say that waldoc does not run."""
+        the page would say that SaysWhere does not run."""
         self.close_connection, until = True, time.monotonic() + whole
         try:
             self.connection.shutdown(socket.SHUT_WR)
@@ -192,13 +192,13 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, PAGE.read_bytes().replace(b"{START}", self.server.start.encode()), "text/html; charset=utf-8", *key)
         elif parts == ["favicon.ico"]:
             self._send(200, b"", "image/x-icon")
-        elif parts == ["logo.png"] and self._from_this_page():  # a picture that came to another site would tell it who uses waldoc
+        elif parts == ["logo.png"] and self._from_this_page():  # a picture that came to another site would tell it who uses SaysWhere
             self._send(200, LOGO.read_bytes(), "image/png")
         elif no := self._refused():
             self._json({"error": no[0]}, no[1])
         elif parts == ["api", "state"]:
             settings = home.settings()
-            self._json({"waldoc": str(home.folder()), "version": __version__, "email": settings["email"], "key": home.shown(settings["openalex_key"]), "documents": self.owner.listed()})
+            self._json({"folder": str(home.folder()), "version": __version__, "email": settings["email"], "key": home.shown(settings["openalex_key"]), "documents": self.owner.listed()})
         else:
             self._answered(lambda: self._found(parts, query))
 
@@ -270,7 +270,7 @@ def make_server(owner: Home, port: int = 0) -> Server:
 
 def running(port: int, key: str) -> str:
     """A ticket to the window that is open already, from the note of it in the person's folder; "" if nobody answers to it."""
-    request = urllib.request.Request(f"http://127.0.0.1:{port}/api/ticket", b"{}", {"Content-Type": "application/json", "Cookie": f"waldoc-{port}={key}"})
+    request = urllib.request.Request(f"http://127.0.0.1:{port}/api/ticket", b"{}", {"Content-Type": "application/json", "Cookie": f"sayswhere-{port}={key}"})
     try:
         with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=2) as answer:
             return str(json.loads(answer.read())["ticket"])
@@ -295,7 +295,7 @@ def main(port: int, browser: bool) -> int:
         ticket, key = server.ticket(), server.key
         home.save(note, {"port": one, "key": key})
     address = f"http://127.0.0.1:{one}/?key="
-    print(f"waldoc is at {address}{key}" + (" (Quit in the window stops it, or Ctrl+C here)" if server else " (open already)"), flush=True)
+    print(f"SaysWhere is at {address}{key}" + (" (Quit in the window stops it, or Ctrl+C here)" if server else " (open already)"), flush=True)
     if browser and (os.name == "nt" or sys.platform == "darwin" or os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         threading.Timer(0.3, webbrowser.open, [address + ticket]).start()
     if server and home.BUILT:

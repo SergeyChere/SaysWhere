@@ -15,7 +15,7 @@ import zipfile
 import zlib
 from collections import Counter
 
-from waldoc import citations, documents
+from sayswhere import citations, documents
 from tests.made import W, column, docx, field, make_pdf, paragraph, run
 
 HEAD = "Journal of Made-up Studies 12 (2026)"

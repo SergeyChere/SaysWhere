@@ -11,12 +11,12 @@ import unittest
 from unittest import mock
 from urllib.parse import unquote
 
-from waldoc import services as command
-from waldoc.fetch import Web
-from waldoc.page import parse_html
-from waldoc.reader import ADDRESS, Reader, as_text, cut, find, from_file, is_it, jump, pages_named, places
-from waldoc.sentences import GAP, REF, keys, language, relays
-from waldoc.works import identifiers, paper_text
+from sayswhere import services as command
+from sayswhere.fetch import Web
+from sayswhere.page import parse_html
+from sayswhere.reader import ADDRESS, Reader, as_text, cut, find, from_file, is_it, jump, pages_named, places
+from sayswhere.sentences import GAP, REF, keys, language, relays
+from sayswhere.works import identifiers, paper_text
 from tests.made import column, make_pdf
 from tests.sites import CONTACT, FILLER, HTML, JATS, TEI, Services, Site, html, near_web, notice, record
 
@@ -184,16 +184,16 @@ class ReaderTests(unittest.TestCase):
         return self.reader.look({"text": entry, "ids": identifiers(entry), "listed": True, **more})
 
     def test_who_gets_the_e_mail(self):
-        """The services, which ask for it. The site of an open copy may be the author's own: it learns that waldoc reads there,
+        """The services, which ask for it. The site of an open copy may be the author's own: it learns that SaysWhere reads there,
         and not for whom."""
-        with mock.patch("waldoc.reader.Web", lambda contact: Web(contact, interval=0.0, allow_private=True, proxies={})):
+        with mock.patch("sayswhere.reader.Web", lambda contact: Web(contact, interval=0.0, allow_private=True, proxies={})):
             self.reader = Reader(CONTACT, works=self.services.works())
         copy = self.look("Lee. A study with a copy in a repository. doi:10.1000/elsewhere")
         page = self.look("Lyon Hospital. News of the day. " + self.site.base + "/news", agreed=True)
         self.assertEqual((copy["part"], page["part"]), ("full text", "web page"))
         self.assertEqual({path for path, _, _ in self.site.hits}, {"/robots.txt", "/.well-known/tdmrep.json", "/open", "/news"})
         for _, _, agent in self.site.hits:
-            self.assertRegex(agent, r"^waldoc/\S+ \(\+https://github\.com/SergeyChere/waldoc; ")
+            self.assertRegex(agent, r"^SaysWhere/\S+ \(\+https://github\.com/SergeyChere/sayswhere; ")
         self.assertTrue(all(CONTACT in agent for _, _, agent in self.services.hits))
 
     def test_what_is_read_of_a_source(self):
@@ -263,7 +263,7 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual((spent["outcome"], self.look(entry)["outcome"], sum(path.startswith("/content/") for path in self.services.paths())), ("allowance", "allowance", 2))  # it is not asked again
         self.reader.works.wake()
         self.assertEqual(self.look(entry)["part"], "full text")
-        self.site.routes["/robots.txt"] = (200, {}, b"User-agent: waldoc\nDisallow: /\n")
+        self.site.routes["/robots.txt"] = (200, {}, b"User-agent: sayswhere\nDisallow: /\n")
         self.reader.web, entry = near_web(interval=0.0), "Lee. A study with a copy in a repository. doi:10.1000/elsewhere"
         self.assertEqual(self.look(entry)["outcome"], "refused-robots")
         self.services.licence = "cc-by"
@@ -293,7 +293,7 @@ class ReaderTests(unittest.TestCase):
             raise OSError(28, "No space left on device")
         reader = Reader(CONTACT, works=self.services.works(), web=near_web(), keep=full)
         entry = "Peto R. Aspirin and stroke: a trial. J Neurol 2018. doi:10.1000/good"
-        with mock.patch("waldoc.reader.AT_ONCE", 2):
+        with mock.patch("sayswhere.reader.AT_ONCE", 2):
             for n in range(6):
                 reader.want(f"source {n}", {"text": entry, "ids": identifiers(entry), "listed": True}, n)
             until = time.monotonic() + 5
@@ -336,8 +336,8 @@ class ReaderTests(unittest.TestCase):
         said = []
         for silent in ({}, {"/handles/": [403] * 9}):
             self.services.failing, out = silent, io.StringIO()
-            with (mock.patch("waldoc.home.settings", return_value={"email": CONTACT, "openalex_key": "a-key"}), mock.patch("waldoc.reader.ARXIV", self.site.base + "/html/"),
-                  mock.patch.object(command, "Works", lambda email, key: self.services.works(openalex_key=key)), mock.patch("waldoc.reader.Web", lambda contact: near_web()),
+            with (mock.patch("sayswhere.home.settings", return_value={"email": CONTACT, "openalex_key": "a-key"}), mock.patch("sayswhere.reader.ARXIV", self.site.base + "/html/"),
+                  mock.patch.object(command, "Works", lambda email, key: self.services.works(openalex_key=key)), mock.patch("sayswhere.reader.Web", lambda contact: near_web()),
                   contextlib.redirect_stdout(out)):
                 said.append((command.main(), [line.split(" (")[0] for line in out.getvalue().splitlines()]))
         self.assertEqual((said[0][0], [line[:6] for line in said[0][1]]), (0, ["ok    "] * 9), said[0][1])
@@ -354,7 +354,7 @@ class ReaderTests(unittest.TestCase):
             return {"outcome": "read", "found": True}
 
         self.reader.look = slow
-        from waldoc import reader
+        from sayswhere import reader
         was, reader.AT_ONCE = reader.AT_ONCE, 2
         self.addCleanup(setattr, reader, "AT_ONCE", was)
         for n in range(8):

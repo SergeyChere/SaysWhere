@@ -2,7 +2,7 @@
 # Copyright (C) 2026 The Minga contributors
 """How often the right place is among those shown: measured on citations that people checked.
 
-    python -m waldoc corpus
+    python -m sayswhere corpus
 
 Sarol and others (2024) took 100 biomedical papers and 3,063 sentences that cite them; people read each cited paper and
 marked the sentences that bear on the citing one. For 2,441 of the citations at least one sentence is marked: how often is

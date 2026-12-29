@@ -6,8 +6,8 @@ paper's text, notices, made-up references, references without a title, and servi
 import re
 import unittest
 
-from waldoc.sentences import GAP, REF
-from waldoc.works import Works, identifiers, link_of, mended, paper_text, title_in, without_tags
+from sayswhere.sentences import GAP, REF
+from sayswhere.works import Works, identifiers, link_of, mended, paper_text, title_in, without_tags
 from tests.sites import CONTACT, JATS, TEI, Services, record
 
 
@@ -89,7 +89,7 @@ class WorksTests(unittest.TestCase):
                          (True, [{"type": "retraction", "label": "Retraction", "date": "2019-07-26", "url": "https://doi.org/10.1000/notice"}]))
         self.assertEqual((again["retracted"], [n["type"] for n in again["notices"]]), (False, ["retraction", "reinstatement"]))
         self.assertEqual((corrected["retracted"], [n["type"] for n in corrected["notices"]]), (False, ["correction"]))
-        self.assertTrue(all(CONTACT in agent and "waldoc/" in agent for _, _, agent in self.services.hits))
+        self.assertTrue(all(CONTACT in agent and "SaysWhere/" in agent for _, _, agent in self.services.hits))
         self.assertTrue(any("mailto=tests%40example.org" in path for path in self.services.paths() if path.startswith("/crossref")))
 
     def test_references_that_are_not_what_they_say(self):

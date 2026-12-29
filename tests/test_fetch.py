@@ -8,10 +8,10 @@ import time
 import unittest
 from html import escape
 
-from waldoc.fetch import RANK, Gate
-from waldoc.page import parse_html, typed
-from waldoc.policy import Rules, _location_matches, robots_from, tdm_from
-from waldoc.sentences import GAP, REF
+from sayswhere.fetch import RANK, Gate
+from sayswhere.page import parse_html, typed
+from sayswhere.policy import Rules, _location_matches, robots_from, tdm_from
+from sayswhere.sentences import GAP, REF
 from tests.sites import CONTACT, FILLER, HTML, Site, html, near_web
 
 RULES = ("/robots.txt", "/.well-known/tdmrep.json")
@@ -63,9 +63,9 @@ class PageTests(unittest.TestCase):
         self.assertFalse(Rules(robots_from(403, b"")[0]).allows("http://x/a"))
         self.assertTrue(Rules(robots_from(404, b"")[0]).allows("http://x/a"))
         rules = Rules(robots_from(200, b"User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nDisallow: /private\n")[0])
-        self.assertTrue(rules.allows("http://x/a"))  # another crawler is kept out, and waldoc is none of its kind
+        self.assertTrue(rules.allows("http://x/a"))  # another crawler is kept out, and SaysWhere is none of its kind
         self.assertFalse(rules.allows("http://x/private/b"))
-        self.assertFalse(Rules(robots_from(200, b"User-agent: waldoc\nDisallow: /\n")[0]).allows("http://x/a"))
+        self.assertFalse(Rules(robots_from(200, b"User-agent: sayswhere\nDisallow: /\n")[0]).allows("http://x/a"))
         tdm = tdm_from(200, b'[{"location": "/books/*", "tdm-reservation": 1}, {"location": "/books/free$", "tdm-reservation": 0}, {"location": 5}]')
         rules = Rules(robots_from(404, b"")[0], tdm=tdm)
         self.assertEqual([rules.tdm_reservation(p) for p in ("/books/a", "/books/free", "/news")], [1, 0, None])
@@ -103,7 +103,7 @@ class WebTests(unittest.TestCase):
         self.assertEqual((a.paths().count("/open"), b.paths().count("/public")), (1, 1))  # read once in a session
         for site, path in ((b, "/private/x"), (b, "/reserved/y"), (d, "/x"), (e, "/two")):  # what is forbidden is not asked for
             self.assertNotIn(path, site.paths())
-        self.assertTrue(all("waldoc/" in h[2] and CONTACT in h[2] for h in a.hits))
+        self.assertTrue(all("SaysWhere/" in h[2] and CONTACT in h[2] for h in a.hits))
         self.assertEqual(near_web(allow_private=False).read(a.base + "/open")["outcome"], "refused-private-address")
         few = near_web(per_site=1, interval=0.0)
         self.assertEqual([few.read(a.base + p)["outcome"] for p in ("/open", "/short")], ["read", "skipped-site-limit"])

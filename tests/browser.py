@@ -19,15 +19,15 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-os.environ["WALDOC_HOME"] = tempfile.mkdtemp(prefix="waldoc-browser-")
+os.environ["SAYSWHERE_HOME"] = tempfile.mkdtemp(prefix="sayswhere-browser-")
 
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 from tests.made import column, make_pdf  # noqa: E402
 from tests.sites import FILLER, HTML, Services, Site, html, near_web  # noqa: E402
-from waldoc import home, window  # noqa: E402
-from waldoc.review import Home  # noqa: E402
-from waldoc.window import make_server  # noqa: E402
+from sayswhere import home, window  # noqa: E402
+from sayswhere.review import Home  # noqa: E402
+from sayswhere.window import make_server  # noqa: E402
 
 BODY = ["Aspirin after a stroke: a made-up manuscript", "", "Many adults take aspirin every day. Daily aspirin lowers the risk of stroke [1]. It lowers", "the risk in older adults too [2]. Walking helps many people to recover [3].",
         "", "It was withdrawn later [4]. Nothing is known of this one [9]. People who walk live longer.", "", *[line for n in range(8) for line in (f"The nurses called every family twice a year in town {n} [1]. The trial ran in Lyon", f"and Turin in year {n} [1].", "")],
@@ -41,7 +41,7 @@ TOWNS = "".join(f"<p>In town number {n} the nurses of the trial wrote down what 
 
 
 def main(pictures: str) -> None:
-    folder = Path(os.environ["WALDOC_HOME"])
+    folder = Path(os.environ["SAYSWHERE_HOME"])
     (folder / "manuscript.pdf").write_bytes(make_pdf([column(BODY, 60, 740, 11, 15), column(LIST, 60, 740, 10, 14)]))
     (folder / "poe.pdf").write_bytes(make_pdf([[*column(lines, 72, 700, 11, 14), (300, 30, 10, str(33 + n))] for n, lines in enumerate(POE)]))
     site = Site({"/robots.txt": (200, {}, b"User-agent: *\nAllow: /\n"),
@@ -126,7 +126,7 @@ def main(pictures: str) -> None:
         assert "sources: full text 2, no text 2" in page.locator("header").inner_text(), page.locator("header").inner_text()
         assert page.evaluate("paper.citations.join()") == "23,1", page.evaluate("paper.citations.join()")
         with page.expect_event("load", timeout=15000):
-            server.start = "a later one"  # waldoc was started anew beside the open page, which asks every four seconds
+            server.start = "a later one"  # SaysWhere was started anew beside the open page, which asks every four seconds
         until("now && now.read === now.of && document.querySelector('.page img')")  # the manuscript is open again
         faults.clear()
         seen("loaded anew")
@@ -283,7 +283,7 @@ def main(pictures: str) -> None:
         assert "The work: \u201cSoil acidity and the growth of barley in northern Finland\u201d" in page.locator("#panel").inner_text(), page.locator("#panel").inner_text()
         seen("the work taken")
         page.click("text=Quit")
-        until("document.body.innerText.includes('waldoc is closed')")
+        until("document.body.innerText.includes('SaysWhere is closed')")
         running.join(5)
         assert not running.is_alive(), "Quit did not stop it"
         seen("closed")

@@ -25,8 +25,8 @@ from tests.made import column, make_pdf  # noqa: E402
 
 
 def main(program: str) -> None:
-    with tempfile.TemporaryDirectory(prefix="waldoc-built-", ignore_cleanup_errors=True) as folder:
-        kept = {**os.environ, "WALDOC_HOME": folder}
+    with tempfile.TemporaryDirectory(prefix="sayswhere-built-", ignore_cleanup_errors=True) as folder:
+        kept = {**os.environ, "SAYSWHERE_HOME": folder}
         began, note = time.monotonic(), Path(folder) / "window.json"
         with subprocess.Popen([program, "--no-browser"], env=kept) as first:
             try:
@@ -35,7 +35,7 @@ def main(program: str) -> None:
                     time.sleep(0.1)
                 print(f"ok started in {time.monotonic() - began:.1f} s", flush=True)
                 window = json.loads(note.read_text(encoding="utf-8"))
-                base, cookie = f"http://127.0.0.1:{window['port']}", {"Cookie": f"waldoc-{window['port']}={window['key']}"}
+                base, cookie = f"http://127.0.0.1:{window['port']}", {"Cookie": f"sayswhere-{window['port']}={window['key']}"}
 
                 def ask(path: str, body: bytes | None = None, kind: str = "application/json") -> bytes:
                     request = urllib.request.Request(base + path, body, {**cookie, **({"Content-Type": kind, "X-Name": "made.pdf"} if body is not None else {})})

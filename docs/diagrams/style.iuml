@@ -1,4 +1,4 @@
-' The look of all the diagrams. Blue is waldoc, red the world outside the computer, yellow waits for the reviewer, green is a
+' The look of all the diagrams. Blue is SaysWhere, red the world outside the computer, yellow waits for the reviewer, green is a
 ' text that was read, grey is kept on the disk.
 !$own = "#E6F0FF"
 !$out = "#FFE9E7"

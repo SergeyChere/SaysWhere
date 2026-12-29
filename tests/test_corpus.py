@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from waldoc import corpus
+from sayswhere import corpus
 
 PAPER = ["Daily aspirin lowered the risk of a second stroke by a fifth.", "Bleeding was more common among the older patients.", "Nobody was asked about the winter in the town.",
          *(f"In town number {n} the nurses called every family twice a year." for n in range(1, 30))]

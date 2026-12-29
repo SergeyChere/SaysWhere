@@ -7,7 +7,7 @@ skinparam nodesep 22
 skinparam ranksep 34
 
 package "Commands" {
-  component "<U+005F>_main__\nwhat python -m waldoc runs" as __main__ $own
+  component "<U+005F>_main__\nwhat python -m sayswhere runs" as __main__ $own
   component "corpus\nare the right places found?" as corpus $own
   component "services\ndo the services answer?" as services $own
 }
@@ -30,7 +30,7 @@ package "Sources" {
 }
 package "Used by nearly all of them: no arrows" {
   component "sentences\nsentences, words, scores" as sentences $own
-  component "home\nthe folder <U+007E>/.waldoc" as home $own
+  component "home\nthe folder <U+007E>/.sayswhere" as home $own
 }
 
 __main__ --> window

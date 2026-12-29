@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 The Minga contributors
-"""The person's own folder, ~/.waldoc or what WALDOC_HOME names, apart from the program: the settings (an e-mail and a
+"""The person's own folder, ~/.sayswhere or what SAYSWHERE_HOME names, apart from the program: the settings (an e-mail and a
 key), the manuscripts, the answers, and the one library that the program needs."""
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ VERSION = 5  # its major version
 
 
 def folder() -> Path:
-    path = Path(os.environ.get("WALDOC_HOME") or Path.home() / ".waldoc")
+    path = Path(os.environ.get("SAYSWHERE_HOME") or Path.home() / ".sayswhere")
     if not path.is_dir():
         path.mkdir(parents=True, mode=0o700)  # nobody else on this computer needs to look into it
     return path
@@ -48,7 +48,7 @@ def save(path: Path, value) -> None:
 def settings() -> dict:
     """The e-mail that signs the requests and the key of OpenAlex, "" where there is none yet."""
     kept = load(folder() / "settings.json", {})
-    return {"email": kept.get("email", ""), "openalex_key": os.environ.get("WALDOC_OPENALEX_KEY") or kept.get("openalex_key", "")}
+    return {"email": kept.get("email", ""), "openalex_key": os.environ.get("SAYSWHERE_OPENALEX_KEY") or kept.get("openalex_key", "")}
 
 
 def shown(key: str) -> str:
@@ -58,7 +58,7 @@ def shown(key: str) -> str:
 
 
 def library() -> None:
-    """The one library that waldoc needs, put into the person's folder at the first start, so that nothing else on the
+    """The one library that SaysWhere needs, put into the person's folder at the first start, so that nothing else on the
     computer changes."""
     if BUILT:
         return
@@ -67,7 +67,7 @@ def library() -> None:
         sys.path.insert(0, str(own))
     if _there():
         return
-    print(f"waldoc needs one library, {NEEDS}: putting it into {own}", file=sys.stderr, flush=True)
+    print(f"SaysWhere needs one library, {NEEDS}: putting it into {own}", file=sys.stderr, flush=True)
     if str(own) not in sys.path:
         sys.path.insert(0, str(own))
     done = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "--target", str(own),
