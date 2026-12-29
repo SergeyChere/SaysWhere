@@ -588,7 +588,8 @@ function sources() {  // the whole list, checked in the background
   const hand = rows.filter(([key]) => (now.sources[key] || {}).unfound);  // no reproach: most of them are books and the like
   const open = rows.filter(([key]) => (now.sources[key] || {}).unreached).length;
   const state = (one) => one.state !== "done" ? "being looked up" : one.outcome === "read" ? PARTS[one.part] || "your file" : one.outcome === "not-found" ? "" :
-    one.outcome === "address" ? "a web address, not opened yet" : one.outcome === "unasked" ? "described in the text, not looked up" : "its text could not be opened";
+    one.outcome === "address" ? "a web address, not opened yet" : one.outcome === "unasked" ? "described in the text, not looked up" :
+    one.outcome === "not-asked" ? "not looked up, for it does not look like a reference: check it by hand" : "its text could not be opened";
   const row = ([key, one]) => { const about = now.sources[key] || {state: "", wrong: []};
     const cited = checks.find((check) => check.source === key) || checks.find((check) => (check.choose || []).includes(key)), named = !cited && one.named;
     const tied = cited ? !cited.source && "a citation that is not resolved may mean it" : named ? `no citation was tied to it, though its name stands in the text${named.page >= 0 ? `, page ${named.page + 1}` : ""}` : "not cited in the text";

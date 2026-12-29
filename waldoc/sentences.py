@@ -113,12 +113,12 @@ def in_parts(text: str, start: int, end: int) -> list[tuple[int, int]]:
 
 
 # A sentence of a source that itself carries a reference, in the forms that journals print one.
-_MONTH = r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
+MONTH = r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
 _YEAR, _NAME = r"(?:19|20)\d{2}[a-z]?", r"[A-Z\u00c0-\u00de\u0410-\u042f\u0404\u0406\u0407\u0490][\w'\u2019-]+"
 _NUMBERS = r"\d{1,3}(?:\s*[,;\u2013\u2014-]\s*\d{1,3})*"
 CARRIES = re.compile("|".join((
     r"(?<!\b[A-Z])\[" + _NUMBERS + r"\]",  # [12], [3, 5-7]; not F[1, 97]
-    r"\((?=[^()]*\b(?!" + _MONTH + r"\b)[A-Z][\w'\u2019-])[^()]*\b" + _YEAR + r"\)",  # (Seo et al., 1998); not (May 2015 to June 2019)
+    r"\((?=[^()]*\b(?!" + MONTH + r"\b)[A-Z][\w'\u2019-])[^()]*\b" + _YEAR + r"\)",  # (Seo et al., 1998); not (May 2015 to June 2019)
     r"\(refs?\.?\s*\d",  # (refs 1, 6)
     r"\b" + _NAME + r"(?:\s+et\s+al\.?|\s+(?:and|&)\s+" + _NAME + r")?,?\s*\(" + _YEAR + r"\)")))  # Seo et al. (1998)
 NUMBERS = re.compile("|".join((  # what may be a reference, and as well a range of ages or the number of a formula

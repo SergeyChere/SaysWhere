@@ -57,6 +57,9 @@ def report(document: Document) -> str:
     if by_hand := [one["text"] for key, one in document.sources.items() if unfound(document.item(key))]:
         out += [f"<h2>Not found at Crossref: check by hand: {len(by_hand)}</h2>", "<p class=of>That says nothing against them: many books, reports and web sites are not there.</p><ol>",
                 *(f"<li>{escape(short(text, 400))}</li>" for text in by_hand), "</ol>"]
+    if unasked := [one["text"] for key, one in document.sources.items() if document.item(key).get("outcome") == "not-asked"]:
+        out += [f"<h2>Not looked up, for it does not look like a reference: {len(unasked)}</h2>", "<p class=of>Nothing of it was sent out, since it may be the manuscript's own text. Check it by hand.</p><ol>",
+                *(f"<li>{escape(short(text, 400))}</li>" for text in unasked), "</ol>"]
     if unknown := [one["text"] for key, one in document.sources.items() if document.item(key).get("unreached")]:
         out += [f"<h2>Not fully checked, for a service did not answer: {len(unknown)}</h2><ol>", *(f"<li>{escape(short(text, 400))}</li>" for text in unknown), "</ol>"]
     for group, title in GROUPS.items():

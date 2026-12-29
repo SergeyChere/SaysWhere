@@ -204,6 +204,16 @@ class ReviewTests(ReviewCase):
         with self.assertRaises(ValueError):
             paper.choose(walk, said=" ")
 
+    def test_an_entry_that_was_not_looked_up(self):
+        """What does not look like a reference is not sent out; the report says so, and not only that it could not be opened."""
+        paper = self.home.add("a.txt", b"Aspirin helps after a stroke [1]. Walking helps [2].\n\nReferences\n\n1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good\n"
+                              b"2. We asked the nurses in 2019 what they had seen, and they have told us that it was so.\n")
+        self.read(paper)
+        self.assertEqual([paper.item(key)["outcome"] for key in paper.sources], ["read", "not-asked"])
+        said = report(paper)
+        self.assertIn("Not looked up, for it does not look like a reference: 1</h2>", said)
+        self.assertGreater(said.count("We asked the nurses in 2019"), 1)
+
     def test_a_doi_pasted_as_a_link(self):
         """The person names the right DOI of an entry, as the browser's address has it; nothing is held against the author for that."""
         paper = self.home.add("a.txt", TEXT.encode())

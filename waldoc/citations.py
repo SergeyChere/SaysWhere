@@ -28,7 +28,7 @@ import re
 from itertools import takewhile
 
 from .documents import AUTHOR, BARE, CELLS, ENTRY, HEADING, LABELLED, LEGEND, SAME, Reading, bare
-from .sentences import CITED, STARTERS, plainly, sentence_spans
+from .sentences import CITED, MONTH, STARTERS, plainly, sentence_spans
 from .works import identifiers
 
 YEAR = re.compile(r"(?<![\w.:/-])((?:1[6-9]|20)\d\d)([a-z](?![a-z]))?(?![\d/])")
@@ -90,6 +90,12 @@ ROUND = re.compile(r"\((" + NUMBER + "(?:(?:" + DASH + r"|\s*[,;]\s*)" + NUMBER 
 # numbers raised above the line that came out of a file glued to the text: "state.3 Next", "state3,5."
 GLUED = re.compile(r"(?<=[A-Za-z)\]\"\u201d%])(?<!\bFig)(?<!\bNo)(?<!\bEq)(?<!\bTab)(?<!\bp)(?<!\bvol)[.,;:](\d{1,3}(?:[,\u2013-]\d{1,3})*)(?=\s|$)|(?<=[a-z]{4})(\d{1,3}(?:[,\u2013-]\d{1,3})*)(?![\w-])")
 DATED = re.compile(r"[^\W\d_][^()\n]{3,250}\((?:19|20)\d\d[a-z]?\)[.,:]")  # an entry that no number begins: "Smith, J. (2020)."
+# how an entry begins that is signed: "Smith, J.", "J. Smith", "Smith JA,", "Smith, John, and Ann Lee. 2009."; and where one says that it stands
+SIGNED = re.compile(r"\s*(?:\[?\d{1,3}[\].)]?|[-\u2022])?\s*(?:NAME,?\s+(?:[UP]\.[\s-]?){1,3}|(?:[UP]\.[\s-]?){1,3}NAME|NAME\s+[A-Z]{1,3}(?=\s*(?:[,.;:&]|and\b|et\b))|(?P<full>NAME, NAME[^\d()\n]{0,300}\. (?:19|20)\d\d[a-z]?\. ))"
+                    .replace("NAME", r"[UP][\w'\u2019-]+").replace("UP", UP))
+PLACED = re.compile(VOLUME.pattern + r"|\d\s?\(\d{1,3}(?:" + DASH + r"\d{1,3})?\)\s*[,:;.]|\u2116\s?\d|\b[\u0422\u0421]\.\s?\d|\b(?:\d(?:st|nd|rd|th)|rev(?:ised)?) ed(?:ition\b|\.)"
+                    r"|\b(?:press|university|publish(?:ers?|ing)|verlag|\u0438\u0437\u0434)\b", re.I)  # 36(5), what books give, and in Russian
+WHEN = r"(?:" + MONTH + r"|Forthcoming|In press|Accepted|Submitted)\.?,? (?:19|20)"  # "(Feb. 2020)" names nobody
 MIN_WORDS = 3
 SPEAKS = frozenset("""we our us was were is are has have had been this these they it which that can may not but such both each
 \u043c\u044b \u043d\u0430\u0448 \u0431\u044b\u043b \u0431\u044b\u043b\u0430 \u0431\u044b\u043b\u043e \u0431\u044b\u043b\u0438 \u044d\u0442\u043e \u044d\u0442\u0438 \u0447\u0442\u043e \u043a\u0430\u043a \u043d\u0435 \u043d\u043e \u043e\u043d\u0438 \u043a\u043e\u0442\u043e\u0440\u044b\u0439 \u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u043c\u0438 \u0431\u0443\u0432 \u0431\u0443\u043b\u0430 \u0431\u0443\u043b\u043e \u0449\u043e \u0432\u043e\u043d\u0438 \u044f\u043a\u0456""".split())
@@ -946,10 +952,14 @@ def describes(text: str, whole: bool = False) -> bool:
 
 def is_reference(text: str) -> bool:
     """Whether an entry may be sent out to look it up. A paragraph of the manuscript that was taken for an entry never is:
-    it is long, it speaks in sentences (we, was, which), it cites others in its midst, or has neither a year nor a place."""
-    said = re.findall(r"\w+", text.lower())
-    inside = re.search(r"\((?:see |e\.g\.,? )?[" + UP + r"][^()]{2,60},? (?:19|20)\d\d[a-z]?(?:[;,][^()]*)?\)(?=.{40})", text)
-    return len(text) <= 1200 and sum(word in SPEAKS for word in said) <= max(1, 0.05 * len(said)) and not inside and any(
+    it is long, it speaks in sentences (we, was, which), it cites others in its midst, or has neither a year nor a place. A title
+    may speak as well, "Absence of evidence is not evidence of absence", and name a conference in brackets: more is let pass of
+    an entry that is signed as entries are and says where it stands."""
+    said, signed = re.findall(r"\w+", text.lower()), SIGNED.match(text)
+    formed = signed and (signed["full"] or PLACED.search(text) or NUMBERED.search(text) or DATED.match(text))
+    inside = re.search(r"\((?!" + WHEN + r")(?:see |e\.g\.,? )?[" + UP + r"][^()]{2,60},? (?:19|20)\d\d[a-z]?(?:[;,][^()]*)?\)(?=.{40})", text)
+    most = max(4, 0.2 * len(said)) if formed else max(1, 0.05 * len(said))
+    return len(text) <= 1200 and sum(word in SPEAKS for word in said) <= most and not (inside and not formed) and any(
         sign.search(text) for sign in (YEAR, UNDATED, VOLUME, URL, NUMBERED))
 
 
