@@ -73,7 +73,7 @@ VOLUME = re.compile(r"(?:1[6-9]|20)\d\d\s*;\s*\d|\d\s*\(\s*\w+\s*\)\s*:\s*\w?\d|
                     + DASH + r"\d|" + NO_YEAR + r"\d{1,4}\s*,\s*" + NO_YEAR + r"[eE]?\d+(?:" + DASH + r"\d+)?\s*[(,.]")
 INITIALS = re.compile(r"\b[" + UP + r"][\w'\u2019-]+,?\s+(?:[" + UP + r"]\.\s?){1,3}|\b(?:[" + UP + r"]\.\s?){1,3}[" + UP + r"][\w'\u2019-]+|\b[" + UP + r"][\w'\u2019-]+\s+[A-Z]{1,3}\b")
 NOTES = re.compile(r"^\s*(?:(?:\d{1,2}|[IVX]+)[.)]?\s+)?(?:end\s?notes?|foot\s?notes?|notes|\u043f\u0440\u0438\u043c\u0435\u0447\u0430\u043d\u0438\u044f|\u0441\u043d\u043e\u0441\u043a\u0438|\u043f\u0440\u0438\u043c\u0456\u0442\u043a\u0438)\s*:?\s*$", re.I)
-UNDATED = re.compile(r"\b(?:in press|forthcoming|n\.\s?d\.|submitted|accepted|\u0432 \u043f\u0435\u0447\u0430\u0442\u0438|\u0431\. \u0433\.)", re.I)
+UNDATED = re.compile(r"\b(?:in press|in prep(?:aration)?\b|in revi(?:ew|sion)\b(?!\s+[a-z])|forthcoming|n\.\s?d\.|submitted|accepted|\u0432 \u043f\u0435\u0447\u0430\u0442\u0438|\u0431\. \u0433\.)", re.I)
 ROUND = re.compile(r"\((" + NUMBER + "(?:(?:" + DASH + r"|\s*[,;]\s*)" + NUMBER + r")*)\)")
 # numbers raised above the line that came out of a file glued to the text: "state.3 Next", "state3,5."
 GLUED = re.compile(r"(?<=[A-Za-z)\]\"\u201d%])(?<!\bFig)(?<!\bNo)(?<!\bEq)(?<!\bTab)(?<!\bp)(?<!\bvol)[.,;:](\d{1,3}(?:[,\u2013-]\d{1,3})*)(?=\s|$)|(?<=[a-z]{4})(\d{1,3}(?:[,\u2013-]\d{1,3})*)(?![\w-])")
@@ -195,7 +195,7 @@ class Source:
 
     def begins_with(self, name: str) -> bool:
         """Whether this name stands first in the entry, or after the given names or their initials."""
-        want = [w for w in name.split() if len(w.strip(".")) > 1 and not re.fullmatch(r"(?:[" + UP + r"]\.?){1,3}", w)] or name.split()
+        want = [w.strip(":;") for w in name.split() if len(w.strip(".")) > 1 and not re.fullmatch(r"(?:[" + UP + r"]\.?){1,3}", w)] or name.split()
         if name.isupper() and 1 < len(name) < 9 and " " not in name:
             capitals = acronym([w for w, _ in self.words[:12]])
             if capitals.startswith(name.lower()) or f"({name})" in self.text[:300]:
@@ -787,6 +787,7 @@ class Parser:
                    and all(one.holds(name) for name in want[1:4])]
             if len(fit) > 1:
                 fit = [n for n in fit if self.known[n].year in ("", year)] or fit
+                fit = [n for n in fit if " " in want[0] and self.known[n].text.startswith(want[0])] or fit  # "Status of Cases in Oslo", and not "Oslo in 2020"
             fit = [n for n in fit if n in self.near] or fit  # its own list goes before the others
             exact = [n for n in fit if (year, letter) in self.known[n].years]
             if fit:

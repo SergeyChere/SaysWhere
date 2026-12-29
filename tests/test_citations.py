@@ -241,6 +241,16 @@ class NameTests(unittest.TestCase):
         self.assertEqual(names("He et al. (2016) showed it. You and Li (2020) did too." + NAMED), ["unknown: "])  # no such names in this list
 
 
+    def test_works_that_are_not_out_and_works_without_an_author(self):
+        listed = ("\n\nReferences\n\nOpen Data Oslo. (2020). Cases in the city. https://example.org/a\nPace, R., & Hill, P. (2022). A report of the north. J Test, 5, 1-9.\n"
+                  "Ratel, C., Doe, J., & Roe, E. (in review). Whales in the winter. J Test.\nSharp, S. M., & Lane, W. (2019). Whales in the summer. J Test, 6, 1-9.\n"
+                  "Status of Cases in Oslo. (2020). https://example.org/b\n")
+        self.assertEqual(len(read("It is so." + listed)[1]["sources"]), 5)
+        for written, want in (("They go (Ratel et al., in review; Sharp & Lane, 2019).", ["Ratel", "Sharp"]), ("They go (Ratel et al., in prep).", ["Ratel"]), ("They go (Moor et al., in preparation).", ["unknown: "]),
+                              ("It is told in review articles (Pace & Hill, 2022).", ["Pace"]), ("It fell (Status of Cases in Oslo, 2020).", ["Status"]), ("It fell (Open Data Oslo, 2020).", ["Open"])):
+            self.assertEqual(names(written + listed), want, written)
+
+
 class HereTests(unittest.TestCase):
     """Sources described where they are cited."""
 
