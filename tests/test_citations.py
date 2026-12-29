@@ -251,6 +251,13 @@ class NameTests(unittest.TestCase):
             self.assertEqual(names(written + listed), want, written)
 
 
+    def test_the_years_of_a_grant(self):
+        """A span of years behind a name is no citation, unless the list has it."""
+        for said in ("The town paid for it (Grant DE1401013 (2014\u20132019)).", "We thank the Low and High Fund (2021\u2013present), Contract 66001-10-C-2008 (2010\u20132014) and Intellectual Tensors (2019 to 2021).",
+                     "\u041c\u044b \u0431\u043b\u0430\u0433\u043e\u0434\u0430\u0440\u0438\u043c \u0424\u043e\u043d\u0434 \u043f\u043e\u0438\u0441\u043a\u0430 (2019\u2013\u043d.\u0432.)."):
+            self.assertEqual(names(said + NAMED), [], said)
+        self.assertEqual(names("Smith (2018\u20132019) said so. It was so before (Zuse, 2010\u20132014), as Zuse (2015) says." + NAMED), ["Smith", "unknown: ", "unknown: "])
+
     def test_one_of_several_sources_in_brackets(self):
         """None is dropped because the others were found: names that are small words as well, names that are words, "& others", and
         what only the list tells to be a name."""

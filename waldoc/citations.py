@@ -60,6 +60,7 @@ GROUP = re.compile(SQUARE.pattern + r"|\(((?:[^()\n]|\([^()\n]*\)){1,600})\)")
 INTERVAL = re.compile(r"(?:\d\s?%\s(?:CI|CrI|HDI|(?:confidence|credible) intervals?)|\bIQR|[=\u2208\u2248])\s*[:=,]?\s*$")  # what stands before "[2, 9]" where it cites nothing
 # a year with a place of the source and no name before it: "(2017, Section 5.2)"; a figure or a table is the paper's own
 PART = re.compile(r"\s*,?\s*(?:pp?\.|pages?|sections?|sec\.|\u00a7+|chapters?|ch\.|theorem|lemma)\s*[A-Z]?\d", re.I)
+PERIOD = re.compile(r"(?:" + DASH + r"|\s+to\s+)(?:(?:1[6-9]|20)?\d\d(?!\d)|present|now|today|ongoing|\u043d\. ?\u0432|\u043d\u0430\u0441\u0442)", re.I)  # "(2010-2014)", behind its first year
 IBID = re.compile(r"\s*(?:see\s+|\u0441\u043c\.\s+)?(?:ibid(?:em)?\b\.?|\u0442\u0430\u043c \u0436\u0435\b|\u0442\u0430\u043c \u0441\u0430\u043c\u043e\b)\.?", re.I)
 PROSE = re.compile(r"\b(?:refs?\b\.?|references?|citations?|\u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a(?:\u0438|\u0430|\u0435)?)\s+(?:nos?\.?\s*|\u2116\s*)?(" + NUMBER + "(?:(?:" + DASH + r"|\s*,\s*(?:and\s+)?|\s+(?:and|&|to|\u0438)\s+)" + NUMBER + ")*)", re.I)
 LABEL = re.compile(r"[" + UP + r"][A-Za-z+]{1,12}\d{2,4}[a-z]?")
@@ -668,7 +669,8 @@ class Parser:
                 add(*m.span(), "named", [{"found": fit if len(fit) < 9 else [], "unsure": True}], closed=True)
             if names and not re.search(r"[^\s'\u2019s]", re.sub(ET_AL, "", self.text[names[-1][2]:m.start()])):
                 items = self.years(names, said, shift)
-                if any(item["found"] for item in items) or (re.fullmatch(r"[\s\w,.\u2013:-]*", said) and self.by_authors(self.text[names[0][1]:m.start()])):
+                if any(item["found"] for item in items) or (
+                        re.fullmatch(r"[\s\w,.\u2013:-]*", said) and not PERIOD.match(said.lstrip(), year.end()) and self.by_authors(self.text[names[0][1]:m.start()])):
                     add(items[0].get("from", names[0][1]), m.end(), "named", items)
             return
         items = []
