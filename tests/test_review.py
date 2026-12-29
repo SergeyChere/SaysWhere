@@ -140,6 +140,7 @@ class ReviewTests(ReviewCase):
         self.answer(paper, "It was withdrawn", DENIES)
         self.answer(paper, "The trial ran", NOWHERE)
         state = paper.state()
+        self.assertEqual((state["read"], state["of"], state["texts"]), (6, 6, {"full text": 1, "no text": 5}))  # what was looked for, and what was found
         self.assertEqual((sorted(state["answers"].values()), state["pace"]), (sorted([CONFIRMS, DENIES, NOWHERE]), {"answers": 3, "seconds": 60}))
         self.assertEqual(paper.state(state["v"]), {"v": state["v"]})  # nothing new
         self.assertEqual(paper.undo(3.0)["phrase"], self.check(paper, "The trial ran")[0])
@@ -398,6 +399,18 @@ class ReviewTests(ReviewCase):
         self.read(paper)
         self.assertEqual([one["unreached"] for one in paper.state()["sources"].values()], ["", ""])
         self.assertNotIn("Not fully checked", report(paper))
+
+    def test_what_may_be_read_tomorrow(self):
+        """The day's allowance of OpenAlex is used up: what was read instead is shown and not kept, so that the next opening of the
+        manuscript asks again."""
+        paper = self.home.add("short.txt", TEXT.encode())
+        self.read(paper)
+        i, one = self.check(paper, "walking helps")
+        file = paper.folder / "sources" / f"{one['source']}.json"
+        file.unlink()
+        for item, kept in (({"outcome": "allowance"}, False), ({"outcome": "read", "part": "abstract", "without": "allowance", "sentences": []}, False), ({"outcome": "closed"}, True)):
+            paper.kept(one["source"], item)
+            self.assertEqual(file.is_file(), kept, item)
 
     def test_not_among_these(self):
         """Before the person says so there are further places and the whole text to search, and the report tells how far it

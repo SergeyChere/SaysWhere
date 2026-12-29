@@ -23,7 +23,7 @@ from urllib.parse import quote, urlsplit
 
 from . import citations, documents
 from .fetch import RANK, Web, clean
-from .sentences import GAP, QUOTED, REF, key_of, keys, marks, plainly, relays, scores, sentence_spans
+from .sentences import GAP, QUOTED, REF, TOKEN, key_of, keys, marks, plainly, relays, scores, sentence_spans
 from .works import Works, sent, words
 
 PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
@@ -34,7 +34,11 @@ WORDS = (5, 8)  # the words by which the browser finds a place on a page
 MARKS = "\"'\u201c\u201d\u2018\u2019(),;:."
 PLAIN = re.compile(r"[(\"'\u201c\u2018]*[^\W\d_](?:[\w'\u2019-]*[^\W\d_])?[,;:.)\"'\u201d\u2019]*")  # a word that is on the page as it is here
 AGAIN = {"error", "site-busy"}  # what may go better at another try
+TOMORROW = "allowance"  # and what may go better on another day
 WHOLE = 8000  # characters: a page of a paper with less text than this is not the whole paper
+# what a paper says of its licence, and not of its subject
+LEGAL = re.compile(r"\bdistributed under the terms\b|\bunder the terms (?:and conditions )?of the creative commons\b|\bthis is an open[- ]access article\b|\ball rights reserved\b|"
+                   r"\bprovided the original (?:work|author)|^\s*licen[cs]e\s*:|^\s*(?:\u00a9|copyright\b.{0,12}\b(?:19|20)\d\d)", re.I)
 ABOUT = ("ids", "title", "found", "why", "by", "other", "notices", "retracted", "link", "unreached", "openalex")  # told of a work
 ARXIV = "https://arxiv.org/html/"
 # an address, also one that leaves out how it begins: "oeis.org/A000045"; small letters only, so that "J.Org.Chem." is none
@@ -52,7 +56,7 @@ def cut(text: str, pages: list[int] | None = None, skip: frozenset | set = froze
         for a, b in sentence_spans(line) if n not in skip else ():
             whole = " ".join(line[a:b].split())
             text = whole.replace(REF, GAP)
-            if QUOTED[0] <= len(text.replace(GAP, "")) <= QUOTED[1]:
+            if QUOTED[0] <= len(text.replace(GAP, "")) <= QUOTED[1] and not LEGAL.search(text):
                 page = next((p for p in pages[at + a:at + b] if p >= 0), -1) if pages else -1
                 out.append({"text": text, **({"page": page} if page >= 0 else {}), **({"relays": True} if relays(whole, marked) else {})})
         at += len(line) + 1
@@ -83,7 +87,7 @@ def places(phrase: str, sentences: list[dict], count: int = PLACES, on: set[int]
 
 def shown(sentences: list[dict], i: int, want: set[str]) -> dict:
     text = sentences[i]["text"].replace(GAP, "")
-    return {"n": i, "text": text, "words": [[m.start(), m.end()] for m in re.finditer(r"\w+", text) if key_of(m.group()) in want],
+    return {"n": i, "text": text, "words": [[m.start(), m.end()] for m in TOKEN.finditer(text) if key_of(m.group()) in want],
             **{key: value for key, value in sentences[i].items() if key != "text"}}
 
 
@@ -139,7 +143,7 @@ def from_file(name: str, data: bytes) -> dict:
     text, pages, last = [], [], None
     for i, letter in enumerate(reading.text if reading.at else ""):
         place = reading.at[i]
-        inside = letter.isalnum() and i > 0 and reading.text[i - 1].isalnum()
+        inside = letter.isalnum() and i > 0 and (reading.text[i - 1].isalnum() or reading.text[i - 1] == "-")
         if last is not None and (place == documents.ABOVE != last or inside and apart(reading, last, place)):
             text.append(GAP)
             pages.append(-1)
@@ -325,6 +329,7 @@ class Reader:
             return {**about(), **as_text({**full, "outcome": "read"}, "full text"), "where": full["where"]}
         arxiv, copies = work["ids"].get("arxiv"), {"access": "open", "pages": [], "pdf": ""}
         page = self.web.read(ARXIV + arxiv) if arxiv else {"outcome": ""}
+        refused = page["outcome"].startswith("refused")
         if page["outcome"] != "read":
             copies = self.works.open_copies(work)
         for one in copies["pages"]:
@@ -332,11 +337,20 @@ class Reader:
                 break
             at_arxiv = re.search(r"arxiv\.org/abs/([\w./-]+)", one)
             page = self.web.read(ARXIV + at_arxiv[1] if at_arxiv else one)
+            refused = refused or page["outcome"].startswith("refused")
         text = as_text(page, "full text")
-        size = sum(len(one["text"]) for one in text.get("sentences", ()))
+        length = lambda item: sum(len(one["text"]) for one in item.get("sentences", ()))  # noqa: E731
+        size = length(text)
         if size >= WHOLE:
             return {**about(), **text, "where": urlsplit(text["url"]).netloc, "pdf": copies["pdf"]}
-        if copies["access"] == "closed":
+        # What a site does not let programs read is not taken by another door either, unless its licence is open.
+        kept = self.works.kept_text(copies["kept"]) if copies.get("kept") and (copies["free"] or not refused) else {"outcome": ""}
+        out_of_pdf = as_text({**kept, "url": copies["pdf"] or work.get("link") or ""}, "full text")
+        if length(out_of_pdf) > max(size, len(work["abstract"])):
+            return {**about(), **out_of_pdf, "where": "OpenAlex, out of its PDF", "pdf": copies["pdf"]}
+        if kept["outcome"] == "allowance":
+            why = "allowance"
+        elif copies["access"] == "closed":
             why = "closed"
         elif copies["pdf"] or page["outcome"] == "pdf":
             why = "only-pdf"

@@ -5,6 +5,7 @@ OpenAlex, which know a few works."""
 
 from __future__ import annotations
 
+import gzip
 import json
 import threading
 import time
@@ -91,6 +92,11 @@ more common in the aspirin group [<xref ref-type="bibr" rid="b1">1</xref>, <xref
 Nobody was asked to pay for the tablets, and the family doctors kept the lists of the patients for as long as the trial went on. The nurses called every
 family twice a year. The effect was the same in men and in women, and in those who had smoked. The dose was <inline-formula>x</inline-formula> a day.</p></sec></body>
 <back><ref-list><ref id="b1"><mixed-citation>An older trial.</mixed-citation></ref></ref-list></back></article>"""
+TEI = """<?xml version="1.0"?><TEI xmlns="http://www.tei-c.org/ns/1.0"><teiHeader><fileDesc><titleStmt><title level="a" type="main">A study whose open copy is a file</title></titleStmt>
+<sourceDesc><biblStruct><title level="j">A journal</title></biblStruct></sourceDesc></fileDesc><profileDesc><abstract><div><p>We asked who walks.</p></div></abstract></profileDesc></teiHeader>
+<text><body><div><head n="1">Results</head><p>Walking for half an hour a day helped many people to recover their speech <ref type="bibr" target="#b0">[1]</ref>, as Poe <ref type="bibr" target="#b1">(2018)</ref>
+had said, see Figure <ref type="figure" target="#f0">2</ref>.</p><formula>x = 1 (3)</formula></div><figure><head>Fig. 2</head><figDesc>Not text.</figDesc></figure><note place="foot">Nor is this.</note></body>
+<back><div type="references"><listBibl><biblStruct><title>An older study</title></biblStruct></listBibl></div></back></text></TEI>"""
 ATOM = """<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><id>http://arxiv.org/abs/2104.12345v6</id>
 <title>Fact or Fiction: Verifying Scientific Claims</title><published>2020-04-30T00:00:00Z</published><author><name>David Wadden</name></author>
 <summary>  We introduce scientific claim verification, a new task. Models trained on Wikipedia do worse on scientific claims.</summary></entry></feed>"""
@@ -98,11 +104,14 @@ ATOM = """<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2
 
 class Services(Site):
     """Crossref, doi.org, Europe PMC, arXiv and OpenAlex on one port, each under its own path; `more` works by their DOI, and
-    `full`: a DOI -> the paper in JATS, which Europe PMC then has. `failing`: the beginning of a path -> the statuses, each of
+    `full`: a DOI -> the paper in JATS, which Europe PMC then has. `kept`: a DOI -> the paper in TEI, which OpenAlex then keeps,
+    and `licence`, under which. `failing`: the beginning of a path -> the statuses, each of
     an answer that is none, which the next requests there get."""
 
     def __init__(self, open_page: str = "", more: dict | None = None, full: dict | None = None):
         self.failing: dict[str, list[int]] = {}
+        self.kept: dict[str, str] = {}
+        self.licence = ""
         self.open_page, self.known, self.full = open_page, {**CROSSREF, **(more or {})}, {"10.1000/good": JATS, **(full or {})}
         super().__init__({}, self.reply)
 
@@ -116,7 +125,7 @@ class Services(Site):
 
     def works(self, **more) -> Works:
         """The program's own client, asking these stand-ins, without pauses."""
-        base = {name: f"{self.base}/{name}" for name in ("crossref", "europepmc", "arxiv", "openalex", "handles")}
+        base = {name: f"{self.base}/{name}" for name in ("crossref", "europepmc", "arxiv", "openalex", "handles", "content")}
         return Works(CONTACT, **{"pause": 0.0, "proxies": {}, **base, **more})
 
     def reply(self, path: str, query: dict) -> tuple:
@@ -155,7 +164,10 @@ class Services(Site):
             doi = path[len("/openalex/works/https://doi.org/"):]
             where = {"10.1000/elsewhere": (self.open_page, None), "10.1000/pdf": (None, self.open_page + ".pdf")}.get(doi)
             if doi in self.known:
-                return {"open_access": {"is_oa": bool(where) or doi in self.full}, "best_oa_location": {"landing_page_url": where[0], "pdf_url": where[1]} if where else None}
+                more = {"id": f"https://openalex.org/W{list(self.known).index(doi)}", "has_content": {"pdf": True, "grobid_xml": doi in self.kept}} if "has_content" in query["select"] else {}
+                return {"open_access": {"is_oa": bool(where) or doi in self.full}, "best_oa_location": {"landing_page_url": where[0], "pdf_url": where[1], "license": self.licence or None} if where else None, **more}
+        if path.startswith("/content/works/W") and query.get("api_key"):
+            return gzip.compress(self.kept[list(self.known)[int(path[len("/content/works/W"):].split(".")[0])]].encode())
         return None
 
 

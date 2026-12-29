@@ -15,14 +15,27 @@ from waldoc import services as command
 from waldoc.page import parse_html
 from waldoc.reader import ADDRESS, Reader, as_text, cut, find, from_file, is_it, jump, pages_named, places
 from waldoc.sentences import GAP, REF, keys, language, relays
-from waldoc.works import identifiers, jats_text
+from waldoc.works import identifiers, paper_text
 from tests.made import column, make_pdf
-from tests.sites import CONTACT, FILLER, HTML, JATS, Services, Site, html, near_web, notice, record
+from tests.sites import CONTACT, FILLER, HTML, JATS, TEI, Services, Site, html, near_web, notice, record
 
 LONG = "".join(f"<p>In town number {n} the nurses of the trial wrote down what every family ate and how far it walked.</p>" for n in range(120))
 
 
 class PlaceTests(unittest.TestCase):
+    def test_a_number_is_one_word(self):
+        """0.5 is neither 0 nor 5; and it is the same number however it is written, with a formula around it or none."""
+        for one, other in (("0.5", "0,50"), ("1,200", "1200"), ("12.40", "12.4"), ("5.0", "5")):
+            self.assertEqual(keys(one), keys(other), (one, other))
+        self.assertEqual((keys("0.5"), keys("5 of 0"), keys("10mg")), ({"0.5"}, {"5", "0"}, {"10"}))
+        sentences = cut("The yield was 5 tonnes in 0 of 4 years. The farms of the plain keep a book of their plots. The yield was 0.5 tonnes. Every farm was counted twice.")
+        self.assertEqual(places("They found a yield of 0.5 tonnes.", sentences)[0]["text"], "The yield was 0.5 tonnes.")
+        others = "".join(f"<p>The number of plots grows with every year of the count, as farm {n} says.</p>" for n in range(30))
+        page = parse_html(others + r'<p>We prove a lower bound of <math alttext="0.5n"><mn>0.5</mn><mi>n</mi></math> here.</p>' + others).text
+        found = places("Every farm of n plots has at least 0.5n bare ones, a number that no count has beaten.", cut(page))
+        self.assertIn("We prove a lower bound of 0.5n here.", [one["text"] for one in found])
+        self.assertEqual([one["text"][a:b] for one in found if "bound" in one["text"] for a, b in one["words"]], ["0.5"])
+
     def test_the_closest_places_first(self):
         text = "We grew barley.\nAspirin lowered the risk of stroke by a fifth. Bleeding was rare in both groups of adults.\nThe stroke unit was in Lyon."
         sentences = cut(text)
@@ -104,6 +117,11 @@ class PlaceTests(unittest.TestCase):
         self.assertEqual({one["text"].split(".")[0]: one.get("relays", False) for one in found},
                          {"Aspirin lowers the risk": True, "The risk of a stroke fell": True, "We gave aspirin to 10^3 adults": False, "Aspirin helps many": False, "The aspirin unit of Lyon": False})
 
+    def test_the_words_of_a_licence(self):
+        said = ["Barley grows slowly in the cold of the north.", "This is an open access article distributed under the terms of the Creative Commons Attribution License.", "License: CC BY 4.0", "\u00a9 2020 The Authors.",
+                "Copyright (c) 2019 by the society.", "All rights reserved.", "Journals chose a Creative Commons licence in 40 cases of 100."]
+        self.assertEqual([one["text"] for one in cut("\n".join(said))], [said[0], said[-1]])
+
     def test_numbers_that_are_no_references(self):
         """A paper that marks its references, by its file or by the way it writes most of them, has no others: a range of ages
         or the number of a formula is none. In one that writes "(9)" for a reference, "(9)" is one."""
@@ -111,7 +129,7 @@ class PlaceTests(unittest.TestCase):
                "Solving equation (3), we obtain the bound.", "The density is positive on the interval (0, 1).", "Cells were treated with interleukin6 for 24 hours.",
                "The alpha1 receptor was blocked in every animal.", "Patients were enrolled at two centres (January 2015 to December 2019).", "The trial was run in one hospital (Kyiv, 2019)."]
         paper = ("<article><front/><body><sec><p>Aspirin lowers mortality<xref ref-type='bibr' rid='b1'>12</xref>. Walking helps (Seo et al., 1998). " + " ".join(own) + "</p></sec></body></article>").encode()
-        text = jats_text(paper)[1]
+        text = paper_text(paper)[1]
         said = lambda sentences: [one["text"].replace(GAP, "") for one in sentences if one.get("relays")]  # noqa: E731
         self.assertEqual(said(as_text({"outcome": "read", "text": text, "url": "", "marked": REF in text}, "full text")["sentences"]), ["Aspirin lowers mortality.", "Walking helps (Seo et al., 1998).", own[-1]])
         self.assertEqual(said(as_text({"outcome": "read", "text": " ".join(own[:7]), "url": ""}, "abstract")["sentences"]), [])  # an abstract cites nothing
@@ -185,6 +203,29 @@ class ReaderTests(unittest.TestCase):
         nothing = self.look("Nobody N. A book that no one registered anywhere at all. 1950.")
         self.assertEqual((nothing["outcome"], nothing["why"]), ("not-found", "not at Crossref"))
 
+    def test_a_text_that_openalex_keeps(self):
+        """Where no open page can be read, with the person's key: what GROBID has read out of an open PDF. Not where the paper's
+        site keeps programs out, unless the licence is open; and when the free allowance of a day is used up, it says so."""
+        entry = "Kim. A study whose open copy is a file. doi:10.1000/pdf"
+        self.services.kept = {"10.1000/pdf": TEI, "10.1000/elsewhere": TEI}
+        self.assertEqual(self.look(entry)["outcome"], "only-pdf")  # without a key nothing is asked for
+        self.reader.works = self.services.works(openalex_key="a-key")
+        kept = self.look(entry)
+        self.assertEqual([kept[k] for k in ("outcome", "part", "where", "url")], ["read", "full text", "OpenAlex, out of its PDF", self.site.base + "/open.pdf"])
+        self.assertEqual([(one["text"][:19], one.get("relays", False)) for one in kept["sentences"]], [("We asked who walks.", False), ("Walking for half an", True)])
+        self.services.failing = {"/openalex/works/https": [400]}  # it does not know one of the fields that are asked for
+        self.assertEqual(self.look(entry)["outcome"], "only-pdf")
+        self.services.failing = {"/content/": [429]}
+        spent = self.look(entry)
+        self.assertEqual((spent["outcome"], self.look(entry)["outcome"], sum(path.startswith("/content/") for path in self.services.paths())), ("allowance", "allowance", 2))  # it is not asked again
+        self.reader.works.wake()
+        self.assertEqual(self.look(entry)["part"], "full text")
+        self.site.routes["/robots.txt"] = (200, {}, b"User-agent: GPTBot\nDisallow: /\n")
+        self.reader.web, entry = near_web(interval=0.0), "Lee. A study with a copy in a repository. doi:10.1000/elsewhere"
+        self.assertEqual(self.look(entry)["outcome"], "refused-ai-opt-out")
+        self.services.licence = "cc-by"
+        self.assertEqual(self.look(entry)["where"], "OpenAlex, out of its PDF")
+
     def test_only_the_list_is_looked_up_unasked(self):
         """An entry of the list, or of a reference manager. Of anything else that reads like a reference the person sees the
         words that would go out; a number in it goes alone, and to agree to an address sends no words."""
@@ -231,7 +272,7 @@ class ReaderTests(unittest.TestCase):
             why: record("Why most published research findings are false", "Ioannidis", 2005, "PLoS Medicine", "PLoS Med", "2", "e124"),
             deep: record("Deep learning", "LeCun", 2015, "Nature", "Nature", "521", "436-444"),
             withdrawn: record("Ileal-lymphoid-nodular hyperplasia", "Wakefield", 1998, "The Lancet", "The Lancet", "351", "637-641", **{"updated-by": [notice("retraction", 2010, 2, 1)]})})
-        self.services.full[why] = JATS
+        self.services.full[why], self.services.kept[why] = JATS, TEI
         self.site.routes["/html/1706.03762"] = (200, HTML, html("Attention", body=LONG))
         said = []
         for silent in ({}, {"/handles/": [403] * 9}):
@@ -240,7 +281,7 @@ class ReaderTests(unittest.TestCase):
                   mock.patch.object(command, "Works", lambda email, key: self.services.works(openalex_key=key)), mock.patch.object(command, "Web", lambda email: near_web()),
                   contextlib.redirect_stdout(out)):
                 said.append((command.main(), [line.split(" (")[0] for line in out.getvalue().splitlines()]))
-        self.assertEqual((said[0][0], [line[:6] for line in said[0][1]]), (0, ["ok    "] * 8), said[0][1])
+        self.assertEqual((said[0][0], [line[:6] for line in said[0][1]]), (0, ["ok    "] * 9), said[0][1])
         self.assertEqual((said[1][0], [n for n, line in enumerate(said[1][1]) if line.startswith("FAILED")]), (1, [3, 4]), said[1][1])
         self.assertIn("doi.org answered with an error", said[1][1][4])
 

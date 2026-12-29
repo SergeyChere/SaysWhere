@@ -17,6 +17,7 @@ OPENING = "\"'\u00ab\u201c\u201e(["
 SENTENCE_END = re.compile(r"[.!?\u2026][\"'\u00bb\u201d)\]]*(?:[\s" + GAP + REF + "]*" + CITED + r"++[.]?)*[\s" + GAP + REF + r"]+")
 POINT = re.compile(r"(?<=\s)[\u2022\u25e6\u25aa\u2023\u25cf\u25a0](?=\s)")
 WORD = re.compile(r"\w+")
+TOKEN = re.compile(r"\d{1,3}(?:,\d{3})+(?!\d)|\d+(?:[.,]\d+)?|\w+")  # a number is one word: 0.5, 0,5, 1,200
 # After these a full stop ends no sentence, whatever follows: a name does, a number, or what the word speaks of.
 NEVER_ENDS = frozenset("""mr mrs ms dr prof st mt ft gen col lt sgt capt sen rep gov rev hon fig figs eq eqs ref refs p pp cf
 vs viz approx ca resp e.g i.e op suppl \u0441\u043c \u0441\u0442\u0440 \u0440\u0438\u0441 \u0442\u0430\u0431\u043b \u0441\u0440 \u043d\u0430\u043f\u0440 \u0446\u0438\u0442 \u0443\u043a \u0434\u0438\u0432""".split())
@@ -157,10 +158,12 @@ ENDING = re.compile(r"(?:at(?:ions?|ing|e[ds]?)|ings?|ions?|ments?|ness|[eo]rs?|
 
 def key_of(word: str) -> str:
     """A word as it is compared, "" for one that says nothing: an English one without its ending, so that "lowers" and
-    "lowered" are one, one of Russian or Ukrainian by its first four letters; a number stays whole."""
+    "lowered" are one, one of Russian or Ukrainian by its first four letters; a number stays whole, however it is written:
+    1,200 and 1200, 0,5 and 0.50."""
     word = word.lower()
-    if word.isdecimal():
-        return word
+    if word[:1].isdecimal():
+        word = word.replace(",", "" if re.fullmatch(r"\d{1,3}(?:,\d{3})+", word) else ".")
+        return (word.rstrip("0").rstrip(".") if "." in word else word) if word.replace(".", "").isdecimal() else word
     if len(word) < 3 or word[:4] in STOP:
         return ""
     if word[0] >= "\u0400":
@@ -172,7 +175,7 @@ def key_of(word: str) -> str:
 
 
 def keys(text: str) -> set[str]:
-    return {key for key in map(key_of, WORD.findall(text)) if key}
+    return {key for key in map(key_of, TOKEN.findall(text)) if key}
 
 
 def scores(want: set[str], sentences: list[set[str]]) -> list[float]:

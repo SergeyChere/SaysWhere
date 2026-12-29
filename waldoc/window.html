@@ -157,7 +157,7 @@ const start = tried(async () => {
       "of the rest of the manuscript nothing does, unless you have seen the words and say so."),
     h("form", {onsubmit: (e) => { e.preventDefault(); save(state.key && !key.value); }}, h("label", {}, "Your e-mail", email),
       h("label", {}, "OpenAlex key, free at ", h("a", {href: "https://openalex.org/settings/api", target: "_blank", rel: "noopener noreferrer"}, "openalex.org/settings/api"),
-        ". Without it, open copies outside PubMed Central and arXiv are hardly ever found.", key),
+        ". Without it, open copies outside PubMed Central and arXiv are hardly ever found; with it, waldoc also gets the texts that OpenAlex has read out of open PDFs, a hundred a day.", key),
       h("button", {class: "main", type: "submit"}, "Save")));
   const save = tried(async (same) => { await ask("settings", {email: email.value, key: key.value, same}); await start(); say("Saved on this computer"); });
   const pick = h("input", {type: "file", hidden: true, accept: ".pdf,.docx,.txt,.md", onchange: () => pick.files[0] && add(pick.files[0])});
@@ -420,7 +420,7 @@ const WHY = {closed: "The paper is closed: no open copy is known.", "only-pdf": 
   address: "The manuscript gives a web address. Its owner, who may be the author, would see that somebody reads it; your e-mail is not sent there.",
   "not-found": "", pdf: "It is a PDF.", "refused-robots": "Its site does not let programs read it (robots.txt).",
   "refused-tdm": "Its site reserves the text against reading by programs.", "refused-ai-opt-out": "Its site does not let programs read it.",
-  "too-little-text": "Its page holds hardly any text.", "site-busy": "Its site asked to come later.", "skipped-site-slow": "Its site asks for pauses of more than a minute."};
+  "too-little-text": "Its page holds hardly any text.", allowance: "OpenAlex keeps its text, but the hundred texts that it gives away a day are used up: open the manuscript again tomorrow.", "site-busy": "Its site asked to come later.", "skipped-site-slow": "Its site asks for pauses of more than a minute."};
 function draw() {
   if (!paper || !now) return;
   head(); paint();
@@ -436,13 +436,17 @@ function head() {
   const [good, open] = paper.citations, pace = now.pace, left = now.later.length;
   $("top").replaceChildren(h("b", {}, h("button", {class: "link", title: "All manuscripts", onclick: start}, "waldoc")), h("span", {class: "name", title: paper.name}, paper.name),
     h("span", {}, `citations: ${good} resolved, `, open && !busy() ? h("button", {class: "link", onclick: () => { walk = "new"; unresolved(); }}, `${open} not resolved`) : `${open} not resolved`),
-    h("span", {}, `sources read: ${now.read} of ${now.of}`), h("span", {}, `answered: ${answered()} of ${checks.filter((one) => !one.mute || now.answers[one.id]).length}`),
+    h("span", {title: "What waldoc could read of the sources"}, texts()), h("span", {}, `answered: ${answered()} of ${checks.filter((one) => !one.mute || now.answers[one.id]).length}`),
     left && busy() ? h("span", {}, `put off: ${left}`) : left ? h("button", {class: "link", onclick: later}, `put off: ${left}`) : "",
     pace.answers ? h("span", {class: "pace", title: "Checks answered in the last ten minutes of work; pauses of more than three minutes are left out"},
       `${pace.answers} checked in ${pace.seconds >= 600 ? 10 : Math.max(1, Math.round(pace.seconds / 60))} min`) : "",
     h("div", {class: "rest"}, h("button", {onclick: () => { side = side === "sources" ? "check" : "sources"; draw(); }}, side === "sources" ? "Back to the phrase" : "References"),
       h("button", {onclick: measure}, !now.measure ? "Measure" : busy() ? "Stop measuring" : "Close the result"),
       h("a", {href: `/api/${mine("/report")}`, target: "_blank", rel: "noopener"}, h("button", {tabindex: "-1"}, "Report"))));
+}
+function texts() {  // what was looked for and what was found are two things
+  const kinds = [["full text", "full text"], ["abstract", "abstract"], ["web page", "web page"], ["no text", "no text"]].filter(([kind]) => now.texts[kind]).map(([kind, name]) => `${name} ${now.texts[kind]}`);
+  return `sources: ${kinds.join(", ")}${now.read < now.of ? `${kinds.length ? ", " : ""}being read ${now.of - now.read}` : ""}`;
 }
 function unresolved() {
   const n = at ? checks.findIndex((one) => same(one, at)) : -1;

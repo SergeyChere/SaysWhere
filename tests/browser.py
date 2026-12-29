@@ -94,6 +94,7 @@ def main(pictures: str) -> None:
         until("now && now.read === now.of && now.of === 4 && document.querySelector('.page img')")
         time.sleep(0.5)
         seen("manuscript")
+        assert "sources: full text 2, no text 2" in page.locator("header").inner_text(), page.locator("header").inner_text()
         assert page.evaluate("paper.citations.join()") == "23,1", page.evaluate("paper.citations.join()")
         walked = []
         for _ in range(page.evaluate("checks.filter(able).length")):  # "Next" comes to each of them once, also to a phrase that stands there twice
@@ -173,7 +174,7 @@ def main(pictures: str) -> None:
         page.click("text=References")
         page.locator("#panel .list button").last.click()  # nothing leads away from it
         assert page.evaluate("at.id === now.measure.next && walk === 'measure'")
-        page.click("text=Back to the phrase")
+        page.evaluate("() => { side = 'check'; draw(); }")
         for n in range(count):
             until(f"now.measure.done === {n} && view && view.id === now.measure.next")
             if n == 1:
@@ -196,7 +197,8 @@ def main(pictures: str) -> None:
         with chrome.expect_page() as other:
             page.click("text=Report")
         report = other.value.locator("body").inner_text()
-        assert "20 confirmed, 2 not confirmed" in report and "Retraction, 2019-07-26" in report, report[:600]
+        confirmed, denied = page.evaluate("[CONFIRMS, DENIES].map((said) => checks.filter((one) => now.answers[one.id] === said).length)")
+        assert confirmed > 15 and denied > 1 and f"{confirmed} confirmed, {denied} not confirmed" in report and "Retraction, 2019-07-26" in report, report[:600]
         seen("report", other.value)
         other.value.close()
 

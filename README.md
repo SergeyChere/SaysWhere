@@ -16,7 +16,8 @@ At the first start it puts the one library it needs (pypdfium2) into `~/.waldoc`
 
 - your e-mail, which signs the requests to Crossref, doi.org, Europe PMC, arXiv, OpenAlex and the sites of open papers;
 - a key of OpenAlex, free at <https://openalex.org/settings/api>. You can leave it out, but then open copies outside PubMed
-  Central and arXiv are hardly ever found.
+  Central and arXiv are hardly ever found. With it waldoc also gets the texts that OpenAlex has read out of open PDFs, about a
+  hundred a day.
 
 `python -m waldoc services` checks that all of them answer.
 
@@ -37,7 +38,8 @@ something else": of ten or more sources read in the manuscript's language, at le
 with the phrase. In 498 real papers 2 genuine citations of 100 got the second one, and 14 of 100 wrong ones: that it is not
 there proves nothing, and where it is, it is often wrong.
 
-Pale phrases have a source that could not be opened: open the paper yourself, or give its file, and the places are looked for in
+At the top stands what could be read of the sources: "full text 15, abstract 6, web page 4, no text 19". Pale phrases have a
+source that could not be opened: open the paper yourself, or give its file, and the places are looked for in
 it. A dotted frame is a citation that could not be tied to a source. You can click any phrase and name its source: a number or a
 name from the list, a DOI, an address, a title, or a file. "References" shows what is wrong with the entries themselves: a DOI
 that does not exist or leads to another work, a retraction; when a service does not answer, it says so and asks again. What was
@@ -59,7 +61,7 @@ hints, when the check was shown and when it was answered.
 ## What leaves the computer
 
 Only what is needed to find the cited works: the entries of the list of references, or what a reference manager wrote, and the
-numbers of works (DOI, PubMed, arXiv). Of the rest of the manuscript nothing goes out unasked. A source that the text or a
+numbers of works (DOI, PubMed, arXiv, OpenAlex). Of the rest of the manuscript nothing goes out unasked. A source that the text or a
 footnote describes in words, an interview, say, or the title of another paper, is shown to you first in exactly the words that
 would go to Crossref, and goes there only if you say so. The manuscript, its phrases, your answers and the files that you give
 stay in `~/.waldoc`.
@@ -76,6 +78,6 @@ two.
 `python -m unittest` takes seconds and no network; `python tests/browser.py` walks the reviewer's way in Chrome; `python
 tests/latex.py` reads a manuscript in 44 layouts. `python -m waldoc corpus` measures, on 2,441 citations that people checked
 (Citation-Integrity, Sarol and others, 2024), how often a sentence that they marked is among the first 1, 3, 5, 10 and 20 places:
-25, 42, 50, 63 and 77 times of 100.
+24, 42, 50, 63 and 77 times of 100.
 
 waldoc began as a part of Minga. Licence: AGPL-3.0-only.

@@ -82,6 +82,7 @@ GOES_ON = re.compile(r"[a-z\d][^\s/._=%&?-]*[/._=%&?-]?[^\s]*\d|[a-z\d]+[/._=%&?
 BULLET = re.compile(r"[\u2022\u25e6\u25aa\u2023\u25cf\u25a0]\s")  # what begins a point of a list
 MARK = re.compile(r"(?:[\u2022\u25e6\u25aa\u2023\u25cf\u25a0*\u2013\u2014-]|\(?(?:\d{1,3}|[a-z]|[ivx]{1,4})[.)]|\[\d{1,3}\])", re.I)  # and its number, a cell of no table
 FORMULA_NUMBER = re.compile(r"\(\d+(?:\.\d+)*[a-z]?\)")
+MAYBE = "\ue004"  # a hyphen at a line's end inside a word, until the whole document tells whether it is the word's own
 CELLS, ROW = " | ", "\ue003"  # between the cells of a row; around the head of its table, before the row, until the text is whole
 NOWHERE, ABOVE = -1, -2  # in `at`: a character that the file does not have, and the brackets put around a raised number
 
@@ -197,12 +198,13 @@ def power_follows(before: str) -> bool:
 
 
 def raised(before: str, text: str, after: str = "") -> str:
-    """A run of raised characters as text, after what stands before it: a power becomes "^2" or "^n" (a number with a sign
+    """A run of raised characters as text, after what stands before it: a power becomes "^2" or "^(n-1)" (a number with a sign
     is one wherever it stands, and so is one before a sign), the numbers of sources become "[12]", anything else stays as
     it is."""
     if POWER.fullmatch(text) and (not text[0].isdecimal() or after[:1] in tuple("=+\u2212\u00d7\u00b1<>\u2264\u2265/\u221d\u223c\u2248") or power_follows(before)) \
             or LETTERS.fullmatch(text) and power_follows(before):
-        return "^" + text.replace("\u2212", "-").replace("\u2013", "-")
+        text = text.replace("\u2212", "-").replace("\u2013", "-")
+        return f"^{text}" if re.fullmatch(r"-?\w+", text) else f"^({text})"
     return f"[{text}]" if any(ch.isdecimal() for ch in text) and CITED.fullmatch(text) else text
 
 
@@ -294,7 +296,8 @@ def written(line: list, main: float, base: float) -> tuple[str, list[int]]:
         if inside:
             mark = raised(said, text.rstrip(), after)
             if mark.startswith("^"):
-                inside = [("^", NOWHERE), *((c, i) for c, (_, i) in zip(mark[1:], inside))]
+                kept = [(c, i) for c, (_, i) in zip(mark[1:].strip("()"), inside)]
+                inside = [("^", NOWHERE), *([("(", NOWHERE), *kept, (")", NOWHERE)] if mark[1] == "(" else kept)]
             elif len(mark) > len(inside):
                 inside = [("[", ABOVE), *inside, ("]", ABOVE)]
             out.extend(inside)
@@ -472,7 +475,7 @@ def page_links(pdf, page, raw, frame) -> list[tuple]:
 
 
 def joined(first: tuple[str, list], line: tuple[str, list]) -> tuple[str, list]:
-    """A line added to its paragraph; a word broken at a line's end is whole again."""
+    """A line added to its paragraph; a word broken at a line's end is whole again, but for its hyphen (settled)."""
     text, at = first
     if not text:
         return line
@@ -480,12 +483,25 @@ def joined(first: tuple[str, list], line: tuple[str, list]) -> tuple[str, list]:
         return (text[:-1] + "-" if text[-1] in HYPHENS else text) + line[0], at + line[1]  # a hyphen of an address is its own
     if text[-1:] in HYPHENS and len(text) > 1 and text[-2].isalpha() and line[0][:1].isalnum():
         if line[0][0].islower():
-            text, at = text[:-1], at[:-1]
+            text = text[:-1] + (MAYBE if not text[-2].isupper() else "-")  # NP-complete
         elif text[-1] != "-":  # a name of two parts, or a letter and a number: Addison-Wesley, COVID-19
             text = text[:-1] + "-"
     elif not (text[-1:] in "-\u2013" and text[-2:-1].isdecimal() and line[0][:1].isdecimal()):  # a range of pages, 11-19, goes on
         text, at = text + " ", at + [NOWHERE]
     return text + line[0], at + line[1]
+
+
+def settled(text: str, at: list, parted: Counter, whole: Counter) -> tuple[str, list]:
+    """The hyphens at the ends of lines: one belongs to its word if the document writes the word with it more often than without
+    it, inside its lines; any other has only broken the word."""
+    if MAYBE not in text:
+        return text, at
+    gone = set()
+    for i in (m.start() for m in re.finditer(MAYBE, text)):
+        one, two = re.search(r"[^\W\d_]*$", text[:i]).group().lower(), re.match(r"[^\W\d_]*", text[i + 1:]).group().lower()
+        if parted[f"{one}-{two}"] <= whole[one + two]:
+            gone.add(i)
+    return "".join("-" if letter == MAYBE else letter for i, letter in enumerate(text) if i not in gone), [place for i, place in enumerate(at) if i not in gone]
 
 
 def footnotes(lines: list[Line], body: float, last: int | None = None) -> tuple[list[Line], list[tuple[str, tuple]]]:
@@ -919,8 +935,11 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
         out.pop(0)
     while out and not out[-1][0]:
         out.pop()
+    inside = " ".join(l.text for lines in pages for l in lines).lower()
+    said = Counter(re.findall(r"[^\W\d_]+-[^\W\d_]+", inside)), Counter(re.findall(r"[^\W\d_]+", inside))
     text, at = [], []
     for paragraph, where in out:
+        paragraph, where = settled(paragraph, where, *said)
         if paragraph[:1] == ROW:
             _, head, paragraph = paragraph.split(ROW, 2)
             where = where[len(where) - len(paragraph):]
@@ -930,6 +949,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
     reading.text = "\n".join(text).replace("\x02", "-")
     reading.end = len(reading.text)
     for label, (paragraph, where), page in notes:
+        paragraph, where = settled(paragraph, where, *said)
         start = len(reading.text) + 1
         reading.notes.append((start, start + len(paragraph), label, page))
         reading.text += "\n" + paragraph

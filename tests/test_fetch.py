@@ -6,9 +6,10 @@ sites are read side by side, whoever is needed soonest goes first; and what a pa
 import threading
 import time
 import unittest
+from html import escape
 
 from waldoc.fetch import RANK, Gate
-from waldoc.page import parse_html
+from waldoc.page import parse_html, typed
 from waldoc.policy import Rules, _location_matches, robots_from, tdm_from
 from waldoc.sentences import GAP, REF
 from tests.sites import CONTACT, FILLER, HTML, Site, html, near_web
@@ -28,11 +29,32 @@ class PageTests(unittest.TestCase):
         self.assertIn("words", parse_html(unclosed).text)
 
     def test_a_gap_where_something_was_left_out(self):
-        """The number of a reference and a formula go, a gap stands there; a power and a word raised stay."""
+        """The number of a reference goes, a gap stands there, and around a formula; a power and a word raised stay."""
         text = parse_html("<p>It lowers the risk.<sup><a href='#r'>1,2</a></sup> The dose of 10<sup>9</sup> cells <button>copy</button> was given where "
                           "<math><mi>x</mi></math>, the size, grew. The 19<sup>th</sup> one [12] too.</p><p>Second <b>one</b>.</p>").text
-        self.assertEqual(text, f"It lowers the risk.{REF} The dose of 10{GAP}^9{GAP} cells{GAP} was given where{GAP} \u2026{GAP}, the size, grew. "
+        self.assertEqual(text, f"It lowers the risk.{REF} The dose of 10{GAP}^9{GAP} cells{GAP} was given where{GAP} x{GAP}, the size, grew. "
                                "The 19th one [12] too.\n\nSecond one.")
+
+    def test_formulas(self):
+        """A short one stays, as its author typed it or in its letters; a long one, or one of several storeys, is a gap."""
+        for tex, said in (("0.5n", "0.5n"), (r"\frac{1}{2}n", "1/2n"), (r"n^{2}", "n^2"), (r"2^{n-1}", "2^(n-1)"), (r"O(n\log n)", "O(n log n)"), (r"\left(1-\frac{1}{e}\right)", "(1-1/e)"), (r"p\leq 0.05", "p\u22640.05"),
+                          (r"95\%", "95%"), (r"\mathcal{O}(n^{3})", "O(n^3)"), (r"\hat{x}", "\u2026"), (r"\sum_{i=1}^{n}\binom{n}{i}x_{i}^{2}\geq\prod_{j}y_{j}", "\u2026"), (r"\begin{cases}1&x\end{cases}", "\u2026"), ("x+" * 30, "\u2026")):
+            self.assertEqual(typed(tex), GAP + said + GAP, tex)
+            for page in (f'<p>It is <math alttext="{escape(tex)}"><mi>x</mi></math> here.</p>', f'<p>It is <math><semantics><mi>x</mi><annotation encoding="application/x-tex">{escape(tex)}</annotation></semantics></math> here.</p>'):
+                self.assertEqual(parse_html(page).text.replace(GAP, ""), f"It is {said} here.", page)
+        self.assertEqual(parse_html("<p>It is <math><mi>n</mi><mo>=</mo><mn>12</mn></math> or <math><msup><mi>n</mi><mn>2</mn></msup></math> here.</p>").text.replace(GAP, ""), "It is n=12 or \u2026 here.")
+
+    def test_what_says_nothing(self):
+        """Menus, commands that a conversion did not know, and the page's own list of references, by its marks or by its heading;
+        an appendix after the list is read, and so is what stands under "Sources" and is no list."""
+        menu = "<ul><li><a href='/'>Home</a></li><li><a href='/more'>More articles about barley</a></li></ul>"
+        listed = "<li>Adams B. The growth of barley. Fields 2011;1:1.</li><li>Brown C. Soils. Soil 2015;4:33.</li>"
+        text = "<p>Barley grows <a href='https://x.org/1'>slowly</a> in the cold of the north <a href='#r1'>[1]</a>.</p>"
+        for part in (f"<section class='ltx_bibliography'><h2>References</h2><ul>{listed}</ul><section>Within it.</section></section>", f"<div role='doc-bibliography'><ol>{listed}</ol></div>", f"<h2><a href='#refs'>References</a></h2><ol>{listed}</ol>"):
+            page = parse_html(f"<html><body>{menu}{text}<p>See <span class='ltx_ERROR undefined'>\\Cref</span> for it.</p>{part}<h2>Appendix</h2><p>The appendix says more.</p></body></html>")
+            said = [line for line in page.text.replace(GAP, "").split("\n") if line and line != "References"]
+            self.assertEqual(said, ["Barley grows slowly in the cold of the north [1].", "See for it.", "Appendix", "The appendix says more."], part)
+        self.assertIn("We asked the farmers.", parse_html("<h2>Sources</h2><p>We asked the farmers.</p><p>They told us in 2015.</p><p>It was cold.</p>").text)
 
     def test_robots_and_tdm_rules(self):
         self.assertIsNone(robots_from(None, b"")[0])  # unreachable: nothing

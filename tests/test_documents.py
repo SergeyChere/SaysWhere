@@ -13,6 +13,7 @@ import struct
 import unittest
 import zipfile
 import zlib
+from collections import Counter
 
 from waldoc import citations, documents
 from tests.made import W, column, docx, field, make_pdf, paragraph, run
@@ -233,7 +234,7 @@ class PdfTests(unittest.TestCase):
                 ("the class \U0001D441\U0001D443", "2", "^2"), ("(n \u2212 1)", "2", "^2"), ("|x|", "2", "^2"), ("kg", "\u22121", "^-1"),
                 ("in the tissue", "18", "[18]"), ("the next day.", "12,13", "[12,13]"), ("Smith (2019)", "1", "[1]"),
                 ("(see below)", "3", "[3]"), ("the dose ", "2", "[2]"), ("of side n", "2,3", "[2,3]"), ("The 19", "th", "th"), ("", "1", "[1]"),
-                ("8", "n", "^n"), ("2", "n\u22121", "^n-1"), ("n", "1/2", "^1/2"), ("A", "T", "^T"), ("Roe", "n", "n"), ("12.40", "a", "a"), ("the 2", "nd", "nd")):
+                ("8", "n", "^n"), ("2", "n\u22121", "^(n-1)"), ("n", "1/2", "^(1/2)"), ("A", "T", "^T"), ("Roe", "n", "n"), ("12.40", "a", "a"), ("the 2", "nd", "nd")):
             self.assertEqual(documents.raised(before, text), written, (before, text))
 
     def test_line_numbers(self):
@@ -391,9 +392,17 @@ class JoinedTests(unittest.TestCase):
         for one, other, whole in (("See https://doi.org/", "10.1000/xyz for it.", "See https://doi.org/10.1000/xyz for it."), ("https://example.org/some-", "path and more", "https://example.org/some-path and more"),
                                   ("doi:10.1007/978-3-", "540-1234", "doi:10.1007/978-3-540-1234"), ("www.example.org/a_", "b_c.html.", "www.example.org/a_b_c.html."), ("See https://example.org/", "Accessed in May.", "See https://example.org/ Accessed in May."),
                                   ("See https://example.org/", "in May.", "See https://example.org/ in May."), ("either/", "or2", "either/ or2"), ("an exam-", "ple", "an example")):
-            self.assertEqual(documents.joined((one, [0] * len(one)), (other, [0] * len(other)))[0], whole)
-            text, at = documents.joined((one, [0] * len(one)), (other, [0] * len(other)))
-            self.assertEqual(len(text), len(at))
+            text, at = documents.settled(*documents.joined((one, [0] * len(one)), (other, [0] * len(other))), Counter(), Counter())
+            self.assertEqual((text, len(at)), (whole, len(text)))
+
+    def test_a_hyphen_at_the_end_of_a_line(self):
+        """It stays where the document itself writes the word with it, inside its lines, and after a capital."""
+        lines = ["This is a well-known rule, and the NP-", "complete case is no exam-", "ple of it. The well-", "known rule and the state of the", "art are one, in the long-term", "view and in the long-", "term plan. The nonlinear", "case, or non-", "linear as some say, is the last."]
+        reading = documents.read("a.pdf", make_pdf([column(lines, 54, 730)]))
+        self.assertEqual(reading.text, "This is a well-known rule, and the NP-complete case is no example of it. The well-known rule and the state of the art are one, "
+                                       "in the long-term view and in the long-term plan. The nonlinear case, or nonlinear as some say, is the last.")
+        self.assertEqual(len(reading.at), len(reading.text))
+        self.assertEqual([len(reading.rectangles(reading.text.index(word), reading.text.index(word) + len(word))) for word in ("NP-complete", "example", "well-known")], [2, 2, 1])
 
 
 class OtherTests(unittest.TestCase):

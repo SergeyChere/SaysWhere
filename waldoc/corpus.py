@@ -27,7 +27,7 @@ FILES = {"corpus.jsonl": "59f2309e1124c9d2ef8240d9c725e1a9377ced43ae34a13f222c7c
          "claims-test.jsonl": "a7ede7a9feca1601c775de2ce56a8c8b7560806fc4e230172fcf0bfc5a452365"}
 MARK = re.compile(r"<\|(?:multi_|other_)?cit\|>")  # where a reference stood in the citing sentence
 EMPTY = re.compile(r"\s*[\[(][\s,;\u2013-]*[\])]")  # the brackets that a mark leaves behind
-WAS = {1: 24.1, 3: 39.1, 5: 47.9, 10: 61.2, 20: 75.6}  # percent, in Minga on 28 December 2026
+WAS = {1: 24.3, 3: 41.6, 5: 49.9, 10: 63.2, 20: 77.1}  # percent, on 29 December 2026; in Minga it was 24.1, 39.1, 47.9, 61.2, 75.6
 
 
 def fetched(folder: Path) -> Path:
@@ -75,5 +75,5 @@ def main(folder: Path) -> int:
     now = measure(fetched(folder))
     print("a sentence that people marked is among the first places:")
     for k, share in now.items():
-        print(f"  {k:>2}: {share:.1f}%  (in Minga: {WAS[k]:.1f}%)" + ("  FELL" if share < WAS[k] - 1 else ""))
+        print(f"  {k:>2}: {share:.1f}%  (it was {WAS[k]:.1f}%)" + ("  FELL" if share < WAS[k] - 1 else ""))
     return int(any(share < WAS[k] - 1 for k, share in now.items()))

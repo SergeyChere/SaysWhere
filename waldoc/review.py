@@ -29,13 +29,14 @@ import shutil
 import statistics
 import threading
 import time
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
 
 from . import citations, documents, home
 from .fetch import Web
-from .reader import AGAIN, CUT, LIKELY, MOST, PLACES, Reader, find, from_file, is_it, jump, pages_named, places
+from .reader import AGAIN, CUT, LIKELY, MOST, PLACES, TOMORROW, Reader, find, from_file, is_it, jump, pages_named, places
 from .sentences import GAP, keys, language, plainly, scores
 from .works import Works, identifiers, link_of
 
@@ -276,7 +277,7 @@ class Document:
 
     def kept(self, key: str, item: dict) -> None:
         """A source was read: what was read is kept, unless another try may go better."""
-        if item["outcome"] not in AGAIN and not item.get("unreached"):
+        if item["outcome"] not in AGAIN and TOMORROW not in (item["outcome"], item.get("without")) and not item.get("unreached"):
             (self.folder / "sources").mkdir(exist_ok=True)
             home.save(self.folder / "sources" / f"{key}.json", item)
         self.changed()
@@ -350,9 +351,10 @@ class Document:
             item = self.item(key)
             sources[key] = {"state": item["state"], "outcome": item.get("outcome", ""), "part": item.get("part", ""), "wrong": wrong_with(item), "unfound": unfound(item), "unreached": item.get("unreached", ""), "query": item.get("query", "")}
         entries = [sources[key]["state"] for key in dict.fromkeys(self.entries)]
+        texts = Counter(sources[key]["part"] or "no text" for key in dict.fromkeys(self.entries) if sources[key]["state"] == "done")
         run = self.measured()
         answers = {"-".join(pair): line["answer"] for pair, line in self.answers().items() if not run or "-".join(pair) not in run["hidden"]}
-        return {"v": version, "layout": self.layout, "read": entries.count("done"), "of": len(entries), "sources": sources,
+        return {"v": version, "layout": self.layout, "read": entries.count("done"), "of": len(entries), "texts": texts, "sources": sources,
                 "answers": answers, "later": self.mine["later"], "pace": self.owner.answers.pace(), "measure": run}
 
     def view(self, i: int, key: str, count: int = PLACES, said: str = "") -> dict:
