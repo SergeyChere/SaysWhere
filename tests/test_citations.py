@@ -311,6 +311,26 @@ class FileTests(unittest.TestCase):
         pages = [column(["It is so [7-9]."], 54, 700) + [(54, 620, 12, "References")] + listed]
         self.assertEqual(names("", name="m.pdf", data=make_pdf(pages)), ["Author7", "Author8", "Author9"])
 
+    def test_links_that_lead_to_the_foot_of_a_line(self):
+        """Files that pandoc makes name the foot of the first line of an entry, not a place above it (but for the first entry): the
+        entry is this line's, and goes on under it."""
+        named = ["Berg, A., & Abs, P. (2010). A swarm for the best low", ">tensors. J Test, 6(1), 1-9. https://doi.org/10.1000/a", "Doe, J. (2014). Medians and means in", ">curved spaces. J Test, 24. https://doi.org/10.1000/b",
+                 "Roe, R., Chan, R., & Poe, E. (2016). Half a step of the", ">minimum. J Test, 8(1). https://doi.org/10.1000/c", "Roe, R., Poe, E., & Hall, G. (2016). A parallel way to", ">the minimum. J Test, 9. https://doi.org/10.1000/d",
+                 "Stone, K. (2019). Curves again. J Test, 1, 2-3."]
+        numbered = [f"[{n}] {line}" if n else line[1:] for n, line in zip((1, 0, 2, 0, 3, 0, 4, 0, 5), named)]  # its lines all begin at the edge
+        for listed, said, words in ((named, "It helps (Roe, Poe, et al., 2016), as was known (Doe, 2014; Berg & Abs, 2010). So it does (Stone, 2019).", ("Roe, Poe, et al., 2016", "Doe, 2014", "Berg & Abs, 2010", "Stone, 2019")),
+                                    (named, "It helps, says Poe (2016), and so it does for Stone (2019) and for Doe (2014).", ("2016", "2019", "2014")), (numbered, "It helps [4], as was known [2, 1]. So it does [5].", "4215")):
+            page = [*column([said], 54, 700), (54, 630, 12, "References"), *column(listed, 54, 600)]
+            plain, links = documents.read("m.pdf", make_pdf([page])), []
+            for word, y in zip(words, {"R": (528, 576, 614, 504), "2": (528, 504, 576), "4": (528, 576, 614, 504)}[words[0][0]]):
+                at = plain.text.index(word)
+                (_, left, top, right, bottom), = plain.rectangles(at, at + len(word))
+                links.append((0, (left * 612, (1 - bottom) * 792, right * 612, (1 - top) * 792), (0, 54, y)))
+            reading, parsed = read("", "m.pdf", make_pdf([page], links=links))
+            self.assertEqual([one["text"] for one in parsed["sources"]], [one["text"] for one in citations.parse(plain)["sources"]])
+            self.assertEqual(len(parsed["sources"]), 5)
+            self.assertEqual([c["found"] for c in parsed["cites"]], [[{528: 3, 576: 1, 614: 0, 504: 4}[y]] for _, _, (_, _, y) in links])
+
     def test_a_table_and_the_contents(self):
         """A row is a phrase of its own, checked with what the head says of its cells. A line of the contents leads to the
         heading of the list, and cites nothing; a link to an entry does, though it stands right under the heading."""

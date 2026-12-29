@@ -630,6 +630,52 @@ def pdf_reading(data: bytes) -> Reading:
     return assembled(pages, body, Reading("", places=places, pages=sizes, numbers=numbers), links)
 
 
+def onto_lines(pages: list[list[Line]], reading: Reading, links: list, first: tuple[int, int], begin: bool | None) -> None:
+    """Most files name a place above the line to which a link leads. Others, such as those that pandoc makes, name the foot of this
+    line itself, and the one under it would be taken for it. Which of the two a file does its links into the list of references
+    tell, whose heading is `first`, a page and a line: "Smith et al., 2018" leads to the entry that begins with Smith, "[12]" to
+    the one with this number; where the words do not tell it, the way does in which the entries begin. The places at the foot of a
+    line are moved up, onto it."""
+    votes, at_foot = 0, {}
+    for k, (n, where, what) in enumerate(links):
+        if not isinstance(what, tuple) or what[2] is None:
+            continue
+        to, x, y = what
+        width, height = reading.pages[to]
+        near = [((1 - l.base - y) * height / l.size, i) for i, l in enumerate(pages[to]) if (to, i) > first and (x is None or abs(l.left / width - x) < 0.12)]
+        foot, under = [i for by, i in near if abs(by) <= 0.25], min(((by, i) for by, i in near if by > 0.25), default=None)
+        if not foot:
+            continue
+        lines = [pages[to][i] for i in (foot[0], under[1] if under else foot[0])]
+        at_foot[k] = 0.5 * lines[0].size / height
+        said = covered_by(where, pages[n], reading)
+        fits = [begins_with(l.text, said) for l in lines]
+        if fits[0] == fits[1] and begin is not None:
+            fits = [moved_right(l, pages[to]) is begin for l in lines]
+        votes += fits[0] - fits[1]
+    for k, up in at_foot.items() if votes > 0 else ():
+        n, where, (to, x, y) = links[k]
+        links[k] = (n, where, (to, x, y - up))
+
+
+def covered_by(where: tuple, lines: list[Line], reading: Reading) -> str:
+    """The words that a link covers; if they are a year alone, as in "Smith et al. (2018)", with those before them."""
+    left, top, right, bottom = where
+    out = ""
+    for l in (l for l in lines if top - 0.02 < 1 - l.base < bottom + 0.02):
+        on = [p for p, i in enumerate(l.at) if i >= 0 and left <= (reading.places[i][1] + reading.places[i][3]) / 2 <= right and top <= (reading.places[i][2] + reading.places[i][4]) / 2 <= bottom]
+        if on:
+            said = l.text[on[0]:on[-1] + 1]
+            out += " " + (l.text[max(0, on[0] - 60):on[0]] if re.fullmatch(r"\W*(?:19|20)\d\d[a-z]?\W*", said) else "") + said
+    return out
+
+
+def begins_with(line: str, said: str) -> bool:
+    """Whether an entry that begins with this line may be meant by a citation: by its number, or by its first author."""
+    number, name = re.match(r"\W*(\d{1,3})\b", line), re.search(r"[^\W\d_]{3,}", line)
+    return bool(number and number[1] == said.strip(" ()[],.;") or name and name.group() in said)
+
+
 def led_to(lines: list[Line], targets: list[tuple], size: tuple[float, float]) -> set[int]:
     """The lines of a page to which links lead, by their numbers: of the lines under the place where a link leads, the
     nearest one, in its column if the link says how far to the right."""
@@ -898,6 +944,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
     held, aside, number = None, [], 0  # a list interrupted so: its lines, the size of its letters; what stood inside it; its last number
     whole = lambda: [*held[0], empty, *aside, *out] if held else [*out, empty, *aside] if aside else out  # noqa: E731
     edges, begin, bare_list, parted = right_edges(pages, body), entries_begin(pages), list_without_heading(pages), entries_parted(pages)
+    onto_lines(pages, reading, links, next(((n, i) for n, lines in enumerate(pages) for i, l in enumerate(lines) if HEADING.match(l.text) or (n, i) == bare_list), (len(pages), 0)), begin)
     for n, lines in enumerate(pages):
         heading = 0 if references else next((i for i, l in enumerate(lines) if HEADING.match(l.text) or (n, i) == bare_list), len(lines))
         kept, found = footnotes(lines[:heading], body)
