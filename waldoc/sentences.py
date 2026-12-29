@@ -38,6 +38,7 @@ abou duri wher woul coul bein \u044d\u0442\u043e \u043a\u0430\u043a \u0447\u0442
 \u043a\u043e\u0442\u043e \u044f\u0432\u043b \u044d\u0442\u043e\u0442 \u044d\u0442\u0430 \u044d\u0442\u0438 \u0442\u043e\u0433\u043e \u0447\u0442\u043e\u0431 \u0431\u0443\u0432 \u0431\u0443\u043b\u0430 \u0431\u0443\u043b\u0438 \u0431\u0443\u043b\u043e \u0439\u043e\u0433\u043e \u0432\u043e\u043d\u0430 \u0432\u043e\u043d\u0438 \u043f\u0456\u0434 \u0430\u0431\u043e \u0432\u0436\u0435 \u044f\u043a\u0438\u0439 \u044f\u043a\u0430 \u044f\u043a\u0456 \u044f\u043a\u0435 \u0446\u0435\u0439 \u0449\u043e\u0431
 \u043f\u0456\u0441\u043b""".split())
 QUOTED = (12, 1500)  # the characters of a source's sentence that is worth showing, at least and at most
+PART = 500  # and of a part of what is longer
 
 
 def ends_sentence(text: str, stop: int, nxt: int) -> bool:
@@ -97,6 +98,18 @@ def sentence_spans(text: str) -> list[tuple[int, int]]:
         if e > s:
             out.append((s, e))
     return out
+
+
+def in_parts(text: str, start: int, end: int) -> list[tuple[int, int]]:
+    """A sentence as it is; and what is too long for one, a table or a list that a file gives without its stops, in parts that
+    end with a piece of it, or at least with a word, so that nothing of a source is left out in silence."""
+    out = []
+    while end - start > (PART if out else QUOTED[1]):
+        near = text[start:start + PART]
+        cut = start + (max(near.rfind(mark, PART // 2) for mark in ("; ", "\t", "| ")) + 1 or near.rfind(" ", PART // 2) + 1 or PART)
+        out.append((start, cut))
+        start = cut
+    return [*out, (start, end)]
 
 
 # A sentence of a source that itself carries a reference, in the forms that journals print one.

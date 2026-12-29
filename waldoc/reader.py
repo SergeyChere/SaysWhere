@@ -25,7 +25,7 @@ from urllib.parse import quote, urlsplit
 from . import citations, documents
 from .fetch import RANK, Web, clean
 from .page import decoded, is_html, parse_html
-from .sentences import GAP, QUOTED, REF, TOKEN, key_of, keys, marks, plainly, relays, scores, sentence_spans
+from .sentences import GAP, QUOTED, REF, TOKEN, in_parts, key_of, keys, marks, plainly, relays, scores, sentence_spans
 from .works import Works, sent, words
 
 PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
@@ -56,7 +56,7 @@ def cut(text: str, pages: list[int] | None = None, skip: frozenset | set = froze
     out."""
     out, at, marked = [], 0, marked or marks(text)
     for n, line in enumerate(text.split("\n")):
-        for a, b in sentence_spans(line) if n not in skip else ():
+        for a, b in [part for span in sentence_spans(line) for part in in_parts(line, *span)] if n not in skip else ():
             whole = " ".join(line[a:b].split())
             text = whole.replace(REF, GAP)
             if QUOTED[0] <= len(text.replace(GAP, "")) <= QUOTED[1] and not LEGAL.search(text):
