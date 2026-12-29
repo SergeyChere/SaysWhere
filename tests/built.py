@@ -42,7 +42,7 @@ def main(program: str) -> None:
                     with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=30) as answer:
                         return answer.read()
 
-                assert b"Where's the quote?" in ask("/"), "no page"
+                assert b"Where's the quote?" in ask("/") and ask("/logo.png")[:4] == b"\x89PNG", "no page, or no logo in it"
                 print("ok window, version", json.loads(ask("/api/state"))["version"], flush=True)
                 pdf = make_pdf([column(["Daily aspirin lowers the risk of stroke [1].", "", "References", "", "1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9."], 60, 700)])
                 paper = json.loads(ask("/api/documents", pdf, "application/octet-stream"))["id"]

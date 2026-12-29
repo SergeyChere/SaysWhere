@@ -1,3 +1,5 @@
+<img src="waldoc/logo.png" alt="waldoc" width="400">
+
 # Where's the quote? Shows a reviewer the likeliest places in each cited paper.
 
 waldoc is a window for a peer reviewer. Open a manuscript (PDF, Word or text), click a phrase that cites something, and see the

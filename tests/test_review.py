@@ -632,6 +632,7 @@ class WindowTests(ReviewCase):
         for headers in ({"Host": f"evil.example:{port}"}, {"Origin": "https://evil.example"}, {"Sec-Fetch-Site": "cross-site"}, {"Sec-Fetch-Site": "same-site"}):
             for path, body in (("/api/state", None), ("/api/settings", {"email": "a@b.cd"})):
                 self.assertEqual(self.ask(path, body, **headers)[0], 403, headers)
+            self.assertEqual(self.ask("/logo.png", **headers)[0], 403, headers)
         self.assertEqual(self.ask("/", **{"Sec-Fetch-Site": "cross-site"})[0], 200)  # a link to the window opens it
         self.assertEqual(self.ask("/api/settings", {"email": "a@b.cd"}, **{"Content-Type": "text/plain"})[0], 415)
         self.assertEqual(self.server.server_address[0], "127.0.0.1")
@@ -645,6 +646,7 @@ class WindowTests(ReviewCase):
                                      ("/api/ticket", {}, ""), ("/api/documents", b"A text of plain words.", "a.txt")):
                 self.assertEqual(self.ask(path, body, name=name, Cookie=cookie)[0], 401, (cookie, path))
         self.assertEqual((self.ask("/", Cookie="")[0], len(self.home.listed()), home.settings()["email"]), (200, 1, "tests@example.org"))  # the page itself holds nothing
+        self.assertEqual(self.ask("/logo.png", Cookie="")[1][:4], b"\x89PNG")
 
         def door(given: str) -> tuple:
             with socket.create_connection(self.server.server_address) as line:

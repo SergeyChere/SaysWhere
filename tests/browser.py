@@ -203,7 +203,8 @@ def main(pictures: str) -> None:
         seen("report", other.value)
         other.value.close()
 
-        page.click("text=waldoc")
+        assert page.evaluate("document.querySelector('header img').naturalWidth") > 100, "no logo"
+        page.click("[title='All manuscripts']")
         (folder / "notes.txt").write_text(NOTES, encoding="utf-8")
         before = len(services.hits)
         with page.expect_file_chooser() as chooser:

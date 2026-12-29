@@ -34,7 +34,7 @@ from .reader import PLACES
 from .report import report
 from .review import Home
 
-PAGE = Path(__file__).with_name("window.html")
+PAGE, LOGO = Path(__file__).with_name("window.html"), Path(__file__).with_name("logo.png")
 PORT = 8425
 MOST = 200_000_000  # bytes of a file
 KINDS = {"pdf": "application/pdf", "text": "text/plain; charset=utf-8"}
@@ -170,6 +170,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
         elif parts == ["favicon.ico"]:
             self._send(200, b"", "image/x-icon")
+        elif parts == ["logo.png"] and self._from_this_page():  # a picture that came to another site would tell it who uses waldoc
+            self._send(200, LOGO.read_bytes(), "image/png")
         elif no := self._refused():
             self._json({"error": no[0]}, no[1])
         elif parts == ["api", "state"]:

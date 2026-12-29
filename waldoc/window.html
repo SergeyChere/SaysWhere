@@ -20,6 +20,7 @@ a { color: var(--key); }
 kbd { font: 12px/1 ui-monospace, Consolas, monospace; border: 1px solid #b9b8b0; border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; background: #fafaf7; color: var(--ink); }
 header { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 14px; background: var(--card); border-bottom: 1px solid var(--line); }
 header b { font-size: 17px; }
+header img { display: block; width: 117px; height: 30px; }
 header .name { max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soft); }
 header .rest { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
 .pace { font-weight: 600; }
@@ -113,6 +114,7 @@ function h(tag, more, ...inside) {  // an element; text put into it is text, nev
   e.append(...inside.flat(3).filter(Boolean));
   return e;
 }
+const LOGO = h("img", {src: "/logo.png", alt: "waldoc"});  // the one picture for every head, so that it is loaded once
 function say(text, seconds = 5) {
   $("say").textContent = text; $("say").hidden = !text;
   clearTimeout(sayTimer); sayTimer = setTimeout(() => { $("say").hidden = true; }, seconds * 1000);
@@ -140,7 +142,7 @@ const quit = tried(async () => {
 });
 function over(what, why) {  // nothing more can be done on this page
   clearTimeout(timer); clearInterval(here); paper = now = at = view = null;
-  $("top").replaceChildren(h("b", {}, "waldoc")); $("main").className = "start";
+  $("top").replaceChildren(h("b", {}, LOGO)); $("main").className = "start";
   $("main").replaceChildren(h("div", {class: "box"}, h("h3", {}, what), h("p", {}, why)));
 }
 function locked() {  // the key of the window is made anew at every start of the program
@@ -155,7 +157,7 @@ const start = tried(async () => {
   paper = now = at = view = null;
   document.title = "waldoc"; location.hash = "";
   const state = await ask("state");
-  $("top").replaceChildren(h("b", {}, "waldoc"), h("span", {class: "name"}, "Where's the quote?"), h("div", {class: "rest"}, h("button", {onclick: quit, title: "Stop waldoc; your work is kept"}, "Quit")));
+  $("top").replaceChildren(h("b", {}, LOGO), h("span", {class: "name"}, "Where's the quote?"), h("div", {class: "rest"}, h("button", {onclick: quit, title: "Stop waldoc; your work is kept"}, "Quit")));
   $("main").className = "start";
   const email = h("input", {type: "email", required: true, value: state.email, autocomplete: "email", id: "email"});
   const key = h("input", {type: "text", placeholder: state.key ? "kept; type another to change it" : "you can leave it out", autocomplete: "off", spellcheck: "false", id: "key"});
@@ -445,7 +447,7 @@ function draw() {
 }
 function head() {
   const [good, open] = paper.citations, pace = now.pace, left = now.later.length;
-  $("top").replaceChildren(h("b", {}, h("button", {class: "link", title: "All manuscripts", onclick: start}, "waldoc")), h("span", {class: "name", title: paper.name}, paper.name),
+  $("top").replaceChildren(h("b", {}, h("button", {class: "link", title: "All manuscripts", onclick: start}, LOGO)), h("span", {class: "name", title: paper.name}, paper.name),
     h("span", {}, `citations: ${good} resolved, `, open && !busy() ? h("button", {class: "link", onclick: () => { walk = "new"; unresolved(); }}, `${open} not resolved`) : `${open} not resolved`),
     h("span", {title: "What waldoc could read of the sources"}, texts()), h("span", {}, `answered: ${answered()} of ${checks.filter((one) => !one.mute || now.answers[one.id]).length}`),
     left && busy() ? h("span", {}, `put off: ${left}`) : left ? h("button", {class: "link", onclick: later}, `put off: ${left}`) : "",
