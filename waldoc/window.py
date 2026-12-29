@@ -53,6 +53,7 @@ class Server(ThreadingHTTPServer):
     def __init__(self, address: tuple, handler: type):
         super().__init__(address, handler)
         self.key, self.tickets = secrets.token_urlsafe(32), set()
+        self.start = secrets.token_urlsafe(6)  # by which a page is known that an earlier start has served
         self.asked, self.left = 0, False  # how many requests there were, and whether the last one said that the page was closed
         self.cookie = f"waldoc-{self.server_address[1]}"  # a browser sends the cookies of 127.0.0.1 to all its ports
 
@@ -140,6 +141,8 @@ class Handler(BaseHTTPRequestHandler):
         given = dict(part.strip().partition("=")[::2] for part in (self.headers.get("Cookie") or "").split(";"))
         if self._of_another() or not secrets.compare_digest(given.get(self.server.cookie, "").encode("utf-8", "replace"), self.server.key.encode()):
             return "this window is locked: start waldoc again, it opens the window with its key", HTTPStatus.UNAUTHORIZED
+        if self.headers.get("X-Start") not in (None, self.server.start):  # a newer waldoc may read a manuscript otherwise, and number its phrases so
+            return "waldoc was started anew: load this page once more", HTTPStatus.CONFLICT
         return None
 
     def _of_another(self) -> bool:
@@ -193,7 +196,7 @@ class Handler(BaseHTTPRequestHandler):
             if "key" in query and not self._of_another() and self.server.opens(query["key"]):  # out of the address, into a cookie that no page can read
                 self._send(HTTPStatus.SEE_OTHER, b"", "text/plain", ("Location", "/"), ("Set-Cookie", f"{self.server.cookie}={self.server.key}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict"))
             else:
-                self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+                self._send(200, PAGE.read_bytes().replace(b"{START}", self.server.start.encode()), "text/html; charset=utf-8")
         elif parts == ["favicon.ico"]:
             self._send(200, b"", "image/x-icon")
         elif parts == ["logo.png"] and self._from_this_page():  # a picture that came to another site would tell it who uses waldoc

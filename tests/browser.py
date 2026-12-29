@@ -97,6 +97,11 @@ def main(pictures: str) -> None:
         seen("manuscript")
         assert "sources: full text 2, no text 2" in page.locator("header").inner_text(), page.locator("header").inner_text()
         assert page.evaluate("paper.citations.join()") == "23,1", page.evaluate("paper.citations.join()")
+        with page.expect_event("load", timeout=15000):
+            server.start = "a later one"  # waldoc was started anew beside the open page, which asks every four seconds
+        until("now && now.read === now.of && document.querySelector('.page img')")  # the manuscript is open again
+        faults.clear()
+        seen("loaded anew")
         walked = []
         for _ in range(page.evaluate("checks.filter(able).length")):  # "Next" comes to each of them once, also to a phrase that stands there twice
             page.keyboard.press("n")

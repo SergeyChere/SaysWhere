@@ -12,7 +12,8 @@ is a text that was read, and grey is what is kept on the disk, or has no text.
 
 waldoc is one process. Its window is one page, `waldoc/window.html`, which a browser shows and waldoc serves at 127.0.0.1. A request
 is answered only if this page made it and brings the key of this start, so that neither a web site that is open beside it nor
-another person of the computer can ask for anything.
+another person of the computer can ask for anything. A page that an earlier start has served, open since before an update, say, is
+answered nothing either: it loads itself anew, since the phrases of its manuscript may have other numbers now.
 
 Of a manuscript only the entries of its list of references, or what a reference manager wrote, and the numbers of works go out
 unasked. What else reads like a reference, an interview in a footnote, say, is shown to the reviewer first, in the very words that

@@ -699,6 +699,23 @@ class WindowTests(ReviewCase):
                 self.assertTrue(ended.wait(10))
             self.assertEqual(said.getvalue().splitlines()[-2:-1], ["RuntimeError: a fault of the program"] if fault else [], said.getvalue())
 
+    def test_a_page_of_an_earlier_start(self):
+        """waldoc was started anew, a newer one maybe, which reads the manuscript otherwise: the phrase that a page from before calls
+        its twelfth may be another now. The page is told so, and nothing that it says is written down."""
+        paper = self.home.add("a.txt", TEXT.encode())
+        self.read(paper)
+        i, one = self.check(paper, "Aspirin lowers the risk")
+        start = re.search(r'START = "([^"]*)"', self.ask("/")[1].decode())[1]
+        said = {"phrase": i, "source": one["source"], "answer": CONFIRMS, "sha256": paper.view(i, one["source"])["sha256"], "place": 0}
+        for path, body in (("/api/state", None), ("/api/here", {}), (f"/api/documents/{paper.id}/state", None), (f"/api/documents/{paper.id}/answer", said)):
+            status, answer, _ = self.ask(path, body, **{"X-Start": "an earlier one"})
+            self.assertEqual((status, json.loads(answer)), (409, {"error": "waldoc was started anew: load this page once more"}), path)
+            self.assertEqual(paper.answers(), {}, path)
+            self.assertEqual(self.ask(path, body, **{"X-Start": start})[0], 200, path)
+        self.assertEqual(len(paper.answers()), 1)
+        with make_server(self.home) as other:
+            self.assertNotEqual(other.start, self.server.start)
+
     def test_the_key(self):
         """Nobody on this computer gets an answer without the key of this start, not even its settings. The key opens the window
         and goes into a cookie; the ticket that the browser's address holds does so once."""

@@ -91,6 +91,7 @@ ol.places .near { color: var(--soft); font-size: 14px; }
 <div id="say" role="status" hidden></div>
 <script>
 "use strict";
+const START = "{START}";  // the start of waldoc that served this page
 const CONFIRMS = "confirms", DENIES = "does not confirm", NOWHERE = "place not found";
 const LOOKS = {[CONFIRMS]: ["confirms", "\u2713"], [DENIES]: ["denies", "\u2717"], [NOWHERE]: ["none", "?"]};
 const PAUSE = 180000;  // a pause longer than three minutes is no work
@@ -121,12 +122,13 @@ function say(text, seconds = 5) {
 }
 async function ask(path, body, name) {  // JSON from this computer's server; with a body, something that the person does
   const file = body instanceof Blob;
-  const how = body === undefined ? {} : {method: "POST", body: file ? body : JSON.stringify(body),
-    headers: file ? {"Content-Type": "application/octet-stream", "X-Name": encodeURIComponent(name)} : {"Content-Type": "application/json"}};
+  const how = {headers: {"X-Start": START, ...(body === undefined ? {} : file ? {"Content-Type": "application/octet-stream", "X-Name": encodeURIComponent(name)} : {"Content-Type": "application/json"})},
+    ...(body === undefined ? {} : {method: "POST", body: file ? body : JSON.stringify(body)})};
   let answer;
   try { answer = await fetch("/api/" + path, how); } catch { throw new Error("waldoc is not running: start it again, then reload this page"); }
   const said = await answer.json();
   if (answer.status === 401) locked();
+  if (answer.status === 409) location.reload();  // waldoc was started anew, and its phrases may have other numbers now; the manuscript is opened again
   if (!answer.ok) throw new Error(said.error || answer.statusText);
   return said;
 }
