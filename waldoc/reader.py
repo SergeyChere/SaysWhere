@@ -41,7 +41,7 @@ WHOLE = 8000  # characters: a page of a paper with less text than this is not th
 # what a paper says of its licence, and not of its subject
 LEGAL = re.compile(r"\bdistributed under the terms\b|\bunder the terms (?:and conditions )?of the creative commons\b|\bthis is an open[- ]access article\b|\ball rights reserved\b|"
                    r"\bprovided the original (?:work|author)|^\s*licen[cs]e\s*:|^\s*(?:\u00a9|copyright\b.{0,12}\b(?:19|20)\d\d)", re.I)
-ABOUT = ("ids", "title", "found", "why", "by", "other", "notices", "retracted", "link", "unreached", "openalex")  # told of a work
+ABOUT = ("ids", "title", "found", "why", "near", "by", "other", "notices", "retracted", "link", "unreached", "openalex")  # told of a work
 ARXIV = "https://arxiv.org/html/"
 HOMEPAGE = "https://github.com/SergeyChere/waldoc"  # it signs the requests to the sites of papers: one may be the author's, who need not know who reads
 # an address, also one that leaves out how it begins: "oeis.org/A000045"; small letters only, so that "J.Org.Chem." is none

@@ -148,6 +148,18 @@ class WorksTests(unittest.TestCase):
         self.services.failing = {"/openalex/": [500] * 9}
         self.assertEqual((self.resolved(book)["why"], self.resolved(book)["unreached"]), ("not at Crossref", ""))
 
+    def test_a_work_with_the_same_title(self):
+        """A reference with a slip in its year or its first author is not found as it is written. The work that has its very title is
+        told, with what is different, and is not taken for it; a title of a few words, which many works have, is not enough."""
+        for entry, differs in (("Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;3:44-50.", "year"),
+                               ("Koskinen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1999;3:44-50.", "first author"),
+                               ("Koskinen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;3:44-50.", "first author and year")):
+            work = self.resolved(entry)
+            self.assertEqual((work["found"], work["why"], work["ids"], work["near"]), (False, "not at Crossref", {}, {"doi": "10.1000/barley", "author": "Virtanen", "year": 1999, "differs": differs}), entry)
+        for entry in ("Virtanen O. Soil acidity and the growth of oats in southern Finland. Agronomy 1989;3:44-50.", "Ghost D. Aspirin and stroke: a trial. Radiology 2023;301:12-19."):
+            self.assertNotIn("near", self.resolved(entry), entry)
+        self.assertNotIn("near", self.resolved("Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1999;3:44-50."))
+
     def test_what_cannot_be_told(self):
         """A title in another alphabet; a title of one word; a page with a letter; papers that all begin at page 1."""
         self.assertFalse(self.resolved("\u0418\u0432\u0430\u043d\u043e\u0432 \u0418. \u0418. \u0421\u043e\u043d \u0438 \u0440\u0435\u0447\u044c \u0443 \u0432\u0437\u0440\u043e\u0441\u043b\u044b\u0445. \u0412\u043e\u043f\u0440\u043e\u0441\u044b, 2017. doi:10.1000/good").get("other"))

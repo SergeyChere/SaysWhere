@@ -250,11 +250,22 @@ def names(entry: str, author: str) -> bool:
     return bool(re.search(r"(?<!\w)" + re.escape(plainly(author)) + r"(?!\w)", plainly(entry)))
 
 
+def same_year(work: dict, entry: str) -> bool:
+    return not work["year"] or any(str(y) in entry for y in (work["year"] - 1, work["year"], work["year"] + 1))
+
+
 def same_people(work: dict, entry: str) -> bool | None:
     """Whether a reference names the first author of a work and its year, give or take one; None if no author is known."""
-    if not work["author"]:
-        return None
-    return (not work["year"] or any(str(y) in entry for y in (work["year"] - 1, work["year"], work["year"] + 1))) and names(entry, work["author"])
+    return same_year(work, entry) and names(entry, work["author"]) if work["author"] else None
+
+
+def slip(work: dict, entry: str) -> str:
+    """What a reference has otherwise than the work with its very title: "first author", "year" or both. "" for a work with
+    another title, or with one of a few words, which many have; and for one that agrees."""
+    want = words(PART.sub("", work["title"]))
+    if sum(len(w) > 3 for w in want) < 4 or len(want & words(entry)) < 0.9 * len(want) or same_people(work, entry) is not False:
+        return ""
+    return " and ".join(what for what, same in (("first author", names(entry, work["author"])), ("year", same_year(work, entry))) if not same)
 
 
 def same_place(work: dict, entry: str, known: bool = False) -> bool:
@@ -398,7 +409,7 @@ class Works:
         work = {"ids": dict(ids), "title": "", "notices": [], "retracted": False, "found": True, "open": False, "abstract": ""}
         ids = work["ids"]
         if not ids:
-            item = self._look_up(entry, titled)
+            item = self._look_up(work, entry, titled)
             work["unreached"] = self.searches.trouble
             if item:
                 ids["doi"], work["by"] = str(item["DOI"]).lower(), item["by"]
@@ -419,9 +430,10 @@ class Works:
         work["link"] = work.get("link") or link_of(ids)
         return work
 
-    def _look_up(self, entry: str, titled: bool) -> dict | None:
+    def _look_up(self, work: dict, entry: str, titled: bool) -> dict | None:
         """The work of a reference that gives no identifier, if Crossref has one with nearly all the words of its title in
-        the reference, and its first author and year; or one with the same author, journal, year, volume and first page."""
+        the reference, and its first author and year; or one with the same author, journal, year, volume and first page. One that
+        has the title and another author or year is none, and is told ("near")."""
         if len(words(entry)) < 2:
             self.searches.state.trouble = ""
             return None
@@ -435,6 +447,10 @@ class Works:
             one = about(item)
             if not titled and same_people(one, entry) and same_place(one, entry):
                 return {**item, "by": "place"}
+        for item in items if not titled else ():
+            if differs := slip(one := about(item), entry):
+                work["near"] = {"doi": item["DOI"].lower(), "author": one["author"], "year": one["year"], "differs": differs}
+                break
         return None
 
     def _at_openalex(self, work: dict, entry: str, titled: bool) -> bool:

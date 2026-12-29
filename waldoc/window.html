@@ -501,7 +501,9 @@ function check() {
   if (view.alone) return [...out, h("p", {}, link()), keys()];
   out.push(...(view.wrong || []).map((what) => h("p", {class: "bad"}, "\u26a0 ", what)));
   out.push(...(view.notices || []).filter((one) => !(view.wrong || []).some((what) => what.startsWith(one.label))).map((one) => h("p", {class: "note"}, `${one.label} ${one.date}`)));
-  if (view.unfound) out.push(h("p", {class: "note"}, `${view.unfound}.`));
+  if (view.near) out.push(h("p", {}, `Not found as it is written. ${view.near.says}. `, h("button", {onclick: () => choose({said: view.near.doi})}, "Take it as the source"), " ",
+    h("a", {href: `https://doi.org/${encodeURI(view.near.doi)}`, ...away}, "Look at it first")));
+  else if (view.unfound) out.push(h("p", {class: "note"}, `${view.unfound}.`));
   if (view.doubt) out.push(h("p", {class: "bad"}, view.doubt));
   if (view.page) out.push(h("p", {class: "note"}, `The author names page ${view.page}. ${view.on ? "The places on it come first." : ""}`));
   if (view.state === "waiting" || view.state === "reading") out.push(h("p", {class: "note"}, view.title && `\u201c${view.title}\u201d. `, "The source is being read, before all the others\u2026"));
@@ -594,7 +596,7 @@ function sources() {  // the whole list, checked in the background
     const cited = checks.find((check) => check.source === key) || checks.find((check) => (check.choose || []).includes(key)), named = !cited && one.named;
     const tied = cited ? !cited.source && "a citation that is not resolved may mean it" : named ? `no citation was tied to it, though its name stands in the text${named.page >= 0 ? `, page ${named.page + 1}` : ""}` : "not cited in the text";
     return h("button", {onclick: () => cited ? go(cited) : named ? meet(named.phrase) : say("Neither a citation of it nor its author's name was found in the text")}, one.label && `[${one.label}] `, one.text,
-      h("div", {class: "note"}, [state(about), about.unreached && `not fully checked: ${about.unreached}`, tied].filter(Boolean).join("; ")), about.wrong.map((what) => h("div", {class: "bad"}, "\u26a0 ", what))); };
+      h("div", {class: "note"}, [state(about), about.near, about.unreached && `not fully checked: ${about.unreached}`, tied].filter(Boolean).join("; ")), about.wrong.map((what) => h("div", {class: "bad"}, "\u26a0 ", what))); };
   return [h("h3", {}, bad.length ? `Something is wrong with these: ${bad.length} of ${rows.length}` : `${rows.length} sources${now.read < now.of ? ", still being checked" : open ? "" : ", nothing wrong found"}`),
     open ? h("p", {class: "bad"}, `${open} could not be fully checked, for a service did not answer. waldoc asks again by itself.`) : "",
     waiting().length ? h("p", {}, "Not looked up, for no list has them: ", all(`${waiting().length} described in the text`), ".") : "",

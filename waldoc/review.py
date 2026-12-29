@@ -103,6 +103,12 @@ def unfound(item: dict) -> str:
     return f"Not found {why.removeprefix('not ')}: check it by hand. Many books, reports and web sites are not there" if item.get("outcome") == "not-found" and why.startswith("not at ") else ""
 
 
+def near(item: dict) -> str:
+    """The work with the very title of a reference that was not found, and what the reference has otherwise."""
+    one = item.get("near") if item.get("outcome") == "not-found" else None
+    return f"Crossref has a work with this title by {one['author']}, {one['year'] or 'without a year'}; the entry gives another {one['differs']}" if one else ""
+
+
 class Answers:
     """Every answer, a line of JSON each, kept when a manuscript is removed. An answer that was undone is followed by a
     line that says so."""
@@ -369,7 +375,7 @@ class Document:
         sources = {}
         for key in self.sources:
             item = self.item(key)
-            sources[key] = {"state": item["state"], "outcome": item.get("outcome", ""), "part": item.get("part", ""), "wrong": wrong_with(item), "unfound": unfound(item), "unreached": item.get("unreached", ""), "query": item.get("query", "")}
+            sources[key] = {"state": item["state"], "outcome": item.get("outcome", ""), "part": item.get("part", ""), "wrong": wrong_with(item), "unfound": unfound(item), "near": near(item), "unreached": item.get("unreached", ""), "query": item.get("query", "")}
         entries = [sources[key]["state"] for key in dict.fromkeys(self.entries)]
         texts = Counter(sources[key]["part"] or "no text" for key in dict.fromkeys(self.entries) if sources[key]["state"] == "done")
         run = self.measured()
@@ -393,7 +399,7 @@ class Document:
             link = f"/api/documents/{self.id}/files/{key}/{quote(self.given[key]['file'], safe='')}"
         if self._alone(check):
             return {**out, "link": link, "state": item["state"], "alone": True}
-        out.update({k: item[k] for k in TOLD if k in item}, link=link, wrong=wrong_with(item), unfound=unfound(item))
+        out.update({k: item[k] for k in TOLD if k in item}, link=link, wrong=wrong_with(item), unfound=unfound(item), near={"doi": item["near"]["doi"], "says": near(item)} if near(item) else None)
         if item.get("sentences") and not self.mute[i]:
             page = next((one["page"] for one in self.checks(i) if one["source"] == key), "")
             on = pages_named(item.get("numbers") or [], page)
