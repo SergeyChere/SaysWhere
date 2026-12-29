@@ -70,9 +70,10 @@ class ReviewCase(unittest.TestCase):
         return Home(self.services.works(), near_web(interval=0.0))
 
     def read(self, document, seconds: float = 10.0) -> None:
-        """Waits until every source is read."""
+        """Waits until every source is read, and until the reader's threads have ended: they write down what they have read after they
+        have shown it."""
         for _ in range(int(seconds / 0.02)):
-            if all(document.item(key)["state"] in ("done", "none") for key in document.sources):
+            if all(document.item(key)["state"] in ("done", "none") for key in document.sources) and not (document.owner.reader and document.owner.reader.workers):
                 return
             time.sleep(0.02)
         self.fail({key: document.item(key) for key in document.sources})
