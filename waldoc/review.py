@@ -278,10 +278,12 @@ class Document:
 
     def kept(self, key: str, item: dict) -> None:
         """A source was read: what was read is kept, unless another try may go better."""
-        if item["outcome"] not in AGAIN and TOMORROW not in (item["outcome"], item.get("without")) and not item.get("unreached"):
-            (self.folder / "sources").mkdir(exist_ok=True)
-            home.save(self.folder / "sources" / f"{key}.json", {**item, "cut": CUT})
-        self.changed()
+        try:
+            if item["outcome"] not in AGAIN and TOMORROW not in (item["outcome"], item.get("without")) and not item.get("unreached"):
+                (self.folder / "sources").mkdir(exist_ok=True)
+                home.save(self.folder / "sources" / f"{key}.json", {**item, "cut": CUT})
+        finally:
+            self.changed()
 
     def changed(self, layout: bool = False) -> None:
         with self.lock:

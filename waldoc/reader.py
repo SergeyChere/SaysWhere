@@ -15,6 +15,7 @@ that confirms the phrase is for the person to decide."""
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import re
 import threading
@@ -284,7 +285,8 @@ class Reader:
                 self.items[key] = item
                 if item["outcome"] in AGAIN or item.get("unreached"):
                     self._later(key, source, item)
-            self.keep(key, item)
+            with contextlib.suppress(Exception):  # the disk is full, say: what was read is known until waldoc stops, and the others go on
+                self.keep(key, item)
 
     def _later(self, key: str, source: dict, item: dict) -> None:
         self.tries[key] = self.tries.get(key, 0) + 1

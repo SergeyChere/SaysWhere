@@ -269,6 +269,22 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual([self.look(page, listed=False, agreed=agreed)["outcome"] for agreed in (False, True)], ["address", "read"])
         self.assertEqual(self.services.hits, [])
 
+    def test_a_disk_that_is_full(self):
+        """What was read cannot be kept, so it will be read again at the next start. It is known until then, and the sources
+        behind it have their turn."""
+        def full(key: str, item: dict) -> None:
+            raise OSError(28, "No space left on device")
+        reader = Reader(CONTACT, works=self.services.works(), web=near_web(), keep=full)
+        entry = "Peto R. Aspirin and stroke: a trial. J Neurol 2018. doi:10.1000/good"
+        with mock.patch("waldoc.reader.AT_ONCE", 2):
+            for n in range(6):
+                reader.want(f"source {n}", {"text": entry, "ids": identifiers(entry), "listed": True}, n)
+            until = time.monotonic() + 5
+            while time.monotonic() < until and (reader.workers or any(reader.known(f"source {n}")["state"] != "done" for n in range(6))):
+                time.sleep(0.01)
+        self.assertEqual([(reader.known(f"source {n}")["state"], reader.known(f"source {n}").get("part")) for n in range(6)], [("done", "full text")] * 6)
+        self.assertEqual(reader.workers, 0)
+
     def test_what_was_not_answered_is_asked_again(self):
         """By itself, a little later, three times at most; what is known so far stays on the screen until then."""
         self.services.failing = {"/crossref/": [403] * 2}
