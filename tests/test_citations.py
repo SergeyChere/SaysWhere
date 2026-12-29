@@ -403,6 +403,16 @@ class ListTests(unittest.TestCase):
         self.assertEqual([p["cites"] for p in parsed["phrases"]][-1], [1, 2])
 
 
+    def test_a_page_at_the_beginning_of_a_line(self):
+        """In a list without numbers "239." is the page on which a work stands, and begins no entry."""
+        listed = ["Berg, A., & Abs, P. (2010). A swarm for the best low tensors. J Test, 17(1),", ">239. doi:10.1000/a", "Doe, J. (2014). Medians and means in curved spaces. J Test, 24(3),", ">13. https://doi.org/10.1000/b",
+                  "Moor, P. (2009). Glass. J Test, 3, 1-9."]
+        pdf = make_pdf([[*column(["It helps (Doe, 2014), as was known (Berg & Abs, 2010; Moor, 2009)."], 54, 700), (54, 630, 12, "References"), *column(listed, 54, 600)]])
+        _, parsed = read("", "m.pdf", pdf)
+        self.assertEqual([(one["text"].split(",")[0], one["ids"].get("doi", ""), one["label"]) for one in parsed["sources"]], [("Berg", "10.1000/a", ""), ("Doe", "10.1000/b", ""), ("Moor", "", "")])
+        self.assertEqual(names("", name="m.pdf", data=pdf), ["Doe", "Berg", "Moor"])
+
+
 class PhraseTests(unittest.TestCase):
     def test_sentences(self):
         """A shortened word and an initial end no sentence; a citation after the full stop belongs to the sentence before it."""

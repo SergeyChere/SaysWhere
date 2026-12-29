@@ -937,7 +937,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
     out: list[tuple[str, list]] = []
     notes: list[tuple[str, tuple, int]] = []
     empty = ("", [])
-    references, following = False, 1  # whether the list has begun, and the next number of one whose numbers stand bare
+    references, following, plain = False, 1, False  # whether the list has begun, the next number of one whose numbers stand bare, and whether it has none
     size = title = 0.0  # of the letters of its entries, and of its heading
     before = None  # the line before: (left, whether it ran to the right edge of its column, size, right)
     unfinished = on = None  # a paragraph of the text that a figure or a table interrupted; and the one that goes on after it
@@ -997,6 +997,9 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
                 size = size or l.size
                 dash = out[-1][0][-1:] in "-\u2013" and bool(out[-1][0])
                 entry, unmarked = ENTRY.match(l.text) or LABELLED.match(l.text), bare(l.text, following)
+                plain = not (entry or unmarked) if before is None and not number else plain
+                if plain and entry and ENTRY.match(l.text) and (entry[1] or entry[2]) != "1":
+                    entry = None  # "239. doi:10.1000/a": the page on which the work stands
                 following = following + 1 if unmarked else 0 if entry and following == 1 else following
                 gap = lines[i - 1].base - l.base if parted and i > 0 and before is not None and near else 0.0
                 if gap > 0 and following == 1 and i not in linked:
