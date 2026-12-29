@@ -354,6 +354,20 @@ class ReviewTests(ReviewCase):
         self.assertNotIn("12.4", text)
         self.assertRaisesRegex(ValueError, "there are 1$", paper.measure)
 
+    def test_what_was_torn_apart(self):
+        """An older waldoc took half an entry for all of it, or two for one: what was said of it goes to the whole one, or to the first."""
+        for n, old in enumerate((TEXT.replace(" a trial. J Neurol 2018;5:1-9. doi:10.1000/good", ""), TEXT.replace("doi:10.1000/good\n2. ", "doi:10.1000/good "))):
+            self.assertNotEqual(old, TEXT)
+            read = review.documents.read
+            with mock.patch.object(review.documents, "read", lambda name, data: read(name, old.encode())):
+                paper = self.home.add("short.txt", (TEXT + "\n" * n).encode())  # another manuscript each time
+                self.answer(paper, "Aspirin lowers the risk", CONFIRMS)
+                was = self.check(paper, "Aspirin lowers the risk")[1]["source"]
+            again = self.begun().document(paper.id)
+            one = self.check(again, "Aspirin lowers the risk")[1]
+            self.assertNotEqual(one["source"], was)
+            self.assertEqual((again.state()["answers"].get(one["id"]), again.homeless()), (CONFIRMS, []))
+
     def test_what_is_read_otherwise_now(self):
         """A newer waldoc reads a few phrases and entries a little otherwise: a hyphen, a point, the edge of a table. What the
         person said of them goes over to the same ones; what fits none is told in the report."""

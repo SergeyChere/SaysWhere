@@ -72,7 +72,12 @@ def wrong_with(item: dict) -> list[str]:
 
 
 def closest(text: str, texts: dict[str, str]) -> str:
-    """The key of the text that is most like this one; "" if none is like enough."""
+    """The key of the text that is most like this one; "" if none is like enough. What was torn apart before, or was two in one,
+    goes to the only text in which it stands whole, or with which it begins."""
+    said = text.rstrip("-\u2010\u00ad ")
+    whole = [key for key, other in texts.items() if min(len(said), len(other)) > 25 and (said in other or said.startswith(other))]
+    if len(whole) == 1:
+        return whole[0]
     want, best = keys(text), (SAME, "")
     for key in sorted(texts, key=lambda key: -len(want & keys(texts[key])))[:5]:
         best = max(best, (difflib.SequenceMatcher(None, text[:2000], texts[key][:2000], autojunk=False).ratio(), key))
