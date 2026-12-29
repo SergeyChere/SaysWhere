@@ -75,6 +75,10 @@ class Server(ThreadingHTTPServer):
         except KeyError:
             return secrets.compare_digest(key.encode(), self.key.encode())
 
+    def handle_error(self, request, client_address) -> None:
+        """Tells a fault on the console, as the parent does; but it is none that a page was closed before its answer came."""
+        if not isinstance(sys.exception(), ConnectionError):
+            super().handle_error(request, client_address)
 
     def rest(self, step: float = 5.0, closed: float = 130.0, quiet: float = 600.0) -> None:
         """Stops when nobody needs it: two minutes after its page was closed, or when no page has asked for anything for ten. An

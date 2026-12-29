@@ -2,10 +2,12 @@
 # Copyright (C) 2026 The Minga contributors
 """A made-up manuscript, reviewed: against stand-ins of the services, through the window's own server."""
 
+import io
 import json
 import os
 import re
 import socket
+import struct
 import subprocess
 import sys
 import tempfile
@@ -670,6 +672,32 @@ class WindowTests(ReviewCase):
         with mock.patch.object(window, "MOST", 1000):
             status, body, _ = self.ask("/api/documents", large, name="a.txt")
         self.assertEqual((status, json.loads(body)["error"]), (413, "a file of 1 to 1,000 bytes, please"))
+
+    def test_a_browser_that_does_not_wait(self):
+        """A page that is closed says so, and its connection ends before the answer is there. That is no fault, and the console says
+        nothing of it; of a fault of the program it does."""
+        for fault in (None, RuntimeError("a fault of the program")):
+            asked, gone, ended = threading.Event(), threading.Event(), threading.Event()
+
+            def listed():
+                asked.set()
+                gone.wait(10)
+                if fault:
+                    raise fault
+                return []
+
+            def end(request):
+                type(self.server).shutdown_request(self.server, request)
+                ended.set()
+
+            with mock.patch.object(self.home, "listed", listed), mock.patch.object(self.server, "shutdown_request", end), mock.patch("sys.stderr", io.StringIO()) as said:
+                with socket.create_connection(self.server.server_address) as line:
+                    line.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("hh" if os.name == "nt" else "ii", 1, 0))  # nothing more is wanted of it
+                    line.sendall(f"GET /api/state HTTP/1.1\r\nHost: 127.0.0.1:{self.server.server_address[1]}\r\nCookie: {self.cookie}\r\n\r\n".encode())
+                    self.assertTrue(asked.wait(10))
+                gone.set()
+                self.assertTrue(ended.wait(10))
+            self.assertEqual(said.getvalue().splitlines()[-2:-1], ["RuntimeError: a fault of the program"] if fault else [], said.getvalue())
 
     def test_the_key(self):
         """Nobody on this computer gets an answer without the key of this start, not even its settings. The key opens the window
