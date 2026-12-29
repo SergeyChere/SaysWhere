@@ -73,6 +73,18 @@ class PdfTests(unittest.TestCase):
         reading = documents.read("a.pdf", make_pdf([lines]))
         self.assertEqual(reading.text.split("References\n")[1].strip().split("\n"), [f"{first} {second}" for first, second in entries])
 
+    def test_entries_parted_by_nothing_but_space(self):
+        """No line moved, every line full: the space between them alone tells."""
+        entries = [("Smith and Roe. Aspirin after a stroke, seen from the town where the first trial of all was held, a", "longer view of what the families said and ate in all the years, the Lancet and its supplement, 2010"),
+                   ("Roe and Poe. The nurses of the trial and the families that they called up twice a year, and what they", "were told when they did so in the winter and in the summer, Brain and its supplement, volume 7, 2012"),
+                   ("Lee and Kim. Soil and barley in the north of the country, where the winter is long and the summer is", "short, and what grows there all the same, from the Agronomy and its supplement, volume 3, 2014, 2015"),
+                   ("Zola and Kim. Sleep and what it does to those who sleep, seen from the bed and from the chair by it,", "in two small towns, with a view of the river, in Sleep and its supplement, volume 5, pages 1-9, 2016")]
+        lines, y = [(60, 740, 12, "References")], 710.0
+        for first, second in entries:
+            lines += [(60, y, 10, first), (60, y - 12, 10, second)]
+            y -= 32
+        self.assertEqual(documents.read("a.pdf", make_pdf([lines])).text.split("References\n")[1].strip().split("\n"), [f"{first} {second}" for first, second in entries])
+
     def test_a_pdf_in_two_columns(self):
         reading = documents.read("article.pdf", ARTICLE)
         self.assertEqual(reading.text.split("\n"), [

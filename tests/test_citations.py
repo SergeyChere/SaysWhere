@@ -93,6 +93,13 @@ class ListsTests(unittest.TestCase):
         self.assertEqual([c["found"] for c in parsed["cites"]], [[0], [1], [2], [3], [4], [5]])
 
 
+    def test_a_short_list_without_a_heading(self):
+        text = column(["Dark matter may be cold [1], or warm [2, 3]. We follow others here, and go on for", "a line or two, so that there is a text before the list of what was cited in it."], 60, 740, 12, 15)
+        listed = column([f"[{i}] A. Name{i}, B. Other, and C. Third, Phys. Rev. D {i}0, {i}23 (200{i})." for i in range(1, 4)], 60, 200, 9, 11)
+        reading, parsed = read("", "a.pdf", make_pdf([[*text, *listed]]))
+        self.assertEqual((reading.notes, [c["found"] for c in parsed["cites"]]), ([], [[0], [1], [2]]))
+
+
 class NumberTests(unittest.TestCase):
     def test_authors_and_addresses(self):
         """The raised numbers behind the authors' names and before their addresses are no citations."""

@@ -116,6 +116,8 @@ class ReviewTests(ReviewCase):
         self.assertEqual(paper.state()["pace"], {"answers": 2, "seconds": 63})
         i, one = self.check(paper, "Barley grows")
         paper.later(one["id"], True)
+        paper.later("another", True)
+        paper.later("another", False)
         self.assertEqual(paper.state()["later"], [one["id"]])
 
         text = report(paper)
@@ -223,6 +225,14 @@ class ReviewTests(ReviewCase):
             paper.give(walk, "", None, "scan.pdf", make_pdf([[]]))
         self.assertEqual(paper.checks(walk), [])
 
+    def test_an_abstract_alone(self):
+        paper = self.home.add("short.txt", b"Walking helps after a stroke [1].\n\nReferences\n\n1. Fox D. A study with nothing but an abstract. J Neurol 2013;10:1-9. doi:10.1000/abstract\n")
+        self.read(paper)
+        i, one = self.check(paper, "Walking helps")
+        self.assertEqual([paper.view(i, one["source"])[k] for k in ("part", "without")], ["abstract", "closed"])
+        self.answer(paper, "Walking helps", CONFIRMS, place=0)
+        self.assertIn("Only the abstract was read.", report(paper))
+
     def test_a_measurement(self):
         lines = "".join(f"Aspirin lowered the risk of stroke in town number {n} of the trial [1]. " for n in range(30))
         paper = self.home.add("many.txt", (lines + "\n\nReferences\n\n1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good\n").encode())
@@ -240,6 +250,7 @@ class ReviewTests(ReviewCase):
             self.assertEqual(alone[-1], "places" not in view)
             self.assertEqual(view["link"], "https://doi.org/10.1000/good")
             paper.answer({"phrase": i, "source": key, "answer": CONFIRMS if n else NOWHERE, "spent": 90 if alone[-1] else 30, "paused": 10, "worked": 20})
+            self.assertTrue(paper.view(i, key)["places"])  # once it is answered they may be seen
         self.assertEqual(alone, [alone[0], not alone[0]] * (review.MEASURED // 2))  # the two kinds take turns
         run = paper.measured()
         self.assertEqual((run["done"], run["next"], run["shown"]["median"], run["alone"]["median"], run["times"]), (20, "", 20.0, 80.0, 4.0))

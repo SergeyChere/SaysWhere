@@ -120,6 +120,14 @@ class WebTests(unittest.TestCase):
         self.assertTrue(len(times) == 3 and all(t2 - t1 >= 0.95 for t1, t2 in zip(times, times[1:])), times)
         self.assertNotIn("/x", slower.paths())  # nobody waits that long
 
+    def test_a_slow_site_rests_after_its_answer(self):
+        gate, times = Gate(0.1), []
+        for _ in range(3):
+            with gate():
+                times.append(time.monotonic())
+                time.sleep(0.15)
+        self.assertTrue(all(b - a >= 0.24 for a, b in zip(times, times[1:])), times)
+
     def test_a_rank_that_changes_while_waiting(self):
         gate, order, ranks = Gate(0.05), [], {n: float(n) for n in range(4)}
 

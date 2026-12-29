@@ -43,6 +43,7 @@ class PlaceTests(unittest.TestCase):
             self.assertEqual("\n".join(s["text"] for s in sentences).count(words) if words else 1, 1)
             self.assertTrue(not words or any(words in piece for piece in one["text"].split(GAP)))
             self.assertFalse(words.endswith("trial"))  # a word that touches what was left out is not whole on the page
+        self.assertEqual(jump(cut(f"Aspirin lowers the risk{GAP}. It is so."), 0, want), ":~:text=Aspirin%20lowers%20the")
 
     def test_a_file_that_the_person_gave(self):
         body = column(["Many people take small doses of aspirin every day, and their doc-", "tors do not agree on what the small doses do.", "",
@@ -60,6 +61,8 @@ class PlaceTests(unittest.TestCase):
         self.assertEqual(unquote(jump(item["sentences"], best["n"], keys("Aspirin lowers the risk of a first stroke"))), ":~:text=aspirin lowered the risk of a first")
         named = places("We thank aspirin", item["sentences"], on=pages_named(item["numbers"], "145"))
         self.assertEqual((named[0]["page"], named[0]["named"]), (0, True))
+        first = places("The small doses of aspirin lower the risk of a stroke", item["sentences"], on=pages_named(item["numbers"], "145"))[0]
+        self.assertEqual((first["page"], "named" in first), (0, True))  # though another page is closer to the phrase
         self.assertTrue(is_it(item, "Aspirin and stroke: a trial") and not is_it(item, "Soil acidity and the growth of barley"))
 
     def test_the_pages_that_the_author_names(self):
@@ -136,13 +139,14 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(started[2:], ["source 6"])  # though everybody is busy
         self.reader.forget("k7")
         self.reader.take("k5", {"state": "done", "outcome": "read"})  # given by hand meanwhile
+        self.reader.take("k1", {"state": "done", "outcome": "read", "where": "by hand"})  # though it is being read
         going.set()
         for _ in range(100):
-            if len(self.kept) == 6:
+            if len(self.kept) == 5:
                 break
             time.sleep(0.02)
         self.assertEqual(started[3:], ["source 2", "source 3", "source 4"])
-        self.assertEqual(sorted(self.kept), ["k0", "k1", "k2", "k3", "k4", "k6"])
+        self.assertEqual((sorted(self.kept), self.reader.known("k1")["where"]), (["k0", "k2", "k3", "k4", "k6"], "by hand"))
         self.assertEqual((self.reader.known("k0")["state"], self.reader.known("k7")["state"]), ("done", "none"))
 
     def test_one_source_that_breaks(self):
