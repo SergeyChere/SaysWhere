@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+name: release
+
+# A tag such as v0.2.0 makes the draft of a release, with a program for each system: each is built on that system and tried
+# there. Started by hand, it only builds and tries them. RELEASE.md says what a person does before and after.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "waldoc ${GITHUB_REF_NAME#v}" --generate-notes
+
+  build:
+    needs: draft
+    if: always() && (needs.draft.result == 'success' || needs.draft.result == 'skipped')
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15, macos-15-intel, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - if: github.ref_type == 'tag' # the tag and the program say the same version
+        run: test "v$(python -c 'import waldoc; print(waldoc.__version__)')" = "$GITHUB_REF_NAME"
+      - run: python -m pip install "pyinstaller>=6.11,<7" "pypdfium2>=5,<6" pillow
+      - run: python packaging/build.py
+      - run: python tests/built.py
+      - if: github.ref_type == 'tag' && !github.event.repository.private # GitHub then says from which code each file was built
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: "dist/waldoc-*"
+      - if: github.ref_type == 'tag'
+        run: gh release upload "$GITHUB_REF_NAME" dist/waldoc-* --repo "$GITHUB_REPOSITORY" --clobber

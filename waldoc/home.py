@@ -14,6 +14,7 @@ import sys
 import threading
 from pathlib import Path
 
+BUILT = bool(getattr(sys, "frozen", False))  # one program with Python inside (packaging/): it has its library
 NEEDS = "pypdfium2"
 VERSION = 5  # its major version
 
@@ -50,6 +51,8 @@ def settings() -> dict:
 def library() -> None:
     """The one library that waldoc needs, put into the person's folder at the first start, so that nothing else on the
     computer changes."""
+    if BUILT:
+        return
     own = folder() / "lib" / f"python{sys.version_info[0]}.{sys.version_info[1]}"
     if own.is_dir() and str(own) not in sys.path:
         sys.path.insert(0, str(own))

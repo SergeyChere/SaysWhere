@@ -5,7 +5,7 @@
     python3 tests/browser.py [FOLDER FOR PICTURES]
 
 Open a PDF, click a phrase, jump to a place of a web page and of a PDF and see that the words are there, answer, undo, put
-off, name a source by hand, give one as a file, measure, read the report. It needs playwright and Chrome, and a screen
+off, name a source by hand, give one as a file, measure, read the report, quit. It needs playwright and Chrome, and a screen
 (xvfb-run will do); it is no part of the unit tests."""
 
 from __future__ import annotations
@@ -47,7 +47,8 @@ def main(pictures: str) -> None:
                  "/news": (200, HTML, html("News", body="<p>People who walk every day live longer, a town says.</p>" + FILLER))})
     services = Services(site.base + "/open")
     server = make_server(Home(services.works(), near_web(interval=0.2)))
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    running = threading.Thread(target=server.serve_forever, daemon=True)
+    running.start()
     with sync_playwright() as play:
         chrome = play.chromium.launch_persistent_context(str(folder / "profile"), channel="chrome", headless=False, args=["--no-sandbox"], viewport={"width": 1366, "height": 768})
         page, faults = chrome.new_page(), []
@@ -219,9 +220,13 @@ def main(pictures: str) -> None:
         page.click("text=Look up all 3")
         until("!waiting().length")
         assert len(services.hits) == before + 3, services.paths()[before:]
+        page.click("text=Quit")
+        until("document.body.innerText.includes('waldoc is closed')")
+        running.join(5)
+        assert not running.is_alive(), "Quit did not stop it"
+        seen("closed")
         assert not faults, faults
         chrome.close()
-    server.shutdown()
 
 
 if __name__ == "__main__":

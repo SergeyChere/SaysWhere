@@ -76,6 +76,7 @@ ol.places .near { color: var(--soft); font-size: 14px; }
 .box { max-width: 640px; margin: 28px auto; padding: 20px 26px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
 .box label { display: block; margin: 10px 0; } .box label input { display: block; width: 100%; padding: 7px 9px; border: 1px solid #b9b8b0; border-radius: 6px; }
 .drop { border: 2px dashed #b9b8b0; border-radius: 10px; padding: 26px; text-align: center; } .drop.over, .over { border-color: var(--key); background: #eef4fb; }
+.about { max-width: 640px; margin: 0 auto 28px; padding: 0 26px; }
 .papers div { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--line); } .papers button.link { flex: 1; text-align: left; }
 #say { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #26261f; color: #fff; padding: 9px 16px; border-radius: 8px; max-width: 80vw; z-index: 9; }
 .banner { background: #fff6d6; border: 1px solid #e6d28a; border-radius: 8px; padding: 8px 12px; margin: 0 0 10px; }
@@ -132,11 +133,19 @@ const busy = () => Boolean(now.measure && now.measure.next);  // a measurement i
 const tried = (work) => async (...more) => { try { return await work(...more); } catch (error) { say(error.message, 9); } };
 const mine = (path) => `documents/${paper.id}${path}`;
 
-function locked() {  // the key of the window is made anew at every start of the program
-  clearTimeout(timer); paper = now = at = view = null;
+const quit = tried(async () => {
+  if (now && busy() && !confirm("Close waldoc in the middle of a measurement? It goes on when you open the manuscript again.")) return;
+  await ask("quit", {sure: true});
+  over("waldoc is closed", "What you answered and chose is kept. You can close this page; start waldoc again when you need it.");
+});
+function over(what, why) {  // nothing more can be done on this page
+  clearTimeout(timer); clearInterval(here); paper = now = at = view = null;
   $("top").replaceChildren(h("b", {}, "waldoc")); $("main").className = "start";
-  $("main").replaceChildren(h("div", {class: "box"}, h("h3", {}, "This window is locked"), h("p", {}, "It shows manuscripts under review, and other people may use this computer, " +
-    "so it opens with a key that only waldoc itself brings. Start waldoc once more, and it opens the window. Nothing of your work is lost.")));
+  $("main").replaceChildren(h("div", {class: "box"}, h("h3", {}, what), h("p", {}, why)));
+}
+function locked() {  // the key of the window is made anew at every start of the program
+  over("This window is locked", "It shows manuscripts under review, and other people may use this computer, " +
+    "so it opens with a key that only waldoc itself brings. Start waldoc once more, and it opens the window. Nothing of your work is lost.");
 }
 
 // ---- the first page: the e-mail and the key, the manuscripts --------------------------------------------------------
@@ -146,7 +155,7 @@ const start = tried(async () => {
   paper = now = at = view = null;
   document.title = "waldoc"; location.hash = "";
   const state = await ask("state");
-  $("top").replaceChildren(h("b", {}, "waldoc"), h("span", {class: "name"}, "Where's the quote?"));
+  $("top").replaceChildren(h("b", {}, "waldoc"), h("span", {class: "name"}, "Where's the quote?"), h("div", {class: "rest"}, h("button", {onclick: quit, title: "Stop waldoc; your work is kept"}, "Quit")));
   $("main").className = "start";
   const email = h("input", {type: "email", required: true, value: state.email, autocomplete: "email", id: "email"});
   const key = h("input", {type: "text", placeholder: state.key ? "kept; type another to change it" : "you can leave it out", autocomplete: "off", spellcheck: "false", id: "key"});
@@ -169,7 +178,8 @@ const start = tried(async () => {
       await ask(`documents/${one.id}/remove`, {sure: true}); await start();
     })}, "Remove")));
   const shelf = h("div", {class: "box"}, drop, papers.length && h("div", {class: "papers"}, h("h3", {}, "Manuscripts on this computer"), papers));
-  $("main").replaceChildren(...(state.email ? [shelf, settings] : [settings, shelf]));
+  $("main").replaceChildren(...(state.email ? [shelf, settings] : [settings, shelf]), h("p", {class: "note about"}, `waldoc ${state.version}, free software under AGPL-3.0: `,
+    h("a", {href: "https://github.com/SergeyChere/waldoc", ...away}, "github.com/SergeyChere/waldoc"), `. Your manuscripts and answers are in ${state.waldoc}.`));
 });
 const add = tried(async (file) => {
   say("Reading the file\u2026", 600);
@@ -442,7 +452,7 @@ function head() {
       `${pace.answers} checked in ${pace.seconds >= 600 ? 10 : Math.max(1, Math.round(pace.seconds / 60))} min`) : "",
     h("div", {class: "rest"}, h("button", {onclick: () => { side = side === "sources" ? "check" : "sources"; draw(); }}, side === "sources" ? "Back to the phrase" : "References"),
       h("button", {onclick: measure}, !now.measure ? "Measure" : busy() ? "Stop measuring" : "Close the result"),
-      h("a", {href: `/api/${mine("/report")}`, target: "_blank", rel: "noopener"}, h("button", {tabindex: "-1"}, "Report"))));
+      h("a", {href: `/api/${mine("/report")}`, target: "_blank", rel: "noopener"}, h("button", {tabindex: "-1"}, "Report")), h("button", {onclick: quit, title: "Stop waldoc; your work is kept"}, "Quit")));
 }
 function texts() {  // what was looked for and what was found are two things
   const kinds = [["full text", "full text"], ["abstract", "abstract"], ["web page", "web page"], ["no text", "no text"]].filter(([kind]) => now.texts[kind]).map(([kind, name]) => `${name} ${now.texts[kind]}`);
@@ -615,6 +625,8 @@ addEventListener("keydown", (e) => {
     Enter: () => { if (e.target.closest("button, a")) return false; const a = $("panel").querySelector("li.on a"); if (a) a.click(); }}[e.code.replace("Numpad", "Digit")];
   if (does && !(e.code.startsWith("Arrow") && !at) && does() !== false) e.preventDefault();
 });
+const here = setInterval(() => ask("here", {}).catch(() => {}), 45000);  // the page is open: a waldoc without a terminal stops when none is
+addEventListener("pagehide", () => navigator.sendBeacon("/api/here", new Blob(['{"closed": true}'], {type: "application/json"})));
 location.hash.length === 17 ? open(location.hash.slice(1)) : start();
 </script>
 </body>

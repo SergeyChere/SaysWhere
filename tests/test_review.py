@@ -577,13 +577,38 @@ class WindowTests(ReviewCase):
         start = [sys.executable, "-B", "-m", "waldoc", "--no-browser", "--port", port]
         with subprocess.Popen(start, stdout=subprocess.PIPE, text=True, cwd=Path(__file__).parent.parent) as first:
             try:
-                address = first.stdout.readline().strip().removesuffix(" (Ctrl+C stops it)")
+                address = first.stdout.readline().strip().removesuffix(" (Quit in the window stops it, or Ctrl+C here)")
                 self.assertRegex(address, rf"^waldoc is at http://127\.0\.0\.1:{port}/\?key=[\w-]{{43}}$")
                 again = subprocess.run(start, stdout=subprocess.PIPE, text=True, timeout=30, cwd=Path(__file__).parent.parent)
                 self.assertEqual((again.returncode, again.stdout.strip()), (0, address + " (open already)"))
                 self.assertEqual((home.folder() / "window.json").stat().st_mode & 0o77 if os.name != "nt" else 0, 0)
+                key = address.split("?key=")[1]
+                quit_ = urllib.request.Request(f"http://127.0.0.1:{port}/api/quit", b"{}", {"Content-Type": "application/json", "Cookie": f"waldoc-{port}={key}"})
+                with urllib.request.urlopen(quit_, timeout=10) as answer:
+                    self.assertEqual(answer.read(), b"{}")
+                self.assertEqual((first.wait(timeout=20), (home.folder() / "window.json").exists()), (0, False))
             finally:
                 first.terminate()
+
+    def test_nobody_needs_it(self):
+        """A waldoc without a terminal stops soon after its page was closed, or when no page asks for long; not while one does."""
+        post = lambda server, said: urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{server.server_address[1]}/api/here", said, {"Content-Type": "application/json", "Cookie": f"{server.cookie}={server.key}"}), timeout=5).close()  # noqa: E731
+        for said, stops in ((b'{"closed": true}', True), (b"{}", False)):
+            server = make_server(self.home)
+            running = threading.Thread(target=server.serve_forever, args=(0.02,), daemon=True)
+            running.start()
+            resting = threading.Thread(target=server.rest, args=(0.05, 0.2, 60.0), daemon=True)
+            resting.start()
+            post(server, said)
+            running.join(1.5)
+            self.assertEqual(running.is_alive(), not stops)
+            if not stops:
+                post(server, b'{"closed": true}')
+                post(server, b"{}")  # another page is open
+                running.join(1.0)
+                self.assertTrue(running.is_alive())
+                server.shutdown()
+            server.server_close()
 
     def test_nobody_else_may_ask(self):
         """Another site in the same browser, or a name that was pointed at this computer, gets nothing."""

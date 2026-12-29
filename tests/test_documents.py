@@ -38,7 +38,7 @@ ARTICLE = make_pdf([
     [(54, 760, 8, HEAD), (300, 30, 8, "1023")]
     + column(["Lee, D. (2019). A third rater. Methods Journal, 5, 100.",
               "Smith, J., Doe, K., & Roe, L. (2020). Videos and their", ">makers. Online Culture, 3, 40-55."], 54, 700)])
-TWO_ENTRIES = [(54, 640, 12, "References")] + column(["1. Doe J. Queens on a board. Journal of Boards 2001.",
+TWO_ENTRIES = [(54, 640, 12, "References")] + column(["1. Doe J. Lamps in a row. Journal of Lamps 2001.",
                                                       "2. Roe A. Bounds. Journal of Bounds 2002."], 54, 620)
 
 
@@ -214,11 +214,11 @@ class PdfTests(unittest.TestCase):
         """A PDF holds a mathematical letter or an emoji as a character beyond Unicode's first plane, and PDFium gives it in
         two halves: they are one character again, a mathematical letter is the plain one, a raised number after it is a
         power and no source, and half a character alone is replaced."""
-        pdf = make_pdf([column(["We show that the class ~{P} differs from ~{NP} on a board of",
-                                "~{n} queens.^{1} The bound ~{n}^{2} holds, and a sentence ends well~{!} Half",
+        pdf = make_pdf([column(["We show that the class ~{P} differs from ~{NP} on a row of",
+                                "~{n} lamps.^{1} The bound ~{n}^{2} holds, and a sentence ends well~{!} Half",
                                 "a letter~{?} stands in this one."], 54, 700) + TWO_ENTRIES])
-        self.assertEqual(documents.read("queens.pdf", pdf).text.split("\n")[0],
-                         "We show that the class P differs from NP on a board of n queens.[1] The bound n^2 holds, and a "
+        self.assertEqual(documents.read("lamps.pdf", pdf).text.split("\n")[0],
+                         "We show that the class P differs from NP on a row of n lamps.[1] The bound n^2 holds, and a "
                          "sentence ends well\U0001F600 Half a letter\ufffd stands in this one.")
 
     def test_a_power_is_not_the_number_of_a_source(self):

@@ -4,15 +4,26 @@ waldoc is a window for a peer reviewer. Open a manuscript (PDF, Word or text), c
 ten places of the cited paper that are closest to it; one more click opens the paper there. Whether the source bears the phrase
 out is for you to say: waldoc gives no verdicts, and there is no AI in it.
 
+![A manuscript, and beside it the places of the cited paper that are closest to a phrase](docs/check.png)
+
 ## Start
 
-It needs Python 3.11 or newer, on Windows or Linux, and a browser; Chrome jumps to a place in a PDF as well.
+Take the file for your system from the [releases](https://github.com/SergeyChere/waldoc/releases) and open it: the window appears
+in your browser, and nothing else is needed. The files are not signed yet, so your system will ask first. Windows: "More info",
+then "Run anyway". macOS: "Open Anyway" in System Settings, Privacy & Security. The file for Linux is an archive with one program.
+
+If there is no file for your system, it takes Python 3.11 or newer, on Windows, macOS or Linux:
 
     git clone https://github.com/SergeyChere/waldoc
     cd waldoc
     python -m waldoc          # on Windows a double click on waldoc.cmd does the same
 
-At the first start it puts the one library it needs (pypdfium2) into `~/.waldoc` and asks for two things:
+Then it puts the one library it needs (pypdfium2) into `~/.waldoc` at the first start.
+
+"Quit" at the top right stops waldoc. The program from the releases also stops by itself two minutes after its window was closed.
+Any browser will do; Chrome jumps to a place in a PDF as well.
+
+At the first start it asks for two things:
 
 - your e-mail, which signs the requests to Crossref, doi.org, Europe PMC, arXiv, OpenAlex and the sites of open papers;
 - a key of OpenAlex, free at <https://openalex.org/settings/api>. You can leave it out, but then open copies outside PubMed
@@ -20,6 +31,17 @@ At the first start it puts the one library it needs (pypdfium2) into `~/.waldoc`
   hundred a day.
 
 `python -m waldoc services` checks that all of them answer.
+
+## What it cannot do
+
+- It compares words, not meanings. The right sentence is among the ten places 63 times of 100, and a source in another language
+  than the manuscript shares no words with it.
+- It reads only what is open: PubMed Central, arXiv, the pages of open papers and the texts that OpenAlex keeps. A closed paper
+  you open yourself, or you give its file.
+- A scanned page is a picture to it, and an old Word file (.doc) it does not open. A table whose cells the file holds column by
+  column falls apart into paragraphs.
+- It takes some citations for something else, and something else for citations. The number at the top says how many it could not
+  tie to a source, and "References" which entries no citation was tied to.
 
 ## Check
 
@@ -44,7 +66,9 @@ it. A dotted frame is a citation that could not be tied to a source. You can cli
 name from the list, a DOI, an address, a title, or a file. "References" shows what is wrong with the entries themselves: a DOI
 that does not exist or leads to another work, a retraction; when a service does not answer, it says so and asks again. What was
 only not found stands apart from that: many books, reports and web sites are neither at Crossref nor at OpenAlex, and it says
-nothing against them. "Report" is your own answers, ready to print or to copy.
+nothing against them. "Report" is your own answers, ready to print or to copy:
+
+![The report: what is wrong with the references, what the source does not confirm, what was not looked at](docs/report.png)
 
 ## Measure
 
@@ -79,5 +103,8 @@ two.
 tests/latex.py` reads a manuscript in 44 layouts. `python -m waldoc corpus` measures, on 2,441 citations that people checked
 (Citation-Integrity, Sarol and others, 2024), how often a sentence that they marked is among the first 1, 3, 5, 10 and 20 places:
 24, 42, 50, 63 and 77 times of 100.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to change it, [SECURITY.md](SECURITY.md) how to report a hole, [RELEASE.md](RELEASE.md)
+how the files for the releases are made.
 
 waldoc began as a part of Minga. Licence: AGPL-3.0-only.

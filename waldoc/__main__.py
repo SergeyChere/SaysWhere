@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 
 if sys.version_info < (3, 11):
@@ -22,6 +23,9 @@ def main() -> int:
     parser.add_argument("--no-browser", action="store_true", help="only say the address")
     parser.add_argument("--version", action="version", version=f"waldoc {__version__}")
     args = parser.parse_args()
+    if home.BUILT and os.environ.pop("LD_LIBRARY_PATH", ""):  # on Linux the built program has libraries of its own, and the browser that it starts must not get them
+        if was := os.environ.pop("LD_LIBRARY_PATH_ORIG", ""):
+            os.environ["LD_LIBRARY_PATH"] = was
     home.library()
     if args.command == "corpus":
         from . import corpus

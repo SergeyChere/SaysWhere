@@ -9,14 +9,19 @@ page; and it lets nothing be kept in the browser's cache.
 Other people may have accounts on the same computer, and 127.0.0.1 is theirs as well. So the window opens with a key, made
 anew at every start: the address that opens it brings the key, a cookie keeps it, and without it there is no answer. The
 address for the browser holds a ticket instead, good for one opening, since the list of a computer's programs shows it to
-everybody while the browser starts. Where the system tells whose program is asking (Linux), nobody else's is answered."""
+everybody while the browser starts. Where the system tells whose program is asking (Linux), nobody else's is answered.
+
+The window has a button that stops waldoc. The built program (packaging/), which has no terminal, stops by itself as well, soon
+after its page was closed (Server.rest)."""
 
 from __future__ import annotations
 
 import json
 import os
 import secrets
+import sys
 import threading
+import time
 import urllib.request
 import webbrowser
 from http import HTTPStatus
@@ -24,7 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from . import documents, home
+from . import __version__, documents, home
 from .reader import PLACES
 from .report import report
 from .review import Home
@@ -45,6 +50,7 @@ class Server(ThreadingHTTPServer):
     def __init__(self, address: tuple, handler: type):
         super().__init__(address, handler)
         self.key, self.tickets = secrets.token_urlsafe(32), set()
+        self.asked, self.left = 0, False  # how many requests there were, and whether the last one said that the page was closed
         self.cookie = f"waldoc-{self.server_address[1]}"  # a browser sends the cookies of 127.0.0.1 to all its ports
 
     def ticket(self) -> str:
@@ -59,6 +65,17 @@ class Server(ThreadingHTTPServer):
             return True
         except KeyError:
             return secrets.compare_digest(key.encode(), self.key.encode())
+
+
+    def rest(self, step: float = 5.0, closed: float = 130.0, quiet: float = 600.0) -> None:
+        """Stops when nobody needs it: two minutes after its page was closed, or when no page has asked for anything for ten. An
+        open page asks every minute at least, also behind others. The time that the computer sleeps does not count."""
+        still = 0.0
+        while still < (closed if self.left else quiet):
+            before = self.asked
+            time.sleep(step)
+            still = still + step if self.asked == before else 0.0
+        self.shutdown()
 
 
 def whose(port: int, asked: int) -> int | None:
@@ -97,6 +114,7 @@ class Handler(BaseHTTPRequestHandler):
         """A request that this page made: its address is this computer's own, so that no web site's name was pointed here
         (DNS rebinding), and the browser names no other site as the one that asks. The page itself, which holds nothing, may
         be opened from anywhere (`at_the_door`)."""
+        self.server.asked, self.server.left = self.server.asked + 1, False
         host = (self.headers.get("Host") or "").strip().lower()
         origin, site = self.headers.get("Origin"), self.headers.get("Sec-Fetch-Site")
         return host.rsplit(":", 1)[0] in ("127.0.0.1", "localhost") and origin in (None, f"http://{host}") and \
@@ -156,7 +174,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"error": no[0]}, no[1])
         elif parts == ["api", "state"]:
             settings = home.settings()
-            self._json({"waldoc": str(home.folder()), "email": settings["email"], "key": bool(settings["openalex_key"]), "documents": self.owner.listed()})
+            self._json({"waldoc": str(home.folder()), "version": __version__, "email": settings["email"], "key": bool(settings["openalex_key"]), "documents": self.owner.listed()})
         else:
             self._answered(lambda: self._found(parts, query))
 
@@ -199,6 +217,12 @@ class Handler(BaseHTTPRequestHandler):
             return {}
         if parts == ["api", "ticket"]:
             return {"ticket": self.server.ticket()}
+        if parts == ["api", "here"]:  # an open page says so now and then, and once more when it is closed
+            self.server.left = bool(said.get("closed"))
+            return {}
+        if parts == ["api", "quit"]:
+            threading.Timer(0.3, self.server.shutdown).start()  # after the answer
+            return {}
         document = self.owner.document(parts[2]) if len(parts) == 4 and parts[:2] == ["api", "documents"] else None
         if not document:
             return None
@@ -246,9 +270,11 @@ def main(port: int, browser: bool) -> int:
         ticket, key = server.ticket(), server.key
         home.save(note, {"port": one, "key": key})
     address = f"http://127.0.0.1:{one}/?key="
-    print(f"waldoc is at {address}{key}" + (" (Ctrl+C stops it)" if server else " (open already)"), flush=True)
-    if browser and (os.name == "nt" or os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+    print(f"waldoc is at {address}{key}" + (" (Quit in the window stops it, or Ctrl+C here)" if server else " (open already)"), flush=True)
+    if browser and (os.name == "nt" or sys.platform == "darwin" or os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         threading.Timer(0.3, webbrowser.open, [address + ticket]).start()
+    if server and home.BUILT:
+        threading.Thread(target=server.rest, daemon=True).start()
     if server:
         try:
             server.serve_forever()
