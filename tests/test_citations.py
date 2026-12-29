@@ -482,6 +482,10 @@ class ListTests(unittest.TestCase):
         self.assertEqual([p["cites"] for p in parsed["phrases"]][-1], [1, 2])
 
 
+    def test_a_section_called_notes(self):
+        """Right before the list it is a part of the text, unless notes with numbers stand in it."""
+        self.assertEqual(names("It holds [1].\n\nNotes\nThe towns were asked by Roe et al. [17].\n" + NUMBERED.strip()), ["Author1", "Author17"])
+
     def test_a_page_at_the_beginning_of_a_line(self):
         """In a list without numbers "239." is the page on which a work stands, and begins no entry."""
         listed = ["Berg, A., & Abs, P. (2010). A swarm for the best low tensors. J Test, 17(1),", ">239. doi:10.1000/a", "Doe, J. (2014). Medians and means in curved spaces. J Test, 24(3),", ">13. https://doi.org/10.1000/b",

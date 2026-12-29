@@ -25,6 +25,7 @@ is a question to the person ("unsure"). "named" of an entry without any citation
 from __future__ import annotations
 
 import re
+from itertools import takewhile
 
 from .documents import AUTHOR, BARE, CELLS, ENTRY, HEADING, LABELLED, LEGEND, SAME, Reading, bare
 from .sentences import CITED, STARTERS, plainly, sentence_spans
@@ -384,7 +385,8 @@ class Parser:
         if firsts and not self.parts:
             self.one_list(lines, firsts[-1], True)
         first = firsts[0] if firsts else None
-        notes = next((i for i, (_, line) in enumerate(lines) if NOTES.match(line) and any(ENTRY.match(l) for _, l in lines[i + 1:i + 4])), None)
+        near = lambda i: takewhile(lambda one: not HEADING.match(one[1]), lines[i + 1:i + 4])  # noqa: E731
+        notes = next((i for i, (_, line) in enumerate(lines) if NOTES.match(line) and any(ENTRY.match(l) for _, l in near(i))), None)
         if notes is not None:
             stop = next((i for i in range(notes + 1, len(lines)) if HEADING.match(lines[i][1]) or (first is not None and i >= first)), len(lines))
             label = ""
