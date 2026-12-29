@@ -49,10 +49,17 @@ MONTHS = frozenset("january february march april may june july august september 
 NUMBER = r"(?<![\d.])\d{1,3}(?![\d]|\.\d)"
 DASH = r"\s*(?:[\u2013\u2014\u2212-]|--)\s*"
 # the place in the source that the author names: p. 45, pp. 45-47, with the Russian letters as well, : 45, Fig. 2, ch. 3
+PART_OF = r"(?:[A-Z]?\.?\d+(?:\w|\.\d)*(?:\(\w\))?|\(\d+\)|[A-Z]\b(?!\.)|[IVX]+\b)"  # 2, 2.1, 3b, 3(b), (4), A, A.2, IV
 PLACE = (r"(?:(?:pp?|pgs?|pages?|S|c|\u0441|\u0441\u0442\u0440)\.?\s*|:\s*)(?P<page>[A-Za-z]?\d+(?:" + DASH + r"[A-Za-z]?\d+)?)(?!\w)"
-         r"|(?:figs?|figures?|tables?|tab|secs?|sections?|ch|chap|chapters?|\u00a7+|eqs?|\u0440\u0438\u0441|\u0442\u0430\u0431\u043b|\u0433\u043b|\u0442|vol)\.?\s*[A-Z]?\d+\w*")
-IN_NUMBERS = re.compile(r"(?P<place>" + PLACE + r")|(?P<range>" + NUMBER + DASH + NUMBER + r")|(?P<number>" + NUMBER + r")"
-                        r"|(?P<between>[\s,;]+|and\b|&|\u0438\b)|(?P<other>.)", re.I | re.S)
+         r"|(?:figs|figures|tables|secs|sections|chapters|\u00a7\u00a7|eqs|equations|theorems|thms|lemmas|props|propositions|definitions|remarks|examples)\.?\s*" + PART_OF + r"(?:(?:\s*,\s*(?:and\s+)?|\s+(?:and|&)\s+|" + DASH + ")" + PART_OF + ")+"
+         r"|(?:figs?|figures?|tables?|tab|secs?|sections?|ch|chap|chapters?|\u00a7+|eqs?|equations?|app|appendix|theorems?|thms?|lemmas?|props?|propositions?|cor|corollary|defs?|definitions?|remarks?|examples?|algorithms?|"
+         r"\u0440\u0438\u0441|\u0442\u0430\u0431\u043b|\u0433\u043b|\u0442\u0435\u043e\u0440\u0435\u043c\u0430|\u043b\u0435\u043c\u043c\u0430|\u0442|vol)\.?\s*" + PART_OF)
+# words that stand beside the numbers of sources: "[1, see also 2]", "[3 and references therein]"
+ASIDE = (r"(?:(?:and|with)\s+)?(?:the\s+)?(?:other\s+)?(?:refs?\.?|references?)\s+(?:(?:cited|given)\s+)?(?:therein|within)|therein\b|(?:but\s+|and\s+)?(?:see|cf)\b\.?(?:\s+also\b)?|also\b|e\.\s?g\.|"
+         r"for\s+(?:an?\s+|more\s+)?(?:example|instance|reviews?|overviews?|surveys?|details?|proofs?)\b|in\s+press\b|among\s+others\b|"
+         r"\u0441\u043c\.(?:\s+\u0442\u0430\u043a\u0436\u0435)?|\u0442\u0430\u043a\u0436\u0435\b|\u0438\s+(?:\u0441\u0441\u044b\u043b\u043a\u0438|\u043b\u0438\u0442\u0435\u0440\u0430\u0442\u0443\u0440\u0430)\s+(?:\u0432\s+\u043d(?:\u0435\u0439|\u0438\u0445|\u0451\u043c)|\u0442\u0430\u043c)\b")
+IN_NUMBERS = re.compile(r"(?P<place>\(?\s*(?:" + PLACE + r")\s*\)?)|(?P<range>" + NUMBER + r"(?:" + DASH + r"|\s+(?:to|through)\s+)" + NUMBER + r")|(?P<number>" + NUMBER + r")"
+                        r"|(?P<between>[\s,;\u2013\u2014]+|" + ASIDE + r"|and\b|&|\u0438\b)|(?P<other>.)", re.I | re.S)
 LEADS = re.compile(r"^\s*(?:(?:see|also|e\.?\s?g\.?|i\.?\s?e\.?|cf\.?|refs?\.?|references?|in|as in|for (?:example|instance|review|a review),?|reviewed in|"
                    r"compare|but|adapted from|data from|from|\u0441\u043c\.?|\u0442\u0430\u043a\u0436\u0435|\u043d\u0430\u043f\u0440\.?|\u043d\u0430\u043f\u0440\u0438\u043c\u0435\u0440|\u0441\u0440\.?|\u0446\u0438\u0442\. \u043f\u043e|\u0434\u0438\u0432\.?|\u043f\u043e)[\s,:]+)+", re.I)
 SQUARE = re.compile(r"\[((?:[^\[\]\n]|\[[^\[\]\n]*\]){1,600})\]")
@@ -632,6 +639,9 @@ class Parser:
             add(*m.span(), "label", [{"found": self.checked([self.labels[inner.strip().lower()]], *m.span())}], closed=True)
             return
         items = self.numbers(said, shift)
+        first = re.match("(" + NUMBER + r")\s*[,;(]\D*[^\W\d_]{3}\D*$", said) if items is None and square and self.style == "square" else None
+        if first and first[1] in self.labels:
+            items = [{"found": [self.labels[first[1]]], "unsure": True}]  # "[3, which nobody has read since]"
         if items is not None and (raised and self.is_label(*m.span(), start) or square and not raised and not self.meant(said, m.start())):
             return
         if items is not None:
@@ -810,7 +820,7 @@ class Parser:
         return found
 
     def numbers(self, said: str, at: int) -> list[dict] | None:
-        """The numbered sources of "12", "1, 3", "7-9" or "12, p. 45"; None for anything else."""
+        """The numbered sources of "12", "1, 3", "7-9", "12, p. 45", "3, Theorem 2.1" or "1, see also 2"; None for anything else."""
         out: list[dict] = []
         for m in IN_NUMBERS.finditer(said):
             if m["other"]:
