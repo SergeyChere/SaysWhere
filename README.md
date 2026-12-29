@@ -96,7 +96,8 @@ would go to Crossref, and goes there only if you say so. The manuscript, its phr
 stay in `~/.waldoc`.
 
 The window is served to this computer alone, and it opens with a key made anew at every start, so that nobody else with an
-account on the computer can look into it. If it says that it is locked, start waldoc once more.
+account on the computer can look into it. Your own browsers get the key by themselves. If the window says that it is locked, the
+system has not said that the browser is yours: start waldoc once more, without stopping it.
 
 A web address that the manuscript itself gives may belong to its author, who would see that somebody reads it: waldoc opens it
 only when you say so. No site gets your e-mail, neither this one nor that of an open copy. robots.txt and TDMRep are kept to; a

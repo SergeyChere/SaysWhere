@@ -104,7 +104,7 @@ let walk = "new";      // what comes after an answer: "new", the next one withou
 let near = false, side = "check", typed = "";  // the neighbours of the picked place are shown; what the panel shows; the field
 let count = 10, seen = 0, sought = "", searched = [];  // the places asked for, the most that were shown, the words looked for in the whole source
 let idle = 0;          // of the time since the check was shown, how long nothing moved, pauses of more than three minutes
-let shownAt = 0, worked = 0, moved = performance.now(), paused = 0, pausedAt = 0, timer = 0, sayTimer = 0;
+let shownAt = 0, worked = 0, moved = performance.now(), paused = 0, pausedAt = 0, timer = 0, sayTimer = 0, knocking = 0;
 
 function h(tag, more, ...inside) {  // an element; text put into it is text, never markup
   const e = document.createElement(tag);
@@ -125,7 +125,10 @@ async function ask(path, body, name) {  // JSON from this computer's server; wit
   const how = {headers: {"X-Start": START, ...(body === undefined ? {} : file ? {"Content-Type": "application/octet-stream", "X-Name": encodeURIComponent(name)} : {"Content-Type": "application/json"})},
     ...(body === undefined ? {} : {method: "POST", body: file ? body : JSON.stringify(body)})};
   let answer;
-  try { answer = await fetch("/api/" + path, how); } catch { throw new Error("waldoc is not running: start it again, then reload this page"); }
+  try {
+    answer = await fetch("/api/" + path, how);
+    if (answer.status === 401) { await fetch("/"); answer = await fetch("/api/" + path, how); }  // the door gives the key of this start to the person's own browser
+  } catch { throw new Error("waldoc is not running: start it again, then reload this page"); }
   const said = await answer.json();
   if (answer.status === 401) locked();
   if (answer.status === 409) location.reload();  // waldoc was started anew, and its phrases may have other numbers now; the manuscript is opened again
@@ -147,9 +150,10 @@ function over(what, why) {  // nothing more can be done on this page
   $("top").replaceChildren(h("b", {}, LOGO)); $("main").className = "start";
   $("main").replaceChildren(h("div", {class: "box"}, h("h3", {}, what), h("p", {}, why)));
 }
-function locked() {  // the key of the window is made anew at every start of the program
-  over("This window is locked", "It shows manuscripts under review, and other people may use this computer, " +
-    "so it opens with a key that only waldoc itself brings. Start waldoc once more, and it opens the window. Nothing of your work is lost.");
+function locked() {  // the system does not say that this browser is the person's own
+  over("This window is locked", "It shows manuscripts under review, and other people may use this computer, so it opens with a key that only waldoc itself brings. " +
+    "Start waldoc once more, without stopping it: it opens the window, or says the address that does. Nothing of your work is lost.");
+  clearInterval(knocking); knocking = setInterval(() => fetch("/api/state").then((answer) => { if (answer.ok) location.reload(); }, () => {}), 3000);  // the key may come by another tab
 }
 
 // ---- the first page: the e-mail and the key, the manuscripts --------------------------------------------------------
