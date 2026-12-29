@@ -105,6 +105,9 @@ places were shown, and when.
     ├── lib                    pypdfium2, for a start from the source code
     └── corpus                 what python -m sayswhere corpus has downloaded
 
+The program was called waldoc until the end of 2026. At the first start under the new name its folder, `~/.waldoc`, gets the new
+name as well (`home.folder`), unless waldoc is still open: then SaysWhere says so and begins nothing beside it.
+
 To remove a manuscript is to remove its folder. Its answers stay, in `answers.jsonl`.
 
 ![A manuscript has phrases, citations and sources; a check is a phrase and one of its sources, and gets an answer](diagrams/data.svg)

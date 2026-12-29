@@ -25,7 +25,6 @@ import socketserver
 import sys
 import threading
 import time
-import urllib.request
 import webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -268,21 +267,11 @@ def make_server(owner: Home, port: int = 0) -> Server:
     return Server(("127.0.0.1", port), type("Bound", (Handler,), {"owner": owner}))
 
 
-def running(port: int, key: str) -> str:
-    """A ticket to the window that is open already, from the note of it in the person's folder; "" if nobody answers to it."""
-    request = urllib.request.Request(f"http://127.0.0.1:{port}/api/ticket", b"{}", {"Content-Type": "application/json", "Cookie": f"sayswhere-{port}={key}"})
-    try:
-        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=2) as answer:
-            return str(json.loads(answer.read())["ticket"])
-    except (OSError, ValueError, KeyError, TypeError):
-        return ""
-
-
 def main(port: int, browser: bool) -> int:
     server, note = None, home.folder() / "window.json"  # where the window is and its key, for the next start
     was = home.load(note, {})
     one = was.get("port", 0)
-    ticket, key = running(one, was.get("key", "")) if one and port in (0, one) else "", was.get("key", "")
+    ticket, key = home.running(one, was.get("key", "")) if one and port in (0, one) else "", was.get("key", "")
     if not ticket:
         for one in [port] if port else range(PORT, PORT + 20):
             try:

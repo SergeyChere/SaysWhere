@@ -12,6 +12,7 @@ import os
 import subprocess
 import sys
 import threading
+import urllib.request
 from pathlib import Path
 
 BUILT = bool(getattr(sys, "frozen", False))  # one program with Python inside (packaging/): it has its library
@@ -20,10 +21,39 @@ VERSION = 5  # its major version
 
 
 def folder() -> Path:
-    path = Path(os.environ.get("SAYSWHERE_HOME") or Path.home() / ".sayswhere")
+    named = os.environ.get("SAYSWHERE_HOME")
+    path, old = Path(named or Path.home() / ".sayswhere"), Path.home() / ".waldoc"
+    if not path.is_dir() and not named and old.is_dir():
+        _take_over(old, path)
     if not path.is_dir():
         path.mkdir(parents=True, mode=0o700)  # nobody else on this computer needs to look into it
     return path
+
+
+def _take_over(old: Path, new: Path) -> None:
+    """The folder of the time when the program was called waldoc, until the end of 2026, gets the new name, with the manuscripts, the
+    answers and the settings in it. Not while that program is open, which would go on writing under the old name; and nothing is
+    begun beside it, for the person would take their work for lost."""
+    note = load(old / "window.json", {})
+    if running(note.get("port") or 0, note.get("key") or "", "waldoc"):
+        why = "waldoc is still open. Press Quit in its window, or Ctrl+C where it was started"
+    else:
+        try:
+            old.rename(new)
+            return
+        except OSError as error:
+            why = f"the folder cannot be renamed ({error}). Close waldoc, if it is open, and whatever else shows that folder or a file in it"
+    raise SystemExit(f"SaysWhere was called waldoc before. Your manuscripts and answers, in {old}, come along, but {why}; then start SaysWhere once more.")
+
+
+def running(port: int, key: str, name: str = "sayswhere") -> str:
+    """A ticket to the window that is open already, from the note of it in the person's folder; "" if nobody answers to it."""
+    request = urllib.request.Request(f"http://127.0.0.1:{port}/api/ticket", b"{}", {"Content-Type": "application/json", "Cookie": f"{name}-{port}={key}"})
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=2) as answer:
+            return str(json.loads(answer.read())["ticket"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return ""
 
 
 def load(path: Path, default):
