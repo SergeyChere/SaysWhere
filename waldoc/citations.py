@@ -32,7 +32,7 @@ from .works import identifiers
 
 YEAR = re.compile(r"(?<![\w.:/-])((?:1[6-9]|20)\d\d)([a-z](?![a-z]))?(?![\d/])")
 UP = "A-Z\u00c0-\u00d6\u00d8-\u00de\u0100-\u017f\u0410-\u042f\u0401\u0404\u0406\u0407\u0490"  # the capitals names begin with
-ET_AL = r"(?:et\.?\s+al\b\.?|and\s+(?:colleagues|others|co-?workers|co-?authors)|\u0438\s+(?:\u0434\u0440|\u0441\u043e\u0430\u0432\u0442)\b\.?|\u0442\u0430\s+(?:\u0456\u043d|\u0441\u043f\u0456\u0432\u0430\u0432\u0442)\b\.?)"
+ET_AL = r"(?:et\.?\s+al\b\.?|(?:and|&)\s+(?:colleagues|others|co-?workers|co-?authors)|\u0438\s+(?:\u0434\u0440|\u0441\u043e\u0430\u0432\u0442)\b\.?|\u0442\u0430\s+(?:\u0456\u043d|\u0441\u043f\u0456\u0432\u0430\u0432\u0442)\b\.?)"
 AND = {"and", "&", "\u0438", "\u0442\u0430", "et", "und", "y", "with"}
 PARTICLES = {"van", "von", "de", "der", "den", "del", "della", "di", "da", "dos", "das", "du", "la", "le", "ten", "ter", "el", "al", "bin",
              "ibn", "af", "av", "zu", "zur", "zum", "'t", "\u2019t", "vande", "vander", "\u0444\u043e\u043d", "\u0432\u0430\u043d", "\u0434\u0435"}
@@ -116,7 +116,7 @@ def names_that_are_words(entry: str) -> set[str]:
     """The names of an entry's authors that are words of the language as well: "He K, Zhang X", "T. Will". Its initials tell."""
     end = re.search(r"(?<![" + UP + r"])\.\s|\(|[\"\u201c]", entry[:400])  # where the authors end: a stop that no initial has
     names = {a or b for a, b in BESIDE.findall(entry[:end.start() + 1 if end else 400])}
-    return {name for name in names if name.lower() in NOT_NAMES and name.lower() != "in"}
+    return {name for name in names if name.lower() in NOT_NAMES | PARTICLES and name.lower() != "in"}
 
 
 def names_before(text: str, stop: int, start: int = 0, known: frozenset | set = frozenset()) -> list[tuple[str, int, int]]:
@@ -134,7 +134,7 @@ def names_before(text: str, stop: int, start: int = 0, known: frozenset | set = 
             if not taken or (word == "," and held and held[-1].group() == ","):
                 break
             held.append(token)
-        elif word.lower() in SMALL:
+        elif word.lower() in SMALL and not (word in known and not taken):
             if not taken:
                 break
             if word.lower() in PARTICLES and not held:
@@ -157,6 +157,10 @@ def names_before(text: str, stop: int, start: int = 0, known: frozenset | set = 
     return [(" ".join(w.group() for w in name), start + name[0].start(), start + name[-1].end()) for name in full or names[:1]]
 
 
+def in_words(text: str) -> str:
+    return " ".join(re.findall(r"\w+", plainly(text)))
+
+
 def acronym(words: list[str]) -> str:
     return "".join(w[0] for w in words if w[:1].isupper()).lower()
 
@@ -168,6 +172,7 @@ class Source:
         self.text = text
         self.words = [(m.group(), text[m.end():m.end() + 1]) for m in re.finditer(r"[^\W_]['\u2019\w.-]*", text[:600])]
         self.years = {(m[1], m[2] or "") for m in YEAR.finditer(text)}
+        self.said = in_words(text[:300])
         first = re.search(r"\(((?:1[6-9]|20)\d\d)[a-z]?\)|[,.;]\s*((?:1[6-9]|20)\d\d)[a-z]?\s*(?:[;.,:)]|$)", text)
         self.year = (first[1] or first[2]) if first else ""
 
@@ -189,7 +194,7 @@ class Source:
         until = re.match(r"[^,;:(\"\u201c]{3,60}?(?=[,;(]|\s+(?:and|&)\s)", self.text)  # "Anna B. Smith, Carl Roe": the given name goes first
         last = re.findall(r"[" + UP + r"][\w'\u2019-]{2,}", until.group()) if until and re.search(r"\b[" + UP + r"]\.", until.group()) else []
         capitals = [word for word in out if word.isupper() and len(word) > 2]
-        while out and out[-1].lower() in SMALL:
+        while len(out) > 1 and out[-1].lower() in SMALL:  # but "Das, S." and "Van, T." are names
             out.pop()
         return list(dict.fromkeys(name for name in (" ".join(out), *last[-1:], *capitals[:1]) if len(name) > 1 and name.lower() not in ("the", "a", "an", "in")))
 
@@ -266,14 +271,15 @@ class Parser:
             if n in tied:
                 continue
             for name in entry.called():
-                word = name in self.words_and_names  # "He" alone says nothing; "He et al.", "He and Li" and "He (" do
-                after = r"(?=\s+(?:" + ET_AL + r"|and\b|&)|\s*\()" if word else r"(?!\w)"
+                word = name in self.words_and_names  # "He" alone says nothing; "He et al.", "He and Li", "He, Li, and" and "He (" do
+                after = r"(?=\s+(?:" + ET_AL + r"|and\b|&)|,\s+[" + UP + r"][\w'\u2019-]+,|\s*\()" if word else r"(?!\w)"
                 said = re.compile(r"(?<!\w)" + re.escape(name).replace(r"\ ", r"\s+") + after)
                 places = [m for m in said.finditer(self.text, 0, self.reading.end) if not any(a <= m.start() < b for a, b in self.theirs)]
                 if places and "named" not in self.sources[n]:
                     self.sources[n]["named"] = places[0].start()
+                dated = r"(?<!\d)(?:" + (entry.year or "|".join(y for y, _ in entry.years) or "(?!)") + r")[a-z]?(?!\d)"
                 for m in places:
-                    near = re.compile(r"(?:(?![)\];]|[.!?]\s+[" + UP + r"])[\s\S]){0,80}?(?<!\d)(" + (entry.year or "|".join(y for y, _ in entry.years) or "(?!)") + r")[a-z]?(?!\d)").match(self.text, m.end())
+                    near = re.compile(r"(?:\[[^\[\]\d]+\]|(?![)\];]|[.!?]\s+[" + UP + r"])[\s\S]){0,80}?" + dated).match(self.text, m.end())
                     if near:
                         end = near.end()
                         if self.text.count("(", m.start(), end) > self.text.count(")", m.start(), end):
@@ -307,7 +313,7 @@ class Parser:
     def asked(self, n: int, a: int, b: int, mark: int = 0) -> None:
         """A question whether a piece of the text cites an entry, unless a citation there has its source, or, of a raised number,
         where it stands (`mark`): the word before it may be a link to an address."""
-        there = [one for one in self.cites if one["span"][0] < b and max(a, mark) < one["span"][1]]
+        there = [one for one in self.cites if one["at"][0] < b and max(a, mark) < one["at"][1]]
         for one in there:
             if not one["found"]:
                 one.update(found=[n], unsure=True)
@@ -693,8 +699,8 @@ class Parser:
         undated = UNDATED.search(part)
         if not years and undated:
             names = names_before(part, undated.start(), 0, self.words_and_names)
-            fit = [n for n, one in enumerate(self.known) if names and UNDATED.search(one.text) and one.begins_with(names[0][0])]
-            return [{"found": fit, "at": (at, at + len(part))}] if names else []
+            fit = [n for n, one in enumerate(self.known) if names and UNDATED.search(one.text) and one.begins_with(names[0][0])] or self.word_for_word(part[:undated.start()])
+            return [{"found": fit, "at": (at, at + len(part))}] if names or fit else []
         out: list[dict] = []
         looks, stop, last = False, 0, []
         for i, year in enumerate(years):
@@ -712,9 +718,18 @@ class Parser:
             stop = until
         if any(item["found"] for item in out):
             return out
+        if years and (fit := self.word_for_word(part[:years[-1].start()], years[-1][1], years[-1][2] or "")):
+            return [{"found": fit, "at": (at, at + len(part))}]
         if describes(part):
             return [{"found": [self.source(part)], "at": (at, at + len(part))}]
         return out if looks or self.names_without_commas() else []
+
+    def word_for_word(self, said: str, year: str = "", letter: str = "") -> list[int]:
+        """The entries that begin with these very words and have this year, or none: "The pandas development team, 2020",
+        "pysam, 2018b"."""
+        said = in_words(said)
+        fit = [n for n, one in enumerate(self.known) if len(said) > 3 and f"{one.said} ".startswith(f"{said} ") and (any(y == year for y, _ in one.years) if year else UNDATED.search(one.text))]
+        return [n for n in fit if (year, letter) in self.known[n].years] or fit
 
     def names_without_commas(self) -> bool:
         """Whether this text has cited "(Smith 2020)" before, a name and a year with nothing between: then another such pair

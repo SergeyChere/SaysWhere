@@ -251,6 +251,19 @@ class NameTests(unittest.TestCase):
             self.assertEqual(names(written + listed), want, written)
 
 
+    def test_one_of_several_sources_in_brackets(self):
+        """None is dropped because the others were found: names that are small words as well, names that are words, "& others", and
+        what only the list tells to be a name."""
+        listed = ("\n\nReferences\n\nA small tool - a java library. (n.d.). https://example.org/a\nDas, S. P. (2004). Theory of glass. J Test, 5, 1-9.\nJones, E., Olip, T., & others. (n.d.). A toolbox. https://example.org/b\n"
+                  "Moor, P. (2009). Glass. J Test, 3, 1-9.\npyread. (2018a). A tool. https://example.org/c\npyread. (2018b). Its issues. https://example.org/d\nThe tables development team. (2020). Tables. https://example.org/e\n"
+                  "Second, S., Olip, T., & Poe, E. (2011). Goats. J Test, 6, 1-9.\nStone, K. (2019). Curves. J Test, 1, 2-3.\nvan der Berg, P., & Das, K. (2012). Sleep. J Test, 3, 1-9.\n")
+        for written, want in (("Moor, 2009; Das, 2004", ["Moor", "Das"]), ("Das, 2004", ["Das"]), ("van der Berg & Das, 2012; Moor, 2009", ["van", "Moor"]), ("Moor, 2009; The tables development team, 2020", ["Moor", "The"]),
+                              ("see The tables development team, 2020", ["The"]), ("Jones, Olip, & others, n.d.", ["Jones"]), ("pyread, 2018b", ["pyread"]), ("A small tool - a Java library, n.d.", ["A"]),
+                              ("Moor, 2009; in the winter of 2018", ["Moor"]), ("in the winter, 2018", []), ("Moor, 2009; the curves that Stone drew in 2019", ["Moor", "unsure: Stone"]),
+                              ("Moor, 2009; Second, Olip, & [Poe], 2011", ["Moor", "unsure: Second"])):
+            self.assertEqual(names(f"It is so ({written})." + listed), want, written)
+
+
 class HereTests(unittest.TestCase):
     """Sources described where they are cited."""
 
