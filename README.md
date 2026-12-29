@@ -36,8 +36,9 @@ At the first start it asks for two things:
 
 ## What it cannot do
 
-- It compares words, not meanings. The right sentence is among the ten places 63 times of 100, and a source in another language
-  than the manuscript shares no words with it.
+- It compares words, not meanings. The right sentence is among the ten places 63 times of 100, and only 55 times where the
+  manuscript has its source wrong, which is where you need it most. A source in another language than the manuscript shares no
+  words with it.
 - It reads only what is open: PubMed Central, arXiv, the pages of open papers and the texts that OpenAlex keeps. A closed paper
   you open yourself, or you give its file.
 - A scanned page is a picture to it, and an old Word file (.doc) it does not open. A table whose cells the file holds column by
@@ -52,9 +53,9 @@ sources: `1` this place confirms it, `2` the source does not, `3` the place is n
 `L` puts a phrase off. The arrows pick a place, `Enter` opens the paper there, `C` shows the sentences around it. A row of a
 table is one phrase, shown with the head of its table; numbers that stand there without a word are no check.
 
-The right sentence is among the ten places 63 times of 100, and among twenty 77 times. So before you press `3`, `M` shows ten
-more and `F` finds words of your own in the whole text of the source. The report says how far it was looked for, never that the
-source has no such place.
+The right sentence is among the ten places 63 times of 100 (55 times where the manuscript has its source wrong), and among twenty
+77 times. So before you press `3`, `M` shows ten more and `F` finds words of your own in the whole text of the source. The report
+says how far it was looked for, never that the source has no such place.
 
 Two hints may stand there; they compare words, and the answer is yours. "Cites another work": the place itself carries a
 reference, so the finding may be taken from there; the report says so beside what you confirmed. "The source may be about
@@ -104,7 +105,8 @@ two. What a site says to the crawlers that train AI is not said to waldoc, which
 `python -m unittest` takes seconds and no network; `python tests/browser.py` walks the reviewer's way in Chrome; `python
 tests/latex.py` reads a manuscript in 44 layouts and a table in 20. `python -m waldoc corpus` measures, on 2,441 citations that people checked
 (Citation-Integrity, Sarol and others, 2024), how often a sentence that they marked is among the first 1, 3, 5, 10 and 20 places:
-24, 42, 50, 63 and 77 times of 100.
+24, 42, 50, 63 and 77 times of 100. Among the first ten it is 66 times of 100 for a citation that is true to its source, 55 for one
+with an error, and 44 for one that says the opposite of its source.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to change it, [SECURITY.md](SECURITY.md) how to report a hole, [RELEASE.md](RELEASE.md)
 how the files for the releases are made.
