@@ -19,7 +19,7 @@ from .sentences import GAP, REF
 FORMULA = GAP + "\u2026" + GAP  # what stands for a formula that is longer than TYPED characters, or has no plain way to be typed
 TYPED = 40
 SIGNS = {"leq": "\u2264", "le": "\u2264", "leqslant": "\u2264", "geq": "\u2265", "ge": "\u2265", "geqslant": "\u2265", "neq": "\u2260", "ne": "\u2260", "approx": "\u2248", "times": "\u00d7",
-         "cdot": "\u00b7", "pm": "\u00b1", "sim": "~", "to": "\u2192", "rightarrow": "\u2192", "infty": "\u221e", "in": "\u2208", "ldots": "\u2026", "dots": "\u2026", "cdots": "\u2026", "alpha": "\u03b1", "beta": "\u03b2",
+         "cdot": "\u00b7", "pm": "\u00b1", "sim": "\u223c", "to": "\u2192", "rightarrow": "\u2192", "infty": "\u221e", "in": "\u2208", "ldots": "\u2026", "dots": "\u2026", "cdots": "\u2026", "alpha": "\u03b1", "beta": "\u03b2",
          "gamma": "\u03b3", "delta": "\u03b4", "epsilon": "\u03b5", "varepsilon": "\u03b5", "lambda": "\u03bb", "mu": "\u03bc", "pi": "\u03c0", "rho": "\u03c1", "sigma": "\u03c3", "tau": "\u03c4", "chi": "\u03c7", "omega": "\u03c9",
          "theta": "\u03b8", "phi": "\u03c6", "varphi": "\u03c6", "Delta": "\u0394", "Omega": "\u03a9", "Theta": "\u0398", "degree": "\u00b0", "circ": "\u00b0", "sqrt": "\u221a", "sum": "\u2211", "prod": "\u220f", "int": "\u222b"}
 # What a page marks as no text of its own: its list of references, by LaTeXML (arXiv) or in DPUB-ARIA, and a command of LaTeX
@@ -41,13 +41,13 @@ def typed(tex: str) -> str:
     tex = re.sub(r"\\[tdc]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}", r"\1/\2", tex)
     tex = re.sub(r"\\([A-Za-z]+)", lambda m: SIGNS.get(m[1]) or (f" {m[1]} " if m[1] in ("log", "ln", "exp", "min", "max", "sin", "cos", "tan", "Pr", "mod") else "\0"), tex)
     tex = re.sub(r"([_^])\{([^{}]*)\}", r"\1(\2)", tex.replace("\\%", "%").replace("\\{", "(").replace("\\}", ")"))
-    return in_a_line(re.sub(r"[{}$]|~", " ", tex))
+    return in_a_line(re.sub(r"[{}$]|~", " ", tex).replace("^(\u00b0)", "\u00b0").replace("^\u00b0", "\u00b0"))
 
 
 def in_a_line(said: str) -> str:
     """A formula that was typed, its spaces put right, with a gap on either side; FORMULA for one that is long, or has a part that
     no line holds: "\\0", or what is left of LaTeX."""
-    said = re.sub(r"\s*([=<>+\u2264\u2265\u2248\u00d7\u00b1/^_-])\s*|(?<=[(\[])\s+|\s+(?=[)\],])", r"\1", " ".join(said.split()))
+    said = re.sub(r"\s*([=<>+\u2260\u2264\u2265\u2248\u223c\u00d7\u00b1/^_-])\s*|(?<=[(\[])\s+|\s+(?=[)\],])", r"\1", " ".join(said.split()))
     return GAP + said + GAP if 0 < len(said) <= TYPED and not re.search(r"[\\\0&]", said) else FORMULA
 
 
@@ -69,7 +69,7 @@ class _Parser(HTMLParser):
         if self._away:
             self._away += tag == self._of
             return
-        if APART & {*a.get("class", "").split(), a.get("role", "")}:
+        if APART & {*a.get("class", "").split(), a.get("role", "")} and tag not in _EMPTY:
             self._away, self._of = 1, tag
             self.parts.append(GAP)
             return
@@ -112,16 +112,16 @@ class _Parser(HTMLParser):
             self._in_title = False
         if tag in _SKIP and self._skip:
             self._skip -= 1
-            if tag == "math" and self._math and not self._skip:
-                tex = self._math["said"] or self._math["tex"]
-                self.parts.append(typed(tex) if tex else in_a_line(self._math["letters"]))
-                self._math = None
+            if tag == "math" and self._math:
+                tex, letters, self._math = self._math["said"] or self._math["tex"], self._math["letters"], None
+                if not self._skip:
+                    self.parts.append(typed(tex) if tex else in_a_line(letters))
             return
         if tag == "a":
             self._link = False
         if tag == "sup" and self._sup is not None:
             above = "".join(self.parts[self._sup:]).strip().strip("[]()")
-            mark = raised("".join(self.parts[:self._sup][-3:]), above)
+            mark = raised("".join(self.parts[max(0, self._sup - 3):self._sup]), above)
             if mark != above:  # a power stays, the number of a reference goes
                 self.parts[self._sup:] = [GAP + mark + GAP if mark.startswith("^") else REF]
             self._sup = None
@@ -168,6 +168,7 @@ class _Parser(HTMLParser):
 
 
 _HEADS = {"h1", "h2", "h3", "h4", "h5", "h6"}
+_EMPTY = {"img", "br", "hr", "input", "link", "source", "wbr", "col", "area", "embed", "track", "base", "meta"}  # tags that nothing closes
 _STACKED = {"msup", "msub", "msubsup", "mfrac", "msqrt", "mroot", "munder", "mover", "munderover", "mtable"}  # what is not written in one line
 
 

@@ -38,7 +38,7 @@ class PageTests(unittest.TestCase):
     def test_formulas(self):
         """A short one stays, as its author typed it or in its letters; a long one, or one of several storeys, is a gap."""
         for tex, said in (("0.5n", "0.5n"), (r"\frac{1}{2}n", "1/2n"), (r"n^{2}", "n^2"), (r"2^{n-1}", "2^(n-1)"), (r"O(n\log n)", "O(n log n)"), (r"\left(1-\frac{1}{e}\right)", "(1-1/e)"), (r"p\leq 0.05", "p\u22640.05"),
-                          (r"95\%", "95%"), (r"\mathcal{O}(n^{3})", "O(n^3)"), (r"\hat{x}", "\u2026"), (r"\sum_{i=1}^{n}\binom{n}{i}x_{i}^{2}\geq\prod_{j}y_{j}", "\u2026"), (r"\begin{cases}1&x\end{cases}", "\u2026"), ("x+" * 30, "\u2026")):
+                          (r"95\%", "95%"), (r"90^{\circ}", "90\u00b0"), (r"n\sim 5", "n\u223c5"), (r"\mathcal{O}(n^{3})", "O(n^3)"), (r"\hat{x}", "\u2026"), (r"\sum_{i=1}^{n}\binom{n}{i}x_{i}^{2}\geq\prod_{j}y_{j}", "\u2026"), (r"\begin{cases}1&x\end{cases}", "\u2026"), ("x+" * 30, "\u2026")):
             self.assertEqual(typed(tex), GAP + said + GAP, tex)
             for page in (f'<p>It is <math alttext="{escape(tex)}"><mi>x</mi></math> here.</p>', f'<p>It is <math><semantics><mi>x</mi><annotation encoding="application/x-tex">{escape(tex)}</annotation></semantics></math> here.</p>'):
                 self.assertEqual(parse_html(page).text.replace(GAP, ""), f"It is {said} here.", page)
@@ -54,6 +54,7 @@ class PageTests(unittest.TestCase):
             page = parse_html(f"<html><body>{menu}{text}<p>See <span class='ltx_ERROR undefined'>\\Cref</span> for it.</p>{part}<h2>Appendix</h2><p>The appendix says more.</p></body></html>")
             said = [line for line in page.text.replace(GAP, "").split("\n") if line and line != "References"]
             self.assertEqual(said, ["Barley grows slowly in the cold of the north [1].", "See for it.", "Appendix", "The appendix says more."], part)
+        self.assertIn("The rest.", parse_html("<p>A picture <img class='ltx_ERROR' src='x'> here.</p><p>The rest.</p>").text)
         self.assertIn("We asked the farmers.", parse_html("<h2>Sources</h2><p>We asked the farmers.</p><p>They told us in 2015.</p><p>It was cold.</p>").text)
 
     def test_robots_and_tdm_rules(self):

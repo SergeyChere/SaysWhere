@@ -36,7 +36,7 @@ from xml.sax.saxutils import escape
 
 from .documents import raised
 from .fetch import Gate, agent
-from .page import FORMULA, in_a_line, tidied, typed
+from .page import in_a_line, tidied, typed
 from .sentences import GAP, REF, plainly
 
 DOI = re.compile(r"\b(10\.\d{4,9}/[^\s\"<>\u201d\u00bb]+)", re.I)

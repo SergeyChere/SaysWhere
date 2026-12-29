@@ -179,7 +179,8 @@ class Document:
         """The phrases and the entries by which something is kept, and which are not here under that name: the fingerprint
         that each had -> the one that the same phrase or entry has now. What the person chose goes over to the new ones, and
         the files that they gave; the answers stay as they were written, and are read by this."""
-        now_, entries = dict(zip(self.ids, self.claims)), {key: one["text"] for key, one in self.sources.items()}
+        cells = lambda claim, head: claim.removeprefix(f"{head}{documents.CELLS}").replace(documents.CELLS, " ")  # noqa: E731 (an older waldoc knew no rows)
+        now_, entries = {key: cells(claim, phrase.get("head", "")) for key, claim, phrase in zip(self.ids, self.claims, self.phrases)}, {key: one["text"] for key, one in self.sources.items()}
         was, out = [dict(self.mine["texts"]), dict(self.mine["texts"])], {}
         for line in self.owner.answers.of(self.id).values():
             was[0][line["phrase_id"]], was[1][line["source_id"]] = line["phrase"], line["source"]

@@ -48,7 +48,7 @@ POWER = re.compile(r"[+\u2212\u2013-]?\d{1,3}")  # what a power holds: 2, 10, -1
 LETTERS = re.compile(r"[+\u2212\u2013-]?\d{0,2}[dijklmnpqstwxyzDKLMNT](?:[+\u2212\u2013-]\d{1,2})?|\d{1,2}/\d{1,2}")  # or n, 2n, n-1, 1/2; a, b and c are marks of notes
 UNITS = {"cm", "mm", "km", "nm", "dm", "\u00b5m", "\u03bcm"}  # lengths of more than a letter, raised to areas and volumes
 HYPHENS = "-\u2010\u00ad\x02"  # how a word broken at a line's end is marked; PDFium writes the last
-RAISED = "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079"
+RAISED = "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079\u207a\u207b\u2071\u207f"
 ACCENTS = {"\u00a8": "\u0308", "\u00b4": "\u0301", "`": "\u0300", "\u02c6": "\u0302", "^": "\u0302", "\u02dc": "\u0303", "~": "\u0303",
            "\u00b8": "\u0327", "\u02c7": "\u030c", "\u02d8": "\u0306", "\u02da": "\u030a", "\u00af": "\u0304", "\u02d9": "\u0307", "\u02dd": "\u030b"}
 # Where LaTeX's fonts are pictures of letters, the file does not say what they are: the ligatures, dashes and quotes that
@@ -760,7 +760,8 @@ def tables_as_rows(lines: list[Line], reading: Reading, n: int) -> list[Line]:
         edge = min((lines[j].left for j in near), default=0.0)
         begin = [p.left for p in behind] + [lines[j].left for j in near if lines[j].left > edge + size]
         wide = 0.7 * max((lines[j].right - lines[j].left for j in near), default=0.0)  # a line of the text around is no cell
-        through = sum(abs(p.left - cell) < 2 and p.right > two.left - 0.8 * size and p.right - p.left < wide for j in near for p in parts[j])
+        table = [j for j in near if len(parts[j]) > 1] or [i]
+        through = sum(abs(p.left - cell) < 2 and p.right > two.left - 0.8 * size and p.right - p.left < wide for j in near if table[0] <= j <= table[-1] for p in parts[j])
         few, there = 1 if gap > 1.2 * size else 2, sum(abs(left - two.left) < 2 for left in begin)
         under = sum(abs(p.right - two.right) < 2 or abs(p.left + p.right - two.left - two.right) < 4 for p in behind)
         return there >= max(few, through) or not through and (under >= few or gap > 4 * size)

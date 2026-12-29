@@ -384,6 +384,15 @@ class ReviewTests(ReviewCase):
             self.assertIsNone(again.undo())  # the last answer: its phrase is not here
             self.assertEqual(again.undo(), {"phrase": self.check(again, "It was withdrawn")[0], "source": self.check(again, "It was withdrawn")[1]["source"]})
 
+    def test_a_table_that_was_no_table(self):
+        """An older waldoc had its rows without their bars and their head; an answer to one goes over as well."""
+        rows = [("Work", "Of what", "Change"), ("Peto R (2018)", "Risk of stroke", "0.8"), ("Virtanen O (1999)", "Growth of barley", "1.2")]
+        paper = self.home.add("table.pdf", make_pdf([[*[(x, 640 - 14 * n, 10, cell) for n, row in enumerate(rows) for x, cell in zip((40, 200, 330), row)],
+                                                      *column(["References", "", "1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9.", "2. Virtanen O. Soil acidity and barley. Agronomy 1999;3:44-50."], 40, 500, 9, 13)]]))
+        i, one = self.check(paper, "Risk of stroke")
+        self.home.answers.add({"id": "old", "document": paper.id, "phrase": "Risk of stroke 0.8", "phrase_id": "0123456789ab", "source": paper.sources[one["source"]]["text"], "source_id": one["source"], "answer": DENIES})
+        self.assertEqual(self.begun().document(paper.id).state()["answers"], {one["id"]: DENIES})
+
     def test_a_service_that_does_not_answer(self):
         """The reference is called neither right nor wrong; it is said in the list and in the report, and asked again when
         the manuscript is opened the next time."""

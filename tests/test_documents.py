@@ -77,6 +77,8 @@ class PdfTests(unittest.TestCase):
         self.assertEqual([reading.text[a:b] for a, (b, _) in reading.rows.items()][1:], ["Peto [1] | Daily aspirin lowered the risk of a second stroke | 12.40", "Doe [2] | Low doses did as much | 3.75", "Kim [3] | Vessels were wider, and nobody can say why | 7.15"])
         reading = documents.read("a.pdf", page(*table(rows)))
         self.assertEqual([said for _, said in reading.rows.values()], [""] * 3)
+        short = documents.read("a.pdf", make_pdf([[*before, *table([head, *rows[:2]]), *column(["The text below the table is short [3].", "", "And so is this line of the text."], 72, 540), *LISTED]]))  # as wide as two cells
+        self.assertEqual([short.text[a:b] for a, (b, _) in short.rows.items()], ["Work | Patients | Change", "Peto [1] | Twelve towns | 12.40", "Doe [2] | Older patients | 3.75"])
         groups = documents.read("a.pdf", page(*table([head, rows[0], rows[1], ("Diet and vessels",), rows[2], rows[0]])))  # a line across parts it
         self.assertEqual([said for _, said in groups.rows.values()], [""] + ["Work | Patients | Change"] * 4)
 
@@ -412,6 +414,8 @@ class OtherTests(unittest.TestCase):
         self.assertEqual(documents.read("a.txt", cyrillic.encode("cp1251")).text, cyrillic)
         self.assertEqual(documents.read("a.txt", "A caf\ufb01 of \ufb01ne co\ufb00ee.\u00b9\u00b2 On 5 cm\u00b2.".encode("utf-8")).text,
                          "A caffi of fine coffee.[12] On 5 cm^2.")  # a ligature is its letters
+        self.assertEqual(documents.read("a.txt", "There are 8\u207f of them, 10\u207b\u2079 of all, as is known.\u2079".encode("utf-8")).text, "There are 8^n of them, 10^-9 of all, as is known.[9]")
+        self.assertEqual(documents.read("a.docx", docx(paragraph("There are 8\u207f, 10\u207b\u2079 of all.\u2079"))).text, "There are 8^n, 10^-9 of all.[9]")
 
     def test_word_on_the_web(self):
         """It names its parts document2.xml and footnotes2.xml, and says so in the file."""

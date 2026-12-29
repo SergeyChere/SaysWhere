@@ -372,6 +372,7 @@ const answer = tried(async (said) => {
   await news(fresh); next();
 });
 const undo = tried(async () => {
+  if (busy() && !now.measure.done) return say("Nothing to undo in this measurement yet");
   tick();
   const {back, ...fresh} = await ask(mine("/undo"), {worked: worked / 1000});
   worked = 0;
@@ -455,7 +456,7 @@ function head() {
       h("a", {href: `/api/${mine("/report")}`, target: "_blank", rel: "noopener"}, h("button", {tabindex: "-1"}, "Report")), h("button", {onclick: quit, title: "Stop waldoc; your work is kept"}, "Quit")));
 }
 function texts() {  // what was looked for and what was found are two things
-  const kinds = [["full text", "full text"], ["abstract", "abstract"], ["web page", "web page"], ["no text", "no text"]].filter(([kind]) => now.texts[kind]).map(([kind, name]) => `${name} ${now.texts[kind]}`);
+  const kinds = ["full text", "abstract", "web page", "no text"].filter((kind) => now.texts[kind]).map((kind) => `${kind} ${now.texts[kind]}`);
   return `sources: ${kinds.join(", ")}${now.read < now.of ? `${kinds.length ? ", " : ""}being read ${now.of - now.read}` : ""}`;
 }
 function unresolved() {
