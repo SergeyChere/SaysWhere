@@ -41,6 +41,7 @@ LEGAL = re.compile(r"\bdistributed under the terms\b|\bunder the terms (?:and co
                    r"\bprovided the original (?:work|author)|^\s*licen[cs]e\s*:|^\s*(?:\u00a9|copyright\b.{0,12}\b(?:19|20)\d\d)", re.I)
 ABOUT = ("ids", "title", "found", "why", "by", "other", "notices", "retracted", "link", "unreached", "openalex")  # told of a work
 ARXIV = "https://arxiv.org/html/"
+HOMEPAGE = "https://github.com/SergeyChere/waldoc"  # it signs the requests to the sites of papers: one may be the author's, who need not know who reads
 # an address, also one that leaves out how it begins: "oeis.org/A000045"; small letters only, so that "J.Org.Chem." is none
 ADDRESS = re.compile(r"[hH]ttps?://[^\s<>\"\u201c\u201d]+|(?<![\w@./-])(?:(?:www\.(?:[a-z\d-]+\.)+[a-z]{2,}|(?:[a-z\d-]{2,}\.)+[a-z]{2,}(?=/[\w~]))(?:/[^\s<>\"\u201c\u201d]*)?|(?:[a-z\d-]{3,}\.)+(?:org|com|net|edu|gov|int|io)(?![\w./]))")
 
@@ -189,8 +190,7 @@ class Reader:
     site did not answer is asked again after `patience` seconds, three times at most."""
 
     def __init__(self, contact: str, openalex_key: str = "", works: Works | None = None, web: Web | None = None, keep=None, patience: float = 120.0):
-        self.works, self.web = works or Works(contact, openalex_key), web or Web(contact)
-        self.unsigned = web or Web("https://github.com/SergeyChere/waldoc")  # for the addresses that a manuscript gives
+        self.works, self.web = works or Works(contact, openalex_key), web or Web(HOMEPAGE)
         self.keep = keep or (lambda key, item: None)
         self.items: dict[str, dict] = {}
         self.order: dict[str, float] = {}
@@ -313,7 +313,7 @@ class Reader:
         if not known and address and not source.get("agreed"):  # its owner, who may be the author, would see who reads
             return {"found": True, "link": address, "outcome": "address"}
         if not known and address:
-            page = self.unsigned.read(address)
+            page = self.web.read(address)
             return {"found": True, "link": address, "title": page.get("title", ""), **as_text(page, "web page")}
         if not known:
             return {**about(), **({"outcome": "error", "note": work["unreached"]} if work["unreached"] else {"outcome": "not-found"})}

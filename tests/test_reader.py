@@ -12,6 +12,7 @@ from unittest import mock
 from urllib.parse import unquote
 
 from waldoc import services as command
+from waldoc.fetch import Web
 from waldoc.page import parse_html
 from waldoc.reader import ADDRESS, Reader, as_text, cut, find, from_file, is_it, jump, pages_named, places
 from waldoc.sentences import GAP, REF, keys, language, relays
@@ -170,6 +171,19 @@ class ReaderTests(unittest.TestCase):
     def look(self, entry: str, **more) -> dict:
         return self.reader.look({"text": entry, "ids": identifiers(entry), "listed": True, **more})
 
+    def test_who_gets_the_e_mail(self):
+        """The services, which ask for it. The site of an open copy may be the author's own: it learns that waldoc reads there,
+        and not for whom."""
+        with mock.patch("waldoc.reader.Web", lambda contact: Web(contact, interval=0.0, allow_private=True, proxies={})):
+            self.reader = Reader(CONTACT, works=self.services.works())
+        copy = self.look("Lee. A study with a copy in a repository. doi:10.1000/elsewhere")
+        page = self.look("Lyon Hospital. News of the day. " + self.site.base + "/news", agreed=True)
+        self.assertEqual((copy["part"], page["part"]), ("full text", "web page"))
+        self.assertEqual({path for path, _, _ in self.site.hits}, {"/robots.txt", "/.well-known/tdmrep.json", "/open", "/news"})
+        for _, _, agent in self.site.hits:
+            self.assertRegex(agent, r"^waldoc/\S+ \(\+https://github\.com/SergeyChere/waldoc; ")
+        self.assertTrue(all(CONTACT in agent for _, _, agent in self.services.hits))
+
     def test_what_is_read_of_a_source(self):
         good = self.look("Peto R. Aspirin and stroke: a trial. J Neurol 2018. doi:10.1000/good")
         self.assertEqual([good[k] for k in ("outcome", "part", "where", "url", "found")], ["read", "full text", "PubMed Central", "https://pmc.ncbi.nlm.nih.gov/articles/PMC111/", True])
@@ -278,7 +292,7 @@ class ReaderTests(unittest.TestCase):
         for silent in ({}, {"/handles/": [403] * 9}):
             self.services.failing, out = silent, io.StringIO()
             with (mock.patch("waldoc.home.settings", return_value={"email": CONTACT, "openalex_key": "a-key"}), mock.patch("waldoc.reader.ARXIV", self.site.base + "/html/"),
-                  mock.patch.object(command, "Works", lambda email, key: self.services.works(openalex_key=key)), mock.patch.object(command, "Web", lambda email: near_web()),
+                  mock.patch.object(command, "Works", lambda email, key: self.services.works(openalex_key=key)), mock.patch("waldoc.reader.Web", lambda contact: near_web()),
                   contextlib.redirect_stdout(out)):
                 said.append((command.main(), [line.split(" (")[0] for line in out.getvalue().splitlines()]))
         self.assertEqual((said[0][0], [line[:6] for line in said[0][1]]), (0, ["ok    "] * 9), said[0][1])

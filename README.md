@@ -27,7 +27,8 @@ Any browser will do; Chrome jumps to a place in a PDF as well.
 
 At the first start it asks for two things:
 
-- your e-mail, which signs the requests to Crossref, doi.org, Europe PMC, arXiv, OpenAlex and the sites of open papers;
+- your e-mail, which signs the requests to Crossref, doi.org, Europe PMC, arXiv and OpenAlex, as they ask for it. The sites where
+  waldoc reads the papers do not get it: one of them may be the author's own;
 - a key of OpenAlex, free at <https://openalex.org/settings/api>. You can leave it out, but then open copies outside PubMed
   Central and arXiv are hardly ever found. With it waldoc also gets the texts that OpenAlex has read out of open PDFs, about a
   hundred a day.
@@ -96,9 +97,10 @@ stay in `~/.waldoc`.
 The window is served to this computer alone, and it opens with a key made anew at every start, so that nobody else with an
 account on the computer can look into it. If it says that it is locked, start waldoc once more.
 
-A web address that the manuscript itself gives may belong to its author, who would see who reads it: waldoc opens it only when
-you say so, and without your e-mail. robots.txt and TDMRep are kept to; a site gets one page at a time, with 10 seconds between
-two. What a site says to the crawlers that train AI is not said to waldoc, which has no AI in it.
+A web address that the manuscript itself gives may belong to its author, who would see that somebody reads it: waldoc opens it
+only when you say so. No site gets your e-mail, neither this one nor that of an open copy. robots.txt and TDMRep are kept to; a
+site gets one page at a time, with 10 seconds between two. What a site says to the crawlers that train AI is not said to waldoc,
+which has no AI in it.
 
 ## Tests
 
