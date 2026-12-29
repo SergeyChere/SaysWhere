@@ -10,7 +10,8 @@ here is public. Say what you saw, what you expected, your system, and what `pyth
 - It searches in a copy of the text and shows the original, word for word.
 - Nothing of a manuscript goes out before the person has seen it and says so.
 - No AI, one library, Python's own for all the rest.
-- What is said to help is measured: `python -m waldoc corpus` fails when the right places are found less often.
+- What is said to help is measured: `python -m waldoc corpus` fails when the right places are found less often, `python
+  tests/joss.py` when fewer citations are tied to their sources.
 
 ## A change
 
@@ -21,6 +22,7 @@ here is public. Say what you saw, what you expected, your system, and what `pyth
        python -m unittest                          # seconds; always
        python tests/browser.py                     # the window: needs playwright and Chrome
        python tests/latex.py                       # reading PDFs: needs pdflatex
+       python tests/joss.py FOLDER                 # citations of published papers: needs git, pandoc and the network
        python -m waldoc corpus                     # the search for places: downloads 8 MB once
        python -m waldoc services                   # whether the real services answer as expected
        python packaging/build.py && python tests/built.py      # the single program: needs pyinstaller

@@ -106,10 +106,16 @@ which has no AI in it.
 ## Tests
 
 `python -m unittest` takes seconds and no network; `python tests/browser.py` walks the reviewer's way in Chrome; `python
-tests/latex.py` reads a manuscript in 44 layouts and a table in 20. `python -m waldoc corpus` measures, on 2,441 citations that people checked
-(Citation-Integrity, Sarol and others, 2024), how often a sentence that they marked is among the first 1, 3, 5, 10 and 20 places:
-24, 42, 50, 63 and 77 times of 100. Among the first ten it is 66 times of 100 for a citation that is true to its source, 55 for one
-with an error, and 44 for one that says the opposite of its source.
+tests/latex.py` reads a manuscript in 44 layouts and a table in 20.
+
+`python tests/joss.py` reads 200 papers of the Journal of Open Source Software, which says of every citation what it cites. Of the
+sources cited, 98 of 100 are tied to the text in its PDFs, which cite by author and year. In Word files of the same papers it is all
+of them with numbers in square brackets and 99 of 100 with raised ones. The rest is shown as not resolved, but for one source of 2,703.
+
+`python -m waldoc corpus` measures, on 2,441 citations that people checked (Citation-Integrity, Sarol and others, 2024), how often a
+sentence that they marked is among the first 1, 3, 5, 10 and 20 places: 24, 42, 50, 63 and 77 times of 100. Among the first ten it is
+66 times of 100 for a citation that is true to its source, 55 for one with an error, and 44 for one that says the opposite of its
+source.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to change it, [SECURITY.md](SECURITY.md) how to report a hole, [RELEASE.md](RELEASE.md)
 how the files for the releases are made.
