@@ -37,7 +37,8 @@ main.start { display: block; overflow: auto; }
 .page i.here, span.here { box-shadow: 0 0 0 2px var(--key); }
 .page i.shut, .text span.shut { background: #ece6d3; }
 .page i.open { background: none; outline: 2px dotted var(--bad); outline-offset: 2px; mix-blend-mode: normal; }
-.page s, span[data-tell]::after { position: absolute; transform: translate(-40%, -65%); font: 700 10px/1 system-ui, sans-serif; text-decoration: none; color: #fff; background: #4a4a44; border-radius: 7px; padding: 2px 4px; pointer-events: none; }
+.page s, span[data-tell]::after { position: absolute; transform: translate(-40%, -65%); font: 700 10px/1 system-ui, sans-serif;
+  text-decoration: none; color: #fff; background: #4a4a44; border-radius: 7px; padding: 2px 4px; pointer-events: none; }
 .text { max-width: 800px; margin: 0 auto; padding: 30px 40px; background: #fff; box-shadow: 0 1px 4px #0003; font: 16px/1.6 Georgia, serif; overflow-wrap: anywhere; }
 .text p { margin: 0 0 .8em; content-visibility: auto; contain-intrinsic-size: auto 4em; }
 .text span[data-phrase] { cursor: pointer; border-radius: 2px; }
@@ -102,7 +103,7 @@ function h(tag, more, ...inside) {  // an element; text put into it is text, nev
     if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
     else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
   }
-  e.append(...inside.flat(3).filter((x) => x != null && x !== false && x !== ""));
+  e.append(...inside.flat(3).filter(Boolean));
   return e;
 }
 function say(text, seconds = 5) {
@@ -133,8 +134,10 @@ const start = tried(async () => {
   $("main").className = "start";
   const email = h("input", {type: "email", required: true, value: state.email, autocomplete: "email", id: "email"});
   const key = h("input", {type: "text", placeholder: state.key ? "kept; type another to change it" : "you can leave it out", autocomplete: "off", spellcheck: "false", id: "key"});
-  const settings = h("details", {class: "box", open: !state.email}, h("summary", {}, state.email ? `Requests are signed ${state.email}; OpenAlex key: ${state.key ? "yes" : "no"}` : "Before the first manuscript"),
-    h("p", {}, "waldoc looks up the cited works at Crossref, doi.org, Europe PMC, arXiv and OpenAlex and reads open papers at their sites. They ask that every request carry an e-mail. The manuscript and its phrases are never sent."),
+  const settings = h("details", {class: "box", open: !state.email},
+    h("summary", {}, state.email ? `Requests are signed ${state.email}; OpenAlex key: ${state.key ? "yes" : "no"}` : "Before the first manuscript"),
+    h("p", {}, "waldoc looks up the cited works at Crossref, doi.org, Europe PMC, arXiv and OpenAlex and reads open papers " +
+      "at their sites. They ask that every request carry an e-mail. The manuscript and its phrases are never sent."),
     h("form", {onsubmit: (e) => { e.preventDefault(); save(state.key && !key.value); }}, h("label", {}, "Your e-mail", email),
       h("label", {}, "OpenAlex key, free at ", h("a", {href: "https://openalex.org/settings/api", target: "_blank", rel: "noopener noreferrer"}, "openalex.org/settings/api"),
         ". Without it, open copies outside PubMed Central and arXiv are hardly ever found.", key),
@@ -148,7 +151,8 @@ const start = tried(async () => {
       if (!confirm(`Remove “${one.name}” from waldoc? Your answers stay in answers.jsonl.`)) return;
       await ask(`documents/${one.id}/remove`, {sure: true}); await start();
     })}, "Remove")));
-  $("main").replaceChildren(!state.email && settings, h("div", {class: "box"}, drop, papers.length ? h("div", {class: "papers"}, h("h3", {}, "Manuscripts on this computer"), papers) : ""), state.email && settings);
+  const shelf = h("div", {class: "box"}, drop, papers.length && h("div", {class: "papers"}, h("h3", {}, "Manuscripts on this computer"), papers));
+  $("main").replaceChildren(...(state.email ? [shelf, settings] : [settings, shelf]));
 });
 const add = tried(async (file) => {
   say("Reading the file\u2026", 600);
@@ -251,7 +255,8 @@ function paint(root = $("paper")) {  // the phrases in the colours of the person
   for (const one of checks) (looks[one.phrase] = looks[one.phrase] || []).push(now.answers[one.id] || (now.later.includes(one.id) ? "later" : ""));
   for (const e of root.querySelectorAll("[data-phrase]")) {
     const i = +e.dataset.phrase, said = looks[i] || [], all = said.length && said.every((one) => LOOKS[one]);
-    const look = !all ? (said.length && checks.filter((one) => one.phrase === i).every((one) => !able(one)) ? "shut" : "") : said.includes(DENIES) ? "denies" : said.includes(NOWHERE) ? "none" : "confirms";
+    const shut = said.length && checks.filter((one) => one.phrase === i).every((one) => !able(one));
+    const look = !all ? (shut ? "shut" : "") : said.includes(DENIES) ? "denies" : said.includes(NOWHERE) ? "none" : "confirms";
     for (const kind of ["confirms", "denies", "none", "shut"]) e.classList.toggle(kind, !e.classList.contains("open") && kind === look);
     e.classList.toggle("here", Boolean(at) && at.phrase === i && !e.classList.contains("open"));
     if (!paper.pages.length) {
@@ -307,7 +312,8 @@ function next(back) {  // the next check to look at, or the one before: first th
   const from = n >= 0 || !at ? n : checks.findIndex((one) => one.phrase > at.phrase) - (back ? 0 : 1);
   const turn = back ? [...checks.slice(0, Math.max(from, 0)).reverse(), ...checks.slice(from + 1).reverse()] : [...checks.slice(from + 1), ...checks.slice(0, Math.max(from, 0))];
   const left = (one) => one.source && !now.answers[one.id] && !now.later.includes(one.id), put = (one) => now.later.includes(one.id);
-  const ways = back ? [["", () => true]] : [["", (one) => left(one) && able(one)], ["These you put off", put], ["The sources of the rest could not be opened: open the paper yourself, or give the file", left]];
+  const ways = back ? [["", () => true]] : [["", (one) => left(one) && able(one)], ["These you put off", put],
+    ["The sources of the rest could not be opened: open the paper yourself, or give the file", left]];
   if (walk === "later") ways.unshift(["", put]);
   for (const [what, wanted] of ways) {
     const one = turn.find(wanted);
@@ -380,8 +386,9 @@ const again = tried(async () => { await ask(mine("/again"), {source: at.source})
 // ---- the panel -------------------------------------------------------------------------------------------------------------
 
 const PARTS = {"full text": "the full text", abstract: "only the abstract", "web page": "a web page, perhaps not the whole paper"};
-const WHY = {closed: "The paper is closed: no open copy is known.", "only-pdf": "An open copy exists, only as a PDF.", "no-copy": "No open copy was found.", "not-found": "", pdf: "It is a PDF.",
-  "refused-robots": "Its site does not let programs read it (robots.txt).", "refused-tdm": "Its site reserves the text against reading by programs.", "refused-ai-opt-out": "Its site does not let programs read it.",
+const WHY = {closed: "The paper is closed: no open copy is known.", "only-pdf": "An open copy exists, only as a PDF.", "no-copy": "No open copy was found.",
+  "not-found": "", pdf: "It is a PDF.", "refused-robots": "Its site does not let programs read it (robots.txt).",
+  "refused-tdm": "Its site reserves the text against reading by programs.", "refused-ai-opt-out": "Its site does not let programs read it.",
   "too-little-text": "Its page holds hardly any text.", "site-busy": "Its site asked to come later.", "skipped-site-slow": "Its site asks for pauses of more than a minute."};
 function draw() {
   if (!paper || !now) return;
@@ -413,7 +420,7 @@ function banner() {
   const run = now.measure;
   if (!run) return "";
   const half = (one) => one.median == null ? "no answers yet" : `median ${one.median} s (${one.answers} answers, ${one.not_found} not found)`;
-  if (run.next) return h("div", {class: "banner"}, `Measurement: ${run.done + 1} of ${run.checks.length}. ${view && view.alone ? "Search the source yourself, as you always do." : "The places are shown."} `,
+  if (run.next) return h("div", {class: "banner"}, `Measurement: ${run.done + 1} of ${run.checks.length}. `, `${view && view.alone ? "Search the source yourself, as you always do." : "The places are shown."} `,
     h("button", {onclick: pause}, pausedAt ? "Go on" : "Pause"));
   return h("div", {class: "banner"}, h("b", {}, run.times ? `${run.times} times faster with the places` : "The measurement is over"), h("br"),
     `With the places: ${half(run.shown)}.`, h("br"), `Alone: ${half(run.alone)}.`, h("br"), "The aim is at least 2 times.");
@@ -421,12 +428,14 @@ function banner() {
 const intro = () => [h("p", {}, "Read the manuscript. Click a highlighted phrase, or press ", h("kbd", {}, "N"), " for the first one, and the likeliest places of its source appear here."),
   h("p", {}, "A dotted frame marks what looks like a citation and could not be tied to a source. You can click any other phrase, too, and name its source."),
   h("button", {class: "main", onclick: () => { walk = "new"; next(); }}, "Begin with the first phrase"), h("div", {class: "other"}, help())];
-const help = () => h("div", {class: "note"}, [["1", "this place confirms the phrase"], ["2", "the source does not confirm it"], ["3", "no such place found"], ["L", "put off"], ["U", "undo"], ["\u2191 \u2193", "pick a place"],
-  ["Enter", "open the source there"], ["C", "its neighbours"], ["N P", "next, previous"], ["/", "name another source"]].map(([key, does]) => h("div", {}, h("kbd", {}, key), " ", does)));
+const help = () => h("div", {class: "note"}, [["1", "this place confirms the phrase"], ["2", "the source does not confirm it"],
+  ["3", "no such place found"], ["L", "put off"], ["U", "undo"], ["\u2191 \u2193", "pick a place"], ["Enter", "open the source there"], ["C", "its neighbours"], ["N P", "next, previous"], ["/", "name another source"]]
+    .map(([key, does]) => h("div", {}, h("kbd", {}, key), " ", does)));
 function check() {
   const own = checks.filter((one) => one.phrase === at.phrase), out = [];
   if (pausedAt) return [h("p", {}, "The clock stands still.")];
-  if (own.length > 1 && !(view && view.alone)) out.push(h("div", {class: "tabs"}, own.map((one, n) => h("button", {class: one.id === at.id ? "on" : "", onclick: () => (now.measure && now.measure.next) || go(one)},
+  if (own.length > 1 && !(view && view.alone)) out.push(h("div", {class: "tabs"}, own.map((one, n) => h("button",
+    {class: one.id === at.id ? "on" : "", onclick: () => (now.measure && now.measure.next) || go(one)},
     `${n + 1}: ${one.source ? label(one) : one.written} ${now.answers[one.id] ? glyph(now.answers[one.id]) : ""}`))));
   if (!view) return [...out, h("p", {class: "note"}, "\u2026")];
   out.push(h("p", {class: "claim"}, view.claim));
@@ -439,9 +448,11 @@ function check() {
   if (view.page) out.push(h("p", {class: "note"}, `The author names page ${view.page}. ${view.on ? "The places on it come first." : ""}`));
   if (view.state === "waiting" || view.state === "reading") out.push(h("p", {class: "note"}, view.title && `\u201c${view.title}\u201d. `, "The source is being read, before all the others\u2026"));
   else if (view.state === "none") out.push(h("p", {class: "note"}, "Nothing is looked up before you give an e-mail: click waldoc at the top left."));
-  else if (view.outcome !== "read") out.push(h("p", {}, view.outcome === "error" ? `The source could not be reached${view.note ? `: ${view.note}` : ""}. ` : `${WHY[view.outcome] ?? `The source could not be read (${view.note || view.outcome}).`} `,
+  else if (view.outcome !== "read") out.push(h("p", {}, view.outcome === "error" ? `The source could not be reached${view.note ? `: ${view.note}` : ""}. ` :
+    `${WHY[view.outcome] ?? `The source could not be read (${view.note || view.outcome}).`} `,
     /error|busy/.test(view.outcome) && h("button", {onclick: again}, "Try again")));
-  else out.push(h("p", {class: "note"}, `Read: ${view.given ? `your file, ${view.file}` : `${PARTS[view.part] || view.part}${view.where ? `, ${view.where}` : ""}`}. `, view.without && `${WHY[view.without] || ""} `, link()));
+  else out.push(h("p", {class: "note"}, "Read: ", view.given ? `your file, ${view.file}. ` : `${PARTS[view.part] || view.part}${view.where ? `, ${view.where}` : ""}. `,
+    view.without && `${WHY[view.without] || ""} `, link()));
   if (view.outcome !== "read") out.push(h("p", {}, link()));
   if (view.places && !view.places.length) out.push(h("p", {}, "No sentence of the source shares a word with the phrase."));
   if (view.places) out.push(h("ol", {class: "places"}, view.places.map(shown)));
@@ -465,25 +476,33 @@ function shown(one, n) {
 function mark() { const list = $("panel").querySelector("ol.places"); if (list) { list.replaceChildren(...view.places.map(shown)); list.children[place].scrollIntoView({block: "nearest"}); } }
 function keys() {
   const said = now.answers[at.id], one = (key, what, does, code) => h("button", {class: code && said === code ? "said" : "", onclick: does}, h("kbd", {}, key), " ", what);
-  return h("div", {class: "keys"}, h("div", {class: "row"}, one("1", "Confirms", () => answer(CONFIRMS), CONFIRMS), one("2", "Does not confirm", () => answer(DENIES), DENIES), one("3", "Not found", () => answer(NOWHERE), NOWHERE)),
-    h("div", {class: "row"}, one("U", "Undo", undo), !(now.measure && now.measure.next) && [one("L", now.later.includes(at.id) ? "Not later" : "Later", putOff), one("P", "Previous", () => next(true)), one("N", "Next", () => next())]));
+  return h("div", {class: "keys"}, h("div", {class: "row"}, one("1", "Confirms", () => answer(CONFIRMS), CONFIRMS),
+      one("2", "Does not confirm", () => answer(DENIES), DENIES), one("3", "Not found", () => answer(NOWHERE), NOWHERE)),
+    h("div", {class: "row"}, one("U", "Undo", undo), !(now.measure && now.measure.next) && [
+      one("L", now.later.includes(at.id) ? "Not later" : "Later", putOff), one("P", "Previous", () => next(true)), one("N", "Next", () => next())]));
 }
 function untied() {
   const pick = at.choose && at.choose.length;
-  return [h("p", {class: at.bare ? "note" : "bad"}, at.bare ? "This phrase cites nothing that waldoc has seen. Name its source, if it needs one." : pick > 1 ? `More than one entry fits \u201c${at.written}\u201d. Which one is it?` :
-    pick ? `This entry fits \u201c${at.written}\u201d, though not in everything the text says. Is it the one?` : `\u201c${at.written}\u201d looks like a citation and fits no entry of the list. Which source is it?`),
-    pick ? h("div", {class: "fits"}, at.choose.map(entry)) : "", other(), h("div", {class: "keys"}, h("div", {class: "row"}, !at.bare && h("button", {onclick: putOff}, h("kbd", {}, "L"), " Later"), h("button", {onclick: () => next(true)}, h("kbd", {}, "P"), " Previous"), h("button", {onclick: () => next()}, h("kbd", {}, "N"), " Next")))];
+  const what = at.bare ? "This phrase cites nothing that waldoc has seen. Name its source, if it needs one." :
+    pick > 1 ? `More than one entry fits \u201c${at.written}\u201d. Which one is it?` :
+    pick ? `This entry fits \u201c${at.written}\u201d, though not in everything the text says. Is it the one?` :
+    `\u201c${at.written}\u201d looks like a citation and fits no entry of the list. Which source is it?`;
+  const one = (key, name, does) => h("button", {onclick: does}, h("kbd", {}, key), " ", name);
+  return [h("p", {class: at.bare ? "note" : "bad"}, what), pick && h("div", {class: "fits"}, at.choose.map(entry)), other(), h("div", {class: "keys"},
+    h("div", {class: "row"}, !at.bare && one("L", "Later", putOff), one("P", "Previous", () => next(true)), one("N", "Next", () => next())))].filter(Boolean);
 }
 const entry = (key) => h("button", {onclick: () => choose({entry: key})}, paper.sources[key].label && `[${paper.sources[key].label}] `, paper.sources[key].text);
 function fitting() {  // the entries of the list that hold every word typed
   const words = typed.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length || /^(https?:|10\.\d)/i.test(typed)) return [];
-  return Object.entries(paper.sources).filter(([, one]) => one.listed && (one.label.toLowerCase() === typed.trim().toLowerCase() || (typed.trim().length > 2 && words.every((word) => one.text.toLowerCase().includes(word))))).map(([key]) => key).slice(0, 8);
+  const fits = (one) => one.label.toLowerCase() === typed.trim().toLowerCase() || (typed.trim().length > 2 && words.every((word) => one.text.toLowerCase().includes(word)));
+  return Object.entries(paper.sources).filter(([, one]) => one.listed && fits(one)).map(([key]) => key).slice(0, 8);
 }
 function other() {  // the way by hand, for any case
   const under = h("div", {class: "fits"}, (fits || fitting()).map(entry));
   const field = h("input", {type: "text", id: "other", placeholder: "a number or a name from the list, a DOI, an address, a title", spellcheck: "false", value: typed,
-    oninput: () => { typed = field.value; fits = null; under.replaceChildren(...fitting().map(entry)); }, onkeydown: (e) => { if (e.key === "Enter" && typed.trim()) choose({said: typed}); if (e.key === "Escape") field.blur(); }});
+    oninput: () => { typed = field.value; fits = null; under.replaceChildren(...fitting().map(entry)); },
+    onkeydown: (e) => { if (e.key === "Enter" && typed.trim()) choose({said: typed}); if (e.key === "Escape") field.blur(); }});
   return h("div", {class: "other"}, h("label", {for: "other"}, at.source ? "Another source, or the right DOI of this one" : "Its source"), field, under,
     h("p", {class: "note"}, h("button", {onclick: file}, at.source ? "Give the source as a file" : "Give it as a file"), " or drop a PDF, a Word file or text here. ",
       at.source && (at.mine || view.given || view.work) && h("button", {onclick: forget}, view.given ? "Take the file back" : "Forget my choice")));
@@ -493,8 +512,10 @@ function sources() {  // the whole list, checked in the background
   const rows = Object.entries(paper.sources), bad = rows.filter(([key]) => (now.sources[key] || {wrong: []}).wrong.length);
   const state = (one) => one.state !== "done" ? "being looked up" : one.outcome === "read" ? PARTS[one.part] || "your file" : one.outcome === "not-found" ? "" : "its text could not be opened";
   const row = ([key, one]) => { const about = now.sources[key] || {state: "", wrong: []}, cited = checks.find((check) => check.source === key);
-    return h("button", {onclick: () => cited ? go(cited) : say("No phrase of the manuscript cites it")}, one.label && `[${one.label}] `, one.text, h("div", {class: "note"}, state(about), cited ? "" : "; not cited in the text"), about.wrong.map((what) => h("div", {class: "bad"}, "\u26a0 ", what))); };
-  return [h("h3", {}, bad.length ? `Look at these: ${bad.length} of ${rows.length}` : `${rows.length} sources${now.read < now.of ? ", still being checked" : ", nothing wrong found"}`), h("div", {class: "list"}, bad.map(row)),
+    return h("button", {onclick: () => cited ? go(cited) : say("No phrase of the manuscript cites it")}, one.label && `[${one.label}] `, one.text,
+      h("div", {class: "note"}, [state(about), !cited && "not cited in the text"].filter(Boolean).join("; ")), about.wrong.map((what) => h("div", {class: "bad"}, "\u26a0 ", what))); };
+  return [h("h3", {}, bad.length ? `Look at these: ${bad.length} of ${rows.length}` : `${rows.length} sources${now.read < now.of ? ", still being checked" : ", nothing wrong found"}`),
+    h("div", {class: "list"}, bad.map(row)),
     bad.length ? h("h3", {}, "The others") : "", h("div", {class: "list"}, rows.filter((one) => !bad.includes(one)).map(row))];
 }
 
@@ -507,13 +528,17 @@ function tick() {  // work goes on from one movement to the next; a pause of mor
 }
 for (const kind of ["pointermove", "pointerdown", "keydown", "wheel", "focus", "blur"]) addEventListener(kind, tick, {passive: true, capture: true});
 document.addEventListener("visibilitychange", tick);
-for (const kind of ["dragover", "drop"]) addEventListener(kind, (e) => { e.preventDefault(); if (kind === "drop" && paper && !e.target.closest("#panel")) say("To give the source of a phrase, drop the file on the right side"); });
+for (const kind of ["dragover", "drop"]) addEventListener(kind, (e) => {  // a file dropped beside its place must not take the window's
+  e.preventDefault();
+  if (kind === "drop" && paper && !e.target.closest("#panel")) say("To give the source of a phrase, drop the file on the right side");
+});
 addEventListener("keydown", (e) => {
   if (!paper || e.target.closest("input, textarea")) return;
   if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ") { e.preventDefault(); return undo(); }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const step = (n) => { if (view && view.places && view.places.length) { place = Math.min(Math.max(place + n, 0), view.places.length - 1); mark(); } };
-  const does = {Digit1: () => answer(CONFIRMS), Digit2: () => answer(DENIES), Digit3: () => answer(NOWHERE), KeyL: putOff, KeyU: undo, KeyN: () => next(), KeyP: () => next(true), ArrowRight: () => next(), ArrowLeft: () => next(true),
+  const does = {Digit1: () => answer(CONFIRMS), Digit2: () => answer(DENIES), Digit3: () => answer(NOWHERE), KeyL: putOff, KeyU: undo,
+    KeyN: () => next(), KeyP: () => next(true), ArrowRight: () => next(), ArrowLeft: () => next(true),
     ArrowDown: () => step(1), ArrowUp: () => step(-1), KeyC: () => { near = !near; mark(); }, Slash: () => $("other") && $("other").focus(),
     Enter: () => { if (e.target.closest("button, a")) return false; const a = $("panel").querySelector("li.on a"); if (a) a.click(); }}[e.code.replace("Numpad", "Digit")];
   if (does && !(e.code.startsWith("Arrow") && !at) && does() !== false) e.preventDefault();

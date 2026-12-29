@@ -4,6 +4,9 @@
 
 import json
 import os
+import socket
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -293,6 +296,20 @@ class WindowTests(ReviewCase):
         self.assertEqual(self.ask("/api/documents", b"\x00\x01\x02 no text", name="a.bin")[0], 400)
         self.assertEqual(self.ask(at + "/remove", {"sure": True})[0], 200)
         self.assertEqual(self.ask(at)[0], 404)
+
+    def test_the_command(self):
+        """It says where the window is; started again, it finds the one that is open."""
+        with socket.socket() as free:
+            free.bind(("127.0.0.1", 0))
+            port = str(free.getsockname()[1])
+        start = [sys.executable, "-B", "-m", "waldoc", "--no-browser", "--port", port]
+        with subprocess.Popen(start, stdout=subprocess.PIPE, text=True, cwd=Path(__file__).parent.parent) as first:
+            try:
+                self.assertEqual(first.stdout.readline().strip(), f"waldoc is at http://127.0.0.1:{port} (Ctrl+C stops it)")
+                again = subprocess.run(start, stdout=subprocess.PIPE, text=True, timeout=30, cwd=Path(__file__).parent.parent)
+                self.assertEqual((again.returncode, again.stdout.strip()), (0, f"waldoc is at http://127.0.0.1:{port}, open already"))
+            finally:
+                first.terminate()
 
     def test_nobody_else_may_ask(self):
         """Another site in the same browser, or a name that was pointed at this computer, gets nothing."""

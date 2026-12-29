@@ -31,3 +31,5 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest -v
+      - if: runner.os == 'Windows'
+        run: .\waldoc.cmd --version
