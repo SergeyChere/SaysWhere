@@ -1,0 +1,244 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""The kinds of citations: every form that a manuscript may write is read here once, in English and in Russian, and leads to
+its entry of the list, or to a source described where it is cited; what fits two entries, or none, is said to. No network;
+instant."""
+
+import json
+import re
+import unittest
+
+from waldoc import citations, documents
+from tests.made import column, docx, field, make_pdf, paragraph, run
+
+NUMBERED = "\n\nReferences\n" + "\n".join(f"{i}. Author{i} A. Title number {i} of a work. J Test {2000 + i};{i}:1-9." for i in range(1, 21))
+NAMED = """
+
+References
+Smith J. Aspirin and the first year. Lancet 2018;5:1-9.
+Smith J. Costs of a programme. BMJ 2020a;6:1-9.
+Smith J. Costs of another programme. BMJ 2020b;7:1-9.
+Jones P, Lee K. Walking and sleeping. Brain 2018;8:1-9.
+van der Berg P, Roe E. Sleep and speech. Brain 2017;9:1-9.
+M\u00fcller K. Walking at home. Stroke 2019;50:210-219.
+World Health Organization. Guidelines on activity. Geneva; 2021.
+\u0418\u0432\u0430\u043d\u043e\u0432 \u0418. \u0418. \u0421\u043e\u043d \u0438 \u0440\u0435\u0447\u044c. \u0412\u043e\u043f\u0440\u043e\u0441\u044b \u043f\u0441\u0438\u0445\u043e\u043b\u043e\u0433\u0438\u0438. 2017. \u2116 5. \u0421. 1\u20139.
+\u041f\u0435\u0442\u0440\u043e\u0432 \u041f. \u041f., \u0421\u0438\u0434\u043e\u0440\u043e\u0432 \u0421. \u0421. \u041f\u0430\u043c\u044f\u0442\u044c. \u041c., 2016.
+Peto R, Kim B, Lee A, et al. Aspirin again. J Neurol 2015;1:2-3.
+Doe J. A thing. Nature 2001;1:1.
+Brown A. Bones. Bone 2014;1:1.
+Brown B. Stones. Stone 2014;2:2.
+"""
+
+
+def read(text: str, name: str = "m.txt", data: bytes | None = None) -> tuple[documents.Reading, dict]:
+    reading = documents.read(name, data if data is not None else text.encode("utf-8"))
+    return reading, citations.parse(reading)
+
+
+def found(text: str, name: str = "m.txt", data: bytes | None = None) -> list[tuple]:
+    """Each citation: (the first words of the entries it may mean, the page the author names, its state)."""
+    _, parsed = read(text, name, data)
+    return [("|".join(parsed["sources"][n]["text"].split(" ")[0].rstrip(",.") for n in c["found"]), c["page"], citations.state_of(c)) for c in parsed["cites"]]
+
+
+def names(text: str, **more) -> list[str]:
+    return [name if state == "found" else f"{state}: {name}" for name, _, state in found(text, **more)]
+
+
+class NumberTests(unittest.TestCase):
+    def test_every_form(self):
+        for written, want in (
+                ("It holds [12].", ["12"]), ("It holds [1, 3].", ["1", "3"]), ("It holds [7\u20139].", ["7", "8", "9"]), ("It holds [7-9].", ["7", "8", "9"]),
+                ("It holds [1][3].", ["1", "3"]), ("It holds.\u00b9\u00b2 So it is.", ["12"]), ("It holds in men\u00b3,\u2075 and women.", ["3", "5"]),
+                ("As in see ref. 12 it holds.", ["12"]), ("As in refs 3 and 5 it holds.", ["3", "5"]), ("It holds (ref. 4).", ["4"]),
+                ("It holds (refs. 2, 4 and 6).", ["2", "4", "6"]), ("It holds [see 2].", ["2"]), ("It holds [1, 3; 5\u20136].", ["1", "3", "5", "6"])):
+            self.assertEqual(names(written + NUMBERED), [f"Author{n}" for n in want], written)
+        for written, page in (("It holds [12, p. 45].", "45"), ("It holds [12, \u0441. 45].", "45"), ("It holds [12, pp. 45\u201347].", "45\u201347"),
+                              ("It holds [12: 45].", "45"), ("It holds [12, \u0441\u0442\u0440. 45].", "45"), ("It holds [12, Fig. 2].", "")):
+            self.assertEqual(found(written + NUMBERED), [("Author12", page, "found")], written)
+
+    def test_round_brackets_and_numbers_glued_to_the_word(self):
+        self.assertEqual(names("It holds (12). So it is (3, 5). They (1) asked and (2) told us (7)." + NUMBERED),
+                         ["Author12", "Author3", "Author5", "Author7"])  # in the middle of a clause it counts something
+        self.assertEqual(names("We (1) asked and (2) told [1]. It is in Fig.1 here (3)." + NUMBERED), ["Author1"])  # square is the form here
+        self.assertEqual(names("It lowers the risk.1 Both p53 and cxcr6 rose in Fig.1 by 0.926. It fell later.99 It was common.2" + NUMBERED[:NUMBERED.index("\n6. ")]),
+                         ["Author1", "Author2"])
+
+    def test_labels(self):
+        listed = "\n\nReferences\n[Smi20] Smith J. One. 2020.\n[LR+19a] Lee A, Roe B. Two. 2019.\n[Doe et al., 2001] Doe J. Three. 2001."
+        self.assertEqual(names("It holds [Smi20]. So it is [Smi20, LR+19a, p. 5]. Others [Doe et al., 2001] agree. Lost [Abc21]." + listed),
+                         ["Smith", "Smith", "Lee", "Doe", "unknown: "])
+
+    def test_what_is_no_citation(self):
+        for text in ("It lies in [0, 1] for all.", "We saw [sic] it.", "It was in May 2020 that it began.", "It took 5 (of 12) days.", "He said \"this is what I think of it\" to us."):
+            self.assertEqual(found(text + NUMBERED), [], text)
+
+    def test_what_is_not_resolved(self):
+        self.assertEqual(names("Lost [57]. LaTeX lost it [?]. And again (?)." + NUMBERED), ["unknown: "] * 3)
+        self.assertEqual(names("It holds [12]. It is so (Smith, 2020)."), ["unknown: ", "unknown: "])  # no list at all
+        self.assertEqual((read("It holds [12].")[1]["list"], read("It holds [12]." + NUMBERED)[1]["list"]), (False, True))
+
+
+class NameTests(unittest.TestCase):
+    def test_every_form(self):
+        for written, want in (
+                ("It is so (Smith, 2018).", "Smith"), ("It is so (see Smith, 2018).", "Smith"), ("\u042d\u0442\u043e \u0442\u0430\u043a (\u0441\u043c. \u0418\u0432\u0430\u043d\u043e\u0432, 2017).", "\u0418\u0432\u0430\u043d\u043e\u0432"),
+                ("It is so [Smith, 2018].", "Smith"), ("Peto et al. (2015) said so.", "Peto"), ("We know Doe's 2001 trial.", "Doe"),
+                ("As Jones and Lee 2018 say, it is so.", "Jones"), ("It is so (van der Berg, 2017).", "van"), ("It is so (Muller, 2019).", "M\u00fcller"),
+                ("It is so (Mueller, 2019).", "M\u00fcller"), ("It is so (WHO, 2021).", "World"), ("It is so (World Health Organization, 2021).", "World"),
+                ("It is so (Jones & Lee, 2018).", "Jones"), ("It is so (Peto et al 2015).", "Peto"), ("However, Doe (2001) disagrees.", "Doe"),
+                ("Unlike Miller, Doe (2001) disagrees.", "Doe"), ("J. Doe (2001) disagrees.", "Doe"), ("\u041f\u043e \u0434\u0430\u043d\u043d\u044b\u043c \u0418\u0432\u0430\u043d\u043e\u0432\u0430 (2017) \u044d\u0442\u043e \u0442\u0430\u043a.", "\u0418\u0432\u0430\u043d\u043e\u0432"),
+                ("\u041f\u0435\u0442\u0440\u043e\u0432 \u0438 \u0421\u0438\u0434\u043e\u0440\u043e\u0432 (2016) \u043f\u0438\u0441\u0430\u043b\u0438 \u043e \u0442\u043e\u043c \u0436\u0435.", "\u041f\u0435\u0442\u0440\u043e\u0432"), ("\u042d\u0442\u043e \u0442\u0430\u043a (\u041f\u0435\u0442\u0440\u043e\u0432 \u0438 \u0434\u0440., 2016).", "\u041f\u0435\u0442\u0440\u043e\u0432"),
+                ("According to van der Berg and Roe (2017) it is so.", "van"), ("It is so (for a review, see Doe, 2001).", "Doe")):
+            self.assertEqual(names(written + NAMED), [want], written)
+        for written, page in (("It is so (Smith, 2018, p. 15).", "15"), ("Smith (2018, p. 15) says so.", "15"), ("It is so (Smith 2018: 15\u201317).", "15\u201317"),
+                              ("It is so (Smith, 2018, 15).", "15"), ("\u042d\u0442\u043e \u0442\u0430\u043a (Smith, 2018, \u0441. 15).", "15")):
+            self.assertEqual(found(written + NAMED), [("Smith", page, "found")], written)
+
+    def test_several_at_once(self):
+        _, parsed = read("It is so (Smith, 2018, 2020a). It is so (Smith, 2020a, b). It is so (Doe, 2001; Peto et al., 2015)." + NAMED)
+        years = [re.search(r"\d{4}[ab]?", parsed["sources"][c["found"][0]]["text"]).group() for c in parsed["cites"]]
+        self.assertEqual(years, ["2018", "2020a", "2020a", "2020b", "2001", "2015"])
+        self.assertEqual([len(p["cites"]) for p in parsed["phrases"]], [2, 2, 2])
+
+    def test_nothing_is_guessed(self):
+        """Where two entries fit, both are shown; a letter that the list does not have is said to be another."""
+        self.assertEqual(names("It is so (Smith, 2020b)." + NAMED), ["Smith"])
+        _, parsed = read("It is so (Smith, 2020b)." + NAMED)
+        self.assertIn("another programme", parsed["sources"][parsed["cites"][0]["found"][0]]["text"])
+        self.assertEqual(names("It is so (Smith, 2020)." + NAMED), ["unsure: Smith|Smith"])
+        self.assertEqual(names("It is so (Brown, 2014)." + NAMED), ["unsure: Brown|Brown"])
+        self.assertEqual(names("It is so (Smith, 2018c)." + NAMED), ["unsure: Smith"])
+        self.assertEqual(names("It is so (Nobody, 1999). It is so (Lee, 2018)." + NAMED), ["unknown: ", "unknown: "])  # Lee is the second author
+        self.assertEqual(names("It is so (Peto and Smith, 2015)." + NAMED), ["unknown: "])
+
+
+class HereTests(unittest.TestCase):
+    """Sources described where they are cited."""
+
+    def test_addresses_and_numbers(self):
+        reading, parsed = read("See https://example.org/a_(b). It is so (doi:10.1000/xyz.12). It is so (PMID: 1234567). It is so, arXiv:2104.12345v2." + NAMED)
+        self.assertEqual([reading.text[slice(*c["at"])] for c in parsed["cites"]],
+                         ["https://example.org/a_(b)", "doi:10.1000/xyz.12", "PMID: 1234567", "arXiv:2104.12345v2"])
+        self.assertEqual([parsed["sources"][c["found"][0]]["ids"] for c in parsed["cites"]],
+                         [{}, {"doi": "10.1000/xyz.12"}, {"pmid": "1234567"}, {"arxiv": "2104.12345"}])
+        listed = "\n\nReferences\n1. Doe J. A thing. Nature 2001. doi:10.1000/XYZ.12"
+        self.assertEqual(names("It is so (https://doi.org/10.1000/xyz.12)." + listed), ["Doe"])  # the entry with that number
+
+    def test_a_description(self):
+        for written in ("Roe E, Lancet 2020;395:497-506", "Roe E. Aspirin and stroke in older people. Lancet 2020", "R. Roe, J. Neurol. 5, 1 (2018)",
+                        "Roe E, Poe B. Walking at night. BMJ 2020;5(2):7"):
+            reading, parsed = read(f"It is so ({written}), as was said." + NAMED)
+            self.assertEqual([parsed["sources"][c["found"][0]]["text"] for c in parsed["cites"]], [written])
+        self.assertEqual(names("It is so (Doe J, Nature 2001;1:1)." + NAMED), ["Doe"])  # the list has it
+
+    def test_a_title(self):
+        self.assertEqual(names("In \u201cWalking at home\u201d it is said." + NAMED), ["M\u00fcller"])
+        reading, parsed = read("In the paper \u201cAttention is all we need here\u201d it is said." + NAMED)
+        self.assertEqual([parsed["sources"][c["found"][0]]["text"] for c in parsed["cites"]], ["Attention is all we need here"])
+        self.assertEqual(names("As \u201cWalking at home\u201d (M\u00fcller, 2019) says." + NAMED), ["M\u00fcller"])  # once, not twice
+
+
+class NoteTests(unittest.TestCase):
+    def test_footnotes_of_a_pdf(self):
+        notes = ["1 Doe J. Aspirin and stroke. Lancet 2001;5:1-9.", "2 Ibid., p. 15.", "3 The patients were asked twice.",
+                 "4 Roe E. Bleeding in older people. BMJ 2002;6:3.", "5 Doe, Aspirin, 7."]
+        pdf = make_pdf([column(["It lowers the risk.^{1} It does so for years.^{2} We asked all of them.^{3} Bleeding", "is common.^{4} It lowers the risk again.^{5}"], 54, 700)
+                        + column(notes, 54, 90, 7, 9)])
+        self.assertEqual(found("", "m.pdf", pdf), [("Doe", "", "found"), ("Doe", "15", "found"), ("Roe", "", "found"), ("Doe", "7", "found")])
+
+    def test_notes_at_the_end_and_in_word(self):
+        self.assertEqual(found("It lowers the risk.\u00b9 It does so for years.\u00b2 So it is.\u00b3\n\nNotes\n1. Doe J. Aspirin and stroke. Lancet 2001;5:1-9.\n2. \u0422\u0430\u043c \u0436\u0435, \u0441. 15.\n3. Ibid."),
+                         [("Doe", "", "found"), ("Doe", "15", "found"), ("Doe", "", "found")])
+        mark = '<w:r><w:footnoteReference w:id="%d"/></w:r>'
+        notes = "".join(f'<w:footnote w:id="{i}">{paragraph(text)}</w:footnote>' for i, text in enumerate(
+            ("Doe J. Aspirin and stroke. Lancet 2001;5:1-9.", "Ibid., 15.", "See Smith (2018) for more; also Doe (2001)."), 1))
+        body = paragraph("It lowers the risk.", mark % 1, " It does so for years.", mark % 2, " So it is.", mark % 3)
+        self.assertEqual(found("", "m.docx", docx(body, footnotes=notes)), [("Doe", "", "found"), ("Doe", "15", "found"), ("", "", "unknown"), ("", "", "unknown")])
+        listed = body + paragraph("References") + paragraph("Smith J. One. 2018.") + paragraph("Doe J. Two. 2001.")
+        self.assertEqual([name for name, *_ in found("", "m.docx", docx(listed, footnotes=notes))], ["Doe", "Doe", "Smith", "Doe"])
+
+    def test_ibid_in_the_text(self):
+        self.assertEqual(found("It is so (Doe, 2001). It is so (ibid., p. 7). \u042d\u0442\u043e \u0442\u0430\u043a (\u0442\u0430\u043c \u0436\u0435, \u0441. 8)." + NAMED),
+                         [("Doe", "", "found"), ("Doe", "7", "found"), ("Doe", "8", "found")])
+
+
+class FileTests(unittest.TestCase):
+    """What the file itself says of its citations."""
+
+    def test_links_of_a_pdf(self):
+        """A link decides where the text leaves a choice, and finds what the text does not know; of a range only the ends
+        are linked, and the numbers between them are counted."""
+        listed = column(["Smith J. Costs of a programme. BMJ 2020;6:1-9.", "Smith J. Costs of another programme. BMJ 2020;7:1-9.", "Doe J. A thing. Nature 2001;1:1."], 54, 600)
+        pages = [column(["It is so (Smith, 2020). As the trial of Oslo showed, it is so."], 54, 700) + [(54, 620, 12, "References")] + listed]
+        plain = documents.read("m.pdf", make_pdf(pages))
+        links = []
+        for words, y in (("2020", 596), ("Oslo", 584)):
+            (_, left, top, right, bottom), = plain.rectangles(plain.text.index(words), plain.text.index(words) + 4)
+            links.append((0, (left * 612, (1 - bottom) * 792, right * 612, (1 - top) * 792), (0, 54, y)))
+        self.assertEqual(names("", name="m.pdf", data=make_pdf(pages)), ["unsure: Smith|Smith"])
+        _, parsed = read("", "m.pdf", make_pdf(pages, links=links))
+        self.assertEqual([parsed["sources"][c["found"][0]]["text"][:22] for c in parsed["cites"]], ["Smith J. Costs of anot", "Doe J. A thing. Nature"])
+        listed = column([f"[{i}] Author{i} A. Title {i}. J Test {2000 + i}." for i in range(1, 13)], 54, 600)
+        pages = [column(["It is so [7-9]."], 54, 700) + [(54, 620, 12, "References")] + listed]
+        self.assertEqual(names("", name="m.pdf", data=make_pdf(pages)), ["Author7", "Author8", "Author9"])
+
+    def test_fields_of_word(self):
+        """The entry of the list with the same title or number; without a list, the source as the field describes it."""
+        items = [{"itemData": {"title": f"Title number {i} of a work", "author": [{"family": f"Author{i}", "given": "A"}], "issued": {"date-parts": [[2000 + i]]}}, "locator": "7"}
+                 for i in (3, 5)]
+        said = field("ADDIN ZOTERO_ITEM CSL_CITATION " + json.dumps({"citationItems": items}), "[whatever]")
+        listed = "".join(paragraph(line) for line in NUMBERED.strip().split("\n"))
+        self.assertEqual(found("", "m.docx", docx(paragraph("It is so ", said, ".") + listed)), [("Author3", "7", "found"), ("Author5", "7", "found")])
+        self.assertEqual(found("", "m.docx", docx(paragraph("It is so ", said, "."))), [("Author3", "7", "found"), ("Author5", "7", "found")])
+
+    def test_the_addresses_behind_the_entries(self):
+        pages = [column(["It is so [1]."], 54, 700) + [(54, 620, 12, "References")] + column(["1. Doe J. A thing. Nature 2001;1:1. [CrossRef]"], 54, 600)]
+        _, parsed = read("", "m.pdf", make_pdf(pages, links=[(0, (54, 590, 400, 612), "https://doi.org/10.1000/one")]))
+        self.assertEqual(parsed["sources"][0]["ids"], {"doi": "10.1000/one"})
+
+
+class ListTests(unittest.TestCase):
+    def test_every_form_of_a_list(self):
+        entries = ["Doe J. Aspirin and stroke. Lancet 2001.", "Roe A, Poe B. Bleeding. BMJ 2002.", "Lee C. Cancer. NEJM 2003.", "Kim D. Doses. JAMA 2004."]
+        body = "It lowers the risk [1]. It bleeds [2]. It is rare [3]. It is enough [4]."
+        for heading in ("References", "7 References", "REFERENCES:", "References and Notes", "\u0421\u043f\u0438\u0441\u043e\u043a \u043b\u0438\u0442\u0435\u0440\u0430\u0442\u0443\u0440\u044b", "\u041b\u0438\u0442\u0435\u0440\u0430\u0442\u0443\u0440\u0430", "\u0421\u043f\u0438\u0441\u043e\u043a \u0432\u0438\u043a\u043e\u0440\u0438\u0441\u0442\u0430\u043d\u0438\u0445 \u0434\u0436\u0435\u0440\u0435\u043b"):
+            for form in ("[%d] %s", "%d. %s", "(%d) %s", "%d %s", "%d) %s"):
+                text = "\n".join([body, "", heading] + [form % (i + 1, e) for i, e in enumerate(entries)])
+                self.assertEqual(names(text), ["Doe", "Roe", "Lee", "Kim"], (heading, form))
+        self.assertEqual(names("\n".join([body, ""] + [f"[{i + 1}] {e}" for i, e in enumerate(entries)])), ["Doe", "Roe", "Lee", "Kim"])  # no heading
+        folded = body + "\n\nReferences\n1. Doe J. Aspirin\nand stroke. Lancet 2001.\n2. Roe A, Poe B. Bleeding.\nBMJ 2002.\n3. Lee C. Cancer. NEJM 2003.\n4. Kim D. Doses. JAMA 2004."
+        self.assertEqual(read(folded)[1]["sources"][0]["text"], entries[0])
+
+    def test_what_follows_the_list_is_the_text_again(self):
+        _, parsed = read("It holds [1]." + NUMBERED + "\n\nFigure legends\nFigure 1. The risk by year, as in [2] and [3].")
+        self.assertEqual((len(parsed["sources"]), len(parsed["cites"])), (20, 3))
+        self.assertEqual([p["cites"] for p in parsed["phrases"]][-1], [1, 2])
+
+
+class PhraseTests(unittest.TestCase):
+    def test_sentences(self):
+        """A shortened word and an initial end no sentence; a citation after the full stop belongs to the sentence before it."""
+        text = ("George W. Bush was there [1]. It is so (Fig. 2).[2] The next one is here. See p. 15 of ref. 3 for more. As was shown. [4] says the same. "
+                "By Dr. Smith et al. (2020) it was seen. \u041f\u043e \u0434\u0430\u043d\u043d\u044b\u043c \u0418. \u0418. \u0418\u0432\u0430\u043d\u043e\u0432\u0430 (\u0441\u043c. \u0440\u0438\u0441. 2) \u044d\u0442\u043e \u0442\u0430\u043a.")
+        reading, parsed = read(text + NUMBERED)
+        self.assertEqual([reading.text[slice(*p["at"])] for p in parsed["phrases"]], [
+            "George W. Bush was there [1].", "It is so (Fig. 2).[2]", "The next one is here.", "See p. 15 of ref. 3 for more.", "As was shown.", "[4] says the same.",
+            "By Dr. Smith et al. (2020) it was seen.", "\u041f\u043e \u0434\u0430\u043d\u043d\u044b\u043c \u0418. \u0418. \u0418\u0432\u0430\u043d\u043e\u0432\u0430 (\u0441\u043c. \u0440\u0438\u0441. 2) \u044d\u0442\u043e \u0442\u0430\u043a."])
+        self.assertEqual([len(p["cites"]) for p in parsed["phrases"]], [1, 1, 0, 1, 0, 1, 1, 0])
+
+    def test_the_words_that_are_looked_for(self):
+        reading, parsed = read("Aspirin lowers [1], as Smith et al. (2020) say, the risk of stroke [2, 3]." + NUMBERED)
+        self.assertEqual(citations.claim_of(reading.text, parsed, parsed["phrases"][0]), "Aspirin lowers, as say, the risk of stroke.")
+
+    def test_a_highlight_covers_the_phrase_and_nothing_else(self):
+        pdf = make_pdf([column(["Aspirin lowers the risk of stroke [1]. Bleeding is more com-", "mon with it [2]. We followed adults."], 54, 700)])
+        reading, parsed = read("", "m.pdf", pdf)
+        self.assertEqual([reading.rectangles(*p["at"])[0][0] for p in parsed["phrases"]], [0, 0, 0])
+        self.assertEqual([len(reading.rectangles(*p["at"])) for p in parsed["phrases"]], [1, 2, 1])
+        self.assertTrue(run("x").startswith("<w:r>"))
+
+
+if __name__ == "__main__":
+    unittest.main()

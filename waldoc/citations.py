@@ -1,0 +1,712 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""What a manuscript cites, and where: its phrases, the citations in them, and the source that each citation means.
+
+    parsed = parse(reading)       # a documents.Reading
+
+    parsed["phrases"]   {"at": [start, end], "cites": [numbers of citations]}: every sentence, whether it cites or not
+    parsed["cites"]     {"at", "written": "[7-9]", "found": [numbers of sources], "page": "15", "how": "number", "phrase"},
+                        and "unsure" where the text says something of the source that its entry does not have
+    parsed["sources"]   {"text", "label", "listed", "ids"}: the entries of the list of references, then what is described
+                        in the text itself, in a footnote, or in the field of a reference manager
+    parsed["list"]      whether the manuscript's list of references was found
+
+What the file itself says comes first: a link of a PDF leads to its entry, and Zotero, Mendeley and EndNote write their
+sources into a DOCX. Then the text is read: numbers in square brackets, in round ones, raised, or after "ref."; labels such
+as [Smi20]; authors and years; a source described where it is cited, by its address, its number or its title and journal;
+footnotes, and "ibid.".
+
+Nothing is guessed. Where two entries fit, "found" holds both and the person chooses; what looks like a citation and fits
+nothing has an empty "found". Both are counted as not resolved, and shown."""
+
+from __future__ import annotations
+
+import re
+
+from .documents import BARE, ENTRY, HEADING, LABELLED, Reading, bare
+from .sentences import CITED, STARTERS, plainly, sentence_spans
+from .works import identifiers
+
+YEAR = re.compile(r"(?<![\w.:/-])((?:1[6-9]|20)\d\d)([a-z](?![a-z]))?(?![\d/])")
+UP = "A-Z\u00c0-\u00d6\u00d8-\u00de\u0100-\u017f\u0410-\u042f\u0401\u0404\u0406\u0407\u0490"  # the capitals names begin with
+ET_AL = r"(?:et\.?\s+al\b\.?|and\s+(?:colleagues|others|co-?workers)|\u0438\s+(?:\u0434\u0440|\u0441\u043e\u0430\u0432\u0442)\b\.?|\u0442\u0430\s+(?:\u0456\u043d|\u0441\u043f\u0456\u0432\u0430\u0432\u0442)\b\.?)"
+AND = {"and", "&", "\u0438", "\u0442\u0430", "et", "und", "y", "with"}
+PARTICLES = {"van", "von", "de", "der", "den", "del", "della", "di", "da", "dos", "das", "du", "la", "le", "ten", "ter", "el", "al", "bin",
+             "ibn", "af", "av", "zu", "zur", "zum", "'t", "\u2019t", "vande", "vander", "\u0444\u043e\u043d", "\u0432\u0430\u043d", "\u0434\u0435"}
+SMALL = {"of", "for", "the", "on", "in", "f\u00fcr", "des"} | PARTICLES  # small words inside the name of an organisation
+NOT_NAMES = STARTERS | set("""see cf eg ie also reviewed figure figures fig figs table tables tab section sections sec chapter appendix
+equation eq step phase stage grade type version part volume january february march april june july august september october november
+december jan feb mar apr jun jul aug sep sept oct nov dec spring summer autumn winter monday sunday friday early late since until
+recently however moreover furthermore similarly conversely finally first second third thus hence therefore here following according
+from earlier later year years between covid total whereas although compared unlike like contrary studies study data results
+results. notably importantly specifically indeed overall additionally interestingly consistent
+\u0432 \u043d\u0430 \u043f\u043e \u0438\u0437 \u0441 \u0443 \u043a \u043e \u043e\u0431 \u0441\u043c \u0440\u0438\u0441 \u0442\u0430\u0431\u043b \u0433\u043b\u0430\u0432\u0430 \u0440\u0438\u0441\u0443\u043d\u043e\u043a \u0442\u0430\u0431\u043b\u0438\u0446\u0430 \u0442\u0430\u043a \u043e\u0434\u043d\u0430\u043a\u043e \u0441\u043e\u0433\u043b\u0430\u0441\u043d\u043e \u0434\u043b\u044f \u043f\u0440\u0438 \u0430 \u043d\u043e
+\u044f\u043d\u0432\u0430\u0440\u044f \u0444\u0435\u0432\u0440\u0430\u043b\u044f \u043c\u0430\u0440\u0442\u0430 \u0430\u043f\u0440\u0435\u043b\u044f \u043c\u0430\u044f \u0438\u044e\u043d\u044f \u0438\u044e\u043b\u044f \u0430\u0432\u0433\u0443\u0441\u0442\u0430 \u0441\u0435\u043d\u0442\u044f\u0431\u0440\u044f \u043e\u043a\u0442\u044f\u0431\u0440\u044f \u043d\u043e\u044f\u0431\u0440\u044f \u0434\u0435\u043a\u0430\u0431\u0440\u044f""".split())
+NUMBER = r"(?<![\d.])\d{1,3}(?![\d]|\.\d)"
+DASH = r"\s*(?:[\u2013\u2014\u2212-]|--)\s*"
+# the place in the source that the author names: p. 45, pp. 45-47, with the Russian letters as well, : 45, Fig. 2, ch. 3
+PLACE = (r"(?:(?:pp?|pgs?|pages?|S|c|\u0441|\u0441\u0442\u0440)\.?\s*|:\s*)(?P<page>[A-Za-z]?\d+(?:" + DASH + r"[A-Za-z]?\d+)?)(?!\w)"
+         r"|(?:figs?|figures?|tables?|tab|secs?|sections?|ch|chap|chapters?|\u00a7+|eqs?|\u0440\u0438\u0441|\u0442\u0430\u0431\u043b|\u0433\u043b|\u0442|vol)\.?\s*[A-Z]?\d+\w*")
+IN_NUMBERS = re.compile(r"(?P<place>" + PLACE + r")|(?P<range>" + NUMBER + DASH + NUMBER + r")|(?P<number>" + NUMBER + r")"
+                        r"|(?P<between>[\s,;]+|and\b|&|\u0438\b)|(?P<other>.)", re.I | re.S)
+LEADS = re.compile(r"^\s*(?:(?:see|also|e\.?\s?g\.?|i\.?\s?e\.?|cf\.?|refs?\.?|references?|in|as in|for (?:example|instance|review|a review),?|reviewed in|"
+                   r"compare|but|adapted from|data from|from|\u0441\u043c\.?|\u0442\u0430\u043a\u0436\u0435|\u043d\u0430\u043f\u0440\.?|\u043d\u0430\u043f\u0440\u0438\u043c\u0435\u0440|\u0441\u0440\.?|\u0446\u0438\u0442\. \u043f\u043e|\u0434\u0438\u0432\.?|\u043f\u043e)[\s,:]+)+", re.I)
+GROUP = re.compile(r"\[((?:[^\[\]\n]|\[[^\[\]\n]*\]){1,600})\]|\(((?:[^()\n]|\([^()\n]*\)){1,600})\)")
+IBID = re.compile(r"\s*(?:see\s+|\u0441\u043c\.\s+)?(?:ibid(?:em)?\b\.?|\u0442\u0430\u043c \u0436\u0435\b|\u0442\u0430\u043c \u0441\u0430\u043c\u043e\b)\.?", re.I)
+PROSE = re.compile(r"\b(?:refs?\b\.?|references?|citations?|\u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a(?:\u0438|\u0430|\u0435)?)\s+(?:nos?\.?\s*|\u2116\s*)?(" + NUMBER + "(?:(?:" + DASH + r"|\s*,\s*(?:and\s+)?|\s+(?:and|&|to|\u0438)\s+)" + NUMBER + ")*)", re.I)
+LABEL = re.compile(r"[" + UP + r"][A-Za-z+]{1,12}\d{2,4}[a-z]?")
+URL = re.compile(r"https?://[^\s<>\"\u201c\u201d\u00ab\u00bb]+", re.I)
+NUMBERED = re.compile(r"\b(?:doi:?\s*)?10\.\d{4,9}/[^\s\"<>\u201d\u00bb;]+|\bPMID:?\s*\d{4,9}|\bPMC\s?\d{4,9}|\barXiv:\s*[\w.-]+(?:/\d+)?", re.I)
+QUOTED = re.compile(r"[\u201c\"\u00ab]([^\u201c\u201d\"\u00ab\u00bb\n]{15,250})[\u201d\"\u00bb]")
+A_WORK = re.compile(r"\b(?:paper|article|study|review|report|preprint|book|chapter|thesis|dissertation|titled|entitled|\u0441\u0442\u0430\u0442\u044c\w+|\u0440\u0430\u0431\u043e\u0442\w+|\u043a\u043d\u0438\u0433\w+)\W+(?:\w+\W+){0,2}$", re.I)
+# a volume and pages, however a journal is cited: 2020;395:497, 395(2):497, vol. 5, pp. 1-9, 5, 1 (2018)
+NO_YEAR = r"\b(?!(?:1[6-9]|20)\d\d\b)"
+VOLUME = re.compile(r"(?:1[6-9]|20)\d\d\s*;\s*\d|\d\s*\(\s*\w+\s*\)\s*:\s*\w?\d|" + NO_YEAR + r"\d{1,4}\s*:\s*[eE]?\d+|\bvol\.?\s*\d|\bpp?\.\s*\d+"
+                    + DASH + r"\d|" + NO_YEAR + r"\d{1,4}\s*,\s*" + NO_YEAR + r"[eE]?\d+(?:" + DASH + r"\d+)?\s*[(,.]")
+INITIALS = re.compile(r"\b[" + UP + r"][\w'\u2019-]+,?\s+(?:[" + UP + r"]\.\s?){1,3}|\b(?:[" + UP + r"]\.\s?){1,3}[" + UP + r"][\w'\u2019-]+|\b[" + UP + r"][\w'\u2019-]+\s+[A-Z]{1,3}\b")
+NOTES = re.compile(r"^\s*(?:(?:\d{1,2}|[IVX]+)[.)]?\s+)?(?:end\s?notes?|foot\s?notes?|notes|\u043f\u0440\u0438\u043c\u0435\u0447\u0430\u043d\u0438\u044f|\u0441\u043d\u043e\u0441\u043a\u0438|\u043f\u0440\u0438\u043c\u0456\u0442\u043a\u0438)\s*:?\s*$", re.I)
+LEGEND = re.compile(r"^\s*(?:(?:supplementary |extended data )?(?:figures?|fig\.|tables?|appendix|supplement\w*|legends?)\b|\u0440\u0438\u0441\u0443\u043d\u043e\u043a|\u0440\u0438\u0441\.|\u0442\u0430\u0431\u043b\u0438\u0446\u0430|\u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435)", re.I)
+UNDATED = re.compile(r"\b(?:in press|forthcoming|n\.\s?d\.|submitted|accepted|\u0432 \u043f\u0435\u0447\u0430\u0442\u0438|\u0431\. \u0433\.)", re.I)
+ROUND = re.compile(r"\((" + NUMBER + "(?:(?:" + DASH + r"|\s*[,;]\s*)" + NUMBER + r")*)\)")
+# numbers raised above the line that came out of a file glued to the text: "state.3 Next", "state3,5."
+GLUED = re.compile(r"(?<=[A-Za-z)\]\"\u201d%])(?<!\bFig)(?<!\bNo)(?<!\bEq)(?<!\bTab)(?<!\bp)(?<!\bvol)[.,;:](\d{1,3}(?:[,\u2013-]\d{1,3})*)(?=\s|$)|(?<=[a-z]{4})(\d{1,3}(?:[,\u2013-]\d{1,3})*)(?![\w-])")
+DATED = re.compile(r"[^\W\d_][^()\n]{3,250}\((?:19|20)\d\d[a-z]?\)[.,:]")  # an entry that no number begins: "Smith, J. (2020)."
+MIN_WORDS = 3
+UMLAUTS = str.maketrans({"\u00e4": "ae", "\u00f6": "oe", "\u00fc": "ue", "\u00df": "ss", "\u00f8": "oe", "\u00e5": "aa", "\u00e6": "ae"})
+
+
+# ---- names ---------------------------------------------------------------------------------------------------------
+
+def forms(word: str) -> set[str]:
+    """A name as it may be written elsewhere: Muller and Mueller, for the letter with two dots."""
+    word = word.lower().strip(".'\u2019,")
+    return {plainly(word).replace("\u00df", "ss").replace("\u00f8", "o").replace("\u2019", "'"), plainly(word.translate(UMLAUTS)).replace("\u2019", "'")}
+
+
+def same_name(cited: str, listed: str) -> bool:
+    if forms(cited) & forms(listed):
+        return True
+    a, b = cited.lower().strip(".,"), listed.lower().strip(".,")
+    if not ("\u0400" <= a[:1] <= "\u052f" and "\u0400" <= b[:1] <= "\u052f") or min(len(a), len(b)) < 3:
+        return False
+    common = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+    return common >= max(5, min(len(a), len(b)) - 2) or (common == len(b) and len(a) - len(b) <= 2)  # a name in another case
+
+
+def is_name(word: str) -> bool:
+    return bool(re.match("[" + UP + "]", word)) and (word.lower().strip(".'\u2019") not in NOT_NAMES or (len(word) > 2 and word.isupper()))
+
+
+def names_before(text: str, stop: int, start: int = 0) -> list[tuple[str, int, int]]:
+    """The names that end right before a place of the text, each with where it begins and ends: "Smith", "Smith and Lee",
+    "J. Smith, K. Lee, et al.", "van der Berg", "World Health Organization"; none if something else stands there."""
+    start = max(start, stop - 200)
+    before = re.sub(r"['\u2019]s?$", "", text[start:stop].rstrip(" ,(["))
+    others = re.search(r"[\s,]*" + ET_AL + r"$", before)
+    before = before[:others.start()] if others else before
+    taken: list[re.Match] = []
+    held: list[re.Match] = []  # small words and commas, kept only when a name stands before them
+    for token in reversed(list(re.finditer(r"[^\s,;()\[\]]+|[,;()\[\]]", before))):
+        word = token.group()
+        if word == "," or word.lower() in AND:
+            if not taken or (word == "," and held and held[-1].group() == ","):
+                break
+            held.append(token)
+        elif word.lower() in SMALL:
+            if not taken:
+                break
+            if word.lower() in PARTICLES and not held:
+                taken.append(token)  # "van der" is a part of the name
+            else:
+                held.append(token)
+        elif is_name(word) and (not word.endswith(".") or re.fullmatch(r"(?:[" + UP + r"]\w?\.-?)+", word)):
+            taken += [*held, token]
+            held = []
+        else:
+            break
+    names: list[list[re.Match]] = [[]]
+    for token in sorted(taken, key=lambda t: t.start()):
+        if token.group() == "," or token.group().lower() in AND:
+            names.append([])
+        else:
+            names[-1].append(token)
+    names = [name for name in names if name]
+    full = [name for name in names if any(re.search(r"[^\W\d_][^\W\d_a-z.]*[a-z\u00df-\uffff]|[" + UP + "]{3}", w.group()) for w in name)]
+    return [(" ".join(w.group() for w in name), start + name[0].start(), start + name[-1].end()) for name in full or names[:1]]
+
+
+def acronym(words: list[str]) -> str:
+    return "".join(w[0] for w in words if w[:1].isupper()).lower()
+
+
+class Source:
+    """An entry of the list of references, as a citation by author and year looks for it."""
+
+    def __init__(self, text: str):
+        self.text = text
+        self.words = [(m.group(), text[m.end():m.end() + 1]) for m in re.finditer(r"[^\W_]['\u2019\w.-]*", text[:600])]
+        self.years = {(m[1], m[2] or "") for m in YEAR.finditer(text)}
+        first = re.search(r"\(((?:1[6-9]|20)\d\d)[a-z]?\)|[,.;]\s*((?:1[6-9]|20)\d\d)[a-z]?\s*(?:[;.,:)]|$)", text)
+        self.year = (first[1] or first[2]) if first else ""
+
+    def begins_with(self, name: str) -> bool:
+        """Whether this name stands first in the entry, or after the given names or their initials."""
+        want = [w for w in name.split() if len(w.strip(".")) > 1 and not re.fullmatch(r"(?:[" + UP + r"]\.?){1,3}", w)] or name.split()
+        if name.isupper() and 1 < len(name) < 9 and " " not in name:
+            capitals = acronym([w for w, _ in self.words[:12]])
+            if capitals.startswith(name.lower()) or f"({name})" in self.text[:300]:
+                return True
+        for tail in (want, want[-1:], want[:1]):
+            for i in range(min(5, len(self.words) - len(tail) + 1)):
+                if all(same_name(w, self.words[i + k][0]) for k, w in enumerate(tail)):
+                    return True
+                word, after = self.words[i]
+                if after == "," or not (word[0].isupper() or word.lower() in PARTICLES):
+                    break  # the first author's names are over
+        return len(want) > 2 and bool(self.words) and self.words[0][0].isupper() and self.words[0][0].lower() == acronym(want)
+
+    def holds(self, name: str) -> bool:
+        words = [w for w in name.split() if len(w.strip(".")) > 2] or name.split()
+        return any(same_name(words[-1], w) or same_name(words[0], w) for w, _ in self.words)
+
+
+# ---- the manuscript ------------------------------------------------------------------------------------------------
+
+class Parser:
+    def __init__(self, reading: Reading):
+        self.reading, self.text = reading, reading.text
+        self.sources: list[dict] = []
+        self.known: list[Source] = []  # the entries of the list, as many as `listed`
+        self.labels: dict[str, int] = {}  # "12" or "smi20" -> the number of its source
+        self.cites: list[dict] = []
+        self.phrases: list[dict] = []
+        self.theirs: list[tuple[int, int]] = []  # the lines of the list of references and of the notes: no phrases
+        self.ends: dict[str, tuple[int, int]] = {}  # the notes at the end of the text: label -> where the note stands
+        self.of_note: dict = {}  # a note -> what it cites
+        self.listed = 0  # so many of the sources are the entries of the list
+        self.last: list[int] = []  # the source cited last, for "ibid."
+        self.found_list = False
+        self.style = "square"
+
+    def parse(self) -> dict:
+        self.lists()
+        self.listed = len(self.sources)
+        self.links = [(a, b, self.led_to(what)) for a, b, what in self.reading.links if isinstance(what, tuple) and a < self.reading.end]
+        self.links = [link for link in self.links if link[2] is not None]
+        self.style = self.how_numbered()
+        for start, line in self.lines():
+            if not any(a <= start < b for a, b in self.theirs):
+                self.paragraph(start, line)
+        return {"phrases": self.phrases, "cites": self.cites, "sources": self.sources, "list": self.found_list}
+
+    def lines(self) -> list[tuple[int, str]]:
+        out, at = [], 0
+        for line in self.text[:self.reading.end].split("\n"):
+            out.append((at, line))
+            at += len(line) + 1
+        return out
+
+    # ---- the list of references --------------------------------------------------------------------------------
+
+    def source(self, text: str, **more) -> int:
+        """A source that no list holds, by its number; one described before in the same words is the same source."""
+        text = " ".join(text.split())
+        for n, one in enumerate(self.sources[self.listed:], self.listed):
+            if one["text"] == text:
+                return n
+        self.sources.append({"text": text, "label": "", "listed": False, "ids": identifiers(text), **more})
+        return len(self.sources) - 1
+
+    def lists(self) -> None:
+        """The entries of the list of references: what follows its heading, what a reference manager marked as its list,
+        or, without either, a run of numbered entries at the end of the text. Notes at the end are found as well."""
+        lines = self.lines()
+        first = self.first_line_of_the_list(lines)
+        notes = next((i for i, (_, line) in enumerate(lines) if NOTES.match(line) and any(ENTRY.match(l) for _, l in lines[i + 1:i + 4])), None)
+        if notes is not None:
+            stop = next((i for i in range(notes + 1, len(lines)) if HEADING.match(lines[i][1]) or (first is not None and i >= first)), len(lines))
+            label = ""
+            for start, line in lines[notes + 1:stop]:
+                entry = ENTRY.match(line)
+                if entry:
+                    label = entry[1] or entry[2]
+                    self.ends[label] = (start + entry.start(3), start + len(line))
+            self.theirs.append((lines[notes][0], lines[stop][0] if stop < len(lines) else self.reading.end + 1))
+        if first is None:
+            return
+        current: dict | None = None  # the entry that the next line may go on with
+        following, numbered, empty, last = 1, 0, True, first
+        for i in range(first, len(lines)):
+            start, line = lines[i]
+            entry, label, unmarked = ENTRY.match(line), LABELLED.match(line), bare(line, following)
+            if not line.strip():
+                current, empty = None, True
+                continue
+            if entry or unmarked or label:
+                name, body = (entry[1] or entry[2], entry[3]) if entry else (unmarked or label).groups()
+                following = following + 1 if unmarked else 0 if following == 1 else following
+                numbered += 1
+            elif self.sources and (LEGEND.match(line) or HEADING.match(line) or (numbered >= 3 and empty)):
+                break  # figures, tables and appendices after the list are the text again
+            elif DATED.match(line) or (not numbered and not (current and line[:1].isspace()) and any(
+                    says.search(line) for says in (YEAR, URL, NUMBERED, UNDATED))):
+                name, body = "", re.sub(r"^\s*[-*\u2022]\s+", "", line)
+            else:
+                if current:
+                    current["text"] += " " + line.strip()
+                    current["at"][1], last = start + len(line), i
+                continue
+            empty, last = False, i
+            current = {"text": body.strip(), "label": name, "at": [start + line.index(body), start + len(line)], "listed": True, "ids": {}}
+            if name:
+                self.labels[name.lower()] = len(self.sources)
+            self.sources.append(current)
+        if not self.sources:
+            return
+        self.found_list = True
+        end = lines[last][0] + len(lines[last][1])
+        heading = lines[first - 1][0] if first and HEADING.match(lines[first - 1][1]) else lines[first][0]
+        self.theirs.append((heading, end + 1))
+        addresses = [link for link in self.reading.links if isinstance(link[2], str) and heading <= link[0] <= end]
+        for one in self.sources:
+            a, b = one["at"]
+            hidden = [what for s, e, what in addresses if s < b and a < e]  # an address behind the words of an entry
+            one["ids"] = identifiers(one["text"]) or next(filter(None, map(identifiers, hidden)), {})
+            if not one["ids"] and not URL.search(one["text"]) and hidden and "scholar.google" not in hidden[0]:
+                one["address"] = hidden[0]
+            self.known.append(Source(one["text"]))
+
+    def first_line_of_the_list(self, lines: list[tuple[int, str]]) -> int | None:
+        if self.reading.listed:
+            return next((i for i, (start, line) in enumerate(lines) if start + len(line) > self.reading.listed[0]), None)
+        headings = [i for i, (_, line) in enumerate(lines) if HEADING.match(line) and any(l.strip() for _, l in lines[i + 1:])]
+        if headings:
+            return headings[-1] + 1
+        best, run = None, []  # a list without a heading: [1], [2], [3], most of them with a year
+        for i, (_, line) in enumerate(lines):
+            entry = ENTRY.match(line) or BARE.match(line)
+            number = int(next(g for g in entry.groups() if g and g.isdigit())) if entry else 0
+            if number and number == len(run) + 1:
+                run.append(i)
+            elif number == 1:
+                run = [i]
+            elif line.strip() and run and not line[:1].isspace():
+                run = []
+            if len(run) >= 3 and 2 * sum(bool(YEAR.search(lines[k][1]) or URL.search(lines[k][1])) for k in run) >= len(run):
+                best = run[0]
+        return best
+
+    def led_to(self, what: tuple) -> int | None:
+        """The entry to which a link of a PDF leads: the nearest one under the place, in its column."""
+        page, x, y = what
+        best = None
+        for n, one in enumerate(self.sources):
+            place = next((self.reading.places[i] for i in self.reading.at[one["at"][0]:one["at"][1]] if i >= 0), None) if one.get("at") else None
+            if place and place[0] == page and (x is None or abs(place[1] - x) < 0.2):  # its number stands to the left of it
+                high = place[4] - place[2]
+                under = place[4] - 0.22 * high - (y if y is not None else 0.0)  # its line's foot, without the tails of letters
+                if under > 0.25 * high and (best is None or under < best[0]):
+                    best = (under, n)
+        return best[1] if best and best[0] < 0.08 else None
+
+    def how_numbered(self) -> str:
+        """How the text writes the numbers of its sources: in square brackets, in round ones, raised, or raised once and
+        glued to the word since; the form with the most marks that name entries of the list."""
+        named = lambda digits: all(str(n) in self.labels for n in numbers_of(digits))  # noqa: E731
+        body = "".join(line + "\n" for start, line in self.lines() if not any(a <= start < b for a, b in self.theirs))
+        raised = {a for a, _ in self.reading.raised}
+        above = [self.text[a + 1:b - 1] for a, b in self.reading.raised if a < self.reading.end and not any(s <= a < e for s, e in self.theirs)]
+        square = [m[1] for m in re.finditer(r"\[(" + NUMBER + r"(?:(?:" + DASH + r"|\s*[,;]\s*)" + NUMBER + r")*)\]", body)]
+        counts = {"square": sum(map(named, square)) - sum(map(named, above)), "raised": sum(map(named, above)),
+                  "round": sum(named(m[1]) for m in ROUND.finditer(body) if not m[1].isdigit() or re.match(r"\s*(?:[.,;:]|$)", body[m.end():m.end() + 9])),
+                  "glued": 0 if self.reading.at or raised else sum(named(m[1] or m[2]) for m in GLUED.finditer(body))}
+        self.squares = len(square)
+        best = max(counts, key=counts.get)
+        return best if counts[best] else "square"
+
+    # ---- a paragraph ---------------------------------------------------------------------------------------------
+
+    def paragraph(self, start: int, line: str) -> None:
+        """The citations of a paragraph, and its sentences with the citations of each."""
+        found = self.citations(start, start + len(line))
+        masked = list(line)
+        for one in found:
+            a, b = one["span"][0] - start, one["span"][1] - start
+            masked[a:b] = ("N" if one["how"] in ("named", "address", "title") and not one.get("closed") else CITED) * (b - a)
+        first = len(self.phrases)
+        for a, b in sentence_spans("".join(masked)):
+            if len(re.findall(r"[^\W\d_]+", line[a:b])) >= MIN_WORDS or any(start + a <= one["span"][0] < start + b for one in found):
+                self.phrases.append({"at": [start + a, start + b], "cites": []})
+        for one in found:
+            n = next((n for n in range(first, len(self.phrases)) if self.phrases[n]["at"][0] <= one["span"][0] < self.phrases[n]["at"][1]),
+                     len(self.phrases) - 1)
+            if n < 0:
+                continue
+            phrase = self.phrases[n]
+            for item in one["items"]:
+                if len(item["found"]) == 1 and any(self.cites[c]["found"] == item["found"] for c in phrase["cites"]):
+                    continue  # the same source, named twice in one phrase
+                phrase["cites"].append(len(self.cites))
+                self.cites.append({"span": list(one["span"]), "written": " ".join(self.text[slice(*one["span"])].split()), "how": one["how"],
+                                   "phrase": n, "page": "", **item, "at": list(item.get("at") or one["span"])})
+
+    def citations(self, start: int, end: int, note: bool = False) -> list[dict]:
+        """The citations between two places of the text, in their order: {"span", "how", "items"}, an item for each source
+        meant: {"found": numbers of sources, "at", "page"}."""
+        out: list[dict] = []
+        free = lambda a, b: not any(a < o["span"][1] and o["span"][0] < b for o in out)  # noqa: E731
+
+        def add(a: int, b: int, how: str, items: list[dict], **more) -> None:
+            if items:
+                out.append({"span": (a, b), "how": how, "items": items, **more})
+
+        for a, b, what in self.reading.links:  # what a reference manager wrote
+            if start <= a < end and isinstance(what, list) and free(a, b):
+                add(a, b, "field", [{"found": [self.of_field(one)], "page": one.get("page", "")} for one in what], closed=True)
+        if not note:
+            for a, b, k in self.reading.marks:
+                if start <= a < end and free(a, b) and not (self.style == "raised" and self.text[a + 1:b - 1] in self.labels):
+                    s, e, *_ = self.reading.notes[k]
+                    add(a, b, "note", [{**item, "at": (a, b), "note": [s, e]} for item in self.note(k, s, e)], closed=True)
+        for m in GROUP.finditer(self.text, start, end):
+            if free(*m.span()):
+                self.group(m, start, note, add)
+        if self.style == "glued":
+            for m in GLUED.finditer(self.text, start, end):
+                digits = m[1] or m[2]
+                if free(*m.span()) and all(str(n) in self.labels for n in numbers_of(digits)):
+                    at = m.span(1 if m[1] else 2)
+                    add(*at, "number", self.numbers(digits, at[0]), closed=True)
+        for m in PROSE.finditer(self.text, start, end):
+            if free(*m.span()) and (self.labels or self.found_list):
+                add(*m.span(), "number", self.numbers(m[1], m.start(1)), closed=True)
+        for m in sorted([*URL.finditer(self.text, start, end), *NUMBERED.finditer(self.text, start, end)], key=lambda m: m.start()):
+            address = trimmed(m.group())
+            if free(m.start(), m.start() + len(address)):
+                add(m.start(), m.start() + len(address), "address", [{"found": [self.at_address(address)]}])
+        for a, b, what in self.reading.links:  # an address behind the words
+            if start <= a < end and isinstance(what, str) and free(a, b) and self.text[a:b].strip():
+                add(a, b, "address", [{"found": [self.at_address(what)]}])
+        for m in YEAR.finditer(self.text, start, end):  # "Smith and Lee 2018", "Smith's 2020 trial": only what the list has
+            names = names_before(self.text, m.start(), start) if free(*m.span()) else []
+            if names and not re.search(r"[(\[]", self.text[names[-1][2]:m.start()]):
+                item = self.by_name(names, m[1], m[2] or "")
+                if item["found"] and free(item["from"], m.end()):
+                    add(item["from"], m.end(), "named", [item])
+        for m in QUOTED.finditer(self.text, start, end):
+            if free(*m.span()):
+                found = self.by_title(m, start)
+                near = [o for o in out if o["span"][0] - m.end() < 60 and m.start() - o["span"][1] < 60]
+                if found is not None and not any(item["found"] == [found] for o in near for item in o["items"]):
+                    add(*m.span(), "title", [{"found": [found]}])
+        for a, b, n in self.links:  # a link to an entry where the text was not seen to cite
+            if start <= a < end and free(a, b):
+                before, after = self.text.rfind("[", max(start, a - 40), a), self.text.find("]", b, min(end, b + 40))
+                if before < 0 or after < 0 or "]" in self.text[before:a] or not free(before, after + 1):
+                    before, after = a, b - 1
+                add(before, after + 1, "link", [{"found": [n], "at": (a, b)}], closed=before != a)
+        out.sort(key=lambda one: one["span"])
+        for one in out:  # in the order of the text, for "ibid."
+            for item in one["items"]:
+                if item["found"] == "ibid":
+                    item["found"] = self.last or []
+                if len(item["found"]) == 1:
+                    self.last = item["found"]
+        return out
+
+    # ---- what stands in brackets -----------------------------------------------------------------------------------
+
+    def group(self, m: re.Match, start: int, note: bool, add) -> None:
+        """A pair of brackets: numbers, labels, authors and years, a source described, or nothing of the kind."""
+        square = m[1] is not None
+        inner, at = (m[1], m.start(1)) if square else (m[2], m.start(2))
+        raised = any(a == m.start() for a, _ in self.reading.raised)
+        lead = LEADS.match(inner)
+        said = inner[lead.end():] if lead else inner
+        shift = at + (lead.end() if lead else 0)
+        if re.fullmatch(r"[\s?]*\?[\s?]*|(?:author|citation|ref(?:erence)?)\?", inner.strip(), re.I):
+            add(*m.span(), "unknown", [{"found": []}], closed=True)  # LaTeX writes "[?]" for a source it does not know
+            return
+        if inner.strip().lower() in self.labels and not inner.strip().isdigit():
+            add(*m.span(), "label", [{"found": self.checked([self.labels[inner.strip().lower()]], *m.span())}], closed=True)
+            return
+        items = self.numbers(said, shift)
+        if items is not None:
+            label = inner.strip()
+            if raised and not note and any(a == m.start() for a, *_ in self.reading.marks) and not (self.style == "raised" and label in self.labels):
+                return  # the mark of a footnote that cites nothing
+            if (raised or square) and not note and not (self.style == "raised" and self.labels) and (raised or not self.labels) and label in self.ends:
+                add(*m.span(), "note", [{**item, "at": m.span(), "note": list(self.ends[label])} for item in self.note(label, *self.ends[label])], closed=True)
+            elif raised and (self.style != "raised" or not self.labels):  # the mark of a note that is not there, or of an address
+                if not self.labels and (self.reading.notes or self.ends or self.found_list):
+                    add(*m.span(), "number", items, closed=True)
+            elif square and not self.labels and self.found_list and self.squares < 5:
+                return  # an interval, in a text that cites by author and year
+            elif square or (lead and re.search("ref", lead.group(), re.I)) or (
+                    self.style == "round" and any(item["found"] for item in items) and m.start() not in self.counting(start)):
+                add(*m.span(), "number", items, closed=True)
+            return
+        if square:
+            parts = [(p.group().strip(), shift + p.start()) for p in re.finditer(r"[^,;]+", said)]
+            lettered = any(not label.isdigit() for label in self.labels)
+            named = [(self.labels.get(p.lower()), p, a) for p, a in parts if lettered and (p.lower() in self.labels or LABEL.fullmatch(p))]
+            if named and named[0][1] == parts[0][0]:
+                places = [re.search(PLACE, p, re.I) for p, _ in parts]
+                page = next((f["page"] or "" for f in places if f), "")
+                add(*m.span(), "label", [{"found": self.checked([n] if n is not None else [], a, a + len(p)), "at": (a, a + len(p)), "page": page}
+                                         for n, p, a in named], closed=True)
+                return
+        if IBID.match(inner):
+            place = re.search(PLACE, inner, re.I)
+            add(*m.span(), "ibid", [{"found": "ibid", "page": (place["page"] or "") if place else ""}], closed=True)
+            return
+        if URL.fullmatch(said.strip()) or NUMBERED.fullmatch(said.strip()):
+            return  # read as an address
+        if YEAR.match(said.lstrip()) and not lead:  # "Smith et al. (2020, p. 15)"
+            names = names_before(self.text, m.start(), start)
+            if names and not re.search(r"[^\s'\u2019s]", re.sub(ET_AL, "", self.text[names[-1][2]:m.start()])):
+                items = self.years(names, said, shift)
+                if any(item["found"] for item in items) or (re.fullmatch(r"[\s\w,.\u2013:-]*", said) and self.by_authors(self.text[names[0][1]:m.start()])):
+                    add(items[0].get("from", names[0][1]), m.end(), "named", items)
+            return
+        items = []
+        for part in re.finditer(r"(?:[^;]|(?<=\d);(?=\s*\d+\s*[(:]))+", said):
+            items += self.part(part.group(), shift + part.start())
+        add(*m.span(), "named", items, closed=True)
+
+    def counting(self, start: int) -> set[int]:
+        """Where the paragraph that begins at `start` counts things in round brackets: "(1) to ask and (2) to tell" cites
+        nothing. Numbers inside a clause, from one on, each one more than the last."""
+        line = self.text[start:].split("\n", 1)[0]
+        inside = [m for m in re.finditer(r"\((\d{1,2})\)(?!\s*(?:[.,;:]|$))", line)]
+        return {start + m.start() for m in inside} if len(inside) > 1 and [int(m[1]) for m in inside] == list(range(1, len(inside) + 1)) else set()
+
+    def by_authors(self, names: str) -> bool:
+        """Whether names with a year that fit no entry are a citation all the same: in a text that cites by author and year,
+        or where the names say so ("et al.", "and")."""
+        return bool(re.search(ET_AL + r"|&|\band\b|\s\u0438\s", names)) if self.labels else True
+
+    def part(self, part: str, at: int) -> list[dict]:
+        """One of the sources in a pair of brackets: "Smith and Lee, 2018, 2020a", or a source described in full."""
+        years = list(YEAR.finditer(part))
+        undated = UNDATED.search(part)
+        if not years and undated:
+            names = names_before(part, undated.start())
+            fit = [n for n, one in enumerate(self.known) if names and UNDATED.search(one.text) and one.begins_with(names[0][0])]
+            return [{"found": fit, "at": (at, at + len(part))}] if names else []
+        out: list[dict] = []
+        looks, stop, last = False, 0, []
+        for i, year in enumerate(years):
+            if year.start() < stop:
+                continue
+            names = names_before(part, year.start(), stop)
+            if not names:
+                continue
+            said = part[names[0][1]:year.start()]
+            looks = looks or bool(re.search(r",|&|\band\b|\s\u0438\s|" + ET_AL, said)) or bool(year[2])
+            until = next((names_before(part, y.start(), year.end())[0][1] for y in years[i + 1:] if names_before(part, y.start(), year.end())), len(part))
+            items = self.years([(name, at + a, at + b) for name, a, b in names], part[year.start():until], at + year.start())
+            items[0]["at"] = (items[0].get("from", at + names[0][1]), items[0]["at"][1])
+            out += items
+            stop = until
+        if any(item["found"] for item in out):
+            return out
+        if describes(part):
+            return [{"found": [self.source(part)], "at": (at, at + len(part))}]
+        return out if looks or self.names_without_commas() else []
+
+    def names_without_commas(self) -> bool:
+        """Whether this text has cited "(Smith 2020)" before, a name and a year with nothing between: then another such pair
+        that fits no entry is a citation as well, not "(Windows 2010)"."""
+        return sum(1 for c in self.cites if c["how"] == "named" and c["found"] and re.search(r"\([^,;]*\w \d{4}[a-z]?\)$", c["written"])) >= 2
+
+    def years(self, names: list[tuple], said: str, at: int) -> list[dict]:
+        """What follows the names: "2020", "2018, 2020a", "2020a, b", "2020, p. 15", "2020: 15"."""
+        first = next(YEAR.finditer(said))
+        year, stop = first[1], first.end()
+        out = [{**self.by_name(names, year, first[2] or ""), "at": (at + first.start(), at + first.end())}]
+        lettered = bool(first[2])
+        while True:
+            letter = re.compile(r"\s*,\s*(?:and\s+)?([a-h])(?![\w.])").match(said, stop) if lettered else None
+            other = re.compile(r"[\s,/]+(?:and\s+|&\s*|\u0438\s+)?((?:1[6-9]|20)\d\d)([a-z](?![a-z]))?(?![\d/])").match(said, stop)
+            if not letter and not other:
+                break
+            mark = letter or other
+            year, stop = (year if letter else other[1]), mark.end()
+            lettered = bool(letter or other[2])
+            out.append({**self.by_name(names, year, letter[1] if letter else other[2] or ""), "at": (at + mark.start(1), at + mark.end())})
+        place = re.search(PLACE + r"|^\s*,\s*(?P<plain>\d{1,4}(?:" + DASH + r"\d{1,4})?)(?!\w)", said[stop:], re.I)
+        if place:
+            out[-1]["page"] = place["page"] or place["plain"] or ""
+        for item in out:  # a link in the file says which of two entries it is
+            sure = self.checked([] if item.get("unsure") else item["found"], *item["at"])
+            if len(sure) == 1:
+                item["found"] = sure
+                item.pop("unsure", None)
+        return out
+
+    def checked(self, found: list[int], a: int, b: int) -> list[int]:
+        """What was found by the text, made exact by a link of the file that stands on it: where the text leaves a choice or
+        found nothing, the link decides; where the text is plain, it stands."""
+        to = {n for s, e, n in self.links if s < b and a < e}
+        if len(found) != 1 and len(to) == 1:
+            return list(to)
+        return found
+
+    def numbers(self, said: str, at: int) -> list[dict] | None:
+        """The numbered sources of "12", "1, 3", "7-9" or "12, p. 45"; None for anything else."""
+        out: list[dict] = []
+        for m in IN_NUMBERS.finditer(said):
+            if m["other"]:
+                return None
+            if m["place"]:
+                if not out:
+                    return None
+                out[-1]["page"] = m["page"] or ""
+            elif m["number"] or m["range"]:
+                ends = [int(n) for n in re.findall(r"\d+", m.group())]
+                span = (at + m.start(), at + m.end())
+                if (len(ends) == 2 and not 0 < ends[1] - ends[0] <= 60) or (0 in ends and "0" not in self.labels):
+                    return None  # an interval
+                for n in range(ends[0], ends[-1] + 1):
+                    listed = self.labels.get(str(n))
+                    out.append({"found": self.checked([listed] if listed is not None else [], *span) if len(ends) == 1 else [listed] if listed is not None else [],
+                                "at": span})
+        return out or None
+
+    # ---- which source --------------------------------------------------------------------------------------------
+
+    def by_name(self, names: list[tuple], year: str, letter: str) -> dict:
+        """The entries that names and a year may mean, all that fit, and where the names begin. The first name begins the
+        entry and the others stand in it; a letter after the year must be the entry's own, or the person looks. Words that
+        only led into the names go one by one."""
+        for skip in range(len(names)):
+            want = [name for name, _, _ in names[skip:]]
+            fit = [n for n, one in enumerate(self.known) if any(y == year for y, _ in one.years) and one.begins_with(want[0])
+                   and all(one.holds(name) for name in want[1:4])]
+            if len(fit) > 1:
+                fit = [n for n in fit if self.known[n].year in ("", year)] or fit
+            exact = [n for n in fit if (year, letter) in self.known[n].years]
+            if fit:
+                return {"found": exact or fit, "from": names[skip][1], **({"unsure": True} if letter and not exact else {})}
+        return {"found": []}
+
+    def by_title(self, m: re.Match, start: int) -> int | None:
+        """A title in quotation marks: of an entry of the list, or of a source that the text calls a paper, a book and the
+        like; anything else in quotation marks is the manuscript's own and is left alone."""
+        title = " ".join(re.findall(r"\w+", plainly(m[1])))
+        if len(title.split()) < 3:
+            return None
+        for n, one in enumerate(self.known):
+            if f" {title} " in " " + " ".join(re.findall(r"\w+", plainly(one.text))) + " ":
+                return n
+        if len(title.split()) >= 4 and m[1][:1].isupper() and A_WORK.search(self.text[max(start, m.start() - 60):m.start()]):
+            return self.source(m[1].rstrip(",."), titled=True)
+        return None
+
+    def at_address(self, address: str) -> int:
+        ids = identifiers(address)
+        for n, one in enumerate(self.sources):
+            if (ids and any(one["ids"].get(k) == v for k, v in ids.items())) or (not ids and address.rstrip("/") in one["text"]):
+                return n
+        return self.source(address)
+
+    def of_field(self, one: dict) -> int:
+        """A source of a reference manager: the entry of the list with its DOI or its title, or the source as it is."""
+        title = " ".join(re.findall(r"\w+", plainly(one["title"])))
+        for n, entry in enumerate(self.known):
+            if one["doi"] and self.sources[n]["ids"].get("doi") == one["doi"]:
+                return n
+            if len(title) > 12 and title in " ".join(re.findall(r"\w+", plainly(entry.text))):
+                return n
+        return self.source(one["text"])
+
+    # ---- notes ---------------------------------------------------------------------------------------------------
+
+    def note(self, k, start: int, end: int) -> list[dict]:
+        """What a footnote or a note at the end cites; nothing for a remark. "Ibid." means the source of the note before."""
+        if k in self.of_note:
+            return self.of_note[k]
+        text = self.text[start:end]
+        ibid = IBID.match(text)
+        if ibid:
+            place = re.search(PLACE + r"|^\s*,\s*(?P<plain>\d{1,4})\b", text[ibid.end():], re.I)
+            found = [{"found": self.last, "page": (place["page"] or place["plain"] or "") if place else ""}]
+        else:
+            found = [item for one in self.citations(start, end, note=True) for item in one["items"]]
+            if not any(item["found"] and item["found"][0] < self.listed for item in found):
+                pieces = [p.strip() for p in re.split(r";\s+(?=[" + UP + r"])", text)]
+                pieces = pieces if len(pieces) > 1 and all(YEAR.search(p) for p in pieces) else [text.strip()]
+                described = [{"found": [self.source(p)]} for p in pieces if describes(p, whole=True)]
+                found = described or [item for item in found if item["found"]] or self.shortened(text) or found
+        self.of_note[k] = [{key: item[key] for key in ("found", "page", "unsure") if key in item} for item in found]
+        if found and len(found[-1]["found"]) == 1:
+            self.last = found[-1]["found"]
+        return self.of_note[k]
+
+    def shortened(self, text: str) -> list[dict]:
+        """A note that names a source of an earlier note again: "Smith, op. cit., p. 5", "Smith, Aspirin, 15"."""
+        first = re.match(r"\s*(?:see\s+|\u0441\u043c\.\s+)?((?:[" + UP + r"]\.\s?){0,3}(?:(?:van|von|de|der|den|di|la)\s+){0,3}[" + UP + r"][\w'\u2019-]+)\s*[,.(]", text)
+        if not first or len(text) > 150 or YEAR.search(text):
+            return []
+        before = [n for n in dict.fromkeys(n for items in self.of_note.values() for item in items for n in item["found"] if len(item["found"]) == 1)
+                  if Source(self.sources[n]["text"]).begins_with(first[1])]
+        words = {plainly(w) for w in re.findall(r"[^\W\d_]{4,}", text[first.end():])} - {"cit.", "supra", "note"}
+        named = [n for n in before if words and words <= {plainly(w) for w in re.findall(r"[^\W\d_]{4,}", self.sources[n]["text"])}]
+        place = re.search(PLACE + r"|,\s*(?P<plain>\d{1,4}(?:" + DASH + r"\d{1,4})?)\s*\.?\s*$", text[first.end() - 1:], re.I)
+        return [{"found": named or before, "page": (place["page"] or place["plain"] or "") if place else ""}] if before else []
+
+
+def describes(text: str, whole: bool = False) -> bool:
+    """Whether a piece of text describes a source well enough to look it up: a year, with a volume and pages, or with an
+    author's initials and the words of a title. `whole`: a note, which holds nothing else."""
+    if not YEAR.search(text) or len(text) > 600:
+        return False
+    if VOLUME.search(text) and re.search(r"[^\W\d_]{2,}", text) and names_or_journal(text):
+        return True
+    rest = INITIALS.sub(" ", text)
+    return bool(INITIALS.search(text) or QUOTED.search(text)) and len(re.findall(r"[^\W\d_]{3,}", rest)) >= (3 if whole else 4) and "." in text
+
+
+def names_or_journal(text: str) -> bool:
+    return bool(re.search(r"[" + UP + r"][\w'\u2019.-]*(?:\s+[" + UP + r"&][\w.]*)*[\s,.;(]*(?:1[6-9]|20)\d\d|[" + UP + r"]\w*\.?\s+\d", text))
+
+
+def numbers_of(group: str) -> list[int]:
+    """The numbers of "3, 5" or "7-9"."""
+    out: list[int] = []
+    for part in re.split(r"[,;]", group):
+        ends = [int(n) for n in re.findall(r"\d+", part)]
+        out += range(ends[0], ends[1] + 1) if len(ends) == 2 and 0 < ends[1] - ends[0] <= 60 else ends
+    return out
+
+
+def trimmed(address: str) -> str:
+    """An address without the punctuation of the sentence around it."""
+    while True:
+        before = address
+        address = address.rstrip(".,;:!?'\"*_\\")
+        for opening, closing in ("()", "[]"):
+            if address.endswith(closing) and address.count(closing) > address.count(opening):
+                address = address[:-1]
+        if address == before:
+            return address
+
+
+def parse(reading: Reading) -> dict:
+    return Parser(reading).parse()
+
+
+def state_of(cite: dict) -> str:
+    """"found" for a citation with one source, "unsure" for one that may mean several, "unknown" for one that fits none."""
+    return "unknown" if not cite["found"] else "found" if len(cite["found"]) == 1 and not cite.get("unsure") else "unsure"
+
+
+def claim_of(text: str, parsed: dict, phrase: dict) -> str:
+    """A phrase without its citations: the words that are looked for in the source."""
+    a, b = phrase["at"]
+    out, at = [], a
+    for start, end in sorted({tuple(parsed["cites"][c]["span"]) for c in phrase["cites"]}):
+        out.append(text[at:max(at, start)])
+        at = max(at, min(end, b))
+    return re.sub(r"\s+([.,;:!?])", r"\1", " ".join("".join([*out, text[at:b]]).split()))
