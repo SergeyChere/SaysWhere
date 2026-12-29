@@ -1,0 +1,153 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""The sources of a manuscript, read ahead from stand-ins of the services and small sites on this computer: what each of
+them is, what was read of it, the places closest to a phrase, and the words by which a browser finds a place."""
+
+import threading
+import time
+import unittest
+from urllib.parse import unquote
+
+from waldoc.reader import Reader, cut, from_file, is_it, jump, pages_named, places
+from waldoc.sentences import GAP, keys
+from waldoc.works import identifiers
+from tests.made import column, make_pdf
+from tests.sites import CONTACT, FILLER, HTML, Services, Site, html, near_web
+
+LONG = "".join(f"<p>In town number {n} the nurses of the trial wrote down what every family ate and how far it walked.</p>" for n in range(120))
+
+
+class PlaceTests(unittest.TestCase):
+    def test_the_closest_places_first(self):
+        text = "We grew barley.\nAspirin lowered the risk of stroke by a fifth. Bleeding was rare in both groups of adults.\nThe stroke unit was in Lyon."
+        sentences = cut(text)
+        found = places("Aspirin lowers the risk of stroke", sentences)
+        self.assertEqual([p["text"] for p in found], ["Aspirin lowered the risk of stroke by a fifth.", "The stroke unit was in Lyon."])
+        self.assertEqual([found[0]["text"][a:b] for a, b in found[0]["words"]], ["Aspirin", "lowered", "risk", "stroke"])
+        many = cut("\n".join(f"Aspirin and stroke, sentence number {n}." for n in range(30)))
+        self.assertEqual(len(places("aspirin and stroke", many)), 10)
+
+    def test_the_words_for_the_browser(self):
+        """5 to 8 whole words in a row, from a piece where nothing was left out, found once in the source."""
+        text = (f"Aspirin lowered the risk of stroke in the first trial{GAP}. Aspirin lowered the risk of stroke in the second trial of adults{GAP}, "
+                f"by 20% at 100{GAP}^2{GAP} mg. Short{GAP} one{GAP} here{GAP} only{GAP}.\nThe \u201cgood\u201d nurses, in Lyon, wrote down what it cost. The well-known price was 1,200 euro.")
+        sentences = cut(text)
+        want = keys("aspirin lowers the risk of stroke")
+        said = [unquote(jump(sentences, i, want)) for i in range(4)]
+        self.assertEqual(said[:3], [":~:text=lowered the risk of stroke in the first", ":~:text=lowered the risk of stroke in the second", ""])
+        self.assertEqual(jump(sentences, 3, set()), ":~:text=nurses%2C%20in%20Lyon%2C%20wrote%20down%20what%20it")
+        self.assertEqual(jump(sentences, 4, set()), ":~:text=The%20well%2Dknown%20price%20was")
+        for one, words in zip(sentences, said):
+            words = words.removeprefix(":~:text=")
+            self.assertEqual("\n".join(s["text"] for s in sentences).count(words) if words else 1, 1)
+            self.assertTrue(not words or any(words in piece for piece in one["text"].split(GAP)))
+            self.assertFalse(words.endswith("trial"))  # a word that touches what was left out is not whole on the page
+
+    def test_a_file_that_the_person_gave(self):
+        body = column(["Many people take small doses of aspirin every day, and their doc-", "tors do not agree on what the small doses do.", "",
+                       "In a trial of adults aspirin lowered the risk of a first stro-", "ke by a fifth over five years,^{3} and the effect stayed after that."], 72, 700)
+        listed = column(["References", "1. Roe A. Aspirin and the risk of a first stroke. J Neurol 2001;5:1-9.", "2. Poe B. The first stroke. Stroke 2003;8:20-31.",
+                         "3. Lee C. Aspirin, five years on. Lancet 2004;363:77-80."], 72, 500)
+        page = lambda n, lines: [*lines, (300, 30, 10, str(n))]  # noqa: E731
+        data = make_pdf([page(145, column(["Aspirin and stroke: a trial", "", "We thank everybody who took part in this long trial of ours."], 72, 700)), page(146, body), page(147, listed)])
+        item = from_file("paper.pdf", data)
+        self.assertEqual((item["outcome"], item["numbers"]), ("read", ["145", "146", "147"]))
+        texts = [one["text"] for one in item["sentences"]]
+        self.assertFalse([t for t in texts if "Roe A." in t or "Lancet" in t], texts)  # its own list of references says nothing
+        best = places("Aspirin lowers the risk of a first stroke", item["sentences"])[0]
+        self.assertEqual((best["page"], best["text"][:74]), (1, "In a trial of adults aspirin lowered the risk of a first stroke by a fifth"))
+        self.assertEqual(unquote(jump(item["sentences"], best["n"], keys("Aspirin lowers the risk of a first stroke"))), ":~:text=aspirin lowered the risk of a first")
+        named = places("We thank aspirin", item["sentences"], on=pages_named(item["numbers"], "145"))
+        self.assertEqual((named[0]["page"], named[0]["named"]), (0, True))
+        self.assertTrue(is_it(item, "Aspirin and stroke: a trial") and not is_it(item, "Soil acidity and the growth of barley"))
+
+    def test_the_pages_that_the_author_names(self):
+        numbers = ["1044", "1045", "1046", "1047", ""]
+        self.assertEqual([pages_named(numbers, said) for said in ("1045", "1045-1047", "1045-7", "12", "", "p")], [{1}, {1, 2, 3}, {1, 2, 3}, set(), set(), set()])
+
+
+class ReaderTests(unittest.TestCase):
+    def setUp(self):
+        self.site = Site({"/robots.txt": (200, {}, b"User-agent: *\nAllow: /\n"),
+                          "/open": (200, HTML, html("A copy", body="<p>In the repository copy, aspirin lowered the risk of stroke in older adults.</p>" + LONG)),
+                          "/short": (200, HTML, html("A landing page", body="<p>Aspirin and stroke, the abstract of a paper.</p>" + FILLER)),
+                          "/news": (200, HTML, html("News of the day", body="<p>Doctors say that aspirin does not lower the risk of stroke in the young.</p>" + FILLER))})
+        self.services = Services(self.site.base + "/open")
+        self.addCleanup(self.site.close)
+        self.addCleanup(self.services.close)
+        self.kept = {}
+        self.reader = Reader(CONTACT, works=self.services.works(), web=near_web(), keep=self.kept.__setitem__)
+
+    def look(self, entry: str, **more) -> dict:
+        return self.reader.look({"text": entry, "ids": identifiers(entry), **more})
+
+    def test_what_is_read_of_a_source(self):
+        good = self.look("Peto R. Aspirin and stroke: a trial. J Neurol 2018. doi:10.1000/good")
+        self.assertEqual([good[k] for k in ("outcome", "part", "where", "url", "found")], ["read", "full text", "PubMed Central", "https://pmc.ncbi.nlm.nih.gov/articles/PMC111/", True])
+        self.assertEqual(places("Aspirin lowers the risk of stroke", good["sentences"])[0]["text"], "Daily aspirin lowered the risk of stroke by a fifth over five years.")
+        retracted = self.look("Roe. A study that was withdrawn. doi:10.1000/retracted")
+        self.assertEqual((retracted["retracted"], retracted["notices"][0]["label"], retracted["outcome"]), (True, "Retraction", "closed"))
+        copy = self.look("Lee. A study with a copy in a repository. doi:10.1000/elsewhere")
+        self.assertEqual((copy["outcome"], copy["part"], copy["url"]), ("read", "full text", self.site.base + "/open"))
+        pdf = self.look("Kim. A study whose open copy is a file. doi:10.1000/pdf")
+        self.assertEqual((pdf["outcome"], pdf["pdf"], "sentences" in pdf), ("only-pdf", self.site.base + "/open.pdf", False))
+        abstract = self.look("Fox. A study with nothing but an abstract. doi:10.1000/abstract")
+        self.assertEqual((abstract["outcome"], abstract["part"], abstract["without"], abstract["sentences"][0]["text"]),
+                         ("read", "abstract", "closed", "Walking after a stroke helps many people."))
+        arxiv = self.look("Wadden D. Fact or Fiction: Verifying Scientific Claims. arXiv:2004.99999 arXiv:2004.14974")
+        self.assertEqual((arxiv["outcome"], arxiv["why"]), ("not-found", "no such number at arXiv"))
+        self.services.open_page = self.site.base + "/short"
+        short = self.look("Lee. A study with a copy in a repository. doi:10.1000/elsewhere")
+        self.assertEqual((short["outcome"], short["part"]), ("read", "web page"))  # too short to be the paper, and called so
+        page = self.look(self.site.base + "/news", address=self.site.base + "/news")
+        self.assertEqual((page["outcome"], page["part"], page["title"]), ("read", "web page", "News of the day"))
+        nothing = self.look("Nobody N. A book that no one registered anywhere at all. 1950.")
+        self.assertEqual((nothing["outcome"], nothing["why"]), ("not-found", "not at Crossref"))
+
+    def test_read_ahead_in_order_and_out_of_turn(self):
+        """The sources are read in the order of the manuscript; the one that the person has clicked on goes first."""
+        started, going = [], threading.Event()
+
+        def slow(source: dict, tell=None) -> dict:
+            started.append(source["text"])
+            going.wait(5)
+            return {"outcome": "read", "found": True}
+
+        self.reader.look = slow
+        from waldoc import reader
+        was, reader.AT_ONCE = reader.AT_ONCE, 2
+        self.addCleanup(setattr, reader, "AT_ONCE", was)
+        for n in range(8):
+            self.reader.want(f"k{n}", {"text": f"source {n}"}, float(n))
+        self.reader.want("k0", {"text": "source 0"}, 5.0)  # known already
+        time.sleep(0.1)
+        self.assertEqual(sorted(started), ["source 0", "source 1"])
+        self.reader.first("k6")
+        time.sleep(0.1)
+        self.assertEqual(started[2:], ["source 6"])  # though everybody is busy
+        self.reader.forget("k7")
+        self.reader.take("k5", {"state": "done", "outcome": "read"})  # given by hand meanwhile
+        going.set()
+        for _ in range(100):
+            if len(self.kept) == 6:
+                break
+            time.sleep(0.02)
+        self.assertEqual(started[3:], ["source 2", "source 3", "source 4"])
+        self.assertEqual(sorted(self.kept), ["k0", "k1", "k2", "k3", "k4", "k6"])
+        self.assertEqual((self.reader.known("k0")["state"], self.reader.known("k7")["state"]), ("done", "none"))
+
+    def test_one_source_that_breaks(self):
+        def broken(source: dict, tell=None) -> dict:
+            raise ValueError("oh")
+
+        self.reader.look = broken
+        self.reader.want("k", {"text": "x"}, 0)
+        for _ in range(100):
+            if self.kept:
+                break
+            time.sleep(0.02)
+        self.assertEqual((self.kept["k"]["outcome"], self.kept["k"]["note"]), ("error", "ValueError: oh"))
+
+
+if __name__ == "__main__":
+    unittest.main()

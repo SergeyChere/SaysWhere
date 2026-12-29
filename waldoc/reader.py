@@ -1,0 +1,300 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""The sources of a manuscript, read ahead: each of them brought to the work it is, its text fetched if it is open, and the
+places in it that are closest to a phrase.
+
+    reader.want(key, source, order)     # it will be read in its turn: the order of the manuscript
+    reader.first(key)                   # the person has just asked for it
+    reader.known(key)                   # what is known of it so far
+    places(phrase, text)                # the likeliest places, the closest first
+
+A source is read in the background, each in a thread of its own; every service and every site is asked one request at a
+time, and there the sources go by their order (fetch.Gate). The places say what the source says, word for word; whether
+that confirms the phrase is for the person to decide."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import threading
+import time
+from urllib.parse import quote, urlsplit
+
+from . import citations, documents
+from .fetch import RANK, Web, clean
+from .sentences import GAP, QUOTED, key_of, keys, scores, sentence_spans
+from .works import Works, words
+
+PLACES = 10  # shown for a phrase
+AT_ONCE = 64  # sources in work at once; most of them wait for their turn at a service or a site
+WORDS = (5, 8)  # the words by which the browser finds a place on a page
+MARKS = "\"'\u201c\u201d\u2018\u2019(),;:."
+PLAIN = re.compile(r"[(\"'\u201c\u2018]*[^\W\d_](?:[\w'\u2019-]*[^\W\d_])?[,;:.)\"'\u201d\u2019]*")  # a word that is on the page as it is here
+AGAIN = {"error", "site-busy"}  # what may go better at another try
+WHOLE = 8000  # characters: a page of a paper with less text than this is not the whole paper
+ABOUT = ("ids", "title", "found", "why", "other", "notices", "retracted", "link", "unreached")  # what is told of a work
+ARXIV = "https://arxiv.org/html/"
+ADDRESS = re.compile(r"https?://[^\s<>\"\u201c\u201d]+")
+
+
+# ---- places ----------------------------------------------------------------------------------------------------------
+
+def cut(text: str, pages: list[int] | None = None, skip: frozenset | set = frozenset()) -> list[dict]:
+    """The sentences of a source, each with the page it stands on if the source has pages: a paragraph is a line. The lines
+    `skip` are left out."""
+    out, at = [], 0
+    for n, line in enumerate(text.split("\n")):
+        for a, b in sentence_spans(line) if n not in skip else ():
+            whole = " ".join(line[a:b].split())
+            if QUOTED[0] <= len(whole.replace(GAP, "")) <= QUOTED[1]:
+                page = next((p for p in pages[at + a:at + b] if p >= 0), -1) if pages else -1
+                out.append({"text": whole, **({"page": page} if page >= 0 else {})})
+        at += len(line) + 1
+    return out
+
+
+def entries(reading: documents.Reading) -> set[int]:
+    """The lines of a source that are its own list of references: they have the words of its subject and say nothing."""
+    parsed, out = citations.parse(reading), set()
+    for one in parsed["sources"] if parsed["list"] else ():
+        if one["listed"]:
+            first = reading.text.count("\n", 0, one["at"][0])
+            out.update(range(first, first + reading.text.count("\n", *one["at"]) + 1))
+    return out
+
+
+def places(phrase: str, sentences: list[dict], count: int = PLACES, on: set[int] | frozenset = frozenset()) -> list[dict]:
+    """The sentences of a source closest to a phrase, the closest first, those on the pages `on`, which the author names,
+    before the others: "n" the number of the sentence, "text" as it is read, "words" where its words are the phrase's,
+    "page" from 0, and "named" on the author's page."""
+    want, sets = keys(phrase), [keys(one["text"]) for one in sentences]
+    score = scores(want, sets)
+    named = lambda i: sentences[i].get("page", -1) in on  # noqa: E731
+    order = [i for i in sorted(range(len(sentences)), key=lambda i: (not named(i), -score[i], i)) if score[i] > 0]
+    return [{**shown(sentences, i, want), "named": True} if named(i) else shown(sentences, i, want) for i in order[:count]]
+
+
+def shown(sentences: list[dict], i: int, want: set[str]) -> dict:
+    text = sentences[i]["text"].replace(GAP, "")
+    return {"n": i, "text": text, "words": [[m.start(), m.end()] for m in re.finditer(r"\w+", text) if key_of(m.group()) in want],
+            **{key: value for key, value in sentences[i].items() if key == "page"}}
+
+
+def jump(sentences: list[dict], i: int, want: set[str]) -> str:
+    """The words by which the browser finds a sentence on its page, written as the end of an address (":~:text=..."): 5 to
+    8 in a row from a piece of it where nothing was left out, that stand once in the source, with the fewest quotes and
+    hyphens, which pages write in several ways, and the most of the phrase's words; "" if it has no such piece."""
+    whole = "\n".join(one["text"].lower() for one in sentences)
+    best: tuple = ()
+    pieces = sentences[i]["text"].split(GAP)
+    for n, piece in enumerate(pieces):
+        words = piece.split()
+        if words and n and piece[0].isalnum():  # what was left out may touch the word: "years" and the "1" of a source
+            words = words[1:]
+        if words and n < len(pieces) - 1 and piece[-1].isalnum():
+            words = words[:-1]
+        runs, run = [], []
+        for word in words + [""]:
+            if PLAIN.fullmatch(word):
+                run.append(word)
+            else:
+                runs.append(run)
+                run = []
+        for run in runs:
+            for size in range(min(WORDS[1], len(run)), 2, -1):
+                for at in range(len(run) - size + 1):
+                    said = " ".join(run[at:at + size]).strip(MARKS)
+                    rank = (min(size, WORDS[0]), whole.count(said.lower()) == 1, -len(re.findall(r"[^\w\s,]", said)),
+                            sum(key_of(re.sub(r"\W", "", word)) in want for word in run[at:at + size]), -abs(size - 7))
+                    if not best or rank > best[0]:
+                        best = (rank, said)
+    if not best:
+        return ""
+    return ":~:text=" + quote(best[1], safe="").replace("-", "%2D")
+
+
+def from_file(name: str, data: bytes) -> dict:
+    """A source that the person gave as a file: its sentences, each of a PDF with its page, and the numbers printed on
+    the pages. A gap stands where the reader of files changed something: a raised number, a word joined at a line's end."""
+    reading = documents.read(name, data)
+    text, pages, last = [], [], None
+    for i, letter in enumerate(reading.text if reading.at else ""):
+        place = reading.at[i]
+        inside = letter.isalnum() and i > 0 and reading.text[i - 1].isalnum()
+        if last is not None and (place == documents.ABOVE != last or inside and apart(reading, last, place)):
+            text.append(GAP)
+            pages.append(-1)
+        text.append(letter)
+        pages.append(reading.places[place][0] if place >= 0 else -1)
+        last = place
+    return {"outcome": "read", "part": "full text", "where": "a file you gave", "file": name, "numbers": reading.numbers,
+            "sentences": cut("".join(text) or reading.text, pages, entries(reading)),
+            "sha256": hashlib.sha256(reading.text.encode("utf-8")).hexdigest()}
+
+
+def is_it(item: dict, title: str) -> bool:
+    """Whether a file holds the work of this title, as far as its first sentences tell; True where that cannot be said."""
+    want = words(title)
+    return len(want) < 3 or len(want & words(" ".join(one["text"] for one in item["sentences"][:40]))) >= 0.6 * len(want)
+
+
+def apart(reading: documents.Reading, one: int, other: int) -> bool:
+    """Whether two letters of one word stand on different lines."""
+    if one < 0 or other < 0:
+        return False
+    (page, _, top, _, bottom), after = reading.places[one], reading.places[other]
+    return after[0] != page or after[2] >= bottom or after[4] <= top
+
+
+def pages_named(numbers: list[str], said: str) -> set[int]:
+    """The pages, from 0, whose printed numbers are those that the author names, "45" or "45-47"; none if the source has
+    no such pages."""
+    found = [int(n) for n in re.findall(r"\d+", said or "")]
+    if not found:
+        return set()
+    first, last = found[0], found[-1]
+    if last < first:  # 1045-7
+        last = int(str(first)[:-len(str(last))] + str(last))
+    return {i for i, n in enumerate(numbers) if n.isdigit() and first <= int(n) <= last} if last - first < 100 else set()
+
+
+# ---- the sources, in the background ------------------------------------------------------------------------------------
+
+class Reader:
+    """Reads sources ahead. `keep(key, item)` is called with each one that was read, from its thread."""
+
+    def __init__(self, contact: str, openalex_key: str = "", works: Works | None = None, web: Web | None = None, keep=None):
+        self.works, self.web = works or Works(contact, openalex_key), web or Web(contact)
+        self.keep = keep or (lambda key, item: None)
+        self.items: dict[str, dict] = {}
+        self.order: dict[str, float] = {}
+        self.waiting: dict[str, dict] = {}  # the sources whose turn has not come
+        self.lock = threading.RLock()
+        self.asked = self.workers = 0
+
+    def want(self, key: str, source: dict, order: float) -> None:
+        """A source is to be read; one that is known, or on its way, is left as it is."""
+        with self.lock:
+            self.order[key] = min(order, self.order.get(key, order))
+            if key in self.items:
+                return
+            self.items[key], self.waiting[key] = {"state": "waiting"}, source
+            if self.workers < AT_ONCE:
+                self._one_more()
+
+    def take(self, key: str, item: dict) -> None:
+        """A source that was read before, or given by the person."""
+        with self.lock:
+            self.items[key] = item
+            self.waiting.pop(key, None)
+
+    def first(self, key: str) -> None:
+        """The person has just asked for it: it goes before all the others."""
+        with self.lock:
+            self.asked += 1
+            self.order[key] = -float(self.asked)
+            if key in self.waiting:  # everybody is busy: one more for it
+                self._one_more()
+
+    def forget(self, key: str) -> None:
+        with self.lock:
+            self.items.pop(key, None)
+            self.waiting.pop(key, None)
+
+    def known(self, key: str) -> dict:
+        with self.lock:
+            return self.items.get(key, {"state": "none"})
+
+    def _one_more(self) -> None:
+        self.workers += 1
+        threading.Thread(target=self._work, daemon=True, name="source").start()
+
+    def _work(self) -> None:
+        while True:
+            with self.lock:
+                if not self.waiting:
+                    self.workers -= 1
+                    return
+                key = min(self.waiting, key=lambda k: self.order[k])
+                source = self.waiting.pop(key)
+                mine = self.items[key] = {"state": "reading"}
+            RANK.of = lambda key=key: self.order.get(key, 0.0)
+            started = time.monotonic()
+
+            def tell(so_far: dict, key=key) -> None:
+                nonlocal mine
+                with self.lock:
+                    if self.items.get(key) is mine:
+                        mine = self.items[key] = {**so_far, "state": "reading"}
+
+            try:
+                item = self.look(source, tell)
+            except Exception as error:  # one source that breaks the reading of it is that source's trouble alone
+                item = {"outcome": "error", "note": f"{type(error).__name__}: {error}"[:200]}
+            item.update(state="done", seconds=round(time.monotonic() - started, 1))
+            with self.lock:
+                if self.items.get(key) is not mine:  # removed, or given by hand meanwhile
+                    continue
+                self.items[key] = item
+            self.keep(key, item)
+
+    def look(self, source: dict, tell=lambda so_far: None) -> dict:
+        """What a source is, and its text: the work ("found", "why", "other", "notices", "retracted", "title", "link"),
+        then "outcome": "read" with "sentences", "part" and "url", or why there is no text."""
+        ids, entry = dict(source.get("ids") or {}), source["text"]
+        address = clean(source.get("address") or next(iter(ADDRESS.findall(entry)), "").rstrip(".,;)")) or ""
+        if not ids and address:  # a page, which is no work of a journal
+            page = self.web.read(address)
+            return {"found": True, "link": address, "title": page.get("title", ""), **as_text(page, "web page")}
+        work = self.works.resolve(ids, entry, bool(source.get("titled")))
+        about = lambda: {key: work[key] for key in ABOUT if work.get(key)}  # noqa: E731
+        if not work["ids"]:
+            return {**about(), "outcome": "error" if work.get("unreached") else "not-found"}
+        tell(about())
+        entry = "" if work.get("by") else entry
+        full = self.works.at_pmc(work, entry)
+        if work["ids"].get("arxiv") and not full:
+            self.works.at_arxiv_api(work, entry)
+        tell(about())
+        if not work["found"]:
+            return {**about(), "outcome": "not-found"}
+        if full:
+            return {**about(), **as_text({**full, "outcome": "read"}, "full text"), "where": full["where"]}
+        arxiv, copies = work["ids"].get("arxiv"), {"access": "open", "pages": [], "pdf": ""}
+        page = self.web.read(ARXIV + arxiv) if arxiv else {"outcome": ""}
+        if page["outcome"] != "read":
+            copies = self.works.open_copies(work)
+        for one in copies["pages"]:
+            if page["outcome"] == "read":
+                break
+            at_arxiv = re.search(r"arxiv\.org/abs/([\w./-]+)", one)
+            page = self.web.read(ARXIV + at_arxiv[1] if at_arxiv else one)
+        text = as_text(page, "full text")
+        size = sum(len(one["text"]) for one in text.get("sentences", ()))
+        if size >= WHOLE:
+            return {**about(), **text, "where": urlsplit(text["url"]).netloc, "pdf": copies["pdf"]}
+        if copies["access"] == "closed":
+            why = "closed"
+        elif copies["pdf"] or page["outcome"] == "pdf":
+            why = "only-pdf"
+        elif page["outcome"] in ("", "read"):
+            why = "error" if work.get("unreached") else "no-copy"
+        else:
+            why = page["outcome"]
+        out = {**about(), "pdf": copies["pdf"], "outcome": why, **({"note": page["note"]} if page.get("note") else {})}
+        if size > len(work["abstract"]):  # a page of the paper, which holds little more than its abstract
+            out.update(text, part="web page", where=urlsplit(text["url"]).netloc, without=why)
+        elif work["abstract"]:
+            pmid = work["ids"].get("pmid")
+            url = f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/" if pmid else f"https://arxiv.org/abs/{arxiv}" if arxiv else work["link"]
+            out.update(as_text({"outcome": "read", "text": work["abstract"], "url": url}, "abstract"), without=why)
+        return out
+
+
+def as_text(page: dict, part: str) -> dict:
+    """A text that was read, as its sentences; of one that was not, why."""
+    if page["outcome"] != "read":
+        return {key: page[key] for key in ("outcome", "note", "url") if key in page}
+    text = page["text"]
+    return {"outcome": "read", "part": part, "url": page["url"], "sentences": cut(text, skip=entries(documents.Reading(text, end=len(text)))),
+            "sha256": page.get("sha256") or hashlib.sha256(text.encode("utf-8")).hexdigest()}
