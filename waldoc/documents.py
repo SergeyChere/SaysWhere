@@ -58,6 +58,9 @@ PDFIUM = threading.RLock()  # PDFium is not made for several threads at once
 # How an entry by author and year begins: "Smith, J.", "Smith JP,", "J. P. Smith," or whatever stands before "(2020)"
 AUTHOR = re.compile(r"[^\W\d_][\w'\u2019-]+,?\s+(?:[^\W\d_a-z]\.|[A-Z]{1,3}[,.\s]|\()|(?:[^\W\d_a-z]\.[ -]?){1,4}\s*[^\W\d_][\w'\u2019-]+(?:[,.]|\s+and\b|\s+[^\W\d_a-z])|"
                     r"[^\W\d_](?:[^.:;()]|(?<=\b[A-Z])\.){2,150}?[\s,.]\(?(?:19|20)\d\d[a-z]?\)?[.:,]")
+# the names that begin an entry, written "Roe, A." or "Anna B. Roe and" or "Roe A,"; and no "MMLU (Roe et al., 2020)"
+NAMED = re.compile(r"[^\W\d_a-z][\w'\u2019-]+(?:,\s+[^\W\d_a-z][\w.'\u2019-]*(?:[,;.]| [^\W\d_a-z]| and\b)|\s+[A-Z]{1,3}[,.])|"
+                   r"[^\W\d_a-z][\w.'\u2019-]*(?:\s+[^\W\d_a-z][\w.'\u2019-]*){1,3}(?:,|\.\s| and\b)")
 HEADING = re.compile(r"^\s{0,3}(?:#{1,6}\s*)?(?:\*\*|__)?\s*(?:(?:\d{1,3}|[IVX]{1,5})[.)]?\s+)?"
                      r"(?:r ?eferences(?: and notes| cited)?|notes and references|reference list|list of references|b ?ibliography|works cited|"
                      r"literature(?: cited)?|sources|citations|(?:\u0441\u043f\u0438\u0441\u043e\u043a (?:\u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u043d\u043e\u0439 |\u0446\u0438\u0442\u0438\u0440\u0443\u0435\u043c\u043e\u0439 )?)?\u043b\u0438\u0442\u0435\u0440\u0430\u0442\u0443\u0440[\u0430\u044b]|\u0431\u0438\u0431\u043b\u0438\u043e\u0433\u0440\u0430\u0444\u0438\u044f|"
@@ -140,30 +143,23 @@ def read(name: str, data: bytes) -> Reading:
 # ---- text ----------------------------------------------------------------------------------------------------------
 
 def decoded(data: bytes) -> str:
-    try:
-        return data.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        for encoding in ("utf-16", "cp1251") if data[:2] in (b"\xff\xfe", b"\xfe\xff") else ("cp1251",):
-            try:  # shortcut: a text that is not UTF-8 is taken for Windows' Cyrillic; a guesser when others turn up
-                return data.decode(encoding)
-            except UnicodeDecodeError:
-                continue
-        return data.decode("utf-8", errors="replace")
+    for encoding in ("utf-8-sig", *(["utf-16"] if data[:2] in (b"\xff\xfe", b"\xfe\xff") else []), "cp1251"):
+        try:  # shortcut: a text that is not UTF-8 is taken for Windows' Cyrillic; a guesser when others turn up
+            return data.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+    return data.decode("utf-8", errors="replace")
 
 
 def plain_reading(data: bytes) -> Reading:
     text = decoded(data).replace("\r\n", "\n").replace("\r", "\n")
-    out, spans = [], []
-    length = 0
-    for piece in re.split(f"([{RAISED}]+(?:[,\u2013\u2014-][{RAISED}]+)*)", text):
-        if piece[:1] in RAISED and piece:
-            digits = unicodedata.normalize("NFKC", piece)
-            mark = raised("".join(out)[-60:], digits)
-            if mark.startswith("["):
-                spans.append((length, length + len(mark)))
-            piece = mark
-        else:
-            piece = unicodedata.normalize("NFKC", piece)
+    out, spans, length = [], [], 0
+    for piece in filter(None, re.split(f"([{RAISED}]+(?:[,\u2013\u2014-][{RAISED}]+)*)", text)):
+        above, piece = piece[0] in RAISED, unicodedata.normalize("NFKC", piece)
+        if above:
+            piece = raised("".join(out)[-60:], piece)
+            if piece.startswith("["):
+                spans.append((length, length + len(piece)))
         out.append(piece)
         length += len(piece)
     return Reading("".join(out), end=length, raised=spans)
@@ -178,7 +174,7 @@ def power_follows(before: str) -> bool:
     if not before or before[-1].isspace():
         return False
     last = before.rstrip("\u0300\u0301\u0302\u0303\u0304\u0307\u0308\u20d7")[-1:] or " "  # a letter with a hat is a letter
-    if last.isdigit() or "\U0001D400" <= last <= "\U0001D7FF":
+    if last.isdecimal() or "\U0001D400" <= last <= "\U0001D7FF":
         return True
     if last.isalpha():
         letters = re.search(r"[^\W\d_]+$", before).group()
@@ -194,9 +190,9 @@ def raised(before: str, text: str, after: str = "") -> str:
     """A run of raised characters as text, after what stands before it: a power becomes "^2" (a number with a sign
     is one wherever it stands, and so is one before a sign), the numbers of sources become "[12]", anything else stays as
     it is."""
-    if POWER.fullmatch(text) and (not text[0].isdigit() or after[:1] in tuple("=+\u2212\u00d7\u00b1<>\u2264\u2265/\u221d\u223c\u2248") or power_follows(before)):
+    if POWER.fullmatch(text) and (not text[0].isdecimal() or after[:1] in tuple("=+\u2212\u00d7\u00b1<>\u2264\u2265/\u221d\u223c\u2248") or power_follows(before)):
         return "^" + text.replace("\u2212", "-").replace("\u2013", "-")
-    return f"[{text}]" if any(ch.isdigit() for ch in text) and CITED.fullmatch(text) else text
+    return f"[{text}]" if any(ch.isdecimal() for ch in text) and CITED.fullmatch(text) else text
 
 
 # ---- PDF -----------------------------------------------------------------------------------------------------------
@@ -229,7 +225,7 @@ def apart(real: list[Char]) -> dict[str, tuple]:
         inward = (lambda a, b: b.left - a.right) if side == "left" else (lambda a, b: a.left - b.right)  # to the next character
         run = []
         for c in line:
-            if c.text.isdigit() and (not run or -0.3 * c.size < inward(run[-1], c) < 0.5 * c.size):
+            if c.text.isdecimal() and (not run or -0.3 * c.size < inward(run[-1], c) < 0.5 * c.size):
                 run.append(c)
                 continue
             if 0 < len(run) < 5 and inward(run[-1], c) > space * c.size:
@@ -402,10 +398,11 @@ def page_lines(textpage, raw, number: int, frame, height: float, places: list) -
             size *= up or 1.0
         raw.FPDFText_GetCharOrigin(textpage, i, ctypes.byref(x), ctypes.byref(y))
         raw.FPDFText_GetCharBox(textpage, i, ctypes.byref(left), ctypes.byref(right), ctypes.byref(bottom), ctypes.byref(top))
-        first = next((c for c in line if c is not None and c.text.strip()), None)
+        first, last = (next((c for c in way if c is not None and c.text.strip()), None) for way in (line, reversed(line)))
         if first is not None and character.strip() and (
-                abs(y.value - first.base) > 0.6 * max(size, first.size) or left.value < first.left - 3 * first.size):
-            close()  # another line: lower, higher, or back at the left
+                abs(y.value - first.base) > 0.6 * max(size, first.size) or left.value < first.left - 3 * first.size
+                or abs(y.value - first.base) > 0.3 * first.size and left.value < first.left + size and last.left > first.left + 5 * size):
+            close()  # another line: lower, higher, or back at the left; a small one may stand close under a large one
         place = NOWHERE
         if character.strip():
             place = len(places)
@@ -473,7 +470,7 @@ def joined(first: tuple[str, list], line: tuple[str, list]) -> tuple[str, list]:
             text, at = text[:-1], at[:-1]
         elif text[-1] != "-":  # a name of two parts, or a letter and a number: Addison-Wesley, COVID-19
             text = text[:-1] + "-"
-    elif not (text[-1:] in "-\u2013" and text[-2:-1].isdigit() and line[0][:1].isdigit()):  # a range of pages, 11-19, goes on
+    elif not (text[-1:] in "-\u2013" and text[-2:-1].isdecimal() and line[0][:1].isdecimal()):  # a range of pages, 11-19, goes on
         text, at = text + " ", at + [NOWHERE]
     return text + line[0], at + line[1]
 
@@ -481,14 +478,16 @@ def joined(first: tuple[str, list], line: tuple[str, list]) -> tuple[str, list]:
 def footnotes(lines: list[Line], body: float, last: int | None = None) -> tuple[list[Line], list[tuple[str, tuple]]]:
     """A page's lines without its footnotes, and the footnotes, each with its label: lines smaller than the text's at the
     foot of a column, the first of them beginning with a mark. A number in brackets of the file's own begins an entry of a
-    list and no footnote. Beside a list, whose entries look much the same, only the footnote after the `last` one counts."""
+    list and no footnote. Beside a list, whose entries look much the same, only the footnote after the `last` one counts, or
+    one in smaller letters than the list."""
     rest: list[Line] = []
     notes: list[tuple[str, tuple]] = []
     i = 0
     while i < len(lines):
         first = lines[i]
         mark = NOTE.match(first.text)
-        if mark and (mark[1] and first.at[0] != ABOVE or last is not None and (first.at[0] != ABOVE or mark[1] != str(last + 1))):
+        if mark and (mark[1] and first.at[0] != ABOVE or last is not None and (
+                first.at[0] != ABOVE or mark[1] != str(last + 1) and first.size > 0.95 * lines[1].size)):
             mark = None
         j = i + 1
         while j < len(lines) and lines[j].size < 0.95 * body and lines[j].base < lines[j - 1].base + 0.002:
@@ -498,7 +497,7 @@ def footnotes(lines: list[Line], body: float, last: int | None = None) -> tuple[
             for line in lines[i:j]:
                 mark = NOTE.match(line.text)
                 label = next(filter(None, mark.groups()), "") if mark else ""
-                if label and len(line.text) > mark.end() and (line is first or not label.isdigit() or not notes[-1][0].isdigit()
+                if label and len(line.text) > mark.end() and (line is first or not label.isdecimal() or not notes[-1][0].isdecimal()
                                                               or int(label) == int(notes[-1][0]) + 1):
                     notes.append((label, (line.text[mark.end():], line.at[mark.end():])))
                 else:
@@ -623,7 +622,7 @@ def entries_begin(pages: list[list[Line]]) -> bool | None:
                 moved = moved_right(l, lines)
                 first = moved if not sum(seen[k][0] for k in seen) else first
                 seen[moved][0] += 1
-                seen[moved][1] += (before[-1:] in ".)" or before[-1:].isdigit()) and bool(AUTHOR.match(l.text))
+                seen[moved][1] += (before[-1:] in ".)" or before[-1:].isdecimal()) and bool(AUTHOR.match(l.text))
             listed, before = listed or bool(HEADING.match(l.text)), l.text
     if seen[True][0] < 2 or not seen[False][0]:
         return None
@@ -634,10 +633,12 @@ def entries_begin(pages: list[list[Line]]) -> bool | None:
 def entries_parted(pages: list[list[Line]]) -> float:
     """The space between two lines, in shares of the page, above which an entry begins in a list whose entries stand a
     little apart; 0.0 for a list whose lines are all as far from one another."""
-    gaps, before = [], None
+    gaps, before, size = [], None, 0.0  # the size of the list's letters: what follows it, an appendix, may be set closer
     for l, lines in ((l, lines) for lines in pages for l in lines):
-        if before is not None and lines is before[1] and abs(l.left - before[0].left) < 60 and 0 < before[0].base - l.base < 0.1:
+        if before is not None and lines is before[1] and abs(l.left - before[0].left) < 60 and 0 < before[0].base - l.base < 0.1 and (
+                not size or abs(l.size - size) < 0.05 * size):
             gaps.append(before[0].base - l.base)
+            size = size or l.size
         before = (l, lines) if before is not None or HEADING.match(l.text) else None
     gaps = sorted(gaps[1:])
     usual = gaps[len(gaps) // 5] if gaps else 0.0
@@ -667,6 +668,18 @@ def list_without_heading(pages: list[list[Line]]) -> tuple[int, int] | None:
     return best
 
 
+def goes_on(lines: list[Line], i: int, number: int, following: int, size: float, begin: bool | None) -> bool:
+    """Whether a list of references that a figure or a table has interrupted goes on with a line: with the next number or,
+    where its entries have none, with several years and entries set as before, in the letters of the list."""
+    if abs(lines[i].size - size) > 0.05 * size:
+        return False
+    if number or following > 1:
+        return bool(entry := ENTRY.match(lines[i].text)) and 0 < int(entry[1] or entry[2]) - number <= 3 or following > 1 and bool(bare(lines[i].text, following))
+    rest = [l for l in lines[i:i + 15] if abs(l.size - size) <= 0.05 * size]
+    heads = [l for l in rest if (LABELLED.match(l.text) or NAMED.match(l.text)) and (begin is None or moved_right(l, lines) is begin)]
+    return rest[0] in heads and 3 <= len(heads) < len(rest) and sum(bool(re.search(r"\b(?:19|20)\d\d", l.text)) for l in rest) >= 3
+
+
 def word_width(line: Line, reading: Reading, page: int) -> float:
     """How wide the first word of a line is, in points."""
     word = [reading.places[i] for i in line.at[:len(line.text.split(" ", 1)[0])] if i >= 0]
@@ -679,14 +692,16 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
     notes: list[tuple[str, tuple, int]] = []
     empty = ("", [])
     references, following = False, 1  # whether the list has begun, and the next number of one whose numbers stand bare
-    size = 0.0  # of the letters of its entries
+    size = title = 0.0  # of the letters of its entries, and of its heading
     before = None  # the line before: (left, whether it ran to the right edge of its column, size, right)
     unfinished = None  # a paragraph of the text that a figure or a table interrupted
+    held, aside, number = None, [], 0  # a list interrupted so: its lines, the size of its letters; what stood inside it; its last number
+    whole = lambda: [*held[0], empty, *aside, *out] if held else [*out, empty, *aside] if aside else out  # noqa: E731
     edges, begin, bare_list, parted = right_edges(pages, body), entries_begin(pages), list_without_heading(pages), entries_parted(pages)
     for n, lines in enumerate(pages):
         heading = 0 if references else next((i for i, l in enumerate(lines) if HEADING.match(l.text) or (n, i) == bare_list), len(lines))
         kept, found = footnotes(lines[:heading], body)
-        listed, later = footnotes(lines[heading:], body, max((int(label) for label, *_ in [*notes, *found] if label.isdigit()), default=0))
+        listed, later = footnotes(lines[heading:], body, max((int(label) for label, *_ in [*notes, *found] if label.isdecimal()), default=0))
         begins = len(kept) if (n, heading) == bare_list else -1
         lines = kept + listed
         notes += [(label, text, n) for label, text in found + later]
@@ -704,11 +719,18 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
             if near and before[1] and before[3] + word_width(l, reading, n) + 0.4 * l.size < max(r for _, r in column) and before[3] > l.left:
                 before = (before[0], False, *before[2:])  # the first word of this line had room on the line before: that one was the last
             line = (l.text, l.at)
-            if references and size and (l.size > 1.08 * size or LEGEND.match(l.text)) and (before is None or not before[1] or i == 0):
-                references, before = False, None  # the text again, and perhaps another list after it
-                out.append(empty)
+            if references and i == 0 and l.size < 0.9 * title and HEADING.match(re.sub(r"^\d+\s+|\s+\d+$", "", l.text)):
+                continue  # "74 References", at the top of the list's second page
+            top = i == 0 or l.base > lines[i - 1].base + 0.1  # of a page, or of a column
+            if references and size and ((l.size > 1.08 * size or LEGEND.match(l.text)) and (before is None or not before[1] or top) or top and l.size < 0.8 * size):
+                held, out, references, before, unfinished = (out, size), [], False, None, None  # a figure, or the text again
+            elif held and goes_on(lines, i, number, following, held[1], begin):
+                if before is not None and abs(before[2] - held[1]) < 0.05 * held[1] and out and out[-1][0] and not LEGEND.match(out[-1][0]):
+                    held[0][-1] = joined(held[0][-1], out.pop())  # the end of an entry that was parted
+                aside, (out, size), held, references, before, unfinished = aside + out, held, None, True, None, None
             if HEADING.match(l.text) or i == begins:
-                references, following, size, before, unfinished = True, 1, 0.0, None, None
+                title = l.size
+                out, held, aside, references, following, number, size, before, unfinished = whole(), None, [], True, 1, 0, 0.0, None, None
                 out += [empty, line, empty] if i != begins else [empty]
                 if i != begins:
                     continue
@@ -731,6 +753,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
                             or (out[-1][0][-1:] == "." and AUTHOR.match(l.text))))
                 if starts:
                     out.append(line)
+                    number = int(entry[1] or entry[2]) if entry and ENTRY.match(l.text) else number
                 else:
                     out[-1] = joined(out[-1], line)
             elif last is not None and before is not None and abs(l.size - before[2]) < 0.1 * l.size and not CAPTION.match(l.text) and (
@@ -744,6 +767,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
                     unfinished = last
                 out += [empty, line]
             before = (l.left, full, l.size, l.right)
+    out = whole()
     while out and not out[0][0]:
         out.pop(0)
     while out and not out[-1][0]:

@@ -5,7 +5,7 @@ paper's text, notices, made-up references, references without a title, and servi
 
 import unittest
 
-from waldoc.sentences import GAP
+from waldoc.sentences import GAP, REF
 from waldoc.works import Works, identifiers, jats_text, link_of, without_tags
 from tests.sites import CONTACT, JATS, Services, record
 
@@ -23,7 +23,7 @@ class TextTests(unittest.TestCase):
         """The numbers of references and the formulas go, and a gap stands where each was; the name of a table stays."""
         title, text = jats_text(JATS.encode())
         self.assertEqual(title, "Aspirin and stroke: a trial")
-        self.assertIn(f"by a fifth over five years{GAP}. Bleeding was more common in the aspirin group{GAP}, see Table 2.", text)
+        self.assertIn(f"by a fifth over five years{REF}. Bleeding was more common in the aspirin group{REF}, see Table 2.", text)
         self.assertIn(f"The dose was{GAP} \u2026{GAP} a day.", text)
         self.assertTrue(text.startswith("We tested aspirin in 1,200 adults.\n\nResults\n\nDaily aspirin"))
         for absent in ("not text", "An older trial", "A journal"):

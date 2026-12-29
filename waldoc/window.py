@@ -26,6 +26,9 @@ PAGE = Path(__file__).with_name("window.html")
 PORT = 8425
 MOST = 200_000_000  # bytes of a file
 KINDS = {"pdf": "application/pdf", "text": "text/plain; charset=utf-8"}
+HEADERS = (("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"), ("Cross-Origin-Resource-Policy", "same-origin"))
+POLICY = ("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; "
+                                     "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -37,15 +40,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _send(self, status: int, body: bytes, kind: str) -> None:
         self.send_response(status)
-        self.send_header("Content-Type", kind)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
-        if kind.startswith("text/html"):
-            self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
-                                                        "img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+        for name, value in (("Content-Type", kind), ("Content-Length", str(len(body))), *HEADERS, *([POLICY] if kind.startswith("text/html") else [])):
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(body)
 
@@ -63,15 +59,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def _body(self, kind: str) -> bytes | None:
         """What a request of the page brings, of the kind expected; None, with the refusal sent, for any other."""
-        length = self.headers.get("Content-Length") or ""
-        if not self._from_this_page():
-            self._json({"error": "only the window itself may ask this; open it as http://127.0.0.1:PORT"}, HTTPStatus.FORBIDDEN)
-        elif (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != kind:
-            self._json({"error": f"send {kind}"}, HTTPStatus.UNSUPPORTED_MEDIA_TYPE)
-        elif not length.isdigit() or not 0 < int(length) <= MOST:
-            self._json({"error": f"a file of 1 to {MOST:,} bytes, please"}, HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
-        else:
+        length, given = self.headers.get("Content-Length") or "", (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        no = ("only the window itself may ask this; open it as http://127.0.0.1:PORT", HTTPStatus.FORBIDDEN) if not self._from_this_page() else \
+            (f"send {kind}", HTTPStatus.UNSUPPORTED_MEDIA_TYPE) if given != kind else \
+            (f"a file of 1 to {MOST:,} bytes, please", HTTPStatus.REQUEST_ENTITY_TOO_LARGE) if not length.isdecimal() or not 0 < int(length) <= MOST else None
+        if not no:
             return self.rfile.read(int(length))
+        self._json({"error": no[0]}, no[1])
         self.close_connection = True
         return None
 
@@ -79,15 +73,10 @@ class Handler(BaseHTTPRequestHandler):
         """What a request asks for, sent; one that makes no sense is told so, and why."""
         try:
             found = answer()
-        except ValueError as error:
-            self._json({"error": str(error)}, HTTPStatus.BAD_REQUEST)
-            return
-        except (KeyError, IndexError, TypeError):
-            self._json({"error": "no such thing"}, HTTPStatus.BAD_REQUEST)
-            return
+        except (ValueError, KeyError, IndexError, TypeError) as error:
+            return self._json({"error": str(error) if isinstance(error, ValueError) else "no such thing"}, HTTPStatus.BAD_REQUEST)
         except Exception as error:  # a fault of the program: the page says so, and the window goes on
-            self._json({"error": f"{type(error).__name__}: {error}"}, HTTPStatus.INTERNAL_SERVER_ERROR)
-            return
+            return self._json({"error": f"{type(error).__name__}: {error}"}, HTTPStatus.INTERNAL_SERVER_ERROR)
         if isinstance(found, tuple):
             self._send(200, *found)
         elif found is None:
@@ -113,24 +102,16 @@ class Handler(BaseHTTPRequestHandler):
         document = self.owner.document(parts[2]) if parts[:2] == ["api", "documents"] and len(parts) > 2 else None
         if not document:
             return None
-        match parts[3:]:
-            case []:
-                return document.shown()
-            case ["state"]:
-                return document.state(int(query.get("since", 0)))
-            case ["view"]:
-                return document.view(int(query["phrase"]), query["source"])
-            case ["phrase"]:
-                return document.phrase(int(query["phrase"])) if "phrase" in query else \
-                    document.phrase_at(int(query["page"]), float(query["x"]), float(query["y"])) or {}
-            case ["pages", number]:
-                return documents.picture(document.data, int(number), min(4000, max(200, int(query.get("width", 1200))))), "image/png"
-            case ["files", key, _]:
-                file = document.folder / "given" / f"{key}.file"
-                return (file.read_bytes(), KINDS.get(document.given[key]["kind"], "application/octet-stream")) if key in document.given else None
-            case ["report"]:
-                return report(document).encode("utf-8"), "text/html; charset=utf-8"
-        return None
+        what, key = (parts[3:5] + ["", ""])[:2]
+        does = {"": document.shown, "state": lambda: document.state(int(query.get("since", 0))),
+                "view": lambda: document.view(int(query["phrase"]), query["source"]),
+                "phrase": lambda: document.phrase(int(query["phrase"])) if "phrase" in query else
+                document.phrase_at(int(query["page"]), float(query["x"]), float(query["y"])) or {},
+                "pages": lambda: (documents.picture(document.data, int(key), min(4000, max(200, int(query.get("width", 1200))))), "image/png"),
+                "files": lambda: ((document.folder / "given" / f"{key}.file").read_bytes(),
+                                  KINDS.get(document.given[key]["kind"], "application/octet-stream")) if key in document.given else None,
+                "report": lambda: (report(document).encode("utf-8"), "text/html; charset=utf-8")}.get(what)
+        return does() if does else None
 
     def do_POST(self) -> None:  # noqa: N802
         parts, query = [unquote(p) for p in urlsplit(self.path).path.split("/") if p], {k: v[0] for k, v in parse_qs(urlsplit(self.path).query).items()}
@@ -158,32 +139,15 @@ class Handler(BaseHTTPRequestHandler):
         if not document:
             return None
         phrase, cite = int(said.get("phrase") or 0), said.get("cite")
-        match parts[3]:
-            case "answer":
-                document.answer(said)
-                return document.state()
-            case "undo":
-                return {"back": document.undo(float(said.get("worked") or 0)), **document.state()}
-            case "later":
-                document.later(str(said["check"]), bool(said["on"]))
-                return document.state()
-            case "choose":
-                return document.choose(phrase, str(said.get("source") or ""), cite, str(said.get("entry") or ""), str(said.get("said") or ""))
-            case "forget":
-                document.forget(phrase, str(said["source"]), cite)
-                return {}
-            case "again":
-                document.again(str(said["source"]))
-                return {}
-            case "measure":
-                return document.measure()
-            case "stop":
-                document.stop_measure()
-                return {}
-            case "remove":
-                self.owner.remove(document.id)
-                return {}
-        return None
+        does = {"answer": lambda: document.answer(said) and document.state(),
+                "undo": lambda: {"back": document.undo(float(said.get("worked") or 0)), **document.state()},
+                "later": lambda: document.later(str(said["check"]), bool(said["on"])) or document.state(),
+                "choose": lambda: document.choose(phrase, str(said.get("source") or ""), cite, str(said.get("entry") or ""), str(said.get("said") or "")),
+                "forget": lambda: document.forget(phrase, str(said["source"]), cite) or {},
+                "again": lambda: document.again(str(said["source"])) or {},
+                "measure": document.measure, "stop": lambda: document.stop_measure() or {},
+                "remove": lambda: self.owner.remove(document.id) or {}}.get(parts[3])
+        return does() if does else None
 
 
 class Server(ThreadingHTTPServer):

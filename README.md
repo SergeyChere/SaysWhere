@@ -26,6 +26,10 @@ Drop a manuscript into the window. The sources are read in the background while 
 sources: `1` this place confirms it, `2` the source does not, `3` no such place found; `U` takes the last answer back, `L` puts a
 phrase off. The arrows pick a place, `Enter` opens the paper there, `C` shows the sentences around it.
 
+Two hints may stand there; they compare words, and the answer is yours. "Passes on another work's finding": the place itself
+carries a reference. "The source may be about something else": of ten or more sources read, at least two thirds of the others
+share more words with the phrase. In 498 real papers 2 genuine citations of 100 got the second one, and 14 of 100 wrong ones.
+
 Pale phrases have a source that could not be opened: open the paper yourself, or give its file, and the places are looked for in
 it. A dotted frame is a citation that could not be tied to a source. You can click any phrase and name its source: a number or a
 name from the list, a DOI, an address, a title, or a file. "References" shows what is wrong with the entries themselves: a DOI
@@ -39,8 +43,8 @@ manuscript, wait until its sources are read, and press "Measure": twenty checks 
 places are shown, in the rest you search the source yourself. At the end you see the median seconds of both and how many times
 faster the places made you. The aim is at least twice.
 
-Every answer is a line in `~/.waldoc/answers.jsonl`: the DOI, the quote, the fingerprint of the text, the phrase, the answer, when
-the check was shown and when it was answered.
+Every answer is a line in `~/.waldoc/answers.jsonl`: the DOI, the quote, the fingerprint of the text, the phrase, the answer, the
+hints, when the check was shown and when it was answered.
 
 ## What leaves the computer
 

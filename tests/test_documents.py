@@ -73,6 +73,42 @@ class PdfTests(unittest.TestCase):
         reading = documents.read("a.pdf", make_pdf([lines]))
         self.assertEqual(reading.text.split("References\n")[1].strip().split("\n"), [f"{first} {second}" for first, second in entries])
 
+    def test_a_list_that_a_figure_interrupts(self):
+        """A figure or a table at the head of a page stands after the list, whose entries go on: by their numbers, or by the
+        way they are set where they have none. An appendix after the list ends it."""
+        body = column(["Walking helps after a stroke, as many people say who", "have tried it in the towns of the north [2, 4]."], 72, 740)
+        figure = [*column(["Lyon", "Turin"], 90, 740, 6.0), *column(["Figure 5: How people walk in the towns, and what they say of it."], 72, 700, 9.0)]
+        one = [*body, (72, 690, 12, "References"), *column(["[1] Roe A. Barley. Agronomy 2001;1:1-9.", "[2] Poe B. Walking after a stroke, in the towns and in", ">the villages of the north, where the winter is"], 72, 670, 8.0)]
+        two = [*figure, *column([">long and dark. Lancet 2003;8:20-31.", "[3] Lee C. Oats. Lancet 2004;3:1-9.", "[4] Kim D. Rye. Lancet 2005;4:1-9."], 72, 670, 8.0),
+               *column(["Table 3: The towns.", "Appendix A", "1. We asked everybody in Lyon.", "2. We asked everybody in Turin."], 72, 560, 8.0)]
+        parsed = citations.parse(documents.read("figure.pdf", make_pdf([one, two])))
+        self.assertEqual([one["label"] for one in parsed["sources"]], ["1", "2", "3", "4"])
+        self.assertEqual(parsed["sources"][1]["text"], "Poe B. Walking after a stroke, in the towns and in the villages of the north, where the winter is long and dark. Lancet 2003;8:20-31.")
+        self.assertEqual([one["found"] for one in parsed["cites"]], [[1], [3]])
+        names = ["Anna Roe and Bob Poe. Barley grows badly on the acid", ">soils of the north. Agronomy, 1:1-9, 2001.", "Carl Lee and Dora Kim. Walking after a stroke, in the", ">towns of the north. Lancet, 2:1-9, 2003."]
+        more = [line.replace("Anna Roe", who).replace("Carl Lee", whom).replace("2001", year) for who, whom, year in (("Eve Fox", "Gus Hill", "2004"), ("Ida Jones", "Ken Long", "2005")) for line in names]
+        one = [*column(["Walking helps after a stroke (Lee and Kim, 2003; Hill", "and Kim, 2003). Barley does not (Jones and Poe, 2005)."], 72, 740), (72, 690, 12, "References"), *column(names, 72, 670, 9.0)]
+        for head in (figure, [(72, 750, 10, "12 References")]):  # a running title is no new list
+            parsed = citations.parse(documents.read("names.pdf", make_pdf([one, [*head, *column(more, 72, 670, 9.0)]])))
+            self.assertEqual([one["text"][:9] for one in parsed["sources"]], ["Anna Roe ", "Carl Lee ", "Eve Fox a", "Gus Hill ", "Ida Jones", "Ken Long "])
+            self.assertEqual([one["found"] for one in parsed["cites"]], [[1], [3], [4]])
+        about = [line for name in ("MMLU", "ASDiv", "AQuA", "CSQA") for line in (f"{name} (Roe et al., 2020) is a set of questions, which", ">we have asked in Lyon (Poe, 2001).")]
+        parsed = citations.parse(documents.read("appendix.pdf", make_pdf([[*one, *column(more, 72, 622, 9.0)], [(72, 740, 12, "A  Data sets"), *column(about, 72, 700, 9.0)]])))
+        self.assertEqual([one["text"][:9] for one in parsed["sources"] if one["listed"]][1:], ["Carl Lee ", "Eve Fox a", "Gus Hill ", "Ida Jones", "Ken Long "])  # an appendix that cites is no list
+
+    def test_what_stands_close_to_a_list(self):
+        """The first entry right under a large heading; a footnote below the list, in smaller letters; an appendix set closer
+        than the list; and a digit that is a character of its own, which is no number of a line."""
+        lines = column(["Walking helps after a stroke [2]. There were as many as", "10\u00b2   people who said so in the towns of the north."], 72, 740)
+        close = [*lines, (72, 690, 12, "8. REFERENCES"), *column(["[1] Roe A. Barley. Agronomy 2001;1:1-9.", "[2] Poe B. Walking. Lancet 2003;8:20-31.", "[3] Lee C. Oats. Lancet 2004;3:1-9."], 76, 684, 8.0),
+                 *column(["^{7} The towns were Lyon and Turin."], 72, 60, 6.5)]
+        parsed = citations.parse(documents.read("close.pdf", make_pdf([close])))
+        self.assertEqual(([one["text"] for one in parsed["sources"]], parsed["cites"][0]["found"]), (["Roe A. Barley. Agronomy 2001;1:1-9.", "Poe B. Walking. Lancet 2003;8:20-31.", "Lee C. Oats. Lancet 2004;3:1-9."], [1]))
+        entries = [(72, 670 - 34 * n - 11 * k, 9.0, line) for n in range(9) for k, line in enumerate((f"Roe{n}, Anna, Poe, Bob, and Lee, Carl. The barley of the north, a study of", "Lyon, Turin and what the people of the towns say. Agronomy, 1:1-9, 2001."))]
+        appendix = column([f"{n} times we asked everybody in Lyon what they eat." for n in range(40)], 72, 740, 10.0, 7.0)
+        parsed = citations.parse(documents.read("apart.pdf", make_pdf([[*lines, (72, 690, 12, "References"), *entries], appendix])))
+        self.assertEqual([one["text"][:12] for one in parsed["sources"] if one["listed"]], [f"Roe{n}, Anna, "[:12] for n in range(9)])
+
     def test_entries_parted_by_nothing_but_space(self):
         """No line moved, every line full: the space between them alone tells."""
         entries = [("Smith and Roe. Aspirin after a stroke, seen from the town where the first trial of all was held, a", "longer view of what the families said and ate in all the years, the Lancet and its supplement, 2010"),

@@ -10,7 +10,7 @@ import unittest
 from waldoc.fetch import RANK, Gate
 from waldoc.page import parse_html
 from waldoc.policy import Rules, _location_matches, robots_from, tdm_from
-from waldoc.sentences import GAP
+from waldoc.sentences import GAP, REF
 from tests.sites import CONTACT, FILLER, HTML, Site, html, near_web
 
 RULES = ("/robots.txt", "/.well-known/tdmrep.json")
@@ -31,7 +31,7 @@ class PageTests(unittest.TestCase):
         """The number of a reference and a formula go, a gap stands there; a power and a word raised stay."""
         text = parse_html("<p>It lowers the risk.<sup><a href='#r'>1,2</a></sup> The dose of 10<sup>9</sup> cells <button>copy</button> was given where "
                           "<math><mi>x</mi></math>, the size, grew. The 19<sup>th</sup> one [12] too.</p><p>Second <b>one</b>.</p>").text
-        self.assertEqual(text, f"It lowers the risk.{GAP} The dose of 10{GAP}^9{GAP} cells{GAP} was given where{GAP} \u2026{GAP}, the size, grew. "
+        self.assertEqual(text, f"It lowers the risk.{REF} The dose of 10{GAP}^9{GAP} cells{GAP} was given where{GAP} \u2026{GAP}, the size, grew. "
                                "The 19th one [12] too.\n\nSecond one.")
 
     def test_robots_and_tdm_rules(self):

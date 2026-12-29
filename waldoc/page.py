@@ -12,7 +12,7 @@ import re
 from html.parser import HTMLParser
 
 from .documents import raised
-from .sentences import GAP
+from .sentences import GAP, REF
 
 FORMULA = GAP + "\u2026" + GAP  # what stands for a formula
 # Content that is never part of a page's text.
@@ -65,7 +65,7 @@ class _Parser(HTMLParser):
             above = "".join(self.parts[self._sup:]).strip().strip("[]()")
             mark = raised("".join(self.parts[:self._sup][-3:]), above)
             if mark != above:  # a power stays, the number of a reference goes
-                self.parts[self._sup:] = [GAP + mark + GAP if mark.startswith("^") else GAP]
+                self.parts[self._sup:] = [GAP + mark + GAP if mark.startswith("^") else REF]
             self._sup = None
         if tag in _BLOCK:
             self.parts.append("\n\n")
@@ -97,16 +97,17 @@ class Page:
 def tidied(text: str) -> str:
     """One gap where several things were left out side by side, no space before a full stop or a comma, and no brackets
     around nothing."""
-    text = re.sub(rf"[(\[](?=[^)\]]*{GAP})[\s{GAP},;\u2013-]*[)\]]", GAP, text)
-    text = re.sub(rf"[ {GAP}]*{GAP}[ {GAP}]*", lambda m: GAP + (" " if " " in m.group() else ""), text)
-    return re.sub(rf"{GAP} (?=[.,;:)\]])", GAP, text)
+    one = lambda m: REF if REF in m.group() else GAP  # noqa: E731
+    text = re.sub(rf"[(\[](?=[^)\]]*[{GAP}{REF}])[\s{GAP}{REF},;\u2013-]*[)\]]", one, text)
+    text = re.sub(rf"[ {GAP}{REF}]*[{GAP}{REF}][ {GAP}{REF}]*", lambda m: one(m) + (" " if " " in m.group() else ""), text)
+    return re.sub(rf"([{GAP}{REF}]) (?=[.,;:)\]])", r"\1", text)
 
 
 def parse_html(html: str) -> Page:
     parser = _Parser()
     parser.feed(html)
     parser.close()
-    text = tidied(re.sub(f"\n[{GAP} ]+|[{GAP} ]+\n", "\n", "".join(parser.parts)))
+    text = tidied(re.sub(f"\n[{GAP}{REF} ]+|[{GAP} ]+\n", "\n", "".join(parser.parts)))
     lines = [re.sub(r"[ \t\r\f\v\u00a0]+", " ", line).strip() for line in text.split("\n")]
     blocks = [" ".join(block.split("\n")) for block in re.split(r"\n{2,}", "\n".join(lines).strip("\n")) if block]
     title = " ".join(parser.title.split()) or parser.meta.get("og:title", "").strip()

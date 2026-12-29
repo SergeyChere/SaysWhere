@@ -92,6 +92,8 @@ def main(pictures: str) -> None:
         until("view && view.places")
         assert "older adults too" in claim(), claim()
         assert "in older adults by a sixth" in page.locator("li.on").inner_text()
+        assert "passes on another work's finding" in page.locator("li.on").inner_text()  # it carries a reference
+        assert page.locator("ol.places .hint").count() == 1
         seen("phrase")
         assert opened(lambda: page.locator("li.on a").click()) > 1000  # far down the page, at the words
         page.keyboard.press("1")

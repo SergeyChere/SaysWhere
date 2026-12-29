@@ -22,10 +22,11 @@ from urllib.parse import quote, urlsplit
 
 from . import citations, documents
 from .fetch import RANK, Web, clean
-from .sentences import GAP, QUOTED, key_of, keys, scores, sentence_spans
+from .sentences import GAP, QUOTED, REF, key_of, keys, relays, scores, sentence_spans
 from .works import Works, words
 
 PLACES = 10  # shown for a phrase
+CUT = 2  # the way a source is cut into sentences: what an older waldoc has kept is read anew
 AT_ONCE = 64  # sources in work at once; most of them wait for their turn at a service or a site
 WORDS = (5, 8)  # the words by which the browser finds a place on a page
 MARKS = "\"'\u201c\u201d\u2018\u2019(),;:."
@@ -40,15 +41,16 @@ ADDRESS = re.compile(r"https?://[^\s<>\"\u201c\u201d]+")
 # ---- places ----------------------------------------------------------------------------------------------------------
 
 def cut(text: str, pages: list[int] | None = None, skip: frozenset | set = frozenset()) -> list[dict]:
-    """The sentences of a source, each with the page it stands on if the source has pages: a paragraph is a line. The lines
-    `skip` are left out."""
+    """The sentences of a source, each with the page it stands on if the source has pages, and "relays" if it carries a
+    reference of its own: a paragraph is a line. The lines `skip` are left out."""
     out, at = [], 0
     for n, line in enumerate(text.split("\n")):
         for a, b in sentence_spans(line) if n not in skip else ():
             whole = " ".join(line[a:b].split())
-            if QUOTED[0] <= len(whole.replace(GAP, "")) <= QUOTED[1]:
+            text = whole.replace(REF, GAP)
+            if QUOTED[0] <= len(text.replace(GAP, "")) <= QUOTED[1]:
                 page = next((p for p in pages[at + a:at + b] if p >= 0), -1) if pages else -1
-                out.append({"text": whole, **({"page": page} if page >= 0 else {})})
+                out.append({"text": text, **({"page": page} if page >= 0 else {}), **({"relays": True} if relays(whole) else {})})
         at += len(line) + 1
     return out
 
@@ -78,7 +80,7 @@ def places(phrase: str, sentences: list[dict], count: int = PLACES, on: set[int]
 def shown(sentences: list[dict], i: int, want: set[str]) -> dict:
     text = sentences[i]["text"].replace(GAP, "")
     return {"n": i, "text": text, "words": [[m.start(), m.end()] for m in re.finditer(r"\w+", text) if key_of(m.group()) in want],
-            **{key: value for key, value in sentences[i].items() if key == "page"}}
+            **{key: value for key, value in sentences[i].items() if key != "text"}}
 
 
 def jump(sentences: list[dict], i: int, want: set[str]) -> str:
@@ -129,7 +131,7 @@ def from_file(name: str, data: bytes) -> dict:
         pages.append(reading.places[place][0] if place >= 0 else -1)
         last = place
     kind = "pdf" if reading.pages else "docx" if data[:4] == b"PK\x03\x04" else "text"
-    return {"outcome": "read", "part": "full text", "where": "a file you gave", "file": name, "kind": kind, "numbers": reading.numbers,
+    return {"outcome": "read", "cut": CUT, "part": "full text", "where": "a file you gave", "file": name, "kind": kind, "numbers": reading.numbers,
             "sentences": cut("".join(text) or reading.text, pages, entries(reading)),
             "sha256": hashlib.sha256(reading.text.encode("utf-8")).hexdigest()}
 
@@ -157,7 +159,7 @@ def pages_named(numbers: list[str], said: str) -> set[int]:
     first, last = found[0], found[-1]
     if last < first:  # 1045-7
         last = int(str(first)[:-len(str(last))] + str(last))
-    return {i for i, n in enumerate(numbers) if n.isdigit() and first <= int(n) <= last} if last - first < 100 else set()
+    return {i for i, n in enumerate(numbers) if n.isdecimal() and first <= int(n) <= last} if last - first < 100 else set()
 
 
 # ---- the sources, in the background ------------------------------------------------------------------------------------
@@ -186,8 +188,7 @@ class Reader:
             if key in self.items:
                 return
             self.items[key], self.waiting[key] = {"state": "waiting"}, source
-            if self.workers < AT_ONCE:
-                self._one_more()
+            self._one_more()
 
     def take(self, key: str, item: dict) -> None:
         """A source that was read before, or given by the person."""
@@ -201,7 +202,7 @@ class Reader:
             self.asked += 1
             self.order[key] = -float(self.asked)
             if key in self.waiting:  # everybody is busy: one more for it
-                self._one_more()
+                self._one_more(AT_ONCE + self.asked)
 
     def stop(self) -> None:
         """Nothing more is begun."""
@@ -218,9 +219,10 @@ class Reader:
         with self.lock:
             return self.items.get(key, {"state": "none"})
 
-    def _one_more(self) -> None:
-        self.workers += 1
-        threading.Thread(target=self._work, daemon=True, name="source").start()
+    def _one_more(self, most: int = 0) -> None:
+        if self.workers < (most or AT_ONCE):
+            self.workers += 1
+            threading.Thread(target=self._work, daemon=True, name="source").start()
 
     def _work(self) -> None:
         while True:
@@ -261,18 +263,16 @@ class Reader:
         if self.tries[key] <= 3 and not self.stopped:
             self.late[key] = source, item
             if len(self.late) == 1:
-                timer = threading.Timer(self.patience, self._once_more)
-                timer.daemon = True
-                timer.start()
+                threading.Thread(target=self._once_more, daemon=True).start()
 
     def _once_more(self) -> None:
+        time.sleep(self.patience)
         with self.lock:
             late, self.late = self.late, {}
             for key, (source, item) in late.items():
                 if self.items.get(key) is item and not self.stopped:  # neither removed nor given by hand meanwhile
                     self.waiting[key] = source
-                    if self.workers < AT_ONCE:
-                        self._one_more()
+                    self._one_more()
 
     def look(self, source: dict, tell=lambda so_far: None) -> dict:
         """What a source is, and its text: the work ("found", "why", "other", "notices", "retracted", "title", "link"),
@@ -338,5 +338,5 @@ def as_text(page: dict, part: str) -> dict:
     if page["outcome"] != "read":
         return {key: page[key] for key in ("outcome", "note", "url") if key in page}
     text = page["text"]
-    return {"outcome": "read", "part": part, "url": page["url"], "sentences": cut(text, skip=entries(documents.Reading(text, end=len(text)))),
+    return {"outcome": "read", "cut": CUT, "part": part, "url": page["url"], "sentences": cut(text, skip=entries(documents.Reading(text, end=len(text)))),
             "sha256": page.get("sha256") or hashlib.sha256(text.encode("utf-8")).hexdigest()}

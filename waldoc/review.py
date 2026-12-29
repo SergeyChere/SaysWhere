@@ -33,13 +33,16 @@ from urllib.parse import quote
 
 from . import citations, documents, home
 from .fetch import Web
-from .reader import AGAIN, Reader, from_file, is_it, jump, pages_named, places
-from .sentences import GAP, keys, plainly
+from .reader import AGAIN, CUT, Reader, from_file, is_it, jump, pages_named, places
+from .sentences import GAP, keys, plainly, scores
 from .works import Works, identifiers, link_of
 
 CONFIRMS, DENIES, NOWHERE = ANSWERS = ("confirms", "does not confirm", "place not found")
 MEASURED = 20  # checks in a measurement, half of them with the places shown
 PACE = 600  # seconds of work that the counter looks back
+# A source may be about something else when two thirds of the others share more words with the phrase, by the beginnings of the
+# texts and by the whole; for an abstract, nine tenths by the beginnings. In 498 real papers 2% of the citations are marked wrongly.
+APART, FEW, BEGINNING = (2 / 3, 0.9), 10, 2000  # fewer sources than ten tell nothing
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
 TOLD = ("state", "outcome", "note", "title", "notices", "part", "where", "without", "pdf", "file", "doubt", "unreached", "sha256")  # of a source
 
@@ -129,10 +132,12 @@ class Document:
         self.entries = [fingerprint(one["text"]) for one in self.parsed["sources"]]
         self.sources = {**self.mine["sources"], **dict(zip(self.entries, self.parsed["sources"]))}
         self.given: dict[str, dict] = {}
+        self.words: dict[str, tuple] = {}  # a source -> the fingerprint of its text, the words it begins with, all its words
         self.lock = threading.RLock()
         self.version = self.layout = 1  # of what the page shows, and of which phrase cites what
         for file in (folder / "given").glob("*.json"):
-            self.given[file.stem] = home.load(file, {})
+            kept = home.load(file, {})
+            self.given[file.stem] = kept if kept.get("cut") == CUT else {**kept, **from_file(kept["file"], file.with_suffix(".file").read_bytes())}
 
     # ---- what a phrase cites ---------------------------------------------------------------------------------------
 
@@ -140,7 +145,7 @@ class Document:
         """A citation as it is written, by which what the person said of it is found again: its own words where they name
         somebody, or a number; otherwise with the brackets around it."""
         own = " ".join(self.reading.text[slice(*cite["at"])].split()).strip("[]()")
-        return own if re.search(r"[^\W\d_]{2}", own) or own.isdigit() else f"{cite['written']} {own}"
+        return own if re.search(r"[^\W\d_]{2}", own) or own.isdecimal() else f"{cite['written']} {own}"
 
     def checks(self, i: int) -> list[dict]:
         """What is to be checked of a phrase, in the order of its citations: "source", the key of a source; or, where a
@@ -177,7 +182,7 @@ class Document:
             name = f"{self.id}/{key}"
             new = self.owner.reader.known(name)["state"] == "none"
             kept = home.load(self.folder / "sources" / f"{key}.json", None) if new else None
-            if kept:
+            if kept and ("sentences" not in kept or kept.get("cut") == CUT):
                 self.owner.reader.take(name, kept)
             elif not self.sources[key].get("file"):
                 source = self.mine["works"].get(key) or self.sources[key]
@@ -285,7 +290,30 @@ class Document:
             on = pages_named(item.get("numbers") or [], page)
             out.update(page=page, on=bool(on), size=len(item["sentences"]))
             out["places"] = [self._place(item, place, keys(claim), link if key in self.given else "") for place in places(claim, item["sentences"], on=on)]
+            out["apart"] = self.apart(i, key)
         return out
+
+    def apart(self, i: int, key: str) -> list[int]:
+        """Whether a source may be about something else than a phrase that cites it: how many of the other sources read share
+        more words with the phrase, and of how many; [] if it need not be. The phrase's other sources are left out."""
+        beside, want, out = {one["source"] for one in self.checks(i)}, keys(self.claims[i]), []
+        read = {one: words for one in dict.fromkeys([key, *self.entries]) if (one == key or one not in beside) and (words := self._words(one))}
+        for part in (0, 1):
+            some = {one: words[part] for one, words in read.items() if words[part]}
+            if key in some and len(some) >= FEW:
+                near = dict(zip(some, scores(want, list(some.values()))))
+                out.append([sum(score > near[key] for score in near.values()), len(some) - 1])
+        return out[-1] if out and all(above >= APART[len(out) == 1] * of for above, of in out) else []
+
+    def _words(self, key: str) -> tuple:
+        """The words of a source: of its beginning, which names its subject, and of the whole, if it was read whole."""
+        item = self.item(key)
+        if item.get("outcome") != "read":
+            return ()
+        if self.words.get(key, ("",))[0] != item["sha256"]:
+            text = " ".join(one["text"] for one in item["sentences"])
+            self.words[key] = item["sha256"], keys(text[:BEGINNING]), keys(text) if item["part"] == "full text" else set()
+        return self.words[key][1:]
 
     @staticmethod
     def _place(item: dict, place: dict, want: set[str], file: str) -> dict:
@@ -336,6 +364,7 @@ class Document:
                 "phrase": self.claims[i], "phrase_id": self.ids[i], "source": self.sources[key]["text"], "source_id": key,
                 "doi": ids.get("doi", ""), "answer": answer, "quote": quoted.get("text", "").replace(GAP, ""),
                 "page": quoted["page"] + 1 if "page" in quoted else None, "read": item.get("part", ""), "sha256": item.get("sha256", ""),
+                "relays": bool(quoted.get("relays")), "apart": bool(said.get("apart")),  # the hints that were shown
                 "shown": shown, "answered": now(), "worked": round(worked, 1)}
         run = self.mine["measure"]
         if run and check in run["checks"]:
@@ -429,10 +458,7 @@ class Document:
     def _work(self, key: str, source: dict | None) -> None:
         """What an entry is, as the person says: it is looked up and read anew."""
         with self.lock:
-            if source:
-                self.mine["works"][key] = source
-            else:
-                self.mine["works"].pop(key, None)
+            self.mine["works"] = {k: one for k, one in {**self.mine["works"], key: source}.items() if one}
             self._save()
         self.again(key)
 

@@ -312,7 +312,7 @@ class Parser:
         best, run, last, other = None, [], 0, 0  # a list without a heading: [1], [2], [3], most of them with a year
         for i, (_, line) in enumerate(lines):
             entry = ENTRY.match(line) or BARE.match(line)
-            number = int(next(g for g in entry.groups() if g and g.isdigit())) if entry else 0
+            number = int(next(g for g in entry.groups() if g and g.isdecimal())) if entry else 0
             if number == 1:
                 run, last, other = [i], 1, 0
             elif run and 0 < number - last <= 1 + 2 * (len(run) >= 5):  # a number may be read badly
@@ -346,7 +346,7 @@ class Parser:
         above = [self.text[a + 1:b - 1] for a, b in self.reading.raised if a < self.reading.end and not any(s <= a < e for s, e in self.theirs)]
         square = [m[1] for m in re.finditer(r"\[(" + NUMBER + r"(?:(?:" + DASH + r"|\s*[,;]\s*)" + NUMBER + r")*)\]", body)]
         counts = {"square": sum(map(named, square)) - sum(map(named, above)), "raised": sum(map(named, above)),
-                  "round": sum(named(m[1]) for m in ROUND.finditer(body) if not m[1].isdigit() or re.match(r"\s*(?:[.,;:]|$)", body[m.end():m.end() + 9])),
+                  "round": sum(named(m[1]) for m in ROUND.finditer(body) if not m[1].isdecimal() or re.match(r"\s*(?:[.,;:]|$)", body[m.end():m.end() + 9])),
                   "glued": 0 if self.reading.at or raised else sum(named(m[1] or m[2]) for m in GLUED.finditer(body))}
         apart = re.findall(r"(?<![\w)\]])\[(\d[\d,;\s\u2013-]*)\]", body)  # and not glued to a word, as in a program
         self.squares = len(apart) if {1, 2} <= {n for one in apart for n in numbers_of(one)} else 0  # sources are counted from one
@@ -457,7 +457,7 @@ class Parser:
         if re.fullmatch(r"[\s?]*\?[\s?]*|(?:author|citation|ref(?:erence)?)\?", inner.strip(), re.I):
             add(*m.span(), "unknown", [{"found": []}], closed=True)  # LaTeX writes "[?]" for a source it does not know
             return
-        if inner.strip().lower() in self.labels and not inner.strip().isdigit():
+        if inner.strip().lower() in self.labels and not inner.strip().isdecimal():
             add(*m.span(), "label", [{"found": self.checked([self.labels[inner.strip().lower()]], *m.span())}], closed=True)
             return
         items = self.numbers(said, shift)
@@ -480,7 +480,7 @@ class Parser:
             return
         if square:
             parts = [(p.group().strip(), shift + p.start()) for p in re.finditer(r"[^,;]+", said)]
-            lettered = any(not label.isdigit() for label in self.labels)
+            lettered = any(not label.isdecimal() for label in self.labels)
             named = [(self.labels.get(p.lower()), p, a) for p, a in parts if lettered and (p.lower() in self.labels or LABEL.fullmatch(p))]
             if named and named[0][1] == parts[0][0]:
                 places = [re.search(PLACE, p, re.I) for p, _ in parts]
@@ -518,9 +518,9 @@ class Parser:
     def meant(self, said: str, start: int) -> bool:
         """Whether a number in square brackets may be a source's, and not a piece of a program or of a formula: "state[748]",
         "C[, 2]", "[0, 1]"."""
-        most = max((int(label) for label in self.labels if label.isdigit()), default=0)
+        most = max((int(label) for label in self.labels if label.isdecimal()), default=0)
         glued = start > 0 and (self.text[start - 1].isalnum() or self.text[start - 1] in "_)]")
-        return said.strip()[:1].isdigit() and (bool(most) or not (glued and self.found_list)) and (
+        return said.strip()[:1].isdecimal() and (bool(most) or not (glued and self.found_list)) and (
             not most or all(int(n) <= 3 * most + 50 for n in re.findall(r"\d+", said)[:1]))
 
     def counting(self, start: int) -> set[int]:

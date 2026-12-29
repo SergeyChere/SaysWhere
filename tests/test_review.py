@@ -17,6 +17,7 @@ from pathlib import Path
 from unittest import mock
 
 from waldoc import home, review
+from waldoc.reader import cut
 from waldoc.report import report
 from waldoc.review import CONFIRMS, DENIES, NOWHERE, Answers, Home
 from waldoc.window import make_server
@@ -224,6 +225,55 @@ class ReviewTests(ReviewCase):
         with self.assertRaises(ValueError):
             paper.give(walk, "", None, "scan.pdf", make_pdf([[]]))
         self.assertEqual(paper.checks(walk), [])
+
+    def test_a_source_about_something_else(self):
+        """Told when two thirds of the other sources share more words with the phrase, by the beginnings of the texts and by
+        the whole; with an abstract alone, nine tenths by the beginnings; with fewer than ten sources read, nothing is."""
+        listed = "\n".join(f"{n}. Author{n} A. Aspirin and stroke, part {n}. J Neurol 2018;{n}:1-9." for n in range(1, 13))
+        paper = self.home.add("list.txt", ("Aspirin lowers the risk of stroke in adults [1]. Two trials agree on aspirin [2, 3].\n\nReferences\n\n" + listed).encode())
+        self.read(paper)
+        (i, one), (two, _) = self.check(paper, "Aspirin lowers"), self.check(paper, "Two trials")
+        near, far = "Aspirin lowers the risk of stroke. We asked adults from Lyon. ", "Barley grows badly on the acid soil of the north. "
+
+        def read(n: int, text: str, part: str = "full text", outcome: str = "read") -> None:
+            self.home.reader.take(f"{paper.id}/{paper.entries[n]}", {"state": "done", "outcome": outcome, "part": part, "url": "https://x.org/", "sha256": f"{part} {text}", "sentences": cut(text)})
+        for n in range(1, 12):
+            read(n, near)
+        self.assertEqual(paper.apart(i, one["source"]), [])  # it was not read
+        for text, part, said in ((far, "full text", [11, 11]), (near, "full text", []), (far * 60 + near, "full text", []), (near + far * 60, "full text", []), (far, "abstract", [11, 11]), (near, "abstract", []), (far * 60 + near, "abstract", [11, 11])):
+            read(0, text, part)
+            self.assertEqual(paper.apart(i, one["source"]), said, (text[:60], part))
+        for n, whole, abstract in ((1, [10, 11], [10, 11]), (2, [9, 11], []), (3, [8, 11], []), (4, [], [])):  # so many others are as far from it
+            read(n, far)
+            for part, said in (("full text", whole), ("abstract", abstract)):
+                read(0, far, part)
+                self.assertEqual(paper.apart(i, one["source"]), said, (n, part))
+        self.assertEqual(paper.apart(two, paper.entries[1]), [7, 9])  # the other source of this phrase is not counted, nor an abstract among whole texts
+        for n in range(1, 5):
+            read(n, near)
+        self.assertEqual(paper.view(i, one["source"])["apart"], [11, 11])
+        self.assertEqual([self.answer(paper, "Aspirin lowers", DENIES, place=0, **more)["apart"] for more in ({"apart": True}, {})], [True, False])
+        for n in (9, 10):
+            read(n, "", outcome="closed")
+        self.assertEqual(paper.apart(i, one["source"]), [9, 9])
+        read(11, "", outcome="closed")
+        self.assertEqual(paper.apart(i, one["source"]), [])  # nine are read
+
+    def test_what_an_older_waldoc_has_kept(self):
+        """It is cut into sentences anew, so that it has all its marks: a source of the web is read again, a file is there."""
+        paper = self.home.add("short.txt", TEXT.encode())
+        self.read(paper)
+        i, one = self.check(paper, "Aspirin lowers the risk")
+        walk, _ = self.check(paper, "People who walk")
+        key = paper.give(walk, "", None, "walk.txt", b"People who walk live longer [3], says this file of plain text.")["source"]
+        for file in [*paper.folder.glob("sources/*.json"), *paper.folder.glob("given/*.json")]:
+            kept = json.loads(file.read_text(encoding="utf-8"))
+            old = {**{k: v for k, v in kept.items() if k != "cut"}, **({"sentences": [{"text": "An old cut of it."}]} if "sentences" in kept else {})}
+            file.write_text(json.dumps(old), encoding="utf-8")
+        paper = self.begun().document(paper.id)
+        self.read(paper)
+        self.assertTrue(paper.view(i, one["source"])["places"][0]["relays"])
+        self.assertEqual([(place["text"], place["relays"]) for place in paper.view(walk, key)["places"]], [("People who walk live longer [3], says this file of plain text.", True)])
 
     def test_a_service_that_does_not_answer(self):
         """The reference is called neither right nor wrong; it is said in the list and in the report, and asked again when

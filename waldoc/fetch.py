@@ -159,14 +159,10 @@ class Web:
             if rules.robots is None:  # nothing may be fetched, and the next one who comes asks again
                 site.rules = None
                 return {"outcome": "error", "note": f"{host} did not answer for its rules (robots.txt)"}
-        if rules.crawl_delay > self.patience:
-            return {"outcome": "skipped-site-slow"}
-        if not rules.allows(address):
-            return {"outcome": "refused-robots", "note": rules.robots_note}
-        if rules.ai_opt_out(address):
-            return {"outcome": "refused-ai-opt-out"}
-        if rules.tdm_reservation(parts.path or "/") == 1:
-            return {"outcome": "refused-tdm"}
+        why = "skipped-site-slow" if rules.crawl_delay > self.patience else "refused-robots" if not rules.allows(address) else \
+            "refused-ai-opt-out" if rules.ai_opt_out(address) else "refused-tdm" if rules.tdm_reservation(parts.path or "/") == 1 else ""
+        if why:
+            return {"outcome": why, "note": rules.robots_note}
         with site.gate():
             if site.stopped:
                 return {"outcome": "site-busy"}
@@ -185,12 +181,9 @@ class Web:
         if answer.status != 200:
             return {"outcome": "http-error", "note": f"the site answered {answer.status}"}
         kind = answer.headers.get("content-type", "").split(";")[0].strip().lower()
-        if kind == "application/pdf" or answer.body[:5] == b"%PDF-":
-            return {"outcome": "pdf"}
-        if kind not in TEXT_TYPES:
-            return {"outcome": "not-text"}
-        if answer.too_big:
-            return {"outcome": "too-big"}
+        why = "pdf" if kind == "application/pdf" or answer.body[:5] == b"%PDF-" else "not-text" if kind not in TEXT_TYPES else "too-big" if answer.too_big else ""
+        if why:
+            return {"outcome": why}
         page = self._parse(answer, kind)
         if answer.headers.get("tdm-reservation", "").strip() == "1" or "noai" in answer.headers.get("x-robots-tag", "").lower() \
                 or page.tdm_reservation == 1 or "noai" in page.robots:

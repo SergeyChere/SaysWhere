@@ -9,10 +9,11 @@ import math
 import re
 import unicodedata
 
-GAP = "\ue001"  # stands in a source's text where something was left out: the number of a reference, a formula
+GAP = "\ue001"  # stands in a source's text where something was left out: a formula, the number of a reference
+REF = "\ue002"  # stands for a gap where a reference was, until the text is cut into sentences
 CITED = "\ue000"  # stands in the manuscript's text, while it is cut, for each character of a citation
 OPENING = "\"'\u00ab\u201c\u201e(["
-SENTENCE_END = re.compile(r"[.!?\u2026][\"'\u00bb\u201d)\]]*(?:[\s" + GAP + "]*" + CITED + r"+[.]?)*[\s" + GAP + r"]+")
+SENTENCE_END = re.compile(r"[.!?\u2026][\"'\u00bb\u201d)\]]*(?:[\s" + GAP + REF + "]*" + CITED + r"++[.]?)*[\s" + GAP + REF + r"]+")
 WORD = re.compile(r"\w+")
 # After these a full stop ends no sentence, whatever follows: a name does, a number, or what the word speaks of.
 NEVER_ENDS = frozenset("""mr mrs ms dr prof st mt ft gen col lt sgt capt sen rep gov rev hon fig figs eq eqs ref refs p pp cf
@@ -72,7 +73,7 @@ def sentence_spans(text: str) -> list[tuple[int, int]]:
         nxt = end.end()
         while nxt < len(text) and text[nxt] in OPENING:
             nxt += 1
-        if nxt < len(text) and (text[nxt].isupper() or text[nxt].isdigit() or text[nxt] == CITED) \
+        if nxt < len(text) and (text[nxt].isupper() or text[nxt].isdecimal() or text[nxt] == CITED) \
                 and ends_sentence(text, end.start() + 1, nxt):
             spans.append((start, end.end()))
             start = end.end()
@@ -91,10 +92,24 @@ def sentence_spans(text: str) -> list[tuple[int, int]]:
     return out
 
 
-def sentences_of(text: str) -> list[str]:
-    """The sentences of a source's text, whose paragraphs an empty line parts: those of a length worth showing."""
-    found = (" ".join(block[a:b].split()) for block in text.split("\n\n") for a, b in sentence_spans(block))
-    return [sentence for sentence in found if QUOTED[0] <= len(sentence) <= QUOTED[1]]
+# A sentence of a source that itself carries a reference, in the forms that journals print one.
+_YEAR, _NAME = r"(?:19|20)\d{2}[a-z]?", r"[A-Z\u00c0-\u00de\u0410-\u042f\u0404\u0406\u0407\u0490][\w'\u2019-]+"
+_NUMBERS = r"\d{1,3}(?:\s*[,;\u2013\u2014-]\s*\d{1,3})*"
+CARRIES = re.compile("|".join((
+    r"(?<!\b[A-Z])\[" + _NUMBERS + r"\]",  # [12], [3, 5-7]; not F[1, 97]
+    r"\((?=[^()]*\b[A-Z][\w'\u2019-])[^()]*\b" + _YEAR + r"\)",  # (Seo et al., 1998)
+    r"(?<!\b[A-Za-z])\(\d{1,3}(?:\s*[,;\u2013\u2014-]\s*\d{1,3})+\)",  # (2, 3), (12-14); not F(1, 97) = 1.8
+    r"\(\d{1,3}\)(?=\s*(?:[.,;:]|$))",  # (9) before a stop or a comma; not "(1) the first, (2) the second"
+    r"\(refs?\.?\s*\d",  # (refs 1, 6)
+    r"\b" + _NAME + r"(?:\s+et\s+al\.?|\s+(?:and|&)\s+" + _NAME + r")?,?\s*\(" + _YEAR + r"\)",  # Seo et al. (1998)
+    # a number printed above the line comes out of a file glued to what it follows: "each day.12,13", "tissue18."
+    r"(?<=[A-Za-z)\]\"\u201d])(?<!\bFig)(?<!\bFigs)(?<!\bNo)(?<!\bEq)(?<!\bTab)[.,;]" + _NUMBERS + r"(?=\s|$)",
+    r"\b[a-z]{5,}" + _NUMBERS + r"(?![\w-])")))
+
+
+def relays(sentence: str) -> bool:
+    """Whether a sentence itself carries a reference, and so passes on what another work found."""
+    return REF in sentence or bool(CARRIES.search(sentence.replace(GAP, "")))
 
 
 ENDING = re.compile(r"(?:at(?:ions?|ing|e[ds]?)|ings?|ions?|ments?|ness|[eo]rs?|ed|[ei]s|ly|(?:ic)?al|ive|ic|(?<!s)s|e)$")
@@ -104,7 +119,7 @@ def key_of(word: str) -> str:
     """A word as it is compared, "" for one that says nothing: an English one without its ending, so that "lowers" and
     "lowered" are one, one of Russian or Ukrainian by its first four letters; a number stays whole."""
     word = word.lower()
-    if word.isdigit():
+    if word.isdecimal():
         return word
     if len(word) < 3 or word[:4] in STOP:
         return ""

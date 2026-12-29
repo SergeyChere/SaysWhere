@@ -6,6 +6,7 @@ instant."""
 
 import json
 import re
+import time
 import unittest
 
 from waldoc import citations, documents
@@ -304,6 +305,15 @@ class PhraseTests(unittest.TestCase):
         self.assertEqual([reading.rectangles(*p["at"])[0][0] for p in parsed["phrases"]], [0, 0, 0])
         self.assertEqual([len(reading.rectangles(*p["at"])) for p in parsed["phrases"]], [1, 2, 1])
         self.assertTrue(run("x").startswith("<w:r>"))
+
+
+class LongTests(unittest.TestCase):
+    def test_a_long_citation_glued_to_a_stop(self):
+        """It once kept the reader busy for ever: the end of a sentence was looked for in every way to part the citation."""
+        began = time.monotonic()
+        _, parsed = read("It is so.[Smith et al., 2018, and many others who said the same]and we agree. It helps [1].\n\nReferences\n\n[1] Roe A. Barley. Agronomy 2001;1:1-9.\n")
+        self.assertEqual([one["found"] for one in parsed["cites"]][-1], [0])
+        self.assertLess(time.monotonic() - began, 2)
 
 
 if __name__ == "__main__":

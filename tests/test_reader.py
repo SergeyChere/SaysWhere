@@ -12,8 +12,9 @@ from unittest import mock
 from urllib.parse import unquote
 
 from waldoc import services as command
+from waldoc.page import parse_html
 from waldoc.reader import Reader, cut, from_file, is_it, jump, pages_named, places
-from waldoc.sentences import GAP, keys
+from waldoc.sentences import GAP, keys, relays
 from waldoc.works import identifiers
 from tests.made import column, make_pdf
 from tests.sites import CONTACT, FILLER, HTML, JATS, Services, Site, html, near_web, notice, record
@@ -63,11 +64,31 @@ class PlaceTests(unittest.TestCase):
         best = places("Aspirin lowers the risk of a first stroke", item["sentences"])[0]
         self.assertEqual((best["page"], best["text"][:74]), (1, "In a trial of adults aspirin lowered the risk of a first stroke by a fifth"))
         self.assertEqual(unquote(jump(item["sentences"], best["n"], keys("Aspirin lowers the risk of a first stroke"))), ":~:text=aspirin lowered the risk of a first")
+        self.assertEqual([one["text"][:10] for one in item["sentences"] if one.get("relays")], ["In a trial"])  # its number is raised
         named = places("We thank aspirin", item["sentences"], on=pages_named(item["numbers"], "145"))
         self.assertEqual((named[0]["page"], named[0]["named"]), (0, True))
         first = places("The small doses of aspirin lower the risk of a stroke", item["sentences"], on=pages_named(item["numbers"], "145"))[0]
         self.assertEqual((first["page"], "named" in first), (0, True))  # though another page is closer to the phrase
         self.assertTrue(is_it(item, "Aspirin and stroke: a trial") and not is_it(item, "Soil acidity and the growth of barley"))
+
+    def test_a_place_that_passes_on_what_another_work_found(self):
+        """A sentence that carries a reference of its own, in the forms that journals print; also where the reader left the
+        number out."""
+        for sentence in ("Mitochondria are both generators of and targets for reactive species [16].", "NDI1 oxidizes NADH without proton pumping (Seo et al., 1998).",
+                         "Complex III also produces ROS (Muller et al., 2004; Chen 2003a).", "As Seo et al. (1998) showed, NDI1 oxidizes NADH.", "It fell in both groups [3, 5\u20137].",
+                         "Glycosylation shapes viral tropism (9).", "Diabetes is common after 65 (1), and rising.", "It binds the ACE2 receptor (2, 3).", "Elevated IL-17 is seen in both (refs 1,6).",
+                         "Scores were recorded each day.12,13", "It was identified early,5-8 and tried in vitro.9", "They refill the reservoir and traffic to lymphoid tissue18.",
+                         "It lowers the risk of cancer4 and of stroke.", "A divergence is shared (CI 1.18 to 3.17).23", f"It fell by a fifth{GAP}[12{GAP}]."):
+            self.assertTrue(relays(sentence), sentence)
+        for sentence in ("We followed 1,204 adults for ten years (median 9.1).", "The risk fell by a third (P < 0.001).", "In 2004 the cohort was enlarged (see Methods).", "",
+                         "Seo and colleagues were the first.", "We aimed to (1) assess the risk and (2) measure it.", "The loss is shown in Fig.1 and Fig.2.", "It grew, F(1, 97) = 1.80, and F[1, 2] = 6.",
+                         "Both p53 and cxcr6 were expressed, as were Igfbp4 and TMPRSS2.", "IL-17 scored 0.926.", "It rose to 12.5 in group 2, and to 14 by day 28."):
+            self.assertFalse(relays(sentence), sentence)
+        page = parse_html("<p>Aspirin lowers the risk.<sup><a href='#r'>4</a></sup> We gave aspirin to 10<sup>3</sup> adults. Aspirin helps <button>copy</button> many."
+                          " The risk of a stroke fell.<sup>1,2</sup></p><p><sup>1</sup>The aspirin unit of Lyon.</p>").text
+        found = places("aspirin and the risk of a stroke", cut(page))
+        self.assertEqual({one["text"].split(".")[0]: one.get("relays", False) for one in found},
+                         {"Aspirin lowers the risk": True, "The risk of a stroke fell": True, "We gave aspirin to 10^3 adults": False, "Aspirin helps many": False, "The aspirin unit of Lyon": False})
 
     def test_the_pages_that_the_author_names(self):
         numbers = ["1044", "1045", "1046", "1047", ""]
@@ -99,7 +120,9 @@ class ReaderTests(unittest.TestCase):
     def test_what_is_read_of_a_source(self):
         good = self.look("Peto R. Aspirin and stroke: a trial. J Neurol 2018. doi:10.1000/good")
         self.assertEqual([good[k] for k in ("outcome", "part", "where", "url", "found")], ["read", "full text", "PubMed Central", "https://pmc.ncbi.nlm.nih.gov/articles/PMC111/", True])
-        self.assertEqual(places("Aspirin lowers the risk of stroke", good["sentences"])[0]["text"], "Daily aspirin lowered the risk of stroke by a fifth over five years.")
+        first = places("Aspirin lowers the risk of stroke", good["sentences"])[0]
+        self.assertEqual((first["text"], first["relays"]), ("Daily aspirin lowered the risk of stroke by a fifth over five years.", True))
+        self.assertEqual([one["text"][:8] for one in good["sentences"] if one.get("relays")], ["Daily as", "Bleeding"])
         retracted = self.look("Roe. A study that was withdrawn. doi:10.1000/retracted")
         self.assertEqual((retracted["retracted"], retracted["notices"][0]["label"], retracted["outcome"]), (True, "Retraction", "closed"))
         copy = self.look("Lee. A study with a copy in a repository. doi:10.1000/elsewhere")

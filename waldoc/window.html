@@ -7,7 +7,7 @@
 <title>waldoc</title>
 <style>
 :root { --ink: #1d1d1b; --soft: #62625c; --line: #d9d8d2; --back: #eeede8; --card: #fff; --key: #0b5cad; --cite: #ffe48a;
-  --yes: #bfe5bf; --no: #f6bcb3; --none: #c9d4ee; --bad: #a3261a; color-scheme: light; }
+  --yes: #bfe5bf; --no: #f6bcb3; --none: #c9d4ee; --bad: #a3261a; --hint: #7a5200; color-scheme: light; }
 * { box-sizing: border-box; }
 body { margin: 0; height: 100vh; display: flex; flex-direction: column; font: 15px/1.45 system-ui, "Segoe UI", sans-serif; color: var(--ink); background: var(--back); }
 button, input { font: inherit; color: inherit; }
@@ -52,13 +52,14 @@ main.start { display: block; overflow: auto; }
 .entry { font-size: 14px; color: var(--soft); border-left: 3px solid var(--line); padding-left: 10px; margin: 0 0 8px; overflow-wrap: anywhere; }
 .bad { color: var(--bad); font-weight: 600; margin: 6px 0; }
 .note { color: var(--soft); font-size: 14px; margin: 6px 0; }
+.hint, p.hint { color: var(--hint); }
 ol.places { list-style: none; margin: 8px 0; padding: 0; }
 ol.places li { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 6px; padding: 6px 10px; }
 ol.places li.on { border-color: var(--key); box-shadow: inset 3px 0 0 var(--key); }
 ol.places a, ol.places .say { color: inherit; text-decoration: none; cursor: pointer; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 ol.places li.on a, ol.places li.on .say { display: inline; }
 ol.places mark { background: none; font-weight: 700; color: inherit; border-bottom: 2px solid #e2b400; }
-ol.places small { color: var(--soft); display: flex; gap: 12px; }
+ol.places small { color: var(--soft); display: flex; flex-wrap: wrap; gap: 0 12px; }
 ol.places .near { color: var(--soft); font-size: 14px; }
 .keys { position: sticky; bottom: -40px; margin: 12px -16px 0; padding: 10px 16px; background: var(--card); border-top: 1px solid var(--line); display: grid; gap: 6px; }
 .keys .row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -328,7 +329,7 @@ const answer = tried(async (said) => {
   if (!at || !at.source || !view || pausedAt) return;
   const one = at, spent = (performance.now() - shownAt) / 1000, picked = (view.places || [])[place];
   tick();
-  const body = {phrase: one.phrase, source: one.source, answer: said, spent, worked: worked / 1000, paused: paused / 1000, place: picked && said !== NOWHERE ? picked.n : null, sha256: view.sha256};
+  const body = {phrase: one.phrase, source: one.source, answer: said, spent, worked: worked / 1000, paused: paused / 1000, place: picked && said !== NOWHERE ? picked.n : null, sha256: view.sha256, apart: Boolean((view.apart || []).length)};
   worked = 0;
   const fresh = await ask(mine("/answer"), body);
   if (at === one) at = one;
@@ -457,6 +458,7 @@ function check() {
     view.without && `${WHY[view.without] || ""} `, link()));
   if (view.outcome !== "read") out.push(h("p", {}, link()));
   if (view.unreached && view.outcome !== "error") out.push(h("p", {class: "note"}, `${view.unreached}, so the reference is not fully checked. `, h("button", {onclick: again}, "Try again")));
+  if (view.apart && view.apart.length) out.push(h("p", {class: "hint"}, `The source may be about something else: ${view.apart[0]} of the ${view.apart[1]} others read share more words with the phrase.`));
   if (view.places && !view.places.length) out.push(h("p", {}, "No sentence of the source shares a word with the phrase."));
   if (view.places) out.push(h("ol", {class: "places"}, view.places.map(shown)));
   return [...out, keys(), other()];
@@ -474,6 +476,7 @@ function shown(one, n) {
     one.opens ? h("a", {href: one.opens, ...away, title: "Open the source at this place", onclick: pick}, words) : h("span", {class: "say", onclick: pick}, words),
     open && one.around[1] && h("p", {class: "near"}, one.around[1]),
     h("small", {}, one.page != null && `page ${one.page + 1}${one.number && one.number != one.page + 1 ? ` (printed ${one.number})` : ""}${one.named ? ", which the author names" : ""}`,
+      one.relays && h("span", {class: "hint", title: "It carries a reference of its own: look there for the finding itself"}, "passes on another work's finding"),
       h("button", {class: "link", onclick: () => { near = !(near && place === n); place = n; mark(); }}, open ? "hide the neighbours" : "its neighbours")));
 }
 function mark() { const list = $("panel").querySelector("ol.places"); if (list) { list.replaceChildren(...view.places.map(shown)); list.children[place].scrollIntoView({block: "nearest"}); } }

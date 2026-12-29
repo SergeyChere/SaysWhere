@@ -31,7 +31,7 @@ from xml.sax.saxutils import escape
 
 from .fetch import Gate, agent
 from .page import FORMULA, tidied
-from .sentences import GAP, plainly
+from .sentences import GAP, REF, plainly
 
 DOI = re.compile(r"\b(10\.\d{4,9}/[^\s\"<>\u201d\u00bb]+)", re.I)
 PMID = re.compile(r"(?:\bPMID:?\s*|pubmed\.ncbi\.nlm\.nih\.gov/|ncbi\.nlm\.nih\.gov/pubmed/)(\d{4,9})\b", re.I)
@@ -119,11 +119,11 @@ def jats_text(xml: bytes) -> tuple[str, str]:
     def text_of(element) -> str:
         parts = [element.text or ""]
         for child in element:
-            inside = text_of(child) if local(child) == "xref" else ""
+            inside, cites = text_of(child) if local(child) == "xref" else "", child.get("ref-type") == "bibr"
             if local(child) not in JATS_SKIP or re.search(r"[^\W\d_]{2}", inside):  # "Table 2", "Smith et al." are words
-                parts.append(inside or text_of(child))
+                parts.append((inside or text_of(child)) + REF * cites)
             else:
-                parts.append(FORMULA if "formula" in local(child) else GAP)
+                parts.append(FORMULA if "formula" in local(child) else REF if cites else GAP)
             parts.append(child.tail or "")
         return "".join(parts)
 
@@ -133,7 +133,7 @@ def jats_text(xml: bytes) -> tuple[str, str]:
             if name in JATS_SKIP:
                 continue
             if name in ("p", "title"):
-                line = tidied(" ".join(text_of(child).split())).strip(" " + GAP)
+                line = tidied(" ".join(text_of(child).split())).strip(" " + GAP).lstrip(REF + " ")
                 if line:
                     out.append(line)
             else:
@@ -143,7 +143,7 @@ def jats_text(xml: bytes) -> tuple[str, str]:
     for element in root.iter():
         name = local(element)
         if name == "article-title" and not title:
-            title = " ".join(text_of(element).replace(GAP, "").split())
+            title = " ".join(re.sub(f"[{GAP}{REF}]", "", text_of(element)).split())
         elif name in ("abstract", "body"):
             paragraphs(element, out)
     return title, "\n\n".join(out)
@@ -250,7 +250,7 @@ class Service:
                 except urllib.error.HTTPError as error:
                     if left and (error.code in (429, 503) or error.code >= 500 and left == 2):  # it asks for patience, or has stumbled
                         asked = error.headers.get("Retry-After") or ""
-                        self.gate.hold(min(30.0, float(asked)) if asked.isdigit() else 5.0 if self.gate.pause else 0.0)
+                        self.gate.hold(min(30.0, float(asked)) if asked.isdecimal() else 5.0 if self.gate.pause else 0.0)
                         continue
                     return self._ended(error.code, "" if error.code in none else f"answered with an error ({error.code})")
                 except (urllib.error.URLError, OSError, ValueError):
@@ -392,7 +392,7 @@ class Works:
         if not work["title"]:
             work["title"] = " ".join(html.unescape(str(found.get("title") or "")).split())
             author = str(found.get("authorString") or "").split(" ")[0].strip(",.")
-            year = int(found["pubYear"]) if str(found.get("pubYear") or "").isdigit() else None
+            year = int(found["pubYear"]) if str(found.get("pubYear") or "").isdecimal() else None
             work.update(author=author, year=year)
             if is_other({"title": work["title"], "author": author, "year": year}, entry):
                 work["other"] = True
@@ -434,7 +434,7 @@ class Works:
         if not work["title"]:
             author = (found.findtext(f"{atom}author/{atom}name") or "").split()
             year = (found.findtext(f"{atom}published") or "")[:4]
-            work.update(title=title, author=author[-1] if author else "", year=int(year) if year.isdigit() else None)
+            work.update(title=title, author=author[-1] if author else "", year=int(year) if year.isdecimal() else None)
             work["other"] = is_other({"title": title, "author": work["author"], "year": work["year"]}, entry)
         work["abstract"] = work["abstract"] or summary
 
