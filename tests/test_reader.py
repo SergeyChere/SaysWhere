@@ -238,7 +238,7 @@ class ReaderTests(unittest.TestCase):
         self.reader.works = self.services.works(openalex_key="a-key")
         kept = self.look(entry)
         self.assertEqual([kept[k] for k in ("outcome", "part", "where", "url")], ["read", "full text", "OpenAlex, out of its PDF", self.site.base + "/open.pdf"])
-        self.assertEqual([(one["text"][:19], one.get("relays", False)) for one in kept["sentences"]], [("We asked who walks.", False), ("Walking for half an", True)])
+        self.assertEqual([(one["text"][:19], one.get("relays", False)) for one in kept["sentences"]], [("We asked who walks.", False), ("Walking for half an", True), ("They were asked in ", True), ("Nobody was asked tw", False)])
         self.services.failing = {"/openalex/works/https": [400]}  # it does not know one of the fields that are asked for
         self.assertEqual(self.look(entry)["outcome"], "only-pdf")
         self.services.failing = {"/content/": [429]}

@@ -30,7 +30,7 @@ from .works import Works, sent, words
 
 PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
 LIKELY = {10: 63, 20: 77, "wrong": 55}  # of 100 phrases, so many have the right sentence among the first ten and the first twenty; and of those that have the source wrong, among the first ten (corpus.py)
-CUT = 4  # the way a source is looked for and cut into sentences: what an older waldoc has kept of it, a text or none, is asked for anew
+CUT = 5  # the way a source is looked for and cut into sentences: what an older waldoc has kept of it, a text or none, is asked for anew
 AT_ONCE = 64  # sources in work at once; most of them wait for their turn at a service or a site
 WORDS = (5, 8)  # the words by which the browser finds a place on a page
 MARKS = "\"'\u201c\u201d\u2018\u2019(),;:."

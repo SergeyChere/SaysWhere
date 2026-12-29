@@ -65,8 +65,10 @@ class TextTests(unittest.TestCase):
                 self.assertEqual(paper_text(xml.encode())[1], f"It was{GAP} {said}{GAP} there.", xml)
 
     def test_a_paper_out_of_a_pdf(self):
-        """In TEI, as GROBID writes it; an older one in small letters, inside a page of HTML."""
-        said = f"We asked who walks.\n\nResults\n\nWalking for half an hour a day helped many people to recover their speech{REF}, as Poe{REF} had said, see Figure 2."
+        """In TEI, as GROBID writes it: it marks the sentences, and leaves out the space between two of them. An older one is in small
+        letters, inside a page of HTML."""
+        said = (f"We asked who walks.\n\nResults\n\nWalking for half an hour a day helped many people to recover their speech{REF}, as Poe{REF} had said, see Figure 2. "
+                f"They were asked in Lyon{REF}. Nobody was asked twice.")
         self.assertEqual(paper_text(TEI.encode()), ("A study whose open copy is a file", said))
         older = re.sub(r"</?\w+", lambda m: m.group().lower(), TEI.split("?>", 1)[1])
         self.assertEqual(paper_text(f"<html><body>{older}</body></html>".encode())[1], said)

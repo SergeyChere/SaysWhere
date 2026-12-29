@@ -198,7 +198,7 @@ def paper_text(xml: bytes) -> tuple[str, str]:
                 parts.append((inside or text_of(child)) + REF * cites(child))
             else:
                 parts.append(REF if cites(child) else GAP)
-            parts.append(child.tail or "")
+            parts.append(" " * (tei is not None and local(child) == "s") + (child.tail or ""))  # GROBID marks the sentences, and leaves out the space between them
         return "".join(parts)
 
     def paragraphs(element, out: list[str]) -> None:
