@@ -1,0 +1,320 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""A made-up manuscript, reviewed: against stand-ins of the services, through the window's own server."""
+
+import json
+import os
+import tempfile
+import threading
+import time
+import unittest
+import urllib.error
+import urllib.request
+from pathlib import Path
+from unittest import mock
+
+from waldoc import home, review
+from waldoc.report import report
+from waldoc.review import CONFIRMS, DENIES, NOWHERE, Answers, Home
+from waldoc.window import make_server
+from tests.made import column, make_pdf
+from tests.sites import HTML, Services, Site, html, near_web
+
+TEXT = """Aspirin after a stroke
+
+Many adults take aspirin every day. Aspirin lowers the risk of stroke [1]. It was withdrawn later [2, 3].
+Barley grows in acid soils [3]. A closed study says that walking helps [4]. Nobody has read the last book [5, 9].
+The trial ran in Lyon [1]. A made-up number means nothing [6]. People who walk live longer.
+
+References
+
+1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good
+2. Roe A. A study that was withdrawn. J Neurol 2015;5:1-9. doi:10.1000/retracted
+3. Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1999;3:44-50.
+4. Poe B. A study behind a paywall. J Neurol 2018;7:33. doi:10.1000/closed
+5. Nobody N. A book that no one registered anywhere at all. Helsinki; 1950.
+6. Fabricated A. Low-dose aspirin equals high dose. Lancet 2021. doi:10.9999/no-such-2021
+"""
+
+
+def manuscript() -> bytes:
+    """The same as a PDF, a paragraph and an entry on lines of their own."""
+    body, listed = TEXT.split("References")
+    lines = [line for line in body.split("\n")]
+    return make_pdf([column(lines, 40, 740, 10, 14), column(["References", "", *[line for line in listed.split("\n") if line]], 40, 740, 9, 13)])
+
+
+class ReviewCase(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory(prefix="waldoc-test-", ignore_cleanup_errors=True)
+        self.addCleanup(folder.cleanup)
+        kept = mock.patch.dict(os.environ, {"WALDOC_HOME": folder.name})
+        kept.start()
+        self.addCleanup(kept.stop)
+        self.site = Site({"/robots.txt": (200, {}, b"User-agent: *\nAllow: /\n"), "/news": (200, HTML, html("News", body="<p>People who walk every day live longer.</p>" + "<p>The town has a river and a bridge.</p>" * 12))})
+        self.services = Services()
+        self.addCleanup(self.site.close)
+        self.addCleanup(self.services.close)
+        self.home = self.begun()
+        self.home.set("tests@example.org", "")
+
+    def begun(self) -> Home:
+        return Home(self.services.works(), near_web(interval=0.0))
+
+    def read(self, document, seconds: float = 10.0) -> None:
+        """Waits until every source is read."""
+        for _ in range(int(seconds / 0.02)):
+            if all(document.item(key)["state"] in ("done", "none") for key in document.sources):
+                return
+            time.sleep(0.02)
+        self.fail({key: document.item(key) for key in document.sources})
+
+    def check(self, document, words: str, n: int = 0) -> tuple[int, dict]:
+        """The n-th check of the phrase that holds these words."""
+        i = next(i for i, claim in enumerate(document.claims) if words in claim)
+        return i, document.checks(i)[n] if document.checks(i) else {}
+
+    def answer(self, document, words: str, answer: str, n: int = 0, **more) -> dict:
+        i, one = self.check(document, words, n)
+        return document.answer({"phrase": i, "source": one["source"], "answer": answer, "spent": 5, "worked": 20, **more})
+
+
+class ReviewTests(ReviewCase):
+    def test_a_manuscript_from_beginning_to_end(self):
+        paper = self.home.add("manuscript.pdf", manuscript())
+        self.read(paper)
+        shown = paper.shown()
+        self.assertEqual((shown["citations"], shown["list"], len(shown["pages"])), ([8, 1], True, 2))  # [9] fits no entry
+        i, one = self.check(paper, "Aspirin lowers the risk")
+        self.assertEqual({r[0] for r in shown["phrases"][i]["at"]}, {0})
+        view = paper.view(i, one["source"])
+        self.assertEqual([view[k] for k in ("claim", "label", "outcome", "part", "where", "wrong")], ["Aspirin lowers the risk of stroke.", "1", "read", "full text", "PubMed Central", []])
+        self.assertEqual(view["places"][0]["text"], "Daily aspirin lowered the risk of stroke by a fifth over five years.")
+        self.assertRegex(view["places"][0]["opens"], r"^https://pmc\.ncbi\.nlm\.nih\.gov/articles/PMC\d+/#:~:text=\w+(%20\w+){4,7}$")
+        self.assertIn("Bleeding was more common", view["places"][0]["around"][1])
+        self.assertEqual([len(paper.checks(self.check(paper, words)[0])) for words in ("It was withdrawn", "Nobody has read", "People who walk")], [2, 2, 0])
+        for words, n, wrong in (("It was withdrawn", 0, "Retraction, 2019-07-26"), ("Nobody has read", 0, "Not found at Crossref: it may be a book or a report, or not exist"),
+                                ("A made-up number", 0, "It does not exist: no such DOI")):
+            i, one = self.check(paper, words, n)
+            self.assertEqual(paper.view(i, one["source"])["wrong"], [wrong])
+        i, one = self.check(paper, "walking helps")
+        closed = paper.view(i, one["source"])
+        self.assertEqual((closed["outcome"], closed["link"], "places" in closed), ("closed", "https://doi.org/10.1000/closed", False))
+
+        line = self.answer(paper, "Aspirin lowers the risk", CONFIRMS, place=view["places"][0]["n"])
+        self.assertEqual([line[k] for k in ("doi", "answer", "phrase", "read")], ["10.1000/good", CONFIRMS, "Aspirin lowers the risk of stroke.", "full text"])
+        self.assertTrue(line["quote"].startswith("Daily aspirin") and len(line["sha256"]) == 64 and line["shown"] < line["answered"])
+        self.answer(paper, "It was withdrawn", DENIES)
+        self.answer(paper, "The trial ran", NOWHERE)
+        state = paper.state()
+        self.assertEqual((sorted(state["answers"].values()), state["pace"]), (sorted([CONFIRMS, DENIES, NOWHERE]), {"answers": 3, "seconds": 60}))
+        self.assertEqual(paper.state(state["v"]), {"v": state["v"]})  # nothing new
+        self.assertEqual(paper.undo(3.0)["phrase"], self.check(paper, "The trial ran")[0])
+        self.assertEqual(paper.state()["pace"], {"answers": 2, "seconds": 63})
+        i, one = self.check(paper, "Barley grows")
+        paper.later(one["id"], True)
+        self.assertEqual(paper.state()["later"], [one["id"]])
+
+        text = report(paper)
+        for part in ("9 checks", "1 confirmed, 1 not confirmed, 0 place not found, 7 not looked at", "Not confirmed by the source: 1", "the source could not be opened: 5",
+                     "fit no entry of the list, or more than one: 1", "Something is wrong with the reference itself: 3", "<q>Daily aspirin lowered"):
+            self.assertIn(part, text)
+        self.assertNotIn("not borne out", text)
+
+        lines = (home.folder() / "answers.jsonl").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(lines), 4)
+        again = self.begun().document(paper.id)  # another day: nothing is asked for again, and the answers stand
+        asked = len(self.services.hits)
+        self.read(again)
+        self.assertEqual((sorted(again.state()["answers"].values()), again.state()["later"], len(self.services.hits)), (sorted([CONFIRMS, DENIES]), [one["id"]], asked))
+        self.home.remove(paper.id)
+        self.assertEqual((self.home.listed(), (home.folder() / "documents" / paper.id).exists(), len(lines)), ([], False, 4))
+
+    def test_what_the_person_chooses(self):
+        paper = self.home.add("manuscript.pdf", manuscript())
+        self.read(paper)
+        i, one = self.check(paper, "Nobody has read", 1)
+        self.assertEqual((one["source"], one["choose"]), ("", []))
+        self.assertEqual(paper.choose(i, cite=one["cite"], said="Smith")["source"], paper.checks(i)[1]["source"])  # nobody of that name: a title
+        self.assertEqual(paper.sources[paper.checks(i)[1]["source"]]["titled"], True)
+        paper.forget(i, paper.checks(i)[1]["source"], one["cite"])
+        paper.choose(i, cite=one["cite"], said="virtanen 1999")
+        self.assertEqual(paper.checks(i)[1]["source"], paper.entries[2])
+        self.assertEqual(paper.shown()["citations"], [9, 0])
+        paper.choose(i, cite=one["cite"], said="4")
+        self.assertEqual(paper.checks(i)[1]["source"], paper.entries[3])
+        self.assertEqual(paper.choose(i, cite=one["cite"], said="a"), {"source": paper.checks(i)[1]["source"]})
+        walk, _ = self.check(paper, "People who walk")  # a phrase that cites nothing
+        key = paper.choose(walk, said=self.site.base + "/news")["source"]
+        self.read(paper)
+        self.assertEqual(paper.view(walk, key)["places"][0]["text"], "People who walk every day live longer.")
+        self.assertEqual(paper.view(walk, key)["part"], "web page")
+        book, one = self.check(paper, "Nobody has read", 0)
+        paper.choose(book, one["source"], one["cite"], said="doi:10.1000/good")  # the entry is this work, for every phrase that cites it
+        self.read(paper)
+        view = paper.view(book, one["source"])
+        self.assertEqual((view["outcome"], view["wrong"], view["work"]), ("read", [], "doi:10.1000/good"))
+        again = self.begun().document(paper.id)
+        self.read(again)
+        self.assertEqual((again.view(book, one["source"])["outcome"], len(again.checks(walk))), ("read", 1))
+        again.forget(book, one["source"], one["cite"])
+        self.read(again)
+        self.assertEqual(again.view(book, one["source"])["outcome"], "not-found")
+        with self.assertRaises(ValueError):
+            paper.choose(walk, said=" ")
+
+    def test_two_entries_that_fit(self):
+        text = ("Sleep helps memory (Smith, 2020). Food helps too (Smith, 2020).\n\nReferences\n\nSmith, A. (2020). Sleep and memory in adults. Sleep, 5, 1-9.\n"
+                "Smith, B. (2020). Food and memory in adults. Food, 6, 1-9.\nZola, E. (1990). Nothing to do with it. Paris Press.\n")
+        paper = self.home.add("two.txt", text.encode())
+        i, one = self.check(paper, "Sleep helps")
+        self.assertEqual((one["source"], one["choose"]), ("", paper.entries[:2]))
+        self.assertEqual(paper.shown()["citations"], [0, 2])
+        self.assertEqual([piece[1:] for piece in paper.shown()["text"][0]][:3], [[i, 0], [i, 1], [i, 0]])
+        self.assertEqual(paper.choose(i, cite=one["cite"], said="Smith 2020"), {"choose": paper.entries[:2]})
+        paper.choose(i, cite=one["cite"], entry=paper.entries[0])
+        food, other = self.check(paper, "Food helps")
+        self.assertEqual((paper.shown()["citations"], other["source"], other["mine"]), ([2, 0], paper.entries[0], True))  # remembered for the same words
+        self.assertEqual("".join(piece[0] for block in paper.shown()["text"] for piece in block), text.replace("\n", ""))
+
+    def test_a_source_as_a_file(self):
+        paper = self.home.add("manuscript.pdf", manuscript())
+        self.read(paper)
+        i, one = self.check(paper, "walking helps")
+        texts = (["A study behind a paywall", "", "We followed adults for ten years, and in this group walking helped a lot."], ["The town has a river and a bridge."], ["Its winter is mild."])
+        file = make_pdf([[*column(lines, 72, 700), (300, 30, 10, str(33 + n))] for n, lines in enumerate(texts)])
+        paper.give(i, one["source"], one["cite"], "poe 2018.pdf", file)
+        view = paper.view(i, one["source"])
+        self.assertEqual((view["outcome"], view["where"], view["given"], "doubt" in view), ("read", "a file you gave", True, False))
+        self.assertEqual(view["places"][0]["opens"], f"/api/documents/{paper.id}/files/{one['source']}/poe%202018.pdf#page=1&:~:text=years%2C%20and%20in%20this%20group%20walking%20helped")
+        self.assertEqual((view["places"][0]["number"], view["title"]), ("33", "A study behind a paywall"))
+        wrong = make_pdf([column(["Barley in Finland", "", "Barley grows well in soils that have been limed for years."], 72, 700)])
+        paper.give(i, one["source"], one["cite"], "other.pdf", wrong)
+        self.assertIn("is it the right file?", paper.view(i, one["source"])["doubt"])
+        self.assertEqual(self.begun().document(paper.id).view(i, one["source"])["outcome"], "read")  # kept
+        paper.forget(i, one["source"], one["cite"])
+        self.assertEqual(paper.view(i, one["source"])["outcome"], "closed")
+        walk, _ = self.check(paper, "People who walk")
+        key = paper.give(walk, "", None, "walk.txt", b"People who walk live longer, says this file of plain text.")["source"]
+        self.assertTrue(paper.view(walk, key)["places"][0]["opens"].endswith("/walk.txt#:~:text=People%20who%20walk%20live%20longer%2C%20says%20this"))
+        paper.forget(walk, key)
+        self.assertEqual(paper.checks(walk), [])
+        with self.assertRaises(ValueError):
+            paper.give(walk, "", None, "scan.pdf", make_pdf([[]]))
+        self.assertEqual(paper.checks(walk), [])
+
+    def test_a_measurement(self):
+        lines = "".join(f"Aspirin lowered the risk of stroke in town number {n} of the trial [1]. " for n in range(30))
+        paper = self.home.add("many.txt", (lines + "\n\nReferences\n\n1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good\n").encode())
+        with self.assertRaises(ValueError):
+            self.home.add("few.txt", TEXT.encode()).stop_measure() or self.home.add("few.txt", b"Nothing cited here, not a word of it.").measure()
+        self.read(paper)
+        run = paper.measure()
+        self.assertEqual((len(run["checks"]), run["done"]), (review.MEASURED, 0))
+        alone = []
+        for n in range(review.MEASURED):
+            check = paper.measured()["next"]
+            i, key = next((i, one["source"]) for i in range(len(paper.phrases)) for one in paper.checks(i) if one["id"] == check)
+            view = paper.view(i, key)
+            alone.append(bool(view.get("alone")))
+            self.assertEqual(alone[-1], "places" not in view)
+            self.assertEqual(view["link"], "https://doi.org/10.1000/good")
+            paper.answer({"phrase": i, "source": key, "answer": CONFIRMS if n else NOWHERE, "spent": 90 if alone[-1] else 30, "paused": 10, "worked": 20})
+        self.assertEqual(alone, [alone[0], not alone[0]] * (review.MEASURED // 2))  # the two kinds take turns
+        run = paper.measured()
+        self.assertEqual((run["done"], run["next"], run["shown"]["median"], run["alone"]["median"], run["times"]), (20, "", 20.0, 80.0, 4.0))
+        self.assertEqual(run["shown"]["not_found"] + run["alone"]["not_found"], 1)
+        paper.stop_measure()
+        self.assertIsNone(paper.measured())
+
+    def test_the_counter(self):
+        """The answers of the last ten minutes of work; an undone one does not count, its time does."""
+        answers = Answers(home.folder() / "counted.jsonl")
+        for n in range(8):
+            answers.add({"id": str(n), "document": "d", "phrase_id": str(n), "source_id": "s", "answer": CONFIRMS, "worked": 100.0})
+        self.assertEqual(answers.pace(), {"answers": 6, "seconds": 600})
+        answers.undo("d", 50.0)
+        self.assertEqual(answers.pace(), {"answers": 5, "seconds": 600})
+        answers.add({"id": "again", "document": "d", "phrase_id": "6", "source_id": "s", "answer": DENIES, "worked": 0.0})
+        self.assertEqual(answers.pace(), {"answers": 5, "seconds": 600})  # another answer to the same check
+        with open(answers.path, "a", encoding="utf-8") as out:
+            out.write('{"cut off')
+        self.assertEqual(len(Answers(answers.path).of("d")), 7)
+
+
+class WindowTests(ReviewCase):
+    def setUp(self):
+        super().setUp()
+        self.server = make_server(self.home)
+        threading.Thread(target=self.server.serve_forever, args=(0.02,), daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
+
+    def ask(self, path: str, body=None, name: str = "", **headers) -> tuple[int, bytes, dict]:
+        if name:
+            headers = {"Content-Type": "application/octet-stream", "X-Name": name, **headers}
+        elif body is not None:
+            body, headers = json.dumps(body).encode(), {"Content-Type": "application/json", **headers}
+        request = urllib.request.Request(self.base + path, data=body, headers=headers)
+        try:
+            with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=20) as answer:
+                return answer.status, answer.read(), dict(answer.headers)
+        except urllib.error.HTTPError as error:
+            return error.code, error.read(), dict(error.headers)
+
+    def test_the_whole_way_through_the_server(self):
+        status, body, headers = self.ask("/")
+        self.assertEqual((status, headers["Cache-Control"], "default-src 'none'" in headers["Content-Security-Policy"]), (200, "no-store", True))
+        self.assertIn(b"waldoc", body)
+        state = json.loads(self.ask("/api/state")[1])
+        self.assertEqual((state["email"], state["key"], state["documents"]), ("tests@example.org", False, []))
+        key = json.loads(self.ask("/api/documents", manuscript(), name="my%20paper.pdf")[1])["id"]
+        paper, at = self.home.document(key), f"/api/documents/{key}"
+        self.read(paper)
+        self.assertEqual(json.loads(self.ask(at)[1])["name"], "my paper.pdf")
+        self.assertEqual(self.ask(at + "/pages/0?width=400")[1][:8], b"\x89PNG\r\n\x1a\n")
+        i, one = self.check(paper, "Aspirin lowers the risk")
+        _, left, top, right, bottom = json.loads(self.ask(at)[1])["phrases"][str(i)]["at"][0]
+        self.assertEqual(json.loads(self.ask(f"{at}/phrase?page=0&x={(left + right) / 2}&y={(top + bottom) / 2}")[1])["phrase"], i)
+        self.assertEqual(json.loads(self.ask(f"{at}/phrase?page=0&x=0.99&y=0.99")[1]), {})
+        self.assertEqual(json.loads(self.ask(f"{at}/view?phrase={i}&source={one['source']}")[1])["outcome"], "read")
+        said = json.loads(self.ask(at + "/answer", {"phrase": i, "source": one["source"], "answer": CONFIRMS, "place": 1})[1])
+        self.assertEqual(said["answers"], {one["id"]: CONFIRMS})
+        self.assertEqual(json.loads(self.ask(at + "/undo", {})[1])["back"], {"phrase": i, "source": one["source"]})
+        self.assertIsNone(json.loads(self.ask(at + "/undo", {})[1])["back"])
+        self.ask(f"{at}/file?phrase={i}&source={one['source']}&cite={one['cite']}", b"A text of plain words, long enough.", name="a.txt")
+        status, body, headers = self.ask(f"{at}/files/{one['source']}/a.txt")
+        self.assertEqual((status, body, headers["Content-Type"]), (200, b"A text of plain words, long enough.", "text/plain; charset=utf-8"))
+        self.assertIn(b"Citations of my paper.pdf", self.ask(at + "/report")[1])
+        for path, body, status in (("/api/documents/0123456789abcdef", None, 404), (at + "/nothing", None, 404), (at + "/view?phrase=999&source=x", None, 400), (at + "/pages/99", None, 400),
+                                   (at + "/answer", {"phrase": i, "source": one["source"], "answer": "maybe"}, 400), (at + "/choose", {"phrase": i, "said": ""}, 400), ("/api/settings", {"email": "nobody"}, 400)):
+            self.assertEqual(self.ask(path, body)[0], status, path)
+        self.assertEqual(self.ask("/api/documents", b"\x00\x01\x02 no text", name="a.bin")[0], 400)
+        self.assertEqual(self.ask(at + "/remove", {"sure": True})[0], 200)
+        self.assertEqual(self.ask(at)[0], 404)
+
+    def test_nobody_else_may_ask(self):
+        """Another site in the same browser, or a name that was pointed at this computer, gets nothing."""
+        port = self.base.rsplit(":", 1)[1]
+        for headers in ({"Host": f"evil.example:{port}"}, {"Origin": "https://evil.example"}, {"Sec-Fetch-Site": "cross-site"}, {"Sec-Fetch-Site": "same-site"}):
+            for path, body in (("/api/state", None), ("/api/settings", {"email": "a@b.cd"})):
+                self.assertEqual(self.ask(path, body, **headers)[0], 403, headers)
+        self.assertEqual(self.ask("/", **{"Sec-Fetch-Site": "cross-site"})[0], 200)  # a link to the window opens it
+        self.assertEqual(self.ask("/api/settings", {"email": "a@b.cd"}, **{"Content-Type": "text/plain"})[0], 415)
+        self.assertEqual(self.server.server_address[0], "127.0.0.1")
+
+    def test_nothing_is_asked_for_before_an_e_mail_is_given(self):
+        (home.folder() / "settings.json").unlink()
+        fresh = self.begun()
+        paper = fresh.add("manuscript.txt", TEXT.encode())
+        i, one = self.check(paper, "Aspirin lowers the risk")
+        self.assertEqual((fresh.reader, paper.view(i, one["source"])["state"], self.services.hits), (None, "none", []))
+        fresh.set("someone@example.org", "key-1")
+        self.read(paper)
+        self.assertEqual(paper.view(i, one["source"])["outcome"], "read")
+        self.assertEqual(Path(home.folder() / "settings.json").stat().st_mode & 0o77 if os.name != "nt" else 0, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

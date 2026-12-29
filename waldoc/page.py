@@ -19,7 +19,7 @@ FORMULA = GAP + "\u2026" + GAP  # what stands for a formula
 _SKIP = {"script", "style", "noscript", "template", "svg", "head", "nav", "header", "footer", "aside", "form", "button", "select",
          "iframe", "math"}
 _BLOCK = {"p", "div", "section", "article", "main", "li", "ul", "ol", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "table",
-          "blockquote", "pre", "br", "hr", "dd", "dt", "figcaption", "caption"}
+          "blockquote", "pre", "hr", "dd", "dt", "figcaption", "caption"}
 
 
 class _Parser(HTMLParser):
@@ -49,6 +49,8 @@ class _Parser(HTMLParser):
         if tag == "sup" and not self._skip:
             self._sup = len(self.parts)
         if tag in _BLOCK:
+            self.parts.append("\n\n")
+        elif tag == "br":
             self.parts.append("\n")
         elif tag in ("td", "th"):
             self.parts.append(GAP + " ")
@@ -66,7 +68,7 @@ class _Parser(HTMLParser):
                 self.parts[self._sup:] = [GAP + mark + GAP if mark.startswith("^") else GAP]
             self._sup = None
         if tag in _BLOCK:
-            self.parts.append("\n")
+            self.parts.append("\n\n")
 
     def handle_data(self, data):
         if self._in_title:

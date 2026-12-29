@@ -73,7 +73,7 @@ class WebTests(unittest.TestCase):
         for address, outcome in ((a.base + "/open", "read"), (a.base + "/noai", "refused-tdm"), (a.base + "/tdm-header", "refused-tdm"), (a.base + "/tdm-meta", "refused-tdm"),
                                  (a.base + "/pdf", "pdf"), (a.base + "/big", "too-big"), (a.base + "/short", "too-little-text"), (a.base + "/missing", "http-error"),
                                  (a.base + "/redirect", "read"), (a.base + "/away", "read"), (a.base + "/loop", "error"), (b.base + "/private/x", "refused-robots"),
-                                 (b.base + "/reserved/y", "refused-tdm"), (c.base + "/any", "refused-ai-opt-out"), (d.base + "/x", "refused-robots"),
+                                 (b.base + "/reserved/y", "refused-tdm"), (c.base + "/any", "refused-ai-opt-out"), (d.base + "/x", "error"),
                                  (e.base + "/one", "site-busy"), (e.base + "/two", "site-busy"), ("mailto:a@b.c", "no-address")):
             self.assertEqual(web.read(address)["outcome"], outcome, address)
         self.assertEqual(web.read(a.base + "/away#ref")["url"], b.base + "/public")
@@ -82,7 +82,9 @@ class WebTests(unittest.TestCase):
             self.assertNotIn(path, site.paths())
         self.assertTrue(all("waldoc/" in h[2] and CONTACT in h[2] for h in a.hits))
         self.assertEqual(near_web(allow_private=False).read(a.base + "/open")["outcome"], "refused-private-address")
-        self.assertEqual([near_web(per_site=1, interval=0.0).read(a.base + p)["outcome"] for p in ("/open",)], ["read"])
+        few = near_web(per_site=1, interval=0.0)
+        self.assertEqual([few.read(a.base + p)["outcome"] for p in ("/open", "/short")], ["read", "skipped-site-limit"])
+        self.assertEqual(near_web(allow_private=False).read("http://no-such-host.invalid/x")["outcome"], "error")
 
     def test_the_pauses(self):
         """No pause before a site's rules and its first page; between its pages the pause, whoever asks; another site does

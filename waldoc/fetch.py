@@ -116,6 +116,7 @@ class Web:
         if proxies is not None:  # None: the system's; {}: none
             handlers.append(urllib.request.ProxyHandler(proxies))
         self.opener = urllib.request.build_opener(*handlers)
+        self.proxied = bool(urllib.request.getproxies() if proxies is None else proxies)
         self.sites: dict[str, _Site] = {}
         self.known: OrderedDict[str, dict] = OrderedDict()
         self.lock = threading.Lock()
@@ -144,14 +145,20 @@ class Web:
 
     def _visit(self, address: str) -> dict:
         parts, host = urlsplit(address), host_of(address)
-        if not self._public(parts.hostname or ""):
-            return {"outcome": "refused-private-address"}
+        try:
+            if not self._public(parts.hostname or ""):
+                return {"outcome": "refused-private-address"}
+        except OSError:
+            return {"outcome": "error", "note": f"{host} was not found"}
         with self.lock:
             site = self.sites.setdefault(host, _Site(self.interval))
         with site.learning:
             if site.rules is None:
                 self._learn_rules(host, site, parts.scheme)
-        rules = site.rules
+            rules = site.rules
+            if rules.robots is None:  # nothing may be fetched, and the next one who comes asks again
+                site.rules = None
+                return {"outcome": "error", "note": f"{host} did not answer for its rules (robots.txt)"}
         if rules.crawl_delay > self.patience:
             return {"outcome": "skipped-site-slow"}
         if not rules.allows(address):
@@ -206,13 +213,16 @@ class Web:
     # ---- one request -----------------------------------------------------------------------------------------------
 
     def _public(self, host: str) -> bool:
-        """Every address the host name resolves to is a public one."""
+        """Every address the host name resolves to is a public one. Behind a proxy, which looks the names up itself, one
+        that does not resolve here is left to it."""
         if self.allow_private:
             return True
         try:
             addresses = {info[4][0] for info in socket.getaddrinfo(host, None)}
         except OSError:
-            return False
+            if self.proxied:
+                return True
+            raise
         return bool(addresses) and all(ipaddress.ip_address(a.split("%")[0]).is_global for a in addresses)
 
     def _get(self, url: str, accept: str = "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.1") -> Answer:
@@ -231,8 +241,11 @@ class Web:
     def _get_following(self, url: str, accept: str) -> Answer:
         """GET that follows redirects, each to a public address: for robots.txt, as RFC 9309 asks, and for TDMRep."""
         for _ in range(HOPS + 1):
-            if not self._public(urlsplit(url).hostname or ""):
-                return Answer(None, error="redirected to a private address")
+            try:
+                if not self._public(urlsplit(url).hostname or ""):
+                    return Answer(None, error="redirected to a private address")
+            except OSError as error:
+                return Answer(None, error=str(error))
             answer = self._get(url, accept)
             if answer.status not in (301, 302, 303, 307, 308) or not answer.location:
                 return answer

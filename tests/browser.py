@@ -1,0 +1,162 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""The reviewer's way through a made-up manuscript in a real Chrome, the works it cites being stand-ins:
+
+    python3 tests/browser.py [FOLDER FOR PICTURES]
+
+Open a PDF, click a phrase, jump to a place of a web page and of a PDF and see that the words are there, answer, undo, put
+off, name a source by hand, give one as a file, measure, read the report. It needs playwright and Chrome, and a screen
+(xvfb-run will do); it is no part of the unit tests."""
+
+from __future__ import annotations
+
+import os
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+os.environ["WALDOC_HOME"] = tempfile.mkdtemp(prefix="waldoc-browser-")
+
+from playwright.sync_api import sync_playwright  # noqa: E402
+
+from tests.made import column, make_pdf  # noqa: E402
+from tests.sites import FILLER, HTML, Services, Site, html, near_web  # noqa: E402
+from waldoc.review import Home  # noqa: E402
+from waldoc.window import make_server  # noqa: E402
+
+BODY = ["Aspirin after a stroke: a made-up manuscript", "", "Many adults take aspirin every day. Daily aspirin lowers the risk of stroke [1]. It lowers", "the risk in older adults too [2]. Walking helps many people to recover [3].",
+        "", "It was withdrawn later [4]. Nothing is known of this one [9]. People who walk live longer.", "", *[line for n in range(8) for line in (f"The nurses called every family twice a year in town {n} [1]. The trial ran in Lyon", f"and Turin in year {n} [1].", "")]]
+LIST = ["References", "", "1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good", "2. Lee C. A study with a copy in a repository. J Neurol 2017;8:1-9. doi:10.1000/elsewhere",
+        "3. Poe B. A study behind a paywall. J Neurol 2018;7:33. doi:10.1000/closed", "4. Roe A. A study that was withdrawn. J Neurol 2015;5:1-9. doi:10.1000/retracted"]
+POE = [["A study behind a paywall", "", "We asked how people recover after a stroke."], ["In this group, walking for half an hour every day helped many", "people to recover their speech and their balance."], ["We thank everybody."]]
+TOWNS = "".join(f"<p>In town number {n} the nurses of the trial wrote down what every family ate and how far it walked.</p>" for n in range(120))
+
+
+def main(pictures: str) -> None:
+    folder = Path(os.environ["WALDOC_HOME"])
+    (folder / "manuscript.pdf").write_bytes(make_pdf([column(BODY, 60, 740, 11, 15), column(LIST, 60, 740, 10, 14)]))
+    (folder / "poe.pdf").write_bytes(make_pdf([[*column(lines, 72, 700, 11, 14), (300, 30, 10, str(33 + n))] for n, lines in enumerate(POE)]))
+    site = Site({"/robots.txt": (200, {}, b"User-agent: *\nAllow: /\n"),
+                 "/open": (200, HTML, html("A copy", body=TOWNS + "<p>In the copy, aspirin lowered the risk of stroke in older adults by a sixth.<sup><a href='#r'>4</a></sup></p>" + TOWNS)),
+                 "/news": (200, HTML, html("News", body="<p>People who walk every day live longer, a town says.</p>" + FILLER))})
+    server = make_server(Home(Services(site.base + "/open").works(), near_web(interval=0.2)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    with sync_playwright() as play:
+        chrome = play.chromium.launch_persistent_context(str(folder / "profile"), channel="chrome", headless=False, args=["--no-sandbox"], viewport={"width": 1366, "height": 768})
+        page, faults = chrome.new_page(), []
+        page.on("console", lambda m: m.type == "error" and faults.append(m.text))
+        page.on("pageerror", lambda e: faults.append(str(e)))
+        page.on("dialog", lambda d: d.accept())
+
+        def seen(what: str, on=page) -> None:
+            print("ok", what, flush=True)
+            if pictures:
+                Path(pictures).mkdir(exist_ok=True)
+                on.screenshot(path=str(Path(pictures) / f"{what.replace(' ', '-')}.png"))
+
+        def until(says: str) -> None:
+            for _ in range(300):
+                if page.evaluate(f"() => Boolean({says})"):
+                    return
+                time.sleep(0.05)
+            raise AssertionError(f"never came true: {says}; the panel: {page.locator('body').inner_text()[:1500]}")
+
+        def opened(press) -> str:
+            """The page that a place opens, once it has moved to the words: where it stands."""
+            with chrome.expect_page() as other:
+                press()
+            time.sleep(2.5)
+            tab = other.value
+            seen("jump " + ("pdf" if ".pdf" in tab.url else "web"), tab)
+            at = tab.evaluate("scrollY") if ".pdf" not in tab.url else -1
+            tab.close()
+            return at
+
+        claim = lambda: page.locator(".claim").inner_text()  # noqa: E731
+        page.goto(f"http://127.0.0.1:{server.server_address[1]}/")
+        page.fill("#email", "tests@example.org")
+        page.click("text=Save")
+        with page.expect_file_chooser() as chooser:
+            page.click("text=Choose a file")
+        chooser.value.set_files(str(folder / "manuscript.pdf"))
+        until("now && now.read === now.of && now.of === 4 && document.querySelector('.page img')")
+        time.sleep(0.5)
+        seen("manuscript")
+        assert page.evaluate("paper.citations.join()") == "20,1", page.evaluate("paper.citations.join()")
+
+        phrase = page.evaluate("checks[1].phrase")
+        page.locator(f'i[data-phrase="{phrase}"]').first.click()
+        until("view && view.places")
+        assert "older adults too" in claim(), claim()
+        assert "in older adults by a sixth" in page.locator("li.on").inner_text()
+        seen("phrase")
+        assert opened(lambda: page.locator("li.on a").click()) > 1000  # far down the page, at the words
+        page.keyboard.press("1")
+        until("Object.values(now.answers).length === 1")
+        page.keyboard.press("u")
+        until("Object.values(now.answers).length === 0")
+        assert "older adults too" in claim(), claim()
+        page.keyboard.press("2")
+        until("Object.values(now.answers).join() === 'does not confirm'")
+        page.keyboard.press("l")
+        until("now.later.length === 1")
+        seen("answered undone put off")
+
+        page.locator(f'i[data-phrase="{page.evaluate("checks[2].phrase")}"]').first.click()
+        until("view && view.outcome === 'closed'")
+        with page.expect_file_chooser() as chooser:
+            page.locator("button", has_text="Give the file").first.click()
+        chooser.value.set_files(str(folder / "poe.pdf"))
+        until("view && view.given && view.places")
+        assert "page=2&:~:text=" in page.locator("li.on a").get_attribute("href")
+        seen("file given")
+        opened(lambda: page.keyboard.press("Enter"))
+
+        bare = page.evaluate("async () => { for (let i = 0; ; i++) { const p = await ask(mine(`/phrase?phrase=${i}`)); if (p.claim.startsWith('People who walk')) return p.at[0]; } }")
+        frame = page.locator(".page").first.bounding_box()
+        page.mouse.click(frame["x"] + frame["width"] * (bare[1] + bare[3]) / 2, frame["y"] + frame["height"] * (bare[2] + bare[4]) / 2)
+        until("at && at.bare && view")
+        page.keyboard.press("/")
+        page.keyboard.type(site.base + "/news")
+        page.keyboard.press("Enter")
+        until("view && view.places && view.entry.endsWith('/news')")
+        assert "People who walk every day" in page.locator("li.on").inner_text()
+        seen("named by hand")
+        page.click("text=1 not resolved")
+        until("at && !at.source")
+        page.fill("#other", "withdrawn")
+        page.locator(".fits button").first.click()
+        until("view && (view.wrong || []).join().startsWith('Retraction')")
+        assert page.evaluate("paper.citations.join()") == "21,0"
+        seen("tied by hand")
+        page.click("text=References")
+        assert "Retraction, 2019-07-26" in page.locator("#panel").inner_text()
+        seen("references")
+
+        page.click("text=Measure")
+        until("walk === 'measure' && view")
+        count = page.evaluate("now.measure.checks.length")
+        assert count == 18, count
+        for n in range(count):
+            until(f"now.measure.done === {n} && view && view.id === now.measure.next")
+            assert (page.locator("ol.places").count() == 0) == page.evaluate("Boolean(view.alone)")
+            time.sleep(0.6 if page.evaluate("Boolean(view.alone)") else 0.1)
+            page.keyboard.press("1")
+        until("now.measure.times")
+        assert page.evaluate("now.measure.times") > 1.5, page.evaluate("JSON.stringify(now.measure)")
+        seen("measured")
+        with chrome.expect_page() as other:
+            page.click("text=Report")
+        report = other.value.locator("body").inner_text()
+        assert "18 confirmed, 1 not confirmed" in report and "Retraction, 2019-07-26" in report, report[:600]
+        seen("report", other.value)
+        assert not faults, faults
+        chrome.close()
+    server.shutdown()
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "")

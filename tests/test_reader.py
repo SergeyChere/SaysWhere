@@ -22,10 +22,11 @@ class PlaceTests(unittest.TestCase):
         text = "We grew barley.\nAspirin lowered the risk of stroke by a fifth. Bleeding was rare in both groups of adults.\nThe stroke unit was in Lyon."
         sentences = cut(text)
         found = places("Aspirin lowers the risk of stroke", sentences)
-        self.assertEqual([p["text"] for p in found], ["Aspirin lowered the risk of stroke by a fifth.", "The stroke unit was in Lyon."])
+        self.assertEqual([p["text"] for p in found], ["Aspirin lowered the risk of stroke by a fifth.", "The stroke unit was in Lyon.", "We grew barley.",
+                                                      "Bleeding was rare in both groups of adults."])  # of a short text everything is shown
         self.assertEqual([found[0]["text"][a:b] for a, b in found[0]["words"]], ["Aspirin", "lowered", "risk", "stroke"])
         many = cut("\n".join(f"Aspirin and stroke, sentence number {n}." for n in range(30)))
-        self.assertEqual(len(places("aspirin and stroke", many)), 10)
+        self.assertEqual((len(places("aspirin and stroke", many)), len(places("barley", many))), (10, 0))
 
     def test_the_words_for_the_browser(self):
         """5 to 8 whole words in a row, from a piece where nothing was left out, found once in the source."""

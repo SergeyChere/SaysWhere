@@ -32,7 +32,7 @@ MARKS = "\"'\u201c\u201d\u2018\u2019(),;:."
 PLAIN = re.compile(r"[(\"'\u201c\u2018]*[^\W\d_](?:[\w'\u2019-]*[^\W\d_])?[,;:.)\"'\u201d\u2019]*")  # a word that is on the page as it is here
 AGAIN = {"error", "site-busy"}  # what may go better at another try
 WHOLE = 8000  # characters: a page of a paper with less text than this is not the whole paper
-ABOUT = ("ids", "title", "found", "why", "other", "notices", "retracted", "link", "unreached")  # what is told of a work
+ABOUT = ("ids", "title", "found", "why", "by", "other", "notices", "retracted", "link", "unreached")  # told of a work
 ARXIV = "https://arxiv.org/html/"
 ADDRESS = re.compile(r"https?://[^\s<>\"\u201c\u201d]+")
 
@@ -70,7 +70,8 @@ def places(phrase: str, sentences: list[dict], count: int = PLACES, on: set[int]
     want, sets = keys(phrase), [keys(one["text"]) for one in sentences]
     score = scores(want, sets)
     named = lambda i: sentences[i].get("page", -1) in on  # noqa: E731
-    order = [i for i in sorted(range(len(sentences)), key=lambda i: (not named(i), -score[i], i)) if score[i] > 0]
+    few = len(sentences) <= 2 * count  # of an abstract every sentence is worth a look
+    order = [i for i in sorted(range(len(sentences)), key=lambda i: (not named(i), -score[i], i)) if score[i] > 0 or few]
     return [{**shown(sentences, i, want), "named": True} if named(i) else shown(sentences, i, want) for i in order[:count]]
 
 
@@ -127,7 +128,8 @@ def from_file(name: str, data: bytes) -> dict:
         text.append(letter)
         pages.append(reading.places[place][0] if place >= 0 else -1)
         last = place
-    return {"outcome": "read", "part": "full text", "where": "a file you gave", "file": name, "numbers": reading.numbers,
+    kind = "pdf" if reading.pages else "docx" if data[:4] == b"PK\x03\x04" else "text"
+    return {"outcome": "read", "part": "full text", "where": "a file you gave", "file": name, "kind": kind, "numbers": reading.numbers,
             "sentences": cut("".join(text) or reading.text, pages, entries(reading)),
             "sha256": hashlib.sha256(reading.text.encode("utf-8")).hexdigest()}
 

@@ -1,15 +1,12 @@
 # Where's the quote? Shows a reviewer the likeliest places in each cited paper.
 
 waldoc is a window for a peer reviewer. Open a manuscript (PDF, Word or text), click a phrase that cites something, and see the
-ten places of the cited paper that are closest to it. One more click opens the paper at that place. Whether the source bears the
-phrase out is yours to decide: waldoc gives no verdicts and has no AI in it.
-
-**In progress: the window is not here yet.** What works today is the reading of manuscripts and of sources, with its tests, and the
-commands `services` and `corpus`.
+ten places of the cited paper that are closest to it; one more click opens the paper there. Whether the source bears the phrase
+out is for you to say: waldoc gives no verdicts, and there is no AI in it.
 
 ## Start
 
-It needs Python 3.11 or newer, on Windows or Linux.
+It needs Python 3.11 or newer, on Windows or Linux, and a browser; Chrome jumps to a place in a PDF as well.
 
     git clone https://github.com/SergeyChere/waldoc
     cd waldoc
@@ -17,22 +14,44 @@ It needs Python 3.11 or newer, on Windows or Linux.
 
 At the first start it puts the one library it needs (pypdfium2) into `~/.waldoc` and asks for two things:
 
-- your e-mail. It signs the requests to Crossref, Europe PMC, arXiv, OpenAlex and the sites of open papers, as they ask;
+- your e-mail, which signs the requests to Crossref, doi.org, Europe PMC, arXiv, OpenAlex and the sites of open papers;
 - a key of OpenAlex, free at <https://openalex.org/settings/api>. You can leave it out, but then open copies outside PubMed
   Central and arXiv are hardly ever found.
 
 `python -m waldoc services` checks that all of them answer.
 
+## Check
+
+Drop a manuscript into the window. The sources are read in the background while you read. A check is a phrase and one of its
+sources: `1` this place confirms it, `2` the source does not, `3` no such place found; `U` takes the last answer back, `L` puts a
+phrase off. The arrows pick a place, `Enter` opens the paper there, `C` shows the sentences around it.
+
+Pale phrases have a source that could not be opened: open the paper yourself, or give its file, and the places are looked for in
+it. A dotted frame is a citation that could not be tied to a source. You can click any phrase and name its source: a number or a
+name from the list, a DOI, an address, a title, or a file. "References" shows what is wrong with the entries themselves: a DOI
+that does not exist or leads to another work, a retraction. "Report" is your own answers, ready to print or to copy.
+
+## Measure
+
+At the top stands how many checks you answered in the last ten minutes of work. To see what the places are worth, open a
+manuscript, wait until its sources are read, and press "Measure": twenty checks are picked at random; in every other one the
+places are shown, in the rest you search the source yourself. At the end you see the median seconds of both and how many times
+faster the places made you. The aim is at least twice.
+
+Every answer is a line in `~/.waldoc/answers.jsonl`: the DOI, the quote, the fingerprint of the text, the phrase, the answer, when
+the check was shown and when it was answered.
+
 ## What leaves the computer
 
-Only what is needed to find the cited works: their identifiers, titles and entries of the list of references. The manuscript,
-its phrases, your answers and the files that you give stay in `~/.waldoc`, and the window is served to this computer alone.
-robots.txt and TDMRep are kept to; a site gets one page at a time, with 10 seconds between two.
+Only what is needed to find the cited works: their identifiers, titles and entries of the list. The manuscript, its phrases,
+your answers and the files that you give stay in `~/.waldoc`, and the window is served to this computer alone. robots.txt and
+TDMRep are kept to; a site gets one page at a time, with 10 seconds between two.
 
 ## Tests
 
-`python -m unittest` runs in seconds, without a network. `python -m waldoc corpus` measures, on 2,441 citations that people
-checked (Citation-Integrity, Sarol and others, 2024), how often a sentence they marked is among the first 1, 3, 5, 10 and 20
-places: 24, 39, 48, 61 and 76 of 100.
+`python -m unittest` takes seconds and no network; `python tests/browser.py` walks the reviewer's way in Chrome; `python
+tests/latex.py` reads a manuscript in 44 layouts. `python -m waldoc corpus` measures, on 2,441 citations that people checked
+(Citation-Integrity, Sarol and others, 2024), how often a sentence that they marked is among the first 1, 3, 5, 10 and 20 places:
+24, 39, 48, 61 and 76 times of 100.
 
 waldoc began as a part of Minga. Licence: AGPL-3.0-only.
