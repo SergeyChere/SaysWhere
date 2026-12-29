@@ -19,6 +19,8 @@ from __future__ import annotations
 import json
 import os
 import secrets
+import socket
+import socketserver
 import sys
 import threading
 import time
@@ -52,6 +54,12 @@ class Server(ThreadingHTTPServer):
         self.key, self.tickets = secrets.token_urlsafe(32), set()
         self.asked, self.left = 0, False  # how many requests there were, and whether the last one said that the page was closed
         self.cookie = f"waldoc-{self.server_address[1]}"  # a browser sends the cookies of 127.0.0.1 to all its ports
+
+    def server_bind(self) -> None:
+        """As the parent does it, but without the name of this computer, for which it would ask the network: a Mac may wait half
+        a minute for the answer, and the window with it."""
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
     def ticket(self) -> str:
         one = secrets.token_urlsafe(24)
@@ -143,8 +151,21 @@ class Handler(BaseHTTPRequestHandler):
         if not no:
             return self.rfile.read(int(length))
         self._json({"error": no[0]}, no[1])
-        self.close_connection = True
+        self._leave()
         return None
+
+    def _leave(self, still: float = 5.0, whole: float = 60.0) -> None:
+        """Closes the connection of a request that brings what is not wanted, a file for a locked window, say. The rest of it is
+        let in first and thrown away: a connection that is closed on a sender is reset, and the answer may be lost with it, so that
+        the page would say that waldoc does not run."""
+        self.close_connection, until = True, time.monotonic() + whole
+        try:
+            self.connection.shutdown(socket.SHUT_WR)
+            self.connection.settimeout(still)
+            while time.monotonic() < until and self.rfile.read1(1 << 20):
+                pass
+        except OSError:
+            pass  # the sender has gone, or has nothing more to say
 
     def _answered(self, answer) -> None:
         """What a request asks for, sent; one that makes no sense is told so, and why."""

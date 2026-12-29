@@ -637,6 +637,19 @@ class WindowTests(ReviewCase):
         self.assertEqual(self.ask("/api/settings", {"email": "a@b.cd"}, **{"Content-Type": "text/plain"})[0], 415)
         self.assertEqual(self.server.server_address[0], "127.0.0.1")
 
+    def test_the_start_does_not_wait_for_the_network(self):
+        """Python's own server asks it for the name of this computer; a Mac took 35 seconds to say that there is none."""
+        with mock.patch("socket.getfqdn", side_effect=AssertionError("the network was asked")), make_server(self.home) as server:
+            self.assertEqual(server.server_address[0], "127.0.0.1")
+
+    def test_a_refusal_arrives(self):
+        """Also when a large file is on its way, which nobody reads: the page says why, and not that waldoc does not run."""
+        large = b"x" * 30_000_000
+        self.assertEqual(self.ask("/api/documents", large, name="a.txt", Cookie="")[0], 401)
+        with mock.patch.object(window, "MOST", 1000):
+            status, body, _ = self.ask("/api/documents", large, name="a.txt")
+        self.assertEqual((status, json.loads(body)["error"]), (413, "a file of 1 to 1,000 bytes, please"))
+
     def test_the_key(self):
         """Nobody on this computer gets an answer without the key of this start, not even its settings. The key opens the window
         and goes into a cookie; the ticket that the browser's address holds does so once."""
