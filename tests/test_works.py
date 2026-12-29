@@ -14,7 +14,7 @@ class TextTests(unittest.TestCase):
     def test_identifiers(self):
         for entry, ids in (("Smith J. Lancet 2020. https://doi.org/10.1016/S0140-6736(20)30183-5.", {"doi": "10.1016/s0140-6736(20)30183-5"}),
                            ("Doe J. Nature 2001 (doi:10.1038/35012345). PMID: 12345678; PMCID: PMC7654321", {"doi": "10.1038/35012345", "pmid": "12345678", "pmcid": "PMC7654321"}),
-                           ("https://arxiv.org/abs/2004.14974v6", {"arxiv": "2004.14974"}), ("https://doi.org/10.48550/arXiv.2004.14974", {"arxiv": "2004.14974"}),
+                           ("https://arxiv.org/abs/2104.12345v6", {"arxiv": "2104.12345"}), ("https://doi.org/10.48550/arXiv.2104.12345", {"arxiv": "2104.12345"}),
                            ("https://pubmed.ncbi.nlm.nih.gov/31415926/", {"pmid": "31415926"}), ("A book of 2001, pages 10.1 to 12.", {})):
             self.assertEqual(identifiers(entry), ids)
         self.assertEqual(link_of({"pmcid": "PMC111"}), "https://pmc.ncbi.nlm.nih.gov/articles/PMC111/")
@@ -118,8 +118,8 @@ class WorksTests(unittest.TestCase):
         nothing = self.resolved("Nobody. PMID: 99999")
         self.works.at_pmc(nothing, "")
         self.assertEqual((nothing["found"], nothing["why"]), (False, "no such number at PubMed"))
-        paper, other, gone = (self.resolved(e) for e in ("Wadden D. Fact or Fiction: Verifying Scientific Claims. arXiv:2004.14974",
-                                                         "Someone. How to grow tomatoes on a balcony in winter. arXiv:2004.14974", "Someone. arXiv:2004.99999"))
+        paper, other, gone = (self.resolved(e) for e in ("Wadden D. Fact or Fiction: Verifying Scientific Claims. arXiv:2104.12345",
+                                                         "Someone. How to grow tomatoes on a balcony in winter. arXiv:2104.12345", "Someone. arXiv:2004.99999"))
         for work, entry in ((paper, "Wadden D. Fact or Fiction: Verifying Scientific Claims. 2020"), (other, "Someone. How to grow tomatoes on a balcony in winter."), (gone, "")):
             self.works.at_arxiv_api(work, entry)
         self.assertEqual((paper["title"], paper["other"], paper["abstract"][:12]), ("Fact or Fiction: Verifying Scientific Claims", False, "We introduce"))

@@ -53,6 +53,7 @@ main.start { display: block; overflow: auto; }
 .bad { color: var(--bad); font-weight: 600; margin: 6px 0; }
 .note { color: var(--soft); font-size: 14px; margin: 6px 0; }
 .hint, p.hint { color: var(--hint); }
+.query { border: 1px dashed #b9b8b0; border-radius: 6px; padding: 6px 10px; margin: 6px 0; font-size: 14px; overflow-wrap: anywhere; }
 ol.places { list-style: none; margin: 8px 0; padding: 0; }
 ol.places li { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 6px; padding: 6px 10px; }
 ol.places li.on { border-color: var(--key); box-shadow: inset 3px 0 0 var(--key); }
@@ -118,11 +119,19 @@ async function ask(path, body, name) {  // JSON from this computer's server; wit
   let answer;
   try { answer = await fetch("/api/" + path, how); } catch { throw new Error("waldoc is not running: start it again, then reload this page"); }
   const said = await answer.json();
+  if (answer.status === 401) locked();
   if (!answer.ok) throw new Error(said.error || answer.statusText);
   return said;
 }
 const tried = (work) => async (...more) => { try { return await work(...more); } catch (error) { say(error.message, 9); } };
 const mine = (path) => `documents/${paper.id}${path}`;
+
+function locked() {  // the key of the window is made anew at every start of the program
+  clearTimeout(timer); paper = now = at = view = null;
+  $("top").replaceChildren(h("b", {}, "waldoc")); $("main").className = "start";
+  $("main").replaceChildren(h("div", {class: "box"}, h("h3", {}, "This window is locked"), h("p", {}, "It shows manuscripts under review, and other people may use this computer, " +
+    "so it opens with a key that only waldoc itself brings. Start waldoc once more, and it opens the window. Nothing of your work is lost.")));
+}
 
 // ---- the first page: the e-mail and the key, the manuscripts --------------------------------------------------------
 
@@ -138,7 +147,8 @@ const start = tried(async () => {
   const settings = h("details", {class: "box", open: !state.email},
     h("summary", {}, state.email ? `Requests are signed ${state.email}; OpenAlex key: ${state.key ? "yes" : "no"}` : "Before the first manuscript"),
     h("p", {}, "waldoc looks up the cited works at Crossref, doi.org, Europe PMC, arXiv and OpenAlex and reads open papers " +
-      "at their sites. They ask that every request carry an e-mail. The manuscript and its phrases are never sent."),
+      "at their sites. They ask that every request carry an e-mail. What goes out is the entries of the list of references; " +
+      "of the rest of the manuscript nothing does, unless you have seen the words and say so."),
     h("form", {onsubmit: (e) => { e.preventDefault(); save(state.key && !key.value); }}, h("label", {}, "Your e-mail", email),
       h("label", {}, "OpenAlex key, free at ", h("a", {href: "https://openalex.org/settings/api", target: "_blank", rel: "noopener noreferrer"}, "openalex.org/settings/api"),
         ". Without it, open copies outside PubMed Central and arXiv are hardly ever found.", key),
@@ -383,6 +393,8 @@ const give = tried(async (file) => {
 });
 const forget = tried(async () => { await ask(mine("/forget"), {phrase: at.phrase, source: at.source, cite: at.cite}); await told({source: at.source}); });
 const again = tried(async () => { await ask(mine("/again"), {source: at.source}); await look(true); });
+const waiting = () => Object.keys(paper.sources).filter((key) => (now.sources[key] || {}).outcome === "unasked");  // for the person's word
+const agree = tried(async () => { const keys = waiting(); side = "sources"; await news(await ask(mine("/agree"), {sources: keys})); });
 
 // ---- the panel -------------------------------------------------------------------------------------------------------------
 
@@ -397,8 +409,9 @@ function draw() {
   if (!paper || !now) return;
   head(); paint();
   const panel = $("panel"), field = document.activeElement && document.activeElement.id === "other";
-  panel.replaceChildren(...[!paper.list && h("div", {class: "banner alarm bad"}, "No list of references was found in this manuscript. Click a phrase and name its source yourself."),
-    banner(), ...(side === "sources" ? sources() : at ? check() : intro())].filter(Boolean));
+  panel.replaceChildren(...[!paper.list && h("div", {class: "banner alarm bad"}, "No list of references was found in this manuscript. ", waiting().length && side !== "words" ?
+      ["Its text and its notes describe ", all(`${waiting().length} sources`), "."] : "Click a phrase and name its source yourself."),
+    banner(), ...(side === "sources" ? sources() : side === "words" ? consent() : at ? check() : intro())].filter(Boolean));
   if (field && $("other")) { $("other").focus(); $("other").setSelectionRange(typed.length, typed.length); }
   const on = panel.querySelector("li.on");
   if (on && place) on.scrollIntoView({block: "nearest"});
@@ -451,6 +464,8 @@ function check() {
   if (view.page) out.push(h("p", {class: "note"}, `The author names page ${view.page}. ${view.on ? "The places on it come first." : ""}`));
   if (view.state === "waiting" || view.state === "reading") out.push(h("p", {class: "note"}, view.title && `\u201c${view.title}\u201d. `, "The source is being read, before all the others\u2026"));
   else if (view.state === "none") out.push(h("p", {class: "note"}, "Nothing is looked up before you give an e-mail: click waldoc at the top left."));
+  else if (view.outcome === "unasked") out.push(h("p", {}, "The text itself describes this source and no list has it, so nothing of it was sent out. To look it up, these words would go to Crossref, signed with your e-mail:"),
+    h("p", {class: "query"}, view.query), h("p", {}, h("button", {onclick: again}, "Look it up at Crossref"), waiting().length > 1 && [" ", all(`all ${waiting().length} such sources`)]));
   else if (view.outcome !== "read") out.push(h("p", {}, view.outcome === "error" ? `The source could not be reached${view.note ? `: ${view.note}` : ""}. ` :
     `${WHY[view.outcome] ?? `The source could not be read (${view.note || view.outcome}).`} `,
     /error|busy|address/.test(view.outcome) && h("button", {onclick: again}, view.outcome === "address" ? "Read it now" : "Try again")));
@@ -518,14 +533,23 @@ function sources() {  // the whole list, checked in the background
   const rows = Object.entries(paper.sources), bad = rows.filter(([key]) => (now.sources[key] || {wrong: []}).wrong.length);
   const open = rows.filter(([key]) => (now.sources[key] || {}).unreached).length;
   const state = (one) => one.state !== "done" ? "being looked up" : one.outcome === "read" ? PARTS[one.part] || "your file" : one.outcome === "not-found" ? "" :
-    one.outcome === "address" ? "a web address, not opened yet" : "its text could not be opened";
+    one.outcome === "address" ? "a web address, not opened yet" : one.outcome === "unasked" ? "described in the text, not looked up" : "its text could not be opened";
   const row = ([key, one]) => { const about = now.sources[key] || {state: "", wrong: []}, cited = checks.find((check) => check.source === key);
     return h("button", {onclick: () => cited ? go(cited) : say("No phrase of the manuscript cites it")}, one.label && `[${one.label}] `, one.text,
       h("div", {class: "note"}, [state(about), about.unreached && `not fully checked: ${about.unreached}`, !cited && "not cited in the text"].filter(Boolean).join("; ")), about.wrong.map((what) => h("div", {class: "bad"}, "\u26a0 ", what))); };
   return [h("h3", {}, bad.length ? `Look at these: ${bad.length} of ${rows.length}` : `${rows.length} sources${now.read < now.of ? ", still being checked" : open ? "" : ", nothing wrong found"}`),
     open ? h("p", {class: "bad"}, `${open} could not be fully checked, for a service did not answer. waldoc asks again by itself.`) : "",
+    waiting().length ? h("p", {}, "Not looked up, for no list has them: ", all(`${waiting().length} described in the text`), ".") : "",
     h("div", {class: "list"}, bad.map(row)),
     bad.length ? h("h3", {}, "The others") : "", h("div", {class: "list"}, rows.filter((one) => !bad.includes(one)).map(row))];
+}
+
+const all = (words) => h("button", {class: "link", onclick: () => { side = "words"; draw(); }}, words);
+function consent() {  // the sources that the text describes, in the words that would go out
+  const keys = waiting();
+  return [h("h3", {}, `Described in the text, in no list: ${keys.length}`), h("p", {}, "Nothing of these was sent out. To look them up, the words below, and no others, would go to Crossref, signed with your e-mail."),
+    keys.map((key) => h("p", {class: "query"}, now.sources[key].query)), h("p", {}, keys.length ? h("button", {class: "main", onclick: agree}, keys.length > 1 ? `Look up all ${keys.length}` : "Look it up") : "", " ",
+      h("button", {onclick: () => { side = "check"; draw(); }}, "Not now"))].flat();
 }
 
 // ---- keys and the clock ------------------------------------------------------------------------------------------------------

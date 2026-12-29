@@ -48,10 +48,18 @@ hints, when the check was shown and when it was answered.
 
 ## What leaves the computer
 
-Only what is needed to find the cited works: their identifiers, titles and entries of the list. The manuscript, its phrases,
-your answers and the files that you give stay in `~/.waldoc`, and the window is served to this computer alone. A web address
-that the manuscript itself gives may belong to its author, who would see who reads it: waldoc opens it only when you say so, and
-without your e-mail. robots.txt and TDMRep are kept to; a site gets one page at a time, with 10 seconds between two.
+Only what is needed to find the cited works: the entries of the list of references, or what a reference manager wrote, and the
+numbers of works (DOI, PubMed, arXiv). Of the rest of the manuscript nothing goes out unasked. A source that the text or a
+footnote describes in words, an interview, say, or the title of another paper, is shown to you first in exactly the words that
+would go to Crossref, and goes there only if you say so. The manuscript, its phrases, your answers and the files that you give
+stay in `~/.waldoc`.
+
+The window is served to this computer alone, and it opens with a key made anew at every start, so that nobody else with an
+account on the computer can look into it. If it says that it is locked, start waldoc once more.
+
+A web address that the manuscript itself gives may belong to its author, who would see who reads it: waldoc opens it only when
+you say so, and without your e-mail. robots.txt and TDMRep are kept to; a site gets one page at a time, with 10 seconds between
+two.
 
 ## Tests
 

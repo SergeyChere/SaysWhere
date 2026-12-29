@@ -13,8 +13,9 @@ all of them together. Then:
 - its text is the full text from Europe PMC, which serves PubMed Central's open-access papers to programs; else arXiv's
   page; else the page of an open copy that OpenAlex knows (it needs a free key); else, and this is said, only the abstract.
 
-What is sent out is the reference: an identifier or its own words. Every service is asked at the pace it allows,
-whoever is needed soonest first, with a User-Agent that names the program and the person's e-mail."""
+What is sent out is the reference: an identifier or its own words (sent). Which references may be looked up is decided by
+who asks (reader.Reader.look). Every service is asked at the pace it allows, whoever is needed soonest first, with a
+User-Agent that names the program and the person's e-mail."""
 
 from __future__ import annotations
 
@@ -87,6 +88,11 @@ def link_of(ids: dict) -> str:
     if ids.get("pmid"):
         return f"https://pubmed.ncbi.nlm.nih.gov/{ids['pmid']}/"
     return ""
+
+
+def sent(entry: str) -> str:
+    """The words of a reference that go out when it is looked up."""
+    return " ".join(entry.split())[:400]
 
 
 def words(text: str) -> set[str]:
@@ -322,7 +328,7 @@ class Works:
         if len(have) < 2:
             self.searches.state.trouble = ""
             return None
-        query = urlencode({"query.bibliographic": entry[:400], "rows": "5", "select": SELECT, **self._mail()})
+        query = urlencode({"query.bibliographic": sent(entry), "rows": "5", "select": SELECT, **self._mail()})
         _, data = self.searches.json(f"{self.crossref}/works?{query}", "message")
         items = [i for i in (data.get("message") or {}).get("items") or [] if i.get("DOI")]
         for item in items:

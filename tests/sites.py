@@ -86,7 +86,7 @@ more common in the aspirin group [<xref ref-type="bibr" rid="b1">1</xref>, <xref
 Nobody was asked to pay for the tablets, and the family doctors kept the lists of the patients for as long as the trial went on. The nurses called every
 family twice a year. The effect was the same in men and in women, and in those who had smoked. The dose was <inline-formula>x</inline-formula> a day.</p></sec></body>
 <back><ref-list><ref id="b1"><mixed-citation>An older trial.</mixed-citation></ref></ref-list></back></article>"""
-ATOM = """<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><id>http://arxiv.org/abs/2004.14974v6</id>
+ATOM = """<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><id>http://arxiv.org/abs/2104.12345v6</id>
 <title>Fact or Fiction: Verifying Scientific Claims</title><published>2020-04-30T00:00:00Z</published><author><name>David Wadden</name></author>
 <summary>  We introduce scientific claim verification, a new task. Models trained on Wikipedia do worse on scientific claims.</summary></entry></feed>"""
 
@@ -100,6 +100,14 @@ class Services(Site):
         self.failing: dict[str, list[int]] = {}
         self.open_page, self.known, self.full = open_page, {**CROSSREF, **(more or {})}, {"10.1000/good": JATS, **(full or {})}
         super().__init__({}, self.reply)
+
+    def asked(self) -> list[str]:
+        """What the program has told them: the words and the numbers of every request, as a person would read them."""
+        out = []
+        for path in self.paths():
+            parts = urlsplit(path)
+            out.append(" ".join([unquote(parts.path).split("/", 2)[-1], *(v[0] for k, v in parse_qs(parts.query).items() if k not in ("select", "rows", "mailto", "email", "resultType", "format", "pageSize"))]))
+        return out
 
     def works(self, **more) -> Works:
         """The program's own client, asking these stand-ins, without pauses."""
@@ -134,7 +142,7 @@ class Services(Site):
         if path.startswith("/europepmc/PMC"):
             return self.full[list(self.known)[int(path.split("/")[2][3:-2]) - 1]].encode()
         if path == "/arxiv":
-            return ATOM.encode() if query.get("id_list") in ("2004.14974", "1706.03762") else b"<feed/>"
+            return ATOM.encode() if query.get("id_list") in ("2104.12345", "1706.03762") else b"<feed/>"
         if path.startswith("/openalex/works/https://doi.org/"):
             doi = path[len("/openalex/works/https://doi.org/"):]
             where = {"10.1000/elsewhere": (self.open_page, None), "10.1000/pdf": (None, self.open_page + ".pdf")}.get(doi)

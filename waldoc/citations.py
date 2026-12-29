@@ -8,7 +8,7 @@
     parsed["cites"]     {"at", "written": "[7-9]", "found": [numbers of sources], "page": "15", "how": "number", "phrase"},
                         and "unsure" where the text says something of the source that its entry does not have
     parsed["sources"]   {"text", "label", "listed", "ids"}: the entries of the list of references, then what is described
-                        in the text itself, in a footnote, or in the field of a reference manager
+                        in the text itself, in a footnote, or in the field of a reference manager ("managed")
     parsed["list"]      whether the manuscript's list of references was found
 
 What the file itself says comes first: a link of a PDF leads to its entry, and Zotero, Mendeley and EndNote write their
@@ -226,6 +226,7 @@ class Parser:
         text = " ".join(text.split())
         for n, one in enumerate(self.sources[self.listed:], self.listed):
             if one["text"] == text:
+                one.update(more)
                 return n
         self.sources.append({"text": text, "label": "", "listed": False, "ids": identifiers(text), **more})
         return len(self.sources) - 1
@@ -669,7 +670,7 @@ class Parser:
                 return n
             if len(title) > 12 and title in " ".join(re.findall(r"\w+", plainly(entry.text))):
                 return n
-        return self.source(one["text"])
+        return self.source(one["text"], managed=True)
 
     # ---- notes ---------------------------------------------------------------------------------------------------
 

@@ -23,7 +23,7 @@ from urllib.parse import quote, urlsplit
 from . import citations, documents
 from .fetch import RANK, Web, clean
 from .sentences import GAP, QUOTED, REF, key_of, keys, relays, scores, sentence_spans
-from .works import Works, words
+from .works import Works, sent, words
 
 PLACES = 10  # shown for a phrase
 CUT = 2  # the way a source is cut into sentences: what an older waldoc has kept is read anew
@@ -279,9 +279,13 @@ class Reader:
         then "outcome": "read" with "sentences", "part" and "url", or why there is no text."""
         ids, entry, titled = dict(source.get("ids") or {}), source["text"], bool(source.get("titled"))
         address = clean(source.get("address") or next(iter(ADDRESS.findall(entry)), "").rstrip(".,;)")) or ""
-        described = titled or citations.is_reference(ADDRESS.sub(" ", entry))
+        reads = titled or citations.is_reference(ADDRESS.sub(" ", entry))
+        # The words of an entry of the list go out unasked, and of what a reference manager wrote. Whatever else reads like a
+        # reference is the manuscript's own text: the title of an unpublished paper, an interview in a footnote. The person
+        # sees it word for word and says whether it may be looked up; to agree to an address is to agree to that alone.
+        described = reads and bool(source.get("listed") or source.get("managed") or source.get("agreed") and not address)
         if not ids and not address and not described:
-            return {"outcome": "not-asked"}
+            return {"outcome": "unasked", "query": sent(entry)} if reads else {"outcome": "not-asked"}
         work = self.works.resolve(ids, entry, titled) if ids or described else {"ids": {}}
         about = lambda: {key: work[key] for key in ABOUT if work.get(key)}  # noqa: E731
         if not work["ids"] and address and not source.get("agreed"):  # its owner, who may be the author, would see who reads

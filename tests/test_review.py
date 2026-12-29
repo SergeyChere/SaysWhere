@@ -4,6 +4,7 @@
 
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -16,7 +17,7 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
-from waldoc import home, review
+from waldoc import home, review, window
 from waldoc.reader import cut
 from waldoc.report import report
 from waldoc.review import CONFIRMS, DENIES, NOWHERE, Answers, Home
@@ -84,6 +85,33 @@ class ReviewCase(unittest.TestCase):
 
 
 class ReviewTests(ReviewCase):
+    def test_nothing_of_the_text_goes_out_unasked(self):
+        """The title of the paper itself, an interview in a footnote and one in brackets read like references. Until the
+        person says so, every request holds an entry of the list or a number, and nothing else."""
+        listed = ["Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9.", "Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1999;3:44-50."]
+        text = ("Supplement to the preprint \u201cA made-up title of a paper that nobody has seen\u201d\n\nThe patients were asked twice.\u00b9 The answer was known "
+                "(interview with J. Smith, Kyiv, 12 May 2019). Aspirin helps [1]. Barley grows [2].\n\nNotes\n1. Interview with A. Brown, 3 June 2023, Lviv.\n\nReferences\n\n1. " + "\n2. ".join(listed))
+        paper = self.home.add("supplement.txt", text.encode())
+        self.read(paper)
+        words = lambda text: set(re.findall(r"[^\W\d_]{3,}", text.lower()))  # noqa: E731
+        own = words(text.split("References")[0]) - words(" ".join(listed))
+        self.assertEqual([asked for asked in self.services.asked() if words(asked) & own], [])
+        self.assertEqual([asked for asked in self.services.asked() if asked.startswith("works ")], ["works " + entry for entry in listed])
+        waiting = {key: paper.item(key)["query"] for key in paper.sources if paper.item(key).get("outcome") == "unasked"}
+        self.assertEqual(sorted(waiting.values()), ["A made-up title of a paper that nobody has seen", "Interview with A. Brown, 3 June 2023, Lviv.", "interview with J. Smith, Kyiv, 12 May 2019"])
+        i, one = self.check(paper, "The patients were asked")
+        self.assertEqual({k: paper.view(i, one["source"])[k] for k in ("outcome", "query", "wrong")}, {"outcome": "unasked", "query": "Interview with A. Brown, 3 June 2023, Lviv.", "wrong": []})
+        before = len(self.services.hits)
+        paper.again(one["source"])  # for this one the person agrees
+        self.read(paper)
+        self.assertEqual(self.services.asked()[before:], ["works Interview with A. Brown, 3 June 2023, Lviv."])
+        again = self.begun().document(paper.id)  # another day: it is not asked for again, and the others still wait
+        self.read(again)
+        self.assertEqual(([again.item(key)["outcome"] for key in waiting].count("unasked"), len(self.services.hits)), (2, before + 1))
+        again.agree(list(waiting))
+        self.read(again)
+        self.assertEqual({again.item(key)["outcome"] for key in waiting}, {"not-found"})
+
     def test_a_manuscript_from_beginning_to_end(self):
         paper = self.home.add("manuscript.pdf", manuscript())
         self.read(paper)
@@ -347,8 +375,10 @@ class WindowTests(ReviewCase):
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
         self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
+        self.cookie = f"{self.server.cookie}={self.server.key}"
 
     def ask(self, path: str, body=None, name: str = "", **headers) -> tuple[int, bytes, dict]:
+        headers = {"Cookie": self.cookie, **headers}
         if name:
             headers = {"Content-Type": "application/octet-stream", "X-Name": name, **headers}
         elif body is not None:
@@ -402,9 +432,11 @@ class WindowTests(ReviewCase):
         start = [sys.executable, "-B", "-m", "waldoc", "--no-browser", "--port", port]
         with subprocess.Popen(start, stdout=subprocess.PIPE, text=True, cwd=Path(__file__).parent.parent) as first:
             try:
-                self.assertEqual(first.stdout.readline().strip(), f"waldoc is at http://127.0.0.1:{port} (Ctrl+C stops it)")
+                address = first.stdout.readline().strip().removesuffix(" (Ctrl+C stops it)")
+                self.assertRegex(address, rf"^waldoc is at http://127\.0\.0\.1:{port}/\?key=[\w-]{{43}}$")
                 again = subprocess.run(start, stdout=subprocess.PIPE, text=True, timeout=30, cwd=Path(__file__).parent.parent)
-                self.assertEqual((again.returncode, again.stdout.strip()), (0, f"waldoc is at http://127.0.0.1:{port}, open already"))
+                self.assertEqual((again.returncode, again.stdout.strip()), (0, address + " (open already)"))
+                self.assertEqual((home.folder() / "window.json").stat().st_mode & 0o77 if os.name != "nt" else 0, 0)
             finally:
                 first.terminate()
 
@@ -417,6 +449,42 @@ class WindowTests(ReviewCase):
         self.assertEqual(self.ask("/", **{"Sec-Fetch-Site": "cross-site"})[0], 200)  # a link to the window opens it
         self.assertEqual(self.ask("/api/settings", {"email": "a@b.cd"}, **{"Content-Type": "text/plain"})[0], 415)
         self.assertEqual(self.server.server_address[0], "127.0.0.1")
+
+    def test_the_key(self):
+        """Nobody on this computer gets an answer without the key of this start, not even its settings. The key opens the window
+        and goes into a cookie; the ticket that the browser's address holds does so once."""
+        key = self.home.add("a.txt", TEXT.encode()).id
+        for cookie in ("", "waldoc=x", f"{self.server.cookie}=", f"{self.server.cookie}={self.server.key[:-1]}", f"waldoc-1={self.server.key}", f"{self.server.cookie}=\u00e9"):
+            for path, body, name in (("/api/state", None, ""), (f"/api/documents/{key}", None, ""), (f"/api/documents/{key}/report", None, ""), ("/api/settings", {"email": "a@b.cd"}, ""),
+                                     ("/api/ticket", {}, ""), ("/api/documents", b"A text of plain words.", "a.txt")):
+                self.assertEqual(self.ask(path, body, name=name, Cookie=cookie)[0], 401, (cookie, path))
+        self.assertEqual((self.ask("/", Cookie="")[0], len(self.home.listed()), home.settings()["email"]), (200, 1, "tests@example.org"))  # the page itself holds nothing
+
+        def door(given: str) -> tuple:
+            with socket.create_connection(self.server.server_address) as line:
+                line.sendall(f"GET /?key={given} HTTP/1.0\r\nHost: 127.0.0.1:{self.server.server_address[1]}\r\n\r\n".encode())
+                head = b"".join(iter(lambda: line.recv(65536), b"")).split(b"\r\n\r\n")[0].decode()
+            return int(head.split()[1]), dict(one.split(": ", 1) for one in head.split("\r\n")[1:]).get("Set-Cookie", "")
+        ticket = json.loads(self.ask("/api/ticket", {})[1])["ticket"]
+        for given, status in ((self.server.key, 303), (ticket, 303), (ticket, 200), ("wrong", 200), ("", 200), (self.server.key, 303)):
+            found, cookie = door(given)
+            self.assertEqual((found, cookie), (status, f"{self.cookie}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict" if status == 303 else ""), given)
+        with make_server(self.home) as other:
+            self.assertNotEqual(other.key, self.server.key)
+
+    @unittest.skipUnless(sys.platform == "linux", "only Linux tells whose program is asking")
+    def test_another_person_of_this_computer(self):
+        """With the right key as well: the system says that the program is not this person's."""
+        self.assertEqual(self.ask("/api/state")[0], 200)
+        with socket.create_connection(self.server.server_address) as line:
+            self.assertEqual(window.whose(line.getsockname()[1], self.server.server_address[1]), os.getuid())
+            self.assertIsNone(window.whose(1, self.server.server_address[1]))
+        for person, me, status in ((4321, 1234, 401), (1234, 1234, 200), (0, 1234, 200), (4321, 0, 200), (None, 1234, 200)):
+            with mock.patch.object(window, "whose", return_value=person), mock.patch.object(os, "getuid", return_value=me):
+                self.assertEqual(self.ask("/api/state")[0], status, (person, me))
+                with mock.patch.object(self.server, "opens", return_value=True) as asked:
+                    self.ask("/?key=" + self.server.key)
+                    self.assertEqual(asked.called, status == 200)
 
     def test_nothing_is_asked_for_before_an_e_mail_is_given(self):
         (home.folder() / "settings.json").unlink()

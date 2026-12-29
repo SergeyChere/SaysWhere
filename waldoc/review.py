@@ -44,7 +44,8 @@ PACE = 600  # seconds of work that the counter looks back
 # texts and by the whole; for an abstract, nine tenths by the beginnings. In 498 real papers 2% of the citations are marked wrongly.
 APART, FEW, BEGINNING = (2 / 3, 0.9), 10, 2000  # fewer sources than ten tell nothing
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
-TOLD = ("state", "outcome", "note", "title", "notices", "part", "where", "without", "pdf", "file", "doubt", "unreached", "sha256")  # of a source
+TOLD = ("state", "outcome", "note", "query", "title", "notices", "part", "where", "without", "pdf", "file", "doubt", "unreached", "sha256")  # of a source
+CONSENT = ("address", "unasked")  # what waits for the person's word: an address to open, words of the text to look up
 
 
 def fingerprint(*parts) -> str:
@@ -263,7 +264,7 @@ class Document:
         sources = {}
         for key in self.sources:
             item = self.item(key)
-            sources[key] = {"state": item["state"], "outcome": item.get("outcome", ""), "part": item.get("part", ""), "wrong": wrong_with(item), "unreached": item.get("unreached", "")}
+            sources[key] = {"state": item["state"], "outcome": item.get("outcome", ""), "part": item.get("part", ""), "wrong": wrong_with(item), "unreached": item.get("unreached", ""), "query": item.get("query", "")}
         entries = [sources[key]["state"] for key in dict.fromkeys(self.entries)]
         answers = {"-".join(pair): line["answer"] for pair, line in self.owner.answers.of(self.id).items()}
         return {"v": version, "layout": self.layout, "read": entries.count("done"), "of": len(entries), "sources": sources,
@@ -463,10 +464,10 @@ class Document:
         self.again(key)
 
     def again(self, key: str) -> None:
-        """A source is looked up and read once more, before the others; an address of the manuscript, with the person's
-        consent."""
+        """A source is looked up and read once more, before the others; an address of the manuscript, or a source that its
+        text describes, with the person's consent."""
         if self.owner.reader:
-            if self.item(key).get("outcome") == "address":
+            if self.item(key).get("outcome") in CONSENT:
                 self.mine["agreed"].append(key)
                 self._save()
             (self.folder / "sources" / f"{key}.json").unlink(missing_ok=True)
@@ -475,6 +476,12 @@ class Document:
             self.ask()
             self.owner.reader.first(f"{self.id}/{key}")
             self.changed()
+
+    def agree(self, keys: list[str]) -> None:
+        """The person has seen the words of these sources, which stand in no list, and lets them go to Crossref."""
+        for key in keys:
+            if key in self.sources and self.item(key).get("outcome") == "unasked":
+                self.again(key)
 
     def give(self, i: int, key: str, cite: int | None, name: str, data: bytes) -> dict:
         """A source as a file that the person has: it stays in the manuscript's folder, and its places are shown."""

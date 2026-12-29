@@ -32,6 +32,8 @@ BODY = ["Aspirin after a stroke: a made-up manuscript", "", "Many adults take as
 LIST = ["References", "", "1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good", "2. Lee C. A study with a copy in a repository. J Neurol 2017;8:1-9. doi:10.1000/elsewhere",
         "3. Poe B. A study behind a paywall. J Neurol 2018;7:33. doi:10.1000/closed", "4. Roe A. A study that was withdrawn. J Neurol 2015;5:1-9. doi:10.1000/retracted"]
 POE = [["A study behind a paywall", "", "We asked how people recover after a stroke."], ["In this group, walking for half an hour every day helped many", "people to recover their speech and their balance."], ["We thank everybody."]]
+NOTES = ("Supplement to the preprint \u201cA made-up title of a paper that nobody has seen\u201d\n\nThe patients were asked twice.\u00b9 The answer was known "
+         "(interview with J. Smith, Kyiv, 12 May 2019).\n\nNotes\n1. Interview with A. Brown, 3 June 2023, Lviv.\n")
 TOWNS = "".join(f"<p>In town number {n} the nurses of the trial wrote down what every family ate and how far it walked.</p>" for n in range(120))
 
 
@@ -42,7 +44,8 @@ def main(pictures: str) -> None:
     site = Site({"/robots.txt": (200, {}, b"User-agent: *\nAllow: /\n"),
                  "/open": (200, HTML, html("A copy", body=TOWNS + "<p>In the copy, aspirin lowered the risk of stroke in older adults by a sixth.<sup><a href='#r'>4</a></sup></p>" + TOWNS)),
                  "/news": (200, HTML, html("News", body="<p>People who walk every day live longer, a town says.</p>" + FILLER))})
-    server = make_server(Home(Services(site.base + "/open").works(), near_web(interval=0.2)))
+    services = Services(site.base + "/open")
+    server = make_server(Home(services.works(), near_web(interval=0.2)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     with sync_playwright() as play:
         chrome = play.chromium.launch_persistent_context(str(folder / "profile"), channel="chrome", headless=False, args=["--no-sandbox"], viewport={"width": 1366, "height": 768})
@@ -77,6 +80,11 @@ def main(pictures: str) -> None:
 
         claim = lambda: page.locator(".claim").inner_text()  # noqa: E731
         page.goto(f"http://127.0.0.1:{server.server_address[1]}/")
+        until("document.body.innerText.includes('This window is locked')")
+        seen("locked")
+        faults.clear()  # the browser reports the refusal
+        page.goto(f"http://127.0.0.1:{server.server_address[1]}/?key={server.ticket()}")
+        assert "key=" not in page.url, page.url
         page.fill("#email", "tests@example.org")
         page.click("text=Save")
         with page.expect_file_chooser() as chooser:
@@ -155,6 +163,25 @@ def main(pictures: str) -> None:
         report = other.value.locator("body").inner_text()
         assert "18 confirmed, 1 not confirmed" in report and "Retraction, 2019-07-26" in report, report[:600]
         seen("report", other.value)
+        other.value.close()
+
+        page.click("text=waldoc")
+        (folder / "notes.txt").write_text(NOTES, encoding="utf-8")
+        before = len(services.hits)
+        with page.expect_file_chooser() as chooser:
+            page.click("text=Choose a file")
+        chooser.value.set_files(str(folder / "notes.txt"))
+        until("now && now.read === now.of && document.querySelector('.banner.alarm')")  # there is no list at all
+        page.keyboard.press("n")
+        until("view && view.outcome === 'unasked'")
+        assert page.locator(".query").inner_text() == "A made-up title of a paper that nobody has seen"
+        seen("not looked up unasked")
+        page.click("text=all 3 such sources")
+        assert page.locator(".query").count() == 3 and len(services.hits) == before, services.paths()[before:]
+        seen("the words that would go out")
+        page.click("text=Look up all 3")
+        until("!waiting().length")
+        assert len(services.hits) == before + 3, services.paths()[before:]
         assert not faults, faults
         chrome.close()
     server.shutdown()

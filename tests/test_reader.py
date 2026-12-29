@@ -115,7 +115,7 @@ class ReaderTests(unittest.TestCase):
         self.reader = Reader(CONTACT, works=self.services.works(), web=near_web(), keep=self.kept.__setitem__)
 
     def look(self, entry: str, **more) -> dict:
-        return self.reader.look({"text": entry, "ids": identifiers(entry), **more})
+        return self.reader.look({"text": entry, "ids": identifiers(entry), "listed": True, **more})
 
     def test_what_is_read_of_a_source(self):
         good = self.look("Peto R. Aspirin and stroke: a trial. J Neurol 2018. doi:10.1000/good")
@@ -132,7 +132,7 @@ class ReaderTests(unittest.TestCase):
         abstract = self.look("Fox. A study with nothing but an abstract. doi:10.1000/abstract")
         self.assertEqual((abstract["outcome"], abstract["part"], abstract["without"], abstract["sentences"][0]["text"]),
                          ("read", "abstract", "closed", "Walking after a stroke helps many people."))
-        arxiv = self.look("Wadden D. Fact or Fiction: Verifying Scientific Claims. arXiv:2004.99999 arXiv:2004.14974")
+        arxiv = self.look("Wadden D. Fact or Fiction: Verifying Scientific Claims. arXiv:2004.99999 arXiv:2104.12345")
         self.assertEqual((arxiv["outcome"], arxiv["why"]), ("not-found", "no such number at arXiv"))
         self.services.open_page = self.site.base + "/short"
         short = self.look("Lee. A study with a copy in a repository. doi:10.1000/elsewhere")
@@ -150,6 +150,23 @@ class ReaderTests(unittest.TestCase):
         nothing = self.look("Nobody N. A book that no one registered anywhere at all. 1950.")
         self.assertEqual((nothing["outcome"], nothing["why"]), ("not-found", "not at Crossref"))
 
+    def test_only_the_list_is_looked_up_unasked(self):
+        """An entry of the list, or of a reference manager. Of anything else that reads like a reference the person sees the
+        words that would go out; a number in it goes alone, and to agree to an address sends no words."""
+        said = "Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9."
+        for more in ({"listed": False}, {"listed": False, "titled": True}):
+            item = self.look(said, **more)
+            self.assertEqual((item, self.services.hits), ({"outcome": "unasked", "query": said}, []))
+        for more in ({"listed": True}, {"listed": False, "managed": True}, {"listed": False, "agreed": True}):
+            self.assertEqual((self.look(said, **more)["ids"]["doi"], self.services.asked()[0]), ("10.1000/good", "works " + said), more)
+            self.services.hits.clear()
+        self.assertEqual(self.look(said + " doi:10.1000/good", listed=False)["part"], "full text")
+        self.assertFalse([words for words in self.services.asked() if "Peto" in words or "trial" in words])
+        self.services.hits.clear()
+        page = "Interview with A. Brown, Lyon, 3 June 2023. " + self.site.base + "/news"
+        self.assertEqual([self.look(page, listed=False, agreed=agreed)["outcome"] for agreed in (False, True)], ["address", "read"])
+        self.assertEqual(self.services.hits, [])
+
     def test_what_was_not_answered_is_asked_again(self):
         """By itself, a little later, three times at most; what is known so far stays on the screen until then."""
         self.services.failing = {"/crossref/": [403] * 2}
@@ -162,11 +179,11 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual([bool(item.get("unreached")) for _, item in seen], [True, True, False])
         self.services.failing = {"/crossref/": [403] * 99}
         nothing = "Ghost D. Aspirin and stroke in outer space: a randomised trial. Radiology 2023;301:12-19."
-        reader.want("lost", {"text": nothing, "ids": {}}, 0.0)
+        reader.want("lost", {"text": nothing, "ids": {}, "listed": True}, 0.0)
         until(lambda: len(seen) == 7)
         time.sleep(0.3)
         self.assertEqual(([item["outcome"] for _, item in seen[3:]], seen[-1][1]["note"][:8]), (["error"] * 4, "Crossref"))
-        reader.want("mine", {"text": nothing, "ids": {}}, 0.0)
+        reader.want("mine", {"text": nothing, "ids": {}, "listed": True}, 0.0)
         until(lambda: len(seen) == 8)
         reader.take("mine", {"state": "done", "outcome": "read"})  # given by hand meanwhile
         time.sleep(0.3)
