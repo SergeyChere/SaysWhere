@@ -75,6 +75,7 @@ def as_item(row: dict) -> str:
     if quote and line.get("page"):
         quote += f" (p. {line['page']} of the file)"
     read = " Only the abstract was read." if line.get("read") == "abstract" else ""
+    read += " This place cites another work: the finding may be taken from there." if row["group"] == CONFIRMS and line.get("relays") else ""
     looked = ""
     if row["group"] == NOWHERE and line.get("seen"):
         looked = f" {line['seen']} of its {line['of']} sentences were shown, the closest to the phrase" + (

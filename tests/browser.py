@@ -28,7 +28,8 @@ from waldoc.review import Home  # noqa: E402
 from waldoc.window import make_server  # noqa: E402
 
 BODY = ["Aspirin after a stroke: a made-up manuscript", "", "Many adults take aspirin every day. Daily aspirin lowers the risk of stroke [1]. It lowers", "the risk in older adults too [2]. Walking helps many people to recover [3].",
-        "", "It was withdrawn later [4]. Nothing is known of this one [9]. People who walk live longer.", "", *[line for n in range(8) for line in (f"The nurses called every family twice a year in town {n} [1]. The trial ran in Lyon", f"and Turin in year {n} [1].", "")]]
+        "", "It was withdrawn later [4]. Nothing is known of this one [9]. People who walk live longer.", "", *[line for n in range(8) for line in (f"The nurses called every family twice a year in town {n} [1]. The trial ran in Lyon", f"and Turin in year {n} [1].", "")],
+        "It was a mild winter [1]. The river is wide there. It was a mild winter [1]. The bridge is old [2]."]
 LIST = ["References", "", "1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good", "2. Lee C. A study with a copy in a repository. J Neurol 2017;8:1-9. doi:10.1000/elsewhere",
         "3. Poe B. A study behind a paywall. J Neurol 2018;7:33. doi:10.1000/closed", "4. Roe A. A study that was withdrawn. J Neurol 2015;5:1-9. doi:10.1000/retracted"]
 POE = [["A study behind a paywall", "", "We asked how people recover after a stroke."], ["In this group, walking for half an hour every day helped many", "people to recover their speech and their balance."], ["We thank everybody."]]
@@ -52,7 +53,7 @@ def main(pictures: str) -> None:
         page, faults = chrome.new_page(), []
         page.on("console", lambda m: m.type == "error" and faults.append(m.text))
         page.on("pageerror", lambda e: faults.append(str(e)))
-        page.on("dialog", lambda d: d.accept())
+        page.on("dialog", lambda d: d.dismiss() if "Nothing moved" in d.message else d.accept())
 
         def seen(what: str, on=page) -> None:
             print("ok", what, flush=True)
@@ -93,14 +94,21 @@ def main(pictures: str) -> None:
         until("now && now.read === now.of && now.of === 4 && document.querySelector('.page img')")
         time.sleep(0.5)
         seen("manuscript")
-        assert page.evaluate("paper.citations.join()") == "20,1", page.evaluate("paper.citations.join()")
+        assert page.evaluate("paper.citations.join()") == "23,1", page.evaluate("paper.citations.join()")
+        walked = []
+        for _ in range(page.evaluate("checks.filter(able).length")):  # "Next" comes to each of them once, also to a phrase that stands there twice
+            page.keyboard.press("n")
+            until(f"at && view && checks.indexOf(at) !== {walked[-1] if walked else -1}")
+            walked.append(page.evaluate("checks.indexOf(at)"))
+        assert walked == page.evaluate("checks.map((one, n) => able(one) ? n : -1).filter((n) => n >= 0)"), walked
+        seen("walked through")
 
         phrase = page.evaluate("checks[1].phrase")
         page.locator(f'i[data-phrase="{phrase}"]').first.click()
         until("view && view.places")
         assert "older adults too" in claim(), claim()
         assert "in older adults by a sixth" in page.locator("li.on").inner_text()
-        assert "passes on another work's finding" in page.locator("li.on").inner_text()  # it carries a reference
+        assert "cites another work" in page.locator("li.on").inner_text()  # it carries a reference
         assert page.locator("ol.places .hint").count() == 1
         seen("phrase")
         assert opened(lambda: page.locator("li.on a").click()) > 1000  # far down the page, at the words
@@ -151,7 +159,7 @@ def main(pictures: str) -> None:
         page.fill("#other", "withdrawn")
         page.locator(".fits button").first.click()
         until("view && (view.wrong || []).join().startsWith('Retraction')")
-        assert page.evaluate("paper.citations.join()") == "21,0"
+        assert page.evaluate("paper.citations.join()") == "24,0"
         seen("tied by hand")
         page.click("text=References")
         assert "Retraction, 2019-07-26" in page.locator("#panel").inner_text()
@@ -160,19 +168,35 @@ def main(pictures: str) -> None:
         page.click("text=Measure")
         until("walk === 'measure' && view")
         count = page.evaluate("now.measure.checks.length")
-        assert count == 18, count
+        assert count == 20, count
+        assert page.locator("header", has_text="put off: 1").count() == 1 and page.locator("header button", has_text="put off").count() == 0
+        page.click("text=References")
+        page.locator("#panel .list button").last.click()  # nothing leads away from it
+        assert page.evaluate("at.id === now.measure.next && walk === 'measure'")
+        page.click("text=Back to the phrase")
         for n in range(count):
             until(f"now.measure.done === {n} && view && view.id === now.measure.next")
+            if n == 1:
+                page.evaluate("() => { moved -= 400000; shownAt -= 400000; }")  # six minutes at the coffee machine, and it says so
             assert (page.locator("ol.places").count() == 0) == page.evaluate("Boolean(view.alone)")
             time.sleep(0.6 if page.evaluate("Boolean(view.alone)") else 0.1)
             page.keyboard.press("1")
         until("now.measure.times")
         assert page.evaluate("now.measure.times") > 1.5, page.evaluate("JSON.stringify(now.measure)")
+        assert max(page.evaluate("[now.measure.shown.seconds, now.measure.alone.seconds]")) < 2, page.evaluate("JSON.stringify(now.measure)")
         seen("measured")
+        page.click("text=Look at some of them once more")
+        for n in range(4):
+            until(f"now.measure.looked === {n} && view && view.id === now.measure.next && view.places")
+            assert page.locator("button.said").count() == 0 and "A second look" in page.locator(".banner").inner_text()
+            page.keyboard.press("2" if n == 3 else "1")
+        until("!now.measure.next")
+        assert page.evaluate("now.measure.shown.same + now.measure.alone.same") == 3
+        seen("second look")
         with chrome.expect_page() as other:
             page.click("text=Report")
         report = other.value.locator("body").inner_text()
-        assert "18 confirmed, 1 not confirmed" in report and "Retraction, 2019-07-26" in report, report[:600]
+        assert "20 confirmed, 2 not confirmed" in report and "Retraction, 2019-07-26" in report, report[:600]
         seen("report", other.value)
         other.value.close()
 

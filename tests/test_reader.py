@@ -13,9 +13,9 @@ from urllib.parse import unquote
 
 from waldoc import services as command
 from waldoc.page import parse_html
-from waldoc.reader import ADDRESS, Reader, cut, find, from_file, is_it, jump, pages_named, places
-from waldoc.sentences import GAP, keys, relays
-from waldoc.works import identifiers
+from waldoc.reader import ADDRESS, Reader, as_text, cut, find, from_file, is_it, jump, pages_named, places
+from waldoc.sentences import GAP, REF, keys, language, relays
+from waldoc.works import identifiers, jats_text
 from tests.made import column, make_pdf
 from tests.sites import CONTACT, FILLER, HTML, JATS, Services, Site, html, near_web, notice, record
 
@@ -97,11 +97,33 @@ class PlaceTests(unittest.TestCase):
                          "Seo and colleagues were the first.", "We aimed to (1) assess the risk and (2) measure it.", "The loss is shown in Fig.1 and Fig.2.", "It grew, F(1, 97) = 1.80, and F[1, 2] = 6.",
                          "Both p53 and cxcr6 were expressed, as were Igfbp4 and TMPRSS2.", "IL-17 scored 0.926.", "It rose to 12.5 in group 2, and to 14 by day 28."):
             self.assertFalse(relays(sentence), sentence)
+        self.assertFalse(relays("Patients were enrolled at two centres (January 2015 to December 2019)."))
         page = parse_html("<p>Aspirin lowers the risk.<sup><a href='#r'>4</a></sup> We gave aspirin to 10<sup>3</sup> adults. Aspirin helps <button>copy</button> many."
                           " The risk of a stroke fell.<sup>1,2</sup></p><p><sup>1</sup>The aspirin unit of Lyon.</p>").text
         found = places("aspirin and the risk of a stroke", cut(page))
         self.assertEqual({one["text"].split(".")[0]: one.get("relays", False) for one in found},
                          {"Aspirin lowers the risk": True, "The risk of a stroke fell": True, "We gave aspirin to 10^3 adults": False, "Aspirin helps many": False, "The aspirin unit of Lyon": False})
+
+    def test_numbers_that_are_no_references(self):
+        """A paper that marks its references, by its file or by the way it writes most of them, has no others: a range of ages
+        or the number of a formula is none. In one that writes "(9)" for a reference, "(9)" is one."""
+        own = ["The median age was 54 years (45-63).", "Median follow-up was 12 months (6\u201324), and no patient was lost.", "The number of patients was small (45).",
+               "Solving equation (3), we obtain the bound.", "The density is positive on the interval (0, 1).", "Cells were treated with interleukin6 for 24 hours.",
+               "The alpha1 receptor was blocked in every animal.", "Patients were enrolled at two centres (January 2015 to December 2019).", "The trial was run in one hospital (Kyiv, 2019)."]
+        paper = ("<article><front/><body><sec><p>Aspirin lowers mortality<xref ref-type='bibr' rid='b1'>12</xref>. Walking helps (Seo et al., 1998). " + " ".join(own) + "</p></sec></body></article>").encode()
+        text = jats_text(paper)[1]
+        said = lambda sentences: [one["text"].replace(GAP, "") for one in sentences if one.get("relays")]  # noqa: E731
+        self.assertEqual(said(as_text({"outcome": "read", "text": text, "url": "", "marked": REF in text}, "full text")["sentences"]), ["Aspirin lowers mortality.", "Walking helps (Seo et al., 1998).", own[-1]])
+        self.assertEqual(said(as_text({"outcome": "read", "text": " ".join(own[:7]), "url": ""}, "abstract")["sentences"]), [])  # an abstract cites nothing
+        square = " ".join(f"It was shown in town {n} [{n}]." for n in range(1, 9))
+        self.assertEqual(len(said(cut(square + " " + own[0]))), 8)
+        self.assertEqual(len(said(cut(square.replace("[", "(").replace("]", ")") + " It is known (Seo et al., 1998)."))), 9)
+
+    def test_the_language(self):
+        for said, name in (("Aspirin lowers the risk of stroke in adults, and it is safe.", "en"), ("Aspirin senkt die Sterblichkeit nach dem Herzinfarkt, und es ist sicher.", "de"),
+                           ("\u0410\u0441\u043f\u0438\u0440\u0438\u043d \u0441\u043d\u0438\u0436\u0430\u0435\u0442 \u0440\u0438\u0441\u043a \u0438\u043d\u0441\u0443\u043b\u044c\u0442\u0430 \u0443 \u0432\u0437\u0440\u043e\u0441\u043b\u044b\u0445, \u0438 \u044d\u0442\u043e \u043d\u0435 \u0442\u0430\u043a \u043e\u043f\u0430\u0441\u043d\u043e, \u043a\u0430\u043a \u043a\u0430\u0436\u0435\u0442\u0441\u044f.", "ru"),
+                           ("L\u2019aspirine r\u00e9duit le risque chez les adultes, et elle est s\u00fbre pour la plupart.", "fr"), ("Aspirin: 12 mg, 40 mg", ""), ("", "")):
+            self.assertEqual(language(said), name, said)
 
     def test_the_pages_that_the_author_names(self):
         numbers = ["1044", "1045", "1046", "1047", ""]

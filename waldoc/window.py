@@ -210,7 +210,7 @@ class Handler(BaseHTTPRequestHandler):
                 "forget": lambda: document.forget(phrase, str(said["source"]), cite) or {},
                 "again": lambda: document.again(str(said["source"])) or {},
                 "agree": lambda: document.agree([str(key) for key in said["sources"]]) or document.state(),
-                "measure": document.measure, "stop": lambda: document.stop_measure() or {},
+                "measure": document.measure, "second": document.second_look, "stop": lambda: document.stop_measure() or {},
                 "remove": lambda: self.owner.remove(document.id) or {}}.get(parts[3])
         return does() if does else None
 

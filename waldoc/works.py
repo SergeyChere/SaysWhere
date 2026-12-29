@@ -473,7 +473,7 @@ class Works:
             title, text = jats_text(body) if status == 200 and body else ("", "")
         except ElementTree.ParseError:
             return None
-        return {"title": title or work["title"], "text": text, "where": "PubMed Central", "part": "full text",
+        return {"title": title or work["title"], "text": text, "where": "PubMed Central", "part": "full text", "marked": REF in text,
                 "url": f"https://pmc.ncbi.nlm.nih.gov/articles/{ids['pmcid']}/"} if len(text) > 400 else None
 
     def at_arxiv_api(self, work: dict, entry: str = "") -> None:

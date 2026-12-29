@@ -23,7 +23,7 @@ from urllib.parse import quote, urlsplit
 
 from . import citations, documents
 from .fetch import RANK, Web, clean
-from .sentences import GAP, QUOTED, REF, key_of, keys, plainly, relays, scores, sentence_spans
+from .sentences import GAP, QUOTED, REF, key_of, keys, marks, plainly, relays, scores, sentence_spans
 from .works import Works, sent, words
 
 PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
@@ -43,17 +43,18 @@ ADDRESS = re.compile(r"[hH]ttps?://[^\s<>\"\u201c\u201d]+|(?<![\w@./-])(?:(?:www
 
 # ---- places ----------------------------------------------------------------------------------------------------------
 
-def cut(text: str, pages: list[int] | None = None, skip: frozenset | set = frozenset()) -> list[dict]:
+def cut(text: str, pages: list[int] | None = None, skip: frozenset | set = frozenset(), marked: bool = False) -> list[dict]:
     """The sentences of a source, each with the page it stands on if the source has pages, and "relays" if it carries a
-    reference of its own: a paragraph is a line. The lines `skip` are left out."""
-    out, at = [], 0
+    reference of its own (`marked`: the source is known to mark them): a paragraph is a line. The lines `skip` are left
+    out."""
+    out, at, marked = [], 0, marked or marks(text)
     for n, line in enumerate(text.split("\n")):
         for a, b in sentence_spans(line) if n not in skip else ():
             whole = " ".join(line[a:b].split())
             text = whole.replace(REF, GAP)
             if QUOTED[0] <= len(text.replace(GAP, "")) <= QUOTED[1]:
                 page = next((p for p in pages[at + a:at + b] if p >= 0), -1) if pages else -1
-                out.append({"text": text, **({"page": page} if page >= 0 else {}), **({"relays": True} if relays(whole) else {})})
+                out.append({"text": text, **({"page": page} if page >= 0 else {}), **({"relays": True} if relays(whole, marked) else {})})
         at += len(line) + 1
     return out
 
@@ -359,5 +360,6 @@ def as_text(page: dict, part: str) -> dict:
     if page["outcome"] != "read":
         return {key: page[key] for key in ("outcome", "note", "url") if key in page}
     text = page["text"]
-    return {"outcome": "read", "cut": CUT, "part": part, "url": page["url"], "sentences": cut(text, skip=entries(documents.Reading(text, end=len(text)))),
+    skip, marked = entries(documents.Reading(text, end=len(text))), page.get("marked", False) or part == "abstract"  # which hardly ever has any
+    return {"outcome": "read", "cut": CUT, "part": part, "url": page["url"], "sentences": cut(text, skip=skip, marked=marked),
             "sha256": page.get("sha256") or hashlib.sha256(text.encode("utf-8")).hexdigest()}

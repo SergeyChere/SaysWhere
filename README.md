@@ -31,9 +31,11 @@ The right sentence is among the ten places 63 times of 100, and among twenty 77 
 more and `F` finds words of your own in the whole text of the source. The report says how far it was looked for, never that the
 source has no such place.
 
-Two hints may stand there; they compare words, and the answer is yours. "Passes on another work's finding": the place itself
-carries a reference. "The source may be about something else": of ten or more sources read, at least two thirds of the others
-share more words with the phrase. In 498 real papers 2 genuine citations of 100 got the second one, and 14 of 100 wrong ones.
+Two hints may stand there; they compare words, and the answer is yours. "Cites another work": the place itself carries a
+reference, so the finding may be taken from there; the report says so beside what you confirmed. "The source may be about
+something else": of ten or more sources read in the manuscript's language, at least two thirds of the others share more words
+with the phrase. In 498 real papers 2 genuine citations of 100 got the second one, and 14 of 100 wrong ones: that it is not
+there proves nothing, and where it is, it is often wrong.
 
 Pale phrases have a source that could not be opened: open the paper yourself, or give its file, and the places are looked for in
 it. A dotted frame is a citation that could not be tied to a source. You can click any phrase and name its source: a number or a
@@ -46,8 +48,10 @@ nothing against them. "Report" is your own answers, ready to print or to copy.
 
 At the top stands how many checks you answered in the last ten minutes of work. To see what the places are worth, open a
 manuscript, wait until its sources are read, and press "Measure": twenty checks are picked at random; in every other one the
-places are shown, in the rest you search the source yourself. At the end you see the median seconds of both and how many times
-faster the places made you. The aim is at least twice.
+places are shown, in the rest you search the source yourself. If nothing moves in the window for more than three minutes, it
+asks whether that was a break. At the end you see the usual seconds of an answer in both halves (the geometric mean) and how
+many times faster the places made you. The aim is at least twice. A second look at every "not found" and at a few other
+answers, with the places and the whole text at hand, tells how many of them stay the same.
 
 Every answer is a line in `~/.waldoc/answers.jsonl`: the DOI, the quote, the fingerprint of the text, the phrase, the answer, the
 hints, when the check was shown and when it was answered.

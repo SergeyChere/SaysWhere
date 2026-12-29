@@ -153,7 +153,7 @@ class ReviewTests(ReviewCase):
         text = report(paper)
         for part in ("9 checks", "1 confirmed, 1 not confirmed, 0 not found among the places shown, 7 not looked at", "Not confirmed by the source: 1", "the source could not be opened: 5",
                      "fit no entry of the list, or more than one: 1", "Something is wrong with the reference itself: 2", "Not found at Crossref: check by hand: 1", "<q>Daily aspirin lowered",
-                     "p. 1: Aspirin lowers the risk of stroke [1].<br>"):
+                     "p. 1: Aspirin lowers the risk of stroke [1].<br>", "This place cites another work: the finding may be taken from there."):
             self.assertIn(part, text)
         self.assertLess(text.index("check by hand"), text.index("A book that no one registered"))  # there, and not among what is wrong
         self.assertNotIn("not borne out", text)
@@ -291,8 +291,15 @@ class ReviewTests(ReviewCase):
         self.assertEqual(paper.apart(two, paper.entries[1]), [7, 9])  # the other source of this phrase is not counted, nor an abstract among whole texts
         for n in range(1, 5):
             read(n, near)
+        read(0, "Aspirin senkt das Risiko f\u00fcr einen Schlaganfall. Wir haben die Erwachsenen aus der Stadt gefragt, und sie haben es auch gesagt.")
+        self.assertEqual(paper.apart(i, one["source"]), [])  # the right paper, in German: it shares no words, whatever it says
+        read(0, far)
         self.assertEqual(paper.view(i, one["source"])["apart"], [11, 11])
+        self.assertEqual(paper.view(i, one["source"])["hinted"], [0, 0])
         self.assertEqual([self.answer(paper, "Aspirin lowers", DENIES, place=0, **more)["apart"] for more in ({"apart": True}, {})], [True, False])
+        self.assertEqual(paper.view(i, one["source"])["hinted"], [0, 0])  # the last answer was given without the hint
+        self.answer(paper, "Aspirin lowers", CONFIRMS, place=0, apart=True)
+        self.assertEqual(paper.view(i, one["source"])["hinted"], [1, 1])  # one check, whatever was said of it before
         for n in (9, 10):
             read(n, "", outcome="closed")
         self.assertEqual(paper.apart(i, one["source"]), [9, 9])
@@ -438,10 +445,44 @@ class ReviewTests(ReviewCase):
             self.assertTrue(paper.view(i, key)["places"])  # once it is answered they may be seen
         self.assertEqual(alone, [alone[0], not alone[0]] * (review.MEASURED // 2))  # the two kinds take turns
         run = paper.measured()
-        self.assertEqual((run["done"], run["next"], run["shown"]["median"], run["alone"]["median"], run["times"]), (20, "", 20.0, 80.0, 4.0))
+        self.assertEqual((run["done"], run["next"], run["shown"]["seconds"], run["alone"]["seconds"], run["times"]), (20, "", 20.0, 80.0, 4.0))
         self.assertEqual(run["shown"]["not_found"] + run["alone"]["not_found"], 1)
+
+        def answer(check: str, said: str, **more) -> None:
+            i, key = next((i, one["source"]) for i in range(len(paper.phrases)) for one in paper.checks(i) if one["id"] == check)
+            self.assertFalse(paper.view(i, key).get("alone"))
+            paper.answer({"phrase": i, "source": key, "answer": said, "spent": 900, "worked": 20, **more})
+
+        answer(run["checks"][3], DENIES)  # an answer changed later is no part of the measurement
+        self.assertEqual({k: v for k, v in paper.measured().items() if k in run}, run)
+        run = paper.second_look()  # the one that was not found, and two others of each half
+        missed = run["checks"][0]
+        self.assertEqual((len(run["second"]), missed in run["second"], run["next"], run["done"], run["looked"]), (5, True, run["second"][0], 20, 0))
+        self.assertRaises(ValueError, paper.second_look)
+        self.assertEqual([check for check in run["second"] if check in paper.state()["answers"]], [])  # what was said before is not shown
+        for check in run["second"]:
+            self.assertEqual(paper.measured()["next"], check)
+            answer(check, CONFIRMS)
+        run = paper.measured()
+        self.assertEqual((run["next"], run["looked"], run["shown"]["again"] + run["alone"]["again"], run["shown"]["same"] + run["alone"]["same"]), ("", 5, 5, 4))
+        self.assertEqual((run["shown"]["seconds"], run["alone"]["seconds"], run["times"]), (20.0, 80.0, 4.0))  # of the first answers
+        self.assertEqual(paper.state()["answers"][missed], CONFIRMS)  # the last word
+        paper.undo()
+        self.assertEqual(paper.measured()["next"], run["second"][-1])
         paper.stop_measure()
         self.assertIsNone(paper.measured())
+
+    def test_the_usual_seconds(self):
+        """The geometric mean: one long search among ten moves it little, and an answer given at once does not break it."""
+        paper = self.home.add("many.txt", ("".join(f"Aspirin lowered the risk of stroke in town {n} [1]. " for n in range(4)) + "\n\nReferences\n\n1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good\n").encode())
+        self.read(paper)
+        paper.measure()
+        for seconds in (10, 0, 1000, 40):
+            check = paper.measured()["next"]
+            i, key = next((i, one["source"]) for i in range(len(paper.phrases)) for one in paper.checks(i) if one["id"] == check)
+            paper.answer({"phrase": i, "source": key, "answer": CONFIRMS, "spent": seconds})
+        run = paper.measured()
+        self.assertEqual(sorted([run["shown"]["seconds"], run["alone"]["seconds"]]), [2.0, 100.0])  # of 10 and 1000, of 0.1 and 40
 
     def test_the_counter(self):
         """The answers of the last ten minutes of work; an undone one does not count, its time does."""

@@ -36,7 +36,7 @@ from urllib.parse import quote
 from . import citations, documents, home
 from .fetch import Web
 from .reader import AGAIN, CUT, LIKELY, MOST, PLACES, Reader, find, from_file, is_it, jump, pages_named, places
-from .sentences import GAP, keys, plainly, scores
+from .sentences import GAP, keys, language, plainly, scores
 from .works import Works, identifiers, link_of
 
 CONFIRMS, DENIES, NOWHERE = ANSWERS = ("confirms", "does not confirm", "place not found")
@@ -122,6 +122,18 @@ class Answers:
                 self.add({"undoes": last["id"], "document": document, "answered": now(), "worked": worked})
             return last
 
+    def run(self, document: str, run: str) -> list[dict]:
+        """The answers that stand of a measurement."""
+        with self.lock:
+            return [line for line in self._standing() if line["document"] == document and line.get("run") == run]
+
+    def hinted(self) -> list[int]:
+        """Of the sources that waldoc said may be about something else, how many the person confirmed, and of how many."""
+        with self.lock:
+            last = {(line["document"], line["phrase_id"], line["source_id"]): line for line in self._standing()}
+            said = [line["answer"] for line in last.values() if line.get("apart") and line["answer"] != NOWHERE]
+            return [said.count(CONFIRMS), len(said)]
+
     def pace(self) -> dict:
         """How many checks were answered in the last ten minutes of work, pauses of more than three minutes left out (the
         page counts the time worked), and how many seconds that was, if fewer than ten minutes were worked yet."""
@@ -152,6 +164,7 @@ class Document:
         self.sources = {**self.mine["sources"], **dict(zip(self.entries, self.parsed["sources"]))}
         self.given: dict[str, dict] = {}
         self.words: dict[str, tuple] = {}  # a source -> the fingerprint of its text, the words it begins with, all its words
+        self.language = language(self.reading.text[:20000])
         self.lock = threading.RLock()
         self.version = self.layout = 1  # of what the page shows, and of which phrase cites what
         self.moved = self._moved()
@@ -337,9 +350,10 @@ class Document:
             item = self.item(key)
             sources[key] = {"state": item["state"], "outcome": item.get("outcome", ""), "part": item.get("part", ""), "wrong": wrong_with(item), "unfound": unfound(item), "unreached": item.get("unreached", ""), "query": item.get("query", "")}
         entries = [sources[key]["state"] for key in dict.fromkeys(self.entries)]
-        answers = {"-".join(pair): line["answer"] for pair, line in self.answers().items()}
+        run = self.measured()
+        answers = {"-".join(pair): line["answer"] for pair, line in self.answers().items() if not run or "-".join(pair) not in run["hidden"]}
         return {"v": version, "layout": self.layout, "read": entries.count("done"), "of": len(entries), "sources": sources,
-                "answers": answers, "later": self.mine["later"], "pace": self.owner.answers.pace(), "measure": self.measured()}
+                "answers": answers, "later": self.mine["later"], "pace": self.owner.answers.pace(), "measure": run}
 
     def view(self, i: int, key: str, count: int = PLACES, said: str = "") -> dict:
         """One check: the phrase, the entry, what was read of the source, and the places closest to the phrase, so many as
@@ -367,11 +381,14 @@ class Document:
             out["more"] = not said and len(found) > count < MOST  # whether further ones may be asked for
             out["places"] = [self._place(item, place, keys(said or claim), link if key in self.given else "") for place in (found if said else found[:count])]
             out["apart"] = self.apart(i, key)
+            if out["apart"]:
+                out["hinted"] = self.owner.answers.hinted()
         return out
 
     def apart(self, i: int, key: str) -> list[int]:
         """Whether a source may be about something else than a phrase that cites it: how many of the other sources read share
-        more words with the phrase, and of how many; [] if it need not be. The phrase's other sources are left out."""
+        more words with the phrase, and of how many; [] if it need not be. The phrase's other sources are left out, and so is
+        every source in another language than the manuscript's, which shares no words with it whatever it says."""
         beside, want, out = {one["source"] for one in self.checks(i)}, keys(self.claims[i]), []
         read = {one: words for one in dict.fromkeys([key, *self.entries]) if (one == key or one not in beside) and (words := self._words(one))}
         for part in (0, 1):
@@ -382,13 +399,15 @@ class Document:
         return out[-1] if out and all(above >= APART[len(out) == 1] * of for above, of in out) else []
 
     def _words(self, key: str) -> tuple:
-        """The words of a source: of its beginning, which names its subject, and of the whole, if it was read whole."""
+        """The words of a source: of its beginning, which names its subject, and of the whole, if it was read whole; none of
+        one in another language than the manuscript's."""
         item = self.item(key)
         if item.get("outcome") != "read":
             return ()
         if self.words.get(key, ("",))[0] != item["sha256"]:
             text = " ".join(one["text"] for one in item["sentences"])
-            self.words[key] = item["sha256"], keys(text[:BEGINNING]), keys(text) if item["part"] == "full text" else set()
+            same = language(text[:20000]) == self.language
+            self.words[key] = item["sha256"], *((keys(text[:BEGINNING]), keys(text) if item["part"] == "full text" else set()) if same else ())
         return self.words[key][1:]
 
     @staticmethod
@@ -444,8 +463,10 @@ class Document:
                 "seen": int(said.get("seen") or 0), "of": len(item.get("sentences") or ()), "searched": [str(words)[:200] for words in said.get("searched") or ()][:20],  # how it was looked for
                 "shown": shown, "answered": now(), "worked": round(worked, 1)}
         run = self.mine["measure"]
-        if run and check in run["checks"]:
+        if run and check in run["checks"] and check not in self._run():
             line.update(run=run["id"], places=run["checks"][check], seconds=round(max(0.0, spent - paused), 1))
+        elif run and check in run.get("second", ()) and check not in self._run(again=True):
+            line.update(run=run["id"], again=True)
         self.owner.answers.add(line)
         with self.lock:
             if check in self.mine["later"]:
@@ -596,15 +617,29 @@ class Document:
             self._save()
         return self.measured()
 
+    def second_look(self) -> dict:
+        """Seconds say nothing of whether the answers are right. When all are given, some are asked for once more, now with the
+        places and the whole text at hand in both halves: every "not found", and two others of each half, picked at random."""
+        run, lines = self.mine["measure"] or {"checks": {}}, self._run()
+        if not lines or len(lines) < len(run["checks"]) or run.get("second"):
+            raise ValueError("a second look comes once, after the last answer of a measurement")
+        halves = [[check for check, line in lines.items() if line["answer"] != NOWHERE and line["places"] is shown] for shown in (True, False)]
+        second = [check for check, line in lines.items() if line["answer"] == NOWHERE] + [check for half in halves for check in random.sample(half, min(2, len(half)))]
+        with self.lock:
+            run["second"] = random.sample(second, len(second))
+            self._save()
+        return self.measured()
+
     def stop_measure(self) -> None:
         with self.lock:
             self.mine["measure"] = None
             self._save()
 
-    def _run(self) -> dict[str, dict]:
-        """The answers of the measurement under way: a check -> its answer."""
-        run = self.mine["measure"] or {}
-        return {"-".join(pair): line for pair, line in self.answers().items() if run and line.get("run") == run["id"]}
+    def _run(self, again: bool = False) -> dict[str, dict]:
+        """The answers of the measurement under way, the first ones or those of the second look: a check -> its answer."""
+        run = self.mine["measure"]
+        lines = [line for line in self.owner.answers.run(self.id, run["id"]) if bool(line.get("again")) == again] if run else []
+        return {"-".join(self.moved.get(line[name], line[name]) for name in ("phrase_id", "source_id")): line for line in lines}
 
     def _alone(self, check: str) -> bool:
         """Whether the person is to answer this check without the places."""
@@ -612,18 +647,23 @@ class Document:
         return bool(run) and run["checks"].get(check) is False and check not in self._run()
 
     def measured(self) -> dict | None:
-        """The measurement under way: its checks in their order, the next one, and the median seconds of an answer in each
-        half; "times", how many times faster with the places."""
-        if not self.mine["measure"]:
+        """The measurement under way: its checks in their order, those of the second look, how many of each are done, and the
+        next one, whose first answer is "hidden"; of each half the usual seconds of an answer, their geometric mean, which of
+        so few answers errs least, and how many answers stayed the "same" of those looked at "again"; and "times", how many
+        times faster it goes with the places."""
+        run = self.mine["measure"]
+        if not run:
             return None
-        checks, lines = list(self.mine["measure"]["checks"]), self._run()
-        out: dict = {"checks": checks, "done": len(lines), "next": next((check for check in checks if check not in lines), "")}
+        checks, second, lines, again = list(run["checks"]), run.get("second", []), self._run(), self._run(again=True)
+        hidden = [check for check in second if check not in again]
+        out: dict = {"checks": checks, "done": len(lines), "second": second, "looked": len(again), "hidden": hidden, "next": next((check for check in checks if check not in lines), "") or (hidden or [""])[0]}
         for name, shown in (("shown", True), ("alone", False)):
-            half = [line for line in lines.values() if line["places"] is shown]
-            out[name] = {"answers": len(half), "median": round(statistics.median(line["seconds"] for line in half), 1) if half else None,
-                         "not_found": sum(line["answer"] == NOWHERE for line in half)}
-        if out["shown"]["median"] and out["alone"]["median"]:
-            out["times"] = round(out["alone"]["median"] / out["shown"]["median"], 1)
+            half = {check: line for check, line in lines.items() if line["places"] is shown}
+            both = [line["answer"] == again[check]["answer"] for check, line in half.items() if check in again]
+            out[name] = {"answers": len(half), "seconds": round(statistics.geometric_mean(max(0.1, line["seconds"]) for line in half.values()), 1) if half else None,
+                         "not_found": sum(line["answer"] == NOWHERE for line in half.values()), "again": len(both), "same": sum(both)}
+        if out["shown"]["seconds"] and out["alone"]["seconds"]:
+            out["times"] = round(out["alone"]["seconds"] / out["shown"]["seconds"], 1)
         return out
 
 

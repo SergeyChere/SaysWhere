@@ -100,6 +100,7 @@ let at = null, view = null, place = 0;  // the check that is open, what the serv
 let walk = "new";      // what comes after an answer: "new", the next one without; "later", the next of those put off; "measure"
 let near = false, side = "check", typed = "";  // the neighbours of the picked place are shown; what the panel shows; the field
 let count = 10, seen = 0, sought = "", searched = [];  // the places asked for, the most that were shown, the words looked for in the whole source
+let idle = 0;          // of the time since the check was shown, how long nothing moved, pauses of more than three minutes
 let shownAt = 0, worked = 0, moved = performance.now(), paused = 0, pausedAt = 0, timer = 0, sayTimer = 0;
 
 function h(tag, more, ...inside) {  // an element; text put into it is text, never markup
@@ -126,6 +127,8 @@ async function ask(path, body, name) {  // JSON from this computer's server; wit
   if (!answer.ok) throw new Error(said.error || answer.statusText);
   return said;
 }
+const same = (one, two) => one.id === two.id && one.phrase === two.phrase;  // a phrase may stand twice in a manuscript, with one source
+const busy = () => Boolean(now.measure && now.measure.next);  // a measurement is under way
 const tried = (work) => async (...more) => { try { return await work(...more); } catch (error) { say(error.message, 9); } };
 const mine = (path) => `documents/${paper.id}${path}`;
 
@@ -205,7 +208,7 @@ async function news(fresh) {  // what changed since: the sources that were read 
   if (fresh.layout !== paper.layout) {
     paper = await ask(mine(""));
     layout();
-    if (at) at = checks.find((one) => one.id === at.id) || checks.find((one) => one.phrase === at.phrase && one.cite === at.cite) || at;
+    if (at) at = checks.find((one) => same(one, at)) || checks.find((one) => one.phrase === at.phrase && one.cite === at.cite) || at;
   }
   if (at && at.source && was.sources[at.source] && fresh.sources[at.source] && JSON.stringify(was.sources[at.source]) !== JSON.stringify(fresh.sources[at.source])) await look(false);
   draw();
@@ -256,13 +259,14 @@ async function hit(event) {  // a click on a page: a phrase that cites, or any o
   if (found && found.phrase !== undefined) meet(found.phrase, found);
 }
 async function meet(i, found) {  // the person has pointed at a phrase: its first check without an answer
-  if (now.measure && now.measure.next) return say("A measurement is under way: stop it first to walk about freely");
+  if (busy()) return walkedOff();
   walk = "new";
   const own = checks.filter((one) => one.phrase === i);
   if (own.length) return go(own.find((one) => !now.answers[one.id]) || own[0]);
   found = found || await tried(ask)(mine(`/phrase?phrase=${i}`));
   if (found) go({id: `bare-${i}`, phrase: i, source: "", cite: null, where: found.at, bare: true});
 }
+const walkedOff = () => { walk = "measure"; say("A measurement is under way: stop it first to walk about freely"); };
 function paint(root = $("paper")) {  // the phrases in the colours of the person's own answers
   if (!root) return;
   const looks = {};
@@ -298,7 +302,9 @@ function bring() {  // the phrase of the open check into sight
 
 async function go(one) {
   if (!one) return;
-  at = one; view = null; place = 0; near = false; side = "check"; typed = ""; fits = null; paused = 0;
+  if (busy() && one.id !== now.measure.next) return walkedOff();
+  tick();
+  at = one; view = null; place = 0; near = false; side = "check"; typed = ""; fits = null; paused = idle = 0;
   count = 10; seen = 0; sought = ""; searched = [];
   $("panel").scrollTop = 0;
   bring(); draw();
@@ -323,11 +329,11 @@ const answered = () => checks.filter((one) => now.answers[one.id]).length;
 const able = (one) => one.source && !one.mute && (now.sources[one.source].state !== "done" || now.sources[one.source].outcome === "read");  // it has places, or will
 function next(back) {  // the next check to look at, or the one before: first those with places, then what was put off, then the rest
   if (walk === "measure") {
-    if (now.measure && now.measure.next) return go(checks.find((one) => one.id === now.measure.next));
+    if (busy()) return go(checks.find((one) => one.id === now.measure.next));
     walk = "new"; at = view = null;
     return draw();
   }
-  const n = at ? checks.findIndex((one) => one.id === at.id) : -1;
+  const n = at ? checks.findIndex((one) => same(one, at)) : -1;
   const from = n >= 0 || !at ? n : checks.findIndex((one) => one.phrase > at.phrase) - (back ? 0 : 1);
   const turn = back ? [...checks.slice(0, Math.max(from, 0)).reverse(), ...checks.slice(from + 1).reverse()] : [...checks.slice(from + 1), ...checks.slice(0, Math.max(from, 0))];
   const left = (one) => one.source && !one.mute && !now.answers[one.id] && !now.later.includes(one.id), put = (one) => now.later.includes(one.id);
@@ -347,6 +353,8 @@ const answer = tried(async (said) => {
   if (!at || !at.source || at.mute || !view || pausedAt) return;
   const one = at, spent = (performance.now() - shownAt) / 1000, picked = (view.places || [])[place];
   tick();
+  if (idle && busy() && now.measure.done < now.measure.checks.length && !confirm(`Nothing moved in this window for ${Math.round(idle / 60000)} minutes. Were you looking for the place all that time? ` +
+    "Press Cancel if it was a break: then it is left out.")) paused += idle;
   const body = {phrase: one.phrase, source: one.source, answer: said, spent, worked: worked / 1000, paused: paused / 1000, place: picked && said !== NOWHERE ? picked.n : null, sha256: view.sha256, apart: Boolean((view.apart || []).length), seen, searched};
   worked = 0;
   const fresh = await ask(mine("/answer"), body);
@@ -368,9 +376,9 @@ const putOff = tried(async () => {
   await news(await ask(mine("/later"), {check: at.id, on}));
   if (on) next(); else draw();
 });
-const measure = tried(async () => {
-  if (!now.measure) { await ask(mine("/measure"), {begin: true}); walk = "measure"; }
-  else if (now.measure.next && !confirm("Stop the measurement? The answers stay, its numbers do not.")) return;
+const measure = tried(async (again) => {  // to begin one, or its second look, or to stop
+  if (!now.measure || again === true) { await ask(mine(again === true ? "/second" : "/measure"), {begin: true}); walk = "measure"; }
+  else if (busy() && !confirm("Stop the measurement? The answers stay, its numbers do not.")) return;
   else { await ask(mine("/stop"), {stop: true}); walk = "new"; at = view = null; }
   await news(await ask(mine("/state")));
   if (walk === "measure") next();
@@ -427,27 +435,29 @@ function draw() {
 function head() {
   const [good, open] = paper.citations, pace = now.pace, left = now.later.length;
   $("top").replaceChildren(h("b", {}, h("button", {class: "link", title: "All manuscripts", onclick: start}, "waldoc")), h("span", {class: "name", title: paper.name}, paper.name),
-    h("span", {}, `citations: ${good} resolved, `, open ? h("button", {class: "link", onclick: () => { walk = "new"; unresolved(); }}, `${open} not resolved`) : "0 not resolved"),
+    h("span", {}, `citations: ${good} resolved, `, open && !busy() ? h("button", {class: "link", onclick: () => { walk = "new"; unresolved(); }}, `${open} not resolved`) : `${open} not resolved`),
     h("span", {}, `sources read: ${now.read} of ${now.of}`), h("span", {}, `answered: ${answered()} of ${checks.filter((one) => !one.mute || now.answers[one.id]).length}`),
-    left ? h("button", {class: "link", onclick: later}, `put off: ${left}`) : "",
+    left && busy() ? h("span", {}, `put off: ${left}`) : left ? h("button", {class: "link", onclick: later}, `put off: ${left}`) : "",
     pace.answers ? h("span", {class: "pace", title: "Checks answered in the last ten minutes of work; pauses of more than three minutes are left out"},
       `${pace.answers} checked in ${pace.seconds >= 600 ? 10 : Math.max(1, Math.round(pace.seconds / 60))} min`) : "",
     h("div", {class: "rest"}, h("button", {onclick: () => { side = side === "sources" ? "check" : "sources"; draw(); }}, side === "sources" ? "Back to the phrase" : "References"),
-      h("button", {onclick: measure}, !now.measure ? "Measure" : now.measure.next ? "Stop measuring" : "Close the result"),
+      h("button", {onclick: measure}, !now.measure ? "Measure" : busy() ? "Stop measuring" : "Close the result"),
       h("a", {href: `/api/${mine("/report")}`, target: "_blank", rel: "noopener"}, h("button", {tabindex: "-1"}, "Report"))));
 }
 function unresolved() {
-  const n = at ? checks.findIndex((one) => one.id === at.id) : -1;
+  const n = at ? checks.findIndex((one) => same(one, at)) : -1;
   go([...checks.slice(n + 1), ...checks].find((one) => !one.source));
 }
 function banner() {
   const run = now.measure;
   if (!run) return "";
-  const half = (one) => one.median == null ? "no answers yet" : `median ${one.median} s (${one.answers} answers, ${one.not_found} not found)`;
+  const half = (one) => one.seconds == null ? "no answers yet" : `${one.seconds} s an answer (${one.answers} answers, ${one.not_found} not found)${one.again ? `; at a second look ${one.same} of ${one.again} stayed the same` : ""}`;
+  if (run.next && run.done === run.checks.length) return h("div", {class: "banner"}, `A second look: ${run.looked + 1} of ${run.second.length}. You have answered this one before. What do you say now, with the places and the whole text at hand?`);
   if (run.next) return h("div", {class: "banner"}, `Measurement: ${run.done + 1} of ${run.checks.length}. `, `${view && view.alone ? "Search the source yourself, as you always do." : "The places are shown."} `,
     h("button", {onclick: pause}, pausedAt ? "Go on" : "Pause"));
   return h("div", {class: "banner"}, h("b", {}, run.times ? `${run.times} times faster with the places` : "The measurement is over"), h("br"),
-    `With the places: ${half(run.shown)}.`, h("br"), `Alone: ${half(run.alone)}.`, h("br"), "The aim is at least 2 times.");
+    `With the places: ${half(run.shown)}.`, h("br"), `Alone: ${half(run.alone)}.`, h("br"), "The aim is at least 2 times. ",
+    !run.second.length && ["Speed says nothing of whether the answers are right. ", h("button", {onclick: () => measure(true)}, "Look at some of them once more")]);
 }
 const intro = () => [h("p", {}, "Read the manuscript. Click a highlighted phrase, or press ", h("kbd", {}, "N"), " for the first one, and the likeliest places of its source appear here."),
   h("p", {}, "A dotted frame marks what looks like a citation and could not be tied to a source. You can click any other phrase, too, and name its source."),
@@ -459,7 +469,7 @@ function check() {
   const own = checks.filter((one) => one.phrase === at.phrase), out = [];
   if (pausedAt) return [h("p", {}, "The clock stands still.")];
   if (own.length > 1 && !(view && view.alone)) out.push(h("div", {class: "tabs"}, own.map((one, n) => h("button",
-    {class: one.id === at.id ? "on" : "", onclick: () => (now.measure && now.measure.next) || go(one)},
+    {class: one.id === at.id ? "on" : "", onclick: () => go(one)},
     `${n + 1}: ${one.source ? label(one) : one.written} ${now.answers[one.id] ? glyph(now.answers[one.id]) : ""}`))));
   if (!view) return [...out, h("p", {class: "note"}, "\u2026")];
   out.push(h("p", {class: "claim"}, view.head && h("span", {class: "head"}, view.head), view.text));
@@ -483,7 +493,8 @@ function check() {
   if (view.outcome !== "read") out.push(h("p", {}, link()));
   if (view.mute) return [...out, h("p", {class: "note"}, "The manuscript says nothing here in words, so there is nothing to check in the source."), keys(), other()];
   if (view.unreached && view.outcome !== "error") out.push(h("p", {class: "note"}, `${view.unreached}, so the reference is not fully checked. `, h("button", {onclick: again}, "Try again")));
-  if (view.apart && view.apart.length) out.push(h("p", {class: "hint"}, `The source may be about something else: ${view.apart[0]} of the ${view.apart[1]} others read share more words with the phrase.`));
+  if (view.apart && view.apart.length) out.push(h("p", {class: "hint"}, `The source may be about something else: ${view.apart[0]} of the ${view.apart[1]} others read share more words with the phrase. `,
+    h("small", {}, "This hint finds one wrong citation in seven or so, and is often wrong itself.", view.hinted[1] > 4 && ` Under it you have confirmed ${view.hinted[0]} of ${view.hinted[1]} sources so far.`)));
   if (view.places && !view.places.length) out.push(h("p", {}, view.said ? "No sentence has all these words; try fewer, or their beginnings." : "No sentence of the source shares a word with the phrase."));
   if (view.places) out.push(h("ol", {class: "places"}, view.places.map(shown)), ...looking());
   return [...out, keys(), other()];
@@ -510,7 +521,7 @@ function shown(one, n) {
     one.opens ? h("a", {href: one.opens, ...away, title: "Open the source at this place", onclick: pick}, words) : h("span", {class: "say", onclick: pick}, words),
     open && one.around[1] && h("p", {class: "near"}, one.around[1]),
     h("small", {}, one.page != null && `page ${one.page + 1}${one.number && one.number != one.page + 1 ? ` (printed ${one.number})` : ""}${one.named ? ", which the author names" : ""}`,
-      one.relays && h("span", {class: "hint", title: "It carries a reference of its own: look there for the finding itself"}, "passes on another work's finding"),
+      one.relays && h("span", {class: "hint", title: "It carries a reference: the finding may be taken from there"}, "cites another work"),
       h("button", {class: "link", onclick: () => { near = !(near && place === n); place = n; mark(); }}, open ? "hide the neighbours" : "its neighbours")));
 }
 function mark() { const list = $("panel").querySelector("ol.places"); if (list) { list.replaceChildren(...view.places.map(shown)); list.children[place].scrollIntoView({block: "nearest"}); } }
@@ -518,7 +529,7 @@ function keys() {
   const said = now.answers[at.id], one = (key, what, does, code) => h("button", {class: code && said === code ? "said" : "", onclick: does}, h("kbd", {}, key), " ", what);
   return h("div", {class: "keys"}, !at.mute && h("div", {class: "row"}, one("1", "Confirms", () => answer(CONFIRMS), CONFIRMS),
       one("2", "Does not confirm", () => answer(DENIES), DENIES), one("3", view && view.places ? "Not among these" : "Not found", () => answer(NOWHERE), NOWHERE)),
-    h("div", {class: "row"}, one("U", "Undo", undo), !(now.measure && now.measure.next) && [
+    h("div", {class: "row"}, one("U", "Undo", undo), !busy() && [
       !at.mute && one("L", now.later.includes(at.id) ? "Not later" : "Later", putOff), one("P", "Previous", () => next(true)), one("N", "Next", () => next())]));
 }
 function untied() {
@@ -579,7 +590,7 @@ function consent() {  // the sources that the text describes, in the words that 
 
 function tick() {  // work goes on from one movement to the next; a pause of more than three minutes is left out
   const t = performance.now();
-  if (!pausedAt && t - moved <= PAUSE) worked += t - moved;
+  if (!pausedAt) { if (t - moved <= PAUSE) worked += t - moved; else idle += t - moved; }
   moved = t;
 }
 for (const kind of ["pointermove", "pointerdown", "keydown", "wheel", "focus", "blur"]) addEventListener(kind, tick, {passive: true, capture: true});
