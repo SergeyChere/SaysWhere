@@ -205,7 +205,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"error": no[0]}, no[1])
         elif parts == ["api", "state"]:
             settings = home.settings()
-            self._json({"waldoc": str(home.folder()), "version": __version__, "email": settings["email"], "key": bool(settings["openalex_key"]), "documents": self.owner.listed()})
+            self._json({"waldoc": str(home.folder()), "version": __version__, "email": settings["email"], "key": home.shown(settings["openalex_key"]), "documents": self.owner.listed()})
         else:
             self._answered(lambda: self._found(parts, query))
 
@@ -244,7 +244,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _told(self, parts: list[str], said: dict):
         if parts == ["api", "settings"]:
-            self.owner.set(str(said["email"]), str(said.get("key") or (home.settings()["openalex_key"] if said.get("same") else "")))
+            key, kept = str(said.get("key") or ""), home.settings()["openalex_key"]
+            self.owner.set(str(said["email"]), kept if key == home.shown(kept) else key)
             return {}
         if parts == ["api", "ticket"]:
             return {"ticket": self.server.ticket()}

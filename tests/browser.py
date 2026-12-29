@@ -24,6 +24,7 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 
 from tests.made import column, make_pdf  # noqa: E402
 from tests.sites import FILLER, HTML, Services, Site, html, near_web  # noqa: E402
+from waldoc import home  # noqa: E402
 from waldoc.review import Home  # noqa: E402
 from waldoc.window import make_server  # noqa: E402
 
@@ -88,7 +89,16 @@ def main(pictures: str) -> None:
         page.goto(f"http://127.0.0.1:{server.server_address[1]}/?key={server.ticket()}")
         assert "key=" not in page.url, page.url
         page.fill("#email", "tests@example.org")
+        page.fill("#key", "a-made-up-key-9Zk4")
         page.click("text=Save")
+        until("document.querySelector('#key').value === '\u2022'.repeat(8) + '9Zk4'")  # it is seen that a key is kept, and which
+        page.click("summary")
+        page.click("#key")
+        seen("the key is kept")
+        page.keyboard.type("another-key-1234")  # in the place of what was shown
+        page.keyboard.press("Enter")
+        until("document.querySelector('#key').value.endsWith('\u20221234')")
+        assert home.settings() == {"email": "tests@example.org", "openalex_key": "another-key-1234"}, home.settings()
         with page.expect_file_chooser() as chooser:
             page.click("text=Choose a file")
         chooser.value.set_files(str(folder / "manuscript.pdf"))

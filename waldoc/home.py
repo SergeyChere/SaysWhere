@@ -51,6 +51,12 @@ def settings() -> dict:
     return {"email": kept.get("email", ""), "openalex_key": os.environ.get("WALDOC_OPENALEX_KEY") or kept.get("openalex_key", "")}
 
 
+def shown(key: str) -> str:
+    """A key as the window shows it: that there is one, and which, by its last letters. The whole is not shown, since windows get
+    photographed."""
+    return key and "\u2022" * 8 + (key[-4:] if len(key) > 11 else "")
+
+
 def library() -> None:
     """The one library that waldoc needs, put into the person's folder at the first start, so that nothing else on the
     computer changes."""

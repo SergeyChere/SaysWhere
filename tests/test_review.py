@@ -572,7 +572,7 @@ class WindowTests(ReviewCase):
         self.assertEqual((status, headers["Cache-Control"], "default-src 'none'" in headers["Content-Security-Policy"]), (200, "no-store", True))
         self.assertIn(b"waldoc", body)
         state = json.loads(self.ask("/api/state")[1])
-        self.assertEqual((state["email"], state["key"], state["documents"]), ("tests@example.org", False, []))
+        self.assertEqual((state["email"], state["key"], state["documents"]), ("tests@example.org", "", []))
         key = json.loads(self.ask("/api/documents", manuscript(), name="my%20paper.pdf")[1])["id"]
         paper, at = self.home.document(key), f"/api/documents/{key}"
         self.read(paper)
@@ -752,6 +752,23 @@ class WindowTests(ReviewCase):
                 with mock.patch.object(self.server, "opens", return_value=True) as asked:
                     self.ask("/?key=" + self.server.key)
                     self.assertEqual(asked.called, status == 200)
+
+    def test_the_key_of_openalex(self):
+        """It is kept as the e-mail is, and the window shows that it is there and which one, but not the whole: windows get
+        photographed. What is shown can be saved again and changes nothing; an empty field does without a key."""
+        shown = lambda: json.loads(self.ask("/api/state")[1])["key"]  # noqa: E731
+        kept = lambda: home.settings()["openalex_key"]  # noqa: E731
+        self.assertEqual(shown(), "")
+        self.assertEqual(self.ask("/api/settings", {"email": "a@b.cd", "key": "qX7-made.up_key9Zk4"})[0], 200)
+        self.assertEqual((shown(), kept()), ("\u2022" * 8 + "9Zk4", "qX7-made.up_key9Zk4"))
+        self.assertEqual(self.ask("/api/settings", {"email": "other@b.cd", "key": shown()})[0], 200)
+        self.assertEqual((home.settings()["email"], kept()), ("other@b.cd", "qX7-made.up_key9Zk4"))
+        self.assertEqual(self.ask("/api/settings", {"email": "a@b.cd", "key": shown() + "x"})[0], 400)
+        self.assertEqual(kept(), "qX7-made.up_key9Zk4")
+        self.ask("/api/settings", {"email": "a@b.cd", "key": "short"})
+        self.assertEqual((shown(), kept()), ("\u2022" * 8, "short"))
+        self.ask("/api/settings", {"email": "a@b.cd", "key": ""})
+        self.assertEqual((shown(), kept()), ("", ""))
 
     def test_nothing_is_asked_for_before_an_e_mail_is_given(self):
         (home.folder() / "settings.json").unlink()
