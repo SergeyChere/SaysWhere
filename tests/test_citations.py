@@ -108,6 +108,13 @@ class NumberTests(unittest.TestCase):
                        "Many adults take aspirin.^{1} It lowers the risk of stroke.^{2,3} The dose was 10 mg/m^{2} a day.", "", "References", "", *NUMBERED.split("\n")[3:9]], 60, 740)
         self.assertEqual(names("", name="a.pdf", data=make_pdf([page])), ["Author1", "Author2", "Author3"])
 
+    def test_the_last_author_on_a_line_of_his_own(self):
+        """His family name stands alone where the line of the authors broke: "[1]" behind it is the number of his address."""
+        page = [(54, 720, 14, "Small doses of tensors"), (54, 690, 10, "Mia Abs^{1}, Peter Berg^{2}, and Karla"), (54, 670, 10, "Kuhn^{1,2}"), (54, 640, 8, "1 University of the North 2 University of the South")]
+        text = column(["Many people in the north have used small tensors every day for a long time, as was", "said before (Doe, 2014), and nobody knows what they are good for in the end."], 54, 600)
+        listed = [(54, 540, 12, "References"), *column(["Doe, J. (2014). Medians and means. J Test, 24(3), 13.", "Moor, P. (2009). Glass. J Test, 3, 1-9."], 54, 520)]
+        self.assertEqual(names("", name="m.pdf", data=make_pdf([[*page, *text, *listed]])), ["Doe"])
+
     def test_names_in_a_list_and_in_a_table(self):
         """Once the text has begun, a line of nothing but names is no line of authors."""
         text = ("Small doses of aspirin\n\nAnna B. Smith\u00b9, Carl Roe\u00b2\n\nMany adults take aspirin every day, and in the towns where we asked them it lowered the risk of a stroke by "

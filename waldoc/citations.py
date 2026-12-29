@@ -680,15 +680,15 @@ class Parser:
 
     def is_label(self, a: int, b: int, start: int) -> bool:
         """Whether a raised number is no source's: it stands before its text, as the number of an address does, or behind
-        a name in the line of the authors. Where the text has begun, such a line is a cell of a table or a point of a list,
-        "Deep Policy Gradient [9]", unless it names three people or more."""
+        a name in the line of the authors, which may hold no more than the last one's family name. Where the text has begun, such
+        a line is a cell of a table or a point of a list, "Deep Policy Gradient [9]", unless it names three people or more."""
         before, line = self.text[start:a], self.text[start:].split("\n", 1)[0]
         if not before.strip() or before[-1].isspace() and self.text[b:b + 1].isalpha():
             return True
         if start in self.reading.rows or start > self.begins and sum(start <= s < start + len(line) for s, _ in self.reading.raised) < 3:
             return False
         words = re.findall(r"[^\W\d_][\w'\u2019-]*", re.sub(r"\[[^\]]*\]", " ", line))
-        return len(words) > 1 and sum(w[0].islower() and w not in AND | PARTICLES for w in words) < 0.1 * len(words)
+        return len(words) > (start > self.begins) and sum(w[0].islower() and w not in AND | PARTICLES for w in words) < 0.1 * len(words)
 
     def meant(self, said: str, start: int) -> bool:
         """Whether a number in square brackets may be a source's, and not a piece of a program, of a formula or of a finding:
