@@ -642,7 +642,7 @@ class Works:
             if share and len(told) < 3 and (letters := "".join(WORD.findall(plainly(one["title"] + one["author"])))) not in told:
                 number = one["ids"].get("doi") or one["ids"].get("arxiv") and f"arXiv:{one['ids']['arxiv']}" or one["ids"].get("pmid") and f"PMID: {one['ids']['pmid']}"
                 told[letters] = {**{key: one[key] for key in ("at", "title", "year", "differs")}, "kind": one.get("kind", ""), "take": number or "",
-                                 "people": one["people"][:3], "more": max(0, len(one["people"]) - 3), **({"signed": True} if one.get("signed") else {}), **({"misspelt": True} if one["differs"].get("title") and is_misspelt(one["title"], entry) else {})}
+                                 "people": one["people"][:3], "more": max(0, len(one["people"]) - 3), **({"signed": one["signed"]} if one.get("signed") else {}), **({"misspelt": True} if one["differs"].get("title") and is_misspelt(one["title"], entry) else {})}
         work.update({name: said for name, said in (("near", next(iter(told.values()), None)), ("also", [*told.values()][1:])) if said})
 
     def _look_closer(self, work: dict, entry: str, title: str) -> list[dict]:

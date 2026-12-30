@@ -385,6 +385,11 @@ def is_paper(entry: str) -> bool:
     return bool(PAPER.search(behind) or SHORT.search(behind)) and not OTHER.search(behind)
 
 
+def is_preprint(entry: str) -> bool:
+    """Whether a reference says that the work is in an archive of preprints."""
+    return bool(re.search(ARCHIVE, entry, re.I))
+
+
 def is_bare(entry: str) -> bool:
     """Whether a reference is people, a title and a year, and nothing that says where the work is: no book, no report, no page of
     the web, of which one would say who gives it out, looks like that, but many a paper that a language model has made up does."""

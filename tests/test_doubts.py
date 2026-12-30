@@ -120,6 +120,10 @@ class DoubtsTests(unittest.TestCase):
         self.assertEqual(self.closest(other, {**BOATS, "kind": "preprint"}), ([], [said], ""))
         self.assertEqual(self.closest(other), (["No work with this title was found at Crossref, arXiv, Europe PMC or Open Library"], [], ""))  # one that was printed keeps its title
         self.assertEqual(near({}), "")
+        ice = {"at": "Crossref", "title": "Ships of ice", "people": BOATS["people"][:3], "more": 2, "year": 2021, "kind": "preprint", "take": "10.1000/ice", "differs": {"title": [["Ships of ice", BOATS["title"]]]}}
+        nowhere, said = "No work with this title was found at Crossref, arXiv, Europe PMC or Open Library", "Crossref has another title of the same people, \u201cShips of ice\u201d by Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others, 2021"
+        for where, points, kind, told in (("bioRxiv, 2021", 5.5, "preprint", ([], [said], "")), ("bioRxiv, 2021", 3.5, "preprint", ([nowhere], [], "")), ("J Ponds 2021;3:4-9", 5.5, "preprint", ([nowhere], [], "")), ("bioRxiv, 2021", 5.5, "", ([nowhere], [], ""))):
+            self.assertEqual(self.told(f"{PEOPLE} {SAID} {where}.", outcome="not-found", found=False, why=ASKED, near={**ice, "signed": points, "kind": kind}), told, (where, points, kind))  # no word of the old title is left
 
     def test_mistakes_of_the_pen(self):
         """In the title: the work is told, and that the reference has it with mistakes; with other people it is none of theirs. The others that

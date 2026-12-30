@@ -15,7 +15,7 @@ told of, and how often a real one."""
 from __future__ import annotations
 
 from .compare import HOW, fits, heavy, may_be_one, people_of, same_hands
-from .entries import SITES, is_bare, is_paper, journal_in, never_listed, place_in, seldom_listed, unfinished, whole
+from .entries import SITES, is_bare, is_paper, is_preprint, journal_in, never_listed, place_in, seldom_listed, unfinished, whole
 
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
 CARE = "So the services say that know papers. Of 100 right references 4 or so stand here all the same: look before you write it."  # tests/invented.py measures them
@@ -80,11 +80,14 @@ def is_gathered(item: dict) -> bool:
     return not (item.get("near") or {}).get("take")
 
 
-def renamed(item: dict) -> bool:
+def renamed(item: dict, entry: str) -> bool:
     """Whether the closest that a service has is a preprint of the same people with another title: it may have been given a new one.
-    A paper that was printed is not."""
+    A paper that was printed is not. If the two titles have nothing in common, the reference has to say that it is a preprint, and
+    five people at least have to be the same."""
     one = item.get("near")
-    return bool(one and one["differs"].get("title")) and one.get("kind") == "preprint" and same_hands(one["differs"])
+    if not (one and one["differs"].get("title") and one.get("kind") == "preprint"):
+        return False
+    return same_hands(one["differs"]) or one.get("signed", 0) >= 5 and is_preprint(entry)
 
 
 def nowhere(item: dict, entry: str) -> bool:
@@ -92,7 +95,7 @@ def nowhere(item: dict, entry: str) -> bool:
     services have to have answered. What stands at an address of its own, not at a publisher's, is to be looked at there. If one of them
     knows the journal, it tells something if it has the others of that year, however old they are, and nothing if it has not."""
     apart = item.get("outcome") == "address" and not SITES.search(item.get("link") or "")
-    if not (item.get("why") or "").startswith("not at ") or item.get("missed") or twin(item) or renamed(item) or apart or never_listed(entry):
+    if not (item.get("why") or "").startswith("not at ") or item.get("missed") or twin(item) or renamed(item, entry) or apart or never_listed(entry):
         return False
     asked = "OpenAlex" in item["why"]  # which has what the others seldom do: what everybody cites without saying where it is
     return item["journal"]["all"] if item.get("journal") else not seldom_listed(entry) and (is_paper(entry) or asked and is_bare(entry))
@@ -141,7 +144,7 @@ def wrong_with(item: dict, entry: str) -> list[str]:
 def slips(item: dict, entry: str) -> list[str]:
     """What a reference has a little otherwise than its work."""
     told, out = item.get("differs") or {}, []
-    if twin(item) and not heavy(twin(item)) or renamed(item) or signed_by_others(item, entry) and is_gathered(item):
+    if twin(item) and not heavy(twin(item)) or renamed(item, entry) or signed_by_others(item, entry) and is_gathered(item):
         return [near(item)]
     if strangers(told) and not heavy(told):
         out.append(f"{listed(strangers(told))} is none of its authors, who are {signed(item.get('people') or [])}")
