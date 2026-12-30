@@ -330,10 +330,11 @@ def same_place(work: dict, entry: str, known: bool = False) -> bool:
 
 
 def is_titled(work: dict, entry: str) -> bool:
-    """Whether a reference gives a title of a word or two as a title: by its form, or with a stop before it and after it, or a colon and more."""
+    """Whether a reference gives a title of a word or two as a title: by its form, or with a stop, a comma or a colon before it, and one of
+    them or a dash behind it, "Matter, vol. 12: Thermal expansion\u2014metals"."""
     title = WORD.findall(plainly(work["title"]))
     said = r"\W+".join(map(re.escape, title))
-    return len(said) > 3 and (title == WORD.findall(plainly(title_in(entry))) or bool(re.search(rf"[.:)\"\u201c]\s*{said}\s*[.,:?!\"\u201d]", plainly(entry))))
+    return len(said) > 3 and (title == WORD.findall(plainly(title_in(entry))) or bool(re.search(rf"[.,:)\"\u201c]\s*{said}\s*[.,:?!\"\u201d\u2013\u2014]", plainly(entry))))
 
 
 def in_latin(text: str) -> bool:

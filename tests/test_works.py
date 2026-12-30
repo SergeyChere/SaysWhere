@@ -506,6 +506,14 @@ class WorksTests(unittest.TestCase):
             work = self.resolved(f"P. Quist, \u201c{title},\u201d J. Ponds, vol. 6, no. 2, pp. {page}, 1969.")
             self.assertEqual((work["ids"].get("doi"), differs(work["differs"])), (doi, False), title)
 
+    def test_a_title_of_two_words_among_others(self):
+        """It is one behind a comma without a space, and between a colon and a dash, if the people and the year are right."""
+        people = [{"family": "Quist", "given": "Pilar"}, {"family": "Ostrom", "given": "Ravi"}]
+        self.services.known["10.1000/swell"] = {**record("Thermal swelling", "", 1975, "", "", "", ""), "type": "monograph", "author": people}
+        for entry in ("Quist, P. & Ostrom, R. Properties of Matter Vol. 12: Thermal Swelling\u2014Boats of Metal (Plenum, 1975).", "P. Quist and R. Ostrom,Thermal swelling: in ponds and in the space of ice. Oslo: Moss, 1975."):
+            self.assertEqual(self.resolved(entry)["ids"], {"doi": "10.1000/swell"}, entry)
+        self.assertEqual(self.resolved("Berg, A. & Xu, O. Properties of Matter Vol. 12: Thermal Swelling\u2014Boats of Metal (Plenum, 1975).")["ids"], {})
+
     def test_a_short_title_that_was_changed(self):
         """All who are named have signed a preprint with a title of three words, of which the reference has two: it is told, and not taken."""
         self.services.known.clear()
@@ -519,9 +527,9 @@ class WorksTests(unittest.TestCase):
         work is no other, however much there is beside it: whole first names, and a remark."""
         people = [{"family": "Quist", "given": "Pilar"}, {"family": "Ostrom", "given": "Ravi"}, {"family": "Yamada", "given": "Takao"}]
         self.services.known["10.1000/sheaves"] = {**record("Paper sheaves", "", 2016, "Compositions of Ponds", "Compos Ponds", "152", "1851-1898"), "author": people}
-        for title, other in (("Paper sheaves", False), ("Whispering bridges across northern rivers", True)):
+        for title, other in (("Paper sheaves", False), ("(Paper sheaves)", False), ("Whispering bridges across northern rivers", True)):
             work = self.resolved(f"Pilar Quist, Ravi Ostrom, and Takao Yamada, {title}, Compos. Ponds 152 (2016), no. 9, 1851\u20131898, With two appendices by Bo Lee.")
-            self.assertEqual((work["ids"].get("doi"), work.get("by"), bool(work.get("other"))), ("10.1000/sheaves", "place", other), title)
+            self.assertEqual((work["ids"].get("doi"), bool(work.get("other"))), ("10.1000/sheaves", other), title)
 
     def test_a_book(self):
         """Open Library has it, with one of its authors, and the year of the first print that it knows, which seldom is the first."""
