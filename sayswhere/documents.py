@@ -59,6 +59,7 @@ ACCENTS = {"\u00a8": "\u0308", "\u00b4": "\u0301", "`": "\u0300", "\u02c6": "\u0
 LATEX = dict(zip([*range(0x0B, 0x10), *range(0x1B, 0x20), *range(0x10, 0x17)],
                  "\ufb00\ufb01\ufb02\ufb03\ufb04" * 2 + "\u201c\u201d\u201e\u00ab\u00bb\u2013\u2014"))
 SYMBOLS = {0xF000 + code: chr(code) for code in range(0x21, 0x7F) if not chr(code).isalpha()}  # of Word's font of symbols
+SMALL = {0x0B34 + n: sign for n, sign in enumerate("0123456789+\u2212=()")}  # the raised and lowered digits of Cambria Math, which Word calls letters of Oriya
 PDFIUM = threading.RLock()  # PDFium is not made for several threads at once
 # How an entry by author and year begins: "Smith, J.", "Smith JP,", "J. P. Smith," or whatever stands before "(2020)"
 AUTHOR = re.compile(r"[^\W\d_][\w'\u2019-]+,?\s+(?:[^\W\d_a-z]\.|[A-Z]{1,3}[,.\s]|\()|(?:[^\W\d_a-z]\.[ -]?){1,4}\s*[^\W\d_][\w'\u2019-]+(?:[,.]|\s+and\b|\s+[^\W\d_a-z])|"
@@ -418,6 +419,8 @@ def page_lines(textpage, raw, number: int, frame, height: float, places: list) -
             continue
         if code != 2 and unicodedata.category(character) in ("Cc", "Co"):  # a letter that the file does not name
             character = LATEX.get(code) or SYMBOLS.get(code) or " "
+        elif code in SMALL and not any(0x0B05 <= raw.FPDFText_GetUnicode(textpage, n) < 0x0B34 for n in range(count)):  # nobody writes Oriya there
+            character = SMALL[code]
         size = raw.FPDFText_GetFontSize(textpage, i)
         if raw.FPDFText_GetMatrix(textpage, i, ctypes.byref(matrix)):
             across, up = math.hypot(matrix.a, matrix.b), math.hypot(matrix.c, matrix.d)

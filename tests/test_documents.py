@@ -334,6 +334,13 @@ class PdfTests(unittest.TestCase):
                 self.assertNotRegex(documents.read("m.pdf", pdf).text, r"\b(?:%s)\b" % "|".join(map(str, numbers)), (at, start, step, own))
                 self.assertEqual([entries for _, entries in cited("m.pdf", pdf)], [["Ric"], ["J. "]], (at, start, step, own))
 
+    def test_the_small_digits_of_formulas(self):
+        """Word's font of formulas has raised and lowered digits, which its files call letters of Oriya: "H2O" had one of them in its middle.
+        Where somebody writes Oriya they are letters."""
+        page = lambda text: documents.read("m.pdf", make_pdf([column([text, "The boats of the ponds are made of it."], 72, 700)])).text  # noqa: E731
+        self.assertIn("ice of H2O in ponds", page("ice of H~{2}O in ponds"))
+        self.assertIn("ice \u0b05 of H\u0b36O in ponds", page("ice ~{a} of H~{2}O in ponds"))
+
     def test_a_number_that_ends_the_line_above(self):
         """The page of a reference stands on a line of its own where the one above it was full: no number of a page, and none of the
         margin, though it stands alone as they do."""
