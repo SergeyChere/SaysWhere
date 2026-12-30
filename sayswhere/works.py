@@ -429,8 +429,9 @@ def is_its_title(title: str, entry: str) -> bool:
 
 def is_it(work: dict, entry: str, titled: bool) -> bool:
     """Whether a work that a service has found is the one of a reference: nearly all the words of its title stand there, and
-    its first author, or half of those named, and its year; if the service names no author, the title stands there as the title.
-    A correction of a paper is another work, and so is a comment on it. `titled`: the reference is a title and no more."""
+    its first author, or half of those named, and its year, or else its volume and page; if the service names no author, the title
+    stands there as the title. A correction of a paper is another work, and so is a comment on it. `titled`: the reference is a title
+    and no more."""
     have, want = words(entry), words(PART.sub("", work["title"]))
     if len(want) < 3:
         return bool(not titled and same_people(work, entry) and is_titled(work, entry))
@@ -441,7 +442,9 @@ def is_it(work: dict, entry: str, titled: bool) -> bool:
         return False  # a word may be torn in two there, or two be one; and where no author is known, the words have to stand in their order
     if titled:
         return len(want & have) >= 0.9 * len(have)
-    return bool(signed) or same_year(work, entry) and is_its_title(work["title"], entry) and (signed is None or same_hands(work.get("differs") or {}))
+    known = same_hands(work.get("differs") or {})
+    return bool(signed) or same_year(work, entry) and is_its_title(work["title"], entry) and (signed is None or known) \
+        or known and bool(work.get("volume") and work.get("page")) and same_place(work, entry)
 
 
 class Service:

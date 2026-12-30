@@ -212,12 +212,12 @@ class ReviewTests(ReviewCase):
     def test_a_slip_in_an_entry(self):
         """Another year than the work with its very title has: the person sees both, in the check, in the list and in the report, and
         may take the work with one press; nothing is said to be wrong."""
-        paper = self.home.add("a.txt", b"Barley grows in acid soils [1].\n\nReferences\n\n1. Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;3:44-50.\n")
+        paper = self.home.add("a.txt", b"Barley grows in acid soils [1].\n\nReferences\n\n1. Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;7:30-1.\n")
         self.read(paper)
         i, one = self.check(paper, "Barley grows")
         view, state, said = paper.view(i, one["source"]), paper.state()["sources"][one["source"]], "Crossref has a work with this title by Virtanen, 1999; the reference gives another year"
         self.assertEqual((view["outcome"], view["wrong"], view["slips"], view["near"], state["slips"]), ("not-found", [], [said], [{"take": "10.1000/barley", "link": "https://doi.org/10.1000/barley", "says": said}], [said]))
-        self.assertIn(f"1989;3:44-50.<br><b>{said}.</b></li>", report(paper))
+        self.assertIn(f"1989;7:30-1.<br><b>{said}.</b></li>", report(paper))
         paper.choose(i, one["source"], one["cite"], said=view["near"][0]["take"])
         self.read(paper)
         view = paper.view(i, one["source"])

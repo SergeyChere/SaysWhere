@@ -300,6 +300,17 @@ class WorksTests(unittest.TestCase):
         for place, number in (("Ann Kites 2021;12:120-31", "10.1000/again"), ("J Ponds 2021;5:1-9", "10.1000/boats"), ("Reeds 2021;7:30-1", "10.1000/boats")):
             self.assertEqual(self.resolved(entry(place))["ids"], {"doi": number})
 
+    def test_a_paper_of_another_year(self):
+        """The title, the people, the journal, the volume and the page are right, and the year is many years off: it is that paper, and its
+        year is told. Another print of it, of another place, is not taken for it by its title alone."""
+        by = [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}]
+        self.services.known["10.1000/first"] = {**record("Glass boats on a frozen pond in winter", "", 1986, "Notes on Ponds", "Notes Ponds", "11", "14-24"), "author": by}
+        self.services.known["10.1000/boats"] = {**record("Glass boats on a frozen pond in winter", "", 1988, "Journal of Ponds", "J Ponds", "21", "61-72"), "author": by}
+        entry = "Lindqvist M, Brandt Y. Glass boats on a frozen pond in winter. {}.".format
+        work = self.resolved(entry("J Ponds 2002;21:61-72"))
+        self.assertEqual((work["found"], work["ids"], work["differs"].get("year"), work["differs"].get("place")), (True, {"doi": "10.1000/boats"}, 1988, None))
+        self.assertFalse(self.resolved(entry("J Ponds 2002;7:30-1"))["found"])
+
     def test_a_title_in_other_words(self):
         """No word of it is right, but the people and the year are: what they have published then is offered, the likeliest first, and
         called what it is. Of one person, or of a few with their initials, other works say little, unless the journal is the same."""
@@ -335,7 +346,7 @@ class WorksTests(unittest.TestCase):
         plain = self.resolved("Lindqvist, M., & Brandt, Y. (2002). The sleep of glass frogs beside a road. Journal of Ponds.")  # it does not say that it is a paper: a journal is one
         self.assertEqual(plain["journal"]["papers"], 88)
         self.services.hits.clear()
-        for other in (entry.format("Journal of Ponds", 1998) + " (in Finnish)", "Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;3:44-50."):  # that nobody has it says little, or another one has its title
+        for other in (entry.format("Journal of Ponds", 1998) + " (in Finnish)", "Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;7:30-1."):  # that nobody has it says little, or another one has its title
             self.assertNotIn("journal", self.resolved(other))
         self.assertFalse([path for path in self.services.paths() if path.startswith("/crossref/journals")])
         for silent in ("Crossref", "Europe PMC"):
@@ -385,15 +396,15 @@ class WorksTests(unittest.TestCase):
     def test_a_work_with_the_same_title(self):
         """A reference with a slip in its year is not found as it is written, nor is one that somebody else signs. The work that has its
         very title is told, with what is different, and is not taken for it; a title of a few words, which many have, is not enough."""
-        for entry, unlike in (("Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;3:44-50.", {"met": 1, "of": 1, "year": 1999}),
+        for entry, unlike in (("Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;7:30-1.", {"met": 1, "of": 1, "year": 1999}),
                               ("Koskinen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1999;3:44-50.", {"others": ["Koskinen O"], "met": 0, "of": 1}),
-                              ("Koskinen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;3:44-50.", {"others": ["Koskinen O"], "met": 0, "of": 1, "year": 1999})):
+                              ("Koskinen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;7:30-1.", {"others": ["Koskinen O"], "met": 0, "of": 1, "year": 1999})):
             work = self.resolved(entry)
             self.assertEqual((work["found"], work["why"], work["ids"], work["near"]), (False, "not at Crossref, arXiv, Europe PMC or Open Library", {}, {
                 "at": "Crossref", "title": "Soil acidity and the growth of barley in northern Finland", "people": ["Virtanen,"], "more": 0, "year": 1999, "kind": "", "take": "10.1000/barley", "differs": unlike}), entry)
         near = self.resolved("Virtanen O. Soil acidity and the growth of oats in southern Finland. Agronomy 1999;3:51-60.")["near"]  # and one by the same author with a title like it
         self.assertEqual((near["take"], near["differs"]["title"]), ("10.1000/barley", [["barley", "oats"], ["northern", "southern"]]))
-        for entry in ("Koskinen O. Soil acidity and the growth of oats in southern Finland. Agronomy 1989;3:44-50.", "Ghost D. Aspirin and stroke: a trial. Radiology 2023;301:12-19."):
+        for entry in ("Koskinen O. Soil acidity and the growth of oats in southern Finland. Agronomy 1989;7:30-1.", "Ghost D. Aspirin and stroke: a trial. Radiology 2023;301:12-19."):
             self.assertNotIn("near", self.resolved(entry), entry)
         self.services.known["10.1000/survey"] = {**record("A survey of ponds", "", 2024), "author": [{"family": "Lindqvist"}, {"family": "Brandt"}]}
         self.assertEqual(self.resolved("Lindqvist M, Brandt Y. A survey of ponds. J Ponds 2021;3:4-9.")["near"]["differs"]["year"], 2024)  # unless two of its people are the same
