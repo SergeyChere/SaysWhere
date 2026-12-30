@@ -97,7 +97,7 @@ def wrong_with(item: dict, entry: str) -> list[str]:
         out.append(near(item))
     if nowhere(item, entry):
         one = item.get("journal")
-        out.append(f"No work with this title was found {item['why'].removeprefix('not ')}" + (f", though {one['at']} has {one['papers']} papers of {one['name']} of {one['year']}" if one else ""))
+        out.append(f"No work with this title was found {item['why'].removeprefix('not ')}" + (f", though {one['at']} has {one['papers']} papers that {one['name']} printed in {one['year']}" if one else ""))
     if blank := unfinished(entry):
         out.append(f"It is not finished: \u201c{blank}\u201d stands in it")
     return out

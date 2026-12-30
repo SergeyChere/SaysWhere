@@ -94,9 +94,9 @@ class EntriesTests(unittest.TestCase):
             self.assertFalse(abroad(f"Roe A, Lee B. {title}. J Ponds 2021;3:4-9."), title)
 
     def test_what_is_not_printed_yet(self):
-        for more in ("J Ponds, in press, 2024.", "Accepted for publication in J Ponds, 2024.", "To appear in Proc. of the ACM on Ponds, 2024.", "J Ponds 2021;3(suppl):4 [abstract].", "J Ponds 2021;3:4. Abstract P2-07.", "Poster, Congress of Ponds, 2021.", "Submitted to ICLR 2025, under review."):
+        for more in ("J Ponds, in press, 2024.", "Accepted for publication in J Ponds, 2024.", "To appear in Proc. of the ACM on Ponds, 2024.", "J Ponds 2021;3(suppl):4 [abstract].", "J Ponds 2021;3:4. Abstract P2-07.", "Poster, Congress of Ponds, 2021.", "Submitted to ICLR 2025, under review.", "J. Ponds (2021) (manuscript P1234567)."):
             self.assertTrue(never_listed(f"Roe A, Lee B. Paper boats of the north. {more}"), more)
-        for entry in ("Roe A, Lee B. Paper boats of the north. J Ponds 2021;3:4-9.", "Roe A, Lee B. The poster in press and abstracts presented at meetings. J Ponds 2021;3:4-9."):
+        for entry in ("Roe A, Lee B. Paper boats of the north. J Ponds 2021;3:4-9.", "Roe A, Lee B. The poster in press and abstracts presented at meetings. J Ponds 2021;3:4-9.", "Roe A, Lee B. Paper boats of the north. Manuscript Studies 2021;3:4-9."):
             self.assertFalse(never_listed(entry), entry)
 
     def test_what_was_never_filled_in(self):

@@ -530,7 +530,8 @@ class Works:
     def _look_up(self, work: dict, entry: str, titled: bool) -> None:
         """The work of a reference that gives no number: one with nearly all the words of its title in the reference, and its first
         author and year; or, at Crossref, one with the same author, journal, year, volume and first page. One service is asked
-        after another until one has it, and has it signed as the reference has it. What comes near and is not it is told ("near")."""
+        after another until one has it, and has it signed as the reference has it. What comes near and is not it is told ("near"); and
+        of an old paper that nobody has, or one that does not say so clearly that it is one, who has the others of its "journal"."""
         title, best, near, asked = entry if titled else title_in(entry), None, [], []
         for name, service, ask in (("Crossref", self.searches, lambda: self.has_crossref(entry)), ("arXiv", self.at_arxiv, lambda: self.has_arxiv(title)),
                                    ("OpenAlex", self.at_openalex, lambda: self.has_openalex(title)), ("Europe PMC", self.at_europepmc, lambda: self.has_pmc(title)),
@@ -571,10 +572,10 @@ class Works:
             number = one["ids"].get("doi") or one["ids"].get("arxiv") and f"arXiv:{one['ids']['arxiv']}" or one["ids"].get("pmid") and f"PMID: {one['ids']['pmid']}"
             work["near"] = {**{key: one[key] for key in ("at", "title", "year", "differs")}, "kind": one.get("kind", ""), "take": number or "",
                             "people": one["people"][:3], "more": max(0, len(one["people"]) - 3)}
-        if titled or work.get("missed") or never_listed(entry) or is_paper(entry) and not seldom_listed(entry) or not work.get("near", {"differs": {"title": 1}})["differs"].get("title"):
-            return  # what is said of it would be the same
-        journal, silent = self.has_journal(*journal_in(entry))
-        work.update({name: said for name, said in (("journal", journal), ("missed", silent)) if said})
+        twin = "near" in work and not work["near"]["differs"].get("title")
+        if (seldom_listed(entry) or not is_paper(entry)) and not (titled or twin or work.get("missed") or never_listed(entry)):  # else it says enough that nobody has it, or nothing
+            journal, silent = self.has_journal(*journal_in(entry))
+            work.update({name: said for name, said in (("journal", journal), ("missed", silent)) if said})
 
     # ---- what each service has for a reference, in one form for all: title, people, year, ids ----------------------------
 
@@ -633,8 +634,8 @@ class Works:
         said = lambda text: [word for word in WORD.findall(plainly(html.unescape(text))) if word not in ("the", "and")]  # noqa: E731
         if not said(name):
             return {}, []
-        words_of_it = " ".join(word for word in name.replace("&", " ").split() if word.lower() not in ("the", "and"))  # Crossref wants to see each of them in the title
-        _, data = self.at_crossref.json(f"{self.crossref}/journals?{urlencode({'query': words_of_it, 'rows': '20', **self._mail()})}", "message")
+        query = " ".join(word for word in name.replace("&", " ").split() if word.lower() not in ("the", "and"))  # each of its words has to stand in the title there
+        _, data = self.at_crossref.json(f"{self.crossref}/journals?{urlencode({'query': query, 'rows': '20', **self._mail()})}", "message")
         for one in (data.get("message") or {}).get("items") or []:
             papers = dict((one.get("breakdowns") or {}).get("dois-by-issued-year") or [])
             here, beside = papers.get(year, 0), [papers[near] for near in (year - 1, year + 1) if papers.get(near)]

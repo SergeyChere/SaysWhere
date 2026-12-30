@@ -64,7 +64,7 @@ class DoubtsTests(unittest.TestCase):
             self.assertEqual(len(self.told(entry, outcome="not-found", found=False, why="not at Crossref, arXiv, OpenAlex, Europe PMC or Open Library")[0]), wrong, entry)
         others = {"at": "Crossref", "name": "The Journal of Ponds", "year": 1999, "papers": 61}  # it has these of the same journal and year
         for entry in (small, f"{PEOPLE} {SAID} Journal of Ponds, 1999."):
-            self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED, journal=others), ([f"{nowhere}, though Crossref has 61 papers of The Journal of Ponds of 1999"], [], ""), entry)
+            self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED, journal=others), ([f"{nowhere}, though Crossref has 61 papers that The Journal of Ponds printed in 1999"], [], ""), entry)
         for entry in (f"{PEOPLE} {SAID} J Ponds 2021;3:4-9. (in Finnish)", f"{PEOPLE} {SAID} J Ponds, in press, 2024.", f"{PEOPLE} Los barcos de papel que cruzan un lago. J Ponds 2021;3:4-9."):  # what is not printed yet nobody has, and of papers in other languages the services have few
             wrong, _, hand = self.told(entry, outcome="not-found", found=False, why="not at Crossref, arXiv, OpenAlex, Europe PMC or Open Library")
             self.assertEqual((wrong, hand[:12]), ([], "Not found at"), entry)

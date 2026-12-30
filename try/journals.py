@@ -38,7 +38,7 @@ def save(done):
     with lzma.open(OUT / "answers.jsonl.xz", "wt", encoding="utf-8") as out:
         out.write("\n".join(lines) + "\n")
     (OUT / "stats.json").write_text(json.dumps({"stats": stats, "answers": len(lines), "of": len(wanted), "missed": missed, "troubles": troubles[-40:], "minutes": round((time.monotonic() - started) / 60, 1), "done": done}))
-    subprocess.run(["sh", "-c", f"cd {OUT} && rm -rf .git && git init -q && git add -A && git -c user.name=try -c user.email=noreply@github.com commit -qm 'What the services answered' && git push -q -f \"$PUSH\" HEAD:refs/bench/journals"], check=False)
+    subprocess.run(["sh", "-c", f"cd {OUT} && rm -rf .git && git init -q && git add -A && git -c user.name=try -c user.email=noreply@github.com commit -qm 'What the services answered' && git push -q -f \"$PUSH\" HEAD:refs/bench/journals2"], check=False)
 with ThreadPoolExecutor(6) as pool:
     for n, _ in enumerate(pool.map(ask, wanted), 1):
         if n % 25 == 0:
