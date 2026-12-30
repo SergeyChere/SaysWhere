@@ -1,0 +1,825 @@
+REFERENCE VERIFICATION ERRORS
+
+PAPER: Again
+Paper ID: local_again
+URL: file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib
+Authors: Unknown
+Year: 2026
+--------------------------------------------------------------------------------
+REFERENCE: Energy and policy considerations for deep learning in nlp
+Type: ℹ️ url
+Details: Reference could include arXiv URL: https://arxiv.org/abs/1906.02243
+
+RAW REFERENCE TEXT:
+@inproceedings{right010, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/d6a083dad7114f3a39adc65c09bfbb6cf3fee9ea
+
+CORRECTED REFERENCE (Plain Text):
+Emma Strubell, Ananya Ganesh, A. Mccallum. (2019). "Energy and Policy Considerations for Deep Learning in NLP". In Annual Meeting of the Association for Computational Linguistics. https://arxiv.org/abs/1906.02243.
+
+% Citation key for BibTeX: @inproceedings{right010, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{right010,
+  author = {Emma Strubell and Ananya Ganesh and A. Mccallum},
+  title = {Energy and Policy Considerations for Deep Learning in NLP},
+  booktitle = {Proceedings of ACL},
+  year = {2019},
+  url = {https://arxiv.org/abs/1906.02243}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Emma Strubell, Ananya Ganesh, A. Mccallum. (2019). \textit{Energy and Policy Considerations for Deep Learning in NLP}. In \textit{Annual Meeting of the Association for Computational Linguistics}. \url{https://arxiv.org/abs/1906.02243}.
+
+================================================================================
+REFERENCE: Multi trajectory models of chronic kidney disease progression
+Type: ⚠️ year
+Details: Year mismatch:
+       cited:  2017
+       actual: 2016
+
+RAW REFERENCE TEXT:
+@inproceedings{right017, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/656d649fa870b9c3f1c5fece6bad986f4af0e47a
+
+CORRECTED REFERENCE (Plain Text):
+Philipp Burckhardt, D. Nagin, R. Padman. (2016). "Multi-Trajectory Models of Chronic Kidney Disease Progression". In American Medical Informatics Association Annual Symposium. https://www.semanticscholar.org/paper/656d649fa870b9c3f1c5fece6bad986f4af0e47a.
+
+% Citation key for BibTeX: @inproceedings{right017, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{right017,
+  author = {Philipp Burckhardt and D. Nagin and R. Padman},
+  title = {Multi-Trajectory Models of Chronic Kidney Disease Progression},
+  booktitle = {AMIA Annual Symposium Proceedings, volume},
+  year = {2016},
+  url = {https://www.semanticscholar.org/paper/656d649fa870b9c3f1c5fece6bad986f4af0e47a}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Philipp Burckhardt, D. Nagin, R. Padman. (2016). \textit{Multi-Trajectory Models of Chronic Kidney Disease Progression}. In \textit{American Medical Informatics Association Annual Symposium}. \url{https://www.semanticscholar.org/paper/656d649fa870b9c3f1c5fece6bad986f4af0e47a}.
+
+================================================================================
+REFERENCE: Text enhanced data free approach for federated class incremental learning
+Type: ℹ️ url
+Details: Reference could include arXiv URL: https://arxiv.org/abs/2403.14101
+
+RAW REFERENCE TEXT:
+@inproceedings{right027, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/32224d02e30b8e83bd6c97b260e973070b134ffb
+
+CORRECTED REFERENCE (Plain Text):
+Minh-Tuan Tran, Trung Le, Xuan-May Le, Mehrtash Harandi, Dinh Q. Phung. (2024). "Text-Enhanced Data-Free Approach for Federated Class-Incremental Learning". In Computer Vision and Pattern Recognition. https://arxiv.org/abs/2403.14101.
+
+% Citation key for BibTeX: @inproceedings{right027, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{right027,
+  author = {Minh-Tuan Tran and Trung Le and Xuan-May Le and Mehrtash Harandi and Dinh Q. Phung},
+  title = {Text-Enhanced Data-Free Approach for Federated Class-Incremental Learning},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR},
+  year = {2024},
+  url = {https://arxiv.org/abs/2403.14101}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Minh-Tuan Tran, Trung Le, Xuan-May Le, Mehrtash Harandi, Dinh Q. Phung. (2024). \textit{Text-Enhanced Data-Free Approach for Federated Class-Incremental Learning}. In \textit{Computer Vision and Pattern Recognition}. \url{https://arxiv.org/abs/2403.14101}.
+
+================================================================================
+REFERENCE: Model based opponent modeling
+Type: ❌ multiple
+Details: - Year mismatch:
+       cited:  2022
+       actual: 2021
+- 
+
+RAW REFERENCE TEXT:
+@inproceedings{right035, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/94e75cdb50261cb4b6318d41edaf43c54ec27c96
+
+CORRECTED REFERENCE (Plain Text):
+Xiao-Peng Yu, Jiechuan Jiang, Wanpeng Zhang, Hao-Bin Jiang, Zong-Qing Lu. (2021). "Model-Based Opponent Modeling". In Neural Information Processing Systems. https://arxiv.org/abs/2108.01843.
+
+% Citation key for BibTeX: @inproceedings{right035, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{right035,
+  author = {Xiao-Peng Yu and Jiechuan Jiang and Wanpeng Zhang and Hao-Bin Jiang and Zong-Qing Lu},
+  title = {Model-Based Opponent Modeling},
+  booktitle = {Advances in Neural Information Processing Systems, 35:28208-28221},
+  year = {2021},
+  url = {https://arxiv.org/abs/2108.01843}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Xiao-Peng Yu, Jiechuan Jiang, Wanpeng Zhang, Hao-Bin Jiang, Zong-Qing Lu. (2021). \textit{Model-Based Opponent Modeling}. In \textit{Neural Information Processing Systems}. \url{https://arxiv.org/abs/2108.01843}.
+
+================================================================================
+REFERENCE: Large language models generate functional protein sequences across diverse families
+Type: ❌ author
+Details: Author 5 mismatch:
+       cited:  Benjamin P Mohr (not found in author list - et al case)
+       actual: Ali Madani, Ben Krause, E. Greene, Subu Subramanian, Emily P. Mohr, J. Holton, J. L. Olmos, Caiming Xiong, Zachary Z. Sun, R. Socher, J. Fraser, N. Naik
+
+RAW REFERENCE TEXT:
+@article{right044, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/835c305e52769a8433f8383e91d33ba6c66ad55b
+
+CORRECTED REFERENCE (Plain Text):
+Ali Madani, Ben Krause, E. Greene, Subu Subramanian, Emily P. Mohr, J. Holton, J. L. Olmos, Caiming Xiong, Zachary Z. Sun, R. Socher, J. Fraser, N. Naik. (2023). "Large language models generate functional protein sequences across diverse families". In Nature Biotechnology. https://www.semanticscholar.org/paper/835c305e52769a8433f8383e91d33ba6c66ad55b.
+
+% Citation key for BibTeX: @article{right044, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{right044,
+  author = {Ali Madani and Ben Krause and E. Greene and Subu Subramanian and Emily P. Mohr and J. Holton and J. L. Olmos and Caiming Xiong and Zachary Z. Sun and R. Socher and J. Fraser and N. Naik},
+  title = {Large language models generate functional protein sequences across diverse families},
+  journal = {Nature biotechnology},
+  volume = {41},
+  pages = {1099--1106},
+  year = {2023},
+  url = {https://www.semanticscholar.org/paper/835c305e52769a8433f8383e91d33ba6c66ad55b}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Ali Madani, Ben Krause, E. Greene, Subu Subramanian, Emily P. Mohr, J. Holton, J. L. Olmos, Caiming Xiong, Zachary Z. Sun, R. Socher, J. Fraser, N. Naik. (2023). \textit{Large language models generate functional protein sequences across diverse families}. In \textit{Nature Biotechnology}. \url{https://www.semanticscholar.org/paper/835c305e52769a8433f8383e91d33ba6c66ad55b}.
+
+================================================================================
+REFERENCE: Himtok Learning hierarchical mask tokens for image segmentation with large multimodal model
+Type: ℹ️ url
+Details: Reference could include arXiv URL: https://arxiv.org/abs/2503.13026
+
+RAW REFERENCE TEXT:
+@inproceedings{right057, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/126b0342302f0960a894703117e1fddd9409f05c
+
+CORRECTED REFERENCE (Plain Text):
+Tao Wang, Chang-Xu Cheng, Ling-Feng Wang, Senda Chen, Wu-Yue Zhao. (2025). "HiMTok: Learning Hierarchical Mask Tokens for Image Segmentation with Large Multimodal Model". In IEEE International Conference on Computer Vision. https://arxiv.org/abs/2503.13026.
+
+% Citation key for BibTeX: @inproceedings{right057, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{right057,
+  author = {Tao Wang and Chang-Xu Cheng and Ling-Feng Wang and Senda Chen and Wu-Yue Zhao},
+  title = {HiMTok: Learning Hierarchical Mask Tokens for Image Segmentation with Large Multimodal Model},
+  booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV},
+  year = {2025},
+  url = {https://arxiv.org/abs/2503.13026}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Tao Wang, Chang-Xu Cheng, Ling-Feng Wang, Senda Chen, Wu-Yue Zhao. (2025). \textit{HiMTok: Learning Hierarchical Mask Tokens for Image Segmentation with Large Multimodal Model}. In \textit{IEEE International Conference on Computer Vision}. \url{https://arxiv.org/abs/2503.13026}.
+
+================================================================================
+REFERENCE: Timexer Empowering transformers for time series forecasting with exogenous variables
+Type: ℹ️ url
+Details: Reference could include arXiv URL: https://arxiv.org/abs/2402.19072
+
+RAW REFERENCE TEXT:
+@inproceedings{right062, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/db5cb5354d8c1ff9cccf2a1c9ef5c218c9323cc1
+
+CORRECTED REFERENCE (Plain Text):
+Yuxuan Wang, Haixu Wu, Jiaxiang Dong, Guo Qin, Hao-Ran Zhang, Yong Liu, Yun-Zhong Qiu, Jian-Min Wang, Ming-Sheng Long. (2024). "TimeXer: Empowering Transformers for Time Series Forecasting with Exogenous Variables". In Neural Information Processing Systems. https://arxiv.org/abs/2402.19072.
+
+% Citation key for BibTeX: @inproceedings{right062, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{right062,
+  author = {Yuxuan Wang and Haixu Wu and Jiaxiang Dong and Guo Qin and Hao-Ran Zhang and Yong Liu and Yun-Zhong Qiu and Jian-Min Wang and Ming-Sheng Long},
+  title = {TimeXer: Empowering Transformers for Time Series Forecasting with Exogenous Variables},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2024},
+  url = {https://arxiv.org/abs/2402.19072}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Yuxuan Wang, Haixu Wu, Jiaxiang Dong, Guo Qin, Hao-Ran Zhang, Yong Liu, Yun-Zhong Qiu, Jian-Min Wang, Ming-Sheng Long. (2024). \textit{TimeXer: Empowering Transformers for Time Series Forecasting with Exogenous Variables}. In \textit{Neural Information Processing Systems}. \url{https://arxiv.org/abs/2402.19072}.
+
+================================================================================
+REFERENCE: Adversarial nli A new benchmark for natural language understanding
+Type: ❌ multiple
+Details: - Year mismatch:
+       cited:  2020
+       actual: 2019
+- 
+
+RAW REFERENCE TEXT:
+@inproceedings{right092, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/207da6d2c07289bf72a2b5974bb3f011ebb5dd0d
+
+CORRECTED REFERENCE (Plain Text):
+Yixin Nie, Adina Williams, Emily Dinan, Mohit Bansal, J. Weston, Douwe Kiela. (2019). "Adversarial NLI: A New Benchmark for Natural Language Understanding". In Annual Meeting of the Association for Computational Linguistics. https://arxiv.org/abs/1910.14599.
+
+% Citation key for BibTeX: @inproceedings{right092, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{right092,
+  author = {Yixin Nie and Adina Williams and Emily Dinan and Mohit Bansal and J. Weston and Douwe Kiela},
+  title = {Adversarial NLI: A New Benchmark for Natural Language Understanding},
+  booktitle = {ACL},
+  year = {2019},
+  url = {https://arxiv.org/abs/1910.14599}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Yixin Nie, Adina Williams, Emily Dinan, Mohit Bansal, J. Weston, Douwe Kiela. (2019). \textit{Adversarial NLI: A New Benchmark for Natural Language Understanding}. In \textit{Annual Meeting of the Association for Computational Linguistics}. \url{https://arxiv.org/abs/1910.14599}.
+
+================================================================================
+REFERENCE: A predictive maintenance model using recurrent neural networks
+Type: ❌ multiple
+Details: - Year mismatch:
+       cited:  2020
+       actual: 2019
+- Venue mismatch:
+       cited:  14th International Conference on Soft Computing Models in Industrial and Environmental Applications (SOCO
+       actual: Soft Computing Models in Industrial and Environmental Applications
+
+RAW REFERENCE TEXT:
+@inproceedings{right099, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/e8983186be3eb376c465aff53a28bd4452cde0cc
+
+CORRECTED REFERENCE (Plain Text):
+Alberto Rivas, Jesús M. Fraile, P. Chamoso, Alfonso González-Briones, Inés Sittón, J. Corchado. (2019). "A Predictive Maintenance Model Using Recurrent Neural Networks". In Soft Computing Models in Industrial and Environmental Applications. https://www.semanticscholar.org/paper/e8983186be3eb376c465aff53a28bd4452cde0cc.
+
+% Citation key for BibTeX: @inproceedings{right099, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{right099,
+  author = {Alberto Rivas and Jesús M. Fraile and P. Chamoso and Alfonso González-Briones and Inés Sittón and J. Corchado},
+  title = {A Predictive Maintenance Model Using Recurrent Neural Networks},
+  booktitle = {14th International Conference on Soft Computing Models in Industrial and Environmental Applications (SOCO},
+  year = {2019},
+  url = {https://www.semanticscholar.org/paper/e8983186be3eb376c465aff53a28bd4452cde0cc}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Alberto Rivas, Jesús M. Fraile, P. Chamoso, Alfonso González-Briones, Inés Sittón, J. Corchado. (2019). \textit{A Predictive Maintenance Model Using Recurrent Neural Networks}. In \textit{Soft Computing Models in Industrial and Environmental Applications}. \url{https://www.semanticscholar.org/paper/e8983186be3eb376c465aff53a28bd4452cde0cc}.
+
+================================================================================
+REFERENCE: Learning data driven discretizations for partial differential equations
+Type: ❌ multiple
+Details: - Year mismatch:
+       cited:  2019
+       actual: 2018
+- Venue mismatch:
+       cited:  IEEE Transactions on Pattern Analysis and Machine Intelligence
+       actual: National Academy of Sciences of the United States of America
+- 
+
+RAW REFERENCE TEXT:
+@article{misplaced019, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/9a43842478bf9d1aff71e964f584af4eeb196073
+
+CORRECTED REFERENCE (Plain Text):
+Y. Bar-Sinai, S. Hoyer, Jason Hickey, M. Brenner. (2018). "Learning data-driven discretizations for partial differential equations". In Proceedings of the National Academy of Sciences of the United States of America. https://arxiv.org/abs/1808.04930.
+
+% Citation key for BibTeX: @article{misplaced019, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced019,
+  author = {Y. Bar-Sinai and S. Hoyer and Jason Hickey and M. Brenner},
+  title = {Learning data-driven discretizations for partial differential equations},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume = {41},
+  pages = {423-443},
+  year = {2018},
+  url = {https://arxiv.org/abs/1808.04930}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Y. Bar-Sinai, S. Hoyer, Jason Hickey, M. Brenner. (2018). \textit{Learning data-driven discretizations for partial differential equations}. In \textit{Proceedings of the National Academy of Sciences of the United States of America}. \url{https://arxiv.org/abs/1808.04930}.
+
+================================================================================
+REFERENCE: Timewarp Transferable acceleration of molecular dynamics by learning timecoarsened dynamics
+Type: ℹ️ url
+Details: Reference could include arXiv URL: https://arxiv.org/abs/2302.01170
+
+RAW REFERENCE TEXT:
+@article{misplaced023, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/827ca2f16ded73b2df1f760eebb2f1c5c9e5b44b
+
+CORRECTED REFERENCE (Plain Text):
+Leon Klein, Andrew Y. K. Foong, Tor Erlend Fjelde, B. Mlodozeniec, M. Brockschmidt, S. Nowozin, F. Noé, Ryota Tomioka. (2023). "Timewarp: Transferable Acceleration of Molecular Dynamics by Learning Time-Coarsened Dynamics". In Neural Information Processing Systems. https://arxiv.org/abs/2302.01170.
+
+% Citation key for BibTeX: @article{misplaced023, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced023,
+  author = {Leon Klein and Andrew Y. K. Foong and Tor Erlend Fjelde and B. Mlodozeniec and M. Brockschmidt and S. Nowozin and F. Noé and Ryota Tomioka},
+  title = {Timewarp: Transferable Acceleration of Molecular Dynamics by Learning Time-Coarsened Dynamics},
+  journal = {Advances in neural information processing systems},
+  volume = {36},
+  pages = {43177--43201},
+  year = {2023},
+  url = {https://arxiv.org/abs/2302.01170}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Leon Klein, Andrew Y. K. Foong, Tor Erlend Fjelde, B. Mlodozeniec, M. Brockschmidt, S. Nowozin, F. Noé, Ryota Tomioka. (2023). \textit{Timewarp: Transferable Acceleration of Molecular Dynamics by Learning Time-Coarsened Dynamics}. In \textit{Neural Information Processing Systems}. \url{https://arxiv.org/abs/2302.01170}.
+
+================================================================================
+REFERENCE: Mathematical discoveries from program search with large language models
+Type: ❌ multiple
+Details: - Year mismatch:
+       cited:  2024
+       actual: 2023
+- Venue mismatch:
+       cited:  Energy and Buildings
+       actual: Nature
+
+RAW REFERENCE TEXT:
+@article{misplaced029, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/d32ba88571141ed0ebe7aeefbaa4ccaf8cda7be3
+
+CORRECTED REFERENCE (Plain Text):
+B. Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M. P. Kumar, Emilien Dupont, Francisco J. R. Ruiz, J. Ellenberg, Peng-Ming Wang, Omar Fawzi, P. Kohli, Alhussein Fawzi. (2023). "Mathematical discoveries from program search with large language models". In Nature. https://www.semanticscholar.org/paper/d32ba88571141ed0ebe7aeefbaa4ccaf8cda7be3.
+
+% Citation key for BibTeX: @article{misplaced029, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced029,
+  author = {B. Romera-Paredes and Mohammadamin Barekatain and Alexander Novikov and Matej Balog and M. P. Kumar and Emilien Dupont and Francisco J. R. Ruiz and J. Ellenberg and Peng-Ming Wang and Omar Fawzi and P. Kohli and Alhussein Fawzi},
+  title = {Mathematical discoveries from program search with large language models},
+  journal = {Energy and Buildings},
+  volume = {325},
+  pages = {114983},
+  year = {2023},
+  url = {https://www.semanticscholar.org/paper/d32ba88571141ed0ebe7aeefbaa4ccaf8cda7be3}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+B. Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M. P. Kumar, Emilien Dupont, Francisco J. R. Ruiz, J. Ellenberg, Peng-Ming Wang, Omar Fawzi, P. Kohli, Alhussein Fawzi. (2023). \textit{Mathematical discoveries from program search with large language models}. In \textit{Nature}. \url{https://www.semanticscholar.org/paper/d32ba88571141ed0ebe7aeefbaa4ccaf8cda7be3}.
+
+================================================================================
+REFERENCE: Hyenadna Long range genomic sequence modeling at single nucleotide resolution
+Type: ❌ multiple
+Details: - Venue mismatch:
+       cited:  Journal of Cheminformatics
+       actual: Neural Information Processing Systems
+- 
+
+RAW REFERENCE TEXT:
+@article{misplaced043, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/bfd2b76998a0521c12903ef5ced517adf70ad2ba
+
+CORRECTED REFERENCE (Plain Text):
+Eric Nguyen, Michael Poli, Marjan Faizi, Armin W. Thomas, Callum Birch-Sykes, M. Wornow, Aman Patel, Clayton M. Rabideau, Stefano Massaroli, Y. Bengio, Stefano Ermon, S. Baccus, Christopher Ré. (2023). "HyenaDNA: Long-Range Genomic Sequence Modeling at Single Nucleotide Resolution". In Neural Information Processing Systems. https://arxiv.org/abs/2306.15794.
+
+% Citation key for BibTeX: @article{misplaced043, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced043,
+  author = {Eric Nguyen and Michael Poli and Marjan Faizi and Armin W. Thomas and Callum Birch-Sykes and M. Wornow and Aman Patel and Clayton M. Rabideau and Stefano Massaroli and Y. Bengio and Stefano Ermon and S. Baccus and Christopher Ré},
+  title = {HyenaDNA: Long-Range Genomic Sequence Modeling at Single Nucleotide Resolution},
+  journal = {Journal of Cheminformatics},
+  volume = {15},
+  pages = {33},
+  year = {2023},
+  url = {https://arxiv.org/abs/2306.15794}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Eric Nguyen, Michael Poli, Marjan Faizi, Armin W. Thomas, Callum Birch-Sykes, M. Wornow, Aman Patel, Clayton M. Rabideau, Stefano Massaroli, Y. Bengio, Stefano Ermon, S. Baccus, Christopher Ré. (2023). \textit{HyenaDNA: Long-Range Genomic Sequence Modeling at Single Nucleotide Resolution}. In \textit{Neural Information Processing Systems}. \url{https://arxiv.org/abs/2306.15794}.
+
+================================================================================
+REFERENCE: Fiona Cunningham, James E Allen, Jamie Allen, Jorge Alvarez-Jarreta, M Ridwan Amode, Irina M Armean, Olanrewaju Austine-Orimoloye, Andrey G Azov, If Barnes, Ruth Bennett, et al. Ensembl. Advances in Neural Information Processing Systems, 35: 27730-27744,2022
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misplaced047, ...}
+
+================================================================================
+REFERENCE: Fine tuning large language models for chemical text mining
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Network
+       actual: Chemical Science
+
+RAW REFERENCE TEXT:
+@article{misplaced052, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/8dea6d133077403c36d4379628970dc16d65ac72
+
+CORRECTED REFERENCE (Plain Text):
+Wei Zhang, Qinggong Wang, Xiangtai Kong, Jia-Cheng Xiong, Sheng-Kun Ni, Duan-Hua Cao, Buying Niu, Min-Gan Chen, Ya-Meng Li, Run-Ze Zhang, Yi-Tian Wang, Lehan Zhang, Xu-Tong Li, Zhao-Ping Xiong, Qian Shi, Zi-Ming Huang, Zun-Yun Fu, Ming-Yue Zheng. (2024). "Fine-tuning large language models for chemical text mining". In Chemical Science. https://www.semanticscholar.org/paper/8dea6d133077403c36d4379628970dc16d65ac72.
+
+% Citation key for BibTeX: @article{misplaced052, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced052,
+  author = {Wei Zhang and Qinggong Wang and Xiangtai Kong and Jia-Cheng Xiong and Sheng-Kun Ni and Duan-Hua Cao and Buying Niu and Min-Gan Chen and Ya-Meng Li and Run-Ze Zhang and Yi-Tian Wang and Lehan Zhang and Xu-Tong Li and Zhao-Ping Xiong and Qian Shi and Zi-Ming Huang and Zun-Yun Fu and Ming-Yue Zheng},
+  title = {Fine-tuning large language models for chemical text mining},
+  journal = {IEEE Network},
+  volume = {38},
+  pages = {93-101},
+  year = {2024},
+  url = {https://www.semanticscholar.org/paper/8dea6d133077403c36d4379628970dc16d65ac72}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Wei Zhang, Qinggong Wang, Xiangtai Kong, Jia-Cheng Xiong, Sheng-Kun Ni, Duan-Hua Cao, Buying Niu, Min-Gan Chen, Ya-Meng Li, Run-Ze Zhang, Yi-Tian Wang, Lehan Zhang, Xu-Tong Li, Zhao-Ping Xiong, Qian Shi, Zi-Ming Huang, Zun-Yun Fu, Ming-Yue Zheng. (2024). \textit{Fine-tuning large language models for chemical text mining}. In \textit{Chemical Science}. \url{https://www.semanticscholar.org/paper/8dea6d133077403c36d4379628970dc16d65ac72}.
+
+================================================================================
+REFERENCE: Graphcast Learning skillful medium range global weather forecasting
+Type: ❌ author
+Details: Author 1 mismatch:
+       cited:  R Lam (not found in author list - et al case)
+       actual: Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind
+
+RAW REFERENCE TEXT:
+@article{misplaced054, ...}
+
+VERIFIED URL:
+  https://doi.org/10.5194/egusphere-egu24-11381
+
+CORRECTED REFERENCE (Plain Text):
+Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind. (2025). "GraphCast: Learning skillful medium-range global weather forecasting". https://doi.org/10.5194/egusphere-egu24-11381.
+
+% Citation key for BibTeX: @article{misplaced054, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced054,
+  author = {Alvaro Sanchez-Gonzalez and GraphCast team from Google DeepMind},
+  title = {GraphCast: Learning skillful medium-range global weather forecasting},
+  journal = {IEEE Network},
+  volume = {38},
+  pages = {93-101},
+  year = {2025},
+  url = {https://doi.org/10.5194/egusphere-egu24-11381}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind. (2025). \textit{GraphCast: Learning skillful medium-range global weather forecasting}. \url{https://doi.org/10.5194/egusphere-egu24-11381}.
+
+================================================================================
+REFERENCE: The algorithmic foundations of differential privacy
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Current Opinion in Biotechnology
+       actual: Foundations and Trends® in Theoretical Computer Science
+
+RAW REFERENCE TEXT:
+@article{misplaced057, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/0023582fde36430c7e3ae81611a14e558c8f4bae
+
+CORRECTED REFERENCE (Plain Text):
+C. Dwork, Aaron Roth. (2014). "The Algorithmic Foundations of Differential Privacy". In Foundations and Trends® in Theoretical Computer Science. https://www.semanticscholar.org/paper/0023582fde36430c7e3ae81611a14e558c8f4bae.
+
+% Citation key for BibTeX: @article{misplaced057, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced057,
+  author = {C. Dwork and Aaron Roth},
+  title = {The Algorithmic Foundations of Differential Privacy},
+  journal = {Current Opinion in Biotechnology},
+  volume = {25},
+  pages = {17--23},
+  year = {2014},
+  url = {https://www.semanticscholar.org/paper/0023582fde36430c7e3ae81611a14e558c8f4bae}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+C. Dwork, Aaron Roth. (2014). \textit{The Algorithmic Foundations of Differential Privacy}. In \textit{Foundations and Trends® in Theoretical Computer Science}. \url{https://www.semanticscholar.org/paper/0023582fde36430c7e3ae81611a14e558c8f4bae}.
+
+================================================================================
+REFERENCE: Next generation computational genetic analysis multiple complement alleles control survival after candida albicans infection
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Mathematical Programming
+       actual: Infection and Immunity
+
+RAW REFERENCE TEXT:
+@article{misplaced073, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/9bc4800db2133c971904e5e82b9f505baf82a8b6
+
+CORRECTED REFERENCE (Plain Text):
+G. Peltz, A. Zaas, M. Zheng, N. Solis, Mason X. Zhang, Hong-Hsing Liu, Yajing Hu, Gayle M Boxx, Q. Phan, D. Dill, S. Filler. (2011). "Next-Generation Computational Genetic Analysis: Multiple Complement Alleles Control Survival after Candida albicans Infection". In Infection and Immunity. https://www.semanticscholar.org/paper/9bc4800db2133c971904e5e82b9f505baf82a8b6.
+
+% Citation key for BibTeX: @article{misplaced073, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced073,
+  author = {G. Peltz and A. Zaas and M. Zheng and N. Solis and Mason X. Zhang and Hong-Hsing Liu and Yajing Hu and Gayle M Boxx and Q. Phan and D. Dill and S. Filler},
+  title = {Next-Generation Computational Genetic Analysis: Multiple Complement Alleles Control Survival after Candida albicans Infection},
+  journal = {Mathematical Programming},
+  volume = {127},
+  pages = {203-244},
+  year = {2011},
+  url = {https://www.semanticscholar.org/paper/9bc4800db2133c971904e5e82b9f505baf82a8b6}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+G. Peltz, A. Zaas, M. Zheng, N. Solis, Mason X. Zhang, Hong-Hsing Liu, Yajing Hu, Gayle M Boxx, Q. Phan, D. Dill, S. Filler. (2011). \textit{Next-Generation Computational Genetic Analysis: Multiple Complement Alleles Control Survival after Candida albicans Infection}. In \textit{Infection and Immunity}. \url{https://www.semanticscholar.org/paper/9bc4800db2133c971904e5e82b9f505baf82a8b6}.
+
+================================================================================
+REFERENCE: Training language models to follow instructions with human feedback
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Transactions of the Association for Computational Linguistics
+       actual: Neural Information Processing Systems 35
+
+RAW REFERENCE TEXT:
+@article{misplaced079, ...}
+
+VERIFIED URL:
+  https://doi.org/10.52202/068431-2011
+
+CORRECTED REFERENCE (Plain Text):
+Long Ouyang, Jeffrey Wu, Xu Jiang, Diogo Almeida, Carroll Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, John Schulman, Jacob Hilton, Fraser Kelton, Luke Miller, Maddie Simens, Amanda Askell, Peter Welinder, Paul Christiano, Jan Leike, Ryan Lowe. (2022). "Training Language Models to Follow Instructions with Human Feedback". In Advances in Neural Information Processing Systems 35. https://doi.org/10.52202/068431-2011.
+
+% Citation key for BibTeX: @article{misplaced079, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced079,
+  author = {Long Ouyang and Jeffrey Wu and Xu Jiang and Diogo Almeida and Carroll Wainwright and Pamela Mishkin and Chong Zhang and Sandhini Agarwal and Katarina Slama and Alex Ray and John Schulman and Jacob Hilton and Fraser Kelton and Luke Miller and Maddie Simens and Amanda Askell and Peter Welinder and Paul Christiano and Jan Leike and Ryan Lowe},
+  title = {Training Language Models to Follow Instructions with Human Feedback},
+  journal = {Transactions of the Association for Computational Linguistics},
+  volume = {10},
+  pages = {291-306},
+  year = {2022},
+  url = {https://doi.org/10.52202/068431-2011}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Long Ouyang, Jeffrey Wu, Xu Jiang, Diogo Almeida, Carroll Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, John Schulman, Jacob Hilton, Fraser Kelton, Luke Miller, Maddie Simens, Amanda Askell, Peter Welinder, Paul Christiano, Jan Leike, Ryan Lowe. (2022). \textit{Training Language Models to Follow Instructions with Human Feedback}. In \textit{Advances in Neural Information Processing Systems 35}. \url{https://doi.org/10.52202/068431-2011}.
+
+================================================================================
+REFERENCE: Laion 5b An open large scale dataset for training next generation image text models
+Type: ❌ multiple
+Details: - Venue mismatch:
+       cited:  Expert Systems with Applications
+       actual: Neural Information Processing Systems
+- 
+
+RAW REFERENCE TEXT:
+@article{misplaced097, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/e5c8960eb2ec034ffbd353ef39fd1cb541d3c7c9
+
+CORRECTED REFERENCE (Plain Text):
+C. Schuhmann, R. Beaumont, R. Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, M. Wortsman, P. Schramowski, Srivatsa Kundurthy, Katherine Crowson, Ludwig Schmidt, R. Kaczmarczyk, J. Jitsev. (2022). "LAION-5B: An open large-scale dataset for training next generation image-text models". In Neural Information Processing Systems. https://arxiv.org/abs/2210.08402.
+
+% Citation key for BibTeX: @article{misplaced097, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced097,
+  author = {C. Schuhmann and R. Beaumont and R. Vencu and Cade Gordon and Ross Wightman and Mehdi Cherti and Theo Coombes and Aarush Katta and Clayton Mullis and M. Wortsman and P. Schramowski and Srivatsa Kundurthy and Katherine Crowson and Ludwig Schmidt and R. Kaczmarczyk and J. Jitsev},
+  title = {LAION-5B: An open large-scale dataset for training next generation image-text models},
+  journal = {Expert Systems with Applications},
+  volume = {207},
+  pages = {117921},
+  year = {2022},
+  url = {https://arxiv.org/abs/2210.08402}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+C. Schuhmann, R. Beaumont, R. Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, M. Wortsman, P. Schramowski, Srivatsa Kundurthy, Katherine Crowson, Ludwig Schmidt, R. Kaczmarczyk, J. Jitsev. (2022). \textit{LAION-5B: An open large-scale dataset for training next generation image-text models}. In \textit{Neural Information Processing Systems}. \url{https://arxiv.org/abs/2210.08402}.
+
+================================================================================
+REFERENCE: Masked diffusion transformer is a strong image synthesizer
+Type: ❌ multiple
+Details: - Author 1 mismatch:
+       cited:  Zhihan Zhou (not found in author list - et al case)
+       actual: Shanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan
+- Year mismatch:
+       cited:  2025
+       actual: 2023
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed001, ...}
+
+VERIFIED URL:
+  https://arxiv.org/abs/2303.14389
+
+CORRECTED REFERENCE (Plain Text):
+Shanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan. (2023). "MDTv2: Masked Diffusion Transformer is a Strong Image Synthesizer". In arXiv. https://arxiv.org/abs/2303.14389.
+
+% Citation key for BibTeX: @inproceedings{mixed001, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{mixed001,
+  author = {Shanghua Gao and Pan Zhou and Ming-Ming Cheng and Shuicheng Yan},
+  title = {MDTv2: Masked Diffusion Transformer is a Strong Image Synthesizer},
+  booktitle = {AMIA Annual Symposium Proceedings, volume},
+  year = {2023},
+  url = {https://arxiv.org/abs/2303.14389}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Shanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan. (2023). \textit{MDTv2: Masked Diffusion Transformer is a Strong Image Synthesizer}. In \textit{arXiv}. \url{https://arxiv.org/abs/2303.14389}.
+
+================================================================================
+REFERENCE: Optimization strategy for short video content electronic health record dataset
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed024, ...}
+
+================================================================================
+REFERENCE: Calibrating a high fidelity finite element model of a highway bridge using a multi variable sensitivity based optimisation approach
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed025, ...}
+
+================================================================================
+REFERENCE: Human level play in the game of diplomacy by combining language models with strategic reasoning
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in Semantic Scholar, CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed037, ...}
+
+================================================================================
+REFERENCE: Teaching machines to read and comprehend
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in Semantic Scholar, CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed063, ...}
+
+================================================================================
+REFERENCE: An llm based digital twin for recent developments and future trends
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed068, ...}
+
+================================================================================
+REFERENCE: Measuring physical plausibility of 3d of large language models
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed082, ...}
+
+================================================================================
+REFERENCE: Electra Pre training text encoders as image encoders and large language models
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed084, ...}
+
+================================================================================
+REFERENCE: Llm planner Few shot grounded planning for embodied neural networks using permutation invariant representations
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed092, ...}
+
+================================================================================
+REFERENCE: Enegy and poicy considreations for deep learning in nlp
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misspelt010, ...}
+
+================================================================================
+REFERENCE: Genomeocern An eficient genme foundation model trained on large scale metagenomic assemblies
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misspelt015, ...}
+
+================================================================================
+REFERENCE: Mluti trajectory modrls of chronc kidney disease progression
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misspelt017, ...}
+
+================================================================================
+REFERENCE: Text enhalced data free approahc for federated class inremental learning
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misspelt027, ...}
+
+================================================================================
+REFERENCE: Moel bused opponelt modeling
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misspelt035, ...}
+
+================================================================================
+REFERENCE: Large lagnuage moedls generate functional protein slquences across diverse families
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{misspelt044, ...}
+
+================================================================================
+REFERENCE: An auomatic end to end chmical syntiesis development platform powered by large language models
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{misspelt045, ...}
+
+================================================================================
+REFERENCE: Hmtok Larning hierarchical mask tokens for imge segmentation with large multimodal model
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misspelt057, ...}
+
+================================================================================
+REFERENCE: Timexer Emtowering transformers for time serees forecasting with exogenus variables
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misspelt062, ...}
+
+================================================================================
+REFERENCE: Language morels are unsupervisld multitask learnars
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{misspelt088, ...}
+
+================================================================================
+REFERENCE: Adverstrial nli A new bencmark for naturtl language understanding
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misspelt092, ...}
+
+================================================================================
+REFERENCE: A preictive maintenance motel using reucrrent neural networks
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misspelt099, ...}
+
+================================================================================

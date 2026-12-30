@@ -1,0 +1,274 @@
+0eebb2f1c5c9e5b44b
+       ArXiv URL: https://arxiv.org/abs/2302.01170
+       DOI URL: https://doi.org/10.48550/arxiv.2302.01170
+      ℹ️  Information: Reference could include arXiv URL: https://arxiv.org/abs/2302.01170
+[15/44] Mathematical discoveries from program search with large language models
+       Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M Pawan Kumar, Emilien Dupont, Francisco JR Ruiz, Jordan S Ellenberg, Pengming Wang, Omar Fawzi, et al
+       Energy and Buildings
+       2024
+
+       Matched Database: Semantic Scholar
+       Verified URL: https://www.semanticscholar.org/paper/d32ba88571141ed0ebe7aeefbaa4ccaf8cda7be3
+       DOI URL: https://doi.org/10.1038/s41586-023-06924-6
+      ⚠️  Warning: Year mismatch:
+                      cited:  2024
+                      actual: 2023
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Energy and Buildings
+                      actual: Nature
+[16/44] Hyenadna Long range genomic sequence modeling at single nucleotide resolution
+       Eric Nguyen, Michael Poli, Marjan Faizi, Armin Thomas, Michael Wornow, Callum Birch-Sykes, Stefano Massaroli, Aman Patel, Clayton Rabideau, Yoshua Bengio, et al
+       Journal of Cheminformatics
+       2023
+
+       Matched Database: Semantic Scholar
+       Verified URL: https://www.semanticscholar.org/paper/bfd2b76998a0521c12903ef5ced517adf70ad2ba
+       ArXiv URL: https://arxiv.org/abs/2306.15794
+       DOI URL: https://doi.org/10.48550/arxiv.2306.15794
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Journal of Cheminformatics
+                      actual: Neural Information Processing Systems
+      ℹ️  Information: Reference could include arXiv URL: https://arxiv.org/abs/2306.15794
+[17/44] Fiona Cunningham, James E Allen, Jamie Allen, Jorge Alvarez-Jarreta, M Ridwan Amode, Irina M Armean, Olanrewaju Austine-Orimoloye, Andrey G Azov, If Barnes, Ruth Bennett, et al. Ensembl. Advances in Neural Information Processing Systems, 35: 27730-27744,2022
+       Fiona Cunningham, James E Allen, Jamie Allen, Jorge Alvarez-Jarreta, M Ridwan Am, et al
+       2022
+
+      ❓ Could not verify: Fiona Cunningham, James E Allen, Jamie Allen, Jorge Alvarez-Jarreta, M Ridwan Amode, Irina M Armean, Olanrewaju Austine-Orimoloye, Andrey G Azov, If Barnes, Ruth Bennett, et al. Ensembl. Advances in Neural Information Processing Systems, 35: 27730-27744,2022
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[18/44] Fine tuning large language models for chemical text mining
+       Wei Zhang, Qinggong Wang, Xiangtai Kong, Jiacheng Xiong, Shengkun Ni, Duanhua Cao, Buying Niu, Mingan Chen, Yameng Li, Runze Zhang, et al
+       IEEE Network
+       2024
+
+       Matched Database: Semantic Scholar
+       Verified URL: https://www.semanticscholar.org/paper/8dea6d133077403c36d4379628970dc16d65ac72
+       DOI URL: https://doi.org/10.1039/d4sc00924j
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Network
+                      actual: Chemical Science
+[19/44] Graphcast Learning skillful medium range global weather forecasting
+       R Lam, et al
+       IEEE Network
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.5194/egusphere-egu24-11381
+      ❌ Error: Author 1 mismatch:
+                      cited:  R Lam (not found in author list - et al case)
+                      actual: Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind
+[20/44] The algorithmic foundations of differential privacy
+       Cynthia Dwork, Aaron Roth, et al
+       Current Opinion in Biotechnology
+       2014
+
+       Matched Database: Semantic Scholar
+       Verified URL: https://www.semanticscholar.org/paper/0023582fde36430c7e3ae81611a14e558c8f4bae
+       DOI URL: https://doi.org/10.1561/0400000042
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Current Opinion in Biotechnology
+                      actual: Foundations and Trends® in Theoretical Computer Science
+[21/44] Next generation computational genetic analysis multiple complement alleles control survival after candida albicans infection
+       Gary Peltz, Aimee K Zaas, Ming Zheng, Norma V Solis, Mason X Zhang, Hong-Hsing Liu, Yajing Hu, Gayle M Boxx, Quynh T Phan, David Dill, et al
+       Mathematical Programming
+       2011
+
+       Matched Database: Semantic Scholar
+       Verified URL: https://www.semanticscholar.org/paper/9bc4800db2133c971904e5e82b9f505baf82a8b6
+       DOI URL: https://doi.org/10.1128/iai.05666-11
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Mathematical Programming
+                      actual: Infection and Immunity
+[22/44] Training language models to follow instructions with human feedback
+       Long Ouyang, Jeff Wu, Xu Jiang, Diogo Almeida, Carroll Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, et al
+       Transactions of the Association for Computational Linguistics
+       2022
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.52202/068431-2011
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Transactions of the Association for Computational Linguistics
+                      actual: Neural Information Processing Systems 35
+[23/44] Laion 5b An open large scale dataset for training next generation image text models
+       Christoph Schuhmann, Romain Beaumont, Richard Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, Mitchell Wortsman, et al
+       Expert Systems with Applications
+       2022
+
+       Matched Database: Semantic Scholar
+       Verified URL: https://www.semanticscholar.org/paper/e5c8960eb2ec034ffbd353ef39fd1cb541d3c7c9
+       ArXiv URL: https://arxiv.org/abs/2210.08402
+       DOI URL: https://doi.org/10.48550/arxiv.2210.08402
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Expert Systems with Applications
+                      actual: Neural Information Processing Systems
+      ℹ️  Information: Reference could include arXiv URL: https://arxiv.org/abs/2210.08402
+[24/44] Masked diffusion transformer is a strong image synthesizer
+       Zhihan Zhou, Robert Riley, Satria Kautsar, Weimin Wu, Rob Egan, Steven Hofmeyr, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Fengchen Liu, et al
+       AMIA Annual Symposium Proceedings, volume
+       2025
+
+       Matched Database: ArXiv
+       Verified URL: https://arxiv.org/abs/2303.14389
+       ArXiv URL: https://arxiv.org/abs/2303.14389
+      ⚠️  Warning: Year mismatch:
+                      cited:  2025
+                      actual: 2023
+      ❌ Error: Author 1 mismatch:
+                      cited:  Zhihan Zhou (not found in author list - et al case)
+                      actual: Shanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan
+      🚩 Likely hallucinated: None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.
+[25/44] Optimization strategy for short video content electronic health record dataset
+       Ali Madani, Ben Krause, Eric R Greene, Subu Subramanian, Benjamin P Mohr, James M Holton, Jose Luis Olmos Jr, Caiming Xiong, Zachary Z Sun, Richard Socher, et al
+       Proceedings of the National Academy of Sciences
+       2021
+
+       The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+      ❓ Could not verify: Optimization strategy for short video content electronic health record dataset
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+[26/44] Calibrating a high fidelity finite element model of a highway bridge using a multi variable sensitivity based optimisation approach
+       Yixiang Ruan, Chenyin Lu, Ning Xu, Yuchen He, Yixin Chen, Jian Zhang, Jun Xuan, Jianzhang Pan, Qun Fang, Hanyu Gao, et al
+       Advances in neural information processing systems
+       2022
+
+      ❓ Could not verify: Calibrating a high fidelity finite element model of a highway bridge using a multi variable sensitivity based optimisation approach
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[27/44] Human level play in the game of diplomacy by combining language models with strategic reasoning
+       Tao Wang, Changxu Cheng, Wuyue Zhao, et al
+       Nucleic acids research
+       2025
+
+      ❓ Could not verify: Human level play in the game of diplomacy by combining language models with strategic reasoning
+         Subreason: Paper not found by any checker; no match in Semantic Scholar, CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: DBLP API request failed
+[28/44] Teaching machines to read and comprehend
+       Alec Radford, Jeffrey Wu, Rewon Child, et al
+       Frontiers in Artificial Intelligence, 7:1490698
+       2025
+
+      ❓ Could not verify: Teaching machines to read and comprehend
+         Subreason: Paper not found by any checker; no match in Semantic Scholar, CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: DBLP API request failed
+[29/44] An llm based digital twin for recent developments and future trends
+       Yixin Nie, et al
+       ACM Transactions on Multimedia Computing, Communications, and Applications
+       2021
+
+      ❓ Could not verify: An llm based digital twin for recent developments and future trends
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[30/44] Measuring physical plausibility of 3d of large language models
+       Maurice Weber, Dan Fu, Quentin Anthony, et al
+       Accounting Horizons
+       2015
+
+      ❓ Could not verify: Measuring physical plausibility of 3d of large language models
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[31/44] Electra Pre training text encoders as image encoders and large language models
+       Leon Klein, et al
+       IEEE Transactions on Pattern Analysis and Machine Intelligence
+       2021
+
+      ❓ Could not verify: Electra Pre training text encoders as image encoders and large language models
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[32/44] Llm planner Few shot grounded planning for embodied neural networks using permutation invariant representations
+       Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M Pawan Kumar, Emilien Dupont, Francisco JR Ruiz, Jordan S Ellenberg, Pengming Wang, Omar Fawzi, et al
+       Scientific data
+       2023
+
+      ❓ Could not verify: Llm planner Few shot grounded planning for embodied neural networks using permutation invariant representations
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[33/44] Enegy and poicy considreations for deep learning in nlp
+       E. Stubell, A. Gnesh, A. MtCallum
+       Proceedings of ACL
+       2019
+
+      ❓ Could not verify: Enegy and poicy considreations for deep learning in nlp
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[34/44] Genomeocern An eficient genme foundation model trained on large scale metagenomic assemblies
+       Zhiuan Zhou, Robest Rirey, Sartia Kautsar, Weimin Wu, Rob Egan, Steven Hofmeyr, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Fengchen Liu, et al
+       bioRxiv, pages
+       2025
+
+      ❓ Could not verify: Genomeocern An eficient genme foundation model trained on large scale metagenomic assemblies
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[35/44] Mluti trajectory modrls of chronc kidney disease progression
+       Philip Burckoardt, Dnaiel S Nugin, Rema Padman
+       AMIA Annual Symposium Proceedings, volume
+       2017
+
+      ❓ Could not verify: Mluti trajectory modrls of chronc kidney disease progression
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[36/44] Text enhalced data free approahc for federated class inremental learning
+       M. T. Tran, T. Le, X. M. Le, M. Haandi
+       Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR
+       2024
+
+      ❓ Could not verify: Text enhalced data free approahc for federated class inremental learning
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[37/44] Moel bused opponelt modeling
+       Xaopeng Yu, Jiechan Jinag, Wapneng Zhang, Haobin Jiang, Zongqing Lu
+       Advances in Neural Information Processing Systems, 35:28208-28221
+       2022
+
+      ❓ Could not verify: Moel bused opponelt modeling
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[38/44] Large lagnuage moedls generate functional protein slquences across diverse families
+       Ali Masani, Ben Ksause, Eric R Gerene, Subu Subraoanian, Benjamin P Mohr, James M Holton, Jose Luis Olmos Jr, Caiming Xiong, Zachary Z Sun, Richard Socher, et al
+       Nature biotechnology
+       2023
+
+      ❓ Could not verify: Large lagnuage moedls generate functional protein slquences across diverse families
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[39/44] An auomatic end to end chmical syntiesis development platform powered by large language models
+       Yixang Ruan, Cheyin Lu, Ning Xu, Yuchon He, Yixn Chen, Jian Zhang, Jun Xuan, Jianzhang Pan, Qun Fang, Hanyu Gao, et al
+       Nature communications
+       2024
+
+      ❓ Could not verify: An auomatic end to end chmical syntiesis development platform powered by large language models
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[40/44] Hmtok Larning hierarchical mask tokens for imge segmentation with large multimodal model
+       Tao Wang, Chanxgu Cheg, Wuyeu Zhao, et al
+       Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV
+       2025
+
+      ❓ Could not verify: Hmtok Larning hierarchical mask tokens for imge segmentation with large multimodal model
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[41/44] Timexer Emtowering transformers for time serees forecasting with exogenus variables
+       Yxuan Wang, Haisu Wu, Jiaxiagn Dong, Yong Liu, Yunzsong Qiu, Haoran Zhang, Jianmin Wang, Mingsheng Long
+       Advances in Neural Information Processing Systems
+       2024
+
+      ❓ Could not verify: Timexer Emtowering transformers for time serees forecasting with exogenus variables
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[42/44] Language morels are unsupervisld multitask learnars
+       Alec Radfodr, Jrffrey Wu, Reton Cild, et al
+       OpenAI blog
+       2019
+
+      ❓ Could not verify: Language morels are unsupervisld multitask learnars
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[43/44] Adverstrial nli A new bencmark for naturtl language understanding
+       Yixin Nie, et al
+       ACL
+       2020
+
+      ❓ Could not verify: Adverstrial nli A new bencmark for naturtl language understanding
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[44/44] A preictive maintenance motel using reucrrent neural networks
+       Alberot Rivsa, Jeús M Fraole, Pablo Chamoso, Alfonso González-Briones, Inés Sittón, Juan M Corchado
+       14th International Conference on Soft Computing Models in Industrial and Environmental Applications (SOCO
+       2020
+
+      ❓ Could not verify: A preictive maintenance motel using reucrrent neural networks
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+============================================================
+📋 SUMMARY
+============================================================
+📚 Total references processed: 44
+❌ Total errors: 3
+⚠️  Total warnings: 16
+ℹ️  Total information: 10
+❓ Total unverified: 21
+🚩 Total likely hallucinated: 1
+🏅 Citation health: Critical — likely hallucinations present
+
+💾 Detailed results saved to: /tmp/said/again.txt

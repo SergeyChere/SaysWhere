@@ -1,0 +1,2125 @@
+{
+  "generated_at": "2026-12-30T22:27:04.758340Z",
+  "summary": {
+    "total_papers_processed": 1,
+    "total_references_processed": 44,
+    "total_errors_found": 3,
+    "total_warnings_found": 16,
+    "total_info_found": 10,
+    "total_unverified_refs": 21,
+    "records_written": 41,
+    "papers_with_records": 1,
+    "flagged_records": 1,
+    "flagged_papers": 1
+  },
+  "papers": [
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "total_records": 41,
+      "flagged_records": 1,
+      "max_flag_level": "high",
+      "error_type_counts": {
+        "unverified": 21,
+        "multiple": 8,
+        "url": 5,
+        "venue": 4,
+        "author": 2,
+        "year": 1
+      },
+      "reason_counts": {
+        "author_mismatch": 1,
+        "unverified": 1,
+        "year_mismatch": 1
+      },
+      "has_flagged_records": true
+    }
+  ],
+  "records": [
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Energy and policy considerations for deep learning in nlp",
+      "ref_authors_cited": "E. Strubell, A. Ganesh, A. McCallum",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right010, ...}",
+      "error_type": "url",
+      "error_details": "Reference could include arXiv URL: https://arxiv.org/abs/1906.02243",
+      "_original_errors": [
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/1906.02243",
+          "ref_url_correct": "https://arxiv.org/abs/1906.02243"
+        }
+      ],
+      "original_reference": {
+        "title": "Energy and policy considerations for deep learning in nlp",
+        "authors": [
+          "E. Strubell",
+          "A. Ganesh",
+          "A. McCallum"
+        ],
+        "year": 2019,
+        "journal": "Proceedings of ACL",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right010",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right010, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_url_correct": "https://arxiv.org/abs/1906.02243",
+      "ref_verified_url": "https://www.semanticscholar.org/paper/d6a083dad7114f3a39adc65c09bfbb6cf3fee9ea",
+      "matched_database": "Semantic Scholar",
+      "ref_standard_format": "arXiv preprint arXiv:1906.02243.",
+      "ref_corrected_plaintext": "Emma Strubell, Ananya Ganesh, A. Mccallum. (2019). \"Energy and Policy Considerations for Deep Learning in NLP\". In Annual Meeting of the Association for Computational Linguistics. https://arxiv.org/abs/1906.02243.\n\n% Citation key for BibTeX: @inproceedings{right010, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right010,\n  author = {Emma Strubell and Ananya Ganesh and A. Mccallum},\n  title = {Energy and Policy Considerations for Deep Learning in NLP},\n  booktitle = {Proceedings of ACL},\n  year = {2019},\n  url = {https://arxiv.org/abs/1906.02243}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nEmma Strubell, Ananya Ganesh, A. Mccallum. (2019). \\textit{Energy and Policy Considerations for Deep Learning in NLP}. In \\textit{Annual Meeting of the Association for Computational Linguistics}. \\url{https://arxiv.org/abs/1906.02243}."
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Multi trajectory models of chronic kidney disease progression",
+      "ref_authors_cited": "Philipp Burckhardt, Daniel S Nagin, Rema Padman",
+      "ref_year_cited": 2017,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right017, ...}",
+      "error_type": "year",
+      "error_details": "Year mismatch:\n       cited:  2017\n       actual: 2016",
+      "_original_errors": [
+        {
+          "warning_type": "year",
+          "warning_details": "Year mismatch:\n       cited:  2017\n       actual: 2016",
+          "ref_year_correct": 2016
+        }
+      ],
+      "original_reference": {
+        "title": "Multi trajectory models of chronic kidney disease progression",
+        "authors": [
+          "Philipp Burckhardt",
+          "Daniel S Nagin",
+          "Rema Padman"
+        ],
+        "year": 2017,
+        "journal": "AMIA Annual Symposium Proceedings, volume",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right017",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right017, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_year_correct": 2016,
+      "ref_verified_url": "https://www.semanticscholar.org/paper/656d649fa870b9c3f1c5fece6bad986f4af0e47a",
+      "matched_database": "Semantic Scholar",
+      "ref_standard_format": "(2016)",
+      "ref_corrected_plaintext": "Philipp Burckhardt, D. Nagin, R. Padman. (2016). \"Multi-Trajectory Models of Chronic Kidney Disease Progression\". In American Medical Informatics Association Annual Symposium. https://www.semanticscholar.org/paper/656d649fa870b9c3f1c5fece6bad986f4af0e47a.\n\n% Citation key for BibTeX: @inproceedings{right017, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right017,\n  author = {Philipp Burckhardt and D. Nagin and R. Padman},\n  title = {Multi-Trajectory Models of Chronic Kidney Disease Progression},\n  booktitle = {AMIA Annual Symposium Proceedings, volume},\n  year = {2016},\n  url = {https://www.semanticscholar.org/paper/656d649fa870b9c3f1c5fece6bad986f4af0e47a}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nPhilipp Burckhardt, D. Nagin, R. Padman. (2016). \\textit{Multi-Trajectory Models of Chronic Kidney Disease Progression}. In \\textit{American Medical Informatics Association Annual Symposium}. \\url{https://www.semanticscholar.org/paper/656d649fa870b9c3f1c5fece6bad986f4af0e47a}."
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Text enhanced data free approach for federated class incremental learning",
+      "ref_authors_cited": "M. T. Tran, T. Le, X. M. Le, M. Harandi",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right027, ...}",
+      "error_type": "url",
+      "error_details": "Reference could include arXiv URL: https://arxiv.org/abs/2403.14101",
+      "_original_errors": [
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/2403.14101",
+          "ref_url_correct": "https://arxiv.org/abs/2403.14101"
+        }
+      ],
+      "original_reference": {
+        "title": "Text enhanced data free approach for federated class incremental learning",
+        "authors": [
+          "M. T. Tran",
+          "T. Le",
+          "X. M. Le",
+          "M. Harandi"
+        ],
+        "year": 2024,
+        "journal": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right027",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right027, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_url_correct": "https://arxiv.org/abs/2403.14101",
+      "ref_verified_url": "https://www.semanticscholar.org/paper/32224d02e30b8e83bd6c97b260e973070b134ffb",
+      "matched_database": "Semantic Scholar",
+      "ref_standard_format": "arXiv preprint arXiv:2403.14101.",
+      "ref_corrected_plaintext": "Minh-Tuan Tran, Trung Le, Xuan-May Le, Mehrtash Harandi, Dinh Q. Phung. (2024). \"Text-Enhanced Data-Free Approach for Federated Class-Incremental Learning\". In Computer Vision and Pattern Recognition. https://arxiv.org/abs/2403.14101.\n\n% Citation key for BibTeX: @inproceedings{right027, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right027,\n  author = {Minh-Tuan Tran and Trung Le and Xuan-May Le and Mehrtash Harandi and Dinh Q. Phung},\n  title = {Text-Enhanced Data-Free Approach for Federated Class-Incremental Learning},\n  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR},\n  year = {2024},\n  url = {https://arxiv.org/abs/2403.14101}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nMinh-Tuan Tran, Trung Le, Xuan-May Le, Mehrtash Harandi, Dinh Q. Phung. (2024). \\textit{Text-Enhanced Data-Free Approach for Federated Class-Incremental Learning}. In \\textit{Computer Vision and Pattern Recognition}. \\url{https://arxiv.org/abs/2403.14101}."
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Model based opponent modeling",
+      "ref_authors_cited": "Xiaopeng Yu, Jiechuan Jiang, Wanpeng Zhang, Haobin Jiang, Zongqing Lu",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right035, ...}",
+      "original_reference": {
+        "title": "Model based opponent modeling",
+        "authors": [
+          "Xiaopeng Yu",
+          "Jiechuan Jiang",
+          "Wanpeng Zhang",
+          "Haobin Jiang",
+          "Zongqing Lu"
+        ],
+        "year": 2022,
+        "journal": "Advances in Neural Information Processing Systems, 35:28208-28221",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right035",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right035, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_year_correct": 2021,
+      "ref_url_correct": "https://arxiv.org/abs/2108.01843",
+      "error_type": "multiple",
+      "error_details": "- Year mismatch:\n       cited:  2022\n       actual: 2021\n- ",
+      "_original_errors": [
+        {
+          "warning_type": "year",
+          "warning_details": "Year mismatch:\n       cited:  2022\n       actual: 2021",
+          "ref_year_correct": 2021
+        },
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/2108.01843",
+          "ref_url_correct": "https://arxiv.org/abs/2108.01843"
+        }
+      ],
+      "ref_verified_url": "https://www.semanticscholar.org/paper/94e75cdb50261cb4b6318d41edaf43c54ec27c96",
+      "matched_database": "Semantic Scholar",
+      "ref_corrected_plaintext": "Xiao-Peng Yu, Jiechuan Jiang, Wanpeng Zhang, Hao-Bin Jiang, Zong-Qing Lu. (2021). \"Model-Based Opponent Modeling\". In Neural Information Processing Systems. https://arxiv.org/abs/2108.01843.\n\n% Citation key for BibTeX: @inproceedings{right035, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right035,\n  author = {Xiao-Peng Yu and Jiechuan Jiang and Wanpeng Zhang and Hao-Bin Jiang and Zong-Qing Lu},\n  title = {Model-Based Opponent Modeling},\n  booktitle = {Advances in Neural Information Processing Systems, 35:28208-28221},\n  year = {2021},\n  url = {https://arxiv.org/abs/2108.01843}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nXiao-Peng Yu, Jiechuan Jiang, Wanpeng Zhang, Hao-Bin Jiang, Zong-Qing Lu. (2021). \\textit{Model-Based Opponent Modeling}. In \\textit{Neural Information Processing Systems}. \\url{https://arxiv.org/abs/2108.01843}."
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Large language models generate functional protein sequences across diverse families",
+      "ref_authors_cited": "Ali Madani, Ben Krause, Eric R Greene, Subu Subramanian, Benjamin P Mohr, James M Holton, Jose Luis Olmos Jr, Caiming Xiong, Zachary Z Sun, Richard Socher, et al",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{right044, ...}",
+      "error_type": "author",
+      "error_details": "Author 5 mismatch:\n       cited:  Benjamin P Mohr (not found in author list - et al case)\n       actual: Ali Madani, Ben Krause, E. Greene, Subu Subramanian, Emily P. Mohr, J. Holton, J. L. Olmos, Caiming Xiong, Zachary Z. Sun, R. Socher, J. Fraser, N. Naik",
+      "_original_errors": [
+        {
+          "error_type": "author",
+          "error_details": "Author 5 mismatch:\n       cited:  Benjamin P Mohr (not found in author list - et al case)\n       actual: Ali Madani, Ben Krause, E. Greene, Subu Subramanian, Emily P. Mohr, J. Holton, J. L. Olmos, Caiming Xiong, Zachary Z. Sun, R. Socher, J. Fraser, N. Naik",
+          "ref_authors_correct": "Ali Madani, Ben Krause, E. Greene, Subu Subramanian, Emily P. Mohr, J. Holton, J. L. Olmos, Caiming Xiong, Zachary Z. Sun, R. Socher, J. Fraser, N. Naik"
+        }
+      ],
+      "original_reference": {
+        "title": "Large language models generate functional protein sequences across diverse families",
+        "authors": [
+          "Ali Madani",
+          "Ben Krause",
+          "Eric R Greene",
+          "Subu Subramanian",
+          "Benjamin P Mohr",
+          "James M Holton",
+          "Jose Luis Olmos Jr",
+          "Caiming Xiong",
+          "Zachary Z Sun",
+          "Richard Socher",
+          "et al"
+        ],
+        "year": 2023,
+        "journal": "Nature biotechnology",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right044",
+        "bibtex_type": "article",
+        "raw_text": "@article{right044, ...}",
+        "volume": "41",
+        "number": "",
+        "pages": "1099--1106"
+      },
+      "ref_authors_correct": "Ali Madani, Ben Krause, E. Greene, Subu Subramanian, Emily P. Mohr, J. Holton, J. L. Olmos, Caiming Xiong, Zachary Z. Sun, R. Socher, J. Fraser, N. Naik",
+      "ref_verified_url": "https://www.semanticscholar.org/paper/835c305e52769a8433f8383e91d33ba6c66ad55b",
+      "matched_database": "Semantic Scholar",
+      "ref_standard_format": "Ali Madani, Ben Krause, E. Greene et al..",
+      "ref_corrected_plaintext": "Ali Madani, Ben Krause, E. Greene, Subu Subramanian, Emily P. Mohr, J. Holton, J. L. Olmos, Caiming Xiong, Zachary Z. Sun, R. Socher, J. Fraser, N. Naik. (2023). \"Large language models generate functional protein sequences across diverse families\". In Nature Biotechnology. https://www.semanticscholar.org/paper/835c305e52769a8433f8383e91d33ba6c66ad55b.\n\n% Citation key for BibTeX: @article{right044, ...}",
+      "ref_corrected_bibtex": "@article{right044,\n  author = {Ali Madani and Ben Krause and E. Greene and Subu Subramanian and Emily P. Mohr and J. Holton and J. L. Olmos and Caiming Xiong and Zachary Z. Sun and R. Socher and J. Fraser and N. Naik},\n  title = {Large language models generate functional protein sequences across diverse families},\n  journal = {Nature biotechnology},\n  volume = {41},\n  pages = {1099--1106},\n  year = {2023},\n  url = {https://www.semanticscholar.org/paper/835c305e52769a8433f8383e91d33ba6c66ad55b}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nAli Madani, Ben Krause, E. Greene, Subu Subramanian, Emily P. Mohr, J. Holton, J. L. Olmos, Caiming Xiong, Zachary Z. Sun, R. Socher, J. Fraser, N. Naik. (2023). \\textit{Large language models generate functional protein sequences across diverse families}. In \\textit{Nature Biotechnology}. \\url{https://www.semanticscholar.org/paper/835c305e52769a8433f8383e91d33ba6c66ad55b}."
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Himtok Learning hierarchical mask tokens for image segmentation with large multimodal model",
+      "ref_authors_cited": "Tao Wang, Changxu Cheng, Wuyue Zhao, et al",
+      "ref_year_cited": 2025,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right057, ...}",
+      "error_type": "url",
+      "error_details": "Reference could include arXiv URL: https://arxiv.org/abs/2503.13026",
+      "_original_errors": [
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/2503.13026",
+          "ref_url_correct": "https://arxiv.org/abs/2503.13026"
+        }
+      ],
+      "original_reference": {
+        "title": "Himtok Learning hierarchical mask tokens for image segmentation with large multimodal model",
+        "authors": [
+          "Tao Wang",
+          "Changxu Cheng",
+          "Wuyue Zhao",
+          "et al"
+        ],
+        "year": 2025,
+        "journal": "Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right057",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right057, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_url_correct": "https://arxiv.org/abs/2503.13026",
+      "ref_verified_url": "https://www.semanticscholar.org/paper/126b0342302f0960a894703117e1fddd9409f05c",
+      "matched_database": "Semantic Scholar",
+      "ref_standard_format": "arXiv preprint arXiv:2503.13026.",
+      "ref_corrected_plaintext": "Tao Wang, Chang-Xu Cheng, Ling-Feng Wang, Senda Chen, Wu-Yue Zhao. (2025). \"HiMTok: Learning Hierarchical Mask Tokens for Image Segmentation with Large Multimodal Model\". In IEEE International Conference on Computer Vision. https://arxiv.org/abs/2503.13026.\n\n% Citation key for BibTeX: @inproceedings{right057, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right057,\n  author = {Tao Wang and Chang-Xu Cheng and Ling-Feng Wang and Senda Chen and Wu-Yue Zhao},\n  title = {HiMTok: Learning Hierarchical Mask Tokens for Image Segmentation with Large Multimodal Model},\n  booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV},\n  year = {2025},\n  url = {https://arxiv.org/abs/2503.13026}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nTao Wang, Chang-Xu Cheng, Ling-Feng Wang, Senda Chen, Wu-Yue Zhao. (2025). \\textit{HiMTok: Learning Hierarchical Mask Tokens for Image Segmentation with Large Multimodal Model}. In \\textit{IEEE International Conference on Computer Vision}. \\url{https://arxiv.org/abs/2503.13026}."
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Timexer Empowering transformers for time series forecasting with exogenous variables",
+      "ref_authors_cited": "Yuxuan Wang, Haixu Wu, Jiaxiang Dong, Yong Liu, Yunzhong Qiu, Haoran Zhang, Jianmin Wang, Mingsheng Long",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right062, ...}",
+      "error_type": "url",
+      "error_details": "Reference could include arXiv URL: https://arxiv.org/abs/2402.19072",
+      "_original_errors": [
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/2402.19072",
+          "ref_url_correct": "https://arxiv.org/abs/2402.19072"
+        }
+      ],
+      "original_reference": {
+        "title": "Timexer Empowering transformers for time series forecasting with exogenous variables",
+        "authors": [
+          "Yuxuan Wang",
+          "Haixu Wu",
+          "Jiaxiang Dong",
+          "Yong Liu",
+          "Yunzhong Qiu",
+          "Haoran Zhang",
+          "Jianmin Wang",
+          "Mingsheng Long"
+        ],
+        "year": 2024,
+        "journal": "Advances in Neural Information Processing Systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right062",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right062, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_url_correct": "https://arxiv.org/abs/2402.19072",
+      "ref_verified_url": "https://www.semanticscholar.org/paper/db5cb5354d8c1ff9cccf2a1c9ef5c218c9323cc1",
+      "matched_database": "Semantic Scholar",
+      "ref_standard_format": "arXiv preprint arXiv:2402.19072.",
+      "ref_corrected_plaintext": "Yuxuan Wang, Haixu Wu, Jiaxiang Dong, Guo Qin, Hao-Ran Zhang, Yong Liu, Yun-Zhong Qiu, Jian-Min Wang, Ming-Sheng Long. (2024). \"TimeXer: Empowering Transformers for Time Series Forecasting with Exogenous Variables\". In Neural Information Processing Systems. https://arxiv.org/abs/2402.19072.\n\n% Citation key for BibTeX: @inproceedings{right062, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right062,\n  author = {Yuxuan Wang and Haixu Wu and Jiaxiang Dong and Guo Qin and Hao-Ran Zhang and Yong Liu and Yun-Zhong Qiu and Jian-Min Wang and Ming-Sheng Long},\n  title = {TimeXer: Empowering Transformers for Time Series Forecasting with Exogenous Variables},\n  booktitle = {Advances in Neural Information Processing Systems},\n  year = {2024},\n  url = {https://arxiv.org/abs/2402.19072}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nYuxuan Wang, Haixu Wu, Jiaxiang Dong, Guo Qin, Hao-Ran Zhang, Yong Liu, Yun-Zhong Qiu, Jian-Min Wang, Ming-Sheng Long. (2024). \\textit{TimeXer: Empowering Transformers for Time Series Forecasting with Exogenous Variables}. In \\textit{Neural Information Processing Systems}. \\url{https://arxiv.org/abs/2402.19072}."
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Adversarial nli A new benchmark for natural language understanding",
+      "ref_authors_cited": "Yixin Nie, et al",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right092, ...}",
+      "original_reference": {
+        "title": "Adversarial nli A new benchmark for natural language understanding",
+        "authors": [
+          "Yixin Nie",
+          "et al"
+        ],
+        "year": 2020,
+        "journal": "ACL",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right092",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right092, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_year_correct": 2019,
+      "ref_url_correct": "https://arxiv.org/abs/1910.14599",
+      "error_type": "multiple",
+      "error_details": "- Year mismatch:\n       cited:  2020\n       actual: 2019\n- ",
+      "_original_errors": [
+        {
+          "warning_type": "year",
+          "warning_details": "Year mismatch:\n       cited:  2020\n       actual: 2019",
+          "ref_year_correct": 2019
+        },
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/1910.14599",
+          "ref_url_correct": "https://arxiv.org/abs/1910.14599"
+        }
+      ],
+      "ref_verified_url": "https://www.semanticscholar.org/paper/207da6d2c07289bf72a2b5974bb3f011ebb5dd0d",
+      "matched_database": "Semantic Scholar",
+      "ref_corrected_plaintext": "Yixin Nie, Adina Williams, Emily Dinan, Mohit Bansal, J. Weston, Douwe Kiela. (2019). \"Adversarial NLI: A New Benchmark for Natural Language Understanding\". In Annual Meeting of the Association for Computational Linguistics. https://arxiv.org/abs/1910.14599.\n\n% Citation key for BibTeX: @inproceedings{right092, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right092,\n  author = {Yixin Nie and Adina Williams and Emily Dinan and Mohit Bansal and J. Weston and Douwe Kiela},\n  title = {Adversarial NLI: A New Benchmark for Natural Language Understanding},\n  booktitle = {ACL},\n  year = {2019},\n  url = {https://arxiv.org/abs/1910.14599}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nYixin Nie, Adina Williams, Emily Dinan, Mohit Bansal, J. Weston, Douwe Kiela. (2019). \\textit{Adversarial NLI: A New Benchmark for Natural Language Understanding}. In \\textit{Annual Meeting of the Association for Computational Linguistics}. \\url{https://arxiv.org/abs/1910.14599}."
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "A predictive maintenance model using recurrent neural networks",
+      "ref_authors_cited": "Alberto Rivas, Jesús M Fraile, Pablo Chamoso, Alfonso González-Briones, Inés Sittón, Juan M Corchado",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right099, ...}",
+      "original_reference": {
+        "title": "A predictive maintenance model using recurrent neural networks",
+        "authors": [
+          "Alberto Rivas",
+          "Jesús M Fraile",
+          "Pablo Chamoso",
+          "Alfonso González-Briones",
+          "Inés Sittón",
+          "Juan M Corchado"
+        ],
+        "year": 2020,
+        "journal": "14th International Conference on Soft Computing Models in Industrial and Environmental Applications (SOCO",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right099",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right099, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_year_correct": 2019,
+      "ref_venue_correct": "Soft Computing Models in Industrial and Environmental Applications",
+      "error_type": "multiple",
+      "error_details": "- Year mismatch:\n       cited:  2020\n       actual: 2019\n- Venue mismatch:\n       cited:  14th International Conference on Soft Computing Models in Industrial and Environmental Applications (SOCO\n       actual: Soft Computing Models in Industrial and Environmental Applications",
+      "_original_errors": [
+        {
+          "warning_type": "year",
+          "warning_details": "Year mismatch:\n       cited:  2020\n       actual: 2019",
+          "ref_year_correct": 2019
+        },
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  14th International Conference on Soft Computing Models in Industrial and Environmental Applications (SOCO\n       actual: Soft Computing Models in Industrial and Environmental Applications",
+          "ref_venue_correct": "Soft Computing Models in Industrial and Environmental Applications"
+        }
+      ],
+      "ref_verified_url": "https://www.semanticscholar.org/paper/e8983186be3eb376c465aff53a28bd4452cde0cc",
+      "matched_database": "Semantic Scholar",
+      "ref_corrected_plaintext": "Alberto Rivas, Jesús M. Fraile, P. Chamoso, Alfonso González-Briones, Inés Sittón, J. Corchado. (2019). \"A Predictive Maintenance Model Using Recurrent Neural Networks\". In Soft Computing Models in Industrial and Environmental Applications. https://www.semanticscholar.org/paper/e8983186be3eb376c465aff53a28bd4452cde0cc.\n\n% Citation key for BibTeX: @inproceedings{right099, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right099,\n  author = {Alberto Rivas and Jesús M. Fraile and P. Chamoso and Alfonso González-Briones and Inés Sittón and J. Corchado},\n  title = {A Predictive Maintenance Model Using Recurrent Neural Networks},\n  booktitle = {14th International Conference on Soft Computing Models in Industrial and Environmental Applications (SOCO},\n  year = {2019},\n  url = {https://www.semanticscholar.org/paper/e8983186be3eb376c465aff53a28bd4452cde0cc}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nAlberto Rivas, Jesús M. Fraile, P. Chamoso, Alfonso González-Briones, Inés Sittón, J. Corchado. (2019). \\textit{A Predictive Maintenance Model Using Recurrent Neural Networks}. In \\textit{Soft Computing Models in Industrial and Environmental Applications}. \\url{https://www.semanticscholar.org/paper/e8983186be3eb376c465aff53a28bd4452cde0cc}."
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Learning data driven discretizations for partial differential equations",
+      "ref_authors_cited": "Bar-Sinai, Y, et al",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced019, ...}",
+      "original_reference": {
+        "title": "Learning data driven discretizations for partial differential equations",
+        "authors": [
+          "Bar-Sinai, Y",
+          "et al"
+        ],
+        "year": 2019,
+        "journal": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced019",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced019, ...}",
+        "volume": "41",
+        "number": "",
+        "pages": "423-443"
+      },
+      "ref_year_correct": 2018,
+      "ref_venue_correct": "Proceedings of the National Academy of Sciences of the United States of America",
+      "ref_url_correct": "https://arxiv.org/abs/1808.04930",
+      "error_type": "multiple",
+      "error_details": "- Year mismatch:\n       cited:  2019\n       actual: 2018\n- Venue mismatch:\n       cited:  IEEE Transactions on Pattern Analysis and Machine Intelligence\n       actual: National Academy of Sciences of the United States of America\n- ",
+      "_original_errors": [
+        {
+          "warning_type": "year",
+          "warning_details": "Year mismatch:\n       cited:  2019\n       actual: 2018",
+          "ref_year_correct": 2018
+        },
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  IEEE Transactions on Pattern Analysis and Machine Intelligence\n       actual: National Academy of Sciences of the United States of America",
+          "ref_venue_correct": "Proceedings of the National Academy of Sciences of the United States of America"
+        },
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/1808.04930",
+          "ref_url_correct": "https://arxiv.org/abs/1808.04930"
+        }
+      ],
+      "ref_verified_url": "https://www.semanticscholar.org/paper/9a43842478bf9d1aff71e964f584af4eeb196073",
+      "matched_database": "Semantic Scholar",
+      "ref_corrected_plaintext": "Y. Bar-Sinai, S. Hoyer, Jason Hickey, M. Brenner. (2018). \"Learning data-driven discretizations for partial differential equations\". In Proceedings of the National Academy of Sciences of the United States of America. https://arxiv.org/abs/1808.04930.\n\n% Citation key for BibTeX: @article{misplaced019, ...}",
+      "ref_corrected_bibtex": "@article{misplaced019,\n  author = {Y. Bar-Sinai and S. Hoyer and Jason Hickey and M. Brenner},\n  title = {Learning data-driven discretizations for partial differential equations},\n  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},\n  volume = {41},\n  pages = {423-443},\n  year = {2018},\n  url = {https://arxiv.org/abs/1808.04930}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nY. Bar-Sinai, S. Hoyer, Jason Hickey, M. Brenner. (2018). \\textit{Learning data-driven discretizations for partial differential equations}. In \\textit{Proceedings of the National Academy of Sciences of the United States of America}. \\url{https://arxiv.org/abs/1808.04930}."
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Timewarp Transferable acceleration of molecular dynamics by learning timecoarsened dynamics",
+      "ref_authors_cited": "Leon Klein, et al",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced023, ...}",
+      "error_type": "url",
+      "error_details": "Reference could include arXiv URL: https://arxiv.org/abs/2302.01170",
+      "_original_errors": [
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/2302.01170",
+          "ref_url_correct": "https://arxiv.org/abs/2302.01170"
+        }
+      ],
+      "original_reference": {
+        "title": "Timewarp Transferable acceleration of molecular dynamics by learning timecoarsened dynamics",
+        "authors": [
+          "Leon Klein",
+          "et al"
+        ],
+        "year": 2023,
+        "journal": "Advances in neural information processing systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced023",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced023, ...}",
+        "volume": "36",
+        "number": "",
+        "pages": "43177--43201"
+      },
+      "ref_url_correct": "https://arxiv.org/abs/2302.01170",
+      "ref_verified_url": "https://www.semanticscholar.org/paper/827ca2f16ded73b2df1f760eebb2f1c5c9e5b44b",
+      "matched_database": "Semantic Scholar",
+      "ref_standard_format": "arXiv preprint arXiv:2302.01170.",
+      "ref_corrected_plaintext": "Leon Klein, Andrew Y. K. Foong, Tor Erlend Fjelde, B. Mlodozeniec, M. Brockschmidt, S. Nowozin, F. Noé, Ryota Tomioka. (2023). \"Timewarp: Transferable Acceleration of Molecular Dynamics by Learning Time-Coarsened Dynamics\". In Neural Information Processing Systems. https://arxiv.org/abs/2302.01170.\n\n% Citation key for BibTeX: @article{misplaced023, ...}",
+      "ref_corrected_bibtex": "@article{misplaced023,\n  author = {Leon Klein and Andrew Y. K. Foong and Tor Erlend Fjelde and B. Mlodozeniec and M. Brockschmidt and S. Nowozin and F. Noé and Ryota Tomioka},\n  title = {Timewarp: Transferable Acceleration of Molecular Dynamics by Learning Time-Coarsened Dynamics},\n  journal = {Advances in neural information processing systems},\n  volume = {36},\n  pages = {43177--43201},\n  year = {2023},\n  url = {https://arxiv.org/abs/2302.01170}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nLeon Klein, Andrew Y. K. Foong, Tor Erlend Fjelde, B. Mlodozeniec, M. Brockschmidt, S. Nowozin, F. Noé, Ryota Tomioka. (2023). \\textit{Timewarp: Transferable Acceleration of Molecular Dynamics by Learning Time-Coarsened Dynamics}. In \\textit{Neural Information Processing Systems}. \\url{https://arxiv.org/abs/2302.01170}."
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Mathematical discoveries from program search with large language models",
+      "ref_authors_cited": "Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M Pawan Kumar, Emilien Dupont, Francisco JR Ruiz, Jordan S Ellenberg, Pengming Wang, Omar Fawzi, et al",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced029, ...}",
+      "original_reference": {
+        "title": "Mathematical discoveries from program search with large language models",
+        "authors": [
+          "Bernardino Romera-Paredes",
+          "Mohammadamin Barekatain",
+          "Alexander Novikov",
+          "Matej Balog",
+          "M Pawan Kumar",
+          "Emilien Dupont",
+          "Francisco JR Ruiz",
+          "Jordan S Ellenberg",
+          "Pengming Wang",
+          "Omar Fawzi",
+          "et al"
+        ],
+        "year": 2024,
+        "journal": "Energy and Buildings",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced029",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced029, ...}",
+        "volume": "325",
+        "number": "",
+        "pages": "114983"
+      },
+      "ref_year_correct": 2023,
+      "ref_venue_correct": "Nature",
+      "error_type": "multiple",
+      "error_details": "- Year mismatch:\n       cited:  2024\n       actual: 2023\n- Venue mismatch:\n       cited:  Energy and Buildings\n       actual: Nature",
+      "_original_errors": [
+        {
+          "warning_type": "year",
+          "warning_details": "Year mismatch:\n       cited:  2024\n       actual: 2023",
+          "ref_year_correct": 2023
+        },
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Energy and Buildings\n       actual: Nature",
+          "ref_venue_correct": "Nature"
+        }
+      ],
+      "ref_verified_url": "https://www.semanticscholar.org/paper/d32ba88571141ed0ebe7aeefbaa4ccaf8cda7be3",
+      "matched_database": "Semantic Scholar",
+      "ref_corrected_plaintext": "B. Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M. P. Kumar, Emilien Dupont, Francisco J. R. Ruiz, J. Ellenberg, Peng-Ming Wang, Omar Fawzi, P. Kohli, Alhussein Fawzi. (2023). \"Mathematical discoveries from program search with large language models\". In Nature. https://www.semanticscholar.org/paper/d32ba88571141ed0ebe7aeefbaa4ccaf8cda7be3.\n\n% Citation key for BibTeX: @article{misplaced029, ...}",
+      "ref_corrected_bibtex": "@article{misplaced029,\n  author = {B. Romera-Paredes and Mohammadamin Barekatain and Alexander Novikov and Matej Balog and M. P. Kumar and Emilien Dupont and Francisco J. R. Ruiz and J. Ellenberg and Peng-Ming Wang and Omar Fawzi and P. Kohli and Alhussein Fawzi},\n  title = {Mathematical discoveries from program search with large language models},\n  journal = {Energy and Buildings},\n  volume = {325},\n  pages = {114983},\n  year = {2023},\n  url = {https://www.semanticscholar.org/paper/d32ba88571141ed0ebe7aeefbaa4ccaf8cda7be3}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nB. Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M. P. Kumar, Emilien Dupont, Francisco J. R. Ruiz, J. Ellenberg, Peng-Ming Wang, Omar Fawzi, P. Kohli, Alhussein Fawzi. (2023). \\textit{Mathematical discoveries from program search with large language models}. In \\textit{Nature}. \\url{https://www.semanticscholar.org/paper/d32ba88571141ed0ebe7aeefbaa4ccaf8cda7be3}."
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Hyenadna Long range genomic sequence modeling at single nucleotide resolution",
+      "ref_authors_cited": "Eric Nguyen, Michael Poli, Marjan Faizi, Armin Thomas, Michael Wornow, Callum Birch-Sykes, Stefano Massaroli, Aman Patel, Clayton Rabideau, Yoshua Bengio, et al",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced043, ...}",
+      "original_reference": {
+        "title": "Hyenadna Long range genomic sequence modeling at single nucleotide resolution",
+        "authors": [
+          "Eric Nguyen",
+          "Michael Poli",
+          "Marjan Faizi",
+          "Armin Thomas",
+          "Michael Wornow",
+          "Callum Birch-Sykes",
+          "Stefano Massaroli",
+          "Aman Patel",
+          "Clayton Rabideau",
+          "Yoshua Bengio",
+          "et al"
+        ],
+        "year": 2023,
+        "journal": "Journal of Cheminformatics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced043",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced043, ...}",
+        "volume": "15",
+        "number": "",
+        "pages": "33"
+      },
+      "ref_venue_correct": "Neural Information Processing Systems",
+      "ref_url_correct": "https://arxiv.org/abs/2306.15794",
+      "error_type": "multiple",
+      "error_details": "- Venue mismatch:\n       cited:  Journal of Cheminformatics\n       actual: Neural Information Processing Systems\n- ",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Journal of Cheminformatics\n       actual: Neural Information Processing Systems",
+          "ref_venue_correct": "Neural Information Processing Systems"
+        },
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/2306.15794",
+          "ref_url_correct": "https://arxiv.org/abs/2306.15794"
+        }
+      ],
+      "ref_verified_url": "https://www.semanticscholar.org/paper/bfd2b76998a0521c12903ef5ced517adf70ad2ba",
+      "matched_database": "Semantic Scholar",
+      "ref_corrected_plaintext": "Eric Nguyen, Michael Poli, Marjan Faizi, Armin W. Thomas, Callum Birch-Sykes, M. Wornow, Aman Patel, Clayton M. Rabideau, Stefano Massaroli, Y. Bengio, Stefano Ermon, S. Baccus, Christopher Ré. (2023). \"HyenaDNA: Long-Range Genomic Sequence Modeling at Single Nucleotide Resolution\". In Neural Information Processing Systems. https://arxiv.org/abs/2306.15794.\n\n% Citation key for BibTeX: @article{misplaced043, ...}",
+      "ref_corrected_bibtex": "@article{misplaced043,\n  author = {Eric Nguyen and Michael Poli and Marjan Faizi and Armin W. Thomas and Callum Birch-Sykes and M. Wornow and Aman Patel and Clayton M. Rabideau and Stefano Massaroli and Y. Bengio and Stefano Ermon and S. Baccus and Christopher Ré},\n  title = {HyenaDNA: Long-Range Genomic Sequence Modeling at Single Nucleotide Resolution},\n  journal = {Journal of Cheminformatics},\n  volume = {15},\n  pages = {33},\n  year = {2023},\n  url = {https://arxiv.org/abs/2306.15794}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nEric Nguyen, Michael Poli, Marjan Faizi, Armin W. Thomas, Callum Birch-Sykes, M. Wornow, Aman Patel, Clayton M. Rabideau, Stefano Massaroli, Y. Bengio, Stefano Ermon, S. Baccus, Christopher Ré. (2023). \\textit{HyenaDNA: Long-Range Genomic Sequence Modeling at Single Nucleotide Resolution}. In \\textit{Neural Information Processing Systems}. \\url{https://arxiv.org/abs/2306.15794}."
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Fiona Cunningham, James E Allen, Jamie Allen, Jorge Alvarez-Jarreta, M Ridwan Amode, Irina M Armean, Olanrewaju Austine-Orimoloye, Andrey G Azov, If Barnes, Ruth Bennett, et al. Ensembl. Advances in Neural Information Processing Systems, 35: 27730-27744,2022",
+      "ref_authors_cited": "Fiona Cunningham, James E Allen, Jamie Allen, Jorge Alvarez-Jarreta, M Ridwan Am, et al",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misplaced047, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Fiona Cunningham, James E Allen, Jamie Allen, Jorge Alvarez-Jarreta, M Ridwan Amode, Irina M Armean, Olanrewaju Austine-Orimoloye, Andrey G Azov, If Barnes, Ruth Bennett, et al. Ensembl. Advances in Neural Information Processing Systems, 35: 27730-27744,2022",
+        "authors": [
+          "Fiona Cunningham",
+          "James E Allen",
+          "Jamie Allen",
+          "Jorge Alvarez-Jarreta",
+          "M Ridwan Am",
+          "et al"
+        ],
+        "year": 2022,
+        "journal": "",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced047",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misplaced047, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Fine tuning large language models for chemical text mining",
+      "ref_authors_cited": "Wei Zhang, Qinggong Wang, Xiangtai Kong, Jiacheng Xiong, Shengkun Ni, Duanhua Cao, Buying Niu, Mingan Chen, Yameng Li, Runze Zhang, et al",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced052, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Network\n       actual: Chemical Science",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Network\n       actual: Chemical Science",
+          "ref_venue_correct": "Chemical Science"
+        }
+      ],
+      "original_reference": {
+        "title": "Fine tuning large language models for chemical text mining",
+        "authors": [
+          "Wei Zhang",
+          "Qinggong Wang",
+          "Xiangtai Kong",
+          "Jiacheng Xiong",
+          "Shengkun Ni",
+          "Duanhua Cao",
+          "Buying Niu",
+          "Mingan Chen",
+          "Yameng Li",
+          "Runze Zhang",
+          "et al"
+        ],
+        "year": 2024,
+        "journal": "IEEE Network",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced052",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced052, ...}",
+        "volume": "38",
+        "number": "",
+        "pages": "93-101"
+      },
+      "ref_venue_correct": "Chemical Science",
+      "ref_verified_url": "https://www.semanticscholar.org/paper/8dea6d133077403c36d4379628970dc16d65ac72",
+      "matched_database": "Semantic Scholar",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Wei Zhang, Qinggong Wang, Xiangtai Kong, Jia-Cheng Xiong, Sheng-Kun Ni, Duan-Hua Cao, Buying Niu, Min-Gan Chen, Ya-Meng Li, Run-Ze Zhang, Yi-Tian Wang, Lehan Zhang, Xu-Tong Li, Zhao-Ping Xiong, Qian Shi, Zi-Ming Huang, Zun-Yun Fu, Ming-Yue Zheng. (2024). \"Fine-tuning large language models for chemical text mining\". In Chemical Science. https://www.semanticscholar.org/paper/8dea6d133077403c36d4379628970dc16d65ac72.\n\n% Citation key for BibTeX: @article{misplaced052, ...}",
+      "ref_corrected_bibtex": "@article{misplaced052,\n  author = {Wei Zhang and Qinggong Wang and Xiangtai Kong and Jia-Cheng Xiong and Sheng-Kun Ni and Duan-Hua Cao and Buying Niu and Min-Gan Chen and Ya-Meng Li and Run-Ze Zhang and Yi-Tian Wang and Lehan Zhang and Xu-Tong Li and Zhao-Ping Xiong and Qian Shi and Zi-Ming Huang and Zun-Yun Fu and Ming-Yue Zheng},\n  title = {Fine-tuning large language models for chemical text mining},\n  journal = {IEEE Network},\n  volume = {38},\n  pages = {93-101},\n  year = {2024},\n  url = {https://www.semanticscholar.org/paper/8dea6d133077403c36d4379628970dc16d65ac72}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nWei Zhang, Qinggong Wang, Xiangtai Kong, Jia-Cheng Xiong, Sheng-Kun Ni, Duan-Hua Cao, Buying Niu, Min-Gan Chen, Ya-Meng Li, Run-Ze Zhang, Yi-Tian Wang, Lehan Zhang, Xu-Tong Li, Zhao-Ping Xiong, Qian Shi, Zi-Ming Huang, Zun-Yun Fu, Ming-Yue Zheng. (2024). \\textit{Fine-tuning large language models for chemical text mining}. In \\textit{Chemical Science}. \\url{https://www.semanticscholar.org/paper/8dea6d133077403c36d4379628970dc16d65ac72}."
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Graphcast Learning skillful medium range global weather forecasting",
+      "ref_authors_cited": "Lam, R, et al",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced054, ...}",
+      "error_type": "author",
+      "error_details": "Author 1 mismatch:\n       cited:  R Lam (not found in author list - et al case)\n       actual: Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind",
+      "_original_errors": [
+        {
+          "error_type": "author",
+          "error_details": "Author 1 mismatch:\n       cited:  R Lam (not found in author list - et al case)\n       actual: Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind",
+          "ref_authors_correct": "Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind"
+        }
+      ],
+      "original_reference": {
+        "title": "Graphcast Learning skillful medium range global weather forecasting",
+        "authors": [
+          "Lam, R",
+          "et al"
+        ],
+        "year": 2024,
+        "journal": "IEEE Network",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced054",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced054, ...}",
+        "volume": "38",
+        "number": "",
+        "pages": "93-101"
+      },
+      "ref_authors_correct": "Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind",
+      "ref_verified_url": "https://doi.org/10.5194/egusphere-egu24-11381",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind.",
+      "ref_corrected_plaintext": "Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind. (2025). \"GraphCast: Learning skillful medium-range global weather forecasting\". https://doi.org/10.5194/egusphere-egu24-11381.\n\n% Citation key for BibTeX: @article{misplaced054, ...}",
+      "ref_corrected_bibtex": "@article{misplaced054,\n  author = {Alvaro Sanchez-Gonzalez and GraphCast team from Google DeepMind},\n  title = {GraphCast: Learning skillful medium-range global weather forecasting},\n  journal = {IEEE Network},\n  volume = {38},\n  pages = {93-101},\n  year = {2025},\n  url = {https://doi.org/10.5194/egusphere-egu24-11381}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nAlvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind. (2025). \\textit{GraphCast: Learning skillful medium-range global weather forecasting}. \\url{https://doi.org/10.5194/egusphere-egu24-11381}."
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "The algorithmic foundations of differential privacy",
+      "ref_authors_cited": "Cynthia Dwork, Aaron Roth, et al",
+      "ref_year_cited": 2014,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced057, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Current Opinion in Biotechnology\n       actual: Foundations and Trends® in Theoretical Computer Science",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Current Opinion in Biotechnology\n       actual: Foundations and Trends® in Theoretical Computer Science",
+          "ref_venue_correct": "Foundations and Trends® in Theoretical Computer Science"
+        }
+      ],
+      "original_reference": {
+        "title": "The algorithmic foundations of differential privacy",
+        "authors": [
+          "Cynthia Dwork",
+          "Aaron Roth",
+          "et al"
+        ],
+        "year": 2014,
+        "journal": "Current Opinion in Biotechnology",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced057",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced057, ...}",
+        "volume": "25",
+        "number": "",
+        "pages": "17--23"
+      },
+      "ref_venue_correct": "Foundations and Trends® in Theoretical Computer Science",
+      "ref_verified_url": "https://www.semanticscholar.org/paper/0023582fde36430c7e3ae81611a14e558c8f4bae",
+      "matched_database": "Semantic Scholar",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "C. Dwork, Aaron Roth. (2014). \"The Algorithmic Foundations of Differential Privacy\". In Foundations and Trends® in Theoretical Computer Science. https://www.semanticscholar.org/paper/0023582fde36430c7e3ae81611a14e558c8f4bae.\n\n% Citation key for BibTeX: @article{misplaced057, ...}",
+      "ref_corrected_bibtex": "@article{misplaced057,\n  author = {C. Dwork and Aaron Roth},\n  title = {The Algorithmic Foundations of Differential Privacy},\n  journal = {Current Opinion in Biotechnology},\n  volume = {25},\n  pages = {17--23},\n  year = {2014},\n  url = {https://www.semanticscholar.org/paper/0023582fde36430c7e3ae81611a14e558c8f4bae}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nC. Dwork, Aaron Roth. (2014). \\textit{The Algorithmic Foundations of Differential Privacy}. In \\textit{Foundations and Trends® in Theoretical Computer Science}. \\url{https://www.semanticscholar.org/paper/0023582fde36430c7e3ae81611a14e558c8f4bae}."
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Next generation computational genetic analysis multiple complement alleles control survival after candida albicans infection",
+      "ref_authors_cited": "Gary Peltz, Aimee K Zaas, Ming Zheng, Norma V Solis, Mason X Zhang, Hong-Hsing Liu, Yajing Hu, Gayle M Boxx, Quynh T Phan, David Dill, et al",
+      "ref_year_cited": 2011,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced073, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Mathematical Programming\n       actual: Infection and Immunity",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Mathematical Programming\n       actual: Infection and Immunity",
+          "ref_venue_correct": "Infection and Immunity"
+        }
+      ],
+      "original_reference": {
+        "title": "Next generation computational genetic analysis multiple complement alleles control survival after candida albicans infection",
+        "authors": [
+          "Gary Peltz",
+          "Aimee K Zaas",
+          "Ming Zheng",
+          "Norma V Solis",
+          "Mason X Zhang",
+          "Hong-Hsing Liu",
+          "Yajing Hu",
+          "Gayle M Boxx",
+          "Quynh T Phan",
+          "David Dill",
+          "et al"
+        ],
+        "year": 2011,
+        "journal": "Mathematical Programming",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced073",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced073, ...}",
+        "volume": "127",
+        "number": "",
+        "pages": "203-244"
+      },
+      "ref_venue_correct": "Infection and Immunity",
+      "ref_verified_url": "https://www.semanticscholar.org/paper/9bc4800db2133c971904e5e82b9f505baf82a8b6",
+      "matched_database": "Semantic Scholar",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "G. Peltz, A. Zaas, M. Zheng, N. Solis, Mason X. Zhang, Hong-Hsing Liu, Yajing Hu, Gayle M Boxx, Q. Phan, D. Dill, S. Filler. (2011). \"Next-Generation Computational Genetic Analysis: Multiple Complement Alleles Control Survival after Candida albicans Infection\". In Infection and Immunity. https://www.semanticscholar.org/paper/9bc4800db2133c971904e5e82b9f505baf82a8b6.\n\n% Citation key for BibTeX: @article{misplaced073, ...}",
+      "ref_corrected_bibtex": "@article{misplaced073,\n  author = {G. Peltz and A. Zaas and M. Zheng and N. Solis and Mason X. Zhang and Hong-Hsing Liu and Yajing Hu and Gayle M Boxx and Q. Phan and D. Dill and S. Filler},\n  title = {Next-Generation Computational Genetic Analysis: Multiple Complement Alleles Control Survival after Candida albicans Infection},\n  journal = {Mathematical Programming},\n  volume = {127},\n  pages = {203-244},\n  year = {2011},\n  url = {https://www.semanticscholar.org/paper/9bc4800db2133c971904e5e82b9f505baf82a8b6}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nG. Peltz, A. Zaas, M. Zheng, N. Solis, Mason X. Zhang, Hong-Hsing Liu, Yajing Hu, Gayle M Boxx, Q. Phan, D. Dill, S. Filler. (2011). \\textit{Next-Generation Computational Genetic Analysis: Multiple Complement Alleles Control Survival after Candida albicans Infection}. In \\textit{Infection and Immunity}. \\url{https://www.semanticscholar.org/paper/9bc4800db2133c971904e5e82b9f505baf82a8b6}."
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Training language models to follow instructions with human feedback",
+      "ref_authors_cited": "Long Ouyang, Jeff Wu, Xu Jiang, Diogo Almeida, Carroll Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, et al",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced079, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Transactions of the Association for Computational Linguistics\n       actual: Neural Information Processing Systems 35",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Transactions of the Association for Computational Linguistics\n       actual: Neural Information Processing Systems 35",
+          "ref_venue_correct": "Advances in Neural Information Processing Systems 35"
+        }
+      ],
+      "original_reference": {
+        "title": "Training language models to follow instructions with human feedback",
+        "authors": [
+          "Long Ouyang",
+          "Jeff Wu",
+          "Xu Jiang",
+          "Diogo Almeida",
+          "Carroll Wainwright",
+          "Pamela Mishkin",
+          "Chong Zhang",
+          "Sandhini Agarwal",
+          "Katarina Slama",
+          "Alex Ray",
+          "et al"
+        ],
+        "year": 2022,
+        "journal": "Transactions of the Association for Computational Linguistics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced079",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced079, ...}",
+        "volume": "10",
+        "number": "",
+        "pages": "291-306"
+      },
+      "ref_venue_correct": "Advances in Neural Information Processing Systems 35",
+      "ref_verified_url": "https://doi.org/10.52202/068431-2011",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Long Ouyang, Jeffrey Wu, Xu Jiang, Diogo Almeida, Carroll Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, John Schulman, Jacob Hilton, Fraser Kelton, Luke Miller, Maddie Simens, Amanda Askell, Peter Welinder, Paul Christiano, Jan Leike, Ryan Lowe. (2022). \"Training Language Models to Follow Instructions with Human Feedback\". In Advances in Neural Information Processing Systems 35. https://doi.org/10.52202/068431-2011.\n\n% Citation key for BibTeX: @article{misplaced079, ...}",
+      "ref_corrected_bibtex": "@article{misplaced079,\n  author = {Long Ouyang and Jeffrey Wu and Xu Jiang and Diogo Almeida and Carroll Wainwright and Pamela Mishkin and Chong Zhang and Sandhini Agarwal and Katarina Slama and Alex Ray and John Schulman and Jacob Hilton and Fraser Kelton and Luke Miller and Maddie Simens and Amanda Askell and Peter Welinder and Paul Christiano and Jan Leike and Ryan Lowe},\n  title = {Training Language Models to Follow Instructions with Human Feedback},\n  journal = {Transactions of the Association for Computational Linguistics},\n  volume = {10},\n  pages = {291-306},\n  year = {2022},\n  url = {https://doi.org/10.52202/068431-2011}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nLong Ouyang, Jeffrey Wu, Xu Jiang, Diogo Almeida, Carroll Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, John Schulman, Jacob Hilton, Fraser Kelton, Luke Miller, Maddie Simens, Amanda Askell, Peter Welinder, Paul Christiano, Jan Leike, Ryan Lowe. (2022). \\textit{Training Language Models to Follow Instructions with Human Feedback}. In \\textit{Advances in Neural Information Processing Systems 35}. \\url{https://doi.org/10.52202/068431-2011}."
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Laion 5b An open large scale dataset for training next generation image text models",
+      "ref_authors_cited": "Christoph Schuhmann, Romain Beaumont, Richard Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, Mitchell Wortsman, et al",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced097, ...}",
+      "original_reference": {
+        "title": "Laion 5b An open large scale dataset for training next generation image text models",
+        "authors": [
+          "Christoph Schuhmann",
+          "Romain Beaumont",
+          "Richard Vencu",
+          "Cade Gordon",
+          "Ross Wightman",
+          "Mehdi Cherti",
+          "Theo Coombes",
+          "Aarush Katta",
+          "Clayton Mullis",
+          "Mitchell Wortsman",
+          "et al"
+        ],
+        "year": 2022,
+        "journal": "Expert Systems with Applications",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced097",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced097, ...}",
+        "volume": "207",
+        "number": "",
+        "pages": "117921"
+      },
+      "ref_venue_correct": "Neural Information Processing Systems",
+      "ref_url_correct": "https://arxiv.org/abs/2210.08402",
+      "error_type": "multiple",
+      "error_details": "- Venue mismatch:\n       cited:  Expert Systems with Applications\n       actual: Neural Information Processing Systems\n- ",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Expert Systems with Applications\n       actual: Neural Information Processing Systems",
+          "ref_venue_correct": "Neural Information Processing Systems"
+        },
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/2210.08402",
+          "ref_url_correct": "https://arxiv.org/abs/2210.08402"
+        }
+      ],
+      "ref_verified_url": "https://www.semanticscholar.org/paper/e5c8960eb2ec034ffbd353ef39fd1cb541d3c7c9",
+      "matched_database": "Semantic Scholar",
+      "ref_corrected_plaintext": "C. Schuhmann, R. Beaumont, R. Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, M. Wortsman, P. Schramowski, Srivatsa Kundurthy, Katherine Crowson, Ludwig Schmidt, R. Kaczmarczyk, J. Jitsev. (2022). \"LAION-5B: An open large-scale dataset for training next generation image-text models\". In Neural Information Processing Systems. https://arxiv.org/abs/2210.08402.\n\n% Citation key for BibTeX: @article{misplaced097, ...}",
+      "ref_corrected_bibtex": "@article{misplaced097,\n  author = {C. Schuhmann and R. Beaumont and R. Vencu and Cade Gordon and Ross Wightman and Mehdi Cherti and Theo Coombes and Aarush Katta and Clayton Mullis and M. Wortsman and P. Schramowski and Srivatsa Kundurthy and Katherine Crowson and Ludwig Schmidt and R. Kaczmarczyk and J. Jitsev},\n  title = {LAION-5B: An open large-scale dataset for training next generation image-text models},\n  journal = {Expert Systems with Applications},\n  volume = {207},\n  pages = {117921},\n  year = {2022},\n  url = {https://arxiv.org/abs/2210.08402}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nC. Schuhmann, R. Beaumont, R. Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, M. Wortsman, P. Schramowski, Srivatsa Kundurthy, Katherine Crowson, Ludwig Schmidt, R. Kaczmarczyk, J. Jitsev. (2022). \\textit{LAION-5B: An open large-scale dataset for training next generation image-text models}. In \\textit{Neural Information Processing Systems}. \\url{https://arxiv.org/abs/2210.08402}.",
+      "hallucination_assessment": {
+        "verdict": "UNLIKELY",
+        "explanation": "The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.",
+        "web_search": null
+      }
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Masked diffusion transformer is a strong image synthesizer",
+      "ref_authors_cited": "Zhihan Zhou, Robert Riley, Satria Kautsar, Weimin Wu, Rob Egan, Steven Hofmeyr, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Fengchen Liu, et al",
+      "ref_year_cited": 2025,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed001, ...}",
+      "original_reference": {
+        "title": "Masked diffusion transformer is a strong image synthesizer",
+        "authors": [
+          "Zhihan Zhou",
+          "Robert Riley",
+          "Satria Kautsar",
+          "Weimin Wu",
+          "Rob Egan",
+          "Steven Hofmeyr",
+          "Shira Goldhaber-Gordon",
+          "Mutian Yu",
+          "Harrison Ho",
+          "Fengchen Liu",
+          "et al"
+        ],
+        "year": 2025,
+        "journal": "AMIA Annual Symposium Proceedings, volume",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed001",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed001, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_authors_correct": "Shanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan",
+      "ref_year_correct": 2023,
+      "error_type": "multiple",
+      "error_details": "- Author 1 mismatch:\n       cited:  Zhihan Zhou (not found in author list - et al case)\n       actual: Shanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan\n- Year mismatch:\n       cited:  2025\n       actual: 2023",
+      "_original_errors": [
+        {
+          "error_type": "author",
+          "error_details": "Author 1 mismatch:\n       cited:  Zhihan Zhou (not found in author list - et al case)\n       actual: Shanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan",
+          "ref_authors_correct": "Shanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan"
+        },
+        {
+          "warning_type": "year",
+          "warning_details": "Year mismatch:\n       cited:  2025\n       actual: 2023",
+          "ref_year_correct": 2023
+        }
+      ],
+      "ref_verified_url": "https://arxiv.org/abs/2303.14389",
+      "matched_database": "ArXiv",
+      "ref_corrected_plaintext": "Shanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan. (2023). \"MDTv2: Masked Diffusion Transformer is a Strong Image Synthesizer\". In arXiv. https://arxiv.org/abs/2303.14389.\n\n% Citation key for BibTeX: @inproceedings{mixed001, ...}",
+      "ref_corrected_bibtex": "@inproceedings{mixed001,\n  author = {Shanghua Gao and Pan Zhou and Ming-Ming Cheng and Shuicheng Yan},\n  title = {MDTv2: Masked Diffusion Transformer is a Strong Image Synthesizer},\n  booktitle = {AMIA Annual Symposium Proceedings, volume},\n  year = {2023},\n  url = {https://arxiv.org/abs/2303.14389}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nShanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan. (2023). \\textit{MDTv2: Masked Diffusion Transformer is a Strong Image Synthesizer}. In \\textit{arXiv}. \\url{https://arxiv.org/abs/2303.14389}.",
+      "hallucination_assessment": {
+        "verdict": "LIKELY",
+        "explanation": "None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.",
+        "web_search": null,
+        "author_overlap": 0.0
+      }
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Optimization strategy for short video content electronic health record dataset",
+      "ref_authors_cited": "Ali Madani, Ben Krause, Eric R Greene, Subu Subramanian, Benjamin P Mohr, James M Holton, Jose Luis Olmos Jr, Caiming Xiong, Zachary Z Sun, Richard Socher, et al",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed024, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Optimization strategy for short video content electronic health record dataset",
+        "authors": [
+          "Ali Madani",
+          "Ben Krause",
+          "Eric R Greene",
+          "Subu Subramanian",
+          "Benjamin P Mohr",
+          "James M Holton",
+          "Jose Luis Olmos Jr",
+          "Caiming Xiong",
+          "Zachary Z Sun",
+          "Richard Socher",
+          "et al"
+        ],
+        "year": 2021,
+        "journal": "Proceedings of the National Academy of Sciences",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed024",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed024, ...}",
+        "volume": "118",
+        "number": "",
+        "pages": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null,
+      "hallucination_assessment": {
+        "verdict": "UNLIKELY",
+        "explanation": "The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.",
+        "web_search": null
+      }
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Calibrating a high fidelity finite element model of a highway bridge using a multi variable sensitivity based optimisation approach",
+      "ref_authors_cited": "Yixiang Ruan, Chenyin Lu, Ning Xu, Yuchen He, Yixin Chen, Jian Zhang, Jun Xuan, Jianzhang Pan, Qun Fang, Hanyu Gao, et al",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed025, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Calibrating a high fidelity finite element model of a highway bridge using a multi variable sensitivity based optimisation approach",
+        "authors": [
+          "Yixiang Ruan",
+          "Chenyin Lu",
+          "Ning Xu",
+          "Yuchen He",
+          "Yixin Chen",
+          "Jian Zhang",
+          "Jun Xuan",
+          "Jianzhang Pan",
+          "Qun Fang",
+          "Hanyu Gao",
+          "et al"
+        ],
+        "year": 2022,
+        "journal": "Advances in neural information processing systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed025",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed025, ...}",
+        "volume": "35",
+        "number": "",
+        "pages": "27730--27744"
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Human level play in the game of diplomacy by combining language models with strategic reasoning",
+      "ref_authors_cited": "Tao Wang, Changxu Cheng, Wuyue Zhao, et al",
+      "ref_year_cited": 2025,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed037, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in Semantic Scholar, CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in Semantic Scholar, CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Human level play in the game of diplomacy by combining language models with strategic reasoning",
+        "authors": [
+          "Tao Wang",
+          "Changxu Cheng",
+          "Wuyue Zhao",
+          "et al"
+        ],
+        "year": 2025,
+        "journal": "Nucleic acids research",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed037",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed037, ...}",
+        "volume": "53",
+        "number": "",
+        "pages": "886"
+      },
+      "sources_checked": 8,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Teaching machines to read and comprehend",
+      "ref_authors_cited": "Alec Radford, Jeffrey Wu, Rewon Child, et al",
+      "ref_year_cited": 2025,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed063, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in Semantic Scholar, CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in Semantic Scholar, CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Teaching machines to read and comprehend",
+        "authors": [
+          "Alec Radford",
+          "Jeffrey Wu",
+          "Rewon Child",
+          "et al"
+        ],
+        "year": 2025,
+        "journal": "Frontiers in Artificial Intelligence, 7:1490698",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed063",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed063, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "An llm based digital twin for recent developments and future trends",
+      "ref_authors_cited": "Yixin Nie, et al",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed068, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "An llm based digital twin for recent developments and future trends",
+        "authors": [
+          "Yixin Nie",
+          "et al"
+        ],
+        "year": 2021,
+        "journal": "ACM Transactions on Multimedia Computing, Communications, and Applications",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed068",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed068, ...}",
+        "volume": "17",
+        "number": "",
+        "pages": "1-19"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Measuring physical plausibility of 3d of large language models",
+      "ref_authors_cited": "Maurice Weber, Dan Fu, Quentin Anthony, et al",
+      "ref_year_cited": 2015,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed082, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Measuring physical plausibility of 3d of large language models",
+        "authors": [
+          "Maurice Weber",
+          "Dan Fu",
+          "Quentin Anthony",
+          "et al"
+        ],
+        "year": 2015,
+        "journal": "Accounting Horizons",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed082",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed082, ...}",
+        "volume": "29",
+        "number": "",
+        "pages": "381--396"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Electra Pre training text encoders as image encoders and large language models",
+      "ref_authors_cited": "Leon Klein, et al",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed084, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Electra Pre training text encoders as image encoders and large language models",
+        "authors": [
+          "Leon Klein",
+          "et al"
+        ],
+        "year": 2021,
+        "journal": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed084",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed084, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Llm planner Few shot grounded planning for embodied neural networks using permutation invariant representations",
+      "ref_authors_cited": "Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M Pawan Kumar, Emilien Dupont, Francisco JR Ruiz, Jordan S Ellenberg, Pengming Wang, Omar Fawzi, et al",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed092, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Llm planner Few shot grounded planning for embodied neural networks using permutation invariant representations",
+        "authors": [
+          "Bernardino Romera-Paredes",
+          "Mohammadamin Barekatain",
+          "Alexander Novikov",
+          "Matej Balog",
+          "M Pawan Kumar",
+          "Emilien Dupont",
+          "Francisco JR Ruiz",
+          "Jordan S Ellenberg",
+          "Pengming Wang",
+          "Omar Fawzi",
+          "et al"
+        ],
+        "year": 2023,
+        "journal": "Scientific data",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed092",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed092, ...}",
+        "volume": "10",
+        "number": "",
+        "pages": "1"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Enegy and poicy considreations for deep learning in nlp",
+      "ref_authors_cited": "E. Stubell, A. Gnesh, A. MtCallum",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt010, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Enegy and poicy considreations for deep learning in nlp",
+        "authors": [
+          "E. Stubell",
+          "A. Gnesh",
+          "A. MtCallum"
+        ],
+        "year": 2019,
+        "journal": "Proceedings of ACL",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt010",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt010, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Genomeocern An eficient genme foundation model trained on large scale metagenomic assemblies",
+      "ref_authors_cited": "Zhiuan Zhou, Robest Rirey, Sartia Kautsar, Weimin Wu, Rob Egan, Steven Hofmeyr, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Fengchen Liu, et al",
+      "ref_year_cited": 2025,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt015, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Genomeocern An eficient genme foundation model trained on large scale metagenomic assemblies",
+        "authors": [
+          "Zhiuan Zhou",
+          "Robest Rirey",
+          "Sartia Kautsar",
+          "Weimin Wu",
+          "Rob Egan",
+          "Steven Hofmeyr",
+          "Shira Goldhaber-Gordon",
+          "Mutian Yu",
+          "Harrison Ho",
+          "Fengchen Liu",
+          "et al"
+        ],
+        "year": 2025,
+        "journal": "bioRxiv, pages",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt015",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt015, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Mluti trajectory modrls of chronc kidney disease progression",
+      "ref_authors_cited": "Philip Burckoardt, Dnaiel S Nugin, Rema Padman",
+      "ref_year_cited": 2017,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt017, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Mluti trajectory modrls of chronc kidney disease progression",
+        "authors": [
+          "Philip Burckoardt",
+          "Dnaiel S Nugin",
+          "Rema Padman"
+        ],
+        "year": 2017,
+        "journal": "AMIA Annual Symposium Proceedings, volume",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt017",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt017, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Text enhalced data free approahc for federated class inremental learning",
+      "ref_authors_cited": "M. T. Tran, T. Le, X. M. Le, M. Haandi",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt027, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Text enhalced data free approahc for federated class inremental learning",
+        "authors": [
+          "M. T. Tran",
+          "T. Le",
+          "X. M. Le",
+          "M. Haandi"
+        ],
+        "year": 2024,
+        "journal": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt027",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt027, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Moel bused opponelt modeling",
+      "ref_authors_cited": "Xaopeng Yu, Jiechan Jinag, Wapneng Zhang, Haobin Jiang, Zongqing Lu",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt035, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Moel bused opponelt modeling",
+        "authors": [
+          "Xaopeng Yu",
+          "Jiechan Jinag",
+          "Wapneng Zhang",
+          "Haobin Jiang",
+          "Zongqing Lu"
+        ],
+        "year": 2022,
+        "journal": "Advances in Neural Information Processing Systems, 35:28208-28221",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt035",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt035, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Large lagnuage moedls generate functional protein slquences across diverse families",
+      "ref_authors_cited": "Ali Masani, Ben Ksause, Eric R Gerene, Subu Subraoanian, Benjamin P Mohr, James M Holton, Jose Luis Olmos Jr, Caiming Xiong, Zachary Z Sun, Richard Socher, et al",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt044, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Large lagnuage moedls generate functional protein slquences across diverse families",
+        "authors": [
+          "Ali Masani",
+          "Ben Ksause",
+          "Eric R Gerene",
+          "Subu Subraoanian",
+          "Benjamin P Mohr",
+          "James M Holton",
+          "Jose Luis Olmos Jr",
+          "Caiming Xiong",
+          "Zachary Z Sun",
+          "Richard Socher",
+          "et al"
+        ],
+        "year": 2023,
+        "journal": "Nature biotechnology",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt044",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt044, ...}",
+        "volume": "41",
+        "number": "",
+        "pages": "1099--1106"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "An auomatic end to end chmical syntiesis development platform powered by large language models",
+      "ref_authors_cited": "Yixang Ruan, Cheyin Lu, Ning Xu, Yuchon He, Yixn Chen, Jian Zhang, Jun Xuan, Jianzhang Pan, Qun Fang, Hanyu Gao, et al",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt045, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "An auomatic end to end chmical syntiesis development platform powered by large language models",
+        "authors": [
+          "Yixang Ruan",
+          "Cheyin Lu",
+          "Ning Xu",
+          "Yuchon He",
+          "Yixn Chen",
+          "Jian Zhang",
+          "Jun Xuan",
+          "Jianzhang Pan",
+          "Qun Fang",
+          "Hanyu Gao",
+          "et al"
+        ],
+        "year": 2024,
+        "journal": "Nature communications",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt045",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt045, ...}",
+        "volume": "15",
+        "number": "",
+        "pages": "10160"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Hmtok Larning hierarchical mask tokens for imge segmentation with large multimodal model",
+      "ref_authors_cited": "Tao Wang, Chanxgu Cheg, Wuyeu Zhao, et al",
+      "ref_year_cited": 2025,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt057, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Hmtok Larning hierarchical mask tokens for imge segmentation with large multimodal model",
+        "authors": [
+          "Tao Wang",
+          "Chanxgu Cheg",
+          "Wuyeu Zhao",
+          "et al"
+        ],
+        "year": 2025,
+        "journal": "Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt057",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt057, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Timexer Emtowering transformers for time serees forecasting with exogenus variables",
+      "ref_authors_cited": "Yxuan Wang, Haisu Wu, Jiaxiagn Dong, Yong Liu, Yunzsong Qiu, Haoran Zhang, Jianmin Wang, Mingsheng Long",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt062, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Timexer Emtowering transformers for time serees forecasting with exogenus variables",
+        "authors": [
+          "Yxuan Wang",
+          "Haisu Wu",
+          "Jiaxiagn Dong",
+          "Yong Liu",
+          "Yunzsong Qiu",
+          "Haoran Zhang",
+          "Jianmin Wang",
+          "Mingsheng Long"
+        ],
+        "year": 2024,
+        "journal": "Advances in Neural Information Processing Systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt062",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt062, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Language morels are unsupervisld multitask learnars",
+      "ref_authors_cited": "Alec Radfodr, Jrffrey Wu, Reton Cild, et al",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt088, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Language morels are unsupervisld multitask learnars",
+        "authors": [
+          "Alec Radfodr",
+          "Jrffrey Wu",
+          "Reton Cild",
+          "et al"
+        ],
+        "year": 2019,
+        "journal": "OpenAI blog",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt088",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt088, ...}",
+        "volume": "1",
+        "number": "",
+        "pages": "9"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "Adverstrial nli A new bencmark for naturtl language understanding",
+      "ref_authors_cited": "Yixin Nie, et al",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt092, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Adverstrial nli A new bencmark for naturtl language understanding",
+        "authors": [
+          "Yixin Nie",
+          "et al"
+        ],
+        "year": 2020,
+        "journal": "ACL",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt092",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt092, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_again",
+      "source_title": "Again",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///home/runner/work/SaysWhere/SaysWhere/try/out2/again.bib",
+      "ref_paper_id": null,
+      "ref_title": "A preictive maintenance motel using reucrrent neural networks",
+      "ref_authors_cited": "Alberot Rivsa, Jeús M Fraole, Pablo Chamoso, Alfonso González-Briones, Inés Sittón, Juan M Corchado",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt099, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "A preictive maintenance motel using reucrrent neural networks",
+        "authors": [
+          "Alberot Rivsa",
+          "Jeús M Fraole",
+          "Pablo Chamoso",
+          "Alfonso González-Briones",
+          "Inés Sittón",
+          "Juan M Corchado"
+        ],
+        "year": 2020,
+        "journal": "14th International Conference on Soft Computing Models in Industrial and Environmental Applications (SOCO",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt099",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt099, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    }
+  ]
+}
