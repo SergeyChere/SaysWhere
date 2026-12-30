@@ -14,9 +14,8 @@ told of, and how often a real one."""
 
 from __future__ import annotations
 
-from .compare import heavy, may_be_one, same_hands
-from .entries import SITES, WORD, is_bare, is_paper, journal_in, never_listed, place_in, seldom_listed, unfinished, whole
-from .sentences import plainly
+from .compare import HOW, fits, heavy, may_be_one, people_of, same_hands
+from .entries import SITES, is_bare, is_paper, journal_in, never_listed, place_in, seldom_listed, unfinished, whole
 
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
 CARE = "So the services say that know papers. Of 100 right references 4 or so stand here all the same: look before you write it."  # tests/invented.py measures them
@@ -154,11 +153,11 @@ def slips(item: dict, entry: str) -> list[str]:
 def mixed_up(item: dict, entry: str, others: list[tuple[str, dict, str]]) -> str:
     """Whether what a reference has otherwise than its work is that of another one in the same list: the people, two of them at least, the
     journal, the volume and the page, or the work to which its number leads. `others`: what each is called, what is known of it, its words."""
-    told, parts = item.get("differs") or twin(item), lambda people: [part for name in people if (part := {word for word in WORD.findall(plainly(name)) if len(word) > 1})]  # noqa: E731
-    strange = parts(strangers(told))
+    told = item.get("differs") or twin(item)
+    strange = people_of({"people": strangers(told)})
     for called, its, words in others:
-        people = parts(its.get("people") or (its.get("near") or {}).get("people") or [])  # of a work that is only near no more than three are known
-        if sum(any(one <= other or other <= one for other in people) for one in strange) >= max(2, min(len(strange), len(people))):
+        people = people_of(its if its.get("people") else its.get("near") or {})  # of a work that is only near no more than three are known
+        if sum(any(fits(one, other) in HOW[2:] for other in people) for one in strange) >= max(2, min(len(strange), len(people))):
             return f"it may be mixed up with {called}: the people whom it names are the authors of that one"
         if told.get("place") and place_in(words) == place_in(entry) and may_be_one(journal_in(words)[0], told["place"][1]):
             return f"it may be mixed up with {called}, which says the same of where it was printed"

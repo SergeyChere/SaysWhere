@@ -1,5 +1,5 @@
 """The program as it is, asking the real services: whether they answer, titles in other words, mistakes of the pen, mixed references; goes away."""
-import importlib.util, io, json, lzma, os, subprocess, sys, time, traceback
+import importlib.util, io, json, lzma, os, subprocess, sys, threading, time, traceback
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -71,31 +71,35 @@ def trimmed(url, body):
 def push_more(what):
     folder_ = Path("/tmp/more"); folder_.mkdir(exist_ok=True)
     with lzma.open(folder_ / "answers.jsonl.xz", "wt", encoding="utf-8") as out:
-        for url, (status, body) in more.items(): out.write(json.dumps([url, status, body], ensure_ascii=False) + "\n")
+        for url, (status, body) in list(more.items()): out.write(json.dumps([url, status, body], ensure_ascii=False) + "\n")
     (folder_ / "stage.txt").write_text(f"{what} after {(time.monotonic() - started) / 60:.1f} min\n")
     subprocess.run(["sh", "-c", f"cd {folder_} && rm -rf .git && git init -q && git add -A && git -c user.name=try -c user.email=noreply@github.com commit -qm 'What the services answered' && git push -q -f \"$PUSH\" HEAD:refs/bench/more2"], check=False)
 def ask(url):
     service = next(one for part, one in (("datacite", works.at_datacite), ("openlibrary", works.at_openlibrary), ("europepmc", works.at_europepmc), ("arxiv", works.at_arxiv), ("crossref", works.searches)) if part in url)
-    for left in (3, 2, 1, 0):
+    for left in (1, 0):
         status, body = plain(service, url)
-        if not service.trouble: return url, (status, trimmed(url, body) if status == 200 else "")
-        time.sleep(20); works.wake()
-    return url, None
+        if not service.trouble:
+            more[url] = (status, trimmed(url, body) if status == 200 else "")
+            return
+        time.sleep(15); works.wake()
 def lists():
-    """What else is to be asked, if somebody has laid a list there meanwhile; whether that was the last one."""
+    """What else is to be asked: each service by itself, so that a slow one holds up none of the others."""
     got = subprocess.run("git fetch -q origin try-list && git show FETCH_HEAD:urls.json", shell=True, capture_output=True, text=True, cwd=ROOT)
-    said = json.loads(got.stdout) if got.returncode == 0 and got.stdout.strip() else {"urls": [], "last": False}
-    todo = [url for url in said["urls"] if url not in more]
-    if todo:
-        with ThreadPoolExecutor(24) as pool:
-            for n, (url, answer) in enumerate(pool.map(ask, todo), 1):
-                if answer: more[url] = answer
-                if n % 100 == 0: push_more(f"{n} of {len(todo)}")
-        push_more(f"all {len(todo)}")
-    return said["last"]
+    todo = [url for url in json.loads(got.stdout)["urls"] if url not in more]
+    pools = {}
+    for url in todo:
+        name = url.split("/")[2]
+        pools.setdefault(name, ThreadPoolExecutor(3 if "datacite" in name else 1)).submit(ask, url)
+    return pools, len(todo)
+works.at_datacite.timeout = 60
+pools, many = lists()
+def watch():
+    while True:
+        time.sleep(120); push_more(f"{len(more)} of {many}")
+threading.Thread(target=watch, daemon=True).start()
 run("own", [one["entry"] for one in json.loads((ROOT / "try" / "own.json").read_text())])
-last = lists()
-run("misspelt", [entry for entry, _ in inv.references("misspelt", folder)[:100]])
 run("misplaced", [entry for entry, _ in inv.references("misplaced", folder)[:100]])
+run("misspelt", [entry for entry, _ in inv.references("misspelt", folder)[:100]])
 run("mixed", [entry for entry, _ in inv.references("mixed", folder)[:100]])
-while not (last := lists()) and time.monotonic() - started < 150 * 60: time.sleep(60)
+for pool in pools.values(): pool.shutdown(wait=True)
+push_more(f"all: {len(more)} of {many}")

@@ -50,7 +50,7 @@ BEHIND_DOI = re.compile(r"\?[a-z]\w*=.*$|(?<!;2-)#\w+$|/(?:abstract|summary|full
 PMID = re.compile(r"(?:\bPMID:?\s*|pubmed\.ncbi\.nlm\.nih\.gov/|ncbi\.nlm\.nih\.gov/pubmed/)(\d{4,9})\b", re.I)
 PMCID = re.compile(r"\bPMC\s?(\d{4,9})\b", re.I)
 # a line's end may leave a space inside a number
-ARXIV = re.compile(r"(?:\barXiv:\s*|arxiv\.org/\s?(?:abs|pdf|html)/\s?|10\.48550/arXiv\.\s?)(\d{4}\.\s?\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\s?\d{7})", re.I)
+ARXIV = re.compile(r"(?:\b(?:arXiv|CoRR)\b(?:\s+(?:preprint|e-?print))?\s*[:,]?\s*(?:abs/\s?)?|arxiv\.org/\s?(?:abs|pdf|html)/\s?|10\.48550/arXiv\.\s?)(\d{4}\.\s?\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\s?\d{7})", re.I)
 # what names a work and says nothing of it: an address, a number, and the day when somebody looked
 NAMES_ONLY = re.compile(r"https?://\S+|\b(?:doi:?\s*)?10\.\d{4,9}/\S+|\barXiv:\s*\S+|\bPMID:?\s*\d+|\bPMC\s?\d+|\b(?:available|accessed|retrieved|viewed|visited|online)\b[^.;()\[\]]*", re.I)
 RETRACTS = {"retraction", "withdrawal", "removal"}
@@ -569,6 +569,17 @@ class Works:
         asked once more, in another way (`_look_closer`). What comes near and is not it is told ("near", and two more, "also"): one that is
         known by its letters alone, with mistakes of the pen in its title, is not taken for it before the person says so."""
         title, best, near, asked = entry if titled else title_in(entry), None, [], []
+
+        def weigh(one: dict, at: str, of_many: bool = False) -> None:
+            """Whether a record is the work, and the best of those that are: the one that stands where the reference says, then one that was
+            printed elsewhere, for of a preprint nothing is known; or whether it is only near. `of_many`: one of a great number, so that one
+            with a common name and with words that stand somewhere in the reference may be there by chance."""
+            nonlocal best
+            if is_it(one, entry, titled) and (not of_many or is_its_title(one["title"], entry)):
+                best = min(filter(None, (best, {**one, "by": "title"})), key=lambda one: (heavy(one["differs"]), 2 if (there := elsewhere(one, entry)) is None else bool(there), differs(one["differs"])))
+            elif not titled:
+                near.append((nearness(one, entry), -len(near), {**one, "at": at}))
+
         for name, service, ask in (("Crossref", self.searches, lambda: self.has_crossref(entry)), ("arXiv", self.at_arxiv, lambda: self.has_arxiv(title)),
                                    ("OpenAlex", self.at_openalex, lambda: self.has_openalex(title)), ("Europe PMC", self.at_europepmc, lambda: self.has_pmc(title)),
                                    ("Open Library", self.at_openlibrary, lambda: self.has_openlibrary(title, "" if titled else signer(entry, title)))):
@@ -586,25 +597,19 @@ class Works:
             asked.append(name)
             for one in records:
                 one["differs"] = {} if titled else compare(one, entry)
-                if is_it(one, entry, titled):  # best the one that stands where the reference says, then one that was printed elsewhere, for of a preprint nothing is known
-                    best = min(filter(None, (best, {**one, "by": "title"})), key=lambda one: (heavy(one["differs"]), 2 if (there := elsewhere(one, entry)) is None else bool(there), differs(one["differs"])))
-                elif not titled:
-                    near.append((nearness(one, entry), -len(near), {**one, "at": name}))
+                weigh(one, name)
             if name == "Crossref" and not best and not titled:
                 best = next(({**one, "by": "place"} for one in records if same_people(one, entry) and same_place(one, entry)), None)
             if best and not heavy(best["differs"]):
                 break
         if not best and not titled and not (near and max(near)[0]) and (people := families(entry, title)) and "arXiv" in asked:
-            for one in self.has_arxiv_of(people, title):  # another title of the same people
+            for one in self.has_arxiv_of(people, title):  # another title of the same people, or this one, which the search has cut in another way: "133-Billion"
                 one["differs"] = compare(one, entry)
-                near.append((nearness(one, entry), -len(near), {**one, "at": "arXiv"}))
-        twin = bool(near and max(near)[0]) and not max(near)[2]["differs"].get("title")
+                weigh(one, "arXiv")
+        twin = not best and bool(near and max(near)[0]) and not max(near)[2]["differs"].get("title")
         if not (best or titled or twin or work.get("missed") or never_listed(entry)):
             for one in self._look_closer(work, entry, title):
-                if is_it(one, entry, False):
-                    best = min(filter(None, (best, {**one, "by": "title"})), key=lambda one: (heavy(one["differs"]), differs(one["differs"])))
-                else:
-                    near.append((nearness(one, entry), -len(near), one))
+                weigh(one, one["at"], of_many=True)
         if best and heavy(best["differs"]) and any(one["differs"].get("title") and not heavy(one["differs"]) and is_misspelt(one["title"], entry) for share, _, one in near if share):
             best = None  # another paper with a title like it, and other people; this one is meant, and has mistakes in it
         if best:

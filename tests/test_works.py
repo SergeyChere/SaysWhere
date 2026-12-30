@@ -37,6 +37,9 @@ class TextTests(unittest.TestCase):
             self.assertEqual(identifiers(said).get("doi"), doi, said)
 
     def test_numbers_that_a_line_has_cut(self):
+        for said in ("ArXiv, abs/2405.02345, 2024.", "CoRR, abs/2405.02345, 2024.", "CoRR abs/2405.02345 (2024)", "arXiv, 2405.02345, 2024.", "arXiv preprint 2405.02345, 2024.", "arXiv preprint arXiv:2405.02345, 2024."):
+            self.assertEqual(identifiers(f"Roe A. Sleep. {said}"), {"arxiv": "2405.02345"}, said)
+        self.assertEqual(identifiers("Roe A. Sleep. arXiv, 2024. J Ponds 2023.1234:5"), {})
         for entry, ids in (("Tarr R. A long walk. arXiv:math/ 0211159, 2002.", {"arxiv": "math/0211159"}), ("Roe A. Sleep. arXiv:2104. 12345 [cs]", {"arxiv": "2104.12345"}),
                            ("Roe A. Sleep. doi: 10.48550/arXiv. 2104. 12345 .", {"arxiv": "2104.12345"}), ("Roe A. Sleep. URL https://arxiv.org/ abs/2104.12345", {"arxiv": "2104.12345"}), ("doi:10.48550/arXiv", {})):
             self.assertEqual(identifiers(entry), ids)
@@ -219,6 +222,12 @@ class WorksTests(unittest.TestCase):
         near = self.resolved("Lindqvist M, Brandt Y. The role of glass boats in the life of ponds. J Ponds 2012;31:184-95.")  # no whole title, and a word of its first half is wrong
         self.assertEqual((near["found"], near.get("near")), (False, None))
 
+    def test_a_paper_that_only_its_people_find(self):
+        """No phrase of its title is found, for a word is cut there in another way; that the same people have signed it does find it, and
+        then it is the work itself, not one that is like it."""
+        work = self.resolved("Mira Lindqvist, Yuki Brandt, Otto Fernsby, Pilar Quist, and Ravi Ostrom. Paperboats that cross a lake by them-selves. 2022.")
+        self.assertEqual((work["found"], work["ids"], work.get("near"), differs(work["differs"])), (True, {"arxiv": "2201.00077"}, None, False))
+
     def test_a_paper_that_was_renamed(self):
         """Its title has hardly a word of the old one in its place, so no phrase finds it: the people who signed it do, two of them at
         least, or the only one with both his names. Nobody is asked for whom a reference does not name."""
@@ -257,6 +266,13 @@ class WorksTests(unittest.TestCase):
         self.services.known["10.1000/short"] = record("The sleep of glass frogs", "Ostrom", 1971, "Frogs", "Frogs", "65", "682-93")  # a few words, and one person, who has signed it alone
         self.assertEqual(self.resolved("Ostrm R. The slep of galss frgos. Frogs 1971;65:682-93.")["near"]["take"], "10.1000/short")
         self.assertNotIn("near", self.resolved("Berg A. The slep of galss frgos. Frogs 1971;65:682-93."))
+
+    def test_a_paper_that_is_there_by_chance(self):
+        """Among fifty papers one by another Lindqvist, all the words of whose title stand somewhere in the reference, is not the one."""
+        self.services.known.update({f"10.1000/{n}": record(f"What steering the paper boat fleet through its whole life is worth for a workshop {n}", "Fox", 2001) for n in range(9)})
+        self.services.known["10.1000/chance"] = record("The paper boat management platform", "Lindqvist", 2021)
+        entry = "Mira Lindqvist and Yuki Brandt. Boatflow: A platform for steering the paper boat fleet through its whole life. In Proceedings of the Workshop on Boat Management, 2021."
+        self.assertEqual((self.resolved(entry)["found"], sum("filter=" in path for path in self.services.paths()) > 0), (False, True))
 
     def test_mistakes_in_what_crossref_does_not_have(self):
         """At arXiv any words of the title will do, and at Open Library the title without its author."""

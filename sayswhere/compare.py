@@ -178,6 +178,11 @@ def alike_names(one: str, other: str) -> bool:
     return min(len(one), len(other)) > 2 and (difflib.SequenceMatcher(None, one, other, autojunk=False).ratio() >= LIKE or is_turned(one, other))
 
 
+def people_of(work: dict) -> list[Person]:
+    """The authors of a work, as its record names them: "Family, First" or "First Family"."""
+    return [one for name in work.get("people") or [] if (one := person(name.replace(",", " "), name.split(",")[0] if "," in name else ""))]
+
+
 HOW = ("", "first name", "spelling", "same")  # how a person of a reference fits one of a record, the best last
 
 
@@ -233,7 +238,7 @@ def compare(work: dict, entry: str) -> dict:
         out["place"] = other
     if WITHIN.search(entry, 0, place[0]):  # "B. Roe, in: A. Lee (Ed.), The book of boats": the book that holds the work
         return out
-    people = [one for name in work.get("people") or [] if (one := person(name.replace(",", " "), name.split(",")[0] if "," in name else ""))]
+    people = people_of(work)
     people = [one for one in people if not is_group(one)] if not all(map(is_group, people[1:])) else [] if any(map(is_group, people[:1])) else people  # a team, and those in it
     if "title" in out:  # a name may stand before the title with nothing between them
         known = {plainly(word) for one in people for word in one.words}
@@ -292,7 +297,7 @@ def may_be_one(name: str, other: str) -> bool:
 def same_signers(work: dict, named: list[Person]) -> float:
     """How much says that the people whom a reference names have signed a work, whatever its title: 1 for each whose first name is written
     out, a half for one with an initial, and 1 more if nobody else has signed it; 0 if one of them has not, or of many a quarter."""
-    people = [one for name in work.get("people") or [] if (one := person(name.replace(",", " "), name.split(",")[0] if "," in name else ""))]
+    people = people_of(work)
     met = [min(2, *(len(who.words) for who in (one, other))) / 2 for one in named if (other := next((other for other in people if fits(one, other) in HOW[2:]), None))]
     return sum(met) + (len(people) == len(named)) if met and (len(met) == len(named) or len(met) > 2 and 4 * len(met) >= 3 * len(named)) else 0.0
 

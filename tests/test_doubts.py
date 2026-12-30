@@ -49,13 +49,13 @@ class DoubtsTests(unittest.TestCase):
 
     def test_two_that_are_mixed_up(self):
         """What one reference has otherwise than its work stands in another one of the list: the people, the place, or the title of the work
-        to which its number leads. One person proves nothing, for people write more than one paper."""
+        to which its number leads. One person proves nothing, for people write more than one paper, nor does another first name."""
         kites = {"title": "How paper kites are steered by children", "people": ["Berg, Anton", "Zhou, Wei"], "year": 2021, "journal": "Annals of Kites | Ann Kites", "volume": "12", "pages": "120-31"}
         boats, written = {**BOATS, "journal": "Journal of Ponds | J Ponds", "volume": "3", "pages": "4-9"}, "Berg A, Zhou W. How paper kites are steered by children. Ann Kites 2021;12:120-31."
         others = [("[5]", {"people": ["Fox, Ida"]}, "Fox I. Moss. Oslo Press; 1961."), ("[6]", {"people": kites["people"], "title": kites["title"]}, written)]
         found = lambda entry, **more: mixed_up({"title": BOATS["title"], "people": BOATS["people"], "differs": compare(boats, entry), **more}, entry, others)  # noqa: E731
         for entry, said in ((f"Berg A, Zhou W. {SAID} J Ponds 2021;3:4-9.", "the people whom it names are the authors of that one"), (f"{PEOPLE} {SAID} Ann Kites 2021;12:120-31.", None),
-                            (f"{PEOPLE} {SAID} J Ponds 2021;3:4-9.", ""), (f"{PEOPLE[:-1]}, Berg A. {SAID} J Ponds 2021;3:4-9.", ""), (f"{PEOPLE} {SAID} Kites Today 2021;7:1-3.", "")):
+                            (f"{PEOPLE} {SAID} J Ponds 2021;3:4-9.", ""), (f"{PEOPLE[:-1]}, Berg A. {SAID} J Ponds 2021;3:4-9.", ""), (f"Berg H, Zhou W. {SAID} J Ponds 2021;3:4-9.", ""), (f"{PEOPLE} {SAID} Kites Today 2021;7:1-3.", "")):
             self.assertEqual(found(entry), f"it may be mixed up with [6]: {said}" if said else "it may be mixed up with [6], which says the same of where it was printed" if said is None else "", entry)
         self.assertEqual(found(f"{PEOPLE} {SAID} doi:10.1000/kites", title=kites["title"], other=True, differs={}), "it may be mixed up with [6], which has the title of that work")
 
