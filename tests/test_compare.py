@@ -52,6 +52,14 @@ class CompareTests(unittest.TestCase):
             self.assertFalse(differs(compare({"title": "Memoir on the boats of paper, by M. Quist.", "people": people, "year": 1781}, said)), people)
         self.assertTrue(differs(compare({"title": "Memoir on the boats of paper, by M. Brandt.", "people": [], "year": 1781}, said)))
 
+    def test_another_initial(self):
+        """One of two with the family name of an author and another initial is a small thing, for Alfred may be called Fred; two are not, nor
+        is the only one who is named, nor another first name."""
+        work = {**BOATS, "people": ["Lindqvist, Mira", "Brandt, Fred"]}
+        for people, much in (("M. Lindqvist and A. Brandt.", False), ("K. Lindqvist and A. Brandt.", True), ("K. Lindqvist, et al.", True), ("Mira Lindqvist and Alma Brandt.", True), ("M. Lindqvist and A. Xu.", True)):
+            told = self.told(people, work=work)
+            self.assertEqual((heavy(told), differs(told)), (much, True), people)
+
     def test_other_people(self):
         """The title of a real paper with others beside its first author, as language models write it; with nobody of its own; and with one
         name too many in a long list, which may be a slip."""
