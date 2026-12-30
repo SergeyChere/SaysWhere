@@ -502,13 +502,15 @@ def joined(first: tuple[str, list], line: tuple[str, list]) -> tuple[str, list]:
 
 def settled(text: str, at: list, parted: Counter, whole: Counter) -> tuple[str, list]:
     """The hyphens at the ends of lines: one belongs to its word if the document writes the word with it more often than without
-    it, inside its lines; any other has only broken the word."""
+    it, inside its lines; or if the word has another hyphen beside it, "individual-|participant-data", and the document never writes
+    the two parts as one. Any other has only broken the word."""
     if MAYBE not in text:
         return text, at
     gone = set()
     for i in (m.start() for m in re.finditer(MAYBE, text)):
         one, two = re.search(r"[^\W\d_]*$", text[:i]).group().lower(), re.match(r"[^\W\d_]*", text[i + 1:]).group().lower()
-        if parted[f"{one}-{two}"] <= whole[one + two]:
+        longer = re.search(rf"[{HYPHENS}][^\W\d_]*$", text[:i]) or re.match(rf"[^\W\d_]*[{HYPHENS}]", text[i + 1:])
+        if parted[f"{one}-{two}"] <= whole[one + two] and (whole[one + two] or not longer):
             gone.add(i)
     return "".join("-" if letter == MAYBE else letter for i, letter in enumerate(text) if i not in gone), [place for i, place in enumerate(at) if i not in gone]
 

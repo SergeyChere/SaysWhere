@@ -451,6 +451,15 @@ class JoinedTests(unittest.TestCase):
         self.assertEqual(len(reading.at), len(reading.text))
         self.assertEqual([len(reading.rectangles(reading.text.index(word), reading.text.index(word) + len(word))) for word in ("NP-complete", "example", "well-known")], [2, 2, 1])
 
+    def test_a_hyphen_in_a_longer_word(self):
+        """Beside another hyphen it is the word's own, unless the document writes the two parts as one elsewhere."""
+        lines = ["The method is an individual-", "participant-data analysis of trials, step-by-", "step, for a town whose evi-", "dence-based rules say so. There is evidence, and the popu-", "lation knows of it. Break-", "fast is at eight."]
+        reading = documents.read("a.pdf", make_pdf([column(lines, 54, 730)]))
+        self.assertEqual(reading.text, "The method is an individual-participant-data analysis of trials, step-by-step, for a town whose evidence-based rules say so. There is evidence, and the "
+                                       "population knows of it. Breakfast is at eight.")
+        self.assertEqual(len(reading.at), len(reading.text))
+        self.assertEqual(documents.settled(f"Break{documents.MAYBE}fast", [0] * 10, Counter(), Counter())[0], "Breakfast")  # at the beginning of a paragraph
+
 
 class OtherTests(unittest.TestCase):
     def test_text(self):
