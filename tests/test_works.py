@@ -23,8 +23,19 @@ class TextTests(unittest.TestCase):
             self.assertEqual(identifiers(entry), ids)
         self.assertEqual(link_of({"pmcid": "PMC111"}), "https://pmc.ncbi.nlm.nih.gov/articles/PMC111/")
 
+    def test_a_doi_in_an_address_or_with_more_behind_it(self):
+        """Taken as it stands there it would not exist, and a right reference would be told as wrong."""
+        for said in ("https://boats.example/doi/10.1000/pond.777/abstract", "https://boats.example/doi/full/10.1000/pond.777?scroll=top&needAccess=true", "https://boats.example/doi/pdf/10.1000/pond.777?download=true", "https://boats.example/article/10.1000/pond.777#Sec2",
+                     "https://boats.example/article/10.1000/pond.777/meta", "https://doi.org/10.1000%2Fpond.777", "doi:10.1000/pond.777.Epub 2021 Mar 29", "doi:10.1000/pond.777;PMID:", "doi:10.1000/pond.777PMID: ", "doi:10.1000/pond\u200b.777.", "https://doi.org/10.1000/pond.777."):
+            self.assertEqual(identifiers(said).get("doi"), "10.1000/pond.777", said)
+        for said, doi in (("https://doi.org/10.1016/S0140-6736%2820%2930183-5", "10.1016/s0140-6736(20)30183-5"), ("doi:10.1007/978\u20133\u2013540\u20101234_5", "10.1007/978-3-540-1234_5"),
+                          ("doi:10.1002/(SICI)1097-0258(19980430)17:8<857::AID-SIM777>3.0.CO;2-E.", "10.1002/(sici)1097-0258(19980430)17:8<857::aid-sim777>3.0.co;2-e"), ("10.1002/(SICI)1097(1998)17:8&lt;857::AID-SIM777&gt;3.0.CO;2-#", "10.1002/(sici)1097(1998)17:8<857::aid-sim777>3.0.co;2-#"),
+                          ("https://www.biorxiv.org/content/10.1101/2020.01.02.123456v1.full.pdf", "10.1101/2020.01.02.123456"), ("doi:10.26434/chemrxiv-2021-abcde-v2", "10.26434/chemrxiv-2021-abcde-v2"), ("doi:10.21203/rs.3.rs-123456/v1", "10.21203/rs.3.rs-123456/v1")):
+            self.assertEqual(identifiers(said).get("doi"), doi, said)
+
     def test_numbers_that_a_line_has_cut(self):
-        for entry, ids in (("Tarr R. A long walk. arXiv:math/ 0211159, 2002.", {"arxiv": "math/0211159"}), ("Roe A. Sleep. arXiv:2104. 12345 [cs]", {"arxiv": "2104.12345"})):
+        for entry, ids in (("Tarr R. A long walk. arXiv:math/ 0211159, 2002.", {"arxiv": "math/0211159"}), ("Roe A. Sleep. arXiv:2104. 12345 [cs]", {"arxiv": "2104.12345"}),
+                           ("Roe A. Sleep. doi: 10.48550/arXiv. 2104. 12345 .", {"arxiv": "2104.12345"}), ("Roe A. Sleep. URL https://arxiv.org/ abs/2104.12345", {"arxiv": "2104.12345"}), ("doi:10.48550/arXiv", {})):
             self.assertEqual(identifiers(entry), ids)
         for entry, doi, whole in (("Bell J. Boards. Disc Math 2009. doi:10.1016/j.disc. 2007.12.043.", "10.1016/j.disc", "10.1016/j.disc.2007.12.043"), ("doi: 10.1007/978-3- 540-1234_5, p. 7", "10.1007/978-3-", "10.1007/978-3-540-1234_5"),
                                   ("doi:10.1000/one. Accessed in May.", "10.1000/one", ""), ("doi:10.1000/one", "10.1000/one", ""), ("Roe A. Sleep. 2004.", "10.1000/one", "")):

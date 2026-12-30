@@ -32,7 +32,7 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ElementTree
 import zlib
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, unquote, urlencode
 from xml.sax.saxutils import escape
 
 from .compare import SAME, closest, compare, differs, heavy, same_hands, same_year
@@ -42,11 +42,15 @@ from .fetch import Gate, agent
 from .page import in_a_line, tidied, typed
 from .sentences import GAP, REF, plainly
 
-DOI = re.compile(r"\b(10\.\d{4,9}/[^\s\"<>\u201d\u00bb]+)", re.I)
+DOI = re.compile(r"\b(10\.\d{4,9}/(?:\(SICI\)\S+?;2-[\w#@+]|[^\s\"<>\u201d\u00bb]+))", re.I)  # the old ones of Wiley hold a "<857::AID-SIM777>"
+DASHES = dict.fromkeys([*range(0x2010, 0x2016), 0x2212], "-")  # which a DOI has none of but the plain one, and a file may
+# what stands behind a DOI without a space, or in the address of a page: "/abstract", "?download=true", ".Epub", "PMID:33782057", "v1.full.pdf"
+BEHIND_DOI = re.compile(r"\?[a-z]\w*=.*$|(?<!;2-)#\w+$|/(?:abstract|summary|full|full-?text|pdf|epdf|pdfdirect|meta|references|html|epub)$|[.,;:\[(]+(?:epub|accessed|retrieved|available|e?-?issn|isbn)\b.*$"
+                        r"|[.,;:\[(]*pmc?id(?:\W.*)?$|(?<=\d)v\d+(?:\.(?:full|abstract|article-info))?(?:\.pdf|\.full-text)?$", re.I)
 PMID = re.compile(r"(?:\bPMID:?\s*|pubmed\.ncbi\.nlm\.nih\.gov/|ncbi\.nlm\.nih\.gov/pubmed/)(\d{4,9})\b", re.I)
 PMCID = re.compile(r"\bPMC\s?(\d{4,9})\b", re.I)
 # a line's end may leave a space inside a number
-ARXIV = re.compile(r"(?:\barXiv:\s*|arxiv\.org/(?:abs|pdf|html)/|10\.48550/arXiv\.)(\d{4}\.\s?\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\s?\d{7})", re.I)
+ARXIV = re.compile(r"(?:\barXiv:\s*|arxiv\.org/\s?(?:abs|pdf|html)/\s?|10\.48550/arXiv\.\s?)(\d{4}\.\s?\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\s?\d{7})", re.I)
 # what names a work and says nothing of it: an address, a number, and the day when somebody looked
 NAMES_ONLY = re.compile(r"https?://\S+|\b(?:doi:?\s*)?10\.\d{4,9}/\S+|\barXiv:\s*\S+|\bPMID:?\s*\d+|\bPMC\s?\d+|\b(?:available|accessed|retrieved|viewed|visited|online)\b[^.;()\[\]]*", re.I)
 RETRACTS = {"retraction", "withdrawal", "removal"}
@@ -75,18 +79,19 @@ def identifiers(text: str) -> dict:
     found = ARXIV.search(text)
     if found:
         ids["arxiv"] = re.sub(r"\s", "", found[1])
-    found = DOI.search(text)
+    found = DOI.search(re.sub(r"(\b10\.\d{4,9})%2F", r"\1/", html.unescape(text), flags=re.I))
     if found:
-        doi = found[1]
+        doi = re.sub(r"[\u00ad\u200b-\u200f\u2060\ufeff]", "", unquote(found[1])).translate(DASHES)
         while True:
             before = doi
             doi = doi.rstrip(".,;:!?'\"*")
+            doi = shorter if "/" in (shorter := BEHIND_DOI.sub("", doi)) else doi  # "10.1000/pdf" is one
             for opening, closing in ("()", "[]"):
                 if doi.endswith(closing) and doi.count(closing) > doi.count(opening):
                     doi = doi[:-1]
             if doi == before:
                 break
-        if not doi.lower().startswith("10.48550/arxiv."):
+        if not doi.lower().startswith("10.48550/arxiv"):
             ids["doi"] = doi.lower()
     found = PMCID.search(text)
     if found:
