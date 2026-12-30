@@ -4,13 +4,16 @@
 a paper's text, notices, made-up references, references without a title, and services that cannot be reached."""
 
 import re
+import threading
+import time
 import unittest
+from unittest import mock
 from urllib.parse import unquote_plus
 
 from sayswhere.compare import differs, heavy
 from sayswhere.reader import cut
 from sayswhere.sentences import GAP, REF
-from sayswhere.works import Works, identifiers, link_of, mended, paper_text, phrases, sent, without_tags
+from sayswhere.works import Service, Works, identifiers, link_of, mended, paper_text, phrases, sent, without_tags
 from tests.sites import CONTACT, JATS, TEI, Services, record
 
 
@@ -343,6 +346,31 @@ class WorksTests(unittest.TestCase):
             self.works.at_arxiv_api(work, entry)
         self.assertEqual((paper["title"], paper["other"], paper["abstract"][:12]), ("Fact or Fiction: Verifying Scientific Claims", False, "We introduce"))
         self.assertEqual((other["other"], gone["found"], gone["why"]), (True, False, "no such number at arXiv"))
+
+    def test_a_service_that_falls_silent(self):
+        """Those that wait for their turn do not each find out for themselves, or a list of a hundred references would take an hour;
+        and the longer it is silent, the less often it is asked."""
+        service, asked = Service("Europe PMC", CONTACT, 0.001, 1, {}), []
+
+        def silent(request, timeout):
+            asked.append(request.full_url)
+            time.sleep(0.02)
+            raise TimeoutError
+        with mock.patch.object(service.opener, "open", silent):
+            threads = [threading.Thread(target=service.get, args=(f"http://127.0.0.1:9/{n}",)) for n in range(20)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+            self.assertEqual((len(asked), service.get("http://127.0.0.1:9/")), (3, (0, b"")))
+            self.assertEqual(service.trouble, "Europe PMC did not answer")
+            left = []
+            for _ in range(5):  # each time that it is asked again, it is silent
+                left.append(round((service.until - time.monotonic()) / 60))
+                for _ in range(3):
+                    service.until = 0.0
+                    service.get("http://127.0.0.1:9/")
+            self.assertEqual(left, [1, 2, 4, 8, 8])
 
     def test_an_error_is_no_answer(self):
         """Only "there is no such thing" says that a work does not exist. Of a service that answers with an error, or with

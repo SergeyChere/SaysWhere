@@ -408,7 +408,7 @@ def is_it(work: dict, entry: str, titled: bool) -> bool:
 
 class Service:
     """One service, asked politely: a few requests at a time, a pause between them, the contact in the User-Agent. One that
-    failed three times in a row is left alone for a minute."""
+    failed three times in a row is left alone for a minute, and for two, four and eight if it goes on so."""
 
     def __init__(self, name: str, contact: str, pause: float, at_once: int = 1, proxies: dict | None = None, timeout: float = 30.0):
         self.name, self.agent, self.gate, self.timeout = name, agent(contact), Gate(pause, at_once), timeout
@@ -422,17 +422,18 @@ class Service:
 
     def _ended(self, status: int, trouble: str = "", body: bytes = b"") -> tuple[int, bytes]:
         self.state.trouble = f"{self.name} {trouble}" if trouble else ""
-        self.failed, self.until = self.failed + 1 if trouble else 0, time.monotonic() + (60.0 if self.gate.pause else 0.0)
+        self.failed = self.failed + 1 if trouble else 0
+        self.until = time.monotonic() + (60.0 * 2 ** min(3, max(0, self.failed // 3 - 1)) if self.gate.pause else 0.0)
         return status, body
 
     def get(self, url: str, accept: str = "application/json", none: tuple = (404,)) -> tuple[int, bytes]:
         """The status and the body of an answer; 0 when nothing came. `none`: what says that there is no such thing."""
-        if self.failed >= 3 and time.monotonic() < self.until:
-            self.state.trouble = f"{self.name} did not answer"
-            return 0, b""
+        alone = lambda: self.failed >= 3 and time.monotonic() < self.until  # noqa: E731
         request = urllib.request.Request(url, headers={"User-Agent": self.agent, "Accept": accept})
-        for left in (2, 1, 0):
+        for left in (2, 1, 0) if not alone() else ():
             with self.gate():
+                if alone():  # it fell silent while this one waited for its turn
+                    break
                 try:
                     with self.opener.open(request, timeout=self.timeout) as answer:
                         return self._ended(answer.status, body=answer.read(MAX_ANSWER))
@@ -443,8 +444,9 @@ class Service:
                         continue
                     return self._ended(error.code, "" if error.code in none else f"answered with an error ({error.code})")
                 except (urllib.error.URLError, OSError, ValueError):
-                    break
-        return self._ended(0, "did not answer")
+                    return self._ended(0, "did not answer")
+        self.state.trouble = f"{self.name} did not answer"
+        return 0, b""
 
     def json(self, url: str, key: str) -> tuple[int, dict]:
         """The status and an answer in JSON, {} for none; what does not hold `key` is no answer."""

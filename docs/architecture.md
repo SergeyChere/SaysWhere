@@ -65,7 +65,8 @@ all the words of its title stand in the entry, together with its first author, o
 year; or, at Crossref, if author, journal, year, volume and first page all agree. Halves of the title are asked for as well as the
 whole, for a word of it may be wrong. If nobody has it, arXiv is asked for papers that two of the people have signed, with a title
 like this one: a preprint may have been renamed. When arXiv does not answer, as happens on busy days, DataCite is asked instead,
-which gives the papers of arXiv their DOIs and so has a record of each.
+which gives the papers of arXiv their DOIs and so has a record of each. A service that failed three times in a row is left alone for
+a minute, then for two, four and eight, and those that wait for it go on without it (`works.Service`).
 
 `entries` reads the people, the title and the kind of the work out of the entry, by its form alone: there are as many ways of
 writing one as there are journals. `compare.compare` puts it beside the record of the work, and `doubts` says in one of three
