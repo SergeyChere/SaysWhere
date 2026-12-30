@@ -300,6 +300,17 @@ class WorksTests(unittest.TestCase):
         for place, number in (("Ann Kites 2021;12:120-31", "10.1000/again"), ("J Ponds 2021;5:1-9", "10.1000/boats"), ("Reeds 2021;7:30-1", "10.1000/boats")):
             self.assertEqual(self.resolved(entry(place))["ids"], {"doi": number})
 
+    def test_a_paper_that_was_printed_long_after(self):
+        """arXiv has it, and Crossref knows where it was printed, some years after the one that the reference gives with the journal, the
+        volume and the pages of another paper. Of a conference that Crossref does not have this says nothing: a journal has printed the
+        paper once more."""
+        self.services.known["10.1000/boats"] = {**record("Paper boats that cross a lake by themselves", "", 2026, "Journal of Ponds", "J Ponds", "5", "1-9"),
+                                                "author": [{"family": who.split()[1], "given": who.split()[0]} for who in ("Mira Lindqvist", "Yuki Brandt", "Otto Fernsby", "Pilar Quist", "Ravi Ostrom")]}
+        entry = "Mira Lindqvist, Yuki Brandt, Otto Fernsby, Pilar Quist, and Ravi Ostrom. Paper boats that cross a lake by themselves. {}.".format
+        for place, told in (("Annals of Kites, 12:120-131, 2023", ["Journal of Ponds 5:1-9", "Annals of Kites"]), ("Journal of Ponds, 5:1-9, 2023", None), ("Advances in Neural Information Processing Systems, 35:120-131, 2023", None), ("In ICLR, 2023", None)):
+            work = self.resolved(entry(place))
+            self.assertEqual((work["found"], work["differs"].get("place")), (True, told), place)
+
     def test_a_paper_of_another_year(self):
         """The title, the people, the journal, the volume and the page are right, and the year is many years off: it is that paper, and its
         year is told. Another print of it, of another place, is not taken for it by its title alone."""

@@ -37,7 +37,7 @@ from xml.sax.saxutils import escape
 
 from .compare import SAME, closest, compare, differs, elsewhere, heavy, is_misspelt, same_hands, same_signers, same_year
 from .documents import raised
-from .entries import families, is_bare, is_paper, journal_in, never_listed, place_in, signer, signers, spelt_out, title_at, title_in, whole, year_in
+from .entries import NO_DOI, families, is_bare, is_paper, journal_in, never_listed, place_in, signer, signers, spelt_out, title_at, title_in, whole, year_in
 from .fetch import Gate, agent
 from .page import in_a_line, tidied, typed
 from .sentences import GAP, REF, plainly
@@ -615,6 +615,9 @@ class Works:
                 weigh(one, one["at"], of_many=True)
         if best and heavy(best["differs"]) and any(one["differs"].get("title") and not heavy(one["differs"]) and is_misspelt(one["title"], entry) for share, _, one in near if share):
             best = None  # another paper with a title like it, and other people; this one is meant, and has mistakes in it
+        if best and elsewhere(best, entry) is None and not NO_DOI.search(journal_in(entry)[0]):  # known as a preprint alone; but it was printed too, though not in the year that is given
+            told = lambda one: "place" in one and not {"title", "spelt"} & {*one} and same_hands(one)  # noqa: E731
+            best["differs"].update(next(({"place": one["differs"]["place"]} for *_, one in near if told(one["differs"])), {}))
         if best:
             work.pop("journal", None)
             work["ids"].update({kind: number for kind, number in best["ids"].items() if number})
