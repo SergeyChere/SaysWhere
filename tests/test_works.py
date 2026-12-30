@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 The Minga contributors
-"""Cited works, against stand-ins of Crossref, doi.org, Europe PMC, arXiv, DataCite, OpenAlex and Open Library on this computer: identifiers,
+"""Cited works, against stand-ins of Crossref, doi.org, Europe PMC, PubMed Central, arXiv, DataCite, OpenAlex and Open Library on this computer: identifiers,
 a paper's text, notices, made-up references, references without a title, and services that cannot be reached."""
 
 import re
@@ -346,6 +346,20 @@ class WorksTests(unittest.TestCase):
             self.works.at_arxiv_api(work, entry)
         self.assertEqual((paper["title"], paper["other"], paper["abstract"][:12]), ("Fact or Fiction: Verifying Scientific Claims", False, "We introduce"))
         self.assertEqual((other["other"], gone["found"], gone["why"]), (True, False, "no such number at arXiv"))
+
+    def test_a_paper_that_europe_pmc_does_not_give(self):
+        """PubMed Central itself has the same file; and that no text comes says nothing of the search of Europe PMC."""
+        entry = "Peto R. Aspirin and stroke: a trial. J Neurol 2018. doi:10.1000/good"
+        plain = self.works.at_pmc(self.resolved(entry), entry)
+        self.services.failing = {"/europepmc/PMC": [500] * 99}
+        self.services.hits.clear()
+        work = self.resolved(entry)
+        self.assertEqual((self.works.at_pmc(work, entry), work["unreached"]), (plain, ""))
+        self.assertEqual([path for path in self.services.paths() if path.startswith("/ncbi")], ["/ncbi/efetch.fcgi?db=pmc&id=111&tool=SaysWhere&email=tests%40example.org"])
+        self.services.failing["/ncbi/"] = [500] * 99
+        work = self.resolved(entry)
+        self.assertEqual((self.works.at_pmc(work, entry), work["unreached"]), (None, "Europe PMC answered with an error (500)"))
+        self.assertEqual(self.works.at_europepmc.trouble, "")
 
     def test_a_service_that_falls_silent(self):
         """Those that wait for their turn do not each find out for themselves, or a list of a hundred references would take an hour;

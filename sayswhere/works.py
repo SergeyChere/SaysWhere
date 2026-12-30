@@ -467,15 +467,17 @@ class Works:
     def __init__(self, contact: str, openalex_key: str = "", crossref: str = "https://api.crossref.org",
                  europepmc: str = "https://www.ebi.ac.uk/europepmc/webservices/rest", arxiv: str = "https://export.arxiv.org/api/query",
                  openalex: str = "https://api.openalex.org", handles: str = "https://doi.org/api/handles", content: str = "https://content.openalex.org",
-                 openlibrary: str = "https://openlibrary.org", datacite: str = "https://api.datacite.org", pause: float = 0.12, proxies: dict | None = None):
+                 openlibrary: str = "https://openlibrary.org", datacite: str = "https://api.datacite.org", ncbi: str = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils",
+                 pause: float = 0.12, proxies: dict | None = None):
         self.crossref, self.europepmc, self.arxiv, self.openalex, self.handles, self.content = crossref, europepmc, arxiv, openalex, handles, content
-        self.openlibrary, self.datacite = openlibrary, datacite
+        self.openlibrary, self.datacite, self.ncbi = openlibrary, datacite, ncbi
         self.openalex_key, self.mail = openalex_key, contact if "@" in contact and "://" not in contact else ""
         # Crossref lets one who names an e-mail ask for ten works a second and three searches, three at once; arXiv asks for
         # three seconds between requests, one at a time.
-        self.at_crossref, self.at_europepmc, self.at_openalex, self.at_doi, self.at_content = (
-            Service(name, contact, pause, 3, proxies) for name in ("Crossref", "Europe PMC", "OpenAlex", "doi.org", "OpenAlex"))
+        self.at_crossref, self.at_europepmc, self.texts, self.at_openalex, self.at_doi, self.at_content = (
+            Service(name, contact, pause, 3, proxies) for name in ("Crossref", "Europe PMC", "Europe PMC", "OpenAlex", "doi.org", "OpenAlex"))
         self.at_datacite = Service("DataCite", contact, pause, 3, proxies, 60.0)  # it takes its time over a title
+        self.at_ncbi = Service("PubMed Central", contact, 3 * pause, 1, proxies)
         self.spent = 0.0  # until when the free allowance of texts is taken to be used up
         self.searches, self.at_arxiv, self.at_openlibrary = (Service(name, contact, times * pause, 1, proxies) for name, times in (("Crossref", 3), ("arXiv", 25), ("Open Library", 9)))
 
@@ -485,7 +487,7 @@ class Works:
         """Another try: a service that failed is asked again at once; and with `spent`, when the person wants it, also the one whose
         free allowance is used up."""
         self.spent = 0.0 if spent else self.spent
-        for one in (self.at_crossref, self.searches, self.at_doi, self.at_europepmc, self.at_arxiv, self.at_openalex, self.at_openlibrary, self.at_datacite, self.at_content):
+        for one in (self.at_crossref, self.searches, self.at_doi, self.at_europepmc, self.texts, self.at_arxiv, self.at_openalex, self.at_openlibrary, self.at_datacite, self.at_ncbi, self.at_content):
             one.failed = 0
 
     def resolve(self, ids: dict, entry: str = "", titled: bool = False) -> dict:
@@ -689,14 +691,21 @@ class Works:
         work["abstract"] = work["abstract"] or without_tags(str(found.get("abstractText") or ""))
         if not ids.get("pmcid") or found.get("isOpenAccess") != "Y":
             return None
-        status, body = self.at_europepmc.get(f"{self.europepmc}/{ids['pmcid']}/fullTextXML", accept="application/xml")
-        work["unreached"] = work.get("unreached") or self.at_europepmc.trouble
+        status, body = self.texts.get(f"{self.europepmc}/{ids['pmcid']}/fullTextXML", accept="application/xml")
+        if trouble := self.texts.trouble:  # its search may answer all the same
+            status, body = self.from_ncbi(ids["pmcid"])
+            work["unreached"] = work.get("unreached") or self.at_ncbi.trouble and trouble
         try:
             title, text = paper_text(body) if status == 200 and body else ("", "")
         except ElementTree.ParseError:
             return None
         return {"title": title or work["title"], "text": text, "where": "PubMed Central", "part": "full text", "marked": REF in text,
                 "url": f"https://pmc.ncbi.nlm.nih.gov/articles/{ids['pmcid']}/"} if len(text) > 400 else None
+
+    def from_ncbi(self, number: str) -> tuple[int, bytes]:
+        """The same file of an open paper from PubMed Central itself, for the days on which Europe PMC gives none."""
+        query = urlencode({"db": "pmc", "id": number.removeprefix("PMC"), "tool": "SaysWhere", **({"email": self.mail} if self.mail else {})})
+        return self.at_ncbi.get(f"{self.ncbi}/efetch.fcgi?{query}", accept="application/xml", none=(400, 404))
 
     def at_arxiv_api(self, work: dict, entry: str = "") -> None:
         """An arXiv paper's title, authors and abstract, from arXiv's own API, or from DataCite when that does not answer; a number

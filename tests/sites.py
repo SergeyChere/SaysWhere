@@ -121,7 +121,7 @@ def at_datacite(number: str) -> dict:
 
 
 class Services(Site):
-    """Crossref, doi.org, Europe PMC, arXiv, DataCite, OpenAlex and Open Library on one port, each under its own path; `more` works by their DOI, and
+    """Crossref, doi.org, Europe PMC, PubMed Central, arXiv, DataCite, OpenAlex and Open Library on one port, each under its own path; `more` works by their DOI, and
     `full`: a DOI -> the paper in JATS, which Europe PMC then has. `kept`: a DOI -> the paper in TEI, which OpenAlex then keeps,
     and `licence`, under which. `failing`: the beginning of a path -> the statuses, each of
     an answer that is none, which the next requests there get."""
@@ -144,7 +144,7 @@ class Services(Site):
 
     def works(self, **more) -> Works:
         """The program's own client, asking these stand-ins, without pauses."""
-        base = {name: f"{self.base}/{name}" for name in ("crossref", "europepmc", "arxiv", "datacite", "openalex", "handles", "content", "openlibrary")}
+        base = {name: f"{self.base}/{name}" for name in ("crossref", "europepmc", "ncbi", "arxiv", "datacite", "openalex", "handles", "content", "openlibrary")}
         return Works(CONTACT, **{"pause": 0.0, "proxies": {}, **base, **more})
 
     def reply(self, path: str, query: dict) -> tuple:
@@ -174,8 +174,9 @@ class Services(Site):
             one = {"id": f"{n + 1}0000", "pmid": f"{n + 1}0000", "doi": doi, "title": self.known[doi]["title"][0], "authorString": self.known[doi]["author"][0]["family"] + " J.",
                    "pubYear": str(self.known[doi]["issued"]["date-parts"][0][0]), **({"pmcid": f"PMC{n + 1}11", "isOpenAccess": "Y"} if doi in self.full else {})} if doi else None
             return {"resultList": {"result": [one] if one else []}}
-        if path.startswith("/europepmc/PMC"):
-            return self.full[list(self.known)[int(path.split("/")[2][3:-2]) - 1]].encode()
+        if path.startswith("/europepmc/PMC") or path == "/ncbi/efetch.fcgi" and query["db"] == "pmc":  # the same file, and another element around it
+            file = self.full[list(self.known)[int((query.get("id") or path.split("/")[2][3:])[:-2]) - 1]]
+            return (file if path != "/ncbi/efetch.fcgi" else f"<pmc-articleset>{file.partition('?>')[2] or file}</pmc-articleset>").encode()
         if path == "/arxiv":
             if query.get("id_list") in ("2104.12345", "1706.03762"):
                 return ATOM.encode()

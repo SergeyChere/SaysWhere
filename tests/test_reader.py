@@ -402,7 +402,7 @@ class ReaderTests(unittest.TestCase):
                   mock.patch.object(command, "Works", lambda email, key: self.services.works(openalex_key=key)), mock.patch("sayswhere.reader.Web", lambda contact: near_web()),
                   contextlib.redirect_stdout(out)):
                 said.append((command.main(), [line.split(" (")[0] for line in out.getvalue().splitlines()]))
-        self.assertEqual((said[0][0], [line[:6] for line in said[0][1]]), (0, ["ok    "] * 12), said[0][1])
+        self.assertEqual((said[0][0], [line[:6] for line in said[0][1]]), (0, ["ok    "] * 13), said[0][1])
         self.assertEqual((said[1][0], [n for n, line in enumerate(said[1][1]) if line.startswith("FAILED")]), (1, [3, 4]), said[1][1])
         self.assertIn("doi.org answered with an error", said[1][1][4])
 

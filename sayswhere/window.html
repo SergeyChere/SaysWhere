@@ -170,7 +170,7 @@ const start = tried(async () => {
   const key = h("input", {type: "text", value: state.key, placeholder: "you can leave it out", autocomplete: "off", spellcheck: "false", id: "key", onfocus: () => key.select()});  // of one that is kept, dots and its last letters
   const settings = h("details", {class: "box", open: !state.email},
     h("summary", {}, state.email ? `Requests are signed ${state.email}; OpenAlex key: ${state.key ? "saved" : "none"}` : "Before the first manuscript"),
-    h("p", {}, "SaysWhere looks up the cited works at Crossref, doi.org, Europe PMC, arXiv, DataCite, Open Library and OpenAlex and reads open papers " +
+    h("p", {}, "SaysWhere looks up the cited works at Crossref, doi.org, Europe PMC, PubMed Central, arXiv, DataCite, Open Library and OpenAlex and reads open papers " +
       "at their sites. These services ask that every request carry an e-mail; the sites do not get it. What goes out is the entries of the list of references; " +
       "of the rest of the manuscript nothing does, unless you have seen the words and say so."),
     h("form", {onsubmit: (e) => { e.preventDefault(); save(); }}, h("label", {}, "Your e-mail", email),
