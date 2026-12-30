@@ -5,14 +5,13 @@ on:
 permissions:
   contents: write
 jobs:
-  stuck:
+  hundred:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with: {python-version: "3.13"}
       - run: pip install -q "pypdfium2>=5,<6"
-      - run: python try/stuck.py || true
-      - run: mkdir -p /tmp/said && cp /tmp/stuck.txt /tmp/said/stuck.txt && python -c "import sqlite3,json,lzma; db=sqlite3.connect('/tmp/answers.sqlite'); f=lzma.open('/tmp/said/answers.jsonl.xz','wt'); [f.write(json.dumps([u,s,b.decode('utf-8','replace')])+chr(10)) for u,s,b in db.execute('select asked,status,body from answers')]; f.close()" && cd /tmp/said && rm -rf .git && git init -q && git add -A && git -c user.name=try -c user.email=noreply@github.com commit -qm "Where it got stuck" && git push -q -f "$PUSH" HEAD:refs/bench/stuck
+      - run: python try/hundred.py
         env: {PUSH: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"}

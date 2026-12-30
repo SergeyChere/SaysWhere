@@ -1,5 +1,5 @@
 """What SaysWhere says of the references of a hundred papers of arXiv, and what the services answered; goes away."""
-import importlib.util, json, lzma, os, subprocess, sys, time
+import faulthandler, importlib.util, json, lzma, os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT)); os.environ["SAYSWHERE_HOME"] = "/tmp/home"; Path("/tmp/home").mkdir(exist_ok=True)
@@ -10,7 +10,10 @@ spec = importlib.util.spec_from_file_location("invented", ROOT / "tests" / "inve
 CONTACT, OUT, started = "https://github.com/SergeyChere/SaysWhere", Path("/tmp/said"), time.monotonic(); OUT.mkdir(exist_ok=True)
 works = Works(CONTACT); works.mail = ""
 works.searches, works.at_crossref = (Service("Crossref", CONTACT, 0.3, 1, timeout=90) for _ in range(2)); works.at_crossref.gate = works.searches.gate
-kept = inv.Kept(Path("/tmp/answers.sqlite")); Service.get = kept.over(Service.get)
+kept = inv.Kept(Path("/tmp/answers.sqlite"))
+for line in lzma.open(ROOT / "try" / "warm100.xz", "rt", encoding="utf-8"):
+    url, status, body = json.loads(line); kept.db.execute("insert or replace into answers values (?, ?, ?)", (url, status, body.encode()))
+kept.db.commit(); Service.get = kept.over(Service.get)
 reader, said, rows = Reader("", works=works), {}, []
 for paper, sources in json.loads(lzma.open(ROOT / "try" / "sources100.xz", "rt", encoding="utf-8").read()):
     rows += [(paper, n, source) for n, (_, source) in enumerate(sources)]
@@ -32,7 +35,7 @@ def push(what):
     (OUT / "stage.txt").write_text(f"{what}: {len(said)} of {len(rows)}, {sum(s.get('open', False) for s in said.values())} open, after {(time.monotonic() - started) / 60:.0f} min\n")
     subprocess.run(["sh", "-c", f"cd {OUT} && rm -rf .git && git init -q && git add -A && git -c user.name=try -c user.email=noreply@github.com commit -qm 'A hundred papers' && git push -q -f \"$PUSH\" HEAD:refs/bench/hundred"], check=False)
 
-last = time.monotonic() - 480
+last = time.monotonic() - 480; faulthandler.dump_traceback_later(345 * 60, exit=True)
 for turn in range(3):
     todo = [row for row in rows if row[:2] not in said or said[row[:2]].get("open") or "error" in said[row[:2]]]
     if turn:

@@ -24,6 +24,8 @@ ASIDE = re.compile(r"\((?:[^()]*\b(?:1[5-9]|20)\d\d[^()]*|eds?\.?|editors?|hrsg\
 JOINS = re.compile(r"\s*(?:;|&|\b(?:and|AND|And|und|et|y|e|\u0438|\u0442\u0430)\b(?!\.))\s*")  # between two people; "Y." is an initial
 GLUED = re.compile(r"(?<=\.)(?=(?:and|und)[A-Z])|(?<=[a-z])(?=and[A-Z]\.)|(?<=[.a-z]and)(?=[A-Z])|(?<=\.und)(?=[A-Z])")  # "Roe S.andLee K.", out of a PDF
 SUFFIX = frozenset("jr sr ii iii iv phd md dr prof".split())
+ROMAN = frozenset(("II", "III", "IV"))
+SHORTLY = re.compile(r"\s*[^\W\d_][\w'\u2019\u2010-]+(?:\s+[^\W\d_][\w'\u2019\u2010-]+)?\s+(?:(?![a-z])[^\W\d_]){1,3}\s*")  # "Smith JA", but not "John A."
 PARTICLES = frozenset("d de da do dos das di del della der den van von zu zur la le el al bin ibn ben ter ten af av y e und".split())
 GROUPS = frozenset("""team group groups collaboration collaborations consortium institute institution university college school department ministry
 office agency commission committee council organization organisation association society federation foundation bank center centre laboratory
@@ -63,7 +65,7 @@ BEHIND = re.compile(rf"(?:\s*,?\s*\(?\b(?:eds?|editors?|hrsg|dir|red|\u0440\u043
 _SAID = r"(?:[A-Z\u0410-\u042f][\w.&'\u2019/-]*|of|and|the|for|in|on|de|des|der|die|du|la|et|und|f\u00fcr|di|journal|letters|&)"
 JOURNAL = re.compile(rf"{_SAID}(?:\s+{_SAID}){{0,11}},?\s*(?:\(?(?:[Vv]ol(?:ume|s)?|[Bb]d|[Tt]|\u0422)\b\.?\s*(?!{YEAR}\b)\d|(?!{YEAR}\b)[A-Z]?\d+[A-Z]?\s*(?:\(\s*\w|[,:;]\s*(?:[a-z]{{1,8}}\b\.?\s*){{0,3}}[A-Za-z]?\d)|{YEAR}\s*[;,:(]?\s*(?:[Vv]ol\.?\s*)?\d+\s*(?:[(,:;.]|$)|{YEAR}\s*;\s*(?:\(\d+\)\s*:\s*)?[A-Z]{{0,3}}\d|\(\s*{YEAR}\s*\)\s*,?\s*(?:pp?\.\s*)?\d)")
 BESIDE = re.compile(r",\s+(?=[Ii]n:?\s+(?:Proc|[A-Z0-9])|(?:Proceedings|Proc\.|Transactions)\s|(?:doi|DOI)\b|(?:\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|rev(?:ised)?\.?)\s+ed)|\s+(?=https?://|arXiv)")  # what is no part of a title
-LAST = re.compile(r",\s+((?:(?:[A-Z][\w.&'\u2019-]*|of|and|the|for)\s*)+)$")
+LAST = re.compile(r",\s+((?:(?:[A-Z][\w.&'\u2019-]*|of|and|the|for)(?:\s+|$))+)$")  # the words are parted for sure, or capitals in a row could be cut in a million ways
 TAIL = re.compile(r"(?:[,.]?\s*(?:\(?\b" + YEAR + r"\b\)?|\b(?:vol(?:ume|\.)?|no\.|pp?\.)\s*\d+\S*|\[[^\]]*\]|\((?:\d+(?:st|nd|rd|th)|rev(?:ised)?|first|second|third)\s+ed[^)]*\)|\b" + MONTH + r"\b\.?(?:\s+\d{1,2})?))+\s*[.,]*$", re.I)
 NO_TITLE = re.compile(r"\s*(?:[Ii]n:|Ph\.?\s?D|(?:Doctoral |Master'?s? )?(?:[Tt]hesis|[Dd]issertation)\b|arXiv|CoRR|bioRxiv|medRxiv|https?:|doi\b|URL\b|Available\b|Accessed\b|Retrieved\b|Proc\.|J\.\s|IEEE Trans|ACM Trans)")
 PLACE = re.compile(NO_TITLE.pattern + r"|\s*(?:In:?\s|(?:\w+ ){0,3}(?:Proceedings|Journal|Transactions|Annals|Bulletin|Letters|Archives|Quarterly|Magazine|Review|Reviews|Conference|Acta)\b|IEEE\b|ACM\b|Advances in\b)")
@@ -247,10 +249,14 @@ class Person:
         self.family = [part for word in family.split() for part in re.split(r"[-\u2010\u2011]", word) if part and part.lower() not in PARTICLES]
 
 
-def person(said: str, family: str = "") -> Person | None:
-    """A name out of its words; None for what is none. `family` is known of what a record gives apart."""
+def person(said: str, family: str = "", numbered: bool = False) -> Person | None:
+    """A name out of its words; None for what is none. `family` is known of what a record gives apart. Capitals behind a family name
+    alone are initials, "Smith MD", "Smith JR", and "Ivanov II" as well, unless he is the second of his name (`numbered`)."""
     apart = re.sub(r"(?<![^\W\d_])([^\W\d_])\.(?=[^\W\d_]{2})", r"\1. ", said)  # "A.B.Smith"
-    tokens = [one for one in re.findall(r"[^\W\d_](?:[^\W\d_]|['\u2019\u02bc`\u00b4.\-\u2010\u2011](?=[^\W\d_]))*\.?", apart) if one.strip(".").lower() not in SUFFIX]
+    every = re.findall(r"[^\W\d_](?:[^\W\d_]|['\u2019\u02bc`\u00b4.\-\u2010\u2011](?=[^\W\d_]))*\.?", apart)
+    tokens = [one for one in every if one.strip(".").lower() not in SUFFIX]
+    if len(every) == 2 and tokens == every[:1] and not is_initials(every[0]) and is_initials(every[1]) and not (numbered and every[1] in ROMAN):
+        tokens = every
     words, short = [one.strip(".") for one in tokens if not is_initials(one)], [one for one in tokens if is_initials(one)]
     if not words and len(short) > 1 and (names := [one for one in short if len(one) > 1 and one.isalpha()]):  # "LI X", "NG A"
         words, short = names[:1], [one for one in short if one is not names[0]]
@@ -261,14 +267,18 @@ def person(said: str, family: str = "") -> Person | None:
 def people_in(said: str) -> tuple[list[Person], bool]:
     """The people whom the beginning of a reference names, and whether it says that there are others."""
     said, more = ET_AL.subn(" ; ", ASIDE.sub(" ", GLUED.sub(" ", said)))
+    alone = lambda one: len(one.words) == 1 and not one.initials  # noqa: E731
     chunks = []  # what stands between two commas, and whether it begins another person for sure
     for group in JOINS.split(said):
-        for n, piece in enumerate(re.split(r"[,:]", group)):
-            one = person(piece.strip(" ."))
+        pieces, last = re.split(r"[,:]", group.rstrip(" .")), None
+        for n, piece in enumerate(pieces):
+            one = person(piece.strip(" ."), numbered=n + 1 < len(pieces) and not SHORTLY.fullmatch(pieces[n + 1]))
+            if not one and last and alone(last) and is_initials(piece.strip(" .")):  # "Smith, MD, Jones, AB"
+                one = Person(piece.strip(" ."), [], re.sub(r"\W", "", piece))
             if one:
                 chunks.append((one, n == 0))
+            last = one
     out: list[Person] = []
-    alone = lambda one: len(one.words) == 1 and not one.initials  # noqa: E731
     n = 0
     while n < len(chunks):
         one = chunks[n][0]

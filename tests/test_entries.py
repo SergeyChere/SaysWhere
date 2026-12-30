@@ -5,7 +5,7 @@
 import time
 import unittest
 
-from sayswhere.entries import abroad, families, is_bare, is_paper, journal_in, never_listed, place_in, signer, title_at, title_in, unfinished
+from sayswhere.entries import abroad, families, is_bare, is_paper, journal_in, never_listed, people_in, place_in, signer, title_at, title_in, unfinished
 
 
 class EntriesTests(unittest.TestCase):
@@ -52,7 +52,10 @@ class EntriesTests(unittest.TestCase):
             self.assertFalse(is_paper(entry), entry)
 
     def test_long_and_odd_texts_take_no_time(self):
+        """Nor does a title in capitals with a comma in it, which could be cut into words in a million ways: SaysWhere stood still for good."""
         started = time.monotonic()
+        self.assertEqual(title_in("Lindqvist M. Boats of paper, THE ELECTROMAGNETOHYDRODYNAMICS OF PONDS in the north. J Ponds 2001;5:1-9."),
+                         "Boats of paper THE ELECTROMAGNETOHYDRODYNAMICS OF PONDS in the north")
         for piece in ("a", "Smith J, ", "Deep Learning ", "A, ", "Smith, J., ", "Nature 5: abc", "J. ", "de la ", "(1990) ", "A.-", "Ann B. ", "in 5, "):
             title_in(piece * 1500)
         self.assertLess(time.monotonic() - started, 5)
@@ -61,6 +64,15 @@ class EntriesTests(unittest.TestCase):
         for entry, family in (("Lindqvist M, Brandt Y. Paper boats. J Ponds 2021.", "Lindqvist"), ("M. J. Lindqvist and Y. Brandt. Paper boats of the north. Ponds, 2021.", "Lindqvist"), ("Mira J Lindqvist. Paper boats of the north. 2021.", "Lindqvist"),
                               ("Lindqvist, Mira, and Yuki Brandt. 2009. Paper boats. Oslo Press.", "Lindqvist"), ("World Pond Organization. Paper boats of the north. 2021.", "")):
             self.assertEqual(signer(entry, title_in(entry)), family, entry)
+
+    def test_initials_that_look_like_a_degree(self):
+        """"MD", "DR", "JR" and "II" behind a family name alone are initials, as medicine writes them. They were dropped, and two people
+        became one, whom the work does not have."""
+        for said, people in (("Smith DR, Jones AB, Lee K.", ["Smith DR", "Jones AB", "Lee K"]), ("Jones AB, Smith JR.", ["Jones AB", "Smith JR"]), ("Ivanov II, Lee K, Petrov IV.", ["Ivanov II", "Lee K", "Petrov IV"]),
+                             ("Smith, MD, Jones, AB.", ["Smith, MD", "Jones, AB"]), ("Smith II, John A., Roe, B.", ["Smith II, John A", "Roe, B"]), ("Smith Jr., J. A., Roe, B.", ["Smith Jr, J. A", "Roe, B"]),
+                             ("John Smith, MD, PhD, and Ann Roe, MD.", ["John Smith", "Ann Roe"]), ("Ann Roe MD, Bo Lee PhD.", ["Ann Roe MD", "Bo Lee PhD"])):
+            self.assertEqual([one.said for one in people_in(said)[0]], people, said)
+        self.assertEqual([one.initials for one in people_in("Smith DR, Ivanov II, Lee K.")[0]], ["DR", "II", "K"])
 
     def test_the_names_to_ask_for(self):
         for entry, names in (("Lindqvist M, Brandt YT, M\u00fcller O, Xu L. Paper boats. J Ponds 2021.", ["lindqvist", "brandt", "muller"]), ("Mira Lindqvist. Paper boats of the north. 2021.", ["mira lindqvist"]), ("Lindqvist, M. (2021). Paper boats of the north. Ponds.", ["lindqvist"]),
