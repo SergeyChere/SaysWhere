@@ -10,7 +10,7 @@ def save(done):
     with lzma.open(OUT / "answers.jsonl.xz", "wt", encoding="utf-8") as out:
         out.write("\n".join(json.dumps([key, *value], ensure_ascii=False) for key, value in kept.items()) + "\n")
     (OUT / "stats.json").write_text(json.dumps({"answers": len(kept), "of": len(wanted), "missed": len(missed), "minutes": round((time.monotonic() - started) / 60, 1), "done": done}))
-    subprocess.run(["sh", "-c", f"cd {OUT} && rm -rf .git && git init -q && git add -A && git -c user.name=try -c user.email=noreply@github.com commit -qm 'What the services answered' && git push -q -f \"$PUSH\" HEAD:refs/bench/year"], check=False)
+    subprocess.run(["sh", "-c", f"cd {OUT} && rm -rf .git && git init -q && git add -A && git -c user.name=try -c user.email=noreply@github.com commit -qm 'What the services answered' && git push -q -f \"$PUSH\" HEAD:refs/bench/year2"], check=False)
 for n, url in enumerate(wanted, 1):
     for _ in range(4):
         status, body = service.get(url)
@@ -25,6 +25,6 @@ for n, url in enumerate(wanted, 1):
             for name in [name for name in person if name not in ("family", "given", "name")]:
                 del person[name]
     kept[hashlib.sha256(url.encode()).hexdigest()[:32]] = status, json.dumps({"message": {"items": items}}, ensure_ascii=False)
-    if n % 60 == 0:
+    if n % 40 == 0:
         save(False)
 save(True)
