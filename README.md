@@ -57,8 +57,8 @@ sources: `1` this place confirms it, `2` the source does not, `3` the place is n
 table is one phrase, shown with the head of its table; numbers that stand there without a word are no check.
 
 In English papers of medicine and biology the right sentence is among the ten places 63 times of 100 (55 times where the manuscript
-has its source wrong), and among twenty 77 times. So before you press `3`, `M` shows ten more and `F` finds words of your own in the whole text of the source. The report
-says how far it was looked for, never that the source has no such place.
+has its source wrong), and among twenty 77 times. So before you press `3`, `M` shows ten more and `F` finds words of your own in the
+whole text of the source. The report says how far it was looked for, never that the source has no such place.
 
 Two hints may stand there; they compare words, and the answer is yours. "Cites another work": the place itself carries a
 reference, so the finding may be taken from there; the report says so beside what you confirmed. "The source may be about
@@ -88,6 +88,23 @@ DOI, an address, a title, or a file. "Report" is your own answers, ready to prin
 
 A reference that a language model has made up is mostly told in the first two of these. SaysWhere never says that one is made up: it
 says who was asked and what the answer was, and you look. When a service does not answer, it says so and asks again.
+
+How often "something is wrong" stands there, and how often it stands there for nothing, was measured on references out of real
+papers, each checked by hand (CiteAudit, 2026). Of 100 references each:
+
+| | made-up ones told of | right ones told of | F1 |
+|---|---|---|---|
+| **SaysWhere**, without AI and without Google | 67 | 4 | 0.69 |
+| GPTZero | 72 | 47 | 0.31 |
+| GPT-5.2 | 78 | 48 | 0.33 |
+| Claude Sonnet 4.5 | 75 | 26 | 0.44 |
+| Gemini 3 Pro | 75 | 14 | 0.57 |
+| CiteAudit, a language model with Google | 95 | 5 | 0.84 |
+| CiteAnchor, a language model with Google | 81 | 2 | 0.84 |
+
+F1 puts both into one number; 1 would be no mistake at all. The numbers of the others are those that the authors of
+[CiteAudit](https://arxiv.org/abs/2602.23452) and [CiteAnchor](https://arxiv.org/abs/2610.30355) have published, on all 3,356
+references; SaysWhere's are from the 2,441 that its rules were not written on. Where it does worse stands under [Tests](#tests).
 
 ## Measure
 
@@ -130,11 +147,22 @@ source of 2,703.
 
 `python -m sayswhere corpus` measures, on 2,441 citations of English biomedical papers that people checked (Citation-Integrity,
 Sarol and others, 2024), how often a sentence that they marked is among the first 1, 3, 5, 10 and 20 places: 24, 42, 50, 63 and 77
-times of 100. Among the first ten it is 66 times of 100 for a citation that is true to its source, 55 for one with an error, and 44 for one that says
-the opposite of its source.
+times of 100. Among the first ten it is 66 times of 100 for a citation that is true to its source, 55 for one with an error, and 44
+for one that says the opposite of its source.
 
 `python tests/invented.py` measures the check of the references, on six open sets of real and made-up ones, beside what others have
-published on the same sets. It takes a network and, the first time, some hours.
+published on the same sets. It takes a network and, the first time, some hours. Besides the table above, and all without a key of
+OpenAlex:
+
+- Three papers whose 104 references were checked by hand (GESIS, 2026): something is said to be wrong with 29 of the 36 made-up ones
+  and with 3 of the 68 right ones. Of six open programs that were tried on them, RefChecker tells of the most, 34 and 34.
+- 100 made-up references that GPTZero found in papers of NeurIPS 2025: with 85. AtomGPT tells of 94.
+- 341 journal articles that ChatGPT cited: with 59 of the 168 made-up ones and 1 of the 172 right ones. 92 more, and 4 of the right
+  ones, are only "not found": the set gives no volume and no pages, by which SaysWhere sees that a work is a paper, and a third of
+  them are given as older than 2010, a time of which the services lack many a journal.
+- References in which a program has changed a word of the title, an author or the year: of 100, 65 are told of, mostly as "a little
+  otherwise", and 10 of 100 that it left alone. GPTZero tells of 72 and 17, CiteAudit of 97 and 4.
+- 192 right references out of papers of every field from before the language models: 9 are told of for nothing, 77 are "not found".
 
 [docs/architecture.md](docs/architecture.md) shows in diagrams how SaysWhere works inside, [CONTRIBUTING.md](CONTRIBUTING.md)
 says how to change it, [SECURITY.md](SECURITY.md) how to report a hole, [RELEASE.md](RELEASE.md) how the files for the releases
