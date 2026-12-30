@@ -1,4 +1,4 @@
-# What the services that know references answer about an open set of them, for the benchmark; it goes away
+# What the services that know references answer about journals; it goes away
 name: try
 on:
   push:
@@ -8,19 +8,12 @@ permissions:
 jobs:
   try:
     runs-on: ubuntu-24.04
-    timeout-minutes: 350
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: | # what was answered before is not asked again
-          git fetch origin refs/bench/dev && git show FETCH_HEAD:answers.jsonl.xz > /tmp/before.xz
-          git fetch origin refs/bench/sets && git show FETCH_HEAD:answers.jsonl.xz >> /tmp/before.xz
-          git fetch origin refs/bench/rest && git show FETCH_HEAD:answers.jsonl.xz >> /tmp/before.xz
-          git fetch origin refs/bench/more && git show FETCH_HEAD:answers.jsonl.xz >> /tmp/before.xz
-          git fetch origin refs/bench/most && git show FETCH_HEAD:answers.jsonl.xz >> /tmp/before.xz
-          git fetch origin refs/bench/last && git show FETCH_HEAD:answers.jsonl.xz >> /tmp/before.xz
-      - run: python try/record.py /tmp/answers refs/bench/final /tmp/before.xz # kept beside the branches, where nobody's git pull fetches it
+      - run: python try/probe.py /tmp/answers
         env:
           PUSH: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
