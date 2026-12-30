@@ -293,6 +293,30 @@ class ReaderTests(unittest.TestCase):
         self.services.licence = "cc-by"
         self.assertEqual(self.look(entry)["where"], "OpenAlex, out of its PDF")
 
+    def test_an_open_copy_that_is_only_a_pdf(self):
+        """It is read as a file that the person gives is, each sentence with its page, if it is the paper, and has a text, and its site
+        lets programs read it. So is a paper of arXiv that is not there as a page."""
+        entry = "Kim. A study whose open copy is a file. doi:10.1000/pdf"
+        page = lambda *lines: column([*lines, *["Nobody was asked twice, and nobody was paid for it."] * 20], 72, 720)  # noqa: E731
+        paper = make_pdf([page("A study whose open copy is a file", "We asked fifty adults who walk every day."), page("Those who walked for half an hour slept better.")])
+        self.site.routes["/open.pdf"] = (200, {"Content-Type": "application/pdf"}, paper)
+        read = self.look(entry)
+        self.assertEqual([read.get(k) for k in ("outcome", "part", "where", "url", "kind", "file")], ["read", "full text", f"a PDF at {self.site.base[7:]}", f"{self.site.base}/open.pdf", "pdf", None])
+        self.assertEqual([one["page"] for one in read["sentences"] if one["text"].startswith(("We asked", "Those who"))], [0, 1])
+        self.look(entry)
+        self.assertEqual(self.site.paths().count("/open.pdf"), 1)  # it is not asked for again
+        for body in (make_pdf([page("The annual report of the hospital of Lyon")]), make_pdf([[]]), paper[:200], b"%PDF-1.4 and no more"):  # another file, a scan, one that is torn
+            self.site.routes["/open.pdf"], self.reader.web = (200, {"Content-Type": "application/pdf"}, body), near_web(interval=0.0)
+            self.assertEqual(self.look(entry)["outcome"], "only-pdf")
+        self.site.routes.update({"/open.pdf": (200, {}, paper), "/robots.txt": (200, {}, b"User-agent: *\nDisallow: /open.pdf\n")})
+        self.reader.web = near_web(interval=0.0)
+        self.assertEqual((self.look(entry)["outcome"], self.site.paths().count("/open.pdf")), ("only-pdf", 5))
+        boats = make_pdf([page("Paper boats that cross a lake by themselves", "They sank in the end, all but one.")])
+        self.site.routes["/pdf/2201.00077"] = (200, {"Content-Type": "application/pdf"}, boats)
+        with mock.patch("sayswhere.reader.ARXIV", self.site.base):
+            read = self.look("Lindqvist M, Brandt Y. Paper boats that cross a lake by themselves. arXiv:2201.00077, 2022.")
+        self.assertEqual((read["part"], read["url"]), ("full text", f"{self.site.base}/pdf/2201.00077"))
+
     def test_only_the_list_is_looked_up_unasked(self):
         """An entry of the list, or of a reference manager. Of anything else that reads like a reference the person sees the
         words that would go out; a number in it goes alone, and to agree to an address sends no words."""
@@ -374,7 +398,7 @@ class ReaderTests(unittest.TestCase):
         for silent in ({}, {"/handles/": [403] * 9}):
             self.services.failing, out = silent, io.StringIO()
             with (mock.patch.dict(sites.PREPRINTS, {"1706.03762": ("Attention is all you need", ["Ashish Vaswani"], 2017)}), mock.patch.object(sites, "BOOKS", [{"key": "/works/OL1W", "title": "Introduction to Algorithms", "author_name": ["Thomas H. Cormen"], "first_publish_year": 1990}]),
-                  mock.patch("sayswhere.home.settings", return_value={"email": CONTACT, "openalex_key": "a-key"}), mock.patch("sayswhere.reader.ARXIV", self.site.base + "/html/"),
+                  mock.patch("sayswhere.home.settings", return_value={"email": CONTACT, "openalex_key": "a-key"}), mock.patch("sayswhere.reader.ARXIV", self.site.base),
                   mock.patch.object(command, "Works", lambda email, key: self.services.works(openalex_key=key)), mock.patch("sayswhere.reader.Web", lambda contact: near_web()),
                   contextlib.redirect_stdout(out)):
                 said.append((command.main(), [line.split(" (")[0] for line in out.getvalue().splitlines()]))

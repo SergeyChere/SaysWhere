@@ -16,6 +16,8 @@ if (may it be asked about? An entry of the list may,\na number of a work, and wh
   :full text; <<good>>
 (no) elseif (**OpenAlex**: does it keep the text of an open\nPDF, and may a program read that?) then (yes)
   :full text; <<good>>
+(no) elseif (the open **PDF** itself: can it be had and read,\nand does it begin with the title of the work?) then (yes)
+  :full text, with its pages; <<good>>
 (no) elseif (did the page say more\nthan the abstract does?) then (yes)
   :web page; <<good>>
 (no) elseif (is there an abstract?) then (yes)

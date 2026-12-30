@@ -13,11 +13,13 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from sayswhere import reader
 from sayswhere.fetch import Web
 from sayswhere.window import Server
 from sayswhere.works import Works
 
 CONTACT = "tests@example.org"
+reader.ARXIV = "http://127.0.0.1:9"  # nothing listens there: no test reads at arXiv itself
 HTML = {"Content-Type": "text/html; charset=utf-8"}
 FILLER = "<p>" + "The Sun is the star at the centre of the Solar System. " * 12 + "</p>"
 

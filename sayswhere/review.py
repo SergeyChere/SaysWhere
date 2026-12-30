@@ -449,7 +449,8 @@ class Document:
             opens = f"{file}#page={place['page'] + 1}&{words}".rstrip("&") if "page" in place else f"{file}#{words}" if item["kind"] in ("text", "html") else ""
         else:
             at = item["link"] if item["url"].startswith(AT_PMC) and KEEPS.match(item.get("link") or "") else item["url"]
-            opens = f"{at.split('#')[0]}#{words}".rstrip("#")
+            page = f"page={place['page'] + 1}&" if "page" in place else ""
+            opens = f"{at.split('#')[0]}#{page}{words}".rstrip("#&")
         number = item["numbers"][place["page"]] if "page" in place and item.get("numbers") else ""
         return {**place, "around": around, "opens": opens, "number": number}
 

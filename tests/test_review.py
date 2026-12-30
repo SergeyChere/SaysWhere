@@ -569,6 +569,8 @@ class ReviewTests(ReviewCase):
             self.assertEqual(opens(pmc, link), [link if keeps else pmc, "Daily%20aspirin%20lowered%20the%20risk%20of%20stroke"], doi)
             self.assertEqual(opens("https://arxiv.org/html/2104.12345", link)[0], "https://arxiv.org/html/2104.12345")  # it is read elsewhere
         self.assertEqual(opens(pmc, "")[0], pmc)
+        copy = {"sentences": said, "url": "https://x.org/copy.pdf", "link": "", "kind": "pdf", "numbers": ["7", "8"]}  # an open copy that is a PDF opens on the page
+        self.assertEqual(review.Document._place(copy, {**said[0], "n": 0, "page": 1}, {"aspirin"}, "")["opens"].split(":~:")[0], "https://x.org/copy.pdf#page=2&")
 
     def test_an_abstract_alone(self):
         paper = self.home.add("short.txt", b"Walking helps after a stroke [1].\n\nReferences\n\n1. Fox D. A study with nothing but an abstract. J Neurol 2013;10:1-9. doi:10.1000/abstract\n")

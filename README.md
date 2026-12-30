@@ -31,8 +31,8 @@ At the first start it asks for two things:
 - your e-mail, which signs the requests to Crossref, doi.org, Europe PMC, arXiv, DataCite, Open Library and OpenAlex, as they ask
   for it. The sites where SaysWhere reads the papers do not get it: one of them may be the author's own;
 - a key of OpenAlex, free at <https://openalex.org/settings/api>. You can leave it out, but then open copies outside PubMed
-  Central and arXiv are hardly ever found. With it SaysWhere also gets the texts that OpenAlex has read out of open PDFs, about a
-  hundred a day.
+  Central and arXiv are hardly ever found. With it SaysWhere finds them and reads them, pages and PDFs, and gets the texts that
+  OpenAlex has read out of open PDFs, about a hundred a day.
 
 `python -m sayswhere services` checks that all of them answer.
 
@@ -41,8 +41,8 @@ At the first start it asks for two things:
 - It compares words, not meanings. The right sentence is among the ten places 63 times of 100, and only 55 times where the
   manuscript has its source wrong, which is where you need it most. A source in another language than the manuscript shares no
   words with it.
-- It reads only what is open: PubMed Central, arXiv, the pages of open papers and the texts that OpenAlex keeps. A closed paper
-  you open yourself, or you give its file.
+- It reads only what is open: PubMed Central, arXiv, the pages and the PDFs of open papers, and the texts that OpenAlex keeps. A
+  closed paper you open yourself, or you give its file.
 - A scanned page is a picture to it, and an old Word file (.doc) it does not open. A table whose cells the file holds column by
   column falls apart into paragraphs.
 - It takes some citations for something else, and something else for citations. The number at the top says how many it could not

@@ -175,7 +175,7 @@ const start = tried(async () => {
       "of the rest of the manuscript nothing does, unless you have seen the words and say so."),
     h("form", {onsubmit: (e) => { e.preventDefault(); save(); }}, h("label", {}, "Your e-mail", email),
       h("label", {}, "OpenAlex key, free at ", h("a", {href: "https://openalex.org/settings/api", target: "_blank", rel: "noopener noreferrer"}, "openalex.org/settings/api"),
-        ". Without it, open copies outside PubMed Central and arXiv are hardly ever found; with it, SaysWhere also gets the texts that OpenAlex has read out of open PDFs, a hundred a day.", key),
+        ". Without it, open copies outside PubMed Central and arXiv are hardly ever found; with it, SaysWhere finds them and reads them, pages and PDFs, and gets the texts that OpenAlex has read out of open PDFs, a hundred a day.", key),
       h("button", {class: "main", type: "submit"}, "Save")));
   const save = tried(async () => { await ask("settings", {email: email.value, key: key.value}); await start(); say("Saved on this computer"); });
   const pick = h("input", {type: "file", hidden: true, accept: ".pdf,.docx,.txt,.md", onchange: () => pick.files[0] && add(pick.files[0])});
@@ -435,10 +435,10 @@ const agree = tried(async () => { const keys = waiting(); side = "sources"; awai
 // ---- the panel -------------------------------------------------------------------------------------------------------------
 
 const PARTS = {"full text": "the full text", abstract: "only the abstract", "web page": "a web page, perhaps not the whole paper"};
-const WHY = {closed: "The paper is closed: no open copy is known.", "only-pdf": "An open copy exists, only as a PDF.", "no-copy": "No open copy was found.",
+const WHY = {closed: "The paper is closed: no open copy is known.", "only-pdf": "An open copy exists, a PDF that SaysWhere could not get, or not read.", "no-copy": "No open copy was found.",
   "not-asked": "This does not look like a reference, so nothing of it was sent out. Name the source yourself.",
   address: "The manuscript gives a web address. Its owner, who may be the author, would see that somebody reads it; your e-mail is not sent there.",
-  "not-found": "", pdf: "It is a PDF.", "refused-robots": "Its site does not let programs read it (robots.txt).",
+  "not-found": "", pdf: "It is a PDF that SaysWhere could not read.", "refused-robots": "Its site does not let programs read it (robots.txt).",
   "refused-tdm": "Its site reserves the text against reading by programs.",
   "too-little-text": "Its page holds hardly any text.", allowance: "OpenAlex keeps its text, but the hundred texts that it gives away a day are used up: open the manuscript again tomorrow.", "site-busy": "Its site asked to come later.", "skipped-site-slow": "Its site asks for pauses of more than a minute."};
 function draw() {

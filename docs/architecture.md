@@ -80,6 +80,9 @@ places what comes of it:
 None of these says that a reference was made up. `tests/invented.py` measures how often one that was is told of, and how often a
 right one.
 
+An open copy that is a PDF is read by `documents`, as a file that the reviewer gives is, so that its places have pages. It is taken
+only if its first sentences hold the title of the work: what a site offers as the PDF of a paper may be its annex, or a cover.
+
 What a site does not let programs read (robots.txt, TDMRep) is not taken by another door either, unless its licence is open.
 
 ![A source waits, is read, and is done in one of four ways](diagrams/states.svg)
