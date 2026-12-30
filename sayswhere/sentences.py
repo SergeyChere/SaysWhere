@@ -17,7 +17,8 @@ OPENING = "\"'\u00ab\u201c\u201e(["
 SENTENCE_END = re.compile(r"[.!?\u2026][\"'\u00bb\u201d)\]]*(?:[\s" + GAP + REF + "]*" + CITED + r"++[.]?)*[\s" + GAP + REF + r"]+")
 POINT = re.compile(r"(?<=\s)[\u2022\u25e6\u25aa\u2023\u25cf\u25a0](?=\s)")
 WORD = re.compile(r"\w+")
-TOKEN = re.compile(r"\d{1,3}(?:,\d{3})+(?!\d)|\d+(?:[.,]\d+)?|\w+")  # a number is one word: 0.5, 0,5, 1,200
+MIDDLE = "\u00b7\u2219\u22c5"  # the point of a number that stands in the middle of the line, as in The Lancet
+TOKEN = re.compile(r"\d{1,3}(?:,\d{3})+(?!\d)|\d+(?:(?:[.,]|[" + MIDDLE + "](?!10" + GAP + r"?\^))\d+)?|\w+")  # a number is one word: 0.5, 0,5, 0\u00b75, 1,200; 2\u00b710^6 is more
 # After these a full stop ends no sentence, whatever follows: a name does, a number, or what the word speaks of.
 NEVER_ENDS = frozenset("""mr mrs ms dr prof st mt ft gen col lt sgt capt sen rep gov rev hon fig figs eq eqs ref refs p pp cf
 vs viz approx ca resp e.g i.e op suppl \u0441\u043c \u0441\u0442\u0440 \u0440\u0438\u0441 \u0442\u0430\u0431\u043b \u0441\u0440 \u043d\u0430\u043f\u0440 \u0446\u0438\u0442 \u0443\u043a \u0434\u0438\u0432""".split())
@@ -31,11 +32,14 @@ into is it its may might no not of on or our she should so than that the their t
 were what when where which while who whom why will with would you your also after before about over under between during than
 such very more most other some any each both all only own same just how however since because although according many several
 another""".split())
-# The commonest words of English, Russian and Ukrainian, as keys(): they join sentences of any subject.
-STOP = frozenset("""the and was were for with that this from are his her its has have had been whic thei they
-also into not but one who afte when whil ther thes thos such than then most more some othe only over many both
-abou duri wher woul coul bein \u044d\u0442\u043e \u043a\u0430\u043a \u0447\u0442\u043e \u0442\u0430\u043a \u0434\u043b\u044f \u0431\u044b\u043b \u0431\u044b\u043b\u0430 \u0431\u044b\u043b\u0438 \u0431\u044b\u043b\u043e \u0435\u0433\u043e \u043e\u043d\u0430 \u043e\u043d\u0438 \u043f\u043e\u0434 \u043f\u0440\u0438 \u0431\u0435\u0437 \u043d\u0430\u0434 \u0438\u043b\u0438 \u0432\u0441\u0435 \u0432\u0441\u0451 \u0443\u0436\u0435 \u0435\u0449\u0451 \u0442\u0430\u043a\u0436
-\u043a\u043e\u0442\u043e \u044f\u0432\u043b \u044d\u0442\u043e\u0442 \u044d\u0442\u0430 \u044d\u0442\u0438 \u0442\u043e\u0433\u043e \u0447\u0442\u043e\u0431 \u0431\u0443\u0432 \u0431\u0443\u043b\u0430 \u0431\u0443\u043b\u0438 \u0431\u0443\u043b\u043e \u0439\u043e\u0433\u043e \u0432\u043e\u043d\u0430 \u0432\u043e\u043d\u0438 \u043f\u0456\u0434 \u0430\u0431\u043e \u0432\u0436\u0435 \u044f\u043a\u0438\u0439 \u044f\u043a\u0430 \u044f\u043a\u0456 \u044f\u043a\u0435 \u0446\u0435\u0439 \u0449\u043e\u0431
+# The commonest words of English, Russian and Ukrainian: they join sentences of any subject. The English ones are whole words,
+# for "ther" is the beginning of "therapy" as well; the others are as keys(), their first four letters.
+STOP = frozenset("""the and was were for with within without that this these those from are his her its their them they has have
+had been being also into not but one who which whichever while whilst when whenever where wherever whereas whereby wherein after afterwards
+then than there thereby therefore therein thereafter such some somewhat sometimes other others otherwise only over many most mostly more
+moreover both about during would could
+\u044d\u0442\u043e \u043a\u0430\u043a \u0447\u0442\u043e \u0442\u0430\u043a \u0434\u043b\u044f \u0431\u044b\u043b \u0431\u044b\u043b\u0430 \u0431\u044b\u043b\u0438 \u0431\u044b\u043b\u043e \u0435\u0433\u043e \u043e\u043d\u0430 \u043e\u043d\u0438 \u043f\u043e\u0434 \u043f\u0440\u0438 \u0431\u0435\u0437 \u043d\u0430\u0434 \u0438\u043b\u0438 \u0432\u0441\u0435 \u0432\u0441\u0451 \u0443\u0436\u0435 \u0435\u0449\u0451 \u0442\u0430\u043a\u0436
+\u043a\u043e\u0442\u043e \u044f\u0432\u043b\u044f \u044d\u0442\u043e\u0442 \u044d\u0442\u0430 \u044d\u0442\u0438 \u0442\u043e\u0433\u043e \u0447\u0442\u043e\u0431 \u0431\u0443\u0432 \u0431\u0443\u043b\u0430 \u0431\u0443\u043b\u0438 \u0431\u0443\u043b\u043e \u0439\u043e\u0433\u043e \u0432\u043e\u043d\u0430 \u0432\u043e\u043d\u0438 \u043f\u0456\u0434 \u0430\u0431\u043e \u0432\u0436\u0435 \u044f\u043a\u0438\u0439 \u044f\u043a\u0430 \u044f\u043a\u0456 \u044f\u043a\u0435 \u0446\u0435\u0439 \u0449\u043e\u0431
 \u043f\u0456\u0441\u043b""".split())
 QUOTED = (12, 1500)  # the characters of a source's sentence that is worth showing, at least and at most
 PART = 500  # and of a part of what is longer
@@ -172,12 +176,12 @@ ENDING = re.compile(r"(?:at(?:ions?|ing|e[ds]?)|ings?|ions?|ments?|ness|[eo]rs?|
 def key_of(word: str) -> str:
     """A word as it is compared, "" for one that says nothing: an English one without its ending, so that "lowers" and
     "lowered" are one, one of Russian or Ukrainian by its first four letters; a number stays whole, however it is written:
-    1,200 and 1200, 0,5 and 0.50."""
+    1,200 and 1200, 0,5 and 0.50 and 0\u00b75."""
     word = word.lower()
     if word[:1].isdecimal():
-        word = word.replace(",", "" if re.fullmatch(r"\d{1,3}(?:,\d{3})+", word) else ".")
+        word = on_the_line(word.replace(",", "" if re.fullmatch(r"\d{1,3}(?:,\d{3})+", word) else "."))
         return (word.rstrip("0").rstrip(".") if "." in word else word) if word.replace(".", "").isdecimal() else word
-    if len(word) < 3 or word[:4] in STOP:
+    if len(word) < 3 or (word if word[0] < "\u0400" else word[:4]) in STOP:
         return ""
     if word[0] >= "\u0400":
         return word[:4]
@@ -185,6 +189,11 @@ def key_of(word: str) -> str:
         return word[:3]
     ending = ENDING.search(word, 4)
     return (word[:ending.start()] if ending else word)[:7]
+
+
+def on_the_line(text: str) -> str:
+    """A text whose numbers have their points on the line, 0.5 for 0\u00b75, each character in its place."""
+    return re.sub(f"[{MIDDLE}]", ".", text)
 
 
 def keys(text: str) -> set[str]:

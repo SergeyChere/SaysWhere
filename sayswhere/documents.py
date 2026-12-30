@@ -74,7 +74,7 @@ HEADING = re.compile(r"^\s{0,3}(?:#{1,6}\s*)?(?:\*\*|__)?\s*(?:(?:\d{1,3}|[IVX]{
                      r"\s*:?\s*(?:\*\*|__)?\s*:?\s*$", re.I)
 # [3] a source, 3. a source, or (3) a source; the number may touch its source; and [Smi20] a source
 ENTRY = re.compile(r"^\s{0,3}(?:\[(\d{1,3})\]|\(?(\d{1,3})[.)])(?:\s+|(?=[^\W\d_]))(\S.*)$")
-LABELLED = re.compile(r"^\s{0,3}\[((?=[^\]]*[^\W\d_])[^\]\n]{2,80})\]\s+(\S.*)$")
+LABELLED = re.compile(r"^\s{0,3}(?:[\u2022\u25e6\u25aa\u2023\u25cf\u25a0*\u2013\u2014-]\s+)?\[((?=[^\]]*[^\W\d_])[^\]\n]{2,80})\]\s+(\S.*)$")  # a point of a list may stand before it
 BARE = re.compile(r"^\s{0,3}(\d{1,3})\s+((?:[^\W\d_]|[\"'\u2018\u201c]).*)$")  # 3 A source, as BMJ and The Lancet print it
 # what comes after a list of references: figures, tables, appendices
 LEGEND = re.compile(r"^\s*(?:(?:supplementary |extended data )?(?:figures?|fig\.|tables?|appendix|supplement\w*|legends?)\b|\u0440\u0438\u0441\u0443\u043d\u043e\u043a|\u0440\u0438\u0441\.|\u0442\u0430\u0431\u043b\u0438\u0446\u0430|\u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435)", re.I)
@@ -502,13 +502,15 @@ def joined(first: tuple[str, list], line: tuple[str, list]) -> tuple[str, list]:
 
 def settled(text: str, at: list, parted: Counter, whole: Counter) -> tuple[str, list]:
     """The hyphens at the ends of lines: one belongs to its word if the document writes the word with it more often than without
-    it, inside its lines; any other has only broken the word."""
+    it, inside its lines; or if the word has another hyphen beside it, "individual-|participant-data", and the document never writes
+    the two parts as one. Any other has only broken the word."""
     if MAYBE not in text:
         return text, at
     gone = set()
     for i in (m.start() for m in re.finditer(MAYBE, text)):
         one, two = re.search(r"[^\W\d_]*$", text[:i]).group().lower(), re.match(r"[^\W\d_]*", text[i + 1:]).group().lower()
-        if parted[f"{one}-{two}"] <= whole[one + two]:
+        longer = re.search(rf"[{HYPHENS}][^\W\d_]*$", text[:i]) or re.match(rf"[^\W\d_]*[{HYPHENS}]", text[i + 1:])
+        if parted[f"{one}-{two}"] <= whole[one + two] and (whole[one + two] or not longer):
             gone.add(i)
     return "".join("-" if letter == MAYBE else letter for i, letter in enumerate(text) if i not in gone), [place for i, place in enumerate(at) if i not in gone]
 
@@ -516,8 +518,8 @@ def settled(text: str, at: list, parted: Counter, whole: Counter) -> tuple[str, 
 def footnotes(lines: list[Line], body: float, last: int | None = None) -> tuple[list[Line], list[tuple[str, tuple]]]:
     """A page's lines without its footnotes, and the footnotes, each with its label: lines smaller than the text's at the
     foot of a column, the first of them beginning with a mark. A number in brackets of the file's own begins an entry of a
-    list and no footnote. Beside a list, whose entries look much the same, only the footnote after the `last` one counts, or
-    one in smaller letters than the list."""
+    list and no footnote, and neither does a number with which a line of a paragraph happens to begin. Beside a list, whose
+    entries look much the same, only the footnote after the `last` one counts, or one in smaller letters than the list."""
     rest: list[Line] = []
     notes: list[tuple[str, tuple]] = []
     i = 0
@@ -527,6 +529,10 @@ def footnotes(lines: list[Line], body: float, last: int | None = None) -> tuple[
         if mark and (mark[1] and first.at[0] != ABOVE or last is not None and (
                 first.at[0] != ABOVE or mark[1] != str(last + 1) and first.size > 0.95 * lines[1].size)):
             mark = None
+        if mark and mark[2] and i and lines[i - 1].text[-1:] not in ENDS and abs(lines[i - 1].size - first.size) < 0.05 * first.size and abs(lines[i - 1].left - first.left) < 40:
+            steps = [one.base - two.base for one, two in (*zip(lines[i:i + 1], lines[i + 1:i + 2]), *zip(lines[max(0, i - 2):i - 1], lines[i - 1:i]))]
+            if 0 < lines[i - 1].base - first.base < 1.3 * next((step for step in steps if step > 0), 0.0):
+                mark = None  # a paragraph in small type goes on: "this takes 12 minutes, about | 6 seconds for every bird"
         j = i + 1
         while j < len(lines) and lines[j].size < 0.95 * body and lines[j].base < lines[j - 1].base + 0.002:
             j += 1
@@ -1005,7 +1011,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
                 size = size or l.size
                 dash = out[-1][0][-1:] in "-\u2013" and bool(out[-1][0])
                 entry, unmarked = ENTRY.match(l.text) or LABELLED.match(l.text), bare(l.text, following)
-                plain = not (entry or unmarked) if before is None and not number else plain
+                plain = not (ENTRY.match(l.text) or unmarked) if before is None and not number else plain
                 if plain and entry and ENTRY.match(l.text) and (entry[1] or entry[2]) != "1":
                     entry = None  # "239. doi:10.1000/a": the page on which the work stands
                 following = following + 1 if unmarked else 0 if entry and following == 1 else following

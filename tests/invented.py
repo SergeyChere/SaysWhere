@@ -1,0 +1,215 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""How often SaysWhere tells of a reference that is made up, and how often of a real one, beside what others have published on the
+very same references. It needs a network, and hours the first time, for Crossref answers one reference after another, so it is not
+one of the unit tests:
+
+    python tests/invented.py                 every set: gesis, chatgpt, neurips, citeaudit, changed
+    python tests/invented.py gesis chatgpt   these sets
+    python tests/invented.py changed 600     so many references of each, drawn by lot, the same ones every time
+    python tests/invented.py --wrong gesis   and each reference that was judged otherwise than its set does
+
+Each set is downloaded once and checked against its fingerprint. What the services answer is kept in ~/.sayswhere/benchmark, so that
+a run that was stopped goes on where it was, and another one takes a minute. The requests are signed with the e-mail that SaysWhere
+has, and OpenAlex is asked if it has a key; without an e-mail Crossref is asked at the pace that it allows to anybody.
+
+A reference counts as told of when the window says that something is wrong with it (doubts.wrong_with). The line "with small things"
+adds what is only a little otherwise than its work (doubts.slips): a name, a word of the title, the year. Books, reports and web
+pages that nobody has are to be looked up by hand; that is no reproach, and does not count, but how many there are is said as well."""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+import json
+import math
+import sqlite3
+import sys
+import threading
+import time
+import urllib.request
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from sayswhere import doubts, home  # noqa: E402
+from sayswhere.works import Service, Works, identifiers  # noqa: E402
+
+RAW = "https://raw.githubusercontent.com/"
+CITEAUDIT = RAW + "shiiiikw/CiteAudit/99744f032ad3b42a1d09929ddcf7f3379e7320d5/data/benchmark.json", "0bf0a7b23d13f2ee355ee0742ffadf9b8bf7f8c025226dc9363d8ea012b1bae5"
+SETS = {  # a set: what it is, where it is, its fingerprint
+    "gesis": ("104 references of three papers, each checked by hand (Badalova and Mayr 2026, CC BY 4.0)",
+              "https://zenodo.org/records/24762550/files/manual_reference_verification_dataset.csv?download=1", "md5:80fe4054970541b0f5a16d86678b99d8"),
+    "chatgpt": ("341 journal articles that ChatGPT cited, in 42 subjects, each checked by hand (Walters and Wilder 2023, as HALLMARK has them, MIT)",
+                RAW + "rpatrik96/hallmark/848b453eb37c5cabeaa5ed73c2865e0f95af52c6/data/v1.2/supplement_chatgpt_citations.jsonl", "eb17181ee0a4a2225b8a80a3192b88f0e49781069ad448d22be05600450e0c94"),
+    "neurips": ("100 made-up references that GPTZero found in papers of NeurIPS 2025 (as AtomGPT has them, Apache 2.0)",
+                RAW + "atomgptlab/hallucination_detector/1e4140b123a622bd5bf0117d126aa6b30258da30/data/neurips2025_hallucinated.json", "becb494b7f469f7aff12f55aaa2363a0a27351b4ccff724500a43344d0fc9ca9"),
+    "citeaudit": ("references out of real papers, each checked by hand (CiteAudit, Yuan and others 2026)", *CITEAUDIT),
+    "changed": ("references of which a program has changed two in five a little: a word of the title, an author, the year (the other part of CiteAudit)", *CITEAUDIT)}
+# What others have published on these sets: made-up references told of and missed, real ones told of and let pass
+OTHERS = {
+    "gesis": {"RefChecker": (34, 2, 34, 34), "Hallucinator": (30, 6, 27, 41), "CheckIfExist": (31, 5, 34, 34), "HalluCiteChecker": (18, 18, 20, 48), "HalRef": (27, 9, 50, 18), "BibCheck": (15, 21, 17, 51)},
+    "chatgpt": {"bibtex-updater 1.4": (157, 12, 13, 159)},
+    "neurips": {"GPTZero, whose list it is": (100, 0, 0, 0), "AtomGPT": (94, 6, 0, 0)},
+    "citeaudit": {"GPTZero": (338, 129, 1358, 1531), "GPT-5.2": (366, 101, 1379, 1510), "Claude Sonnet 4.5": (349, 118, 756, 2133), "Gemini 3 Pro": (351, 116, 412, 2477),
+                  "CiteAudit, with Google and an LLM": (444, 23, 149, 2740), "CiteAnchor, with Google and an LLM": (378, 89, 54, 2835)},
+    "changed": {"GPTZero": (1809, 691, 623, 2963), "GPT-5.2": (2284, 216, 0, 3586), "Claude Sonnet 4.5": (2475, 25, 3364, 222), "Gemini 3 Pro": (1879, 621, 511, 3075), "CiteAudit, with Google and an LLM": (2428, 72, 136, 3450)}}
+TUNED = 64  # of 256 references of CiteAudit, by the first byte of their fingerprint: the rules were written while looking at these, so they are left out
+
+
+# ---- the sets ------------------------------------------------------------------------------------------------------------
+
+def fetched(name: str, folder: Path) -> bytes:
+    _, url, mark = SETS[name]
+    file = folder / f"{Path(urlsplit(url).path).name}"
+    if not file.is_file():
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "SaysWhere benchmark"}), timeout=120) as answer:
+            file.write_bytes(answer.read())
+    kind, _, digest = mark.rpartition(":")
+    if hashlib.new(kind or "sha256", file.read_bytes()).hexdigest() != digest:
+        raise SystemExit(f"{file} is not the file that it should be: remove it, and try again")
+    return file.read_bytes()
+
+
+def references(name: str, folder: Path) -> list[tuple[str, bool]]:
+    """The references of a set, each with whether it is real, in the order of their fingerprints, which is that of a lot."""
+    data = fetched(name, folder)
+    if name == "gesis":
+        rows = [(row["reference"], row["manual_label"] == "verified") for row in csv.DictReader(io.StringIO(data.decode("utf-8-sig")))]
+    elif name == "chatgpt":
+        rows = [(written(row["fields"]), row["label"] == "VALID") for row in map(json.loads, data.decode("utf-8").splitlines())]
+    else:
+        kind = {"citeaudit": "realworld", "changed": "generated"}.get(name)
+        rows = [(row["citation"], bool(row["GT"])) for row in json.loads(data)["data"] if not kind or row["source_type"] == kind and not tuned(row["citation"])]
+    return sorted(rows, key=lambda row: mark(row[0])[2:])
+
+
+def mark(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def written(fields: dict) -> str:
+    """A reference as ChatGPT was asked to write it, in the style of the APA: the set keeps its parts."""
+    people = [one.strip() for one in fields["author"].split(" and ")]
+    more = "others" in people
+    turned = [f"{one.split()[-1]}, {' '.join(one.split()[:-1])}" if len(one.split()) > 1 else one for one in people if one != "others"]
+    said = ", ".join(turned) + ", et al." if more else ", & ".join(filter(None, (", ".join(turned[:-1]), turned[-1])))
+    numbers = ", ".join(filter(None, (fields.get("volume"), fields.get("pages"))))
+    return f"{said} ({fields['year']}). {fields['title']}. {fields['journal']}{', ' + numbers if numbers else ''}." + (f" https://doi.org/{fields['doi']}" if fields.get("doi") else "")
+
+
+def tuned(text: str) -> bool:
+    return int(mark(text)[:2], 16) < TUNED
+
+
+# ---- what the services answer, kept ----------------------------------------------------------------------------------------
+
+class Kept:
+    """The answers of the services, each kept under its question, without what signs it."""
+
+    def __init__(self, file: Path):
+        self.db, self.lock = sqlite3.connect(file, check_same_thread=False), threading.Lock()
+        self.db.execute("create table if not exists answers (asked text primary key, status integer, body blob)")
+
+    @staticmethod
+    def name(url: str) -> str:
+        parts = urlsplit(url)
+        return urlunsplit((*parts[:3], urlencode([(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k not in ("mailto", "email", "api_key")]), ""))
+
+    def over(self, get):
+        """Service.get, which asks only what was not asked before; an answer that is none is not kept."""
+        def kept(service, url, *more, **named):
+            with self.lock:
+                found = self.db.execute("select status, body from answers where asked = ?", (self.name(url),)).fetchone()
+            if found:
+                return service._ended(found[0], body=found[1])
+            status, body = get(service, url, *more, **named)
+            if not service.trouble:
+                with self.lock:
+                    self.db.execute("insert or replace into answers values (?, ?, ?)", (self.name(url), status, body))
+                    self.db.commit()
+            return status, body
+        return kept
+
+
+# ---- what SaysWhere says -----------------------------------------------------------------------------------------------------
+
+def verdict(works: Works, entry: str) -> tuple[str, list[str]]:
+    """What the window tells of a reference: "wrong", "small", "by hand" or "" for nothing; and in which words."""
+    for left in (2, 1, 0):
+        work = works.known(identifiers(entry), entry)
+        if not work["unreached"] and not work.get("missed") or not left:
+            break
+        time.sleep(60)
+        works.wake()
+    item = {**work, "outcome": "error" if work["unreached"] else "read" if work["found"] else "not-found"}
+    for kind, said in (("wrong", doubts.wrong_with(item, entry)), ("small", doubts.slips(item)), ("by hand", [doubts.unfound(item, entry)])):
+        if any(said):
+            return kind, said
+    return "unknown" if work["unreached"] else "", [work["unreached"]] if work["unreached"] else []
+
+
+def between(part: int, whole: int) -> str:
+    """The 95 % interval of a share, after Wilson. The sets are drawn from few papers, so the true one is wider."""
+    if not whole:
+        return ""
+    z, p = 1.96, part / whole
+    middle, half = p + z * z / (2 * whole), z * math.sqrt(p * (1 - p) / whole + z * z / (4 * whole * whole))
+    return f"{100 * (middle - half) / (1 + z * z / whole):.0f}\u2013{100 * (middle + half) / (1 + z * z / whole):.0f}"
+
+
+def line(name: str, told: int, missed: int, alarms: int, passed: int) -> str:
+    of = lambda part, whole: f"{100 * part / whole:5.1f} ({between(part, whole)})" if whole else "      \u2013"  # noqa: E731
+    f1 = f"{2 * told / (2 * told + alarms + missed):.2f}" if alarms + passed else "   \u2013"
+    return f"  {name:38} {of(told, told + missed):16} {of(alarms, alarms + passed):16} {of(told, told + alarms) if alarms + passed else '      \u2013':16} {f1:>5}"
+
+
+def measure(name: str, works: Works, folder: Path, most: int, wrong: bool) -> None:
+    rows, count, said = references(name, folder)[:most], Counter(), []
+    print(f"\n{name}: {'' if SETS[name][0][0].isdecimal() else f'{len(rows)} '}{SETS[name][0]}", flush=True)
+    with ThreadPoolExecutor(12) as pool:
+        for n, ((entry, real), (kind, why)) in enumerate(zip(rows, pool.map(lambda row: verdict(works, row[0]), rows)), 1):
+            count[real, kind] += 1
+            said.append((entry, real, kind, why))
+            if n % 50 == 0:
+                print(f"  {n} of {len(rows)}", end="\r", file=sys.stderr, flush=True)
+    total = lambda real, *kinds: sum(n for (r, kind), n in count.items() if r is real and kind in kinds)  # noqa: E731
+    print(f"  {'':38} {'made up, told':16} {'real, told':16} {'told, made up':16} {'F1':>5}")
+    for label, kinds in (("SaysWhere", ("wrong",)), ("SaysWhere, with small things", ("wrong", "small"))):
+        others = {"wrong", "small", "by hand", ""} - {*kinds}
+        print(line(label, total(False, *kinds), total(False, *others), total(True, *kinds), total(True, *others)))
+    for other, numbers in OTHERS[name].items():
+        print(line(other, *numbers))
+    every = Counter(real for _, real, _, _ in said)
+    print(f"  to be looked up by hand: {total(False, 'by hand')} of the {every[False]} made up" + (f", {total(True, 'by hand')} of the {every[True]} real" if every[True] else ""))
+    if unknown := total(True, "unknown") + total(False, "unknown"):
+        print(f"  {unknown} could not be checked, for a service did not answer, and are not counted: run it once more")
+    for entry, real, kind, why in said if wrong else ():
+        if (kind == "wrong") == real:
+            print(f"\n  {'real' if real else 'made up'}, {kind or 'nothing told'}: {entry}\n    {'; '.join(why)}")
+
+
+def main() -> int:
+    chosen = [one for one in sys.argv[1:] if not one.startswith("-") and not one.isdecimal()] or list(SETS)
+    most = min((int(one) for one in sys.argv[1:] if one.isdecimal()), default=1_000_000)
+    if unknown := set(chosen) - set(SETS):
+        raise SystemExit(f"no such set: {', '.join(unknown)}; there are {', '.join(SETS)}")
+    folder, settings = home.folder() / "benchmark", home.settings()
+    folder.mkdir(exist_ok=True)
+    works = Works(settings["email"] or "https://github.com/SergeyChere/sayswhere", settings["openalex_key"])
+    if not works.mail:  # what Crossref allows to anybody: one request at a time, one a second
+        works.searches, works.at_crossref = (Service("Crossref", "https://github.com/SergeyChere/sayswhere", 1.0, 1, timeout=90) for _ in range(2))
+        works.at_crossref.gate = works.searches.gate
+    Service.get = Kept(folder / "answers.sqlite").over(Service.get)
+    print(f"Percent, with the 95 % interval. OpenAlex is {'asked' if works.openalex_key else 'not asked, for SaysWhere has no key of it'}.")
+    for name in chosen:
+        measure(name, works, folder, most, "--wrong" in sys.argv)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

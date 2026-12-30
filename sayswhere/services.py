@@ -11,6 +11,7 @@ from __future__ import annotations
 import time
 
 from . import home
+from .compare import signer, title_in
 from .reader import Reader
 from .works import Works, identifiers
 
@@ -25,6 +26,9 @@ def main() -> int:
     known = lambda entry: works.resolve(identifiers(entry), entry)  # noqa: E731
     read = lambda entry: reader.look({"text": entry, "ids": identifiers(entry)})  # noqa: E731
     copies = lambda entry: {**(work := known(entry)), "copies": works.open_copies(work)["access"], "unreached": work["unreached"]}  # noqa: E731
+    by_title = lambda entry: {"there": works.has_arxiv(title_in(entry)), "unreached": works.at_arxiv.trouble}  # noqa: E731
+    books = lambda entry: {"there": works.has_openlibrary(title_in(entry), signer(entry, title_in(entry))), "unreached": works.at_openlibrary.trouble}  # noqa: E731
+    first = lambda found: next((f"{one['title']}, {one['year']}" for one in found["there"]), "nothing")  # noqa: E731
     size = lambda item: f"{item.get('part')}, {len(item.get('sentences', ()))} sentences, {item.get('url')}"  # noqa: E731
     failed = 0
     for name, ask, entry, good, said in (
@@ -40,6 +44,8 @@ def main() -> int:
              lambda work: work["found"], lambda work: work.get("why", "exists, though Crossref does not know it")),
             ("Europe PMC, a full text", read, IOANNIDIS, lambda item: item.get("where") == "PubMed Central", size),
             ("arXiv, a paper", read, "Vaswani A, et al. Attention is all you need. arXiv:1706.03762", lambda item: item["outcome"] == "read", size),
+            ("arXiv, a paper by its title", by_title, "Vaswani A, et al. Attention is all you need. 2017.", lambda found: any(one["ids"].get("arxiv") == "1706.03762" for one in found["there"]), first),
+            ("Open Library, a book", books, "Cormen TH, Leiserson CE, Rivest RL. Introduction to algorithms. MIT Press; 1990.", lambda found: any(one["title"].lower() == "introduction to algorithms" for one in found["there"]), first),
             ("OpenAlex, an open copy", copies, IOANNIDIS, lambda work: work["copies"] == "open",
              lambda work: work["copies"] + ("" if settings["openalex_key"] else ", without a key")),
             *([("OpenAlex, a text out of a PDF", lambda entry: {**(copies := works.open_copies(known(entry))), "text": works.kept_text(copies["kept"]) if copies.get("kept") else {"outcome": "none is kept"}}, IOANNIDIS,

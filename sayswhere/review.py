@@ -35,10 +35,11 @@ from pathlib import Path
 from urllib.parse import quote
 
 from . import citations, documents, home
+from .doubts import near, slips, unanswered, unfound, wrong_with
 from .fetch import Web
 from .reader import AGAIN, CUT, LIKELY, MOST, PLACES, TOMORROW, Reader, find, from_file, is_it, jump, pages_named, places
 from .sentences import GAP, keys, language, plainly, scores
-from .works import Works, identifiers, link_of, words
+from .works import Works, identifiers, link_of, title_in, words
 
 CONFIRMS, DENIES, NOWHERE = ANSWERS = ("confirms", "does not confirm", "place not found")
 MEASURED = 20  # checks in a measurement, half of them with the places shown
@@ -47,8 +48,12 @@ PACE = 600  # seconds of work that the counter looks back
 # texts and by the whole; for an abstract, nine tenths by the beginnings. corpus.py measures how often that is right.
 APART, FEW, BEGINNING = (2 / 3, 0.9), 10, 2000  # fewer sources than ten tell nothing
 SAME = 0.75  # how alike two readings of one phrase are at least, or of one entry (difflib): less may be another phrase
-SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
-TOLD = ("state", "outcome", "note", "query", "title", "notices", "part", "where", "without", "pdf", "file", "doubt", "unreached", "sha256")  # of a source
+TOLD = ("state", "outcome", "note", "query", "title", "notices", "part", "where", "without", "pdf", "file", "doubt", "sha256")  # of a source
+LABEL = re.compile(r"^\[[^\]\n]{2,80}\]\s+(?=\S)")  # of an entry, "[Roe 2001] ", which an older SaysWhere left in the entry's text
+# PubMed Central checks the browser in each new tab, loads the page once more, and the words by which the browser finds a place are
+# lost. These publishers' pages keep them (tried by hand on 29 December 2026): PLOS, Frontiers, The BMJ, eLife and Wiley. MDPI's
+# does not; Elsevier's and Oxford's may ask first whether one is a robot, and Springer Nature's about cookies.
+AT_PMC, KEEPS = "https://pmc.ncbi.nlm.nih.gov/", re.compile(r"https://doi\.org/10\.(?:1371|3389|1136/bmj\.|7554|1002|1111)\b", re.I)
 CONSENT = ("address", "unasked")  # what waits for the person's word: an address to open, words of the text to look up
 
 
@@ -60,24 +65,21 @@ def now() -> str:
     return datetime.now().astimezone().isoformat(timespec="milliseconds")
 
 
-def wrong_with(item: dict) -> list[str]:
-    """What is wrong with a reference itself, as the services tell it."""
-    out = [f"{n['label']}, {n['date']}".rstrip(", ") for n in item.get("notices") or [] if n["type"] in SERIOUS]
-    if item.get("other"):
-        leads = "Its journal, volume and page lead" if item.get("by") == "place" else "Its number leads"
-        out.append(f"{leads} to another work: \u201c{item.get('title', '')}\u201d")
-    if item.get("outcome") == "not-found" and not unfound(item):
-        out.append(f"It does not exist: {item['why']}")
-    return out
-
-
 def closest(text: str, texts: dict[str, str]) -> str:
     """The key of the text that is most like this one; "" if none is like enough. What was torn apart before, or was two in one,
-    goes to the only text in which it stands whole, or with which it begins."""
+    goes to the only text in which it stands whole, or with which it begins, or which has all its words in their order, with others
+    between them."""
+    text = LABEL.sub("", text)
     said = text.rstrip("-\u2010\u00ad ")
     whole = [key for key, other in texts.items() if min(len(said), len(other)) > 25 and (said in other or said.startswith(other))]
     if len(whole) == 1:
         return whole[0]
+    said, among = re.findall(r"\w+", text), []
+    for key, other in texts.items() if len(said) > 5 else ():
+        rest = iter(re.findall(r"\w+", other))
+        among += [key] * all(word in rest for word in said)
+    if len(among) == 1:
+        return among[0]
     want, best = keys(text), (SAME, "")
     for key in sorted(texts, key=lambda key: -len(want & keys(texts[key])))[:5]:
         best = max(best, (difflib.SequenceMatcher(None, text[:2000], texts[key][:2000], autojunk=False).ratio(), key))
@@ -94,19 +96,6 @@ def far(want: set[str], read: dict, key) -> list[int]:
             near = dict(zip(some, scores(want, list(some.values()))))
             out.append([sum(score > near[key] for score in near.values()), len(some) - 1])
     return out[-1] if out and all(above >= APART[len(out) == 1] * of for above, of in out) else []
-
-
-def unfound(item: dict) -> str:
-    """What is to be looked up by hand: a reference that no service has. That speaks against nothing: of Crossref's own sample
-    of 2,000 real references 40 in 100 had no record there, and its best search missed 5 of 100 of the others."""
-    why = item.get("why") or "not at Crossref"
-    return f"Not found {why.removeprefix('not ')}: check it by hand. Many books, reports and web sites are not there" if item.get("outcome") == "not-found" and why.startswith("not at ") else ""
-
-
-def near(item: dict) -> str:
-    """The work with the very title of a reference that was not found, and what the reference has otherwise."""
-    one = item.get("near") if item.get("outcome") == "not-found" else None
-    return f"Crossref has a work with this title by {one['author']}, {one['year'] or 'without a year'}; the entry gives another {one['differs']}" if one else ""
 
 
 class Answers:
@@ -204,12 +193,13 @@ class Document:
         the files that they gave; the answers stay as they were written, and are read by this."""
         cells = lambda claim, head: claim.removeprefix(f"{head}{documents.CELLS}").replace(documents.CELLS, " ")  # noqa: E731 (an older SaysWhere knew no rows)
         now_, entries = {key: cells(claim, phrase.get("head", "")) for key, claim, phrase in zip(self.ids, self.claims, self.phrases)}, {key: one["text"] for key, one in self.sources.items()}
+        rows = {key: claim for key, claim, phrase in zip(self.ids, self.claims, self.phrases) if phrase.get("head")}  # and one that knew them kept a row with its head
         was, out = [dict(self.mine["texts"]), dict(self.mine["texts"])], {}
         for line in self.owner.answers.of(self.id).values():
             was[0][line["phrase_id"]], was[1][line["source_id"]] = line["phrase"], line["source"]
         for kept, here in zip(was, (now_, entries)):
             for key, text in kept.items():
-                if key not in now_ and key not in entries and (found := closest(text, here)):
+                if key not in now_ and key not in entries and (found := documents.CELLS in text and here is now_ and closest(text, rows) or closest(text, here)):
                     out.setdefault(key, found)
         if out:
             at = lambda key: out.get(key, key)  # noqa: E731
@@ -302,7 +292,7 @@ class Document:
     def kept(self, key: str, item: dict) -> None:
         """A source was read: what was read is kept, unless another try may go better."""
         try:
-            if item["outcome"] not in AGAIN and TOMORROW not in (item["outcome"], item.get("without")) and not item.get("unreached"):
+            if item["outcome"] not in AGAIN and TOMORROW not in (item["outcome"], item.get("without")) and not item.get("unreached") and not item.get("missed"):
                 (self.folder / "sources").mkdir(exist_ok=True)
                 home.save(self.folder / "sources" / f"{key}.json", {**item, "cut": CUT})
         finally:
@@ -374,8 +364,9 @@ class Document:
             version = self.version
         sources = {}
         for key in self.sources:
-            item = self.item(key)
-            sources[key] = {"state": item["state"], "outcome": item.get("outcome", ""), "part": item.get("part", ""), "wrong": wrong_with(item), "unfound": unfound(item), "near": near(item), "called": self.called(key), "unreached": item.get("unreached", ""), "query": item.get("query", "")}
+            item, entry = self.item(key), self.entry(key)
+            sources[key] = {"state": item["state"], "outcome": item.get("outcome", ""), "part": item.get("part", ""), "wrong": wrong_with(item, entry), "slips": slips(item), "unfound": unfound(item, entry), "near": near(item), "called": self.called(key),
+                            "unreached": unanswered(item), "query": item.get("query", "")}
         entries = [sources[key]["state"] for key in dict.fromkeys(self.entries)]
         texts = Counter(sources[key]["part"] or "no text" for key in dict.fromkeys(self.entries) if sources[key]["state"] == "done")
         run = self.measured()
@@ -383,10 +374,14 @@ class Document:
         return {"v": version, "layout": self.layout, "read": entries.count("done"), "of": len(entries), "texts": texts, "sources": sources,
                 "answers": answers, "later": self.mine["later"], "pace": self.owner.answers.pace(), "measure": run}
 
+    def entry(self, key: str) -> str:
+        """The words of a reference: what the person has said that it is, else what the manuscript has."""
+        return self.mine["works"].get(key, self.sources[key]).get("text", "")
+
     def called(self, key: str) -> str:
         """The title of a work whose entry does not give it, or what the person has typed in its place, a DOI, say: it may be mistyped.
         "" for one that stands there, and for one that is told as the title of another work."""
-        item, said = self.item(key), self.mine["works"].get(key, self.sources[key]).get("text", "")
+        item, said = self.item(key), self.entry(key)
         title = "" if key in self.given or item.get("other") else item.get("title") or ""
         return title if 2 * len(words(title) & words(said)) < len(words(title)) else ""
 
@@ -406,7 +401,8 @@ class Document:
             link = f"/api/documents/{self.id}/files/{key}/{quote(self.given[key]['file'], safe='')}"
         if self._alone(check):
             return {**out, "link": link, "state": item["state"], "alone": True}
-        out.update({k: item[k] for k in TOLD if k in item}, link=link, wrong=wrong_with(item), called=self.called(key), unfound=unfound(item), near={"doi": item["near"]["doi"], "says": near(item)} if near(item) else None)
+        out.update({k: item[k] for k in TOLD if k in item}, link=link, unreached=unanswered(item), called=self.called(key), wrong=wrong_with(item, self.entry(key)), slips=slips(item), unfound=unfound(item, self.entry(key)),
+                   near={"take": item["near"]["take"], "link": link_of(identifiers(item["near"]["take"])), "says": near(item)} if near(item) else None, words=title_in(self.entry(key)) if item.get("outcome") == "not-found" else "")
         if item.get("sentences") and not self.mute[i]:
             page = next((one["page"] for one in self.checks(i) if one["source"] == key), "")
             on = pages_named(item.get("numbers") or [], page)
@@ -441,14 +437,16 @@ class Document:
 
     @staticmethod
     def _place(item: dict, place: dict, want: set[str], file: str) -> dict:
-        """A place with its neighbours, the number printed on its page, and the address that opens the source right there."""
+        """A place with its neighbours, the number printed on its page, and the address that opens the source right there: of a paper
+        read at PubMed Central, its publisher's page if that keeps the place."""
         n, sentences = place["n"], item["sentences"]
         around = [" ".join(one["text"].replace(GAP, "") for one in sentences[a:b]) for a, b in ((max(0, n - 2), n), (n + 1, n + 3))]
         words = jump(sentences, n, want)
         if file:  # a file that the person gave; a DOCX is opened by no browser
             opens = f"{file}#page={place['page'] + 1}&{words}".rstrip("&") if "page" in place else f"{file}#{words}" if item["kind"] in ("text", "html") else ""
         else:
-            opens = f"{item['url'].split('#')[0]}#{words}".rstrip("#")
+            at = item["link"] if item["url"].startswith(AT_PMC) and KEEPS.match(item.get("link") or "") else item["url"]
+            opens = f"{at.split('#')[0]}#{words}".rstrip("#")
         number = item["numbers"][place["page"]] if "page" in place and item.get("numbers") else ""
         return {**place, "around": around, "opens": opens, "number": number}
 
