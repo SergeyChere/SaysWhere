@@ -316,7 +316,7 @@ def of_pmc(item: dict) -> dict:
     ids = {key: str(item[key]).lower() if key == "doi" else str(item[key]) for key in ("doi", "pmid", "pmcid") if item.get(key)}
     return {"title": " ".join(html.unescape(re.sub(r"<[^>]+>", "", str(item.get("title") or ""))).split()), "author": people[0].split(",")[0] if people else "", "people": people,
             "year": int(item["pubYear"]) if str(item.get("pubYear") or "").isdecimal() else None, "kind": "preprint" if item.get("source") == "PPR" else "", "ids": ids,
-            "volume": str(item.get("journalVolume") or ""), "pages": str(item.get("pageInfo") or "")}
+            "journal": str(item.get("journalTitle") or ""), "volume": str(item.get("journalVolume") or ""), "pages": str(item.get("pageInfo") or "")}
 
 
 def of_openlibrary(item: dict) -> dict:
@@ -586,8 +586,8 @@ class Works:
             asked.append(name)
             for one in records:
                 one["differs"] = {} if titled else compare(one, entry)
-                if is_it(one, entry, titled):
-                    best = min(filter(None, (best, {**one, "by": "title"})), key=lambda one: (heavy(one["differs"]), differs(one["differs"])))
+                if is_it(one, entry, titled):  # of two prints of it the one that stands where the reference says
+                    best = min(filter(None, (best, {**one, "by": "title"})), key=lambda one: (heavy(one["differs"]), "place" in one["differs"], differs(one["differs"])))
                 elif not titled:
                     near.append((nearness(one, entry), -len(near), {**one, "at": name}))
             if name == "Crossref" and not best and not titled:
@@ -644,7 +644,7 @@ class Works:
         hands = lambda one: sum(bool(words(name.split(",")[0] if "," in name else name.split()[-1]) & have) for name in one["people"] if name.split())  # noqa: E731
         out = [{**one, "differs": compare(one, entry)} for one in papers if 2 * len(have & words(one["title"])) >= len(words(one["title"])) or hands(one) > 1 or is_misspelt(one["title"], entry)]
         named = signers(entry, title)
-        theirs = [{**one, "differs": {"title": [[one["title"], title]]}, "signed": share} for one in papers if one["title"] and same_year(one, entry) and (share := same_hand(one, entry, title, named))]
+        theirs = [{**one, "differs": {"title": [[one["title"], title]]}, "signed": share} for one in papers if one["title"] and hands(one) and same_year(one, entry) and (share := same_hand(one, entry, title, named))]
         return out + [one for one in theirs if one["signed"] >= 0.7 * max(other["signed"] for other in theirs)]
 
     # ---- what each service has for a reference, in one form for all: title, people, year, ids ----------------------------
@@ -731,7 +731,7 @@ class Works:
             here, beside = printed.get(year, 0), [printed[near] for near in (year - 1, year + 1) if printed.get(near)]
             known = {"at": "Crossref", "name": " ".join(html.unescape(one["title"]).split()), "year": year, "papers": here, "all": here >= max(MANY, min(beside, default=0) / 2)}  # or the year was registered in part
             if known["all"]:
-                papers, known["papers"] = self.printed(one["ISSN"][0], year, like, here) if one.get("ISSN") else ([], here)
+                papers, known["papers"] = self.printed(one.get("ISSN") or [], year, like, here)
                 return known, papers, ["Crossref"] * bool(self.at_crossref.trouble)
         if self.at_crossref.trouble:
             return {}, [], ["Crossref"]
@@ -742,18 +742,22 @@ class Works:
             return {"at": "Europe PMC", "name": name, "year": year, "papers": here, "all": True}, [of_pmc(item) for item in papers] if here <= MOST else [], []
         return known, [], ["Europe PMC"] * bool(self.at_europepmc.trouble)
 
-    def printed(self, issn: str, year: int, like: str, many: int) -> tuple[list[dict], int]:
+    def printed(self, issns: list[str], year: int, like: str, many: int) -> tuple[list[dict], int]:
         """The papers of a journal and a year at Crossref, and how many there are, if it counts `many` works: with some journals each
-        figure is one. Where they are too many for one answer, a hundred that are most `like` a reference."""
-        def ask(rows: int, **more) -> tuple[list[dict], int]:
+        figure is one. Where they are too many for one answer, a hundred that are most `like` a reference. A journal has a number for
+        what is printed and one for what is not, and its papers may know but one of them."""
+        def ask(issn: str, rows: int, **more) -> tuple[list[dict], int]:
             query = urlencode({**more, "filter": f"from-pub-date:{year},until-pub-date:{year},{PRINTS}", "select": SELECT, "rows": str(rows), **self._mail()})
             _, data = self.at_crossref.json(f"{self.crossref}/journals/{issn}/works?{query}", "message")
             answer = data.get("message") or {}
             return [about(item) for item in answer.get("items") or []], int(answer.get("total-results") or 0)
-        papers, count = ask(MOST if many <= MOST else 0)
-        if many > MOST and count:
-            papers, _ = ask(MOST) if count <= MOST else ask(100, **{"query.bibliographic": like}) if like else ([], 0)
-        return papers, count or many
+        for issn in issns:
+            papers, count = ask(issn, MOST if many <= MOST else 0)
+            if many > MOST and count:
+                papers, _ = ask(issn, MOST) if count <= MOST else ask(issn, 100, **{"query.bibliographic": like}) if like else ([], 0)
+            if count or self.at_crossref.trouble:
+                return papers, count or many
+        return [], many
 
     def _feed(self, url: str):
         """An answer of arXiv, as XML; an empty one where there is none."""

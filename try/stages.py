@@ -1,5 +1,5 @@
 """The program as it is, asking the real services: whether they answer, titles in other words, mistakes of the pen, mixed references; goes away."""
-import importlib.util, io, json, lzma, os, sqlite3, subprocess, sys, time, traceback
+import importlib.util, io, json, lzma, os, subprocess, sys, time, traceback
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -9,14 +9,14 @@ from sayswhere import doubts, home, services  # noqa: E402
 from sayswhere.reader import Reader  # noqa: E402
 from sayswhere.works import Service, Works, identifiers  # noqa: E402
 CONTACT, started = "https://github.com/SergeyChere/SaysWhere", time.monotonic()
+kept = None
 def push(what):
-    db = HOME / "benchmark" / "answers.sqlite"
-    if db.exists():
-        con = sqlite3.connect(db)
+    if kept:
+        with kept.lock:
+            rows = kept.db.execute("select asked, status, body from answers").fetchall()
         with lzma.open(OUT / "answers.jsonl.xz", "wt", encoding="utf-8") as out:
-            for url, status, body in con.execute("select asked, status, body from answers"):
+            for url, status, body in rows:
                 out.write(json.dumps([url, status, body.decode("utf-8", "replace") if isinstance(body, bytes) else body], ensure_ascii=False) + "\n")
-        con.close()
     (OUT / "stage.txt").write_text(f"{what} after {(time.monotonic() - started) / 60:.1f} min\n")
     subprocess.run(["sh", "-c", f"cd {OUT} && rm -rf .git && git init -q && git add -A && git -c user.name=try -c user.email=noreply@github.com commit -qm 'What the services answered' && git push -q -f \"$PUSH\" HEAD:refs/bench/stages2"], check=False)
 said, real = io.StringIO(), home.settings
@@ -25,7 +25,7 @@ with redirect_stdout(said):
     try: services.main()
     except Exception: traceback.print_exc(file=said)
 home.settings = real
-(OUT / "services.txt").write_text(said.getvalue()); push("services")
+(OUT / "services.txt").write_text(said.getvalue())
 spec = importlib.util.spec_from_file_location("invented", ROOT / "tests" / "invented.py"); inv = importlib.util.module_from_spec(spec); spec.loader.exec_module(inv)
 folder = HOME / "benchmark"; folder.mkdir(exist_ok=True)
 kept = inv.Kept(folder / "answers.sqlite")
@@ -90,12 +90,9 @@ def lists():
                 if n % 100 == 0: push_more(f"{n} of {len(todo)}")
         push_more(f"all {len(todo)}")
     return said["last"]
-said = {}
-for url in ("https://api.crossref.org/journals?query=PLoS+Medicine&rows=20", *(f"https://api.crossref.org/journals/{issn}/works?filter=from-pub-date%3A2005%2Cuntil-pub-date%3A2005{more_}&rows=0" for issn in ("1549-1277", "1549-1676") for more_ in ("", "%2Ctype%3Ajournal-article", "%2Ctype%3Ajournal-article%2Ctype%3Aproceedings-article%2Ctype%3Abook-chapter"))):
-    status, body = plain(works.searches, url); said[url] = [status, json.loads(trimmed(url, body)) if status == 200 else works.searches.trouble]
-(OUT / "probe.json").write_text(json.dumps(said, ensure_ascii=False)); push("probe")
 run("own", [one["entry"] for one in json.loads((ROOT / "try" / "own.json").read_text())])
 run("misspelt", [entry for entry, _ in inv.references("misspelt", folder)[:100]])
+run("misplaced", [entry for entry, _ in inv.references("misplaced", folder)[:100]])
 last = lists()
 run("mixed", [entry for entry, _ in inv.references("mixed", folder)[:100]])
 while not (last := lists()) and time.monotonic() - started < 150 * 60: time.sleep(60)

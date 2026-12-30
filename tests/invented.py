@@ -4,7 +4,7 @@
 very same references. It needs a network, and hours the first time, for Crossref answers one reference after another, so it is not
 one of the unit tests:
 
-    python tests/invented.py                 every set: gesis, chatgpt, neurips, citeaudit, changed, mixed, misspelt, before
+    python tests/invented.py                 every set: gesis, chatgpt, neurips, citeaudit, changed, mixed, misplaced, misspelt, before
     python tests/invented.py gesis chatgpt   these sets
     python tests/invented.py changed 600     so many references of each, drawn by lot, the same ones every time
     python tests/invented.py --wrong gesis   and each reference that was judged otherwise than its set does
@@ -40,7 +40,8 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sayswhere import doubts, home  # noqa: E402
-from sayswhere.entries import is_paper, title_at  # noqa: E402
+from sayswhere.compare import may_be_one  # noqa: E402
+from sayswhere.entries import is_paper, journal_in, place_in, title_at  # noqa: E402
 from sayswhere.reader import Reader  # noqa: E402
 from sayswhere.works import Service, Works, identifiers  # noqa: E402
 
@@ -56,6 +57,7 @@ SETS = {  # a set: what it is, where it is, its fingerprint
     "citeaudit": ("references out of real papers, each checked by hand (CiteAudit, arXiv:2602.23452)", *CITEAUDIT),
     "changed": ("references of which a program has changed two in five a little: a word of the title, an author, the year (the other part of CiteAudit)", *CITEAUDIT),
     "mixed": ("references put together out of real ones: the people of one paper, the title of another, or two halves of titles, and the place of a third (CiteAudit)", *CITEAUDIT),
+    "misplaced": ("right references out of real papers, each with the journal, the volume, the pages and the year of another of the same year (CiteAudit)", *CITEAUDIT),
     "misspelt": ("right references out of real papers, with mistakes of the pen put into every third word of the title and into the names (CiteAudit)", *CITEAUDIT),
     "before": ("references out of papers of every field that came out before 2022, when no language model wrote them, and that give no number of the work (Crossref)",
                "https://api.crossref.org/works", "")}
@@ -67,7 +69,7 @@ OTHERS = {
     "citeaudit": {"GPTZero": (338, 129, 1358, 1531), "GPT-5.2": (366, 101, 1379, 1510), "Claude Sonnet 4.5": (349, 118, 756, 2133), "Gemini 3 Pro": (351, 116, 412, 2477),
                   "CiteAudit, with Google and an LLM": (444, 23, 149, 2740), "CiteAnchor, with Google and an LLM": (378, 89, 54, 2835)},
     "changed": {"GPTZero": (1809, 691, 623, 2963), "GPT-5.2": (2284, 216, 0, 3586), "Claude Sonnet 4.5": (2475, 25, 3364, 222), "Gemini 3 Pro": (1879, 621, 511, 3075), "CiteAudit, with Google and an LLM": (2428, 72, 136, 3450)}}
-TUNED = {"citeaudit": 64, "changed": 64, "mixed": 64, "misspelt": 64, "before": 128}  # of 256 references, by the first byte of their fingerprint: the rules were written while looking at these, so they are left out
+TUNED = {"citeaudit": 64, "changed": 64, "mixed": 64, "misplaced": 64, "misspelt": 64, "before": 128}  # of 256 references, by the first byte of their fingerprint: the rules were written while looking at these, so they are left out
 BEFORE = Path(__file__).with_name("before.tsv")  # which paper, which of its references, and the beginning of its fingerprint
 
 
@@ -117,12 +119,22 @@ def references(name: str, folder: Path) -> list[tuple[str, bool]]:
     elif name == "chatgpt":
         rows = [(written(row["fields"]), row["label"] == "VALID") for row in map(json.loads, data.decode("utf-8").splitlines())]
     else:
-        kind = {"citeaudit": "realworld", "changed": "generated", "mixed": "realworld", "misspelt": "realworld"}.get(name)
+        kind = {"citeaudit": "realworld", "changed": "generated", "mixed": "realworld", "misplaced": "realworld", "misspelt": "realworld"}.get(name)
         rows = [(row["citation"], bool(row["GT"])) for row in json.loads(data)["data"] if not kind or row["source_type"] == kind and not tuned(name, row["citation"])]
     rows.sort(key=lambda row: mark(row[0])[2:])
     if name == "misspelt":
         return [(wrong, True) for said, real in rows if real and (wrong := misspelt(said))][:200]
+    if name == "misplaced":
+        return [(said, False) for said in misplaced([said for said, real in rows if real])]
     return [(said, False) for said in mixed([said for said, real in rows if real])] if name == "mixed" else rows
+
+
+def misplaced(right: list[str]) -> list[str]:
+    """Up to two hundred references as an author mixes up two of his own: the people and the title of one paper, and the journal, the volume,
+    the pages and the year of another of the same year."""
+    parts = [(said[:at[1]], said[at[1]:], *journal_in(said)) for said in right if not identifiers(said) and all(place_in(said)) and (at := title_at(said))]
+    others = [next((one[1] for one in parts[n + 1:] + parts[:n] if one[3] == year and not may_be_one(one[2], name)), "") for n, (_, _, name, year) in enumerate(parts)]
+    return [begun + place for (begun, *_), place in zip(parts, others) if place][:200]
 
 
 def mixed(right: list[str]) -> list[str]:

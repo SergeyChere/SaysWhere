@@ -244,7 +244,7 @@ class WorksTests(unittest.TestCase):
     def test_mistakes_in_a_title_and_in_names(self):
         """The paper is known by its letters, though hardly a word is as it should be, and is offered; it is not taken before the person says
         so. Words that a PDF has torn are no mistakes. If the five likest works of all years are others, it is among the fifty of its own."""
-        self.services.known["10.1000/right"] = {**record("Paper boats and the ice that they cross in the night", "", 2021), "author": [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}]}
+        self.services.known["10.1000/right"] = {**record("Paper boats and the ice that they cross in the night", "", 2021, "Journal of Ponds", "J Ponds", "3", "4-9"), "author": [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}]}
         for more in ({}, {f"10.1000/{n}": record(f"Of those that cross the pond, and the boats in it, part {n}", "Fox", 2001 + n) for n in range(9)}):
             self.services.known.update(more)
             work = self.resolved("Lindqist M, Brant Y. Papr boats and the ise that thye corss in the nihgt. J Ponds 2021;3:4-9.")
@@ -262,6 +262,20 @@ class WorksTests(unittest.TestCase):
         near = self.resolved("Fernzby H. The gardener's almanac of moss. Oslo: Moss; 1961.")
         self.assertEqual((near["found"], near["link"]), (True, "https://openlibrary.org/works/OL5W"))
         self.assertFalse(self.resolved("Quist P. The gardener's almanac of moss. Oslo: Moss; 1961.")["found"])
+
+    def test_a_paper_in_another_journal(self):
+        """The title, the people and the year are right, and the journal, the volume and the pages are those of another paper. Of two prints
+        of one work that is taken which stands where the reference says."""
+        by = [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}]
+        entry = "Lindqvist M, Brandt Y. Glass boats on a frozen pond in winter. {}.".format
+        self.services.known["10.1000/boats"] = {**record("Glass boats on a frozen pond in winter", "", 2021, "Journal of Ponds", "J Ponds", "5", "1-9"), "author": by}
+        for place, told in (("J Ponds 2021;5:1-9", None), ("Annals of Kites 2021;12:120-31", ["Journal of Ponds 5:1-9", "Annals of Kites"]), ("Annals of Kites 2021;5:120-31", None), ("Pond Studies 2021;12:120-31", None),
+                            ("Annals of Kites 2021", None), ("arXiv preprint, 2021", None)):  # it may be the short name, and what gives no volume may be no journal
+            work = self.resolved(entry(place))
+            self.assertEqual((work["ids"], work["differs"].get("place")), ({"doi": "10.1000/boats"}, told), place)
+        self.services.known["10.1000/again"] = {**record("Glass boats on a frozen pond in winter", "", 2021, "Annals of Kites", "Ann Kites", "12", "120-31"), "author": by}
+        for place, number in (("Ann Kites 2021;12:120-31", "10.1000/again"), ("J Ponds 2021;5:1-9", "10.1000/boats")):
+            self.assertEqual(self.resolved(entry(place))["ids"], {"doi": number})
 
     def test_a_title_in_other_words(self):
         """No word of it is right, but the people and the year are: what they have published then is offered, the likeliest first, and
@@ -309,18 +323,18 @@ class WorksTests(unittest.TestCase):
 
     def test_a_journal_that_prints_very_much(self):
         """Crossref counts each figure of some journals as a work, so it is asked how many papers there are; and of more than a thousand
-        only those come that are most like the reference."""
-        frogs = {**record("On glass frogs that sleep beside the road", "", 2003, volume="17", page="61-70"), "DOI": "10.1000/frogs", "author": [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}]}
-        entry = "Mira Lindqvist and Yuki Brandt. How small green frogs rest near a street. Journal of Ponds 2003;12:61-70."
-        many, self.services.issues = [{**record(f"Pond number {n}", "Berg", 2003, volume="17", page=f"{n}"), "DOI": f"10.1000/{n}"} for n in range(1200)], {}
-        with mock.patch("tests.sites.JOURNALS", [{"title": "The Journal of Ponds", "ISSN": ["1000-0002"], "breakdowns": {"dois-by-issued-year": [[2003, 5000]]}}]):
-            for papers, asked in (([*many[:30], frogs], ["0", "1000"]), ([*many, frogs], ["0", "100"])):
-                self.services.issues["1000-0002 2003"] = [*papers, {**record("Figure 1", "Berg", 2003), "type": "component"}]
+        only those come that are most like the reference. A journal has two numbers, and its papers may know but the second."""
+        frogs = {**record("On glass frogs that sleep beside the road", "Lindqvist", 2003, volume="17", page="61-70"), "DOI": "10.1000/frogs"}
+        many = [{**record(f"Pond number {n}", "Berg", 2003, volume="17", page=f"{n}"), "DOI": f"10.1000/{n}"} for n in range(1200)]
+        entry = "Lindqvist M. {}. Journal of Ponds 2003;12:61-70.".format
+        with mock.patch("tests.sites.JOURNALS", [{"title": "The Journal of Ponds", "ISSN": ["1000-9999", "1000-0002"], "breakdowns": {"dois-by-issued-year": [[2003, 5000]]}}]):
+            for papers, asked in (([*many[:30], frogs], ["0", "0", "1000"]), ([*many, frogs], ["0", "0", "100"])):
+                self.services.issues = {"1000-0002 2003": [*papers, {**record("Figure 1", "Berg", 2003), "type": "component"}]}
                 self.services.hits.clear()
-                work = self.resolved(entry)
-                self.assertEqual((work["journal"]["papers"], work["near"]["take"]), (len(papers), "10.1000/frogs"))
+                self.assertEqual(self.resolved(entry("On glass frogs that sleep beside the road"))["ids"], {"doi": "10.1000/frogs"})
                 self.assertEqual([re.search(r"rows=(\d+)", path)[1] for path in self.services.paths() if path.startswith("/crossref/journals/")], asked)
-                self.assertEqual("volumes" in work["journal"], len(papers) < 1000)  # a part of them does not say which volumes there are
+                journal = self.resolved(entry("Barley under the northern snow and its enemies"))["journal"]
+                self.assertEqual((journal["papers"], "volumes" in journal), (len(papers), len(papers) < 1000))  # a part of them does not say which volumes there are
 
     def test_what_stands_in_its_place(self):
         """The papers of the journal and the year come in one answer: what is on the page that a reference gives, or that the journal had
