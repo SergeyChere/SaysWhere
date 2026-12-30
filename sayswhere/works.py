@@ -630,10 +630,11 @@ class Works:
     def has_journal(self, name: str, year: int) -> tuple[dict, list[str]]:
         """How many papers of a journal and a year a service has, if so many that it should have each of them; and which service did not
         answer. Crossref knows journals by their full names, Europe PMC those of medicine by their short ones as well."""
-        said = lambda text: [word for word in WORD.findall(plainly(text)) if word not in ("the", "and")]  # noqa: E731
+        said = lambda text: [word for word in WORD.findall(plainly(html.unescape(text))) if word not in ("the", "and")]  # noqa: E731
         if not said(name):
             return {}, []
-        _, data = self.at_crossref.json(f"{self.crossref}/journals?{urlencode({'query': name, 'rows': '20', **self._mail()})}", "message")
+        words_of_it = " ".join(word for word in name.replace("&", " ").split() if word.lower() not in ("the", "and"))  # Crossref wants to see each of them in the title
+        _, data = self.at_crossref.json(f"{self.crossref}/journals?{urlencode({'query': words_of_it, 'rows': '20', **self._mail()})}", "message")
         for one in (data.get("message") or {}).get("items") or []:
             papers = dict((one.get("breakdowns") or {}).get("dois-by-issued-year") or [])
             here, beside = papers.get(year, 0), [papers[near] for near in (year - 1, year + 1) if papers.get(near)]

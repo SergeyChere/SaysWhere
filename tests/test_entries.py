@@ -5,7 +5,7 @@
 import time
 import unittest
 
-from sayswhere.entries import abroad, families, is_bare, is_paper, never_listed, signer, title_in, unfinished
+from sayswhere.entries import abroad, families, is_bare, is_paper, journal_in, never_listed, signer, title_in, unfinished
 
 
 class EntriesTests(unittest.TestCase):
@@ -72,6 +72,18 @@ class EntriesTests(unittest.TestCase):
                       "Ann Roe. Paper boats of the north, volume 2. John Wiley & Sons, 2005.", "Ann Roe. Tables of boats, volume 126. National Institute of Ponds, Oslo, 1992.", "Ann Roe. Proceedings and other words of the law. 2021.",
                       "Roe A. Paper boats of the north. In: Lee B, ed. A book of boats. Oslo: Moss; 2009:470-505."):
             self.assertFalse(is_paper(entry), entry)
+
+    def test_the_journal(self):
+        """Its name as it is written, with the year of the reference: neither a page nor a volume is one. A publisher or a place may stand
+        there as well, which no service has among its journals; what is none for sure is not asked for."""
+        ponds = "Journal of Ponds, Lakes, and Rivers"
+        for entry, journal in ((f"Lindqvist, M., & Brandt, Y. (1998). Boats of the north. {ponds}, 3(2), 40\u201355.", ponds), (f"Lindqvist M, Brandt Y. Boats of the north. {ponds} 1998;3(Pt 2):1997-2005.", ponds), (f"Lindqvist, M. (1998). Boats of the north. {ponds}.", ponds),
+                               (f"M. Lindqvist, \u201cBoats of the north,\u201d {ponds}, vol. 3, no. 2, pp. 1997\u20132005, May 1998.", ponds), (f"Lindqvist, Mira. \u201cBoats of the North.\u201d {ponds} 3, no. 2 (1998): 40\u201355.", ponds), (f"Lindqvist M. Boats of the north // {ponds}. \u2013 1998. \u2013 Vol. 3.", ponds),
+                               ("Lindqvist M, Brandt Y. Boats of the north. J. Pond. Mater., 230 (1998) 78-83.", "J. Pond. Mater"), ("Lindqvist M. Boats of the north. Oslo: Moss; 1998.", "Oslo: Moss")):
+            self.assertEqual(journal_in(entry), (journal, 1998), entry)
+        for entry in ("Lindqvist M. Boats of the north. In: Brandt Y, ed. Ponds. Oslo: Moss; 1998.", "Lindqvist M. Boats of the north. Oslo University Press, 1998.", "Lindqvist M. Boats of the north. PhD thesis, Oslo, 1998.", "Lindqvist M. Boats of the north. May 1998.",
+                      "Lindqvist M. Boats of the north. Available at https://ponds.example/1998", "Lindqvist M. Boats of the north. J Ponds.", "Lindqvist M. Boats of the north. J Ponds 1998;3:4, reprinted 2004.", "Boats", ""):
+            self.assertEqual(journal_in(entry), ("", 0), entry)
 
     def test_what_is_in_another_language(self):
         """A title shows it by its little words or its letters, or the reference says so."""

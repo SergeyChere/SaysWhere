@@ -6,6 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sayswhere.works import Service, Works  # noqa: E402
 OUT, CONTACT = Path(sys.argv[1]), "https://github.com/SergeyChere/SaysWhere"
 OUT.mkdir(parents=True, exist_ok=True)
+started = time.monotonic()
 kept, stats, lock, real = {}, {}, threading.Lock(), Service.get
 def get(self, url, accept="application/json", none=(404,)):
     status, body = real(self, url, accept, none)
@@ -22,24 +23,25 @@ Service.get = get
 works = Works(CONTACT)
 works.searches, works.at_crossref = (Service("Crossref", CONTACT, 1.0, 1, timeout=90) for _ in range(2))
 works.at_europepmc = Service("Europe PMC", CONTACT, 0.5, 1, timeout=60)
+troubles = []
 wanted, missed = json.loads((Path(__file__).parent / "wanted.json").read_text()), []
 def ask(one):
-    for _ in range(6):
+    for _ in range(4):
         said, silent = works.has_journal(one[0], one[1])
         if not silent:
             return
-        time.sleep(30); works.wake()
+        troubles.append([one, silent, works.at_crossref.trouble, works.at_europepmc.trouble]); time.sleep(10); works.wake()
     missed.append(one)
 def save(done):
     with lock:
         lines = [json.dumps([key, *value], ensure_ascii=False) for key, value in kept.items()]
     with lzma.open(OUT / "answers.jsonl.xz", "wt", encoding="utf-8") as out:
         out.write("\n".join(lines) + "\n")
-    (OUT / "stats.json").write_text(json.dumps({"stats": stats, "answers": len(lines), "of": len(wanted), "missed": missed, "done": done}))
+    (OUT / "stats.json").write_text(json.dumps({"stats": stats, "answers": len(lines), "of": len(wanted), "missed": missed, "troubles": troubles[-40:], "minutes": round((time.monotonic() - started) / 60, 1), "done": done}))
     subprocess.run(["sh", "-c", f"cd {OUT} && rm -rf .git && git init -q && git add -A && git -c user.name=try -c user.email=noreply@github.com commit -qm 'What the services answered' && git push -q -f \"$PUSH\" HEAD:refs/bench/journals"], check=False)
 with ThreadPoolExecutor(6) as pool:
     for n, _ in enumerate(pool.map(ask, wanted), 1):
-        if n % 100 == 0:
+        if n % 25 == 0:
             save(False)
 save(True)
 print(stats, len(missed))
