@@ -417,6 +417,26 @@ class ReviewTests(ReviewCase):
             self.assertNotEqual(one["source"], was)
             self.assertEqual((again.state()["answers"].get(one["id"]), again.homeless()), (CONFIRMS, []))
 
+    def test_what_lost_its_label(self):
+        """An older SaysWhere left the label in the text of an entry, glued two entries together, and did not see their citations. The
+        answers to all of these stand; also one to a row of a table, which is kept with the head of the table."""
+        ours, theirs = "A. Roe. Counting birds in a town. J Birds 1, 1-9, 2001.", "Number of birds. The long list of birds."
+        text = f"Birds are counted in the town every spring [Roe 2001]. On the side of theory (an older survey is [Tarn 1999]), Roe has shown that they return.\n\nReferences\n\n[Roe 2001] {ours}\n[Tarn 1999] B. Tarn. {theirs}\n"
+        paper = self.home.add("labels.txt", text.encode())
+        (first, one), (second, other) = self.check(paper, "Birds are counted"), self.check(paper, "On the side of theory")
+        for n, (phrase, source, i, right) in enumerate((("Birds are counted in the town every spring.", f"[Roe 2001] {ours}", first, one), ("Birds are counted in the town every spring [Roe 2001].", f"[Roe 2001] {ours} \u2022 [Tarn 1999] B. Tarn. {theirs}", first, one),
+                                                        ("On the side of theory, Roe has shown that they return.", f"[Tarn 1999] B. Tarn. {theirs}", second, other))):
+            self.home.answers = Answers(home.folder() / f"answers{n}.jsonl")
+            self.home.answers.add({"id": "old", "document": paper.id, "phrase": phrase, "phrase_id": "0123456789ab", "source": source, "source_id": "ba9876543210", "answer": DENIES})
+            again = review.Document(paper.folder, self.home)
+            self.assertEqual((again.state()["answers"], again.homeless()), ({right["id"]: DENIES}, []), phrase)
+        rows = [("Work", "Of what", "Change"), ("Peto R (2018)", "Risk of stroke", "0.8"), ("Virtanen O (1999)", "Growth of barley", "1.2")]
+        table = self.home.add("table.pdf", make_pdf([[*[(x, 640 - 14 * n, 10, cell) for n, row in enumerate(rows) for x, cell in zip((40, 200, 330), row)],
+                                                      *column(["References", "", "1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9.", "2. Virtanen O. Soil acidity and barley. Agronomy 1999;3:44-50."], 40, 500, 9, 13)]]))
+        i, one = self.check(table, "Risk of stroke")
+        self.home.answers.add({"id": "row", "document": table.id, "phrase": "Work | Of what | Change | [1] | Risk of stroke | 0.8", "phrase_id": "0123456789ab", "source": table.sources[one["source"]]["text"], "source_id": one["source"], "answer": DENIES})
+        self.assertEqual(review.Document(table.folder, self.home).state()["answers"], {one["id"]: DENIES})
+
     def test_what_is_read_otherwise_now(self):
         """A newer SaysWhere reads a few phrases and entries a little otherwise: a hyphen, a point, the edge of a table. What the
         person said of them goes over to the same ones; what fits none is told in the report."""

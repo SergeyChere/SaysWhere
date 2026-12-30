@@ -74,7 +74,7 @@ HEADING = re.compile(r"^\s{0,3}(?:#{1,6}\s*)?(?:\*\*|__)?\s*(?:(?:\d{1,3}|[IVX]{
                      r"\s*:?\s*(?:\*\*|__)?\s*:?\s*$", re.I)
 # [3] a source, 3. a source, or (3) a source; the number may touch its source; and [Smi20] a source
 ENTRY = re.compile(r"^\s{0,3}(?:\[(\d{1,3})\]|\(?(\d{1,3})[.)])(?:\s+|(?=[^\W\d_]))(\S.*)$")
-LABELLED = re.compile(r"^\s{0,3}\[((?=[^\]]*[^\W\d_])[^\]\n]{2,80})\]\s+(\S.*)$")
+LABELLED = re.compile(r"^\s{0,3}(?:[\u2022\u25e6\u25aa\u2023\u25cf\u25a0*\u2013\u2014-]\s+)?\[((?=[^\]]*[^\W\d_])[^\]\n]{2,80})\]\s+(\S.*)$")  # a point of a list may stand before it
 BARE = re.compile(r"^\s{0,3}(\d{1,3})\s+((?:[^\W\d_]|[\"'\u2018\u201c]).*)$")  # 3 A source, as BMJ and The Lancet print it
 # what comes after a list of references: figures, tables, appendices
 LEGEND = re.compile(r"^\s*(?:(?:supplementary |extended data )?(?:figures?|fig\.|tables?|appendix|supplement\w*|legends?)\b|\u0440\u0438\u0441\u0443\u043d\u043e\u043a|\u0440\u0438\u0441\.|\u0442\u0430\u0431\u043b\u0438\u0446\u0430|\u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435)", re.I)
@@ -1005,7 +1005,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
                 size = size or l.size
                 dash = out[-1][0][-1:] in "-\u2013" and bool(out[-1][0])
                 entry, unmarked = ENTRY.match(l.text) or LABELLED.match(l.text), bare(l.text, following)
-                plain = not (entry or unmarked) if before is None and not number else plain
+                plain = not (ENTRY.match(l.text) or unmarked) if before is None and not number else plain
                 if plain and entry and ENTRY.match(l.text) and (entry[1] or entry[2]) != "1":
                     entry = None  # "239. doi:10.1000/a": the page on which the work stands
                 following = following + 1 if unmarked else 0 if entry and following == 1 else following

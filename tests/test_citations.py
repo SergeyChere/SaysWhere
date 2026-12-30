@@ -164,6 +164,18 @@ class NumberTests(unittest.TestCase):
         self.assertEqual(names("It holds [Smi20]. So it is [Smi20, LR+19a, p. 5]. Others [Doe et al., 2001] agree. Lost [Abc21]." + listed),
                          ["Smith", "Smith", "Lee", "Doe", "unknown: "])
 
+    def test_labels_behind_a_bullet(self):
+        """An entry may be a point of a list as well, and give no year. In a PDF a line of it may begin like a numbered entry."""
+        entries = ["[Roe 2001] A. Roe. Title one of a work. J Test 1, 1-9, 2001.", "[Tarn] E. Tarn. Counting things. Source code, github.com/x/y", "[LIST A17] Number of ways. The Long List of Numbers. list.example/A17"]
+        for mark in ("\u2022 ", "* ", "\u2013 ", "- ", ""):
+            text = "It holds [Roe 2001]. A program does it [Tarn]. The numbers are known [LIST A17].\n\nReferences\n\n" + "\n".join(mark + entry for entry in entries)
+            _, parsed = read(text)
+            self.assertEqual([(one["label"], one["text"]) for one in parsed["sources"]], [tuple(entry[1:].split("] ", 1)) for entry in entries], mark)
+            self.assertEqual([cite["found"] for cite in parsed["cites"]], [[0], [1], [2]], mark)
+        listed = ["\u2022 [Roe 2001] A. Roe, B. Tarn. Counting things in many ways, No.", ">27. Journal of Things 12(3), 2001.", "\u2022 [Tarn] E. Tarn. Counting things. Source code, github.com/x/y", "\u2022 [Berg 1997] M. Berg. Ways to count. Technical Report 433, 1997."]
+        _, parsed = read("", "a.pdf", make_pdf([[*column(["It holds [Roe 2001] for f(27) as well [Tarn]. So does [Berg 1997]."], 72, 720), *column(["References"], 72, 690, 12), *column(listed, 72, 670)]]))
+        self.assertEqual(([one["label"] for one in parsed["sources"]], [cite["found"] for cite in parsed["cites"]]), (["Roe 2001", "Tarn", "Berg 1997"], [[0], [1], [2]]))
+
     def test_words_beside_the_numbers(self):
         """What a source is cited for, "[1, Theorem 2.1]", is no source; words that lead to more of them hide none; and where
         SaysWhere does not know the words, it asks."""
