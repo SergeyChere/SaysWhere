@@ -336,6 +336,19 @@ class ReaderTests(unittest.TestCase):
         time.sleep(0.3)
         self.assertEqual((len(seen), reader.known("mine")["outcome"]), (8, "read"))
 
+    def test_a_service_that_was_left_alone(self):
+        """One that failed three times in a row is left alone for a minute; the second try asks it all the same, as the button does."""
+        self.services.failing = {"/europepmc/": [403] * 99}
+        reader = Reader(CONTACT, works=self.services.works(pause=0.001), web=near_web(), patience=1.0)
+        good, many = "Peto R. Aspirin and stroke: a trial. J Neurol 2018. doi:10.1000/good", "abcd"
+        for key in many:
+            reader.want(key, {"text": good, "ids": identifiers(good)}, 0.0)
+        until(lambda: all(reader.known(key)["state"] == "done" for key in many))
+        self.assertEqual([reader.known(key)["unreached"][:10] for key in many], ["Europe PMC"] * 4)
+        self.services.failing = {}
+        until(lambda: all(not reader.known(key).get("unreached") or reader.tries[key] > 1 for key in many))
+        self.assertEqual([(reader.known(key).get("unreached"), reader.known(key).get("part")) for key in many], [(None, "full text")] * 4)
+
     def test_the_check_of_the_real_services(self):
         """The command that asks the real ones, here on stand-ins that know its works: when all is well, and when one is silent."""
         why, deep, withdrawn = "10.1371/journal.pmed.0020124", "10.1038/nature14539", "10.1016/s0140-6736(97)11096-0"

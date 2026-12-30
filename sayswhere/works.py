@@ -398,9 +398,10 @@ class Works:
 
     # ---- what a work is ---------------------------------------------------------------------------------------------
 
-    def wake(self) -> None:
-        """The person wants another try: a service that failed is asked again at once."""
-        self.spent = 0.0
+    def wake(self, spent: bool = True) -> None:
+        """Another try: a service that failed is asked again at once; and with `spent`, when the person wants it, also the one whose
+        free allowance is used up."""
+        self.spent = 0.0 if spent else self.spent
         for one in (self.at_crossref, self.searches, self.at_doi, self.at_europepmc, self.at_arxiv, self.at_openalex, self.at_content):
             one.failed = 0
 

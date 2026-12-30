@@ -300,6 +300,7 @@ class Reader:
         time.sleep(self.patience)
         with self.lock:
             late, self.late = self.late, {}
+            self.works.wake(spent=False)  # or a try that comes while a silent service is left alone would ask nobody
             for key, (source, item) in late.items():
                 if self.items.get(key) is item and not self.stopped:  # neither removed nor given by hand meanwhile
                     self.waiting[key] = source
