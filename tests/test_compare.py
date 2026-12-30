@@ -59,6 +59,11 @@ class CompareTests(unittest.TestCase):
         self.assertFalse(differs(self.told("Mira Lindqvist and Yuki Brandt.", more="J Ponds 2003;3:4-9.", work=old)))
         self.assertEqual(self.told("Mira Lindqvist and Yuki Brandt.", work={**old, "year": 2021})["others"], ["Yuki Brandt"])
 
+    def test_names_that_are_glued_together(self):
+        """To their initials, as many journals print them, or to each other, as they come out of a PDF."""
+        for people in ("M.Lindqvist, Y.T.Brandt, P.de la Quist, O.M\u00fcller, X.-M.Ostrom.", "Lindqvist M.andBrandt Y.T. et al.", "M.LindqvistandY.Brandt et al."):
+            self.assertFalse(differs(self.told(people)), people)
+
     def test_words_of_a_title(self):
         who = "Lindqvist M, Brandt YT, de la Quist P, M\u00fcller O, Ostrom XM."
         self.assertEqual(self.told(who, "Paper boats that cross a river by themselves")["title"], [["lake", "river"]])

@@ -22,6 +22,7 @@ GREEK = re.compile(r"(?<![\u0370-\u03ff])[\u03b1-\u03c9](?![\u0370-\u03ff])")
 ET_AL = re.compile(r"(?:\band\s+|&\s*)?\b(?:et\.?\s+al(?:ii|ia)?\b\.?|others\b|u\.\s?a\.|\u0438\s+\u0434\u0440(?:\u0443\u0433\u0438\u0435)?\b\.?|\u0442\u0430\s+\u0456\u043d\b\.?)|\u2026|\.\.\.", re.I)
 ASIDE = re.compile(r"\((?:[^()]*\b(?:1[5-9]|20)\d\d[^()]*|eds?\.?|editors?|hrsg\.?|\u0440\u0435\u0434\.?)\)|\b(?:1[5-9]|20)\d\d[a-z]?\b|\beds?\.|\beditors?\b|\bedited by\b|^\s*(?:\[[^\]]{1,20}\]|\(?\d{1,3}[.)])|[*\u2020\u2021\u00a7]", re.I)
 JOINS = re.compile(r"\s*(?:;|&|\b(?:and|AND|And|und|et|y|e|\u0438|\u0442\u0430)\b(?!\.))\s*")  # between two people; "Y." is an initial
+GLUED = re.compile(r"(?<=\.)(?=(?:and|und)[A-Z])|(?<=[a-z])(?=and[A-Z]\.)|(?<=[.a-z]and)(?=[A-Z])|(?<=\.und)(?=[A-Z])")  # "Roe S.andLee K.", out of a PDF
 SUFFIX = frozenset("jr sr ii iii iv phd md dr prof".split())
 PARTICLES = frozenset("d de da do dos das di del della der den van von zu zur la le el al bin ibn ben ter ten af av y e und".split())
 GROUPS = frozenset("""team group groups collaboration collaborations consortium institute institution university college school department ministry
@@ -37,7 +38,7 @@ BETWEEN = frozenset("of for the on in to and at de la du des et und f\u00fcr der
 # ---- the title ----------------------------------------------------------------------------------------------------------
 
 YEAR = r"(?:1[5-9]|20)\d\d[a-z]?"
-QUOTED = re.compile(r"[\u201c\"\u00ab\u201e]([^\u201c\u201d\"\u00ab\u00bb]{8,400})[\u201d\"\u00bb\u201c]|(?<!\w)[\u2018']([^\u2018\u2019']{20,300})[,.?!]?[\u2019'](?!\w)")
+QUOTED = re.compile(r"(?:[\u201c\u00ab\u201e]|\"(?=\S))([^\u201c\u201d\"\u00ab\u00bb]{8,400})[\u201d\"\u00bb\u201c]|(?<!\w)[\u2018']([^\u2018\u2019']{20,300})[,.?!]?[\u2019'](?!\w)")
 STOP = re.compile(r"(?<=[^\W\d_][^\W\d_])(?<!\b[Vv]s)(?<!\bNo)(?<!\bSt)(?<!\bDr)(?<!\bvol)(?<!\bJr)\.+\s+(?=\W*\w)|(?<=\bJr)\.\s+(?=[A-Z]\w*\s+[a-z])|[?!]\.?\s+|(?<=[\d)\]\u2019'])\.\s+|\s*//\s*|\s+/\s+")
 _WORD = r"\W?[^\W\d_][\w'\u2019-]*"
 _LINK = r"(?!(?:and|et|und|y|e|i|de|den|der|van|von|del|della|da|di|dos|la|le|ter|zu)\b|d['\u2019])"
@@ -60,7 +61,7 @@ OTHERS = re.compile(r"\s*[,;]?\s*(?:(?:and|&)\s+)?(?:et\.?\s+al(?:ii|ia)?\b\.?|o
 BEHIND = re.compile(rf"(?:\s*,?\s*\(?\b(?:eds?|editors?|hrsg|dir|red|\u0440\u0435\u0434)\b\.?\)?)?(?:\s*[,.]?\s*\(?\s*\b{YEAR}(?:,?\s*{MONTH}\b\.?(?:\s*\d{{1,2}})?)?\s*\)?\s*[.,:;]?\s*|\s*[.,:;]\s*|\s+)", re.I)  # what stands between the people and the title: a stop, a year
 # "J. Appl. Phys. 5, 12", "Nature, vol. 5", "Blood 1997 90: 14": a journal, and its volume; not the year alone, which any title may have behind it, nor "Llama 2: Open"
 _SAID = r"(?:[A-Z\u0410-\u042f][\w.&'\u2019/-]*|of|and|the|for|in|on|de|des|der|die|du|la|et|und|f\u00fcr|di|journal|letters|&)"
-JOURNAL = re.compile(rf"{_SAID}(?:\s+{_SAID}){{0,11}},?\s*(?:\(?(?:[Vv]ol(?:ume|s)?|[Bb]d|[Tt]|\u0422)\b\.?\s*(?!{YEAR}\b)\d|(?!{YEAR}\b)[A-Z]?\d+[A-Z]?\s*(?:\(\s*\w|[,:;]\s*(?:[a-z]{{1,8}}\b\.?\s*){{0,3}}[A-Za-z]?\d)|{YEAR}\s*[;,:(]?\s*(?:[Vv]ol\.?\s*)?\d+\s*(?:[(,:;.]|$)|\(\s*{YEAR}\s*\)\s*,?\s*(?:pp?\.\s*)?\d)")
+JOURNAL = re.compile(rf"{_SAID}(?:\s+{_SAID}){{0,11}},?\s*(?:\(?(?:[Vv]ol(?:ume|s)?|[Bb]d|[Tt]|\u0422)\b\.?\s*(?!{YEAR}\b)\d|(?!{YEAR}\b)[A-Z]?\d+[A-Z]?\s*(?:\(\s*\w|[,:;]\s*(?:[a-z]{{1,8}}\b\.?\s*){{0,3}}[A-Za-z]?\d)|{YEAR}\s*[;,:(]?\s*(?:[Vv]ol\.?\s*)?\d+\s*(?:[(,:;.]|$)|{YEAR}\s*;\s*(?:\(\d+\)\s*:\s*)?[A-Z]{{0,3}}\d|\(\s*{YEAR}\s*\)\s*,?\s*(?:pp?\.\s*)?\d)")
 BESIDE = re.compile(r",\s+(?=[Ii]n:?\s+(?:Proc|[A-Z0-9])|(?:Proceedings|Proc\.|Transactions)\s|(?:doi|DOI)\b|(?:\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|rev(?:ised)?\.?)\s+ed)|\s+(?=https?://|arXiv)")  # what is no part of a title
 LAST = re.compile(r",\s+((?:(?:[A-Z][\w.&'\u2019-]*|of|and|the|for)\s*)+)$")
 TAIL = re.compile(r"(?:[,.]?\s*(?:\(?\b" + YEAR + r"\b\)?|\b(?:vol(?:ume|\.)?|no\.|pp?\.)\s*\d+\S*|\[[^\]]*\]|\((?:\d+(?:st|nd|rd|th)|rev(?:ised)?|first|second|third)\s+ed[^)]*\)|\b" + MONTH + r"\b\.?(?:\s+\d{1,2})?))+\s*[.,]*$", re.I)
@@ -229,7 +230,8 @@ class Person:
 
 def person(said: str, family: str = "") -> Person | None:
     """A name out of its words; None for what is none. `family` is known of what a record gives apart."""
-    tokens = [one for one in re.findall(r"[^\W\d_](?:[^\W\d_]|['\u2019\u02bc`\u00b4.\-\u2010\u2011](?=[^\W\d_]))*\.?", said) if one.strip(".").lower() not in SUFFIX]
+    apart = re.sub(r"(?<![^\W\d_])([^\W\d_])\.(?=[^\W\d_]{2})", r"\1. ", said)  # "A.B.Smith"
+    tokens = [one for one in re.findall(r"[^\W\d_](?:[^\W\d_]|['\u2019\u02bc`\u00b4.\-\u2010\u2011](?=[^\W\d_]))*\.?", apart) if one.strip(".").lower() not in SUFFIX]
     words, short = [one.strip(".") for one in tokens if not is_initials(one)], [one for one in tokens if is_initials(one)]
     if not words and len(short) > 1 and (names := [one for one in short if len(one) > 1 and one.isalpha()]):  # "LI X", "NG A"
         words, short = names[:1], [one for one in short if one is not names[0]]
@@ -239,7 +241,7 @@ def person(said: str, family: str = "") -> Person | None:
 
 def people_in(said: str) -> tuple[list[Person], bool]:
     """The people whom the beginning of a reference names, and whether it says that there are others."""
-    said, more = ET_AL.subn(" ; ", ASIDE.sub(" ", said))
+    said, more = ET_AL.subn(" ; ", ASIDE.sub(" ", GLUED.sub(" ", said)))
     chunks = []  # what stands between two commas, and whether it begins another person for sure
     for group in JOINS.split(said):
         for n, piece in enumerate(re.split(r"[,:]", group)):

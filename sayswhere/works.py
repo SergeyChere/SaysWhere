@@ -271,6 +271,7 @@ def about(item: dict) -> dict:
     page, kind = str(item.get("page") or item.get("article-number") or ""), str(item.get("type") or "")
     title, more = (PRINT.sub("", html.unescape(re.sub(r"<[^>]+>", " ", " ".join(item.get(name) or [])))) for name in ("title", "subtitle"))
     title += f": {more}" if words(more) - words(title) else ""  # "BLEU", "a method for ..."
+    title = PART.sub("", title) if "chapter" in kind else title
     return {"title": " ".join(title.split()), "author": first, "second": second, "people": people, "year": year, "journal": html.unescape(" | ".join(names)),
             "volume": str(item.get("volume") or ""), "page": re.split(r"[-\u2013,]", page)[0].strip(), "ids": {"doi": str(item.get("DOI") or "").lower()},
             "kind": "book" if "book" in kind and "chapter" not in kind or kind == "monograph" else "preprint" if kind == "posted-content" else ""}
@@ -359,9 +360,10 @@ def same_place(work: dict, entry: str, known: bool = False) -> bool:
 
 
 def is_titled(work: dict, entry: str) -> bool:
-    """Whether a reference gives a title of a word or two as a title, with a stop before it and after it, or a colon and more."""
-    title = r"\W+".join(map(re.escape, WORD.findall(plainly(work["title"]))))
-    return len(title) > 3 and bool(re.search(rf"[.:)\"\u201c]\s*{title}\s*[.,:?!\"\u201d]", plainly(entry)))
+    """Whether a reference gives a title of a word or two as a title: by its form, or with a stop before it and after it, or a colon and more."""
+    title = WORD.findall(plainly(work["title"]))
+    said = r"\W+".join(map(re.escape, title))
+    return len(said) > 3 and (title == WORD.findall(plainly(title_in(entry))) or bool(re.search(rf"[.:)\"\u201c]\s*{said}\s*[.,:?!\"\u201d]", plainly(entry))))
 
 
 def in_latin(text: str) -> bool:
@@ -398,11 +400,11 @@ def is_it(work: dict, entry: str, titled: bool) -> bool:
         return bool(not titled and same_people(work, entry) and is_titled(work, entry))
     if (about := ABOUT_IT.match(work["title"])) and plainly(about[1]) not in plainly(entry):
         return False
-    if len(want & have) < 0.85 * len(want) and not whole(work["title"], entry) and closest(work["title"], entry)[0] < SAME:  # a word may be torn in two there, or two be one
-        return False
+    signed = same_people(work, entry)
+    if (len(want & have) < 0.85 * len(want) or signed is None and not titled) and not whole(work["title"], entry) and closest(work["title"], entry)[0] < SAME:
+        return False  # a word may be torn in two there, or two be one; and where no author is known, the words have to stand in their order
     if titled:
         return len(want & have) >= 0.9 * len(have)
-    signed = same_people(work, entry)
     return bool(signed) or same_year(work, entry) and is_its_title(work["title"], entry) and (signed is None or same_hands(work.get("differs") or {}))
 
 

@@ -21,7 +21,8 @@ class EntriesTests(unittest.TestCase):
                              ("Mira Lindqvist, J. Yuki Brandt, and Otto Xu. Boats on a pond in the night. In Ponds, 2021.", "Boats on a pond in the night"), ("Mira F. Lin Xu Lindqvist and Otto Van Quist. Boats on a pond in the night. In Ponds, 2021.", "Boats on a pond in the night"),
                              ("Mira Lindqvist. Deep Ponds, Paper Boats and Glass Boats. In Ponds, 2021.", "Deep Ponds Paper Boats and Glass Boats"),
                              ("\u0418\u0432\u0430\u043d\u043e\u0432 \u0418. \u0418. \u041b\u043e\u0434\u043a\u0438 \u0438\u0437 \u0431\u0443\u043c\u0430\u0433\u0438 // \u041f\u0440\u0443\u0434\u044b. 2017. \u2116 5. \u0421. 1-9.", "\u041b\u043e\u0434\u043a\u0438 \u0438\u0437 \u0431\u0443\u043c\u0430\u0433\u0438"),
-                             ("M. Lindqvist, Ponds 3, 44-50 (1999).", ""), ("Lindqvist, J. Ponds 5, 77 (1960)", "")):
+                             ("Lindqvist M, Brandt Y et al. Physical \"I\" of those who cross a pond by boat // Ponds. 2018. V. 4. P. 1-9., Lindqvist M. Physical \"I\" of those", "Physical I of those who cross a pond by boat"),
+                             ("M. Lindqvist, Ponds 3, 44-50 (1999).", ""), ("Lindqvist, J. Ponds 5, 77 (1960)", ""), ("Lindqvist M, Brandt Y. Pond Database Syst Rev 2008;MR000002.", ""), ("Lindqvist M. Pond Database Syst Rev. 2016;(4):CD001234.", "")):
             self.assertEqual(title_in(entry), title, entry)
 
     def test_a_title_in_the_ways_of_many_journals(self):

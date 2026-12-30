@@ -289,6 +289,8 @@ class WorksTests(unittest.TestCase):
         for entry in ("Mira Lindqvist. How paper boats cross the ponds of the north. In Proceedings of the 5th Conference on Ponds, 2021.", "World Pond Organization. Rules for boats on ponds of the north, 1998."):
             self.assertFalse(self.resolved(entry)["found"], entry)
         self.assertEqual(self.resolved("World Pond Organization. Rules for boats on ponds of the north, 2021.")["ids"], {"doi": "10.1000/2"})
+        self.services.known["10.1000/words"] = {**record("Pond Boats: Modelling for Early Spring", "", 2021), "author": []}  # all its words are there, in another order, and some in the name of the journal
+        self.assertFalse(self.resolved("Lindqvist M, Brandt Y. Boats on a pond: early systems for spring. Environmental Modelling 2021;140:105005.")["found"])
 
     def test_what_cannot_be_told(self):
         """A title in another alphabet; a title of one word; a page with a letter; papers that all begin at page 1."""
@@ -300,6 +302,19 @@ class WorksTests(unittest.TestCase):
         self.assertEqual(self.resolved("HJ Simmons, JAMA 64, 645 (1915)")["ids"].get("doi"), "10.1000/short")
         self.assertEqual(self.resolved("W. Wang, Q. Zhou, Aerosp. 2021, 1 (2021)")["ids"].get("doi"), "10.1000/two")
         self.assertNotEqual(self.resolved("W. Wang, B. Roe, Aerosp. 2021, 1 (2021)")["ids"].get("doi"), "10.1000/two")
+
+    def test_a_title_of_two_words(self):
+        """It is told from words of another title by its form, behind a comma as well."""
+        self.services.known["10.1000/algebra"] = {**record("Pond Algebra", "", 2005), "author": [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}]}
+        for entry in ("M. Lindqvist and Y. Brandt, Pond Algebra. Exercises, Oslo Press, Oslo, 2005.", "Lindqvist M, Brandt Y. Pond algebra. Oslo Press; 2005."):
+            work = self.resolved(entry)
+            self.assertEqual((work["ids"].get("doi"), differs(work["differs"])), ("10.1000/algebra", False), entry)
+        self.assertFalse(self.resolved("M. Lindqvist and Y. Brandt, Notes on pond algebra and its uses. Oslo Press, Oslo, 2005.")["found"])
+
+    def test_a_chapter_with_its_number(self):
+        self.services.known["10.1000/chapter"] = {**record("Chapter 7. Proofs that a boat can be made of paper", "Lindqvist", 2021), "type": "book-chapter"}
+        work = self.resolved("Lindqvist M. Proofs that a boat can be made of paper. In: Handbook of Boats, 2nd ed., 2021.")
+        self.assertEqual((work["ids"].get("doi"), work["title"], differs(work["differs"])), ("10.1000/chapter", "Proofs that a boat can be made of paper", False))
 
     def test_a_source_without_a_title(self):
         """By its first author, journal, year, volume and first page: all of them must agree."""
