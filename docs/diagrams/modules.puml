@@ -62,6 +62,7 @@ reader --> citations
 reader --> documents
 citations --> documents
 citations --> works
+citations --> entries
 works --> fetch
 works --> page
 works --> documents
