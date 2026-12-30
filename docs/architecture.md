@@ -86,6 +86,10 @@ For each word that it shares with the phrase a sentence gets ln((N + 1) / n), wh
 n the number of those that have the word: a rare word tells more than one that stands everywhere. Sentences on the page that the
 author names come first. `python -m sayswhere corpus` measures how often the right sentence is among the first.
 
+A place opens in a tab of its own, at its words, which stand at the end of its address (`#:~:text=`). PubMed Central loses them where
+it checks the browser first, so a paper that was read there opens at its publisher's if the page there keeps them (`KEEPS` in
+`sayswhere/review.py`).
+
 An answer is written down with what it rested on: the phrase, the entry, the quote, the fingerprint of the source's text, how many
 places were shown, and when.
 

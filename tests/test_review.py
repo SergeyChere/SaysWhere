@@ -539,6 +539,17 @@ class ReviewTests(ReviewCase):
         view = paper.view(last, one["source"])
         self.assertEqual((view["outcome"], view["places"][0]["text"]), ("read", "In winter the bishop is slow, and nobody knows why."))
 
+    def test_where_a_place_opens(self):
+        """PubMed Central loads its page once more and loses the place: a paper of a publisher whose page keeps it opens there."""
+        said, pmc = [{"text": "Daily aspirin lowered the risk of stroke by a fifth over five years."}], "https://pmc.ncbi.nlm.nih.gov/articles/PMC111/"
+        opens = lambda url, link: review.Document._place({"sentences": said, "url": url, "link": link}, {**said[0], "n": 0}, {"aspirin"}, "")["opens"].split("#:~:text=")  # noqa: E731
+        for doi, keeps in (("10.1371/journal.pone.0000001", True), ("10.3389/fmade.2020.00001", True), ("10.1136/bmj.n00", True), ("10.7554/eLife.00000", True), ("10.1002/made.20000", True), ("10.1111/made.10000", True),
+                           ("10.1136/bmjopen-2020-000000", False), ("10.1186/s00000-020-00000-0", False), ("10.1016/j.made.2020.01.001", False), ("10.13710/made", False)):
+            link = f"https://doi.org/{doi}"
+            self.assertEqual(opens(pmc, link), [link if keeps else pmc, "Daily%20aspirin%20lowered%20the%20risk%20of%20stroke"], doi)
+            self.assertEqual(opens("https://arxiv.org/html/2104.12345", link)[0], "https://arxiv.org/html/2104.12345")  # it is read elsewhere
+        self.assertEqual(opens(pmc, "")[0], pmc)
+
     def test_an_abstract_alone(self):
         paper = self.home.add("short.txt", b"Walking helps after a stroke [1].\n\nReferences\n\n1. Fox D. A study with nothing but an abstract. J Neurol 2013;10:1-9. doi:10.1000/abstract\n")
         self.read(paper)

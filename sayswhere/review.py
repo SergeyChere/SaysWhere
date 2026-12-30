@@ -50,6 +50,10 @@ SAME = 0.75  # how alike two readings of one phrase are at least, or of one entr
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
 TOLD = ("state", "outcome", "note", "query", "title", "notices", "part", "where", "without", "pdf", "file", "doubt", "unreached", "sha256")  # of a source
 LABEL = re.compile(r"^\[[^\]\n]{2,80}\]\s+(?=\S)")  # of an entry, "[Roe 2001] ", which an older SaysWhere left in the entry's text
+# PubMed Central checks the browser in each new tab, loads the page once more, and the words by which the browser finds a place are
+# lost. These publishers' pages keep them (tried by hand on 29 December 2026): PLOS, Frontiers, The BMJ, eLife and Wiley. MDPI's
+# does not; Elsevier's and Oxford's may ask first whether one is a robot, and Springer Nature's about cookies.
+AT_PMC, KEEPS = "https://pmc.ncbi.nlm.nih.gov/", re.compile(r"https://doi\.org/10\.(?:1371|3389|1136/bmj\.|7554|1002|1111)\b", re.I)
 CONSENT = ("address", "unasked")  # what waits for the person's word: an address to open, words of the text to look up
 
 
@@ -451,14 +455,16 @@ class Document:
 
     @staticmethod
     def _place(item: dict, place: dict, want: set[str], file: str) -> dict:
-        """A place with its neighbours, the number printed on its page, and the address that opens the source right there."""
+        """A place with its neighbours, the number printed on its page, and the address that opens the source right there: of a paper
+        read at PubMed Central, its publisher's page if that keeps the place."""
         n, sentences = place["n"], item["sentences"]
         around = [" ".join(one["text"].replace(GAP, "") for one in sentences[a:b]) for a, b in ((max(0, n - 2), n), (n + 1, n + 3))]
         words = jump(sentences, n, want)
         if file:  # a file that the person gave; a DOCX is opened by no browser
             opens = f"{file}#page={place['page'] + 1}&{words}".rstrip("&") if "page" in place else f"{file}#{words}" if item["kind"] in ("text", "html") else ""
         else:
-            opens = f"{item['url'].split('#')[0]}#{words}".rstrip("#")
+            at = item["link"] if item["url"].startswith(AT_PMC) and KEEPS.match(item.get("link") or "") else item["url"]
+            opens = f"{at.split('#')[0]}#{words}".rstrip("#")
         number = item["numbers"][place["page"]] if "page" in place and item.get("numbers") else ""
         return {**place, "around": around, "opens": opens, "number": number}
 
