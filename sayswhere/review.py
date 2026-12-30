@@ -366,7 +366,7 @@ class Document:
         sources = {}
         for key in self.sources:
             item, entry = self.item(key), self.entry(key)
-            sources[key] = {"state": item["state"], "outcome": item.get("outcome", ""), "part": item.get("part", ""), "wrong": wrong_with(item, entry), "slips": slips(item), "unfound": unfound(item, entry), "near": near(item), "called": self.called(key),
+            sources[key] = {"state": item["state"], "outcome": item.get("outcome", ""), "part": item.get("part", ""), "wrong": wrong_with(item, entry), "slips": slips(item, entry), "unfound": unfound(item, entry), "near": near(item), "called": self.called(key),
                             "unreached": unanswered(item), "query": item.get("query", "")}
         entries = [sources[key]["state"] for key in dict.fromkeys(self.entries)]
         texts = Counter(sources[key]["part"] or "no text" for key in dict.fromkeys(self.entries) if sources[key]["state"] == "done")
@@ -402,7 +402,7 @@ class Document:
             link = f"/api/documents/{self.id}/files/{key}/{quote(self.given[key]['file'], safe='')}"
         if self._alone(check):
             return {**out, "link": link, "state": item["state"], "alone": True}
-        out.update({k: item[k] for k in TOLD if k in item}, link=link, unreached=unanswered(item), called=self.called(key), wrong=wrong_with(item, self.entry(key)), slips=slips(item), unfound=unfound(item, self.entry(key)),
+        out.update({k: item[k] for k in TOLD if k in item}, link=link, unreached=unanswered(item), called=self.called(key), wrong=wrong_with(item, self.entry(key)), slips=slips(item, self.entry(key)), unfound=unfound(item, self.entry(key)),
                    near={"take": item["near"]["take"], "link": link_of(identifiers(item["near"]["take"])), "says": near(item)} if near(item) else None, words=title_in(self.entry(key)) if item.get("outcome") == "not-found" else "")
         if item.get("sentences") and not self.mute[i]:
             page = next((one["page"] for one in self.checks(i) if one["source"] == key), "")

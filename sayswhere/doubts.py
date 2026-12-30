@@ -3,7 +3,7 @@
 """What the person is told of a reference itself, whatever phrase cites it:
 
     wrong_with(item, entry)    # what is wrong with it: it was retracted, its number leads to another work, nobody has such a paper
-    slips(item)                # what it says a little otherwise than the work: a name, a word of the title, the year
+    slips(item, entry)         # what it says a little otherwise than the work: a name, a word of the title, the year
     unfound(item, entry)       # why it was not found, where that speaks against nothing
     unanswered(item)           # which service did not answer, so that not all of this is known yet
 
@@ -53,6 +53,12 @@ def twin(item: dict) -> dict:
     return one["differs"] if one and not one["differs"].get("title") else {}
 
 
+def signed_by_others(item: dict, entry: str) -> bool:
+    """Whether a paper has the very title of another one, and other authors: a language model likes to write that. A book with the
+    title of another book is none."""
+    return heavy(twin(item)) and (is_paper(entry) or is_bare(entry))
+
+
 def renamed(item: dict) -> bool:
     """Whether the closest that a service has is a preprint of the same people with another title: it may have been given a new one.
     A paper that was printed is not."""
@@ -79,7 +85,7 @@ def wrong_with(item: dict, entry: str) -> list[str]:
         out.append(f"It does not exist: {why}")
     if heavy(told := item.get("differs") or {}):
         out.append(f"The work with this title is by {signed(item.get('people') or [])}. The reference names others: {listed(strangers(told))}")
-    if heavy(twin(item)):
+    if signed_by_others(item, entry):
         out.append(near(item))
     if nowhere(item, entry):
         out.append(f"No work with this title was found {item['why'].removeprefix('not ')}")
@@ -88,10 +94,10 @@ def wrong_with(item: dict, entry: str) -> list[str]:
     return out
 
 
-def slips(item: dict) -> list[str]:
+def slips(item: dict, entry: str) -> list[str]:
     """What a reference has a little otherwise than its work."""
     told, out = item.get("differs") or {}, []
-    if (other := twin(item)) and not heavy(other) or renamed(item):
+    if twin(item) and not signed_by_others(item, entry) or renamed(item):
         return [near(item)]
     if strangers(told) and not heavy(told):
         out.append(f"{listed(strangers(told))} is none of its authors, who are {signed(item.get('people') or [])}")

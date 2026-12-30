@@ -19,6 +19,7 @@ jobs:
           git fetch origin refs/bench/sets && git show FETCH_HEAD:answers.jsonl.xz >> /tmp/before.xz
           git fetch origin refs/bench/rest && git show FETCH_HEAD:answers.jsonl.xz >> /tmp/before.xz
           git fetch origin refs/bench/more && git show FETCH_HEAD:answers.jsonl.xz >> /tmp/before.xz
-      - run: python try/record.py /tmp/answers refs/bench/most /tmp/before.xz # kept beside the branches, where nobody's git pull fetches it
+          git fetch origin refs/bench/most && git show FETCH_HEAD:answers.jsonl.xz >> /tmp/before.xz
+      - run: python try/record.py /tmp/answers refs/bench/last /tmp/before.xz # kept beside the branches, where nobody's git pull fetches it
         env:
           PUSH: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"

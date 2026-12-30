@@ -176,7 +176,7 @@ def verdict(works: Works, entry: str) -> tuple[str, list[str]]:
         time.sleep(60)
         works.wake()
     item = {**work, "outcome": "error" if work["unreached"] else "read" if work["found"] else "not-found"}
-    for kind, said in (("wrong", doubts.wrong_with(item, entry)), ("small", doubts.slips(item)), ("by hand", [doubts.unfound(item, entry)])):
+    for kind, said in (("wrong", doubts.wrong_with(item, entry)), ("small", doubts.slips(item, entry)), ("by hand", [doubts.unfound(item, entry)])):
         if any(said):
             return kind, said
     return "unknown" if work["unreached"] else "", [work["unreached"]] if work["unreached"] else []

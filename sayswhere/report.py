@@ -58,7 +58,7 @@ def report(document: Document) -> str:
     if by_hand := [(one["text"], near(item)) for key, one in document.sources.items() if unfound(item := document.item(key), document.entry(key))]:
         out += [f"<h2>Not found: check by hand: {len(by_hand)}</h2>", "<p class=of>That says nothing against them: many books, reports and web sites are nowhere at the services that know papers.</p><ol>",
                 *(f"<li>{escape(short(text, 400))}{f'<br><b>{escape(other)}.</b>' if other else ''}</li>" for text, other in by_hand), "</ol>"]
-    if small := [(one["text"], what) for key, one in document.sources.items() if (what := slips(document.item(key)))]:
+    if small := [(one["text"], what) for key, one in document.sources.items() if (what := slips(document.item(key), document.entry(key)))]:
         out += [f"<h2>Small differences from the work itself: {len(small)}</h2><ol>", *(f"<li>{escape(short(text, 400))}<br><b>{escape('; '.join(what))}.</b></li>" for text, what in small), "</ol>"]
     if unasked := [one["text"] for key, one in document.sources.items() if document.item(key).get("outcome") == "not-asked"]:
         out += [f"<h2>Not looked up, for it does not look like a reference: {len(unasked)}</h2>", "<p class=of>Nothing of it was sent out, since it may be the manuscript's own text. Check it by hand.</p><ol>",

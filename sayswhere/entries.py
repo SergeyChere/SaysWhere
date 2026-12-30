@@ -59,7 +59,7 @@ OTHERS = re.compile(r"\s*[,;]?\s*(?:(?:and|&)\s+)?(?:et\.?\s+al(?:ii|ia)?\b\.?|o
 BEHIND = re.compile(rf"(?:\s*,?\s*\(?\b(?:eds?|editors?|hrsg|dir|red|\u0440\u0435\u0434)\b\.?\)?)?(?:\s*[,.]?\s*\(?\s*\b{YEAR}(?:,?\s*{MONTH}\b\.?(?:\s*\d{{1,2}})?)?\s*\)?\s*[.,:;]?\s*|\s*[.,:;]\s*|\s+)", re.I)  # what stands between the people and the title: a stop, a year
 # "J. Appl. Phys. 5, 12", "Nature, vol. 5", "Blood 1997 90: 14": a journal, and its volume; not the year alone, which any title may have behind it, nor "Llama 2: Open"
 _SAID = r"(?:[A-Z\u0410-\u042f][\w.&'\u2019/-]*|of|and|the|for|in|on|de|des|der|die|du|la|et|und|f\u00fcr|di|journal|letters|&)"
-JOURNAL = re.compile(rf"{_SAID}(?:\s+{_SAID}){{0,11}},?\s*(?:\(?(?:[Vv]ol(?:ume|s)?|[Bb]d|[Tt]|\u0422)\b\.?\s*(?!{YEAR}\b)\d|(?!{YEAR}\b)[A-Z]?\d+[A-Z]?\s*(?:\(\s*\w|[,:;]\s*(?:[a-z]{{1,8}}\b\.?\s*){{0,3}}[A-Za-z]?\d)|{YEAR}\s*[;,:(]?\s*(?:[Vv]ol\.?\s*)?\d+\s*(?:[(,:;.]|$))")
+JOURNAL = re.compile(rf"{_SAID}(?:\s+{_SAID}){{0,11}},?\s*(?:\(?(?:[Vv]ol(?:ume|s)?|[Bb]d|[Tt]|\u0422)\b\.?\s*(?!{YEAR}\b)\d|(?!{YEAR}\b)[A-Z]?\d+[A-Z]?\s*(?:\(\s*\w|[,:;]\s*(?:[a-z]{{1,8}}\b\.?\s*){{0,3}}[A-Za-z]?\d)|{YEAR}\s*[;,:(]?\s*(?:[Vv]ol\.?\s*)?\d+\s*(?:[(,:;.]|$)|\(\s*{YEAR}\s*\)\s*,?\s*(?:pp?\.\s*)?\d)")
 BESIDE = re.compile(r",\s+(?=[Ii]n:?\s+(?:Proc|[A-Z0-9])|(?:Proceedings|Proc\.|Transactions)\s|(?:doi|DOI)\b|(?:\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|rev(?:ised)?\.?)\s+ed)|\s+(?=https?://|arXiv)")  # what is no part of a title
 LAST = re.compile(r",\s+((?:(?:[A-Z][\w.&'\u2019-]*|of|and|the|for)\s*)+)$")
 TAIL = re.compile(r"(?:[,.]?\s*(?:\(?\b" + YEAR + r"\b\)?|\b(?:vol(?:ume|\.)?|no\.|pp?\.)\s*\d+\S*|\[[^\]]*\]|\((?:\d+(?:st|nd|rd|th)|rev(?:ised)?|first|second|third)\s+ed[^)]*\)|\b" + MONTH + r"\b\.?(?:\s+\d{1,2})?))+\s*[.,]*$", re.I)
@@ -310,7 +310,7 @@ PRINTED = re.compile(r"\bproceedings\b|\bproc\.|\bconference\b|\bsymposium\b|\bw
                    r"|\b(?:neurips|nips|iclr|icml|cvpr|iccv|eccv|acl|naacl|eacl|emnlp|aaai|ijcai|kdd|sigir|sigmod|vldb|www|chi|uist|interspeech|icassp|icra|iros|corl|colt|aistats|uai|coling|lrec|miccai|siggraph|usenix|ndss|ccs)\b", re.I)
 PAPER = re.compile(f"{ARCHIVE}|{PRINTED.pattern}", re.I)
 SHORT = re.compile(r"\b(?:J|Ann|Proc|Trans|Rev|Lett|Nat|Sci|Phys|Chem|Biol|Med|Comput|Int|Am|Acad|Soc|Stat|Math|Bull|Arch|Appl|Eng|Environ|Clin)\.,?\s+(?:[A-Z]|\d)")  # "Ann. Stat.", "J. Neurol. 5"
-NUMBERS = re.compile(r"\d\s*\(\s*\w+(?:[-\u2013]\w+)?\s*\)\s*[:,]\s*\w?\d|\d{4}\s*;\s*\d|\b\d{1,4}\s*:\s*[eE]?\d{2,}|\b\d{1,4}\s*:\s*\d+\s*[-\u2010-\u2014]+\s*\d|\bvol(?:ume|\.)?\s*\d+|\bpp?\.\s*\d+\s*[-\u2010-\u2014]\s*\d|\bpages\s+\d|\b\d{1,4}\s*,\s*[eE]?\d+\s*[-\u2010-\u2014]+\s*\d+|\b\d{1,4}\s*\(\d{4}\)\s*[eE]?\d+")
+NUMBERS = re.compile(r"\d\s*\(\s*\w+(?:[-\u2013]\w+)?\s*\)\s*[:,]\s*\w?\d|\d{4}\s*;\s*\d|\b\d{1,4}\s*:\s*(?:\d{2,}|[eE]\d)|\b\d{1,4}\s*:\s*\d+\s*[-\u2010-\u2014]+\s*\d|\bvol(?:ume|\.)?\s*\d+|\bpp?\.\s*\d+\s*[-\u2010-\u2014]\s*\d|\bpages\s+\d|\b\d{1,4}\s*,\s*[A-Za-z]{0,3}\d+\s*[-\u2010-\u2014]+\s*[A-Za-z]{0,3}\d+|\b\d{1,4}\s*\(\d{4}\)\s*[eE]?\d+")
 # what is seldom at any of the services, and says nothing by being nowhere
 OTHER = re.compile(r"\bthes[ei]s\b|\bdissertation\b|\btech(?:nical|\.)? rep(?:ort|\.)|\breports?\b|\bworking papers?\b|\bwhite ?paper\b|\blecture notes\b(?! in)|\bmanual\b|\bstandard\b|\biso\b|\brfc\b|\bblog\b|\bnews\b|\bwikipedia\b|\bgithub\b|\bhugging ?face\b|\bkaggle\b"
                    r"|\bsoftware\b|\bdocumentation\b|\bdata ?sets?\b(?=[^.]*$)|\bsystem card\b|\bmodel card\b|\baccessed\b|\bretrieved\b|\bavailable (?:at|from|online)\b|\bpersonal communication\b|\bin prep\b|\bpat\.|\bunpublished\b|\bisbn\b|\b\d+(?:st|nd|rd|th) ed\b|\bedition\b|\bpatent\b|\bpress release\b", re.I)
@@ -322,7 +322,7 @@ BLANK = re.compile(r"\b\d{0,4}\.?[xX]{3,}\b|\b(?:arXiv:|abs/)\s*(?:\d{4}\.0{4,5}
 
 # papers that Crossref does not have, and arXiv only of late: of a journal and of conferences that give no DOI
 NO_DOI = re.compile(r"\bproceedings\b|\bproc\.|\bconference\b|\bsymposium\b|\bworkshops?\b|\bjournal of machine learning research\b|\bjmlr\b|\bcomputational linguistics\b|\badvances in neural\b|\b(?:neurips|nips|iclr|icml|aistats|uai|colt|acl|naacl|eacl|emnlp|aaai|usenix)\b", re.I)
-OF_LATE = 2015
+OF_LATE = 2010, 2015  # papers of small journals were seldom registered before the first year, those of such conferences before the second
 
 
 def is_paper(entry: str) -> bool:
@@ -348,9 +348,9 @@ def is_bare(entry: str) -> bool:
 
 
 def seldom_listed(entry: str) -> bool:
-    """Whether a paper is of a place and a time whose papers Crossref and arXiv often do not have; OpenAlex has them."""
+    """Whether a paper is of a time, or of a place and a time, whose papers Crossref and arXiv often do not have; OpenAlex has them."""
     years = [int(year) for year in re.findall(r"(?<![\d./])(?:1[5-9]|20)\d\d(?!\d)", entry)]
-    return bool(years) and max(years) < OF_LATE and bool(NO_DOI.search(entry)) and not re.search(r"\bIEEE\b|\bACM\b|\bSpringer\b|\bLecture Notes\b", entry)
+    return bool(years) and max(years) < OF_LATE[bool(NO_DOI.search(entry))] and not re.search(r"\bIEEE\b|\bACM\b|\bSpringer\b|\bLecture Notes\b", entry)
 
 
 def unfinished(entry: str) -> str:

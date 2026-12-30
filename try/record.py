@@ -75,6 +75,7 @@ Service.get = get
 works = Works(CONTACT)
 works.searches, works.at_crossref = (Service("Crossref", CONTACT, 1.0, 1, timeout=90) for _ in range(2))
 works.at_crossref.gate = works.searches.gate  # the public pool: one request at a time
+works.at_datacite.timeout = 90
 works.at_arxiv, works.at_europepmc, works.at_openlibrary, works.at_doi = Service("arXiv", CONTACT, 3.1, 1, timeout=25), Service("Europe PMC", CONTACT, 0.5, 1, timeout=30), Service("Open Library", CONTACT, 1.0, 1, timeout=30), Service("doi.org", CONTACT, 0.5, 1)
 spec = importlib.util.spec_from_file_location("invented", Path(__file__).resolve().parents[1] / "tests" / "invented.py")
 invented = importlib.util.module_from_spec(spec)
@@ -199,7 +200,7 @@ def at_arxiv() -> None:
 
 for work_of in (saving, numbers, at_arxiv, at_arxiv):
     threading.Thread(target=work_of, daemon=True).start()
-with ThreadPoolExecutor(6) as pool:
+with ThreadPoolExecutor(14) as pool:
     list(pool.map(look, chosen))
 while later and not over():
     time.sleep(60)

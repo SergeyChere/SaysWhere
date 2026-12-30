@@ -280,6 +280,16 @@ def of_arxiv(entry) -> dict:
             "kind": "preprint", "ids": {"arxiv": number}, "abstract": text("summary")}
 
 
+def of_datacite(item: dict) -> dict:
+    """What DataCite says of a paper of arXiv."""
+    said = item.get("attributes") or {}
+    title = " ".join(str((said.get("titles") or [{}])[0].get("title") or "").split())
+    abstract = next((" ".join(str(one.get("description") or "").split()) for one in said.get("descriptions") or [] if one.get("descriptionType") == "Abstract"), "")
+    people = [f"{one['familyName']}, {one.get('givenName') or ''}".strip() if one.get("familyName") else str(one.get("name") or "") for one in said.get("creators") or []]
+    return {"title": title, "author": people[0].split(",")[0] if people else "", "people": people, "year": int(said["publicationYear"]) if str(said.get("publicationYear") or "").isdecimal() else None,
+            "kind": "preprint", "ids": {"arxiv": str(said.get("doi") or "").lower().partition("/arxiv.")[2]}, "abstract": abstract}
+
+
 def of_openalex(item: dict) -> dict:
     people = [" ".join(str((one.get("author") or {}).get("display_name") or "").split()) for one in item.get("authorships") or []]
     page = str((item.get("primary_location") or {}).get("landing_page_url") or "")
@@ -323,7 +333,7 @@ def nearness(work: dict, entry: str) -> float:
     told = work["differs"]
     share, known = 1.0 if whole(work["title"], entry) else closest(work["title"], entry)[0], same_hands(told)
     least = 0.85 if not known else 0.4 if told["met"] > 1 and work.get("kind") == "preprint" else 0.6
-    if sum(len(w) > 3 for w in words(work["title"])) < 4 or share < least or not known and not told.get("of"):
+    if sum(len(w) > 3 for w in words(work["title"]) & words(title_in(entry) or entry)) < 4 or share < least or not known and not told.get("of"):
         return 0.0
     return share + 0.3 * known
 
@@ -450,14 +460,15 @@ class Works:
     def __init__(self, contact: str, openalex_key: str = "", crossref: str = "https://api.crossref.org",
                  europepmc: str = "https://www.ebi.ac.uk/europepmc/webservices/rest", arxiv: str = "https://export.arxiv.org/api/query",
                  openalex: str = "https://api.openalex.org", handles: str = "https://doi.org/api/handles", content: str = "https://content.openalex.org",
-                 openlibrary: str = "https://openlibrary.org", pause: float = 0.12, proxies: dict | None = None):
+                 openlibrary: str = "https://openlibrary.org", datacite: str = "https://api.datacite.org", pause: float = 0.12, proxies: dict | None = None):
         self.crossref, self.europepmc, self.arxiv, self.openalex, self.handles, self.content = crossref, europepmc, arxiv, openalex, handles, content
-        self.openlibrary = openlibrary
+        self.openlibrary, self.datacite = openlibrary, datacite
         self.openalex_key, self.mail = openalex_key, contact if "@" in contact and "://" not in contact else ""
         # Crossref lets one who names an e-mail ask for ten works a second and three searches, three at once; arXiv asks for
         # three seconds between requests, one at a time.
         self.at_crossref, self.at_europepmc, self.at_openalex, self.at_doi, self.at_content = (
             Service(name, contact, pause, 3, proxies) for name in ("Crossref", "Europe PMC", "OpenAlex", "doi.org", "OpenAlex"))
+        self.at_datacite = Service("DataCite", contact, pause, 3, proxies, 60.0)  # it takes its time over a title
         self.spent = 0.0  # until when the free allowance of texts is taken to be used up
         self.searches, self.at_arxiv, self.at_openlibrary = (Service(name, contact, times * pause, 1, proxies) for name, times in (("Crossref", 3), ("arXiv", 25), ("Open Library", 9)))
 
@@ -467,7 +478,7 @@ class Works:
         """Another try: a service that failed is asked again at once; and with `spent`, when the person wants it, also the one whose
         free allowance is used up."""
         self.spent = 0.0 if spent else self.spent
-        for one in (self.at_crossref, self.searches, self.at_doi, self.at_europepmc, self.at_arxiv, self.at_openalex, self.at_openlibrary, self.at_content):
+        for one in (self.at_crossref, self.searches, self.at_doi, self.at_europepmc, self.at_arxiv, self.at_openalex, self.at_openlibrary, self.at_datacite, self.at_content):
             one.failed = 0
 
     def resolve(self, ids: dict, entry: str = "", titled: bool = False) -> dict:
@@ -556,18 +567,30 @@ class Works:
         return [about(item) for item in (data.get("message") or {}).get("items") or [] if item.get("DOI") and item.get("type") not in NO_PAPER]
 
     def has_arxiv(self, title: str) -> list[dict]:
-        query = urlencode({"search_query": " OR ".join(f'ti:"{one}"' for one in phrases(title)), "max_results": "5"})
-        return [one for entry in self._feed(f"{self.arxiv}?{query}").iterfind(f"{ATOM}entry") if (one := of_arxiv(entry))["title"] not in ("", "Error")]
+        return self._preprints(*(" OR ".join(f'{field}:"{one}"' for one in phrases(title)) for field in ("ti", "titles.title")))
 
     def has_arxiv_of(self, people: list[str], title: str) -> list[dict]:
         """The papers at arXiv that two of these people have signed, or the only one, those first whose titles have the most of this one's words."""
-        who = [f'au:"{name}"' for name in people[:3]]
-        pairs = [f"({one} AND {other})" for one, other in itertools.combinations(who, 2)] or who
         said = sorted({word for word in WORD.findall(plainly(title)) if len(word) > 3}, key=lambda word: (-len(word), word))[:8]
         if not said:
             return []
-        query = urlencode({"search_query": f"({' OR '.join(pairs)}) AND ({' OR '.join(f'ti:{word}' for word in said)})", "max_results": "5"})
-        return [one for entry in self._feed(f"{self.arxiv}?{query}").iterfind(f"{ATOM}entry") if (one := of_arxiv(entry))["title"] not in ("", "Error")]
+        asked = []
+        for who, words_ in ([f'au:"{name}"' for name in people[:3]], f"({' OR '.join(f'ti:{word}' for word in said)})"), ([f"creators.name:({' AND '.join(name.split())})" for name in people[:3]], f"titles.title:({' OR '.join(said)})"):
+            pairs = [f"({one} AND {other})" for one, other in itertools.combinations(who, 2)] or who
+            asked.append(f"({' OR '.join(pairs)}) AND {words_}")
+        return self._preprints(*asked)
+
+    def _preprints(self, said: str, same: str) -> list[dict]:
+        """What arXiv has for a question. Now and then it answers nobody, for too many ask; then DataCite is asked the `same`, more
+        slowly: it keeps the DOIs of all the papers of arXiv."""
+        query = urlencode({"search_query": said, "max_results": "5"})
+        found = [one for entry in self._feed(f"{self.arxiv}?{query}").iterfind(f"{ATOM}entry") if (one := of_arxiv(entry))["title"] not in ("", "Error")]
+        if self.at_arxiv.trouble:
+            query = urlencode({"query": same, "client-id": "arxiv.content", "page[size]": "5", "fields[dois]": "doi,titles,creators,publicationYear,descriptions"})
+            _, data = self.at_datacite.json(f"{self.datacite}/dois?{query}", "data")
+            found = [one for item in data.get("data") or [] if (one := of_datacite(item))["title"]]
+            self.at_arxiv.state.trouble = self.at_datacite.trouble and self.at_arxiv.trouble
+        return found
 
     def has_openalex(self, title: str) -> list[dict]:
         query = urlencode({"search.title": " ".join(WORD.findall(title.lower())[:25]), "per_page": "5", "select": "id,doi,ids,type,title,authorships,publication_year,primary_location", "api_key": self.openalex_key})
@@ -575,9 +598,14 @@ class Works:
         return [one for item in data.get("results") or [] if (one := of_openalex(item))["title"]]
 
     def has_pmc(self, title: str) -> list[dict]:
-        params = urlencode({"query": " OR ".join(f'TITLE:"{one}"' for one in phrases(title)), "resultType": "lite", "format": "json", "pageSize": "5", **({"email": self.mail} if self.mail else {})})
-        _, data = self.at_europepmc.json(f"{self.europepmc}/search?{params}", "resultList")
-        return [of_pmc(item) for item in (data.get("resultList") or {}).get("result") or []]
+        """It puts the newest first, not the likest, so its halves are asked for only where the whole title is nowhere."""
+        said, *halves = phrases(title)
+        for some in filter(None, ([said], halves)):
+            params = urlencode({"query": " OR ".join(f'TITLE:"{one}"' for one in some), "resultType": "lite", "format": "json", "pageSize": "5", **({"email": self.mail} if self.mail else {})})
+            _, data = self.at_europepmc.json(f"{self.europepmc}/search?{params}", "resultList")
+            if found := (data.get("resultList") or {}).get("result"):
+                return [of_pmc(item) for item in found]
+        return []
 
     def has_openlibrary(self, title: str, author: str) -> list[dict]:
         query = urlencode({"title": " ".join(WORD.findall(title.split(": ")[0])), **({"author": author} if author else {}), "limit": "5", "fields": "key,title,author_name,first_publish_year"})
@@ -665,12 +693,17 @@ class Works:
                 "url": f"https://pmc.ncbi.nlm.nih.gov/articles/{ids['pmcid']}/"} if len(text) > 400 else None
 
     def at_arxiv_api(self, work: dict, entry: str = "") -> None:
-        """An arXiv paper's title, authors and abstract, from arXiv's own API; a number that arXiv does not have."""
-        found = self._feed(f"{self.arxiv}?{urlencode({'id_list': work['ids'].get('arxiv')})}").find(f"{ATOM}entry")
-        work["unreached"] = work.get("unreached") or self.at_arxiv.trouble
-        if self.at_arxiv.trouble:
-            return
+        """An arXiv paper's title, authors and abstract, from arXiv's own API, or from DataCite when that does not answer; a number
+        that arXiv does not have."""
+        number = work["ids"].get("arxiv")
+        found = self._feed(f"{self.arxiv}?{urlencode({'id_list': number})}").find(f"{ATOM}entry")
         one = of_arxiv(found) if found is not None else {"title": "Error", "abstract": ""}
+        if trouble := self.at_arxiv.trouble:
+            _, data = self.at_datacite.json(f"{self.datacite}/dois/10.48550/arXiv.{quote(number, safe='/')}", "data")
+            if not data:  # that DataCite has no such number says nothing: the paper may be of today
+                work["unreached"] = work.get("unreached") or trouble
+                return
+            one = of_datacite(data["data"])
         if not one["abstract"] or one["title"] == "Error":
             if not work["ids"].get("doi"):
                 work.update(found=False, why="no such number at arXiv")
