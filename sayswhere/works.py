@@ -733,7 +733,8 @@ class Works:
         # Where the journal, the volume and the page agree, only a title speaks against the work: one that the reference gives
         # and that is not the work's own. A title in brackets is a translation, "[On the soils of Finland]", and does not.
         left = words(entry) - words(one["title"]) - words(one["journal"]) - words(" ".join(a.get("family") or a.get("name") or "" for a in message.get("author") or []))
-        titled = sum(w.isalpha() and len(w) > 3 for w in left) >= 5 and in_latin(entry) == in_latin(one["title"]) and not re.search(r"\[[^\[\]]{15,}\]", entry) and not is_misspelt(one["title"], entry)
+        titled = sum(w.isalpha() and len(w) > 3 for w in left) >= 5 and in_latin(entry) == in_latin(one["title"]) and not re.search(r"\[[^\[\]]{15,}\]", entry) \
+            and not whole(one["title"], entry) and not is_misspelt(one["title"], entry)
         work["other"] = titled and ("title" if same_signers(one, signers(entry, title_in(entry))) else True) if work.get("by") == "place" else work.get("by") != "title" and is_other(one, entry) and (titled or not same_place(one, entry, known=True))
         work["differs"] = {} if work["other"] or titled_only else compare(one, entry)
         for update in message.get("updated-by") or []:

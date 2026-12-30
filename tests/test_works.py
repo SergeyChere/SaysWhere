@@ -462,6 +462,15 @@ class WorksTests(unittest.TestCase):
         work = self.resolved("Lindqvist M, Brandt Y. Glass frogs that sleep beside the road. Journal of Ponds 1998;12:61-70.")
         self.assertEqual((work["found"], work["ids"], work.get("journal")), (True, {"doi": "10.1000/frogs"}, None))
 
+    def test_a_short_title_at_its_place(self):
+        """A paper with a title of two words is known by its journal, its volume and its page. That title stands in the reference, so the
+        work is no other, however much there is beside it: whole first names, and a remark."""
+        people = [{"family": "Quist", "given": "Pilar"}, {"family": "Ostrom", "given": "Ravi"}, {"family": "Yamada", "given": "Takao"}]
+        self.services.known["10.1000/sheaves"] = {**record("Paper sheaves", "", 2016, "Compositions of Ponds", "Compos Ponds", "152", "1851-1898"), "author": people}
+        for title, other in (("Paper sheaves", False), ("Whispering bridges across northern rivers", True)):
+            work = self.resolved(f"Pilar Quist, Ravi Ostrom, and Takao Yamada, {title}, Compos. Ponds 152 (2016), no. 9, 1851\u20131898, With two appendices by Bo Lee.")
+            self.assertEqual((work["ids"].get("doi"), work.get("by"), bool(work.get("other"))), ("10.1000/sheaves", "place", other), title)
+
     def test_a_book(self):
         """Open Library has it, with the year of its first print and one of its authors."""
         work = self.resolved("Fernsby H, Roe A. The gardener's almanac of moss. 3rd ed. Oslo Press; 1998.")
