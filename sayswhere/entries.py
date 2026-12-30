@@ -45,7 +45,7 @@ _LINK = r"(?!(?:and|et|und|y|e|i|de|den|der|van|von|del|della|da|di|dos|la|le|te
 INITIAL = re.compile(r"(?<=\b[^\W\d_])\.\s+(?=" + _LINK + r"[a-z]|" + _WORD + r"(?:\s*:\s|\s+and\s+(?:[a-z]|" + _WORD + r"\s+" + _WORD + r"\s+" + _WORD + r"[\s:])|\s+" + _LINK
                      + r"(?:[a-z\d(]|" + _WORD + r"(?:[:?!]|\s+" + _LINK + r"\w[\w'\u2019-]*(?!\.?,)))))")  # "Lee K. Videos and their", "Lee K. Deep Learning For Cats"; not "K. Lee, A. Roe"
 COLON = re.compile(r"[^:]{3,}?(?:\b[^\W\d_]\.|\bal\.?|\(\s*" + YEAR + r"\s*\))\s*:\s+")  # "Smith, J., Roe, B.: A title"
-DATED = re.compile(r"([^():]{3,}?)\(\s*" + YEAR + r"[^()]{0,20}\)\s*[.,:]?\s*|([^():\d]{3,}?)[.,;]\s*" + YEAR + r"[.:]\s+")  # "Smith, J. (2020). ", "Jane Smith. 2020. "
+DATED = re.compile(r"([^():\d]{3,}?)[.,;]\s*" + YEAR + r"[.:]\s+|([^():]{3,}?)\(\s*" + YEAR + r"[^()]{0,20}\)\s*[.,:]?\s*")  # "Jane Smith. 2020. ", "Smith, J. (2020). "
 # People with their initials, in all the ways of writing them; a capital is any letter that is no small one, Latin or Cyrillic
 _BIG = r"[^\W\d_a-z\u00df-\u00f6\u00f8-\u00ff\u0430-\u045f]"
 _FAMILY = rf"(?:(?:de|da|do|dos|das|di|del|della|der|den|van|von|vom|zu|zur|la|le|el|al|bin|ibn|ben|ter|ten|af|av)\s+)*(?:[dlDLO]['\u2019])?{_BIG}[\w'\u2019\u02bc-]+(?:\s+(?:(?:de|da|van|von|der|la|di)\s+)*{_BIG}[\w'\u2019-]+){{0,2}}"

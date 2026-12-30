@@ -31,6 +31,7 @@ class EntriesTests(unittest.TestCase):
                       "Lindqvist M.-A., Brandt Y. T., {}. J. Ponds 146, 8 (2013).", "M. Lindqvist and Y. Brandt, {}, J. Pond. Mater., 230 (1996) 78-83.", "M. Lindqvist, Y. Brandt: {}, Ponds and Lakes, Vol. 32, No. 1, pp. 26-40, 1992.",
                       "Lindqvist, M. & Brandt, Y. 2001 {}. J. Ponds 5, 1-9.", "Lindqvist, M.; Brandt, Y. T. {}. J. Ponds 2001, 5, 1-9.", "Lindqvist M.A. {} // Ponds of the north. 2007. V. 3. P. 122-126.", "Lindqvist M, Brandt Y . {}. J Ponds 1990;5:1-9.",
                       "M. Lindqvist, Y. Brandt, {}, Proceedings of the 12th Conference on Ponds, Oslo, 2003, pp. 1-9.", "Lindqvist M, Brandt Y, eds. {}. Oslo: Moss; 1968.", "M. Lindqvist, Y. Brandt, {}, second ed., Moss, Oslo, 2009.",
+                      "Mira Lindqvist and Yuki Brandt. 2021. {}. ACM Trans. Ponds 40, 4, Article 12 (July 2021), 14 pages.", "Mira Lindqvist. 2004. {}. J. Ponds 12, 3 (2004), 123-130.",
                       "Lindqvist, M., and Brandt, Y. (2000). {}, Oslo University Press.", "Panel on the Safety of Boats, Society of Ponds. {}. J Ponds 2002;3:4."):
             for title in ("Boats on a frozen pond", "Contrastive Boating", "Boats 2: Open Ponds"):
                 self.assertEqual(title_in(entry.format(title)), title.replace(":", ""), entry)
