@@ -47,6 +47,14 @@ class PlaceTests(unittest.TestCase):
         many = cut("\n".join(f"Aspirin and stroke, sentence number {n}." for n in range(30)))
         self.assertEqual((len(places("aspirin and stroke", many)), len(places("barley", many))), (10, 0))
 
+    def test_words_that_begin_as_little_ones_do(self):
+        """"Therapy" begins as "there" does, and "withdrawal" as "with": only the little words themselves say nothing."""
+        bridges = [{"text": f"The town has {n} bridges and a river."} for n in range(2, 32)]
+        found = places("Therapy withdrawal leads to overdose", [*bridges[:9], {"text": "Therapy withdrawal was linked to overdose."}, *bridges[9:]])
+        self.assertEqual([one["n"] for one in found], [9])
+        self.assertEqual(keys("There they were with others, over there, within and without them, whereas those which would, could; therefore the other is mostly moreover"), set())
+        self.assertEqual(keys("\u042d\u0442\u043e \u044f\u0432\u043b\u044f\u0435\u0442\u0441\u044f \u0438 \u043e\u043d\u0438 \u044f\u0432\u043b\u044f\u044e\u0442\u0441\u044f, \u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u0442\u0430\u043a\u0436\u0435"), set())
+
     def test_every_place_with_the_words_that_the_person_types(self):
         sentences = cut("Aspirin lowered the risk by 0.5 a year. Caf\u00e9s were open. The risk of bleeding rose.\nNobody took aspirin at risk of a bleed. It was 5 or 0.")
         said = lambda words: [(one["n"], [one["text"][a:b] for a, b in one["words"]]) for one in find(words, sentences)]  # noqa: E731
