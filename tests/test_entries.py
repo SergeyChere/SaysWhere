@@ -5,7 +5,7 @@
 import time
 import unittest
 
-from sayswhere.entries import abroad, families, is_bare, is_paper, journal_in, never_listed, place_in, signer, title_in, unfinished
+from sayswhere.entries import abroad, families, is_bare, is_paper, journal_in, never_listed, place_in, signer, title_at, title_in, unfinished
 
 
 class EntriesTests(unittest.TestCase):
@@ -35,6 +35,15 @@ class EntriesTests(unittest.TestCase):
                       "Lindqvist, M., and Brandt, Y. (2000). {}, Oslo University Press.", "Panel on the Safety of Boats, Society of Ponds. {}. J Ponds 2002;3:4."):
             for title in ("Boats on a frozen pond", "Contrastive Boating", "Boats 2: Open Ponds"):
                 self.assertEqual(title_in(entry.format(title)), title.replace(":", ""), entry)
+
+    def test_a_title_behind_whole_names(self):
+        """As mathematicians write: nothing but commas between the people, the title, and the journal, the series or the publisher."""
+        for people in ("Ann B. Roe", "Ann Roe and Bo Lee", "Ann Roe, Bo J. Lee, and Cy Fox", "J.-P. Roe, Bo Lee"):
+            for title, more in (("The boats of paper that cross a lake", "J. Ponds 5 (2010), no. 1, 1\u20139. MR 1234567"), ("Paper boats, kites and other toys", "Toys in Our Time, vol. 12, Moss, Oslo, 1999"), ("On boats and kites, II", "to appear in Ponds, 2021")):
+                entry = f"{people}, {title}, {more}"
+                self.assertEqual((title_in(entry), entry[:title_at(entry)[0]]), (title.replace(",", ""), f"{people}, "), entry)
+        for entry in ("Attention to boats is all you need, arXiv:2201.00077, 2022.", "Deep Boats, Moss Press, 2016."):
+            self.assertEqual(title_at(entry)[0], 0, entry)
 
     def test_a_reference_without_a_title(self):
         for entry in ("M. Lindqvist and Y. Brandt: International Journal of Ponds, Vol. 53 (2009), pp. 131-143.", "Lindqvist, M.; Brandt, Y. Pond. Res. 2000, 112, 2654.", "M. Lindqvist et al., in: Proc. 19th Int. Conf. on Ponds, Oslo, 2010.",
