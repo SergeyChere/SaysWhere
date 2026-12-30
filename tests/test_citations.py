@@ -420,6 +420,14 @@ class HereTests(unittest.TestCase):
         self.assertEqual([parsed["sources"][c["found"][0]]["text"] for c in parsed["cites"]], ["Attention is all we need here"])
         self.assertEqual(names("As \u201cWalking at home\u201d (M\u00fcller, 2019) says." + NAMED), ["M\u00fcller"])  # once, not twice
 
+    def test_addresses_that_are_no_sources(self):
+        """The page of an author at ORCID, a licence, the number that a form has not got yet, and the number of the manuscript itself on
+        its first page: none of them is cited. One in the text is, also on that page."""
+        first = [(72, 740, 14, "Boats of paper on the acid lakes"), *column(["Ann Roe https://orcid.org/0000-0001-2345-6789", "DOI: 10.1000/boats.1"], 72, 700), *column(["We made boats and let them go, as others did (doi:10.1000/kites).", "The way to fold them is told at https://ponds.example/fold and we", "have done so."], 72, 640),
+                 *column(["Ann Roe. 2021. Boats of paper on the acid lakes. In Ponds 21, 8 pages. https://doi.org/10.1000/boats.1"], 72, 560, 8), *column(["\u00a9 2021 The author. ISBN 978-1-4503-0000-0. https://doi.org/10.1145/XXXXXXX.XXXXXXX", "This work has the licence https://creativecommons.org/licenses/by/4.0/"], 72, 500, 8)]
+        parsed = citations.parse(documents.read("a.pdf", make_pdf([first, [(72, 740, 10, "They go far, as we have said before: doi:10.1000/boats.1 tells how far they went in all.")]])))
+        self.assertEqual([one["text"] for one in parsed["sources"]], ["doi:10.1000/kites", "https://ponds.example/fold", "doi:10.1000/boats.1"])
+
 
 class NoteTests(unittest.TestCase):
     def test_footnotes_of_a_pdf(self):

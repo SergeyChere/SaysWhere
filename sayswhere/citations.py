@@ -76,6 +76,8 @@ PERIOD = re.compile(r"(?:" + DASH + r"|\s+to\s+)(?:(?:1[6-9]|20)?\d\d(?!\d)|pres
 IBID = re.compile(r"\s*(?:see\s+|\u0441\u043c\.\s+)?(?:ibid(?:em)?\b\.?|\u0442\u0430\u043c \u0436\u0435\b|\u0442\u0430\u043c \u0441\u0430\u043c\u043e\b)\.?", re.I)
 PROSE = re.compile(r"\b(?:refs?\b\.?|references?|citations?|\u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a(?:\u0438|\u0430|\u0435)?)\s+(?:nos?\.?\s*|\u2116\s*)?(" + NUMBER + "(?:(?:" + DASH + r"|\s*,\s*(?:and\s+)?|\s+(?:and|&|to|\u0438)\s+)" + NUMBER + ")*)", re.I)
 LABEL = re.compile(r"[" + UP + r"][A-Za-z+]{1,12}\d{2,4}[a-z]?")
+NO_SOURCE = re.compile(r"\borcid\.org/|\bror\.org/|\bcreativecommons\.org/|\bdoi\.org/(?:10\.)?(?:X{3,}|n{4,})|^mailto:", re.I)  # "https://doi.org/XXXXXXX.XXXXXXX", as a form of ACM has it
+OWN = re.compile(r"\u00a9|\bpublished in\b|\bcopyright\b|\bISBN\b|\bISSN\b|\breference format\b|\bpermission to make\b|\b(?:to|please|how to) cite\b", re.I)
 URL = re.compile(r"https?://[^\s<>\"\u201c\u201d\u00ab\u00bb]+", re.I)
 NUMBERED = re.compile(r"\b(?:doi:?\s*)?10\.\d{4,9}/[^\s\"<>\u201d\u00bb;]+|\bPMID:?\s*\d{4,9}|\bPMC\s?\d{4,9}|\b[a-z]{0,8}xiv:\s*(?=[\w./-]*\d)[\w.-]+(?:/\d+)?", re.I)  # arXiv:, bioRxiv: and what is called like them
 QUOTED = re.compile(r"[\u201c\"\u00ab]([^\u201c\u201d\"\u00ab\u00bb\n]{15,250})[\u201d\"\u00bb]")
@@ -585,10 +587,10 @@ class Parser:
                 add(*m.span(), "number", self.numbers(m[1], m.start(1)), closed=True)
         for m in sorted([*URL.finditer(self.text, start, end), *NUMBERED.finditer(self.text, start, end)], key=lambda m: m.start()):
             address = trimmed(m.group())
-            if free(m.start(), m.start() + len(address)):
+            if free(m.start(), m.start() + len(address)) and not self.is_no_source(address, m.start()):
                 add(m.start(), m.start() + len(address), "address", [{"found": [self.at_address(address)]}])
         for a, b, what in self.reading.links:  # an address behind the words
-            if start <= a < end and isinstance(what, str) and free(a, b) and self.text[a:b].strip():
+            if start <= a < end and isinstance(what, str) and free(a, b) and self.text[a:b].strip() and not self.is_no_source(what, a):
                 add(a, b, "address", [{"found": [self.at_address(what)]}])
         for m in YEAR.finditer(self.text, start, end):  # "Smith and Lee 2018", "Smith's 2020 trial": only what the list has
             names = self.names_before(m.start(), start) if free(*m.span()) else []
@@ -888,6 +890,19 @@ class Parser:
         if len(title.split()) >= 4 and m[1][:1].isupper() and A_WORK.search(self.text[max(start, m.start() - 60):m.start()]):
             return self.source(m[1].rstrip(",."), titled=True)
         return None
+
+    def is_no_source(self, address: str, at: int) -> bool:
+        """Whether an address is that of a person, of a licence or of nothing yet, or that of the manuscript itself: journals print it on
+        the first page, behind the title, on a line of its own, beside the copyright, or after how the paper is to be cited."""
+        if NO_SOURCE.search(address):
+            return True
+        if not self.reading.pages or self.reading.page_of(at):
+            return False
+        begin, title = self.text.rfind("\n", 0, at) + 1, set(re.findall(r"[^\W\d_]{4,}", self.text.lstrip().split("\n", 1)[0].lower()))
+        line = self.text[begin:(self.text.find("\n", at) + 1 or len(self.text) + 1) - 1]
+        said = re.findall(r"[^\W\d_]{2,}", line.replace(address, " "))
+        return not self.text[:begin].strip() or bool(identifiers(address)) and self.text[at - 1:at] not in ("(", "[") and (
+            len(said) < 8 or bool(OWN.search(line)) or len(title) > 2 and title <= {word.lower() for word in said})
 
     def at_address(self, address: str) -> int:
         """The entry with an address or a number, that of a preprint in any of its versions; a source of its own where none has it."""
