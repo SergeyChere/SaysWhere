@@ -333,6 +333,9 @@ ABROAD = re.compile(r"[\[(.,;]\s*(?:(?:article|paper|text|book|original|publishe
 ENGLISH = LITTLE["en"] | set("a can do does how into no or over than their through under using via what when why without".split())
 AWAITED = re.compile(r"\b(?:in press|forthcoming|to appear|submitted|under review|in prep(?:aration|\.)|accepted (?:for|in|at|by|manuscript)|unpublished|personal communication|poster|presented at|(?:oral|conference) presentation)\b"
                      r"|[\[(](?:meeting |conference |congress )?abstracts?\b|\babstract\s+(?:no\b|#|[A-Z]{0,2}-?\d)", re.I)  # not printed yet, or said at a meeting
+ARCHIVES = re.compile(r"\b(?!(?:ar|bior|medr|chemr|psyar|socar|earthar|engr|techr|edar|africar|ecoevor|metaar|lawar|agri|paleor|sportr|nutri|mindr|mar)xiv\b)[a-z]{2,12}xiv\b|\bvixra\b", re.I)  # of preprints, which none of the services knows
+SITES = re.compile(r"\b(?:doi|arxiv|usenix|acm|ieee|jstor|plos|science|cambridge|jmlr|pnas|royalsocietypublishing|biorxiv|medrxiv|aaai|ijcai|isca-(?:speech|archive)|semanticscholar|frontiersin)\.org\b|\bacl(?:anthology|web)\.org\b|\bopenreview\.net\b"
+                   r"|\b(?:neurips|nips)\.cc\b|\bmlr\.press\b|\b(?:thecvf|springer(?:link)?|sciencedirect|elsevier|wiley|nature|cell|tandfonline|sagepub|oup|mdpi|biomedcentral|ssrn|researchgate|bmj|thelancet|nejm|jamanetwork)\.com\b|\b(?:nih|nlm)\.gov\b", re.I)  # where papers stand that the services know
 UNNUMBERED = re.compile(r"\bCEUR\b|\bLaw (?:Rev|J|Q)(?:iew|ournal|uarterly)?\b|\bL\. ?(?:Rev|J|Q)\.")  # which give no DOI to this day: law reviews, and small workshops
 OF_LATE = 2010, 2015  # papers of small journals were seldom registered before the first year, those of such conferences before the second
 
@@ -371,9 +374,11 @@ def abroad(entry: str) -> bool:
 
 
 def never_listed(entry: str) -> bool:
-    """Whether a paper is one that none of the services has as a rule: not printed yet, said at a meeting, or in another language."""
+    """Whether a paper is one that none of the services has as a rule: not printed yet, said at a meeting, in another language, or in
+    an archive that they do not know."""
     at = title_at(entry)
-    return bool(AWAITED.search(entry, at[1] if at else 0)) or abroad(entry)
+    behind = at[1] if at else 0
+    return bool(AWAITED.search(entry, behind) or ARCHIVES.search(entry, behind)) or abroad(entry)
 
 
 def seldom_listed(entry: str) -> bool:

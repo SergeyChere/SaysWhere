@@ -21,8 +21,8 @@ class DoubtsTests(unittest.TestCase):
     def found(self, entry: str, work: dict = BOATS) -> tuple:
         return self.told(entry, outcome="read", found=True, title=work["title"], people=work["people"], differs=compare(work, entry))
 
-    def closest(self, entry: str, work: dict = BOATS) -> tuple:
-        one = {"at": "arXiv", "title": work["title"], "people": work["people"][:3], "more": 2, "year": work["year"], "kind": work.get("kind", ""), "take": "arXiv:2101.00077", "differs": compare(work, entry)}
+    def closest(self, entry: str, work: dict = BOATS, take: str = "arXiv:2101.00077") -> tuple:
+        one = {"at": "arXiv" if take else "OpenAlex", "title": work["title"], "people": work["people"][:3], "more": max(0, len(work["people"]) - 3), "year": work["year"], "kind": work.get("kind", ""), "take": take, "differs": compare(work, entry)}
         return self.told(entry, outcome="not-found", found=False, why=ASKED, near=one)
 
     def test_who_signs(self):
@@ -56,8 +56,12 @@ class DoubtsTests(unittest.TestCase):
         old, small, bare, law = f"Mira Lindqvist and Yuki Brandt. {SAID} In NIPS, 2014.", f"{PEOPLE} {SAID} J Ponds 1999;3:4-9.", f"Mira Lindqvist and Yuki Brandt. {SAID} 2023.", f"{PEOPLE} {SAID} Oslo Law Rev 2021;3:4-9."
         for entry in (old, small, bare, law, f"Mira Lindqvist and Yuki Brandt. {SAID} Oslo Press, 2021.", f"Mira Lindqvist. {SAID} PhD thesis, 2021.", f"Mira Lindqvist. {SAID} https://ponds.example/boats, 2021."):
             self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED), ([], [], f"Not found {ASKED[4:]}: check it by hand. Many books, reports, web sites and papers in other languages are not there"), entry)
-        for entry in (old, small, bare, law):
-            self.assertEqual(self.told(entry, outcome="not-found", found=False, why="not at Crossref, arXiv, OpenAlex, Europe PMC or Open Library")[0], ["No work with this title was found at Crossref, arXiv, OpenAlex, Europe PMC or Open Library"])
+        for entry in (f"{PEOPLE} {SAID} certXiv:2612.00063, 2026.", f"{PEOPLE} {SAID} viXra:2612.0063, 2026."):  # archives that none of them knows
+            self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED)[0], [], entry)
+        for link, wrong in (("https://ponds.example/j/39.htm", []), ("https://openreview.net/forum?id=S1", [nowhere])):  # what stands at an address of its own is to be looked at there
+            self.assertEqual(self.told(f"{PEOPLE} {SAID} J Ponds 2021;3:4-9. {link}", outcome="address", found=True, link=link, why=ASKED)[0], wrong, link)
+        for entry, wrong in ((old, 0), (small, 0), (law, 0), (bare, 1)):
+            self.assertEqual(len(self.told(entry, outcome="not-found", found=False, why="not at Crossref, arXiv, OpenAlex, Europe PMC or Open Library")[0]), wrong, entry)
         for entry in (f"{PEOPLE} {SAID} J Ponds 2021;3:4-9. (in Finnish)", f"{PEOPLE} {SAID} J Ponds, in press, 2024.", f"{PEOPLE} Los barcos de papel que cruzan un lago. J Ponds 2021;3:4-9."):  # what is not printed yet nobody has, and of papers in other languages the services have few
             wrong, _, hand = self.told(entry, outcome="not-found", found=False, why="not at Crossref, arXiv, OpenAlex, Europe PMC or Open Library")
             self.assertEqual((wrong, hand[:12]), ([], "Not found at"), entry)
@@ -72,6 +76,16 @@ class DoubtsTests(unittest.TestCase):
         self.assertEqual(self.closest(other, {**BOATS, "kind": "preprint"}), ([], [said], ""))
         self.assertEqual(self.closest(other), (["No work with this title was found at Crossref, arXiv, Europe PMC or Open Library"], [], ""))  # one that was printed keeps its title
         self.assertEqual(near({}), "")
+
+    def test_a_record_without_a_number(self):
+        """OpenAlex has gathered it from a page, and its authors with it: that another one stands there proves little."""
+        wrong, small, _ = self.closest(f"{PEOPLE} {SAID} 5th International Conference on Ponds, Oslo, 2021.", {**BOATS, "people": ["Avenue, K. Harbour"]}, take="")
+        self.assertEqual((wrong, small), ([], ["OpenAlex has a work with this title by K. Harbour Avenue, 2021; the reference gives other authors"]))
+
+    def test_a_book_with_the_title_of_another(self):
+        """That is told, and no reproach: many books are called the same."""
+        wrong, small, hand = self.closest(f"Zhou W. {SAID} Oslo: Moss; 2005.")
+        self.assertEqual((wrong, small, hand[:12]), ([], [], "Not found at"))
 
     def test_numbers_and_notices(self):
         self.assertEqual(self.told(SAID, outcome="not-found", found=False, why="no such DOI"), (["It does not exist: no such DOI"], [], ""))

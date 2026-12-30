@@ -321,9 +321,9 @@ class Reader:
                     self.waiting[key] = source
                     self._one_more()
 
-    def look(self, source: dict, tell=lambda so_far: None) -> dict:
-        """What a source is, and its text: the work ("found", "why", "other", "notices", "retracted", "title", "link"),
-        then "outcome": "read" with "sentences", "part" and "url", or why there is no text."""
+    def identify(self, source: dict) -> tuple[dict, dict, str]:
+        """What a source is, before its text is looked for: what is told of it, with an "outcome" where the way ends here; the work;
+        and an address of its own that may be read."""
         ids, entry, titled = dict(source.get("ids") or {}), source["text"], bool(source.get("titled"))
         address = source.get("address") or next(iter(ADDRESS.findall(entry)), "").rstrip(".,;)")
         address = clean(address if "://" in address or not address else f"https://{address}") or ""
@@ -333,20 +333,26 @@ class Reader:
         # sees it word for word and says whether it may be looked up; to agree to an address is to agree to that alone.
         described = reads and bool(source.get("listed") or source.get("managed") or source.get("agreed") and not address)
         if not ids and not address and not described:
-            return {"outcome": "unasked", "query": sent(entry)} if reads else {"outcome": "not-asked"}
+            return {"outcome": "unasked", "query": sent(entry)} if reads else {"outcome": "not-asked"}, {}, ""
         work = self.works.known(ids, entry, titled) if ids or described else {"ids": {}}
-        about = lambda: {key: work[key] for key in ABOUT if work.get(key)}  # noqa: E731
-        known = work["ids"] or work.get("by")
-        if not known and address and not source.get("agreed"):  # its owner, who may be the author, would see who reads
-            return {**about(), "found": True, "link": address, "outcome": "address"}
-        if not known and address:
-            page = self.web.read(address, of_pdf)
-            return {**about(), "found": True, "link": address, "title": page.get("title", ""), **as_text(page, "full text" if "sentences" in page else "web page")}
+        told, known = told_of(work), work["ids"] or work.get("by")
+        if not known and address:  # its owner, who may be the author, would see who reads
+            return {**told, "found": True, "link": address, **({} if source.get("agreed") else {"outcome": "address"})}, work, address
         if not known:
-            return {**about(), **({"outcome": "error", "note": work["unreached"]} if work["unreached"] else {"outcome": "not-found"})}
-        tell(about())
-        if not work["found"]:
-            return {**about(), "outcome": "not-found"}
+            return {**told, **({"outcome": "error", "note": work["unreached"]} if work["unreached"] else {"outcome": "not-found"})}, work, ""
+        return {**told, **({} if work["found"] else {"outcome": "not-found"})}, work, ""
+
+    def look(self, source: dict, tell=lambda so_far: None) -> dict:
+        """What a source is, and its text: the work ("found", "why", "other", "notices", "retracted", "title", "link"),
+        then "outcome": "read" with "sentences", "part" and "url", or why there is no text."""
+        item, work, address = self.identify(source)
+        if "outcome" in item:
+            return item
+        if address:
+            page = self.web.read(address, of_pdf)
+            return {**item, "title": page.get("title", ""), **as_text(page, "full text" if "sentences" in page else "web page")}
+        about, entry = lambda: told_of(work), source["text"]
+        tell(item)
         full = self.works.at_pmc(work, "" if work.get("by") else entry)
         tell(about())
         if full:
@@ -397,6 +403,10 @@ class Reader:
             url = f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/" if pmid else f"https://arxiv.org/abs/{arxiv}" if arxiv else work["link"]
             out.update(as_text({"outcome": "read", "text": work["abstract"], "url": url}, "abstract"), without=why)
         return out
+
+
+def told_of(work: dict) -> dict:
+    return {key: work[key] for key in ABOUT if work.get(key)}
 
 
 def as_text(page: dict, part: str) -> dict:

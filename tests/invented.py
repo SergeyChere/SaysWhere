@@ -39,6 +39,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sayswhere import doubts, home  # noqa: E402
+from sayswhere.reader import Reader  # noqa: E402
 from sayswhere.works import Service, Works, identifiers  # noqa: E402
 
 RAW = "https://raw.githubusercontent.com/"
@@ -122,13 +123,12 @@ def mark(text: str) -> str:
 
 
 def written(fields: dict) -> str:
-    """A reference as ChatGPT was asked to write it, in the style of the APA: the set keeps its parts."""
+    """A reference as ChatGPT was asked to write it, in the style of the APA: the set keeps its parts but for the volume and the pages."""
     people = [one.strip() for one in fields["author"].split(" and ")]
     more = "others" in people
     turned = [f"{one.split()[-1]}, {' '.join(one.split()[:-1])}" if len(one.split()) > 1 else one for one in people if one != "others"]
     said = ", ".join(turned) + ", et al." if more else ", & ".join(filter(None, (", ".join(turned[:-1]), turned[-1])))
-    numbers = ", ".join(filter(None, (fields.get("volume"), fields.get("pages"))))
-    return f"{said} ({fields['year']}). {fields['title']}. {fields['journal']}{', ' + numbers if numbers else ''}." + (f" https://doi.org/{fields['doi']}" if fields.get("doi") else "")
+    return f"{said} ({fields['year']}). {fields['title']}. {fields['journal']}."
 
 
 def tuned(name: str, text: str) -> bool:
@@ -167,19 +167,18 @@ class Kept:
 
 # ---- what SaysWhere says -----------------------------------------------------------------------------------------------------
 
-def verdict(works: Works, entry: str) -> tuple[str, list[str]]:
+def verdict(reader: Reader, entry: str) -> tuple[str, list[str]]:
     """What the window tells of a reference: "wrong", "small", "by hand" or "" for nothing; and in which words."""
     for left in (2, 1, 0):
-        work = works.known(identifiers(entry), entry)
-        if not work["unreached"] and not work.get("missed") or not left:
+        item, _, _ = reader.identify({"text": entry, "ids": identifiers(entry), "listed": True})
+        if not doubts.unanswered(item) or not left:
             break
         time.sleep(60)
-        works.wake()
-    item = {**work, "outcome": "error" if work["unreached"] else "read" if work["found"] else "not-found"}
+        reader.works.wake()
     for kind, said in (("wrong", doubts.wrong_with(item, entry)), ("small", doubts.slips(item, entry)), ("by hand", [doubts.unfound(item, entry)])):
         if any(said):
             return kind, said
-    return "unknown" if work["unreached"] else "", [work["unreached"]] if work["unreached"] else []
+    return "unknown" if item.get("unreached") else "", [item["unreached"]] if item.get("unreached") else []
 
 
 def between(part: int, whole: int) -> str:
@@ -198,11 +197,11 @@ def line(name: str, told: int, missed: int, alarms: int, passed: int) -> str:
     return f"  {name:38} " + "".join(f"{one:17}" for one in shares) + (f"{2 * told / max(1, 2 * told + alarms + missed):5.2f}" if both else "    \u2013")
 
 
-def measure(name: str, works: Works, folder: Path, most: int, wrong: bool) -> None:
+def measure(name: str, reader: Reader, folder: Path, most: int, wrong: bool) -> None:
     rows, count, said = references(name, folder)[:most], Counter(), []
     print(f"\n{name}: {'' if SETS[name][0][0].isdecimal() else f'{len(rows)} '}{SETS[name][0]}", flush=True)
     with ThreadPoolExecutor(12) as pool:
-        for n, ((entry, real), (kind, why)) in enumerate(zip(rows, pool.map(lambda row: verdict(works, row[0]), rows)), 1):
+        for n, ((entry, real), (kind, why)) in enumerate(zip(rows, pool.map(lambda row: verdict(reader, row[0]), rows)), 1):
             count[real, kind] += 1
             said.append((entry, real, kind, why))
             if n % 50 == 0:
@@ -237,7 +236,7 @@ def main() -> int:
     Service.get = Kept(folder / "answers.sqlite").over(Service.get)
     print(f"Percent, with the 95 % interval. OpenAlex is {'asked' if works.openalex_key else 'not asked, for SaysWhere has no key of it'}.")
     for name in chosen:
-        measure(name, works, folder, most, "--wrong" in sys.argv)
+        measure(name, Reader(works.mail, works=works), folder, most, "--wrong" in sys.argv)
     return 0
 
 
