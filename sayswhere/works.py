@@ -173,7 +173,7 @@ def about(item: dict) -> dict:
     return {"title": title, "author": first, "second": second, "people": people, "year": year, "journal": html.unescape(" | ".join(names)),
             "volume": str(item.get("volume") or ""), "page": re.split(r"[-\u2013,]", page)[0].strip(), "pages": page, "ids": {"doi": str(item.get("DOI") or "").lower()},
             "kind": "book" if "book" in kind and "chapter" not in kind or kind == "monograph" else "preprint" if kind == "posted-content" or "SSRN Electronic Journal" in names else "article" if kind == "journal-article" else "",
-            "anew": "book" in kind or kind == "monograph"}  # the year is often that of a reprint, or of the file
+            "anew": "book" in kind or kind == "monograph"}  # its year may be that of a reprint, or of the file
 
 
 def of_arxiv(entry) -> dict:
@@ -265,8 +265,15 @@ def that_stands_there(records: list[dict], entry: str) -> dict:
 
 def same_people(work: dict, entry: str) -> bool | None:
     """Whether a reference names the first author of a work, or of a book any of them, and its year; None if no author is known."""
-    people = [work["author"], *(one.split()[-1] for one in work.get("people") or () if work.get("kind") == "book" and one.split())]
-    return same_year(work, entry) and any(names(entry, one) for one in people if one) if work["author"] else None
+    people = [work["author"], *((one.split(",")[0] if "," in one else one.split()[-1]) for one in work.get("people") or () if work.get("kind") == "book" and one.split())]
+    return of_that_year(work, entry) and any(names(entry, one) for one in people if one) if work["author"] else None
+
+
+def of_that_year(work: dict, entry: str) -> bool:
+    """Whether a reference may give the year of a work; or it is a book, or a chapter, of which the record may know a later print alone,
+    and the reference names those who wrote it, and nobody else."""
+    told = work.get("differs") or {}
+    return same_year(work, entry) or bool(work.get("anew")) and same_hands(told) and not heavy(told)
 
 
 def nearness(work: dict, entry: str) -> float:
@@ -362,7 +369,7 @@ def is_it(work: dict, entry: str, titled: bool) -> bool:
     if titled:
         return len(want & have) >= 0.9 * len(have)
     known = same_hands(told := work.get("differs") or {})
-    return bool(signed) or same_year(work, entry) and is_its_title(work["title"], entry) and (signed is None or known or told.get("unsigned", False) and len(want) > 4) \
+    return bool(signed) or of_that_year(work, entry) and is_its_title(work["title"], entry) and (signed is None or known or told.get("unsigned", False) and len(want) > 4) \
         or known and bool(work.get("volume") and work.get("page")) and same_place(work, entry)
 
 

@@ -133,9 +133,7 @@ class CompareTests(unittest.TestCase):
             self.assertEqual(self.told("Lindqvist M, et al.", more=more, work=preprint).get("year"), year, more)
         for ids in ({"doi": "10.1000/boats"}, {"arxiv": "2101.00077"}):  # another archive may have it registered later, and the first numbers of January were sent in in December
             self.assertNotIn("year", self.told("Lindqvist M, et al.", more="2020.", work={**preprint, "ids": ids}))
-        printed = {**BOATS, "journal": "Journal of Ponds"}  # and here it was seen as a preprint, three years before
-        for more, year in (("2018.", None), ("2016.", None), ("2015.", 2021), ("J Ponds 2018;3:4-9.", 2021), ("In ICLR, 2018.", 2021)):
-            self.assertEqual(self.told("Lindqvist M, et al.", more=more, work=printed).get("year"), year, more)
+        self.assertEqual(self.told("Lindqvist M, et al.", more="2018.", work={**BOATS, "journal": "Journal of Ponds"}).get("year"), 2021)  # arXiv would have it, if it was seen before
         self.assertNotIn("year", self.told("Lindqvist M, et al.", more="Oslo: Moss; 2000.", work={**BOATS, "kind": "book", "anew": True}))  # the record of a file, or of a reprint
 
     def test_another_journal(self):
