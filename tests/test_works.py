@@ -309,6 +309,21 @@ class WorksTests(unittest.TestCase):
                 work = self.resolved(f"Lindqvist M. Glass boats on a frozen pond in winter. {place}.")
                 self.assertEqual((work["found"], work["differs"].get("place")), (True, [told, name] if told and name else None), (journal, place))
 
+    def test_what_stands_where_a_paper_is_said_to(self):
+        """The journal, the volume and the page lead to a paper by others and with another title: it is told, whether the paper itself is found
+        or not. Of a paper that stands there itself nothing is told, though a note begins on the same page; nor of page 1, where there
+        are many, nor of another volume."""
+        self.services.known["10.1000/ponds"] = record("The sleep of glass frogs by a lake", "Ostrom", 2023, "Annals of Kites", "Ann Kites", "12", "120-31")
+        entry = "Mira Lindqvist, Yuki Brandt, Otto Fernsby, Pilar Quist, and Ravi Fox. {}. {}.".format
+        ours, there = "Paper boats that cross a lake by themselves", {"volume": "12", "page": 120, "title": "The sleep of glass frogs by a lake", "people": ["Ostrom,"], "more": 0}
+        for title, place, found, told in ((ours, "Annals of Kites, 12, 120-131, 2023", True, there), ("Moss on the roofs of old houses", "Ann. Kites, 12, 120-131, 2023", False, there), (ours, "Annals of Kites, 13, 120-131, 2023", True, None),
+                                          (ours, "Annals of Moss, 12, 120-131, 2023", True, None), (ours, "Annals of Kites, 12, 1-9, 2023", True, None), (ours, "In ICLR, 2023", True, None)):
+            work = self.resolved(entry(title, place))
+            self.assertEqual((work["found"], work.get("there")), (found, told), place)
+        self.services.known["10.1000/note"] = record("Glass boats on a frozen pond in winter", "Lindqvist", 2023, "Annals of Kites", "Ann Kites", "12", "120")
+        work = self.resolved("Lindqvist M. Glass boats on a frozen pond in winter. Ann Kites 2023;12:120.")
+        self.assertEqual((work["ids"], work.get("there")), ({"doi": "10.1000/note"}, None))
+
     def test_a_paper_that_was_printed_long_after(self):
         """arXiv has it, and Crossref knows where it was printed, some years after the one that the reference gives with the journal, the
         volume and the pages of another paper. Of a conference that Crossref does not have this says nothing: a journal has printed the

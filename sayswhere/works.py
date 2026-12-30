@@ -35,7 +35,7 @@ import zlib
 from urllib.parse import quote, unquote, urlencode
 from xml.sax.saxutils import escape
 
-from .compare import SAME, closest, compare, differs, elsewhere, heavy, is_misspelt, same_hands, same_signers, same_year
+from .compare import SAME, closest, compare, differs, elsewhere, heavy, is_misspelt, may_be_one, same_hands, same_signers, same_year
 from .documents import raised
 from .entries import NO_DOI, families, is_bare, is_paper, journal_in, never_listed, place_in, signer, signers, spelt_out, title_at, title_in, whole, year_in
 from .fetch import Gate, agent
@@ -350,6 +350,15 @@ def in_its_place(papers: list[dict], entry: str) -> dict:
     return {"volume": volume, "page": page, "title": one["title"].rstrip("."), "people": one["people"][:3], "more": max(0, len(one["people"]) - 3)} if one else {}
 
 
+def that_stands_there(records: list[dict], entry: str) -> dict:
+    """The work that stands where a reference says that its own does, in that journal and volume and from that page on, and that is another
+    one: neither its title nor its first author is in the reference. On page 1 there are many."""
+    (name, _), (volume, page) = journal_in(entry), place_in(entry)
+    one = next((one for one in records if page > 1 and one["volume"] == volume and pages_of(one["pages"])[0] == page and any(may_be_one(name, other) for other in one["journal"].split(" | ") if other)
+                and is_other(one, entry)), None)
+    return {"volume": volume, "page": page, "title": one["title"].rstrip("."), "people": one["people"][:3], "more": max(0, len(one["people"]) - 3)} if one else {}
+
+
 def same_people(work: dict, entry: str) -> bool | None:
     """Whether a reference names the first author of a work, or of a book any of them, and its year; None if no author is known."""
     people = [work["author"], *(one.split()[-1] for one in work.get("people") or () if work.get("kind") == "book" and one.split())]
@@ -601,6 +610,8 @@ class Works:
             for one in records:
                 one["differs"] = {} if titled else compare(one, entry)
                 weigh(one, name)
+            if name == "Crossref" and not titled and (there := that_stands_there(records, entry)):
+                work["there"] = there
             if name == "Crossref" and not best and not titled:
                 best = next(({**one, "by": "place"} for one in records if same_people(one, entry) and same_place(one, entry)), None)
             if best and not heavy(best["differs"]):
@@ -620,6 +631,8 @@ class Works:
             best["differs"].update(next(({"place": one["differs"]["place"]} for *_, one in near if told(one["differs"])), {}))
         if best:
             work.pop("journal", None)
+            if elsewhere(best, entry) == []:
+                work.pop("there", None)  # two notes stand on that page
             work["ids"].update({kind: number for kind, number in best["ids"].items() if number})
             work.update({key: best[key] for key in ("title", "author", "people", "year", "by", "differs", "abstract", "openalex") if key in best}, link=link_of(work["ids"]) or best.get("link", ""))
             return

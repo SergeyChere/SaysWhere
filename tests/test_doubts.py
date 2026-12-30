@@ -85,6 +85,18 @@ class DoubtsTests(unittest.TestCase):
             wrong, _, hand = self.told(entry, outcome="not-found", found=False, why="not at Crossref, arXiv, OpenAlex, Europe PMC or Open Library")
             self.assertEqual((wrong, hand[:12]), ([], "Not found at"), entry)
 
+    def test_the_place_of_another_work(self):
+        """The journal, the volume and the page that a reference gives are those of another work: of a paper that was found it is a slip;
+        of one that nobody has it speaks against it, also where it is no wonder that nobody has it."""
+        there, said = {"volume": "3", "page": 4, "title": "Roads around a lake", "people": ["Quist, Pilar", "Ostrom, Ravi"], "more": 0}, "ts journal, volume and page are those of \u201cRoads around a lake\u201d by Pilar Quist and Ravi Ostrom"
+        entry = f"{PEOPLE} {SAID} J Ponds 2021;3:4-9."
+        self.assertEqual(self.told(entry, found=True, title=BOATS["title"], people=BOATS["people"], differs={}, there=there), ([], [f"i{said}"], ""))
+        nowhere = "No work with this title was found at Crossref, arXiv, Europe PMC or Open Library"
+        self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED, there=there), ([f"{nowhere}. I{said}"], [], ""))
+        self.assertEqual(self.told(entry.replace("2021;", "1961;"), outcome="not-found", found=False, why=ASKED, there=there), ([f"I{said}"], [], ""))
+        self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED, there=there, journal={"at": "Crossref", "name": "Journal of Ponds", "year": 2021, "papers": 2100, "all": True})[0],
+                         [f"{nowhere}, though Crossref has 2100 papers that Journal of Ponds printed in 2021; page 4 of its volume 3 is in \u201cRoads around a lake\u201d by Pilar Quist and Ravi Ostrom"])
+
     def test_what_the_journal_has(self):
         """That nobody has a paper tells something if a service has the others of its journal and year, and nothing if it has not. What stands
         in its place is told as well."""

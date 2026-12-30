@@ -100,14 +100,20 @@ def nowhere(item: dict, entry: str) -> bool:
 
 def in_its_place(item: dict) -> str:
     """What the journal of a paper that nobody has printed in that year, and what stands on that page."""
-    one = item.get("journal")
-    if not one:
-        return ""
+    one = {**(item.get("there") or {}), **(item.get("journal") or {})}
+    if not item.get("journal"):
+        return f". {taken}" if (taken := taken_by_another(item)) else ""
     said = f", though {one['at']} has {one['papers']} papers that {one['name']} printed in {one['year']}"
     if one.get("volumes"):
         return f"{said}, in volume {' and '.join(one['volumes'])}, not {one['volume']}"
     by = signed(one.get("people") or [], one.get("more") or 0)
     return said + (f"; page {one['page']} of its volume {one['volume']} is in \u201c{one['title']}\u201d" + (f" by {by}" if by else "") if one.get("title") else "")
+
+
+def taken_by_another(item: dict) -> str:
+    """Whose place it is that a reference gives, if it is that of another work."""
+    one = item.get("there")
+    return f"Its journal, volume and page are those of \u201c{one['title']}\u201d" + (f" by {by}" if (by := signed(one["people"], one["more"])) else "") if one else ""
 
 
 def wrong_with(item: dict, entry: str) -> list[str]:
@@ -125,6 +131,8 @@ def wrong_with(item: dict, entry: str) -> list[str]:
         out.append(near(item))
     if nowhere(item, entry):
         out.append(f"No work with this title was found {item['why'].removeprefix('not ')}{in_its_place(item)}")
+    elif item.get("there") and not item.get("found"):
+        out.append(taken_by_another(item))
     if blank := unfinished(entry):
         out.append(f"It is not finished: \u201c{blank}\u201d stands in it")
     return out
@@ -147,6 +155,8 @@ def slips(item: dict, entry: str) -> list[str]:
         out.append(f"it is of {told['year']}")
     if told.get("place"):
         out.append("the services have it in {}, not in {}".format(*told["place"]))  # a paper may have been printed twice
+    if item.get("there") and item.get("found"):
+        out.append(f"i{taken_by_another(item)[1:]}")
     return out
 
 
