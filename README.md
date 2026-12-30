@@ -67,8 +67,8 @@ with the phrase. It finds 13 of 100 wrong sources in the corpus that `python -m 
 there proves nothing. At right ones it hardly ever stands there; but those papers are far from one another, and the sources of one
 manuscript are closer, so with yours it will be wrong more often.
 
-At the top stands what could be read of the sources: "full text 15, abstract 6, web page 4, no text 19". Pale phrases have a
-source that could not be opened: open the paper yourself, or give its file, and the places are looked for in it. A book will do
+At the top stands what could be read of the sources; in the picture it is "full text 4, no text 4". Pale phrases have a source that
+could not be opened: open the paper yourself, or give its file, and the places are looked for in it. A book will do
 as well: drop its PDF once, and every phrase that cites it has it; one of 800 pages is read in half a minute. A dotted frame is
 a citation that could not be tied to a source. You can click any phrase and name its source: a number or a name from the list, a
 DOI, an address, a title, or a file. "Report" is your own answers, ready to print or to copy:
