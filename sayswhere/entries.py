@@ -322,6 +322,7 @@ NUMBERS = re.compile(r"\d\s*\(\s*\w+(?:[-\u2013]\w+)?\s*\)\s*[:,]\s*\w?\d|\d{4}\
 # what is seldom at any of the services, and says nothing by being nowhere
 OTHER = re.compile(r"\bthes[ei]s\b|\bdissertation\b|\btech(?:nical|\.)? rep(?:ort|\.)|\breports?\b|\bworking papers?\b|\bwhite ?paper\b|\blecture notes\b(?! in)|\bmanual\b|\bstandard\b|\biso\b|\brfc\b|\bblog\b|\bnews\b|\bwikipedia\b|\bgithub\b|\bhugging ?face\b|\bkaggle\b"
                    r"|\bsoftware\b|\bdocumentation\b|\bdata ?sets?\b(?=[^.]*$)|\bsystem card\b|\bmodel card\b|\baccessed\b|\bretrieved\b|\bavailable (?:at|from|online)\b|\bpersonal communication\b|\bin prep\b|\bpat\.|\bunpublished\b|\bisbn\b|\b\d+(?:st|nd|rd|th) ed\b|\bedition\b|\bpatent\b|\bpress release\b", re.I)
+BLOG = re.compile(r"\bblogs?\b", re.I)  # which is no journal, though it may be cited with a volume and a page
 PRESS = re.compile(r"\b(?:press|publish(?:ers?|ing)|verlag|books|wiley|springer|elsevier|routledge|mcgraw|pearson|prentice|addison|o'?reilly|norton|penguin|harper|blackwell|sage|chapman|crc|academic)\b", re.I)
 EDITED = re.compile(r"\b(?:[Ii]n|[Dd]ans|[Ee]n|\u0412):?\s.*?\b(?:eds?|editors?|dir|hrsg|\u0440\u0435\u0434)\b", re.S)  # a chapter in a book that somebody has edited
 NO_JOURNAL = re.compile(rf"(?:[Ii]n|[Dd]ans|[Ee]n|\u0412)\b:?\s|{MONTH}\b|.*\b(?:[Pp]ress|[Pp]ublish\w*|[Vv]erlag|[Tt]hes[ei]s|[Dd]issertation|[Aa]ccessed|[Rr]etrieved|[Aa]vailable|https?|www|URL|[Oo]nline)\b")
@@ -379,7 +380,7 @@ def is_paper(entry: str) -> bool:
     behind = said[at[1]:] if at else ""
     if len(WORD.findall(said[slice(*at)] if at else "")) < 2 or EDITED.search(behind) and not PRINTED.search(behind):
         return False
-    if NUMBERS.search(behind) and not PRESS.search(behind) and (PRINTED.search(behind) or not HOUSE.search(behind)):
+    if NUMBERS.search(behind) and not PRESS.search(behind) and (PRINTED.search(behind) or not HOUSE.search(behind)) and not BLOG.search(behind):
         return True
     return bool(PAPER.search(behind) or SHORT.search(behind)) and not OTHER.search(behind)
 

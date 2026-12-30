@@ -71,7 +71,7 @@ class EntriesTests(unittest.TestCase):
             self.assertTrue(is_paper(entry), entry)
         for entry in ("Ann Roe. Paper boats of the north. Oslo University Press, 2021.", "Ann Roe. Paper boats of the north. PhD thesis, University of Oslo, 2021.", "Ponds. Boats. https://ponds.example/boats. Accessed: 2025-04-18.", "Ann Roe. Paper boats of the north, 2021.",
                       "Ann Roe. Paper boats of the north, volume 2. John Wiley & Sons, 2005.", "Ann Roe. Tables of boats, volume 126. National Institute of Ponds, Oslo, 1992.", "Ann Roe. Proceedings and other words of the law. 2021.",
-                      "Roe A. Paper boats of the north. In: Lee B, ed. A book of boats. Oslo: Moss; 2009:470-505."):
+                      "Roe A. Paper boats of the north. In: Lee B, ed. A book of boats. Oslo: Moss; 2009:470-505.", "Ann Roe. Paper boats of the north. Ponds blog, 1(8):9, 2019."):
             self.assertFalse(is_paper(entry), entry)
 
     def test_the_journal(self):
