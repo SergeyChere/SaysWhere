@@ -45,6 +45,12 @@ class CompareTests(unittest.TestCase):
             self.assertFalse(differs(self.told(people, work=work)), people)
         self.assertEqual(self.told("Y. Quist, O. Fernsby, and M. Lindqvist.", work=work)["names"], ["Y. Quist"])
 
+    def test_the_author_in_the_title(self):
+        """An old book has him there: "Memoir on boats, by M. Roe"; the record may name him nowhere else."""
+        said = "Pilar Quist. Memoir on the boats of paper. Oslo: Moss, 1781."
+        for people in (["Quist, Pilar"], []):
+            self.assertFalse(differs(compare({"title": "Memoir on the boats of paper, by M. Quist.", "people": people, "year": 1781}, said)), people)
+        self.assertTrue(differs(compare({"title": "Memoir on the boats of paper, by M. Brandt.", "people": [], "year": 1781}, said)))
 
     def test_other_people(self):
         """The title of a real paper with others beside its first author, as language models write it; with nobody of its own; and with one

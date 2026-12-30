@@ -250,9 +250,10 @@ def compare(work: dict, entry: str) -> dict:
         return out
     people = people_of(work)
     people = [one for one in people if not is_group(one)] if not all(map(is_group, people[1:])) else [] if any(map(is_group, people[:1])) else people  # a team, and those in it
-    if "title" in out:  # a name may stand before the title with nothing between them
+    if "title" in out:  # a name may stand before the title with nothing between them, and one behind that of the record, "Memoir on boats, by M. Roe"
         known = {plainly(word) for one in people for word in one.words}
-        out["title"] = [[theirs, ours] for theirs, ours in out["title"] if theirs or not known.issuperset(map(plainly, WORD.findall(ours)))]
+        by = known.union(map(plainly, WORD.findall(entry[:place[0]])), ("by", "par", "von", "m", "mr", "dr"))
+        out["title"] = [[theirs, ours] for theirs, ours in out["title"] if theirs and ours or not (by if theirs else known).issuperset(map(plainly, WORD.findall(theirs or ours)))]
         out = {key: value for key, value in out.items() if value}
     start = place[0]
     if at and at[0] < start and not {form for word in WORD.findall(entry[at[0]:start]) for form in forms(word)} & {form for one in people for name in one.words for form in forms(name)}:
