@@ -524,10 +524,11 @@ class WorksTests(unittest.TestCase):
             self.assertEqual((work["ids"].get("doi"), work.get("by"), bool(work.get("other"))), ("10.1000/sheaves", "place", other), title)
 
     def test_a_book(self):
-        """Open Library has it, with the year of its first print and one of its authors."""
+        """Open Library has it, with one of its authors, and the year of the first print that it knows, which seldom is the first."""
         work = self.resolved("Fernsby H, Roe A. The gardener's almanac of moss. 3rd ed. Oslo Press; 1998.")
         self.assertEqual((work["found"], work["by"], work["ids"], work["link"], differs(work["differs"])), (True, "title", {}, "https://openlibrary.org/works/OL5W", False))
-        self.assertFalse(self.resolved("Fernsby H. The gardener's almanac of moss. Oslo Press; 1912.")["found"])
+        self.assertTrue(self.resolved("Fernsby H. The gardener's almanac of moss. Oslo Press; 1952.")["found"])
+        self.assertFalse(self.resolved("Quist P. The gardener's almanac of moss. Oslo Press; 1952.")["found"])
 
     def test_a_work_with_the_same_title(self):
         """A reference with a slip in its year is not found as it is written, nor is one that somebody else signs. The work that has its

@@ -227,7 +227,7 @@ def of_openlibrary(item: dict) -> dict:
     """What Open Library says of a book: of all its editions at once, the first of them first."""
     people = [str(one) for one in item.get("author_name") or []]
     return {"title": PRINT.sub("", str(item.get("title") or "")), "author": people[0].split()[-1] if people and people[0] else "", "people": people, "year": item.get("first_publish_year"),
-            "kind": "book", "ids": {}, "link": f"https://openlibrary.org{item.get('key') or ''}"}
+            "kind": "book", "anew": True, "ids": {}, "link": f"https://openlibrary.org{item.get('key') or ''}"}  # the first of the editions that it knows
 
 
 def as_work(record: dict) -> dict:
