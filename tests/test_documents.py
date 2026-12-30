@@ -195,6 +195,17 @@ class PdfTests(unittest.TestCase):
             y -= 32
         self.assertEqual(documents.read("a.pdf", make_pdf([lines])).text.split("References\n")[1].strip().split("\n"), [f"{first} {second}" for first, second in entries])
 
+    def test_the_lines_at_the_top_and_the_foot_of_pages(self):
+        """The authors stand on the left pages and the title on the right ones, each beside the number of the page, or this stands between
+        dashes at the foot: neither is text of an entry that goes on over the page."""
+        listed = [f"{'>' * k}{line}" for n in range(12) for k, line in enumerate((f"Anna Roe and Bob Poe, Barley number {n} in the north, Agronomy", f"{n + 1} (2001), 1-9."))]
+        page = lambda n, lines: [(72, 750, 8.0, f"{n} A. ROE AND B. POE" if n % 2 == 0 else f"BARLEY IN THE NORTH {n}") if n < 7 else (290, 40, 8.0, f"\u2013{n}\u2013"), *column(lines, 72, 700, 9.0)]  # noqa: E731
+        text = [f"We went to the town of the north in the year {n} and asked everybody there." for n in range(5)]
+        for first in (2, 7):
+            pages = [*(page(first + n, text) for n in range(5)), [*page(first + 5, []), (72, 690, 12, "References"), *column(listed[:11], 72, 670, 9.0)], page(first + 6, listed[11:])]
+            parsed = citations.parse(documents.read("a.pdf", make_pdf(pages)))
+            self.assertEqual([one["text"] for one in parsed["sources"] if one["listed"]], [f"{one} {other[1:]}" for one, other in zip(listed[::2], listed[1::2])], first)
+
     def test_the_list_of_a_supplement(self):
         """It has a heading of its own, which says whose list it is."""
         first, second = ["[1] Roe A. Barley. Agronomy 2001;1:1-9.", "[2] Poe B. Walking. Lancet 2003;8:20-31.", "[3] Lee C. Rye. Lancet 2004;3:1-9."], ["Fox E. Oats. Lancet 2005;4:1-9.", "Hill G. Moss. Reeds 2006;7:3-8.", "Jones I. Hay. Reeds 2007;8:1-2."]

@@ -79,6 +79,7 @@ LABELLED = re.compile(r"^\s{0,3}(?:[\u2022\u25e6\u25aa\u2023\u25cf\u25a0*\u2013\
 BARE = re.compile(r"^\s{0,3}(\d{1,3})\s+((?:[^\W\d_]|[\"'\u2018\u201c]).*)$")  # 3 A source, as BMJ and The Lancet print it
 # what comes after a list of references: figures, tables, appendices
 LEGEND = re.compile(r"^\s*(?:(?:supplementary |extended data )?(?:figures?|fig\.|tables?|appendix|supplement\w*|legends?)\b|\u0440\u0438\u0441\u0443\u043d\u043e\u043a|\u0440\u0438\u0441\.|\u0442\u0430\u0431\u043b\u0438\u0446\u0430|\u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435)", re.I)
+PAGE = re.compile(r"([\u2013\u2014-]?)\s?(\d{1,5})\s?\1")  # the number of a page, on a line of its own, or between dashes
 NOTE = re.compile(r"^\s*(?:\[(\d{1,3})\]|(\d{1,3})[.)]?(?=\s|[^\W\d_])|([*\u2020\u2021\u00a7\u00b6]{1,3}))\s*")
 CAPTION = re.compile(r"(?:Figure|Fig\.|Table|Scheme|Box|\u0420\u0438\u0441\u0443\u043d\u043e\u043a|\u0420\u0438\u0441\.|\u0422\u0430\u0431\u043b\u0438\u0446\u0430|Appendix)\s*[A-Z]?\d+\s*[.:|]")
 # an address or a DOI at a line's end, and what goes on with it on the next line
@@ -556,7 +557,9 @@ def footnotes(lines: list[Line], body: float, last: int | None = None) -> tuple[
 
 def without_lone_numbers(lines: list[Line], height: float) -> list[Line]:
     """The lines of a page without the numbers that stand alone, those of pages and of a margin's lines. A number with words to
-    the left of it at its height stays, as the last cell of a table's row, unless it stands in a column that counts."""
+    the left of it at its height stays, as the last cell of a table's row, unless it stands in a column that counts. The number of a
+    page may stand between dashes."""
+    lines = [l for l in lines if 0.1 < l.base < 0.9 or not PAGE.fullmatch(l.text)]
     lone = [l for l in lines if re.fullmatch(r"\d{1,5}", l.text)]
     cells = [l for l in lone if 0.1 < l.base < 0.9 and any(o.right < l.left and abs(o.base - l.base) * height < 0.3 * l.size for o in lines if o not in lone)] if lone else []
     for side, edge in {(side, round(l[side])) for l in cells for side in (0, 1)}:  # by their left edges, or by their right ones
@@ -565,6 +568,16 @@ def without_lone_numbers(lines: list[Line], height: float) -> list[Line]:
         if len(column) > 2 and len(steps) == 1 and min(steps) > 0:
             cells = [l for l in cells if l not in column]
     return [l for l in lines if l not in lone or l in cells]
+
+
+def without_running_lines(pages: list[list[Line]], numbers: list[str]) -> list[list[Line]]:
+    """The pages without the lines that stand at the top or at the foot of several of them, whatever their numbers: the names of the
+    authors on the left pages, and the title on the right ones. `numbers`: those that are printed on them, one beside such a line."""
+    edge = lambda l: l.base < EDGE or l.base > 1 - EDGE  # noqa: E731
+    said = Counter(where for lines in pages for where in {re.sub(r"\d+", "#", l.text) for l in lines if edge(l)})
+    running = {where for where, count in said.items() if count >= 3 and (count > len(pages) / 2 or len(re.findall(r"[^\W\d_]", where)) > 5 and count > 0.05 * len(pages))}
+    capitals = lambda l, number: bool(number) and l.text.upper() == l.text and bool(re.fullmatch(rf"{number}\s+(?:[^\W\d_].{{5,}})|[^\W\d_].{{5,}}\s{number}", l.text))  # noqa: E731
+    return [[l for l in lines if not (edge(l) and (re.sub(r"\d+", "#", l.text) in running or capitals(l, number)))] for lines, number in zip(pages, numbers)]
 
 
 def printed_numbers(pdf, raw, pages: list[list[Line]], alone: list[set[int]]) -> list[str]:
@@ -613,7 +626,7 @@ def pdf_reading(data: bytes) -> Reading:
                 sizes.append((page.get_width(), height))
                 frame, textpage = frame_of(page, raw), page.get_textpage()
                 lines = page_lines(textpage, raw, n, frame, height, places)
-                alone.append({int(l.text) for l in lines if re.fullmatch(r"\d{1,5}", l.text) and not 0.1 < l.base < 0.9})
+                alone.append({int(found[2]) for l in lines if not 0.1 < l.base < 0.9 and (found := PAGE.fullmatch(l.text))})
                 pages.append(without_lone_numbers(lines, height))
                 frames.append((frame, height))
                 links += [(n, where, what) for where, what in page_links(pdf, page, raw, frame)]
@@ -626,12 +639,7 @@ def pdf_reading(data: bytes) -> Reading:
     finally:
         with PDFIUM:
             pdf.close()
-    running = Counter()  # lines that stand at the top or the bottom of most pages, whatever their numbers
-    for lines in pages:
-        for where in {re.sub(r"\d+", "#", l.text) for l in lines if l.base < EDGE or l.base > 1 - EDGE}:
-            running[where] += 1
-    running = {where for where, count in running.items() if len(pages) >= 3 and count > len(pages) / 2}
-    pages = [[l for l in lines if not ((l.base < EDGE or l.base > 1 - EDGE) and re.sub(r"\d+", "#", l.text) in running)] for lines in pages]
+    pages = without_running_lines(pages, numbers)
     weights = Counter()  # the size of the text: of most of its letters, footnotes at the foot of the pages not counted
     for l in (l for lines in pages for l in lines):
         weights[round(l.size, 1)] += len(l.text) * (10 if l.base > 0.4 else 1)
