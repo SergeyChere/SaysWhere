@@ -97,13 +97,19 @@ def words_apart(title: str, given: str) -> list[list[str]]:
     return out if len(out) < 4 and all(len(one.split()) < 4 for pair in out for one in pair) else [[title, given]]
 
 
-def is_trifle(theirs: str, ours: str, given: str) -> bool:
-    """Whether two words that differ say nothing: they are cut otherwise, "\u03b3 \u03b3", or spelt as in England; one is a Roman number; or
-    the record has a letter of a formula twice."""
+def is_trifle(theirs: str, ours: str, title: str, entry: str, place: tuple[int, int], journal: str) -> bool:
+    """Whether words that differ say nothing: they are cut otherwise, "\u03b3 \u03b3", or spelt as in England; one is a Roman number; the record
+    has a letter of a formula twice, or not at all, or the number of the paper before its title; or they belong to what stands behind
+    the title in the reference, the name of the journal, say."""
     one, other = ("".join(spelt_out(word) for word in WORD.findall(text)) for text in (theirs, ours))
     if one == other or "".join(theirs.split()) == "".join(ours.split()) or ROMAN_NUMBERS.get(theirs) == ours or ROMAN_NUMBERS.get(ours) == theirs or in_america(one) == in_america(other):
         return True
-    return not ours and all(len(word) < 3 and word in WORD.findall(given) for word in WORD.findall(theirs))
+    if ours and theirs:
+        return False
+    if ours:
+        return all(len(word) < 2 or word.isdecimal() or plainly(word) in map(plainly, WORD.findall(journal)) for word in WORD.findall(ours))
+    return all(len(word) < 3 and word in WORD.findall(entry[slice(*place)]) for word in WORD.findall(theirs)) or bool(re.fullmatch(r"[IVXLC]+|\d{1,3}", theirs)) and title.startswith(theirs) \
+        or spread(entry[place[1]:place[1] + 3 * len(theirs)])[0].startswith(spread(theirs)[0])
 
 
 def in_america(word: str) -> str:
@@ -280,7 +286,7 @@ def compare(work: dict, entry: str) -> dict:
             renamed = False
         elif renamed:
             differ = [[title, entry[slice(*place)]]]
-    if differ := [pair for pair in differ if not is_trifle(*pair, entry[slice(*place)])]:
+    if differ := [pair for pair in differ if not is_trifle(*pair, title, entry, place, work.get("journal") or "")]:
         out["title"] = differ
     if not same_year(work, entry) and not work.get("anew"):
         out["year"] = work["year"]

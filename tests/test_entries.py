@@ -51,6 +51,14 @@ class EntriesTests(unittest.TestCase):
             self.assertEqual(title_in(entry), "", entry)
             self.assertFalse(is_paper(entry), entry)
 
+    def test_a_reference_without_marks(self):
+        """In the style of some physicists nothing stands between the people, the year, the title, the journal and its numbers but spaces."""
+        for entry, title, place in (("Lindqvist M A 1974 On Boats of Paper Commun. Pond Phys. 65 295-312", "On Boats of Paper", ("Commun. Pond Phys", "65", 295)), ("Lindqvist M A and Brandt Y 1995 On boats of paper J. Pond. Phys. A: Boats and General 37 (9), 313", "On boats of paper", ("J. Pond. Phys. A: Boats and General", "37", 313)),
+                                    ("Lindqvist M and Brandt Y 1995 On boats of paper Phys. Pond Lett. 74 518-521", "On boats of paper", ("Phys. Pond Lett", "74", 518)), ("Lindqvist M A 1974 On boats of paper,\u201d Analysis of Ponds and its Uses 8 254-255", "On boats of paper", ("Analysis of Ponds and its Uses", "8", 254)),
+                                    ("Lindqvist, H.; Brandt, P. A.; Zhu, H.; others Negative swelling of boats of paper. Pond Adv. 2026, 12, 9.", "Negative swelling of boats of paper", ("Pond Adv", "12", 9)), ("Lindqvist, E., Brandt, R., Quist, et al. 2019, A&A, 630, 132", "", ("A&A", "630", 132))):
+            self.assertEqual(title_in(entry), title, entry)
+            self.assertEqual((journal_in(entry)[0], *place_in(entry)) if title else place, place, entry)
+
     def test_a_title_with_a_quotation_in_it(self):
         """The marks around a word of the title do not close those around the title, whichever way they are turned."""
         title = "The meaning of likely depends on ponds but 70 is 70 Right What people say"

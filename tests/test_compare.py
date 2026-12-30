@@ -132,6 +132,15 @@ class CompareTests(unittest.TestCase):
         for theirs, ours, told in (("Boats of the ponds. II. The ice", "Boats of the ponds. 3. The ice", [["II", "3"]]), ("Boats of the characteristic weights in ponds", "Boats of the characterictic wights in ponds", [["characteristic", "characterictic"], ["weights", "wights"]])):
             self.assertEqual(self.told("Lindqvist M, Brandt Y, et al.", ours, work={**BOATS, "title": theirs})["title"], told, ours)
 
+    def test_words_beside_a_title(self):
+        """The first word of the journal, where nothing parts it from the title; the number that a journal gives its papers; the letter of a formula
+        that the record has not; and what is cut off by a stop in the midst of the title."""
+        who, printed = "Lindqvist M, Brandt Y, et al.", {**BOATS, "journal": "Chaos of Ponds"}
+        self.assertFalse(differs(self.told("Lindqvist M and Brandt Y 2021", "Paper Boats that Cross a Lake by Themselves", "Chaos 11 1-7", work={**printed, "people": BOATS["people"][:2]})))
+        self.assertFalse(differs(self.told(who, work={**printed, "title": "LX. Paper boats that cross a lake by themselves"})))
+        self.assertFalse(differs(self.told(who, "Paper boats of weight L that cross a lake by themselves", work={**printed, "title": "Paper boats of weight that cross a lake by themselves"})))
+        self.assertFalse(differs(self.told(who, "The rise of the boats b. 1.1. 7 of ponds", work={**printed, "title": "The Rise of the Boats B.1.1.7 of Ponds \u2014 Oslo, 2020"})))
+
     def test_letters_of_formulas(self):
         """A record may have the K of a formula, U+1D43E, where the reference has a plain one."""
         for title in ("Milnor \U0001d43e-boats of the ponds", "Milnor K-boats of the ponds", "MILNOR K-BOATS OF THE PONDS"):
