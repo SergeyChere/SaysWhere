@@ -1,0 +1,54 @@
+200 first 1.844841s all 1.844971s 3699 bytes https://api.crossref.org/works?query.bibliographic=Bertolotti+Non-invasive+imaging+through+opaque+scattering+layers&rows=5&select=DOI,title,author
+x-rate-limit-limit: 1 x-rate-limit-interval: 1s x-concurrency-limit: 1 x-api-pool: public-array 
+200 first 0.315840s all 0.315982s 13287 bytes https://api.crossref.org/works/10.1038/nature11578
+x-rate-limit-limit: 5 x-rate-limit-interval: 1s x-concurrency-limit: 1 x-api-pool: public-single 
+200 first 0.281009s all 0.281354s 4400 bytes https://api.crossref.org/journals?query=Nature+Photonics&rows=5
+x-rate-limit-limit: 5 x-rate-limit-interval: 1s x-concurrency-limit: 1 x-api-pool: public-single 
+200 first 3.604746s all 3.792951s 222627 bytes https://api.crossref.org/journals/1749-4885/works?filter=from-pub-date:2018,until-pub-date:2018&rows=1000&select=DOI,title,author,issued,volume,page
+x-rate-limit-limit: 5 x-rate-limit-interval: 1s x-concurrency-limit: 1 x-api-pool: public-single 
+200 first 1.254128s all 1.254893s 941 bytes https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE:%22Non-invasive%20imaging%20through%20opaque%20scattering%20layers%22&format=json&
+
+200 first 0.301642s all 0.301932s 5639 bytes https://export.arxiv.org/api/query?search_query=ti:%22Graphon+mean+field+systems%22&max_results=3
+
+200 first 0.673663s all 0.801594s 10869 bytes https://api.datacite.org/dois?query=titles.title:%22Graphon+mean+field+systems%22&page%5Bsize%5D=3
+
+200 first 0.972242s all 0.972554s 3480 bytes https://openlibrary.org/search.json?title=boats&limit=2
+
+200 first 0.055121s all 0.055431s 528 bytes https://doi.org/api/handles/10.1038/nature11578
+
+200 first 1.779223s all 1.779589s 3699 bytes https://api.crossref.org/works?query.bibliographic=Bertolotti+Non-invasive+imaging+through+opaque+scattering+layers&rows=5&select=DOI,title,author
+x-rate-limit-limit: 1 x-rate-limit-interval: 1s x-concurrency-limit: 1 x-api-pool: public-array 
+200 first 0.296197s all 0.296503s 13287 bytes https://api.crossref.org/works/10.1038/nature11578
+x-rate-limit-limit: 5 x-rate-limit-interval: 1s x-concurrency-limit: 1 x-api-pool: public-single 
+200 first 1.966206s all 1.966550s 4400 bytes https://api.crossref.org/journals?query=Nature+Photonics&rows=5
+x-rate-limit-limit: 5 x-rate-limit-interval: 1s x-concurrency-limit: 1 x-api-pool: public-single 
+200 first 2.274022s all 2.455560s 222627 bytes https://api.crossref.org/journals/1749-4885/works?filter=from-pub-date:2018,until-pub-date:2018&rows=1000&select=DOI,title,author,issued,volume,page
+x-rate-limit-limit: 5 x-rate-limit-interval: 1s x-concurrency-limit: 1 x-api-pool: public-single 
+200 first 0.580608s all 0.580971s 941 bytes https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE:%22Non-invasive%20imaging%20through%20opaque%20scattering%20layers%22&format=json&
+
+200 first 0.041082s all 0.041378s 5639 bytes https://export.arxiv.org/api/query?search_query=ti:%22Graphon+mean+field+systems%22&max_results=3
+
+200 first 5.866124s all 5.866557s 10869 bytes https://api.datacite.org/dois?query=titles.title:%22Graphon+mean+field+systems%22&page%5Bsize%5D=3
+
+200 first 1.172209s all 1.172524s 3480 bytes https://openlibrary.org/search.json?title=boats&limit=2
+
+200 first 0.100107s all 0.100459s 528 bytes https://doi.org/api/handles/10.1038/nature11578
+
+200 first 2.182237s all 2.182586s 3699 bytes https://api.crossref.org/works?query.bibliographic=Bertolotti+Non-invasive+imaging+through+opaque+scattering+layers&rows=5&select=DOI,title,author
+x-rate-limit-limit: 1 x-rate-limit-interval: 1s x-concurrency-limit: 1 x-api-pool: public-array 
+200 first 0.281152s all 0.281465s 13287 bytes https://api.crossref.org/works/10.1038/nature11578
+x-rate-limit-limit: 5 x-rate-limit-interval: 1s x-concurrency-limit: 1 x-api-pool: public-single 
+200 first 0.344581s all 0.344929s 4400 bytes https://api.crossref.org/journals?query=Nature+Photonics&rows=5
+x-rate-limit-limit: 5 x-rate-limit-interval: 1s x-concurrency-limit: 1 x-api-pool: public-single 
+200 first 5.388867s all 5.568934s 222627 bytes https://api.crossref.org/journals/1749-4885/works?filter=from-pub-date:2018,until-pub-date:2018&rows=1000&select=DOI,title,author,issued,volume,page
+x-rate-limit-limit: 5 x-rate-limit-interval: 1s x-concurrency-limit: 1 x-api-pool: public-single 
+200 first 0.586293s all 0.586916s 941 bytes https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE:%22Non-invasive%20imaging%20through%20opaque%20scattering%20layers%22&format=json&
+
+200 first 0.035551s all 0.035816s 5639 bytes https://export.arxiv.org/api/query?search_query=ti:%22Graphon+mean+field+systems%22&max_results=3
+
+200 first 15.342600s all 15.342907s 10869 bytes https://api.datacite.org/dois?query=titles.title:%22Graphon+mean+field+systems%22&page%5Bsize%5D=3
+
+200 first 0.325301s all 0.325624s 3480 bytes https://openlibrary.org/search.json?title=boats&limit=2
+
+200 first 0.042841s all 0.043114s 528 bytes https://doi.org/api/handles/10.1038/nature11578
+
