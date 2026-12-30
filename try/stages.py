@@ -80,7 +80,7 @@ def ask(url):
     return url, None
 def lists():
     """What else is to be asked, if somebody has laid a list there meanwhile; whether that was the last one."""
-    got = subprocess.run("git fetch -q origin refs/bench/wanted && git show FETCH_HEAD:urls.json", shell=True, capture_output=True, text=True, cwd=ROOT)
+    got = subprocess.run("git fetch -q origin try-list && git show FETCH_HEAD:urls.json", shell=True, capture_output=True, text=True, cwd=ROOT)
     said = json.loads(got.stdout) if got.returncode == 0 and got.stdout.strip() else {"urls": [], "last": False}
     todo = [url for url in said["urls"] if url not in more]
     if todo:
@@ -90,6 +90,10 @@ def lists():
                 if n % 100 == 0: push_more(f"{n} of {len(todo)}")
         push_more(f"all {len(todo)}")
     return said["last"]
+said = {}
+for url in ("https://api.crossref.org/journals?query=PLoS+Medicine&rows=20", *(f"https://api.crossref.org/journals/{issn}/works?filter=from-pub-date%3A2005%2Cuntil-pub-date%3A2005{more_}&rows=0" for issn in ("1549-1277", "1549-1676") for more_ in ("", "%2Ctype%3Ajournal-article", "%2Ctype%3Ajournal-article%2Ctype%3Aproceedings-article%2Ctype%3Abook-chapter"))):
+    status, body = plain(works.searches, url); said[url] = [status, json.loads(trimmed(url, body)) if status == 200 else works.searches.trouble]
+(OUT / "probe.json").write_text(json.dumps(said, ensure_ascii=False)); push("probe")
 run("own", [one["entry"] for one in json.loads((ROOT / "try" / "own.json").read_text())])
 run("misspelt", [entry for entry, _ in inv.references("misspelt", folder)[:100]])
 last = lists()
