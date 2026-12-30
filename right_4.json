@@ -1,0 +1,265 @@
+{
+  "generated_at": "2026-12-30T20:10:04.948497Z",
+  "summary": {
+    "total_papers_processed": 1,
+    "total_references_processed": 20,
+    "total_errors_found": 1,
+    "total_warnings_found": 2,
+    "total_info_found": 0,
+    "total_unverified_refs": 2,
+    "records_written": 5,
+    "papers_with_records": 1,
+    "flagged_records": 0,
+    "flagged_papers": 0
+  },
+  "papers": [
+    {
+      "source_paper_id": "local_right_4",
+      "source_title": "Right 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_4.bib",
+      "total_records": 5,
+      "flagged_records": 0,
+      "max_flag_level": "none",
+      "error_type_counts": {
+        "unverified": 2,
+        "venue": 2,
+        "author": 1
+      },
+      "reason_counts": {},
+      "has_flagged_records": false
+    }
+  ],
+  "records": [
+    {
+      "source_paper_id": "local_right_4",
+      "source_title": "Right 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Accurate post training quantization with small calibration sets",
+      "ref_authors_cited": "Itay Hubara, Yury Nahshan, Yair Hanani, Ron Banner, Daniel Soudry",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right084, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found on OpenReview",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found on OpenReview"
+        }
+      ],
+      "original_reference": {
+        "title": "Accurate post training quantization with small calibration sets",
+        "authors": [
+          "Itay Hubara",
+          "Yury Nahshan",
+          "Yair Hanani",
+          "Ron Banner",
+          "Daniel Soudry"
+        ],
+        "year": 2021,
+        "journal": "International Conference on Machine Learning, pp. 4466-4475",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right084",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right084, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_verified_url": "https://openreview.net/forum?id=lnA-U-4KiJ",
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_right_4",
+      "source_title": "Right 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Language models are unsupervised multitask learners",
+      "ref_authors_cited": "Alec Radford, Jeffrey Wu, Rewon Child",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{right088, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Language models are unsupervised multitask learners",
+        "authors": [
+          "Alec Radford",
+          "Jeffrey Wu",
+          "Rewon Child"
+        ],
+        "year": 2019,
+        "journal": "OpenAI blog",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right088",
+        "bibtex_type": "article",
+        "raw_text": "@article{right088, ...}",
+        "volume": "1",
+        "number": "",
+        "pages": "9"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_right_4",
+      "source_title": "Right 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Hyperbranched polymers Phase behavior and new applications in the field of chemical engineering",
+      "ref_authors_cited": "Matthias Seiler",
+      "ref_year_cited": 2006,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{right090, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Fluid Phase Equilibria\n       actual: ChemInform",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Fluid Phase Equilibria\n       actual: ChemInform",
+          "ref_venue_correct": "ChemInform"
+        }
+      ],
+      "original_reference": {
+        "title": "Hyperbranched polymers Phase behavior and new applications in the field of chemical engineering",
+        "authors": [
+          "Matthias Seiler"
+        ],
+        "year": 2006,
+        "journal": "Fluid Phase Equilibria",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right090",
+        "bibtex_type": "article",
+        "raw_text": "@article{right090, ...}",
+        "volume": "241",
+        "number": "",
+        "pages": "1-2"
+      },
+      "ref_venue_correct": "ChemInform",
+      "ref_verified_url": "https://doi.org/10.1002/chin.200634270",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Matthias Seiler. (2006). \"Hyperbranched Polymers: Phase Behavior and New Applications in the Field of Chemical Engineering\". In ChemInform. https://doi.org/10.1002/chin.200634270.\n\n% Citation key for BibTeX: @article{right090, ...}",
+      "ref_corrected_bibtex": "@article{right090,\n  author = {Matthias Seiler},\n  title = {Hyperbranched Polymers: Phase Behavior and New Applications in the Field of Chemical Engineering},\n  journal = {Fluid Phase Equilibria},\n  volume = {241},\n  pages = {1-2},\n  year = {2006},\n  url = {https://doi.org/10.1002/chin.200634270}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nMatthias Seiler. (2006). \\textit{Hyperbranched Polymers: Phase Behavior and New Applications in the Field of Chemical Engineering}. In \\textit{ChemInform}. \\url{https://doi.org/10.1002/chin.200634270}."
+    },
+    {
+      "source_paper_id": "local_right_4",
+      "source_title": "Right 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Adversarial nli A new benchmark for natural language understanding",
+      "ref_authors_cited": "Yixin Nie",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right092, ...}",
+      "error_type": "author",
+      "error_details": "Author count mismatch: 1 cited vs 6 correct:\n       cited:  Yixin Nie\n       actual: Yixin Nie, Adina Williams, Emily Dinan, Mohit Bansal, Jason Weston, Douwe Kiela",
+      "_original_errors": [
+        {
+          "error_type": "author",
+          "error_details": "Author count mismatch: 1 cited vs 6 correct:\n       cited:  Yixin Nie\n       actual: Yixin Nie, Adina Williams, Emily Dinan, Mohit Bansal, Jason Weston, Douwe Kiela",
+          "ref_authors_correct": "Yixin Nie, Adina Williams, Emily Dinan, Mohit Bansal, Jason Weston, Douwe Kiela"
+        }
+      ],
+      "original_reference": {
+        "title": "Adversarial nli A new benchmark for natural language understanding",
+        "authors": [
+          "Yixin Nie"
+        ],
+        "year": 2020,
+        "journal": "ACL",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right092",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right092, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_authors_correct": "Yixin Nie, Adina Williams, Emily Dinan, Mohit Bansal, Jason Weston, Douwe Kiela",
+      "ref_verified_url": "https://doi.org/10.18653/v1/2020.acl-main.441",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "Yixin Nie, Adina Williams, Emily Dinan, Mohit Bansal, Jason Weston, Douwe Kiela.",
+      "ref_corrected_plaintext": "Yixin Nie, Adina Williams, Emily Dinan, Mohit Bansal, Jason Weston, Douwe Kiela. (2020). \"Adversarial NLI: A New Benchmark for Natural Language Understanding\". In Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics. https://doi.org/10.18653/v1/2020.acl-main.441.\n\n% Citation key for BibTeX: @inproceedings{right092, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right092,\n  author = {Yixin Nie and Adina Williams and Emily Dinan and Mohit Bansal and Jason Weston and Douwe Kiela},\n  title = {Adversarial NLI: A New Benchmark for Natural Language Understanding},\n  booktitle = {ACL},\n  year = {2020},\n  url = {https://doi.org/10.18653/v1/2020.acl-main.441}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nYixin Nie, Adina Williams, Emily Dinan, Mohit Bansal, Jason Weston, Douwe Kiela. (2020). \\textit{Adversarial NLI: A New Benchmark for Natural Language Understanding}. In \\textit{Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics}. \\url{https://doi.org/10.18653/v1/2020.acl-main.441}."
+    },
+    {
+      "source_paper_id": "local_right_4",
+      "source_title": "Right 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "A predictive maintenance model using recurrent neural networks",
+      "ref_authors_cited": "Alberto Rivas, Jesús M Fraile, Pablo Chamoso, Alfonso González-Briones, Inés Sittón, Juan M Corchado",
+      "ref_year_cited": null,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right099, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  14th International Conference on Soft Computing Models in Industrial and Environmental Applications (SOCO\n       actual: Intelligent Systems and Computing",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  14th International Conference on Soft Computing Models in Industrial and Environmental Applications (SOCO\n       actual: Intelligent Systems and Computing",
+          "ref_venue_correct": "Advances in Intelligent Systems and Computing"
+        }
+      ],
+      "original_reference": {
+        "title": "A predictive maintenance model using recurrent neural networks",
+        "authors": [
+          "Alberto Rivas",
+          "Jesús M Fraile",
+          "Pablo Chamoso",
+          "Alfonso González-Briones",
+          "Inés Sittón",
+          "Juan M Corchado"
+        ],
+        "year": null,
+        "journal": "14th International Conference on Soft Computing Models in Industrial and Environmental Applications (SOCO",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right099",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right099, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_venue_correct": "Advances in Intelligent Systems and Computing",
+      "ref_verified_url": "https://doi.org/10.1007/978-3-030-20055-8_25",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Alberto Rivas, Jesús M. Fraile, Pablo Chamoso, Alfonso González-Briones, Inés Sittón, Juan M. Corchado. (2020). \"A Predictive Maintenance Model Using Recurrent Neural Networks\". In Advances in Intelligent Systems and Computing. https://doi.org/10.1007/978-3-030-20055-8_25.\n\n% Citation key for BibTeX: @inproceedings{right099, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right099,\n  author = {Alberto Rivas and Jesús M. Fraile and Pablo Chamoso and Alfonso González-Briones and Inés Sittón and Juan M. Corchado},\n  title = {A Predictive Maintenance Model Using Recurrent Neural Networks},\n  booktitle = {14th International Conference on Soft Computing Models in Industrial and Environmental Applications (SOCO},\n  year = {2020},\n  url = {https://doi.org/10.1007/978-3-030-20055-8_25}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nAlberto Rivas, Jesús M. Fraile, Pablo Chamoso, Alfonso González-Briones, Inés Sittón, Juan M. Corchado. (2020). \\textit{A Predictive Maintenance Model Using Recurrent Neural Networks}. In \\textit{Advances in Intelligent Systems and Computing}. \\url{https://doi.org/10.1007/978-3-030-20055-8_25}."
+    }
+  ]
+}

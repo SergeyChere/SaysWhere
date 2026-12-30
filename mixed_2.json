@@ -1,0 +1,1032 @@
+{
+  "generated_at": "2026-12-30T20:43:18.742936Z",
+  "summary": {
+    "total_papers_processed": 1,
+    "total_references_processed": 20,
+    "total_errors_found": 4,
+    "total_warnings_found": 3,
+    "total_info_found": 0,
+    "total_unverified_refs": 16,
+    "records_written": 20,
+    "papers_with_records": 1,
+    "flagged_records": 4,
+    "flagged_papers": 1
+  },
+  "papers": [
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "total_records": 20,
+      "flagged_records": 4,
+      "max_flag_level": "high",
+      "error_type_counts": {
+        "unverified": 16,
+        "multiple": 3,
+        "author": 1
+      },
+      "reason_counts": {
+        "author_mismatch": 4,
+        "unverified": 3,
+        "venue_mismatch": 3
+      },
+      "has_flagged_records": true
+    }
+  ],
+  "records": [
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "The seven sins of memory Insights through the incomplete interactome",
+      "ref_authors_cited": "Allen Roush, Yusuf Shabazz, Arvind Balaji, Peter Zhang, Stefano Mezza, Markus Zhang, Sanjay Basu, Sriram Vishwanath, Mehdi Fatemi, Ravid Shwartz Ziv",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed040, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "The seven sins of memory Insights through the incomplete interactome",
+        "authors": [
+          "Allen Roush",
+          "Yusuf Shabazz",
+          "Arvind Balaji",
+          "Peter Zhang",
+          "Stefano Mezza",
+          "Markus Zhang",
+          "Sanjay Basu",
+          "Sriram Vishwanath",
+          "Mehdi Fatemi",
+          "Ravid Shwartz Ziv"
+        ],
+        "year": 2023,
+        "journal": "In",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed040",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed040, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Bindgpt A scalable framework for 3d molecular design via language modeling and reinforcement learning",
+      "ref_authors_cited": "John Dagdelen, Alexander Dunn, Sanghoon Lee, Nicholas Walker, Andrew S Rosen, Gerbrand Ceder, Kristin A Persson, Anubhav Jain",
+      "ref_year_cited": 2025,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed041, ...}",
+      "original_reference": {
+        "title": "Bindgpt A scalable framework for 3d molecular design via language modeling and reinforcement learning",
+        "authors": [
+          "John Dagdelen",
+          "Alexander Dunn",
+          "Sanghoon Lee",
+          "Nicholas Walker",
+          "Andrew S Rosen",
+          "Gerbrand Ceder",
+          "Kristin A Persson",
+          "Anubhav Jain"
+        ],
+        "year": 2025,
+        "journal": "Proceedings of the 33rd ACM International Conference on Multimedia",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed041",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed041, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_venue_correct": "Proceedings of the AAAI Conference on Artificial Intelligence",
+      "ref_authors_correct": "Artem Zholus, Maksim Kuznetsov, Roman Schutski, Rim Shayakhmetov, Daniil Polykovskiy, Sarath Chandar, Alex Zhavoronkov",
+      "error_type": "multiple",
+      "error_details": "- Venue mismatch:\n       cited:  International Conference on Multimedia\n       actual: Conference on Artificial Intelligence\n- no matching authors:\n       cited:  John Dagdelen, Alexander Dunn, Sanghoon Lee, Nicholas Walker, Andrew S Rosen, Gerbrand Ceder, Kristin A Persson, Anubhav Jain\n       actual: Artem Zholus, Maksim Kuznetsov, Roman Schutski, Rim Shayakhmetov, Daniil Polykovskiy, Sarath Chandar, Alex Zhavoronkov",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  International Conference on Multimedia\n       actual: Conference on Artificial Intelligence",
+          "ref_venue_correct": "Proceedings of the AAAI Conference on Artificial Intelligence"
+        },
+        {
+          "error_type": "author",
+          "error_details": "no matching authors:\n       cited:  John Dagdelen, Alexander Dunn, Sanghoon Lee, Nicholas Walker, Andrew S Rosen, Gerbrand Ceder, Kristin A Persson, Anubhav Jain\n       actual: Artem Zholus, Maksim Kuznetsov, Roman Schutski, Rim Shayakhmetov, Daniil Polykovskiy, Sarath Chandar, Alex Zhavoronkov",
+          "ref_authors_correct": "Artem Zholus, Maksim Kuznetsov, Roman Schutski, Rim Shayakhmetov, Daniil Polykovskiy, Sarath Chandar, Alex Zhavoronkov"
+        }
+      ],
+      "ref_verified_url": "https://doi.org/10.1609/aaai.v39i24.34804",
+      "matched_database": "CrossRef",
+      "ref_corrected_plaintext": "Artem Zholus, Maksim Kuznetsov, Roman Schutski, Rim Shayakhmetov, Daniil Polykovskiy, Sarath Chandar, Alex Zhavoronkov. (2025). \"BindGPT: A Scalable Framework for 3D Molecular Design via Language Modeling and Reinforcement Learning\". In Proceedings of the AAAI Conference on Artificial Intelligence. https://doi.org/10.1609/aaai.v39i24.34804.\n\n% Citation key for BibTeX: @inproceedings{mixed041, ...}",
+      "ref_corrected_bibtex": "@inproceedings{mixed041,\n  author = {Artem Zholus and Maksim Kuznetsov and Roman Schutski and Rim Shayakhmetov and Daniil Polykovskiy and Sarath Chandar and Alex Zhavoronkov},\n  title = {BindGPT: A Scalable Framework for 3D Molecular Design via Language Modeling and Reinforcement Learning},\n  booktitle = {Proceedings of the 33rd ACM International Conference on Multimedia},\n  year = {2025},\n  url = {https://doi.org/10.1609/aaai.v39i24.34804}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nArtem Zholus, Maksim Kuznetsov, Roman Schutski, Rim Shayakhmetov, Daniil Polykovskiy, Sarath Chandar, Alex Zhavoronkov. (2025). \\textit{BindGPT: A Scalable Framework for 3D Molecular Design via Language Modeling and Reinforcement Learning}. In \\textit{Proceedings of the AAAI Conference on Artificial Intelligence}. \\url{https://doi.org/10.1609/aaai.v39i24.34804}.",
+      "hallucination_assessment": {
+        "verdict": "LIKELY",
+        "explanation": "None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.",
+        "web_search": null,
+        "author_overlap": 0.0
+      }
+    },
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Autodock4 and autodocktools4 Automated docking media engagement in cross platform content creation through generative ai",
+      "ref_authors_cited": "Angela Fan, Beliz Gokkaya, Mark Harman, Mitya Lyubarskiy, Shubho Sengupta, Shin Yoo, Jie M Zhang",
+      "ref_year_cited": 2016,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed042, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed; official proceedings: USENIX proceedings check failed: USENIX program contains no paper links",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed; official proceedings: USENIX proceedings check failed: USENIX program contains no paper links",
+          "sources_checked": 8,
+          "sources_negative": 5
+        }
+      ],
+      "original_reference": {
+        "title": "Autodock4 and autodocktools4 Automated docking media engagement in cross platform content creation through generative ai",
+        "authors": [
+          "Angela Fan",
+          "Beliz Gokkaya",
+          "Mark Harman",
+          "Mitya Lyubarskiy",
+          "Shubho Sengupta",
+          "Shin Yoo",
+          "Jie M Zhang"
+        ],
+        "year": 2016,
+        "journal": "USENIX Security Symposium",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed042",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed042, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 5,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Nlm chem a new resource for chemical entity recognition in pubmed full text literature",
+      "ref_authors_cited": "Takuya Shimamura, Yoshitaka Tanaka, Shunsuke Managi",
+      "ref_year_cited": 2016,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed043, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Nlm chem a new resource for chemical entity recognition in pubmed full text literature",
+        "authors": [
+          "Takuya Shimamura",
+          "Yoshitaka Tanaka",
+          "Shunsuke Managi"
+        ],
+        "year": 2016,
+        "journal": "International journal of genomics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed043",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed043, ...}",
+        "volume": "1",
+        "number": "",
+        "pages": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Nucleotide transformer building and evaluating robust performance measures for classification tasks",
+      "ref_authors_cited": "Karen Seashore Louis, David Blumenthal, Michael E Gluck, Michael A Stoto",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed044, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Nucleotide transformer building and evaluating robust performance measures for classification tasks",
+        "authors": [
+          "Karen Seashore Louis",
+          "David Blumenthal",
+          "Michael E Gluck",
+          "Michael A Stoto"
+        ],
+        "year": 2022,
+        "journal": "Advances in Neural Information Processing Systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed044",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed044, ...}",
+        "volume": "35",
+        "number": "",
+        "pages": "24824-24837"
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Transformer xl Attentive language models beyond a fixed length context",
+      "ref_authors_cited": "Aleksander Madry, Aleksandar Makelov, Ludwig Schmidt, Dimitris Tsipras, Adrian Vladu",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed045, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Transformer xl Attentive language models beyond a fixed length context",
+        "authors": [
+          "Aleksander Madry",
+          "Aleksandar Makelov",
+          "Ludwig Schmidt",
+          "Dimitris Tsipras",
+          "Adrian Vladu"
+        ],
+        "year": 2023,
+        "journal": "International Journal of Molecular Sciences",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed045",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed045, ...}",
+        "volume": "24",
+        "number": "",
+        "pages": "1146"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Non transferable learning A new approach for through stochastic differential equations",
+      "ref_authors_cited": "Florian Schroff, Dmitry Kalenichenko, James Philbin",
+      "ref_year_cited": 2025,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed046, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Non transferable learning A new approach for through stochastic differential equations",
+        "authors": [
+          "Florian Schroff",
+          "Dmitry Kalenichenko",
+          "James Philbin"
+        ],
+        "year": 2025,
+        "journal": "Australasian Joint Conference on Artificial Intelligence, pages 29–43. Springer",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed046",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed046, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "On model selection consistency of lasso",
+      "ref_authors_cited": "Nathan Brown, Marco Fiscato, Marwin HS Segler, Alain C Vaucher",
+      "ref_year_cited": 2016,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed047, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "On model selection consistency of lasso",
+        "authors": [
+          "Nathan Brown",
+          "Marco Fiscato",
+          "Marwin HS Segler",
+          "Alain C Vaucher"
+        ],
+        "year": 2016,
+        "journal": "Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition, pp. 770-778",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed047",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed047, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Co writing screenplays and theatre scripts with with human feedback",
+      "ref_authors_cited": "Fanwang Meng, Jiale Shi, Brenden Pelkie, Connor W Coley",
+      "ref_year_cited": 2016,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed048, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Co writing screenplays and theatre scripts with with human feedback",
+        "authors": [
+          "Fanwang Meng",
+          "Jiale Shi",
+          "Brenden Pelkie",
+          "Connor W Coley"
+        ],
+        "year": 2016,
+        "journal": "International conference on machine learning, pp. 1804-1813. PMLR",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed048",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed048, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Datacomp lm In search of the next generation of training sets for language models",
+      "ref_authors_cited": "Jeremy Howard, Sebastian Ruder",
+      "ref_year_cited": 2016,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed049, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Datacomp lm In search of the next generation of training sets for language models",
+        "authors": [
+          "Jeremy Howard",
+          "Sebastian Ruder"
+        ],
+        "year": 2016,
+        "journal": "international conference on machine learning, pp. 1050-1059",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed049",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed049, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Integrating protein language models and automatic with deep learning based sequence model",
+      "ref_authors_cited": "Ziyi Zhao, Sena Kiciroglu, Hugues Vinzant, Yuan Cheng, Isinsu Katircioglu, Mathieu Salzmann, Pascal Fua",
+      "ref_year_cited": 2010,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed050, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Integrating protein language models and automatic with deep learning based sequence model",
+        "authors": [
+          "Ziyi Zhao",
+          "Sena Kiciroglu",
+          "Hugues Vinzant",
+          "Yuan Cheng",
+          "Isinsu Katircioglu",
+          "Mathieu Salzmann",
+          "Pascal Fua"
+        ],
+        "year": 2010,
+        "journal": "Literary and Linguistic Computing",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed050",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed050, ...}",
+        "volume": "25",
+        "number": "",
+        "pages": "425-438"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Chemprot a disease chemical biology database",
+      "ref_authors_cited": "Kevin R Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B Burkhardt, Wouter S Chen, Antonia van den Elzen, Matthew J Hirn, Ronald R Coifman, Natalia B Ivanova, Guy Wolf, Smita Krishnaswamy",
+      "ref_year_cited": 2011,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed051, ...}",
+      "original_reference": {
+        "title": "Chemprot a disease chemical biology database",
+        "authors": [
+          "Kevin R Moon",
+          "David van Dijk",
+          "Zheng Wang",
+          "Scott Gigante",
+          "Daniel B Burkhardt",
+          "Wouter S Chen",
+          "Antonia van den Elzen",
+          "Matthew J Hirn",
+          "Ronald R Coifman",
+          "Natalia B Ivanova",
+          "Guy Wolf",
+          "Smita Krishnaswamy"
+        ],
+        "year": 2011,
+        "journal": "The Journal of Physical Chemistry C",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed051",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed051, ...}",
+        "volume": "115",
+        "number": "",
+        "pages": "16200--16210"
+      },
+      "ref_venue_correct": "Nucleic Acids Research",
+      "ref_authors_correct": "O. Taboureau, S. K. Nielsen, K. Audouze, N. Weinhold, D. Edsgard, F. S. Roque, I. Kouskoumvekaki, A. Bora, R. Curpan, T. S. Jensen, S. Brunak, T. I. Oprea",
+      "error_type": "multiple",
+      "error_details": "- Venue mismatch:\n       cited:  Journal of Physical Chemistry C\n       actual: Nucleic Acids Research\n- no matching authors:\n       cited:  Kevin R Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B Burkhardt, Wouter S Chen, Antonia van den Elzen, Matthew J Hirn, Ronald R Coifman, Natalia B Ivanova, Guy Wolf, Smita Krishnaswamy\n       actual: O. Taboureau, S. K. Nielsen, K. Audouze, N. Weinhold, D. Edsgard, F. S. Roque, I. Kouskoumvekaki, A. Bora, R. Curpan, T. S. Jensen, S. Brunak, T. I. Oprea",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Journal of Physical Chemistry C\n       actual: Nucleic Acids Research",
+          "ref_venue_correct": "Nucleic Acids Research"
+        },
+        {
+          "error_type": "author",
+          "error_details": "no matching authors:\n       cited:  Kevin R Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B Burkhardt, Wouter S Chen, Antonia van den Elzen, Matthew J Hirn, Ronald R Coifman, Natalia B Ivanova, Guy Wolf, Smita Krishnaswamy\n       actual: O. Taboureau, S. K. Nielsen, K. Audouze, N. Weinhold, D. Edsgard, F. S. Roque, I. Kouskoumvekaki, A. Bora, R. Curpan, T. S. Jensen, S. Brunak, T. I. Oprea",
+          "ref_authors_correct": "O. Taboureau, S. K. Nielsen, K. Audouze, N. Weinhold, D. Edsgard, F. S. Roque, I. Kouskoumvekaki, A. Bora, R. Curpan, T. S. Jensen, S. Brunak, T. I. Oprea"
+        }
+      ],
+      "ref_verified_url": "https://doi.org/10.1093/nar/gkq906",
+      "matched_database": "CrossRef",
+      "ref_corrected_plaintext": "O. Taboureau, S. K. Nielsen, K. Audouze, N. Weinhold, D. Edsgard, F. S. Roque, I. Kouskoumvekaki, A. Bora, R. Curpan, T. S. Jensen, S. Brunak, T. I. Oprea. (2011). \"ChemProt: a disease chemical biology database\". In Nucleic Acids Research. https://doi.org/10.1093/nar/gkq906.\n\n% Citation key for BibTeX: @article{mixed051, ...}",
+      "ref_corrected_bibtex": "@article{mixed051,\n  author = {O. Taboureau and S. K. Nielsen and K. Audouze and N. Weinhold and D. Edsgard and F. S. Roque and I. Kouskoumvekaki and A. Bora and R. Curpan and T. S. Jensen and S. Brunak and T. I. Oprea},\n  title = {ChemProt: a disease chemical biology database},\n  journal = {The Journal of Physical Chemistry C},\n  volume = {115},\n  pages = {16200--16210},\n  year = {2011},\n  url = {https://doi.org/10.1093/nar/gkq906}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nO. Taboureau, S. K. Nielsen, K. Audouze, N. Weinhold, D. Edsgard, F. S. Roque, I. Kouskoumvekaki, A. Bora, R. Curpan, T. S. Jensen, S. Brunak, T. I. Oprea. (2011). \\textit{ChemProt: a disease chemical biology database}. In \\textit{Nucleic Acids Research}. \\url{https://doi.org/10.1093/nar/gkq906}.",
+      "hallucination_assessment": {
+        "verdict": "LIKELY",
+        "explanation": "None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.",
+        "web_search": null,
+        "author_overlap": 0.0
+      }
+    },
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Statistical ranking and to interpreting model predictions",
+      "ref_authors_cited": "Yuqi Nie, Nam H. Nguyen, Phanwadee Sinthong, Jayant Kalagnanam",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed052, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Statistical ranking and to interpreting model predictions",
+        "authors": [
+          "Yuqi Nie",
+          "Nam H. Nguyen",
+          "Phanwadee Sinthong",
+          "Jayant Kalagnanam"
+        ],
+        "year": 2020,
+        "journal": "IEEE Access",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed052",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed052, ...}",
+        "volume": "8",
+        "number": "",
+        "pages": "21980-22012"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Glue A multi task benchmark and analysis platform for natural language understanding",
+      "ref_authors_cited": "Zhiling Zheng, Oufan Zhang, Christian Borgs, Jennifer T Chayes, Omar M Yaghi",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed053, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found on OpenReview",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found on OpenReview"
+        }
+      ],
+      "original_reference": {
+        "title": "Glue A multi task benchmark and analysis platform for natural language understanding",
+        "authors": [
+          "Zhiling Zheng",
+          "Oufan Zhang",
+          "Christian Borgs",
+          "Jennifer T Chayes",
+          "Omar M Yaghi"
+        ],
+        "year": 2023,
+        "journal": "Advances in Neural Information Processing Systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed053",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed053, ...}",
+        "volume": "36",
+        "number": "",
+        "pages": "21558--21572"
+      },
+      "ref_verified_url": "https://openreview.net/forum?id=rJ4km2R5t7",
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "The lambada dataset Word prediction for sparsely corrupted signals",
+      "ref_authors_cited": "Orr Zohar, Kuan-Chieh Wang, Serena Yeung",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed054, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "The lambada dataset Word prediction for sparsely corrupted signals",
+        "authors": [
+          "Orr Zohar",
+          "Kuan-Chieh Wang",
+          "Serena Yeung"
+        ],
+        "year": 2022,
+        "journal": "Proceedings of the IEEE/CVF conference on computer vision and pattern recognition, pp. 3626-3636",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed054",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed054, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null,
+      "hallucination_assessment": {
+        "verdict": "UNLIKELY",
+        "explanation": "The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.",
+        "web_search": null
+      }
+    },
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Mg verilog Multi grained dataset towards enhanced llm assisted verilog generation",
+      "ref_authors_cited": "Justin Paul, Akiko Ueno, Charles Dennis",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed055, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Mg verilog Multi grained dataset towards enhanced llm assisted verilog generation",
+        "authors": [
+          "Justin Paul",
+          "Akiko Ueno",
+          "Charles Dennis"
+        ],
+        "year": 2021,
+        "journal": "ChemRxiv",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed055",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed055, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null,
+      "hallucination_assessment": {
+        "verdict": "UNLIKELY",
+        "explanation": "The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.",
+        "web_search": null
+      }
+    },
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Deep learning structure elucidation from via the elastic net",
+      "ref_authors_cited": "David E Gerber",
+      "ref_year_cited": 2017,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed056, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Deep learning structure elucidation from via the elastic net",
+        "authors": [
+          "David E Gerber"
+        ],
+        "year": 2017,
+        "journal": "Advances in neural information processing systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed056",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed056, ...}",
+        "volume": "30",
+        "number": "",
+        "pages": "6626-6637"
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Bartsmiles Generative masked language models for molecular representations",
+      "ref_authors_cited": "Alistair EW Johnson, Tom J Pollard, Lu Shen, Li-wei H Lehman, Mengling Feng, Mohammad Ghassemi, Benjamin Moody, Peter Szolovits, Leo Anthony Celi, Roger G Mark",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed057, ...}",
+      "error_type": "author",
+      "error_details": "no matching authors:\n       cited:  Alistair EW Johnson, Tom J Pollard, Lu Shen, Li-wei H Lehman, Mengling Feng, Mohammad Ghassemi, Benjamin Moody, Peter Szolovits, Leo Anthony Celi, Roger G Mark\n       actual: Gayane Chilingaryan, Hovhannes Tamoyan, Ani Tevosyan, Nelly Babayan, Lusine Khondkaryan, Karen Hambardzumyan, Zaven Navoyan, Hrant Khachatrian, Armen Aghajanyan",
+      "_original_errors": [
+        {
+          "error_type": "author",
+          "error_details": "no matching authors:\n       cited:  Alistair EW Johnson, Tom J Pollard, Lu Shen, Li-wei H Lehman, Mengling Feng, Mohammad Ghassemi, Benjamin Moody, Peter Szolovits, Leo Anthony Celi, Roger G Mark\n       actual: Gayane Chilingaryan, Hovhannes Tamoyan, Ani Tevosyan, Nelly Babayan, Lusine Khondkaryan, Karen Hambardzumyan, Zaven Navoyan, Hrant Khachatrian, Armen Aghajanyan",
+          "ref_authors_correct": "Gayane Chilingaryan, Hovhannes Tamoyan, Ani Tevosyan, Nelly Babayan, Lusine Khondkaryan, Karen Hambardzumyan, Zaven Navoyan, Hrant Khachatrian, Armen Aghajanyan"
+        }
+      ],
+      "original_reference": {
+        "title": "Bartsmiles Generative masked language models for molecular representations",
+        "authors": [
+          "Alistair EW Johnson",
+          "Tom J Pollard",
+          "Lu Shen",
+          "Li-wei H Lehman",
+          "Mengling Feng",
+          "Mohammad Ghassemi",
+          "Benjamin Moody",
+          "Peter Szolovits",
+          "Leo Anthony Celi",
+          "Roger G Mark"
+        ],
+        "year": 2022,
+        "journal": "Journal of chemical information and modeling",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed057",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed057, ...}",
+        "volume": "62",
+        "number": "",
+        "pages": "1207--1213"
+      },
+      "ref_authors_correct": "Gayane Chilingaryan, Hovhannes Tamoyan, Ani Tevosyan, Nelly Babayan, Lusine Khondkaryan, Karen Hambardzumyan, Zaven Navoyan, Hrant Khachatrian, Armen Aghajanyan",
+      "ref_verified_url": "https://arxiv.org/abs/2211.16349",
+      "matched_database": "ArXiv",
+      "ref_standard_format": "Gayane Chilingaryan, Hovhannes Tamoyan, Ani Tevosyan et al..",
+      "ref_corrected_plaintext": "Gayane Chilingaryan, Hovhannes Tamoyan, Ani Tevosyan, Nelly Babayan, Lusine Khondkaryan, Karen Hambardzumyan, Zaven Navoyan, Hrant Khachatrian, Armen Aghajanyan. (2022). \"BARTSmiles: Generative Masked Language Models for Molecular Representations\". In arXiv. https://arxiv.org/abs/2211.16349.\n\n% Citation key for BibTeX: @article{mixed057, ...}",
+      "ref_corrected_bibtex": "@article{mixed057,\n  author = {Gayane Chilingaryan and Hovhannes Tamoyan and Ani Tevosyan and Nelly Babayan and Lusine Khondkaryan and Karen Hambardzumyan and Zaven Navoyan and Hrant Khachatrian and Armen Aghajanyan},\n  title = {BARTSmiles: Generative Masked Language Models for Molecular Representations},\n  journal = {Journal of chemical information and modeling},\n  volume = {62},\n  pages = {1207--1213},\n  year = {2022},\n  url = {https://arxiv.org/abs/2211.16349}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nGayane Chilingaryan, Hovhannes Tamoyan, Ani Tevosyan, Nelly Babayan, Lusine Khondkaryan, Karen Hambardzumyan, Zaven Navoyan, Hrant Khachatrian, Armen Aghajanyan. (2022). \\textit{BARTSmiles: Generative Masked Language Models for Molecular Representations}. In \\textit{arXiv}. \\url{https://arxiv.org/abs/2211.16349}.",
+      "hallucination_assessment": {
+        "verdict": "LIKELY",
+        "explanation": "None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.",
+        "web_search": null,
+        "author_overlap": 0.0
+      }
+    },
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Ehrshot An ehr benchmark for response of circumboreal forest productivity to climate change",
+      "ref_authors_cited": "Bogdan Gliwa, Iwona Mochol, Maciej Biesek, Aleksander Wawer",
+      "ref_year_cited": 2018,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed058, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Ehrshot An ehr benchmark for response of circumboreal forest productivity to climate change",
+        "authors": [
+          "Bogdan Gliwa",
+          "Iwona Mochol",
+          "Maciej Biesek",
+          "Aleksander Wawer"
+        ],
+        "year": 2018,
+        "journal": "Nature",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed058",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed058, ...}",
+        "volume": "559",
+        "number": "",
+        "pages": "547--555"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_2",
+      "source_title": "Mixed 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Big data finance and financial markets",
+      "ref_authors_cited": "Itay Hubara, Yury Nahshan, Yair Hanani, Ron Banner, Daniel Soudry",
+      "ref_year_cited": 2017,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed059, ...}",
+      "original_reference": {
+        "title": "Big data finance and financial markets",
+        "authors": [
+          "Itay Hubara",
+          "Yury Nahshan",
+          "Yair Hanani",
+          "Ron Banner",
+          "Daniel Soudry"
+        ],
+        "year": 2017,
+        "journal": "Advances in Neural Information Processing Systems, 30",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed059",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed059, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_venue_correct": "Computational Social Sciences",
+      "ref_authors_correct": "Dehua Shen, Shu-Heng Chen",
+      "error_type": "multiple",
+      "error_details": "- Venue mismatch:\n       cited:  Neural Information Processing Systems, 30\n       actual: Computational Social Sciences\n- no matching authors:\n       cited:  Itay Hubara, Yury Nahshan, Yair Hanani, Ron Banner, Daniel Soudry\n       actual: Dehua Shen, Shu-Heng Chen",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Neural Information Processing Systems, 30\n       actual: Computational Social Sciences",
+          "ref_venue_correct": "Computational Social Sciences"
+        },
+        {
+          "error_type": "author",
+          "error_details": "no matching authors:\n       cited:  Itay Hubara, Yury Nahshan, Yair Hanani, Ron Banner, Daniel Soudry\n       actual: Dehua Shen, Shu-Heng Chen",
+          "ref_authors_correct": "Dehua Shen, Shu-Heng Chen"
+        }
+      ],
+      "ref_verified_url": "https://doi.org/10.1007/978-3-319-95465-3_12",
+      "matched_database": "CrossRef",
+      "ref_corrected_plaintext": "Dehua Shen, Shu-Heng Chen. (2018). \"Big Data Finance and Financial Markets\". In Computational Social Sciences. https://doi.org/10.1007/978-3-319-95465-3_12.\n\n% Citation key for BibTeX: @inproceedings{mixed059, ...}",
+      "ref_corrected_bibtex": "@inproceedings{mixed059,\n  author = {Dehua Shen and Shu-Heng Chen},\n  title = {Big Data Finance and Financial Markets},\n  booktitle = {Advances in Neural Information Processing Systems, 30},\n  year = {2018},\n  url = {https://doi.org/10.1007/978-3-319-95465-3_12}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nDehua Shen, Shu-Heng Chen. (2018). \\textit{Big Data Finance and Financial Markets}. In \\textit{Computational Social Sciences}. \\url{https://doi.org/10.1007/978-3-319-95465-3_12}.",
+      "hallucination_assessment": {
+        "verdict": "LIKELY",
+        "explanation": "None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.",
+        "web_search": null,
+        "author_overlap": 0.0
+      }
+    }
+  ]
+}

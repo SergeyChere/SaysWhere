@@ -1,0 +1,122 @@
+REFERENCE VERIFICATION ERRORS
+
+PAPER: Right 4
+Paper ID: local_right_4
+URL: file:///tmp/right_4.bib
+Authors: Unknown
+Year: 2026
+--------------------------------------------------------------------------------
+REFERENCE: Accurate post training quantization with small calibration sets
+Type: ❓ unverified
+Details: Paper not found on OpenReview
+
+RAW REFERENCE TEXT:
+@inproceedings{right084, ...}
+
+VERIFIED URL:
+  https://openreview.net/forum?id=lnA-U-4KiJ
+
+================================================================================
+REFERENCE: Language models are unsupervised multitask learners
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{right088, ...}
+
+================================================================================
+REFERENCE: Hyperbranched polymers Phase behavior and new applications in the field of chemical engineering
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Fluid Phase Equilibria
+       actual: ChemInform
+
+RAW REFERENCE TEXT:
+@article{right090, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1002/chin.200634270
+
+CORRECTED REFERENCE (Plain Text):
+Matthias Seiler. (2006). "Hyperbranched Polymers: Phase Behavior and New Applications in the Field of Chemical Engineering". In ChemInform. https://doi.org/10.1002/chin.200634270.
+
+% Citation key for BibTeX: @article{right090, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{right090,
+  author = {Matthias Seiler},
+  title = {Hyperbranched Polymers: Phase Behavior and New Applications in the Field of Chemical Engineering},
+  journal = {Fluid Phase Equilibria},
+  volume = {241},
+  pages = {1-2},
+  year = {2006},
+  url = {https://doi.org/10.1002/chin.200634270}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Matthias Seiler. (2006). \textit{Hyperbranched Polymers: Phase Behavior and New Applications in the Field of Chemical Engineering}. In \textit{ChemInform}. \url{https://doi.org/10.1002/chin.200634270}.
+
+================================================================================
+REFERENCE: Adversarial nli A new benchmark for natural language understanding
+Type: ❌ author
+Details: Author count mismatch: 1 cited vs 6 correct:
+       cited:  Yixin Nie
+       actual: Yixin Nie, Adina Williams, Emily Dinan, Mohit Bansal, Jason Weston, Douwe Kiela
+
+RAW REFERENCE TEXT:
+@inproceedings{right092, ...}
+
+VERIFIED URL:
+  https://doi.org/10.18653/v1/2020.acl-main.441
+
+CORRECTED REFERENCE (Plain Text):
+Yixin Nie, Adina Williams, Emily Dinan, Mohit Bansal, Jason Weston, Douwe Kiela. (2020). "Adversarial NLI: A New Benchmark for Natural Language Understanding". In Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics. https://doi.org/10.18653/v1/2020.acl-main.441.
+
+% Citation key for BibTeX: @inproceedings{right092, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{right092,
+  author = {Yixin Nie and Adina Williams and Emily Dinan and Mohit Bansal and Jason Weston and Douwe Kiela},
+  title = {Adversarial NLI: A New Benchmark for Natural Language Understanding},
+  booktitle = {ACL},
+  year = {2020},
+  url = {https://doi.org/10.18653/v1/2020.acl-main.441}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Yixin Nie, Adina Williams, Emily Dinan, Mohit Bansal, Jason Weston, Douwe Kiela. (2020). \textit{Adversarial NLI: A New Benchmark for Natural Language Understanding}. In \textit{Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics}. \url{https://doi.org/10.18653/v1/2020.acl-main.441}.
+
+================================================================================
+REFERENCE: A predictive maintenance model using recurrent neural networks
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  14th International Conference on Soft Computing Models in Industrial and Environmental Applications (SOCO
+       actual: Intelligent Systems and Computing
+
+RAW REFERENCE TEXT:
+@inproceedings{right099, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1007/978-3-030-20055-8_25
+
+CORRECTED REFERENCE (Plain Text):
+Alberto Rivas, Jesús M. Fraile, Pablo Chamoso, Alfonso González-Briones, Inés Sittón, Juan M. Corchado. (2020). "A Predictive Maintenance Model Using Recurrent Neural Networks". In Advances in Intelligent Systems and Computing. https://doi.org/10.1007/978-3-030-20055-8_25.
+
+% Citation key for BibTeX: @inproceedings{right099, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{right099,
+  author = {Alberto Rivas and Jesús M. Fraile and Pablo Chamoso and Alfonso González-Briones and Inés Sittón and Juan M. Corchado},
+  title = {A Predictive Maintenance Model Using Recurrent Neural Networks},
+  booktitle = {14th International Conference on Soft Computing Models in Industrial and Environmental Applications (SOCO},
+  year = {2020},
+  url = {https://doi.org/10.1007/978-3-030-20055-8_25}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Alberto Rivas, Jesús M. Fraile, Pablo Chamoso, Alfonso González-Briones, Inés Sittón, Juan M. Corchado. (2020). \textit{A Predictive Maintenance Model Using Recurrent Neural Networks}. In \textit{Advances in Intelligent Systems and Computing}. \url{https://doi.org/10.1007/978-3-030-20055-8_25}.
+
+================================================================================

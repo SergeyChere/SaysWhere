@@ -1,0 +1,190 @@
+  █████  ██████ ██████  █████ ██  ██ ██████  █████ ██  ██ ██████ █████ 
+  ██  ██ ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██  ██
+  █████  █████  █████  ██     ██████ █████  ██     ████   █████  █████ 
+  ██ ██  ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██ ██ 
+  ██  ██ ██████ ██      █████ ██  ██ ██████  █████ ██  ██ ██████ ██  ██
+
+  academic reference verification  +  AI-text detection   v3.1.27
+
+  academic-refchecker <input> [options]   ·   add --help for the full list
+
+  Check
+    --paper       one paper — ArXiv ID, URL, PDF, .tex, .bib, or text
+    --paper-list  many papers from a newline-delimited file
+    --openreview  fetch + scan an entire OpenReview venue
+
+  AI-text detection  · opt-in, advisory — never proof of misconduct
+    local         ○ desklib DeBERTa — offline & calibrated (download in Settings)
+    llm-judge     reuse your configured LLM provider (uncalibrated)
+    external      Pangram / GPTZero / AssetFeed — key + explicit consent
+
+  Output
+    --report-file structured report — json · jsonl · csv · text
+    --output-file human-readable error list
+
+  Environment
+    python 3.13.18  ·  Linux 7.0.0-1020-azure (x86_64)
+    runtime  ○ torch/onnx   ○ transformers   ○ llm sdks
+    sources  Semantic Scholar · OpenAlex · Crossref · DBLP · ACL Anthology · arXiv · OpenReview
+
+  ────────────────────────────────────────────────────────────────────────
+
+📄 Processing: Local Document misspelt_4.bib
+   Local File: misspelt_4.bib
+   file:///tmp/misspelt_4.bib
+2026-12-30 21:29:48,731 - INFO - Processing BibTeX file: /tmp/misspelt_4.bib
+   Bibliography extraction: .bib bibliography
+2026-12-30 21:30:11,951 - WARNING - CrossRef bibliographic search failed after 3 attempts
+2026-12-30 21:30:27,103 - WARNING - Failed to search CrossRef after 3 attempts
+[1/20] Chatgpt and consumers Benefits pitfalus and future reserach agena
+       Juitin Paul, Akio Ueno, Charlse Densis
+       International Journal of Consumer Studies
+       2023
+
+      ❓ Could not verify: Chatgpt and consumers Benefits pitfalus and future reserach agena
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[2/20] Targeted therapies a new gneeration of canecr treatmens
+       Daid E Geober
+       American family physician
+       2008
+
+      ❓ Could not verify: Targeted therapies a new gneeration of canecr treatmens
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[3/20] Mmic iii a freely accessible critcal care database
+       Alistiar EW Joenson, Tom J Polalrd, Lu Shen, Li-wei H Lehmln, Mengling Feng, Mohammad Ghassemi, Benjamin Moody, Peter Szolovits, Leo Anthony Celi, Roger G Mark
+       Scientific data
+       2016
+
+      ❓ Could not verify: Mmic iii a freely accessible critcal care database
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+2026-12-30 21:32:09,727 - WARNING - Failed to search CrossRef after 3 attempts
+[4/20] SAsSum cropus A human annotated diaolgue dataset for abstractive summarization
+       Bodgan Glila, Iwna Mohcol, Maciej Biesek, Aleksander Wawer
+       Proceedings of the 2nd Workshop on New Frontiers in Summarization
+       2019
+
+       The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+      ❓ Could not verify: SAsSum cropus A human annotated diaolgue dataset for abstractive summarization
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+[5/20] Accuraet post training quatization with small calibration sets
+       Itay Hbara, Yury Nashhan, Yair Hannai, Ron Bannr, Daniel Soudry
+       International Conference on Machine Learning, pp. 4466-4475
+       2021
+
+      ❓ Could not verify: Accuraet post training quatization with small calibration sets
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[6/20] A unifide view of piecewise linear neurla ntework verification
+       Rudy Brnel, Ioker Turkalsan, Phiilp Torr, Pushmeet Kohli, M. Pawan Kumar
+       Advances in Neural Information Processing Systems (NeurIPS
+       2018
+
+      ❓ Could not verify: A unifide view of piecewise linear neurla ntework verification
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[7/20] Gated stacked target relatde autoentoder A novel deep feature extraction and layerwise ensemble method for industrial soft sensor aplpication
+       Qlugang Sun, Zhiiang Ge
+       IEEE Transactions on Cybernetics
+       2021
+
+      ❓ Could not verify: Gated stacked target relatde autoentoder A novel deep feature extraction and layerwise ensemble method for industrial soft sensor aplpication
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[8/20] Advancements and challenges in the application of arificial itnelligence in civil engineering a compehensive review
+       Shriknat M Hare
+       Asian Journal of Civil Engineering
+       2024
+
+      ❓ Could not verify: Advancements and challenges in the application of arificial itnelligence in civil engineering a compehensive review
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[9/20] Language morels are unsupervisld multitask learnars
+       Alec Radfodr, Jrffrey Wu, Reton Cild
+       OpenAI blog
+       2019
+
+      ❓ Could not verify: Language morels are unsupervisld multitask learnars
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[10/20] Dutrs with collaborative hyirid atsignments training
+       Zuofan Zong, Guanlgu Song, Yu Liu
+       Proceedings of the IEEE/CVF international conference on computer vision, pp. 6748-6758
+       2023
+
+      ❓ Could not verify: Dutrs with collaborative hyirid atsignments training
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[11/20] Hyperbranched polymers Pahse beeavior and new applications in the fied of chemical engineering
+       Matahias Seieer
+       Fluid Phase Equilibria
+       2006
+
+      ❓ Could not verify: Hyperbranched polymers Pahse beeavior and new applications in the fied of chemical engineering
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[12/20] Mulimodal object detection by cannel switching and spatial attentin
+       Yue Cao, Jucnhi Bin, Jozsef Haari, Erik Basch, Zheng Liu
+       Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pp. 403-411
+       2023
+
+      ❓ Could not verify: Mulimodal object detection by cannel switching and spatial attentin
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[13/20] Adverstrial nli A new bencmark for naturtl language understanding
+       Yixin Nie
+       ACL
+       2020
+
+      ❓ Could not verify: Adverstrial nli A new bencmark for naturtl language understanding
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[14/20] Forgerysleuth Empowering multimdal large language models for image malipulation detection
+       Zhihoa Sun, Haoan Jiag, Haoarn Chen, Yixin Cao, Xipeng Qiu, Zuxuan Wu, Yu-Gang Jiang
+       Advances in Neural Information Processing Systems (NeurIPS
+       2025
+
+      ❓ Could not verify: Forgerysleuth Empowering multimdal large language models for image malipulation detection
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[15/20] A reviw of the digital twin technoolgy in the aec fm indestry
+       Haiadr Hsoamo Hosaom, Aksa Imrna, Juan Cardenas-Cartagena, Paul Ragnar Svennevig, Kjeld Svidt, Henrik Kofoed Nielsen
+       Advances in civil engineering
+       2022
+
+      ❓ Could not verify: A reviw of the digital twin technoolgy in the aec fm indestry
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[16/20] Xgobost A salable tree boostng system
+       T. Chen, C. Guestirn
+       Proceedings of KDD, pages 785-794
+       2016
+
+      ❓ Could not verify: Xgobost A salable tree boostng system
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[17/20] A contributon to the tseory of econmic growth
+       Rboert M. Solw
+       The Quarterly Journal of Economics
+       1956
+
+      ❓ Could not verify: A contributon to the tseory of econmic growth
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[18/20] Wovelets in bioinformatisc and computational beology state of art and perspectives
+       Petro Lio
+       Bioinformatics
+       2003
+
+      ❓ Could not verify: Wovelets in bioinformatisc and computational beology state of art and perspectives
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[19/20] Predicting reaction performance in c n cross couplnig using machine leasning
+       Derke T Ahnman, Jssús G Eutrada, Shishi Lin, Spencer D Dreher, Abigail G Doyle
+       Science
+       2018
+
+      ❓ Could not verify: Predicting reaction performance in c n cross couplnig using machine leasning
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[20/20] A preictive maintenance motel using reucrrent neural networks
+       Alberot Rivsa, Jeús M Fraole, Pablo Chamoso, Alfonso González-Briones, Inés Sittón, Juan M Corchado
+       14th International Conference on Soft Computing Models in Industrial and Environmental Applications (SOCO
+
+      ❓ Could not verify: A preictive maintenance motel using reucrrent neural networks
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+============================================================
+📋 SUMMARY
+============================================================
+📚 Total references processed: 20
+❓ Total unverified: 20
+🏅 Citation health: Fair — minor warnings / unverified
+
+💾 Detailed results saved to: /tmp/said/misspelt_4.txt

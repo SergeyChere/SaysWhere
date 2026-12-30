@@ -1,0 +1,872 @@
+{
+  "generated_at": "2026-12-30T20:12:43.245935Z",
+  "summary": {
+    "total_papers_processed": 1,
+    "total_references_processed": 20,
+    "total_errors_found": 3,
+    "total_warnings_found": 16,
+    "total_info_found": 0,
+    "total_unverified_refs": 1,
+    "records_written": 17,
+    "papers_with_records": 1,
+    "flagged_records": 0,
+    "flagged_papers": 0
+  },
+  "papers": [
+    {
+      "source_paper_id": "local_misplaced_0",
+      "source_title": "Misplaced 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_0.bib",
+      "total_records": 17,
+      "flagged_records": 0,
+      "max_flag_level": "none",
+      "error_type_counts": {
+        "venue": 12,
+        "multiple": 3,
+        "unverified": 1,
+        "year": 1
+      },
+      "reason_counts": {},
+      "has_flagged_records": false
+    }
+  ],
+  "records": [
+    {
+      "source_paper_id": "local_misplaced_0",
+      "source_title": "Misplaced 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Ewa splatting",
+      "ref_authors_cited": "Matthias Zwicker, Hanspeter Pfister, Jeroen Van Baar, Markus Gross",
+      "ref_year_cited": 2002,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced000, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Management accounting research\n       actual: IEEE Transactions on Visualization and Computer Graphics",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Management accounting research\n       actual: IEEE Transactions on Visualization and Computer Graphics",
+          "ref_venue_correct": "IEEE Transactions on Visualization and Computer Graphics"
+        }
+      ],
+      "original_reference": {
+        "title": "Ewa splatting",
+        "authors": [
+          "Matthias Zwicker",
+          "Hanspeter Pfister",
+          "Jeroen Van Baar",
+          "Markus Gross"
+        ],
+        "year": 2002,
+        "journal": "Management accounting research",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced000",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced000, ...}",
+        "volume": "13",
+        "number": "",
+        "pages": "299--321"
+      },
+      "ref_venue_correct": "IEEE Transactions on Visualization and Computer Graphics",
+      "ref_verified_url": "https://doi.org/10.1109/tvcg.2002.1021576",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "M. Zwicker, H. Pfister, J. van Baar, M. Gross. (2002). \"EWA splatting\". In IEEE Transactions on Visualization and Computer Graphics. https://doi.org/10.1109/tvcg.2002.1021576.\n\n% Citation key for BibTeX: @article{misplaced000, ...}",
+      "ref_corrected_bibtex": "@article{misplaced000,\n  author = {M. Zwicker and H. Pfister and J. van Baar and M. Gross},\n  title = {EWA splatting},\n  journal = {Management accounting research},\n  volume = {13},\n  pages = {299--321},\n  year = {2002},\n  url = {https://doi.org/10.1109/tvcg.2002.1021576}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nM. Zwicker, H. Pfister, J. van Baar, M. Gross. (2002). \\textit{EWA splatting}. In \\textit{IEEE Transactions on Visualization and Computer Graphics}. \\url{https://doi.org/10.1109/tvcg.2002.1021576}."
+    },
+    {
+      "source_paper_id": "local_misplaced_0",
+      "source_title": "Misplaced 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Guacamol benchmarking models for de novo molecular design",
+      "ref_authors_cited": "Nathan Brown, Marco Fiscato, Marwin HS Segler, Alain C Vaucher",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced001, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  IEEE Transactions on Big Data\n       actual: Journal of Chemical Information and Modeling",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  IEEE Transactions on Big Data\n       actual: Journal of Chemical Information and Modeling",
+          "ref_venue_correct": "Journal of Chemical Information and Modeling"
+        }
+      ],
+      "original_reference": {
+        "title": "Guacamol benchmarking models for de novo molecular design",
+        "authors": [
+          "Nathan Brown",
+          "Marco Fiscato",
+          "Marwin HS Segler",
+          "Alain C Vaucher"
+        ],
+        "year": 2019,
+        "journal": "IEEE Transactions on Big Data",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced001",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced001, ...}",
+        "volume": "7",
+        "number": "",
+        "pages": "535-547"
+      },
+      "ref_venue_correct": "Journal of Chemical Information and Modeling",
+      "ref_verified_url": "https://doi.org/10.1021/acs.jcim.8b00839",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Nathan Brown, Marco Fiscato, Marwin H.S. Segler, Alain C. Vaucher. (2019). \"GuacaMol: Benchmarking Models for de Novo Molecular Design\". In Journal of Chemical Information and Modeling. https://doi.org/10.1021/acs.jcim.8b00839.\n\n% Citation key for BibTeX: @article{misplaced001, ...}",
+      "ref_corrected_bibtex": "@article{misplaced001,\n  author = {Nathan Brown and Marco Fiscato and Marwin H.S. Segler and Alain C. Vaucher},\n  title = {GuacaMol: Benchmarking Models for de Novo Molecular Design},\n  journal = {IEEE Transactions on Big Data},\n  volume = {7},\n  pages = {535-547},\n  year = {2019},\n  url = {https://doi.org/10.1021/acs.jcim.8b00839}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nNathan Brown, Marco Fiscato, Marwin H.S. Segler, Alain C. Vaucher. (2019). \\textit{GuacaMol: Benchmarking Models for de Novo Molecular Design}. In \\textit{Journal of Chemical Information and Modeling}. \\url{https://doi.org/10.1021/acs.jcim.8b00839}."
+    },
+    {
+      "source_paper_id": "local_misplaced_0",
+      "source_title": "Misplaced 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Rnacentral 2021 secondary structure integration improved sequence search and new member databases",
+      "ref_authors_cited": "Unknown Author",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced002, ...}",
+      "original_reference": {
+        "title": "Rnacentral 2021 secondary structure integration improved sequence search and new member databases",
+        "authors": [
+          "Unknown Author"
+        ],
+        "year": 2021,
+        "journal": "IEEE Transactions on Cybernetics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced002",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced002, ...}",
+        "volume": "52",
+        "number": "",
+        "pages": "3457-3468"
+      },
+      "ref_venue_correct": "Nucleic Acids Research",
+      "ref_authors_correct": "RNAcentral Consortium, Blake A Sweeney, Anton I Petrov, Carlos E Ribas, Robert D Finn, Alex Bateman, Maciej Szymanski, Wojciech M Karlowski, Stefan E Seemann, Jan Gorodkin, Jamie J Cannone, Robin R Gutell, Simon Kay, Steven Marygold, Gil dos Santos, Adam Frankish, Jonathan M Mudge, Ruth Barshir, Simon Fishilevich, Patricia P Chan, Todd M Lowe, Ruth Seal, Elspeth Bruford, Simona Panni, Pablo Porras, Dimitra Karagkouni, Artemis G Hatzigeorgiou, Lina Ma, Zhang Zhang, Pieter-Jan Volders, Pieter Mestdagh, Sam Griffiths-Jones, Bastian Fromm, Kevin J Peterson, Ioanna Kalvari, Eric P Nawrocki, Anton S Petrov, Shuai Weng, Philia Bouchard-Bourelle, Michelle Scott, Lauren M Lui, David Hoksza, Ruth C Lovering, Barbara Kramarz, Prita Mani, Sridhar Ramachandran, Zasha Weinberg",
+      "error_type": "multiple",
+      "error_details": "- Venue mismatch:\n       cited:  IEEE Transactions on Cybernetics\n       actual: Nucleic Acids Research\n- no matching authors:\n       cited:  Unknown Author\n       actual: RNAcentral Consortium, Blake A Sweeney, Anton I Petrov, Carlos E Ribas, Robert D Finn, Alex Bateman, Maciej Szymanski, Wojciech M Karlowski, Stefan E Seemann, Jan Gorodkin, Jamie J Cannone, Robin R Gutell, Simon Kay, Steven Marygold, Gil dos Santos, Adam Frankish, Jonathan M Mudge, Ruth Barshir, Simon Fishilevich, Patricia P Chan, Todd M Lowe, Ruth Seal, Elspeth Bruford, Simona Panni, Pablo Porras, Dimitra Karagkouni, Artemis G Hatzigeorgiou, Lina Ma, Zhang Zhang, Pieter-Jan Volders, Pieter Mestdagh, Sam Griffiths-Jones, Bastian Fromm, Kevin J Peterson, Ioanna Kalvari, Eric P Nawrocki, Anton S Petrov, Shuai Weng, Philia Bouchard-Bourelle, Michelle Scott, Lauren M Lui, David Hoksza, Ruth C Lovering, Barbara Kramarz, Prita Mani, Sridhar Ramachandran, Zasha Weinberg",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  IEEE Transactions on Cybernetics\n       actual: Nucleic Acids Research",
+          "ref_venue_correct": "Nucleic Acids Research"
+        },
+        {
+          "error_type": "author",
+          "error_details": "no matching authors:\n       cited:  Unknown Author\n       actual: RNAcentral Consortium, Blake A Sweeney, Anton I Petrov, Carlos E Ribas, Robert D Finn, Alex Bateman, Maciej Szymanski, Wojciech M Karlowski, Stefan E Seemann, Jan Gorodkin, Jamie J Cannone, Robin R Gutell, Simon Kay, Steven Marygold, Gil dos Santos, Adam Frankish, Jonathan M Mudge, Ruth Barshir, Simon Fishilevich, Patricia P Chan, Todd M Lowe, Ruth Seal, Elspeth Bruford, Simona Panni, Pablo Porras, Dimitra Karagkouni, Artemis G Hatzigeorgiou, Lina Ma, Zhang Zhang, Pieter-Jan Volders, Pieter Mestdagh, Sam Griffiths-Jones, Bastian Fromm, Kevin J Peterson, Ioanna Kalvari, Eric P Nawrocki, Anton S Petrov, Shuai Weng, Philia Bouchard-Bourelle, Michelle Scott, Lauren M Lui, David Hoksza, Ruth C Lovering, Barbara Kramarz, Prita Mani, Sridhar Ramachandran, Zasha Weinberg",
+          "ref_authors_correct": "RNAcentral Consortium, Blake A Sweeney, Anton I Petrov, Carlos E Ribas, Robert D Finn, Alex Bateman, Maciej Szymanski, Wojciech M Karlowski, Stefan E Seemann, Jan Gorodkin, Jamie J Cannone, Robin R Gutell, Simon Kay, Steven Marygold, Gil dos Santos, Adam Frankish, Jonathan M Mudge, Ruth Barshir, Simon Fishilevich, Patricia P Chan, Todd M Lowe, Ruth Seal, Elspeth Bruford, Simona Panni, Pablo Porras, Dimitra Karagkouni, Artemis G Hatzigeorgiou, Lina Ma, Zhang Zhang, Pieter-Jan Volders, Pieter Mestdagh, Sam Griffiths-Jones, Bastian Fromm, Kevin J Peterson, Ioanna Kalvari, Eric P Nawrocki, Anton S Petrov, Shuai Weng, Philia Bouchard-Bourelle, Michelle Scott, Lauren M Lui, David Hoksza, Ruth C Lovering, Barbara Kramarz, Prita Mani, Sridhar Ramachandran, Zasha Weinberg"
+        }
+      ],
+      "ref_verified_url": "https://doi.org/10.1093/nar/gkaa921",
+      "matched_database": "CrossRef",
+      "ref_corrected_plaintext": "RNAcentral Consortium, Blake A Sweeney, Anton I Petrov, Carlos E Ribas, Robert D Finn, Alex Bateman, Maciej Szymanski, Wojciech M Karlowski, Stefan E Seemann, Jan Gorodkin, Jamie J Cannone, Robin R Gutell, Simon Kay, Steven Marygold, Gil dos Santos, Adam Frankish, Jonathan M Mudge, Ruth Barshir, Simon Fishilevich, Patricia P Chan, Todd M Lowe, Ruth Seal, Elspeth Bruford, Simona Panni, Pablo Porras, Dimitra Karagkouni, Artemis G Hatzigeorgiou, Lina Ma, Zhang Zhang, Pieter-Jan Volders, Pieter Mestdagh, Sam Griffiths-Jones, Bastian Fromm, Kevin J Peterson, Ioanna Kalvari, Eric P Nawrocki, Anton S Petrov, Shuai Weng, Philia Bouchard-Bourelle, Michelle Scott, Lauren M Lui, David Hoksza, Ruth C Lovering, Barbara Kramarz, Prita Mani, Sridhar Ramachandran, Zasha Weinberg. (2021). \"RNAcentral 2021: secondary structure integration, improved sequence search and new member databases\". In Nucleic Acids Research. https://doi.org/10.1093/nar/gkaa921.\n\n% Citation key for BibTeX: @article{misplaced002, ...}",
+      "ref_corrected_bibtex": "@article{misplaced002,\n  author = {RNAcentral Consortium and Blake A Sweeney and Anton I Petrov and Carlos E Ribas and Robert D Finn and Alex Bateman and Maciej Szymanski and Wojciech M Karlowski and Stefan E Seemann and Jan Gorodkin and Jamie J Cannone and Robin R Gutell and Simon Kay and Steven Marygold and Gil dos Santos and Adam Frankish and Jonathan M Mudge and Ruth Barshir and Simon Fishilevich and Patricia P Chan and Todd M Lowe and Ruth Seal and Elspeth Bruford and Simona Panni and Pablo Porras and Dimitra Karagkouni and Artemis G Hatzigeorgiou and Lina Ma and Zhang Zhang and Pieter-Jan Volders and Pieter Mestdagh and Sam Griffiths-Jones and Bastian Fromm and Kevin J Peterson and Ioanna Kalvari and Eric P Nawrocki and Anton S Petrov and Shuai Weng and Philia Bouchard-Bourelle and Michelle Scott and Lauren M Lui and David Hoksza and Ruth C Lovering and Barbara Kramarz and Prita Mani and Sridhar Ramachandran and Zasha Weinberg},\n  title = {RNAcentral 2021: secondary structure integration, improved sequence search and new member databases},\n  journal = {IEEE Transactions on Cybernetics},\n  volume = {52},\n  pages = {3457-3468},\n  year = {2021},\n  url = {https://doi.org/10.1093/nar/gkaa921}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nRNAcentral Consortium, Blake A Sweeney, Anton I Petrov, Carlos E Ribas, Robert D Finn, Alex Bateman, Maciej Szymanski, Wojciech M Karlowski, Stefan E Seemann, Jan Gorodkin, Jamie J Cannone, Robin R Gutell, Simon Kay, Steven Marygold, Gil dos Santos, Adam Frankish, Jonathan M Mudge, Ruth Barshir, Simon Fishilevich, Patricia P Chan, Todd M Lowe, Ruth Seal, Elspeth Bruford, Simona Panni, Pablo Porras, Dimitra Karagkouni, Artemis G Hatzigeorgiou, Lina Ma, Zhang Zhang, Pieter-Jan Volders, Pieter Mestdagh, Sam Griffiths-Jones, Bastian Fromm, Kevin J Peterson, Ioanna Kalvari, Eric P Nawrocki, Anton S Petrov, Shuai Weng, Philia Bouchard-Bourelle, Michelle Scott, Lauren M Lui, David Hoksza, Ruth C Lovering, Barbara Kramarz, Prita Mani, Sridhar Ramachandran, Zasha Weinberg. (2021). \\textit{RNAcentral 2021: secondary structure integration, improved sequence search and new member databases}. In \\textit{Nucleic Acids Research}. \\url{https://doi.org/10.1093/nar/gkaa921}."
+    },
+    {
+      "source_paper_id": "local_misplaced_0",
+      "source_title": "Misplaced 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Billion scale similarity search with gpus",
+      "ref_authors_cited": "Jeff Johnson, Matthijs Douze, Hervé Jégou",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced004, ...}",
+      "error_type": "year",
+      "error_details": "Year mismatch:\n       cited:  2019\n       actual: 2017",
+      "_original_errors": [
+        {
+          "warning_type": "year",
+          "warning_details": "Year mismatch:\n       cited:  2019\n       actual: 2017",
+          "ref_year_correct": 2017
+        }
+      ],
+      "original_reference": {
+        "title": "Billion scale similarity search with gpus",
+        "authors": [
+          "Jeff Johnson",
+          "Matthijs Douze",
+          "Hervé Jégou"
+        ],
+        "year": 2019,
+        "journal": "Nature Biotechnology",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced004",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced004, ...}",
+        "volume": "37",
+        "number": "",
+        "pages": "1482-1492"
+      },
+      "ref_year_correct": 2017,
+      "ref_verified_url": "https://arxiv.org/abs/1702.08734",
+      "matched_database": "ArXiv",
+      "ref_standard_format": "(2017)",
+      "ref_corrected_plaintext": "Jeff Johnson, Matthijs Douze, Hervé Jégou. (2017). \"Billion-scale similarity search with GPUs\". In arXiv. https://arxiv.org/abs/1702.08734.\n\n% Citation key for BibTeX: @article{misplaced004, ...}",
+      "ref_corrected_bibtex": "@article{misplaced004,\n  author = {Jeff Johnson and Matthijs Douze and Hervé Jégou},\n  title = {Billion-scale similarity search with GPUs},\n  journal = {Nature Biotechnology},\n  volume = {37},\n  pages = {1482-1492},\n  year = {2017},\n  url = {https://arxiv.org/abs/1702.08734}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nJeff Johnson, Matthijs Douze, Hervé Jégou. (2017). \\textit{Billion-scale similarity search with GPUs}. In \\textit{arXiv}. \\url{https://arxiv.org/abs/1702.08734}."
+    },
+    {
+      "source_paper_id": "local_misplaced_0",
+      "source_title": "Misplaced 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Visualizing structure and transitions in high dimensional biological data",
+      "ref_authors_cited": "Kevin R Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B Burkhardt, Wouter S Chen, Antonia van den Elzen, Matthew J Hirn, Ronald R Coifman, Natalia B Ivanova, Guy Wolf, Smita Krishnaswamy",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced005, ...}",
+      "original_reference": {
+        "title": "Visualizing structure and transitions in high dimensional biological data",
+        "authors": [
+          "Kevin R Moon",
+          "David van Dijk",
+          "Zheng Wang",
+          "Scott Gigante",
+          "Daniel B Burkhardt",
+          "Wouter S Chen",
+          "Antonia van den Elzen",
+          "Matthew J Hirn",
+          "Ronald R Coifman",
+          "Natalia B Ivanova",
+          "Guy Wolf",
+          "Smita Krishnaswamy"
+        ],
+        "year": 2019,
+        "journal": "OpenAI blog",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced005",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced005, ...}",
+        "volume": "1",
+        "number": "",
+        "pages": "9"
+      },
+      "ref_venue_correct": "Nature Biotechnology",
+      "ref_authors_correct": "Kevin R. Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B. Burkhardt, William S. Chen, Kristina Yim, Antonia van den Elzen, Matthew J. Hirn, Ronald R. Coifman, Natalia B. Ivanova, Guy Wolf, Smita Krishnaswamy",
+      "error_type": "multiple",
+      "error_details": "- Venue mismatch:\n       cited:  OpenAI blog\n       actual: Nature Biotechnology\n- Author count mismatch: 12 cited vs 13 correct:\n       cited:  Kevin R Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B Burkhardt, Wouter S Chen, Antonia van den Elzen, Matthew J Hirn, Ronald R Coifman, Natalia B Ivanova, Guy Wolf, Smita Krishnaswamy\n       actual: Kevin R. Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B. Burkhardt, William S. Chen, Kristina Yim, Antonia van den Elzen, Matthew J. Hirn, Ronald R. Coifman, Natalia B. Ivanova, Guy Wolf, Smita Krishnaswamy",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  OpenAI blog\n       actual: Nature Biotechnology",
+          "ref_venue_correct": "Nature Biotechnology"
+        },
+        {
+          "error_type": "author",
+          "error_details": "Author count mismatch: 12 cited vs 13 correct:\n       cited:  Kevin R Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B Burkhardt, Wouter S Chen, Antonia van den Elzen, Matthew J Hirn, Ronald R Coifman, Natalia B Ivanova, Guy Wolf, Smita Krishnaswamy\n       actual: Kevin R. Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B. Burkhardt, William S. Chen, Kristina Yim, Antonia van den Elzen, Matthew J. Hirn, Ronald R. Coifman, Natalia B. Ivanova, Guy Wolf, Smita Krishnaswamy",
+          "ref_authors_correct": "Kevin R. Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B. Burkhardt, William S. Chen, Kristina Yim, Antonia van den Elzen, Matthew J. Hirn, Ronald R. Coifman, Natalia B. Ivanova, Guy Wolf, Smita Krishnaswamy"
+        }
+      ],
+      "ref_verified_url": "https://doi.org/10.1038/s41587-019-0336-3",
+      "matched_database": "CrossRef",
+      "ref_corrected_plaintext": "Kevin R. Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B. Burkhardt, William S. Chen, Kristina Yim, Antonia van den Elzen, Matthew J. Hirn, Ronald R. Coifman, Natalia B. Ivanova, Guy Wolf, Smita Krishnaswamy. (2019). \"Visualizing structure and transitions in high-dimensional biological data\". In Nature Biotechnology. https://doi.org/10.1038/s41587-019-0336-3.\n\n% Citation key for BibTeX: @article{misplaced005, ...}",
+      "ref_corrected_bibtex": "@article{misplaced005,\n  author = {Kevin R. Moon and David van Dijk and Zheng Wang and Scott Gigante and Daniel B. Burkhardt and William S. Chen and Kristina Yim and Antonia van den Elzen and Matthew J. Hirn and Ronald R. Coifman and Natalia B. Ivanova and Guy Wolf and Smita Krishnaswamy},\n  title = {Visualizing structure and transitions in high-dimensional biological data},\n  journal = {OpenAI blog},\n  volume = {1},\n  pages = {9},\n  year = {2019},\n  url = {https://doi.org/10.1038/s41587-019-0336-3}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nKevin R. Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B. Burkhardt, William S. Chen, Kristina Yim, Antonia van den Elzen, Matthew J. Hirn, Ronald R. Coifman, Natalia B. Ivanova, Guy Wolf, Smita Krishnaswamy. (2019). \\textit{Visualizing structure and transitions in high-dimensional biological data}. In \\textit{Nature Biotechnology}. \\url{https://doi.org/10.1038/s41587-019-0336-3}."
+    },
+    {
+      "source_paper_id": "local_misplaced_0",
+      "source_title": "Misplaced 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Chatgpt chemistry assistant for text mining and the prediction of mof synthesis",
+      "ref_authors_cited": "Zhiling Zheng, Oufan Zhang, Christian Borgs, Jennifer T Chayes, Omar M Yaghi",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced006, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Nature Machine Intelligence\n       actual: Journal of the American Chemical Society",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Nature Machine Intelligence\n       actual: Journal of the American Chemical Society",
+          "ref_venue_correct": "Journal of the American Chemical Society"
+        }
+      ],
+      "original_reference": {
+        "title": "Chatgpt chemistry assistant for text mining and the prediction of mof synthesis",
+        "authors": [
+          "Zhiling Zheng",
+          "Oufan Zhang",
+          "Christian Borgs",
+          "Jennifer T Chayes",
+          "Omar M Yaghi"
+        ],
+        "year": 2023,
+        "journal": "Nature Machine Intelligence",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced006",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced006, ...}",
+        "volume": "5",
+        "number": "",
+        "pages": "865-877"
+      },
+      "ref_venue_correct": "Journal of the American Chemical Society",
+      "ref_verified_url": "https://doi.org/10.1021/jacs.3c05819",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Zhiling Zheng, Oufan Zhang, Christian Borgs, Jennifer T. Chayes, Omar M. Yaghi. (2023). \"ChatGPT Chemistry Assistant for Text Mining and the Prediction of MOF Synthesis\". In Journal of the American Chemical Society. https://doi.org/10.1021/jacs.3c05819.\n\n% Citation key for BibTeX: @article{misplaced006, ...}",
+      "ref_corrected_bibtex": "@article{misplaced006,\n  author = {Zhiling Zheng and Oufan Zhang and Christian Borgs and Jennifer T. Chayes and Omar M. Yaghi},\n  title = {ChatGPT Chemistry Assistant for Text Mining and the Prediction of MOF Synthesis},\n  journal = {Nature Machine Intelligence},\n  volume = {5},\n  pages = {865-877},\n  year = {2023},\n  url = {https://doi.org/10.1021/jacs.3c05819}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nZhiling Zheng, Oufan Zhang, Christian Borgs, Jennifer T. Chayes, Omar M. Yaghi. (2023). \\textit{ChatGPT Chemistry Assistant for Text Mining and the Prediction of MOF Synthesis}. In \\textit{Journal of the American Chemical Society}. \\url{https://doi.org/10.1021/jacs.3c05819}."
+    },
+    {
+      "source_paper_id": "local_misplaced_0",
+      "source_title": "Misplaced 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Mimic iii a freely accessible critical care database",
+      "ref_authors_cited": "Alistair EW Johnson, Tom J Pollard, Lu Shen, Li-wei H Lehman, Mengling Feng, Mohammad Ghassemi, Benjamin Moody, Peter Szolovits, Leo Anthony Celi, Roger G Mark",
+      "ref_year_cited": 2016,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced008, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Archives of Disease in Childhood-Education and Practice\n       actual: Scientific Data",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Archives of Disease in Childhood-Education and Practice\n       actual: Scientific Data",
+          "ref_venue_correct": "Scientific Data"
+        }
+      ],
+      "original_reference": {
+        "title": "Mimic iii a freely accessible critical care database",
+        "authors": [
+          "Alistair EW Johnson",
+          "Tom J Pollard",
+          "Lu Shen",
+          "Li-wei H Lehman",
+          "Mengling Feng",
+          "Mohammad Ghassemi",
+          "Benjamin Moody",
+          "Peter Szolovits",
+          "Leo Anthony Celi",
+          "Roger G Mark"
+        ],
+        "year": 2016,
+        "journal": "Archives of Disease in Childhood-Education and Practice",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced008",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced008, ...}",
+        "volume": "101",
+        "number": "",
+        "pages": "213--215"
+      },
+      "ref_venue_correct": "Scientific Data",
+      "ref_verified_url": "https://doi.org/10.1038/sdata.2016.35",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Alistair E.W. Johnson, Tom J. Pollard, Lu Shen, Li-wei H. Lehman, Mengling Feng, Mohammad Ghassemi, Benjamin Moody, Peter Szolovits, Leo Anthony Celi, Roger G. Mark. (2016). \"MIMIC-III, a freely accessible critical care database\". In Scientific Data. https://doi.org/10.1038/sdata.2016.35.\n\n% Citation key for BibTeX: @article{misplaced008, ...}",
+      "ref_corrected_bibtex": "@article{misplaced008,\n  author = {Alistair E.W. Johnson and Tom J. Pollard and Lu Shen and Li-wei H. Lehman and Mengling Feng and Mohammad Ghassemi and Benjamin Moody and Peter Szolovits and Leo Anthony Celi and Roger G. Mark},\n  title = {MIMIC-III, a freely accessible critical care database},\n  journal = {Archives of Disease in Childhood-Education and Practice},\n  volume = {101},\n  pages = {213--215},\n  year = {2016},\n  url = {https://doi.org/10.1038/sdata.2016.35}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nAlistair E.W. Johnson, Tom J. Pollard, Lu Shen, Li-wei H. Lehman, Mengling Feng, Mohammad Ghassemi, Benjamin Moody, Peter Szolovits, Leo Anthony Celi, Roger G. Mark. (2016). \\textit{MIMIC-III, a freely accessible critical care database}. In \\textit{Scientific Data}. \\url{https://doi.org/10.1038/sdata.2016.35}."
+    },
+    {
+      "source_paper_id": "local_misplaced_0",
+      "source_title": "Misplaced 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Deep learning",
+      "ref_authors_cited": "Yann LeCun, Yoshua Bengio, Geoffrey Hinton",
+      "ref_year_cited": 2015,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced009, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Am. J. Biomed. Eng\n       actual: Nature",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Am. J. Biomed. Eng\n       actual: Nature",
+          "ref_venue_correct": "Nature"
+        }
+      ],
+      "original_reference": {
+        "title": "Deep learning",
+        "authors": [
+          "Yann LeCun",
+          "Yoshua Bengio",
+          "Geoffrey Hinton"
+        ],
+        "year": 2015,
+        "journal": "Am. J. Biomed. Eng",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced009",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced009, ...}",
+        "volume": "5",
+        "number": "",
+        "pages": "67--78"
+      },
+      "ref_venue_correct": "Nature",
+      "ref_verified_url": "https://doi.org/10.1038/nature14539",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Yann LeCun, Yoshua Bengio, Geoffrey Hinton. (2015). \"Deep learning\". In Nature. https://doi.org/10.1038/nature14539.\n\n% Citation key for BibTeX: @article{misplaced009, ...}",
+      "ref_corrected_bibtex": "@article{misplaced009,\n  author = {Yann LeCun and Yoshua Bengio and Geoffrey Hinton},\n  title = {Deep learning},\n  journal = {Am. J. Biomed. Eng},\n  volume = {5},\n  pages = {67--78},\n  year = {2015},\n  url = {https://doi.org/10.1038/nature14539}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nYann LeCun, Yoshua Bengio, Geoffrey Hinton. (2015). \\textit{Deep learning}. In \\textit{Nature}. \\url{https://doi.org/10.1038/nature14539}."
+    },
+    {
+      "source_paper_id": "local_misplaced_0",
+      "source_title": "Misplaced 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Gated stacked target related autoencoder A novel deep feature extraction and layerwise ensemble method for industrial soft sensor application",
+      "ref_authors_cited": "Qiugang Sun, Zhiqiang Ge",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced010, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Inf. Syst. Frontiers\n       actual: IEEE Transactions on Cybernetics",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Inf. Syst. Frontiers\n       actual: IEEE Transactions on Cybernetics",
+          "ref_venue_correct": "IEEE Transactions on Cybernetics"
+        }
+      ],
+      "original_reference": {
+        "title": "Gated stacked target related autoencoder A novel deep feature extraction and layerwise ensemble method for industrial soft sensor application",
+        "authors": [
+          "Qiugang Sun",
+          "Zhiqiang Ge"
+        ],
+        "year": 2021,
+        "journal": "Inf. Syst. Frontiers",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced010",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced010, ...}",
+        "volume": "26",
+        "number": "",
+        "pages": "857--874"
+      },
+      "ref_venue_correct": "IEEE Transactions on Cybernetics",
+      "ref_verified_url": "https://doi.org/10.1109/tcyb.2020.3010331",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Qingqiang Sun, Zhiqiang Ge. (2022). \"Gated Stacked Target-Related Autoencoder: A Novel Deep Feature Extraction and Layerwise Ensemble Method for Industrial Soft Sensor Application\". In IEEE Transactions on Cybernetics. https://doi.org/10.1109/tcyb.2020.3010331.\n\n% Citation key for BibTeX: @article{misplaced010, ...}",
+      "ref_corrected_bibtex": "@article{misplaced010,\n  author = {Qingqiang Sun and Zhiqiang Ge},\n  title = {Gated Stacked Target-Related Autoencoder: A Novel Deep Feature Extraction and Layerwise Ensemble Method for Industrial Soft Sensor Application},\n  journal = {Inf. Syst. Frontiers},\n  volume = {26},\n  pages = {857--874},\n  year = {2022},\n  url = {https://doi.org/10.1109/tcyb.2020.3010331}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nQingqiang Sun, Zhiqiang Ge. (2022). \\textit{Gated Stacked Target-Related Autoencoder: A Novel Deep Feature Extraction and Layerwise Ensemble Method for Industrial Soft Sensor Application}. In \\textit{IEEE Transactions on Cybernetics}. \\url{https://doi.org/10.1109/tcyb.2020.3010331}."
+    },
+    {
+      "source_paper_id": "local_misplaced_0",
+      "source_title": "Misplaced 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Advancements and challenges in the application of artificial intelligence in civil engineering a comprehensive review",
+      "ref_authors_cited": "Shrikant M Harle",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced011, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  neural information processing systems\n       actual: Asian Journal of Civil Engineering",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  neural information processing systems\n       actual: Asian Journal of Civil Engineering",
+          "ref_venue_correct": "Asian Journal of Civil Engineering"
+        }
+      ],
+      "original_reference": {
+        "title": "Advancements and challenges in the application of artificial intelligence in civil engineering a comprehensive review",
+        "authors": [
+          "Shrikant M Harle"
+        ],
+        "year": 2024,
+        "journal": "Advances in neural information processing systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced011",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced011, ...}",
+        "volume": "36",
+        "number": "",
+        "pages": "34892-34916"
+      },
+      "ref_venue_correct": "Asian Journal of Civil Engineering",
+      "ref_verified_url": "https://doi.org/10.1007/s42107-023-00760-9",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Shrikant M. Harle. (2024). \"Advancements and challenges in the application of artificial intelligence in civil engineering: a comprehensive review\". In Asian Journal of Civil Engineering. https://doi.org/10.1007/s42107-023-00760-9.\n\n% Citation key for BibTeX: @article{misplaced011, ...}",
+      "ref_corrected_bibtex": "@article{misplaced011,\n  author = {Shrikant M. Harle},\n  title = {Advancements and challenges in the application of artificial intelligence in civil engineering: a comprehensive review},\n  journal = {Advances in neural information processing systems},\n  volume = {36},\n  pages = {34892-34916},\n  year = {2024},\n  url = {https://doi.org/10.1007/s42107-023-00760-9}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nShrikant M. Harle. (2024). \\textit{Advancements and challenges in the application of artificial intelligence in civil engineering: a comprehensive review}. In \\textit{Asian Journal of Civil Engineering}. \\url{https://doi.org/10.1007/s42107-023-00760-9}."
+    },
+    {
+      "source_paper_id": "local_misplaced_0",
+      "source_title": "Misplaced 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Language models are unsupervised multitask learners",
+      "ref_authors_cited": "Alec Radford, Jeffrey Wu, Rewon Child",
+      "ref_year_cited": null,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misplaced012, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Language models are unsupervised multitask learners",
+        "authors": [
+          "Alec Radford",
+          "Jeffrey Wu",
+          "Rewon Child"
+        ],
+        "year": null,
+        "journal": "Proceedings of the National Academy of Sciences, 116(31):15344-15349",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced012",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misplaced012, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misplaced_0",
+      "source_title": "Misplaced 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Hyperbranched polymers Phase behavior and new applications in the field of chemical engineering",
+      "ref_authors_cited": "Matthias Seiler",
+      "ref_year_cited": 2006,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced014, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Progress in nuclear magnetic resonance spectroscopy\n       actual: ChemInform",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Progress in nuclear magnetic resonance spectroscopy\n       actual: ChemInform",
+          "ref_venue_correct": "ChemInform"
+        }
+      ],
+      "original_reference": {
+        "title": "Hyperbranched polymers Phase behavior and new applications in the field of chemical engineering",
+        "authors": [
+          "Matthias Seiler"
+        ],
+        "year": 2006,
+        "journal": "Progress in nuclear magnetic resonance spectroscopy",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced014",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced014, ...}",
+        "volume": "48",
+        "number": "",
+        "pages": "47--62"
+      },
+      "ref_venue_correct": "ChemInform",
+      "ref_verified_url": "https://doi.org/10.1002/chin.200634270",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Matthias Seiler. (2006). \"Hyperbranched Polymers: Phase Behavior and New Applications in the Field of Chemical Engineering\". In ChemInform. https://doi.org/10.1002/chin.200634270.\n\n% Citation key for BibTeX: @article{misplaced014, ...}",
+      "ref_corrected_bibtex": "@article{misplaced014,\n  author = {Matthias Seiler},\n  title = {Hyperbranched Polymers: Phase Behavior and New Applications in the Field of Chemical Engineering},\n  journal = {Progress in nuclear magnetic resonance spectroscopy},\n  volume = {48},\n  pages = {47--62},\n  year = {2006},\n  url = {https://doi.org/10.1002/chin.200634270}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nMatthias Seiler. (2006). \\textit{Hyperbranched Polymers: Phase Behavior and New Applications in the Field of Chemical Engineering}. In \\textit{ChemInform}. \\url{https://doi.org/10.1002/chin.200634270}."
+    },
+    {
+      "source_paper_id": "local_misplaced_0",
+      "source_title": "Misplaced 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "A contribution to the theory of economic growth",
+      "ref_authors_cited": "Robert M. Solow",
+      "ref_year_cited": 1956,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced015, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Microbiology\n       actual: Quarterly Journal of Economics",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Microbiology\n       actual: Quarterly Journal of Economics",
+          "ref_venue_correct": "The Quarterly Journal of Economics"
+        }
+      ],
+      "original_reference": {
+        "title": "A contribution to the theory of economic growth",
+        "authors": [
+          "Robert M. Solow"
+        ],
+        "year": 1956,
+        "journal": "Microbiology",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced015",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced015, ...}",
+        "volume": "14",
+        "number": "",
+        "pages": "601--622"
+      },
+      "ref_venue_correct": "The Quarterly Journal of Economics",
+      "ref_verified_url": "https://doi.org/10.2307/1884513",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Robert M. Solow. (1956). \"A Contribution to the Theory of Economic Growth\". In The Quarterly Journal of Economics. https://doi.org/10.2307/1884513.\n\n% Citation key for BibTeX: @article{misplaced015, ...}",
+      "ref_corrected_bibtex": "@article{misplaced015,\n  author = {Robert M. Solow},\n  title = {A Contribution to the Theory of Economic Growth},\n  journal = {Microbiology},\n  volume = {14},\n  pages = {601--622},\n  year = {1956},\n  url = {https://doi.org/10.2307/1884513}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nRobert M. Solow. (1956). \\textit{A Contribution to the Theory of Economic Growth}. In \\textit{The Quarterly Journal of Economics}. \\url{https://doi.org/10.2307/1884513}."
+    },
+    {
+      "source_paper_id": "local_misplaced_0",
+      "source_title": "Misplaced 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Wavelets in bioinformatics and computational biology state of art and perspectives",
+      "ref_authors_cited": "Pietro Lio",
+      "ref_year_cited": 2003,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced016, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Journal of machine learning research\n       actual: Bioinformatics",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Journal of machine learning research\n       actual: Bioinformatics",
+          "ref_venue_correct": "Bioinformatics"
+        }
+      ],
+      "original_reference": {
+        "title": "Wavelets in bioinformatics and computational biology state of art and perspectives",
+        "authors": [
+          "Pietro Lio"
+        ],
+        "year": 2003,
+        "journal": "Journal of machine learning research",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced016",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced016, ...}",
+        "volume": "3",
+        "number": "",
+        "pages": "1137--1155"
+      },
+      "ref_venue_correct": "Bioinformatics",
+      "ref_verified_url": "https://doi.org/10.1093/bioinformatics/19.1.2",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Pietro Liò. (2003). \"Wavelets in bioinformatics and computational biology:\nstate of art and perspectives\". In Bioinformatics. https://doi.org/10.1093/bioinformatics/19.1.2.\n\n% Citation key for BibTeX: @article{misplaced016, ...}",
+      "ref_corrected_bibtex": "@article{misplaced016,\n  author = {Pietro Liò},\n  title = {Wavelets in bioinformatics and computational biology:\nstate of art and perspectives},\n  journal = {Journal of machine learning research},\n  volume = {3},\n  pages = {1137--1155},\n  year = {2003},\n  url = {https://doi.org/10.1093/bioinformatics/19.1.2}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nPietro Liò. (2003). \\textit{Wavelets in bioinformatics and computational biology:\nstate of art and perspectives}. In \\textit{Bioinformatics}. \\url{https://doi.org/10.1093/bioinformatics/19.1.2}."
+    },
+    {
+      "source_paper_id": "local_misplaced_0",
+      "source_title": "Misplaced 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Predicting reaction performance in c n cross coupling using machine learning",
+      "ref_authors_cited": "Derek T Ahneman, Jesús G Estrada, Shishi Lin, Spencer D Dreher, Abigail G Doyle",
+      "ref_year_cited": 2018,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced017, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Intelligent Transportation Systems Magazine\n       actual: Science",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Intelligent Transportation Systems Magazine\n       actual: Science",
+          "ref_venue_correct": "Science"
+        }
+      ],
+      "original_reference": {
+        "title": "Predicting reaction performance in c n cross coupling using machine learning",
+        "authors": [
+          "Derek T Ahneman",
+          "Jesús G Estrada",
+          "Shishi Lin",
+          "Spencer D Dreher",
+          "Abigail G Doyle"
+        ],
+        "year": 2018,
+        "journal": "IEEE Intelligent Transportation Systems Magazine",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced017",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced017, ...}",
+        "volume": "10",
+        "number": "",
+        "pages": "93--109"
+      },
+      "ref_venue_correct": "Science",
+      "ref_verified_url": "https://doi.org/10.1126/science.aar5169",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Derek T. Ahneman, Jesús G. Estrada, Shishi Lin, Spencer D. Dreher, Abigail G. Doyle. (2018). \"Predicting reaction performance in C–N cross-coupling using machine learning\". In Science. https://doi.org/10.1126/science.aar5169.\n\n% Citation key for BibTeX: @article{misplaced017, ...}",
+      "ref_corrected_bibtex": "@article{misplaced017,\n  author = {Derek T. Ahneman and Jesús G. Estrada and Shishi Lin and Spencer D. Dreher and Abigail G. Doyle},\n  title = {Predicting reaction performance in C–N cross-coupling using machine learning},\n  journal = {IEEE Intelligent Transportation Systems Magazine},\n  volume = {10},\n  pages = {93--109},\n  year = {2018},\n  url = {https://doi.org/10.1126/science.aar5169}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nDerek T. Ahneman, Jesús G. Estrada, Shishi Lin, Spencer D. Dreher, Abigail G. Doyle. (2018). \\textit{Predicting reaction performance in C–N cross-coupling using machine learning}. In \\textit{Science}. \\url{https://doi.org/10.1126/science.aar5169}."
+    },
+    {
+      "source_paper_id": "local_misplaced_0",
+      "source_title": "Misplaced 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Financial accounting information and corporate governance",
+      "ref_authors_cited": "Robert M Bushman, Abbie J Smith",
+      "ref_year_cited": 2001,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced018, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  AIChE Journal\n       actual: Journal of Accounting and Economics",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  AIChE Journal\n       actual: Journal of Accounting and Economics",
+          "ref_venue_correct": "Journal of Accounting and Economics"
+        }
+      ],
+      "original_reference": {
+        "title": "Financial accounting information and corporate governance",
+        "authors": [
+          "Robert M Bushman",
+          "Abbie J Smith"
+        ],
+        "year": 2001,
+        "journal": "AIChE Journal",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced018",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced018, ...}",
+        "volume": "47",
+        "number": "",
+        "pages": "514--518"
+      },
+      "ref_venue_correct": "Journal of Accounting and Economics",
+      "ref_verified_url": "https://doi.org/10.1016/s0165-4101(01)00027-1",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Robert M. Bushman, Abbie J. Smith. (2001). \"Financial accounting information and corporate governance\". In Journal of Accounting and Economics. https://doi.org/10.1016/s0165-4101(01)00027-1.\n\n% Citation key for BibTeX: @article{misplaced018, ...}",
+      "ref_corrected_bibtex": "@article{misplaced018,\n  author = {Robert M. Bushman and Abbie J. Smith},\n  title = {Financial accounting information and corporate governance},\n  journal = {AIChE Journal},\n  volume = {47},\n  pages = {514--518},\n  year = {2001},\n  url = {https://doi.org/10.1016/s0165-4101(01)00027-1}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nRobert M. Bushman, Abbie J. Smith. (2001). \\textit{Financial accounting information and corporate governance}. In \\textit{Journal of Accounting and Economics}. \\url{https://doi.org/10.1016/s0165-4101(01)00027-1}."
+    },
+    {
+      "source_paper_id": "local_misplaced_0",
+      "source_title": "Misplaced 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Learning data driven discretizations for partial differential equations",
+      "ref_authors_cited": "Bar-Sinai, Y",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced019, ...}",
+      "original_reference": {
+        "title": "Learning data driven discretizations for partial differential equations",
+        "authors": [
+          "Bar-Sinai, Y"
+        ],
+        "year": 2019,
+        "journal": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced019",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced019, ...}",
+        "volume": "41",
+        "number": "",
+        "pages": "423-443"
+      },
+      "ref_venue_correct": "Proceedings of the National Academy of Sciences",
+      "ref_authors_correct": "Yohai Bar-Sinai, Stephan Hoyer, Jason Hickey, Michael P. Brenner",
+      "error_type": "multiple",
+      "error_details": "- Venue mismatch:\n       cited:  IEEE Transactions on Pattern Analysis and Machine Intelligence\n       actual: National Academy of Sciences\n- Author count mismatch: 1 cited vs 4 correct:\n       cited:  Y Bar-Sinai\n       actual: Yohai Bar-Sinai, Stephan Hoyer, Jason Hickey, Michael P. Brenner",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  IEEE Transactions on Pattern Analysis and Machine Intelligence\n       actual: National Academy of Sciences",
+          "ref_venue_correct": "Proceedings of the National Academy of Sciences"
+        },
+        {
+          "error_type": "author",
+          "error_details": "Author count mismatch: 1 cited vs 4 correct:\n       cited:  Y Bar-Sinai\n       actual: Yohai Bar-Sinai, Stephan Hoyer, Jason Hickey, Michael P. Brenner",
+          "ref_authors_correct": "Yohai Bar-Sinai, Stephan Hoyer, Jason Hickey, Michael P. Brenner"
+        }
+      ],
+      "ref_verified_url": "https://doi.org/10.1073/pnas.1814058116",
+      "matched_database": "CrossRef",
+      "ref_corrected_plaintext": "Yohai Bar-Sinai, Stephan Hoyer, Jason Hickey, Michael P. Brenner. (2019). \"Learning data-driven discretizations for partial differential equations\". In Proceedings of the National Academy of Sciences. https://doi.org/10.1073/pnas.1814058116.\n\n% Citation key for BibTeX: @article{misplaced019, ...}",
+      "ref_corrected_bibtex": "@article{misplaced019,\n  author = {Yohai Bar-Sinai and Stephan Hoyer and Jason Hickey and Michael P. Brenner},\n  title = {Learning data-driven discretizations for partial differential equations},\n  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},\n  volume = {41},\n  pages = {423-443},\n  year = {2019},\n  url = {https://doi.org/10.1073/pnas.1814058116}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nYohai Bar-Sinai, Stephan Hoyer, Jason Hickey, Michael P. Brenner. (2019). \\textit{Learning data-driven discretizations for partial differential equations}. In \\textit{Proceedings of the National Academy of Sciences}. \\url{https://doi.org/10.1073/pnas.1814058116}."
+    }
+  ]
+}

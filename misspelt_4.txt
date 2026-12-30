@@ -1,0 +1,168 @@
+REFERENCE VERIFICATION ERRORS
+
+PAPER: Misspelt 4
+Paper ID: local_misspelt_4
+URL: file:///tmp/misspelt_4.bib
+Authors: Unknown
+Year: 2026
+--------------------------------------------------------------------------------
+REFERENCE: Chatgpt and consumers Benefits pitfalus and future reserach agena
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misspelt080, ...}
+
+================================================================================
+REFERENCE: Targeted therapies a new gneeration of canecr treatmens
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{misspelt081, ...}
+
+================================================================================
+REFERENCE: Mmic iii a freely accessible critcal care database
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{misspelt082, ...}
+
+================================================================================
+REFERENCE: SAsSum cropus A human annotated diaolgue dataset for abstractive summarization
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misspelt083, ...}
+
+================================================================================
+REFERENCE: Accuraet post training quatization with small calibration sets
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misspelt084, ...}
+
+================================================================================
+REFERENCE: A unifide view of piecewise linear neurla ntework verification
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misspelt085, ...}
+
+================================================================================
+REFERENCE: Gated stacked target relatde autoentoder A novel deep feature extraction and layerwise ensemble method for industrial soft sensor aplpication
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{misspelt086, ...}
+
+================================================================================
+REFERENCE: Advancements and challenges in the application of arificial itnelligence in civil engineering a compehensive review
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{misspelt087, ...}
+
+================================================================================
+REFERENCE: Language morels are unsupervisld multitask learnars
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{misspelt088, ...}
+
+================================================================================
+REFERENCE: Dutrs with collaborative hyirid atsignments training
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misspelt089, ...}
+
+================================================================================
+REFERENCE: Hyperbranched polymers Pahse beeavior and new applications in the fied of chemical engineering
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{misspelt090, ...}
+
+================================================================================
+REFERENCE: Mulimodal object detection by cannel switching and spatial attentin
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misspelt091, ...}
+
+================================================================================
+REFERENCE: Adverstrial nli A new bencmark for naturtl language understanding
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misspelt092, ...}
+
+================================================================================
+REFERENCE: Forgerysleuth Empowering multimdal large language models for image malipulation detection
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misspelt093, ...}
+
+================================================================================
+REFERENCE: A reviw of the digital twin technoolgy in the aec fm indestry
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{misspelt094, ...}
+
+================================================================================
+REFERENCE: Xgobost A salable tree boostng system
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misspelt095, ...}
+
+================================================================================
+REFERENCE: A contributon to the tseory of econmic growth
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{misspelt096, ...}
+
+================================================================================
+REFERENCE: Wovelets in bioinformatisc and computational beology state of art and perspectives
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{misspelt097, ...}
+
+================================================================================
+REFERENCE: Predicting reaction performance in c n cross couplnig using machine leasning
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{misspelt098, ...}
+
+================================================================================
+REFERENCE: A preictive maintenance motel using reucrrent neural networks
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misspelt099, ...}
+
+================================================================================

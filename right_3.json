@@ -1,0 +1,389 @@
+{
+  "generated_at": "2026-12-30T20:07:11.076752Z",
+  "summary": {
+    "total_papers_processed": 1,
+    "total_references_processed": 20,
+    "total_errors_found": 2,
+    "total_warnings_found": 5,
+    "total_info_found": 0,
+    "total_unverified_refs": 0,
+    "records_written": 7,
+    "papers_with_records": 1,
+    "flagged_records": 0,
+    "flagged_papers": 0
+  },
+  "papers": [
+    {
+      "source_paper_id": "local_right_3",
+      "source_title": "Right 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_3.bib",
+      "total_records": 7,
+      "flagged_records": 0,
+      "max_flag_level": "none",
+      "error_type_counts": {
+        "venue": 3,
+        "author": 2,
+        "year": 2
+      },
+      "reason_counts": {},
+      "has_flagged_records": false
+    }
+  ],
+  "records": [
+    {
+      "source_paper_id": "local_right_3",
+      "source_title": "Right 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Large language models for software engineering Survey and open problems",
+      "ref_authors_cited": "Angela Fan, Beliz Gokkaya, Mark Harman, Mitya Lyubarskiy, Shubho Sengupta, Shin Yoo, Jie M Zhang",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right065, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  In\n       actual: International Conference on Software Engineering: Future of Software Engineering (ICSE-FoSE)",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  In\n       actual: International Conference on Software Engineering: Future of Software Engineering (ICSE-FoSE)",
+          "ref_venue_correct": "2023 IEEE/ACM International Conference on Software Engineering: Future of Software Engineering (ICSE-FoSE)"
+        }
+      ],
+      "original_reference": {
+        "title": "Large language models for software engineering Survey and open problems",
+        "authors": [
+          "Angela Fan",
+          "Beliz Gokkaya",
+          "Mark Harman",
+          "Mitya Lyubarskiy",
+          "Shubho Sengupta",
+          "Shin Yoo",
+          "Jie M Zhang"
+        ],
+        "year": 2023,
+        "journal": "In",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right065",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right065, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_venue_correct": "2023 IEEE/ACM International Conference on Software Engineering: Future of Software Engineering (ICSE-FoSE)",
+      "ref_verified_url": "https://doi.org/10.1109/icse-fose59343.2023.00008",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Angela Fan, Beliz Gokkaya, Mark Harman, Mitya Lyubarskiy, Shubho Sengupta, Shin Yoo, Jie M. Zhang. (2023). \"Large Language Models for Software Engineering: Survey and Open Problems\". In 2023 IEEE/ACM International Conference on Software Engineering: Future of Software Engineering (ICSE-FoSE). https://doi.org/10.1109/icse-fose59343.2023.00008.\n\n% Citation key for BibTeX: @inproceedings{right065, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right065,\n  author = {Angela Fan and Beliz Gokkaya and Mark Harman and Mitya Lyubarskiy and Shubho Sengupta and Shin Yoo and Jie M. Zhang},\n  title = {Large Language Models for Software Engineering: Survey and Open Problems},\n  booktitle = {In},\n  year = {2023},\n  url = {https://doi.org/10.1109/icse-fose59343.2023.00008}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nAngela Fan, Beliz Gokkaya, Mark Harman, Mitya Lyubarskiy, Shubho Sengupta, Shin Yoo, Jie M. Zhang. (2023). \\textit{Large Language Models for Software Engineering: Survey and Open Problems}. In \\textit{2023 IEEE/ACM International Conference on Software Engineering: Future of Software Engineering (ICSE-FoSE)}. \\url{https://doi.org/10.1109/icse-fose59343.2023.00008}.",
+      "hallucination_assessment": {
+        "verdict": "UNLIKELY",
+        "explanation": "The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.",
+        "web_search": null
+      }
+    },
+    {
+      "source_paper_id": "local_right_3",
+      "source_title": "Right 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Towards deep learning models resistant to adversarial attacks",
+      "ref_authors_cited": "Aleksander Madry, Aleksandar Makelov, Ludwig Schmidt, Dimitris Tsipras, Adrian Vladu",
+      "ref_year_cited": 2018,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right068, ...}",
+      "error_type": "year",
+      "error_details": "Year mismatch:\n       cited:  2018\n       actual: 2017",
+      "_original_errors": [
+        {
+          "warning_type": "year",
+          "warning_details": "Year mismatch:\n       cited:  2018\n       actual: 2017",
+          "ref_year_correct": 2017
+        }
+      ],
+      "original_reference": {
+        "title": "Towards deep learning models resistant to adversarial attacks",
+        "authors": [
+          "Aleksander Madry",
+          "Aleksandar Makelov",
+          "Ludwig Schmidt",
+          "Dimitris Tsipras",
+          "Adrian Vladu"
+        ],
+        "year": 2018,
+        "journal": "International Conference on Learning Representations",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right068",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right068, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_year_correct": 2017,
+      "ref_verified_url": "https://arxiv.org/abs/1706.06083",
+      "matched_database": "ArXiv",
+      "ref_standard_format": "(2017)",
+      "ref_corrected_plaintext": "Aleksander Madry, Aleksandar Makelov, Ludwig Schmidt, Dimitris Tsipras, Adrian Vladu. (2017). \"Towards Deep Learning Models Resistant to Adversarial Attacks\". In arXiv. https://arxiv.org/abs/1706.06083.\n\n% Citation key for BibTeX: @inproceedings{right068, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right068,\n  author = {Aleksander Madry and Aleksandar Makelov and Ludwig Schmidt and Dimitris Tsipras and Adrian Vladu},\n  title = {Towards Deep Learning Models Resistant to Adversarial Attacks},\n  booktitle = {International Conference on Learning Representations},\n  year = {2017},\n  url = {https://arxiv.org/abs/1706.06083}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nAleksander Madry, Aleksandar Makelov, Ludwig Schmidt, Dimitris Tsipras, Adrian Vladu. (2017). \\textit{Towards Deep Learning Models Resistant to Adversarial Attacks}. In \\textit{arXiv}. \\url{https://arxiv.org/abs/1706.06083}."
+    },
+    {
+      "source_paper_id": "local_right_3",
+      "source_title": "Right 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Rnacentral 2021 secondary structure integration improved sequence search and new member databases",
+      "ref_authors_cited": "Unknown Author",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{right071, ...}",
+      "error_type": "author",
+      "error_details": "no matching authors:\n       cited:  Unknown Author\n       actual: RNAcentral Consortium, Blake A Sweeney, Anton I Petrov, Carlos E Ribas, Robert D Finn, Alex Bateman, Maciej Szymanski, Wojciech M Karlowski, Stefan E Seemann, Jan Gorodkin, Jamie J Cannone, Robin R Gutell, Simon Kay, Steven Marygold, Gil dos Santos, Adam Frankish, Jonathan M Mudge, Ruth Barshir, Simon Fishilevich, Patricia P Chan, Todd M Lowe, Ruth Seal, Elspeth Bruford, Simona Panni, Pablo Porras, Dimitra Karagkouni, Artemis G Hatzigeorgiou, Lina Ma, Zhang Zhang, Pieter-Jan Volders, Pieter Mestdagh, Sam Griffiths-Jones, Bastian Fromm, Kevin J Peterson, Ioanna Kalvari, Eric P Nawrocki, Anton S Petrov, Shuai Weng, Philia Bouchard-Bourelle, Michelle Scott, Lauren M Lui, David Hoksza, Ruth C Lovering, Barbara Kramarz, Prita Mani, Sridhar Ramachandran, Zasha Weinberg",
+      "_original_errors": [
+        {
+          "error_type": "author",
+          "error_details": "no matching authors:\n       cited:  Unknown Author\n       actual: RNAcentral Consortium, Blake A Sweeney, Anton I Petrov, Carlos E Ribas, Robert D Finn, Alex Bateman, Maciej Szymanski, Wojciech M Karlowski, Stefan E Seemann, Jan Gorodkin, Jamie J Cannone, Robin R Gutell, Simon Kay, Steven Marygold, Gil dos Santos, Adam Frankish, Jonathan M Mudge, Ruth Barshir, Simon Fishilevich, Patricia P Chan, Todd M Lowe, Ruth Seal, Elspeth Bruford, Simona Panni, Pablo Porras, Dimitra Karagkouni, Artemis G Hatzigeorgiou, Lina Ma, Zhang Zhang, Pieter-Jan Volders, Pieter Mestdagh, Sam Griffiths-Jones, Bastian Fromm, Kevin J Peterson, Ioanna Kalvari, Eric P Nawrocki, Anton S Petrov, Shuai Weng, Philia Bouchard-Bourelle, Michelle Scott, Lauren M Lui, David Hoksza, Ruth C Lovering, Barbara Kramarz, Prita Mani, Sridhar Ramachandran, Zasha Weinberg",
+          "ref_authors_correct": "RNAcentral Consortium, Blake A Sweeney, Anton I Petrov, Carlos E Ribas, Robert D Finn, Alex Bateman, Maciej Szymanski, Wojciech M Karlowski, Stefan E Seemann, Jan Gorodkin, Jamie J Cannone, Robin R Gutell, Simon Kay, Steven Marygold, Gil dos Santos, Adam Frankish, Jonathan M Mudge, Ruth Barshir, Simon Fishilevich, Patricia P Chan, Todd M Lowe, Ruth Seal, Elspeth Bruford, Simona Panni, Pablo Porras, Dimitra Karagkouni, Artemis G Hatzigeorgiou, Lina Ma, Zhang Zhang, Pieter-Jan Volders, Pieter Mestdagh, Sam Griffiths-Jones, Bastian Fromm, Kevin J Peterson, Ioanna Kalvari, Eric P Nawrocki, Anton S Petrov, Shuai Weng, Philia Bouchard-Bourelle, Michelle Scott, Lauren M Lui, David Hoksza, Ruth C Lovering, Barbara Kramarz, Prita Mani, Sridhar Ramachandran, Zasha Weinberg"
+        }
+      ],
+      "original_reference": {
+        "title": "Rnacentral 2021 secondary structure integration improved sequence search and new member databases",
+        "authors": [
+          "Unknown Author"
+        ],
+        "year": 2021,
+        "journal": "Nucleic acids research",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right071",
+        "bibtex_type": "article",
+        "raw_text": "@article{right071, ...}",
+        "volume": "49",
+        "number": "",
+        "pages": "212"
+      },
+      "ref_authors_correct": "RNAcentral Consortium, Blake A Sweeney, Anton I Petrov, Carlos E Ribas, Robert D Finn, Alex Bateman, Maciej Szymanski, Wojciech M Karlowski, Stefan E Seemann, Jan Gorodkin, Jamie J Cannone, Robin R Gutell, Simon Kay, Steven Marygold, Gil dos Santos, Adam Frankish, Jonathan M Mudge, Ruth Barshir, Simon Fishilevich, Patricia P Chan, Todd M Lowe, Ruth Seal, Elspeth Bruford, Simona Panni, Pablo Porras, Dimitra Karagkouni, Artemis G Hatzigeorgiou, Lina Ma, Zhang Zhang, Pieter-Jan Volders, Pieter Mestdagh, Sam Griffiths-Jones, Bastian Fromm, Kevin J Peterson, Ioanna Kalvari, Eric P Nawrocki, Anton S Petrov, Shuai Weng, Philia Bouchard-Bourelle, Michelle Scott, Lauren M Lui, David Hoksza, Ruth C Lovering, Barbara Kramarz, Prita Mani, Sridhar Ramachandran, Zasha Weinberg",
+      "ref_verified_url": "https://doi.org/10.1093/nar/gkaa921",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "RNAcentral Consortium, Blake A Sweeney, Anton I Petrov et al..",
+      "ref_corrected_plaintext": "RNAcentral Consortium, Blake A Sweeney, Anton I Petrov, Carlos E Ribas, Robert D Finn, Alex Bateman, Maciej Szymanski, Wojciech M Karlowski, Stefan E Seemann, Jan Gorodkin, Jamie J Cannone, Robin R Gutell, Simon Kay, Steven Marygold, Gil dos Santos, Adam Frankish, Jonathan M Mudge, Ruth Barshir, Simon Fishilevich, Patricia P Chan, Todd M Lowe, Ruth Seal, Elspeth Bruford, Simona Panni, Pablo Porras, Dimitra Karagkouni, Artemis G Hatzigeorgiou, Lina Ma, Zhang Zhang, Pieter-Jan Volders, Pieter Mestdagh, Sam Griffiths-Jones, Bastian Fromm, Kevin J Peterson, Ioanna Kalvari, Eric P Nawrocki, Anton S Petrov, Shuai Weng, Philia Bouchard-Bourelle, Michelle Scott, Lauren M Lui, David Hoksza, Ruth C Lovering, Barbara Kramarz, Prita Mani, Sridhar Ramachandran, Zasha Weinberg. (2021). \"RNAcentral 2021: secondary structure integration, improved sequence search and new member databases\". In Nucleic Acids Research. https://doi.org/10.1093/nar/gkaa921.\n\n% Citation key for BibTeX: @article{right071, ...}",
+      "ref_corrected_bibtex": "@article{right071,\n  author = {RNAcentral Consortium and Blake A Sweeney and Anton I Petrov and Carlos E Ribas and Robert D Finn and Alex Bateman and Maciej Szymanski and Wojciech M Karlowski and Stefan E Seemann and Jan Gorodkin and Jamie J Cannone and Robin R Gutell and Simon Kay and Steven Marygold and Gil dos Santos and Adam Frankish and Jonathan M Mudge and Ruth Barshir and Simon Fishilevich and Patricia P Chan and Todd M Lowe and Ruth Seal and Elspeth Bruford and Simona Panni and Pablo Porras and Dimitra Karagkouni and Artemis G Hatzigeorgiou and Lina Ma and Zhang Zhang and Pieter-Jan Volders and Pieter Mestdagh and Sam Griffiths-Jones and Bastian Fromm and Kevin J Peterson and Ioanna Kalvari and Eric P Nawrocki and Anton S Petrov and Shuai Weng and Philia Bouchard-Bourelle and Michelle Scott and Lauren M Lui and David Hoksza and Ruth C Lovering and Barbara Kramarz and Prita Mani and Sridhar Ramachandran and Zasha Weinberg},\n  title = {RNAcentral 2021: secondary structure integration, improved sequence search and new member databases},\n  journal = {Nucleic acids research},\n  volume = {49},\n  pages = {212},\n  year = {2021},\n  url = {https://doi.org/10.1093/nar/gkaa921}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nRNAcentral Consortium, Blake A Sweeney, Anton I Petrov, Carlos E Ribas, Robert D Finn, Alex Bateman, Maciej Szymanski, Wojciech M Karlowski, Stefan E Seemann, Jan Gorodkin, Jamie J Cannone, Robin R Gutell, Simon Kay, Steven Marygold, Gil dos Santos, Adam Frankish, Jonathan M Mudge, Ruth Barshir, Simon Fishilevich, Patricia P Chan, Todd M Lowe, Ruth Seal, Elspeth Bruford, Simona Panni, Pablo Porras, Dimitra Karagkouni, Artemis G Hatzigeorgiou, Lina Ma, Zhang Zhang, Pieter-Jan Volders, Pieter Mestdagh, Sam Griffiths-Jones, Bastian Fromm, Kevin J Peterson, Ioanna Kalvari, Eric P Nawrocki, Anton S Petrov, Shuai Weng, Philia Bouchard-Bourelle, Michelle Scott, Lauren M Lui, David Hoksza, Ruth C Lovering, Barbara Kramarz, Prita Mani, Sridhar Ramachandran, Zasha Weinberg. (2021). \\textit{RNAcentral 2021: secondary structure integration, improved sequence search and new member databases}. In \\textit{Nucleic Acids Research}. \\url{https://doi.org/10.1093/nar/gkaa921}."
+    },
+    {
+      "source_paper_id": "local_right_3",
+      "source_title": "Right 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Billion scale similarity search with gpus",
+      "ref_authors_cited": "Jeff Johnson, Matthijs Douze, Hervé Jégou",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{right073, ...}",
+      "error_type": "year",
+      "error_details": "Year mismatch:\n       cited:  2019\n       actual: 2017",
+      "_original_errors": [
+        {
+          "warning_type": "year",
+          "warning_details": "Year mismatch:\n       cited:  2019\n       actual: 2017",
+          "ref_year_correct": 2017
+        }
+      ],
+      "original_reference": {
+        "title": "Billion scale similarity search with gpus",
+        "authors": [
+          "Jeff Johnson",
+          "Matthijs Douze",
+          "Hervé Jégou"
+        ],
+        "year": 2019,
+        "journal": "IEEE Transactions on Big Data",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right073",
+        "bibtex_type": "article",
+        "raw_text": "@article{right073, ...}",
+        "volume": "7",
+        "number": "",
+        "pages": "535-547"
+      },
+      "ref_year_correct": 2017,
+      "ref_verified_url": "https://arxiv.org/abs/1702.08734",
+      "matched_database": "ArXiv",
+      "ref_standard_format": "(2017)",
+      "ref_corrected_plaintext": "Jeff Johnson, Matthijs Douze, Hervé Jégou. (2017). \"Billion-scale similarity search with GPUs\". In arXiv. https://arxiv.org/abs/1702.08734.\n\n% Citation key for BibTeX: @article{right073, ...}",
+      "ref_corrected_bibtex": "@article{right073,\n  author = {Jeff Johnson and Matthijs Douze and Hervé Jégou},\n  title = {Billion-scale similarity search with GPUs},\n  journal = {IEEE Transactions on Big Data},\n  volume = {7},\n  pages = {535-547},\n  year = {2017},\n  url = {https://arxiv.org/abs/1702.08734}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nJeff Johnson, Matthijs Douze, Hervé Jégou. (2017). \\textit{Billion-scale similarity search with GPUs}. In \\textit{arXiv}. \\url{https://arxiv.org/abs/1702.08734}."
+    },
+    {
+      "source_paper_id": "local_right_3",
+      "source_title": "Right 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Universal language model fine tuning for text classification",
+      "ref_authors_cited": "Jeremy Howard, Sebastian Ruder",
+      "ref_year_cited": 2018,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right074, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  ACL\n       actual: Annual Meeting of the Association for Computational Linguistics (",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  ACL\n       actual: Annual Meeting of the Association for Computational Linguistics (",
+          "ref_venue_correct": "Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)"
+        }
+      ],
+      "original_reference": {
+        "title": "Universal language model fine tuning for text classification",
+        "authors": [
+          "Jeremy Howard",
+          "Sebastian Ruder"
+        ],
+        "year": 2018,
+        "journal": "Proceedings of ACL, pp. 328-339",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right074",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right074, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_venue_correct": "Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)",
+      "ref_verified_url": "https://doi.org/10.18653/v1/p18-1031",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Jeremy Howard, Sebastian Ruder. (2018). \"Universal Language Model Fine-tuning for Text Classification\". In Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers). https://doi.org/10.18653/v1/p18-1031.\n\n% Citation key for BibTeX: @inproceedings{right074, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right074,\n  author = {Jeremy Howard and Sebastian Ruder},\n  title = {Universal Language Model Fine-tuning for Text Classification},\n  booktitle = {Proceedings of ACL, pp. 328-339},\n  year = {2018},\n  url = {https://doi.org/10.18653/v1/p18-1031}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nJeremy Howard, Sebastian Ruder. (2018). \\textit{Universal Language Model Fine-tuning for Text Classification}. In \\textit{Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)}. \\url{https://doi.org/10.18653/v1/p18-1031}."
+    },
+    {
+      "source_paper_id": "local_right_3",
+      "source_title": "Right 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "3d pose based feedback for physical exercises",
+      "ref_authors_cited": "Ziyi Zhao, Sena Kiciroglu, Hugues Vinzant, Yuan Cheng, Isinsu Katircioglu, Mathieu Salzmann, Pascal Fua",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right075, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Asian Conference on Computer Vision\n       actual: Lecture Notes in Computer Science",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Asian Conference on Computer Vision\n       actual: Lecture Notes in Computer Science",
+          "ref_venue_correct": "Lecture Notes in Computer Science"
+        }
+      ],
+      "original_reference": {
+        "title": "3d pose based feedback for physical exercises",
+        "authors": [
+          "Ziyi Zhao",
+          "Sena Kiciroglu",
+          "Hugues Vinzant",
+          "Yuan Cheng",
+          "Isinsu Katircioglu",
+          "Mathieu Salzmann",
+          "Pascal Fua"
+        ],
+        "year": 2022,
+        "journal": "Proceedings of the Asian Conference on Computer Vision, pp. 1316-1332",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right075",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right075, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_venue_correct": "Lecture Notes in Computer Science",
+      "ref_verified_url": "https://doi.org/10.1007/978-3-031-26316-3_12",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Ziyi Zhao, Sena Kiciroglu, Hugues Vinzant, Yuan Cheng, Isinsu Katircioglu, Mathieu Salzmann, Pascal Fua. (2023). \"3D Pose Based Feedback for Physical Exercises\". In Lecture Notes in Computer Science. https://doi.org/10.1007/978-3-031-26316-3_12.\n\n% Citation key for BibTeX: @inproceedings{right075, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right075,\n  author = {Ziyi Zhao and Sena Kiciroglu and Hugues Vinzant and Yuan Cheng and Isinsu Katircioglu and Mathieu Salzmann and Pascal Fua},\n  title = {3D Pose Based Feedback for Physical Exercises},\n  booktitle = {Proceedings of the Asian Conference on Computer Vision, pp. 1316-1332},\n  year = {2023},\n  url = {https://doi.org/10.1007/978-3-031-26316-3_12}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nZiyi Zhao, Sena Kiciroglu, Hugues Vinzant, Yuan Cheng, Isinsu Katircioglu, Mathieu Salzmann, Pascal Fua. (2023). \\textit{3D Pose Based Feedback for Physical Exercises}. In \\textit{Lecture Notes in Computer Science}. \\url{https://doi.org/10.1007/978-3-031-26316-3_12}."
+    },
+    {
+      "source_paper_id": "local_right_3",
+      "source_title": "Right 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Visualizing structure and transitions in high dimensional biological data",
+      "ref_authors_cited": "Kevin R Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B Burkhardt, Wouter S Chen, Antonia van den Elzen, Matthew J Hirn, Ronald R Coifman, Natalia B Ivanova, Guy Wolf, Smita Krishnaswamy",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{right076, ...}",
+      "error_type": "author",
+      "error_details": "Author count mismatch: 12 cited vs 13 correct:\n       cited:  Kevin R Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B Burkhardt, Wouter S Chen, Antonia van den Elzen, Matthew J Hirn, Ronald R Coifman, Natalia B Ivanova, Guy Wolf, Smita Krishnaswamy\n       actual: Kevin R. Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B. Burkhardt, William S. Chen, Kristina Yim, Antonia van den Elzen, Matthew J. Hirn, Ronald R. Coifman, Natalia B. Ivanova, Guy Wolf, Smita Krishnaswamy",
+      "_original_errors": [
+        {
+          "error_type": "author",
+          "error_details": "Author count mismatch: 12 cited vs 13 correct:\n       cited:  Kevin R Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B Burkhardt, Wouter S Chen, Antonia van den Elzen, Matthew J Hirn, Ronald R Coifman, Natalia B Ivanova, Guy Wolf, Smita Krishnaswamy\n       actual: Kevin R. Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B. Burkhardt, William S. Chen, Kristina Yim, Antonia van den Elzen, Matthew J. Hirn, Ronald R. Coifman, Natalia B. Ivanova, Guy Wolf, Smita Krishnaswamy",
+          "ref_authors_correct": "Kevin R. Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B. Burkhardt, William S. Chen, Kristina Yim, Antonia van den Elzen, Matthew J. Hirn, Ronald R. Coifman, Natalia B. Ivanova, Guy Wolf, Smita Krishnaswamy"
+        }
+      ],
+      "original_reference": {
+        "title": "Visualizing structure and transitions in high dimensional biological data",
+        "authors": [
+          "Kevin R Moon",
+          "David van Dijk",
+          "Zheng Wang",
+          "Scott Gigante",
+          "Daniel B Burkhardt",
+          "Wouter S Chen",
+          "Antonia van den Elzen",
+          "Matthew J Hirn",
+          "Ronald R Coifman",
+          "Natalia B Ivanova",
+          "Guy Wolf",
+          "Smita Krishnaswamy"
+        ],
+        "year": 2019,
+        "journal": "Nature Biotechnology",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right076",
+        "bibtex_type": "article",
+        "raw_text": "@article{right076, ...}",
+        "volume": "37",
+        "number": "",
+        "pages": "1482-1492"
+      },
+      "ref_authors_correct": "Kevin R. Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B. Burkhardt, William S. Chen, Kristina Yim, Antonia van den Elzen, Matthew J. Hirn, Ronald R. Coifman, Natalia B. Ivanova, Guy Wolf, Smita Krishnaswamy",
+      "ref_verified_url": "https://doi.org/10.1038/s41587-019-0336-3",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "Kevin R. Moon, David van Dijk, Zheng Wang et al..",
+      "ref_corrected_plaintext": "Kevin R. Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B. Burkhardt, William S. Chen, Kristina Yim, Antonia van den Elzen, Matthew J. Hirn, Ronald R. Coifman, Natalia B. Ivanova, Guy Wolf, Smita Krishnaswamy. (2019). \"Visualizing structure and transitions in high-dimensional biological data\". In Nature Biotechnology. https://doi.org/10.1038/s41587-019-0336-3.\n\n% Citation key for BibTeX: @article{right076, ...}",
+      "ref_corrected_bibtex": "@article{right076,\n  author = {Kevin R. Moon and David van Dijk and Zheng Wang and Scott Gigante and Daniel B. Burkhardt and William S. Chen and Kristina Yim and Antonia van den Elzen and Matthew J. Hirn and Ronald R. Coifman and Natalia B. Ivanova and Guy Wolf and Smita Krishnaswamy},\n  title = {Visualizing structure and transitions in high-dimensional biological data},\n  journal = {Nature Biotechnology},\n  volume = {37},\n  pages = {1482-1492},\n  year = {2019},\n  url = {https://doi.org/10.1038/s41587-019-0336-3}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nKevin R. Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B. Burkhardt, William S. Chen, Kristina Yim, Antonia van den Elzen, Matthew J. Hirn, Ronald R. Coifman, Natalia B. Ivanova, Guy Wolf, Smita Krishnaswamy. (2019). \\textit{Visualizing structure and transitions in high-dimensional biological data}. In \\textit{Nature Biotechnology}. \\url{https://doi.org/10.1038/s41587-019-0336-3}."
+    }
+  ]
+}

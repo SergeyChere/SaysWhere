@@ -1,0 +1,965 @@
+{
+  "generated_at": "2026-12-30T21:29:47.022628Z",
+  "summary": {
+    "total_papers_processed": 1,
+    "total_references_processed": 20,
+    "total_errors_found": 0,
+    "total_warnings_found": 0,
+    "total_info_found": 0,
+    "total_unverified_refs": 20,
+    "records_written": 20,
+    "papers_with_records": 1,
+    "flagged_records": 0,
+    "flagged_papers": 0
+  },
+  "papers": [
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "total_records": 20,
+      "flagged_records": 0,
+      "max_flag_level": "none",
+      "error_type_counts": {
+        "unverified": 20
+      },
+      "reason_counts": {},
+      "has_flagged_records": false
+    }
+  ],
+  "records": [
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Coarse grained moedls of protein folding toy models or predictiev toosl",
+      "ref_authors_cited": "Ceiclia Cleenti",
+      "ref_year_cited": 2008,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt060, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Coarse grained moedls of protein folding toy models or predictiev toosl",
+        "authors": [
+          "Ceiclia Cleenti"
+        ],
+        "year": 2008,
+        "journal": "Current opinion in structural biology",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt060",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt060, ...}",
+        "volume": "18",
+        "number": "",
+        "pages": "10-15"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Current best practices in sinlle cell rna seq analyssi a tutoial",
+      "ref_authors_cited": "Malte D Lecken, Fbian J Theos",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt061, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Current best practices in sinlle cell rna seq analyssi a tutoial",
+        "authors": [
+          "Malte D Lecken",
+          "Fbian J Theos"
+        ],
+        "year": 2019,
+        "journal": "Molecular Systems Biology",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt061",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt061, ...}",
+        "volume": "15",
+        "number": "",
+        "pages": "8746"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Timexer Emtowering transformers for time serees forecasting with exogenus variables",
+      "ref_authors_cited": "Yxuan Wang, Haisu Wu, Jiaxiagn Dong, Yong Liu, Yunzsong Qiu, Haoran Zhang, Jianmin Wang, Mingsheng Long",
+      "ref_year_cited": null,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt062, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Timexer Emtowering transformers for time serees forecasting with exogenus variables",
+        "authors": [
+          "Yxuan Wang",
+          "Haisu Wu",
+          "Jiaxiagn Dong",
+          "Yong Liu",
+          "Yunzsong Qiu",
+          "Haoran Zhang",
+          "Jianmin Wang",
+          "Mingsheng Long"
+        ],
+        "year": null,
+        "journal": "Advances in Neural Information Processing Systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt062",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt062, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Opendebateevidence A massive scale argument mniing and summarization daoaset",
+      "ref_authors_cited": "Aluen Rosh, Yrsuf Ssabazz, Arvind Balaji, Peter Zhang, Stefano Mezza, Markus Zhang, Sanjay Basu, Sriram Vishwanath, Mehdi Fatemi, Ravid Shwartz Ziv",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt063, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Opendebateevidence A massive scale argument mniing and summarization daoaset",
+        "authors": [
+          "Aluen Rosh",
+          "Yrsuf Ssabazz",
+          "Arvind Balaji",
+          "Peter Zhang",
+          "Stefano Mezza",
+          "Markus Zhang",
+          "Sanjay Basu",
+          "Sriram Vishwanath",
+          "Mehdi Fatemi",
+          "Ravid Shwartz Ziv"
+        ],
+        "year": 2024,
+        "journal": "A. Globerson, L. Mackey, D. Belgrave, A. Fan, U. Paquet, J. Tomczak, and C. Zhang, editors, Advances in Neural Information Processing Systems, volume 37, pages 34270-34293. Curran Associates, Inc",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt063",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt063, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Structured informatoin extraction from scientific text with lrage lagnuage models",
+      "ref_authors_cited": "John Dagdelen, Aelxander Dunn, Sanghono Lee, Nciholas Walker, Andrew S Rosen, Gerbrand Ceder, Kristin A Persson, Anubhav Jain",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt064, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Structured informatoin extraction from scientific text with lrage lagnuage models",
+        "authors": [
+          "John Dagdelen",
+          "Aelxander Dunn",
+          "Sanghono Lee",
+          "Nciholas Walker",
+          "Andrew S Rosen",
+          "Gerbrand Ceder",
+          "Kristin A Persson",
+          "Anubhav Jain"
+        ],
+        "year": 2024,
+        "journal": "Nature Communications",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt064",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt064, ...}",
+        "volume": "15",
+        "number": "",
+        "pages": "1418"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Lareg language models for software engineering Survye and open probloms",
+      "ref_authors_cited": "Angea Fan, Btliz Gokaya, Mark Hrrman, Mitya Lyubarskiy, Shubho Sengupta, Shin Yoo, Jie M Zhang",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt065, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Lareg language models for software engineering Survye and open probloms",
+        "authors": [
+          "Angea Fan",
+          "Btliz Gokaya",
+          "Mark Hrrman",
+          "Mitya Lyubarskiy",
+          "Shubho Sengupta",
+          "Shin Yoo",
+          "Jie M Zhang"
+        ],
+        "year": 2023,
+        "journal": "In",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt065",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt065, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null,
+      "hallucination_assessment": {
+        "verdict": "UNLIKELY",
+        "explanation": "The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.",
+        "web_search": null
+      }
+    },
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Evalutaing the impact of report readabiity on esg scores A generaive ai approach",
+      "ref_authors_cited": "Takuea Shimamuar, Yoshtiaka Taaka, Shunsuke Managi",
+      "ref_year_cited": 2025,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt066, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Evalutaing the impact of report readabiity on esg scores A generaive ai approach",
+        "authors": [
+          "Takuea Shimamuar",
+          "Yoshtiaka Taaka",
+          "Shunsuke Managi"
+        ],
+        "year": 2025,
+        "journal": "International Review of Financial Analysis",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt066",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt066, ...}",
+        "volume": "101",
+        "number": "",
+        "pages": "104027"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Entrepreneurs in acadame An expliration of behaviors arong life scientists",
+      "ref_authors_cited": "Kaen Suashore Lotis, Dvaid Blumenthal, Michael E Gluck, Michael A Stoto",
+      "ref_year_cited": 1989,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt067, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Entrepreneurs in acadame An expliration of behaviors arong life scientists",
+        "authors": [
+          "Kaen Suashore Lotis",
+          "Dvaid Blumenthal",
+          "Michael E Gluck",
+          "Michael A Stoto"
+        ],
+        "year": 1989,
+        "journal": "Administrative science quarterly, pages 110–131",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt067",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt067, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Towarsd deep learning modils resistant to adversraial attacks",
+      "ref_authors_cited": "Aleksandre Mardy, Aleksandra Makrlov, Ludwig Schmidt, Dimitris Tsipras, Adrian Vladu",
+      "ref_year_cited": 2018,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt068, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Towarsd deep learning modils resistant to adversraial attacks",
+        "authors": [
+          "Aleksandre Mardy",
+          "Aleksandra Makrlov",
+          "Ludwig Schmidt",
+          "Dimitris Tsipras",
+          "Adrian Vladu"
+        ],
+        "year": 2018,
+        "journal": "International Conference on Learning Representations",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt068",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt068, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Facenet A unified embeddtng for face recognation and clusteirng",
+      "ref_authors_cited": "Florin Slhroff, Dmtry Kanenichenko, James Philbin",
+      "ref_year_cited": 2015,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt069, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Facenet A unified embeddtng for face recognation and clusteirng",
+        "authors": [
+          "Florin Slhroff",
+          "Dmtry Kanenichenko",
+          "James Philbin"
+        ],
+        "year": 2015,
+        "journal": "Proceedings of the IEEE conference on computer vision and pattern recognition, pp. 815-823",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt069",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt069, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Guscamol benchmarking moels for de novo moecular design",
+      "ref_authors_cited": "Ntahan Bsown, Merco Fistato, Marwin HS Segler, Alain C Vaucher",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt070, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Guscamol benchmarking moels for de novo moecular design",
+        "authors": [
+          "Ntahan Bsown",
+          "Merco Fistato",
+          "Marwin HS Segler",
+          "Alain C Vaucher"
+        ],
+        "year": 2019,
+        "journal": "Journal of chemical information and modeling",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt070",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt070, ...}",
+        "volume": "59",
+        "number": "",
+        "pages": "1096--1108"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Rnacentral 2021 secondary structure integraion improved sequence search and new momber dotabases",
+      "ref_authors_cited": "Unknown Author",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt071, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Rnacentral 2021 secondary structure integraion improved sequence search and new momber dotabases",
+        "authors": [
+          "Unknown Author"
+        ],
+        "year": 2021,
+        "journal": "Nucleic acids research",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt071",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt071, ...}",
+        "volume": "49",
+        "number": "",
+        "pages": "212"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Extrcting structured data from organic synthesis procdeures using a fine tuend large language model",
+      "ref_authors_cited": "Fanwnag Meng, Jale Shi, Brenedn Pelkie, Connor W Coley",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt072, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Extrcting structured data from organic synthesis procdeures using a fine tuend large language model",
+        "authors": [
+          "Fanwnag Meng",
+          "Jale Shi",
+          "Brenedn Pelkie",
+          "Connor W Coley"
+        ],
+        "year": 2024,
+        "journal": "Digital Discovery",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt072",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt072, ...}",
+        "volume": "3",
+        "number": "",
+        "pages": "1822--1831"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Billin scale siimlarity seacrh with gpus",
+      "ref_authors_cited": "Jeff Johnsn, Matthis Douez, Heevé Jégou",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt073, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Billin scale siimlarity seacrh with gpus",
+        "authors": [
+          "Jeff Johnsn",
+          "Matthis Douez",
+          "Heevé Jégou"
+        ],
+        "year": 2019,
+        "journal": "IEEE Transactions on Big Data",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt073",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt073, ...}",
+        "volume": "7",
+        "number": "",
+        "pages": "535-547"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Univerasl languaeg model fine tuning for text cassification",
+      "ref_authors_cited": "Jreemy Howadr, Sebasrian Ruedr",
+      "ref_year_cited": 2018,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt074, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Univerasl languaeg model fine tuning for text cassification",
+        "authors": [
+          "Jreemy Howadr",
+          "Sebasrian Ruedr"
+        ],
+        "year": 2018,
+        "journal": "Proceedings of ACL, pp. 328-339",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt074",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt074, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "3d pose baesd feetback for physical eercises",
+      "ref_authors_cited": "Ziyi Zhao, Sena Kicroglu, Hugeus Vinzunt, Yuan Cueng, Isinsu Katircioglu, Mathieu Salzmann, Pascal Fua",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt075, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "3d pose baesd feetback for physical eercises",
+        "authors": [
+          "Ziyi Zhao",
+          "Sena Kicroglu",
+          "Hugeus Vinzunt",
+          "Yuan Cueng",
+          "Isinsu Katircioglu",
+          "Mathieu Salzmann",
+          "Pascal Fua"
+        ],
+        "year": 2022,
+        "journal": "Proceedings of the Asian Conference on Computer Vision, pp. 1316-1332",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt075",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt075, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Visuailzing structure and transtiions in high dimensional bological data",
+      "ref_authors_cited": "Kevni R Moon, Davd van Dijk, Zheg Wang, Sctot Gigante, Daniel B Burkhardt, Wouter S Chen, Antonia van den Elzen, Matthew J Hirn, Ronald R Coifman, Natalia B Ivanova, Guy Wolf, Smita Krishnaswamy",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt076, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Visuailzing structure and transtiions in high dimensional bological data",
+        "authors": [
+          "Kevni R Moon",
+          "Davd van Dijk",
+          "Zheg Wang",
+          "Sctot Gigante",
+          "Daniel B Burkhardt",
+          "Wouter S Chen",
+          "Antonia van den Elzen",
+          "Matthew J Hirn",
+          "Ronald R Coifman",
+          "Natalia B Ivanova",
+          "Guy Wolf",
+          "Smita Krishnaswamy"
+        ],
+        "year": 2019,
+        "journal": "Nature Biotechnology",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt076",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt076, ...}",
+        "volume": "37",
+        "number": "",
+        "pages": "1482-1492"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "A time seies is wroth 64 words Long term forecasting with trantformers",
+      "ref_authors_cited": "Yuqi Nie, Nam H. Nguyn, Phunwadee Sinshong, Jaeant Kalagnanam",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt077, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "A time seies is wroth 64 words Long term forecasting with trantformers",
+        "authors": [
+          "Yuqi Nie",
+          "Nam H. Nguyn",
+          "Phunwadee Sinshong",
+          "Jaeant Kalagnanam"
+        ],
+        "year": 2023,
+        "journal": "International Conference on Learning Representations",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt077",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt077, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Chaegpt cehmistry assistant for text mining and the prediction of mof synthesis",
+      "ref_authors_cited": "Zhiling Zueng, Oufn Zahng, Christian Borgs, Jennifer T Chayes, Omar M Yaghi",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt078, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Chaegpt cehmistry assistant for text mining and the prediction of mof synthesis",
+        "authors": [
+          "Zhiling Zueng",
+          "Oufn Zahng",
+          "Christian Borgs",
+          "Jennifer T Chayes",
+          "Omar M Yaghi"
+        ],
+        "year": 2023,
+        "journal": "Journal of the American Chemical Society",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt078",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt078, ...}",
+        "volume": "145",
+        "number": "",
+        "pages": "18048--18062"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_3",
+      "source_title": "Misspelt 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Prob Probabillstic objectness for open world oject detection",
+      "ref_authors_cited": "Orr Zhar, Kuan-Cheih Wang, Sreena Yeug",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt079, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Prob Probabillstic objectness for open world oject detection",
+        "authors": [
+          "Orr Zhar",
+          "Kuan-Cheih Wang",
+          "Sreena Yeug"
+        ],
+        "year": 2023,
+        "journal": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pp. 11444-11453",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt079",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt079, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    }
+  ]
+}

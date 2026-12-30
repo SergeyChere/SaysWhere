@@ -1,0 +1,220 @@
+REFERENCE VERIFICATION ERRORS
+
+PAPER: Mixed 3
+Paper ID: local_mixed_3
+URL: file:///tmp/mixed_3.bib
+Authors: Unknown
+Year: 2026
+--------------------------------------------------------------------------------
+REFERENCE: Review on pid fuzzy and hybrid fuzzy pid controllers financial trading Tool augmented diversified and generalist
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed060, ...}
+
+================================================================================
+REFERENCE: Mollm a unified language model for integrating biomedical text with 2d and 3d molecular representations
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed061, ...}
+
+================================================================================
+REFERENCE: How will ai text generation and processing impact sustainability reporting credit scoring A systematic literature survey
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed062, ...}
+
+================================================================================
+REFERENCE: Teaching machines to read and comprehend
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed063, ...}
+
+================================================================================
+REFERENCE: Review of underwater sensing of sequence analysis
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed064, ...}
+
+================================================================================
+REFERENCE: Dna language model grover learns sequence context in the human genome
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed065, ...}
+
+================================================================================
+REFERENCE: Hybrid project management between traditional software development lifecycle of its history techniques and applications of its missions
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed066, ...}
+
+================================================================================
+REFERENCE: Design and synthesis of hybrid compounds as novel drugs and medicines
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed067, ...}
+
+================================================================================
+REFERENCE: An llm based digital twin for recent developments and future trends
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed068, ...}
+
+================================================================================
+REFERENCE: Ani 1 an extensible neural network potential with dft accuracy at force field computational cost
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed069, ...}
+
+================================================================================
+REFERENCE: Statistical description of rock bootstrapping reasoning with reasoning
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed070, ...}
+
+================================================================================
+REFERENCE: A large language model based building operation and maintenance information query
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed071, ...}
+
+================================================================================
+REFERENCE: Automated data mining framework for building energy A case study on molecule captioning task
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed072, ...}
+
+================================================================================
+REFERENCE: A platform for automated nanomole scale reaction screening and micromole scale synthesis in flow
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed073, ...}
+
+================================================================================
+REFERENCE: Levis Large exact verifiable input and topology optimization of truss structures
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed074, ...}
+
+================================================================================
+REFERENCE: Protst Multi modality learning of protein sequences and biomedical texts
+Type: ❌ multiple
+Details: - no matching authors:
+       cited:  Alberto Rivas, Jesús M Fraile, Pablo Chamoso, Alfonso González-Briones, Inés Sittón, Juan M Corchado
+       actual: Minghao Xu, Xinyu Yuan, Santiago Miret, Jian Tang
+- Year mismatch:
+       cited:  2021
+       actual: 2023
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed075, ...}
+
+VERIFIED URL:
+  https://arxiv.org/abs/2301.12040
+
+CORRECTED REFERENCE (Plain Text):
+Minghao Xu, Xinyu Yuan, Santiago Miret, Jian Tang. (2023). "ProtST: Multi-Modality Learning of Protein Sequences and Biomedical Texts". In arXiv. https://arxiv.org/abs/2301.12040.
+
+% Citation key for BibTeX: @inproceedings{mixed075, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{mixed075,
+  author = {Minghao Xu and Xinyu Yuan and Santiago Miret and Jian Tang},
+  title = {ProtST: Multi-Modality Learning of Protein Sequences and Biomedical Texts},
+  booktitle = {Proceedings of the IEEE/CVF conference on computer vision and pattern recognition, pp. 9919-9928},
+  year = {2023},
+  url = {https://arxiv.org/abs/2301.12040}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Minghao Xu, Xinyu Yuan, Santiago Miret, Jian Tang. (2023). \textit{ProtST: Multi-Modality Learning of Protein Sequences and Biomedical Texts}. In \textit{arXiv}. \url{https://arxiv.org/abs/2301.12040}.
+
+================================================================================
+REFERENCE: Very deep convolutional networks with adapter based fine tuning for target specific molecular generation
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed076, ...}
+
+================================================================================
+REFERENCE: Datasets and their influence on the development of computer assisted synthesis planning tools in the pharmaceutical domain
+Type: ❌ multiple
+Details: - Venue mismatch:
+       cited:  bioRxiv
+       actual: Chemical Science
+- no matching authors:
+       cited:  Yi Fang, Jinxin Liu
+       actual: Amol Thakkar, Thierry Kogej, Jean-Louis Reymond, Ola Engkvist, Esben Jannik Bjerrum
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed077, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1039/c9sc04944d
+
+CORRECTED REFERENCE (Plain Text):
+Amol Thakkar, Thierry Kogej, Jean-Louis Reymond, Ola Engkvist, Esben Jannik Bjerrum. (2020). "Datasets and their influence on the development of computer assisted synthesis planning tools in the pharmaceutical domain". In Chemical Science. https://doi.org/10.1039/c9sc04944d.
+
+% Citation key for BibTeX: @inproceedings{mixed077, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{mixed077,
+  author = {Amol Thakkar and Thierry Kogej and Jean-Louis Reymond and Ola Engkvist and Esben Jannik Bjerrum},
+  title = {Datasets and their influence on the development of computer assisted synthesis planning tools in the pharmaceutical domain},
+  booktitle = {bioRxiv},
+  year = {2020},
+  url = {https://doi.org/10.1039/c9sc04944d}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Amol Thakkar, Thierry Kogej, Jean-Louis Reymond, Ola Engkvist, Esben Jannik Bjerrum. (2020). \textit{Datasets and their influence on the development of computer assisted synthesis planning tools in the pharmaceutical domain}. In \textit{Chemical Science}. \url{https://doi.org/10.1039/c9sc04944d}.
+
+================================================================================
+REFERENCE: What do llms know about financial markets a functional materials with genetically programmable properties
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed078, ...}
+
+================================================================================
+REFERENCE: Winert Towards neural ray tracing for wireless channel modeling and differentiable simulations
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed079, ...}
+
+================================================================================

@@ -1,0 +1,977 @@
+{
+  "generated_at": "2026-12-30T20:57:40.280124Z",
+  "summary": {
+    "total_papers_processed": 1,
+    "total_references_processed": 20,
+    "total_errors_found": 2,
+    "total_warnings_found": 2,
+    "total_info_found": 0,
+    "total_unverified_refs": 18,
+    "records_written": 20,
+    "papers_with_records": 1,
+    "flagged_records": 2,
+    "flagged_papers": 1
+  },
+  "papers": [
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "total_records": 20,
+      "flagged_records": 2,
+      "max_flag_level": "high",
+      "error_type_counts": {
+        "unverified": 18,
+        "multiple": 2
+      },
+      "reason_counts": {
+        "author_mismatch": 2,
+        "unverified": 2,
+        "venue_mismatch": 2
+      },
+      "has_flagged_records": true
+    }
+  ],
+  "records": [
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Progen2 exploring the boundaries framework for geospatial data retrieval",
+      "ref_authors_cited": "Kishore Papineni, Salim Roukos, Todd Ward, Wei-Jing Zhu",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed080, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Progen2 exploring the boundaries framework for geospatial data retrieval",
+        "authors": [
+          "Kishore Papineni",
+          "Salim Roukos",
+          "Todd Ward",
+          "Wei-Jing Zhu"
+        ],
+        "year": 2020,
+        "journal": "Proceedings of the 28th ACM joint meeting on european software engineering conference and symposium on the foundations of software engineering, pages 1556–1560",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed080",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed080, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null,
+      "hallucination_assessment": {
+        "verdict": "UNLIKELY",
+        "explanation": "The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.",
+        "web_search": null
+      }
+    },
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Leveraging language model multitasking to predict c h borylation selectivity",
+      "ref_authors_cited": "Jiahuan Cao, Yang Liu, Yongxin Shi, Kai Ding, Lianwen Jin",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed081, ...}",
+      "original_reference": {
+        "title": "Leveraging language model multitasking to predict c h borylation selectivity",
+        "authors": [
+          "Jiahuan Cao",
+          "Yang Liu",
+          "Yongxin Shi",
+          "Kai Ding",
+          "Lianwen Jin"
+        ],
+        "year": 2023,
+        "journal": "International Conference on Learning Representations (ICLR",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed081",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed081, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_venue_correct": "Journal of Chemical Information and Modeling",
+      "ref_authors_correct": "Ruslan Kotlyarov, Konstantinos Papachristos, Geoffrey P. F. Wood, Jonathan M. Goodman",
+      "error_type": "multiple",
+      "error_details": "- Venue mismatch:\n       cited:  International Conference on Learning Representations (ICLR\n       actual: Journal of Chemical Information and Modeling\n- no matching authors:\n       cited:  Jiahuan Cao, Yang Liu, Yongxin Shi, Kai Ding, Lianwen Jin\n       actual: Ruslan Kotlyarov, Konstantinos Papachristos, Geoffrey P. F. Wood, Jonathan M. Goodman",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  International Conference on Learning Representations (ICLR\n       actual: Journal of Chemical Information and Modeling",
+          "ref_venue_correct": "Journal of Chemical Information and Modeling"
+        },
+        {
+          "error_type": "author",
+          "error_details": "no matching authors:\n       cited:  Jiahuan Cao, Yang Liu, Yongxin Shi, Kai Ding, Lianwen Jin\n       actual: Ruslan Kotlyarov, Konstantinos Papachristos, Geoffrey P. F. Wood, Jonathan M. Goodman",
+          "ref_authors_correct": "Ruslan Kotlyarov, Konstantinos Papachristos, Geoffrey P. F. Wood, Jonathan M. Goodman"
+        }
+      ],
+      "ref_verified_url": "https://doi.org/10.1021/acs.jcim.4c00137",
+      "matched_database": "CrossRef",
+      "ref_corrected_plaintext": "Ruslan Kotlyarov, Konstantinos Papachristos, Geoffrey P. F. Wood, Jonathan M. Goodman. (2024). \"Leveraging Language Model Multitasking To Predict C–H Borylation Selectivity\". In Journal of Chemical Information and Modeling. https://doi.org/10.1021/acs.jcim.4c00137.\n\n% Citation key for BibTeX: @inproceedings{mixed081, ...}",
+      "ref_corrected_bibtex": "@inproceedings{mixed081,\n  author = {Ruslan Kotlyarov and Konstantinos Papachristos and Geoffrey P. F. Wood and Jonathan M. Goodman},\n  title = {Leveraging Language Model Multitasking To Predict C–H Borylation Selectivity},\n  booktitle = {International Conference on Learning Representations (ICLR},\n  year = {2024},\n  url = {https://doi.org/10.1021/acs.jcim.4c00137}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nRuslan Kotlyarov, Konstantinos Papachristos, Geoffrey P. F. Wood, Jonathan M. Goodman. (2024). \\textit{Leveraging Language Model Multitasking To Predict C–H Borylation Selectivity}. In \\textit{Journal of Chemical Information and Modeling}. \\url{https://doi.org/10.1021/acs.jcim.4c00137}.",
+      "hallucination_assessment": {
+        "verdict": "LIKELY",
+        "explanation": "None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.",
+        "web_search": null,
+        "author_overlap": 0.0
+      }
+    },
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Measuring physical plausibility of 3d of large language models",
+      "ref_authors_cited": "Maurice Weber, Dan Fu, Quentin Anthony",
+      "ref_year_cited": 2015,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed082, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Measuring physical plausibility of 3d of large language models",
+        "authors": [
+          "Maurice Weber",
+          "Dan Fu",
+          "Quentin Anthony"
+        ],
+        "year": 2015,
+        "journal": "Accounting Horizons",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed082",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed082, ...}",
+        "volume": "29",
+        "number": "",
+        "pages": "381--396"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Machine learning seismic wave discrimination Application to earthquake early warning",
+      "ref_authors_cited": "Panagiotis D Christofides",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed083, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Machine learning seismic wave discrimination Application to earthquake early warning",
+        "authors": [
+          "Panagiotis D Christofides"
+        ],
+        "year": 2024,
+        "journal": "Advances in Neural Information Processing Systems, volume 37, pp. 128940-128966",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed083",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed083, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Electra Pre training text encoders as image encoders and large language models",
+      "ref_authors_cited": "Leon Klein",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed084, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Electra Pre training text encoders as image encoders and large language models",
+        "authors": [
+          "Leon Klein"
+        ],
+        "year": 2021,
+        "journal": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed084",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed084, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Xbrl agent Leveraging large language models for financial report analysis",
+      "ref_authors_cited": "Gustavo Aguilar, Fahad AlGhamdi, Victor Soto, Thamar Solorio, Mona Diab, Julia Hirschberg",
+      "ref_year_cited": 1958,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed085, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Xbrl agent Leveraging large language models for financial report analysis",
+        "authors": [
+          "Gustavo Aguilar",
+          "Fahad AlGhamdi",
+          "Victor Soto",
+          "Thamar Solorio",
+          "Mona Diab",
+          "Julia Hirschberg"
+        ],
+        "year": 1958,
+        "journal": "The American economic review",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed085",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed085, ...}",
+        "volume": "48",
+        "number": "",
+        "pages": "261--297"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Llm twin mini giant model driven beyond 5g digital twin networking with stochastic interpolants",
+      "ref_authors_cited": "Elfi Kraka, Dieter Cremer",
+      "ref_year_cited": 2012,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed086, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Llm twin mini giant model driven beyond 5g digital twin networking with stochastic interpolants",
+        "authors": [
+          "Elfi Kraka",
+          "Dieter Cremer"
+        ],
+        "year": 2012,
+        "journal": "Journal of Accounting and Economics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed086",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed086, ...}",
+        "volume": "53",
+        "number": "",
+        "pages": "1-2"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Digitisation big data’and the transformation of accounting information",
+      "ref_authors_cited": "Richard J Herrnstein",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed087, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Digitisation big data’and the transformation of accounting information",
+        "authors": [
+          "Richard J Herrnstein"
+        ],
+        "year": 2021,
+        "journal": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 12700-12710",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed087",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed087, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "A new topology optimization framework for stiffness design of for human alignment",
+      "ref_authors_cited": "Tadas Baltrušaitis, Chaitanya Ahuja, Louis-Philippe Morency",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed088, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "A new topology optimization framework for stiffness design of for human alignment",
+        "authors": [
+          "Tadas Baltrušaitis",
+          "Chaitanya Ahuja",
+          "Louis-Philippe Morency"
+        ],
+        "year": 2023,
+        "journal": "International Conference on Learning Representations",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed088",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed088, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Vibration based damage detection in wind turbine blades using phase based motion estimation and motion magnification",
+      "ref_authors_cited": "Levon Khachatryan, Andranik Movsisyan, Vahram Tadevosyan, Roberto Henschel, Zhangyang Wang, Shant Navasardyan, Humphrey Shi",
+      "ref_year_cited": 2007,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed089, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Vibration based damage detection in wind turbine blades using phase based motion estimation and motion magnification",
+        "authors": [
+          "Levon Khachatryan",
+          "Andranik Movsisyan",
+          "Vahram Tadevosyan",
+          "Roberto Henschel",
+          "Zhangyang Wang",
+          "Shant Navasardyan",
+          "Humphrey Shi"
+        ],
+        "year": 2007,
+        "journal": "Biotechniques",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed089",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed089, ...}",
+        "volume": "42",
+        "number": "",
+        "pages": "343--352"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Predicting retrosynthetic reactions using objects in context",
+      "ref_authors_cited": "Chantal E Holy, Molly S Shoichet, John E Davies",
+      "ref_year_cited": 2011,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed090, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Predicting retrosynthetic reactions using objects in context",
+        "authors": [
+          "Chantal E Holy",
+          "Molly S Shoichet",
+          "John E Davies"
+        ],
+        "year": 2011,
+        "journal": "AIChE journal",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed090",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed090, ...}",
+        "volume": "57",
+        "number": "",
+        "pages": "1654--1668"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Learning graph models for retrosynthesis prediction",
+      "ref_authors_cited": "Rui Yang, Lin Song, Yanwei Li, Sijie Zhao, Yixiao Ge, Xiu Li, Ying Shan",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed091, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found on OpenReview",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found on OpenReview"
+        }
+      ],
+      "original_reference": {
+        "title": "Learning graph models for retrosynthesis prediction",
+        "authors": [
+          "Rui Yang",
+          "Lin Song",
+          "Yanwei Li",
+          "Sijie Zhao",
+          "Yixiao Ge",
+          "Xiu Li",
+          "Ying Shan"
+        ],
+        "year": 2023,
+        "journal": "Advances in Neural Information Processing Systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed091",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed091, ...}",
+        "volume": "36",
+        "number": "",
+        "pages": "64774--64792"
+      },
+      "ref_verified_url": "https://openreview.net/forum?id=2xYIelT7s_",
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Llm planner Few shot grounded planning for embodied neural networks using permutation invariant representations",
+      "ref_authors_cited": "Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M Pawan Kumar, Emilien Dupont, Francisco JR Ruiz, Jordan S Ellenberg, Pengming Wang, Omar Fawzi",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed092, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Llm planner Few shot grounded planning for embodied neural networks using permutation invariant representations",
+        "authors": [
+          "Bernardino Romera-Paredes",
+          "Mohammadamin Barekatain",
+          "Alexander Novikov",
+          "Matej Balog",
+          "M Pawan Kumar",
+          "Emilien Dupont",
+          "Francisco JR Ruiz",
+          "Jordan S Ellenberg",
+          "Pengming Wang",
+          "Omar Fawzi"
+        ],
+        "year": 2023,
+        "journal": "Scientific data",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed092",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed092, ...}",
+        "volume": "10",
+        "number": "",
+        "pages": "1"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "A deep policy inference q network for multi agent systems",
+      "ref_authors_cited": "Andrew L. Maas, Raymond E. Daly, Peter T. Pham, Dan Huang, Andrew Y. Ng, Christopher Potts",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed093, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "A deep policy inference q network for multi agent systems",
+        "authors": [
+          "Andrew L. Maas",
+          "Raymond E. Daly",
+          "Peter T. Pham",
+          "Dan Huang",
+          "Andrew Y. Ng",
+          "Christopher Potts"
+        ],
+        "year": 2020,
+        "journal": "International Journal of Quality & Reliability Management",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed093",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed093, ...}",
+        "volume": "37",
+        "number": "",
+        "pages": "659-686"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Review and big data perspectives on robust data mining approaches with latent diffusion models",
+      "ref_authors_cited": "Andreas Veit, Michael J. Wilber, Serge Belongie",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed094, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Review and big data perspectives on robust data mining approaches with latent diffusion models",
+        "authors": [
+          "Andreas Veit",
+          "Michael J. Wilber",
+          "Serge Belongie"
+        ],
+        "year": 2023,
+        "journal": "ACM Transactions on Graphics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed094",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed094, ...}",
+        "volume": "42",
+        "number": "",
+        "pages": "1-14"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "More centralized training still decentralized execution Multi agent conditional policy factorization",
+      "ref_authors_cited": "Amit Kumar Kushwaha, Arpan Kumar Kar",
+      "ref_year_cited": 1996,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed095, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "More centralized training still decentralized execution Multi agent conditional policy factorization",
+        "authors": [
+          "Amit Kumar Kushwaha",
+          "Arpan Kumar Kar"
+        ],
+        "year": 1996,
+        "journal": "Progress in aerospace sciences",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed095",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed095, ...}",
+        "volume": "32",
+        "number": "",
+        "pages": "2-3"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Sampling matters in internal structure of tests",
+      "ref_authors_cited": "Stephen Olaribigbe Majekodunmi",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed096, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Sampling matters in internal structure of tests",
+        "authors": [
+          "Stephen Olaribigbe Majekodunmi"
+        ],
+        "year": 2020,
+        "journal": "Journal of Machine Learning Research",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed096",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed096, ...}",
+        "volume": "21",
+        "number": "",
+        "pages": "1-67"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Multisensor bearing fault diagnosis based on one dimensional convolutional long short term memory networks",
+      "ref_authors_cited": "Jiang Liu, Hui Ding, Zhaowei Cai, Yuting Zhang, Ravi Kumar Satzoda, Vijay Mahadevan, R Manmatha",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed097, ...}",
+      "original_reference": {
+        "title": "Multisensor bearing fault diagnosis based on one dimensional convolutional long short term memory networks",
+        "authors": [
+          "Jiang Liu",
+          "Hui Ding",
+          "Zhaowei Cai",
+          "Yuting Zhang",
+          "Ravi Kumar Satzoda",
+          "Vijay Mahadevan",
+          "R Manmatha"
+        ],
+        "year": 2019,
+        "journal": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops, pp. 10291038",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed097",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed097, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_venue_correct": "Measurement",
+      "ref_authors_correct": "Shijie Hao, Feng-Xiang Ge, Yanmiao Li, Jiayu Jiang",
+      "error_type": "multiple",
+      "error_details": "- Venue mismatch:\n       cited:  Conference on Computer Vision and Pattern Recognition Workshops\n       actual: Measurement\n- no matching authors:\n       cited:  Jiang Liu, Hui Ding, Zhaowei Cai, Yuting Zhang, Ravi Kumar Satzoda, Vijay Mahadevan, R Manmatha\n       actual: Shijie Hao, Feng-Xiang Ge, Yanmiao Li, Jiayu Jiang",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Conference on Computer Vision and Pattern Recognition Workshops\n       actual: Measurement",
+          "ref_venue_correct": "Measurement"
+        },
+        {
+          "error_type": "author",
+          "error_details": "no matching authors:\n       cited:  Jiang Liu, Hui Ding, Zhaowei Cai, Yuting Zhang, Ravi Kumar Satzoda, Vijay Mahadevan, R Manmatha\n       actual: Shijie Hao, Feng-Xiang Ge, Yanmiao Li, Jiayu Jiang",
+          "ref_authors_correct": "Shijie Hao, Feng-Xiang Ge, Yanmiao Li, Jiayu Jiang"
+        }
+      ],
+      "ref_verified_url": "https://doi.org/10.1016/j.measurement.2020.107802",
+      "matched_database": "CrossRef",
+      "ref_corrected_plaintext": "Shijie Hao, Feng-Xiang Ge, Yanmiao Li, Jiayu Jiang. (2020). \"Multisensor bearing fault diagnosis based on one-dimensional convolutional long short-term memory networks\". In Measurement. https://doi.org/10.1016/j.measurement.2020.107802.\n\n% Citation key for BibTeX: @inproceedings{mixed097, ...}",
+      "ref_corrected_bibtex": "@inproceedings{mixed097,\n  author = {Shijie Hao and Feng-Xiang Ge and Yanmiao Li and Jiayu Jiang},\n  title = {Multisensor bearing fault diagnosis based on one-dimensional convolutional long short-term memory networks},\n  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops, pp. 10291038},\n  year = {2020},\n  url = {https://doi.org/10.1016/j.measurement.2020.107802}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nShijie Hao, Feng-Xiang Ge, Yanmiao Li, Jiayu Jiang. (2020). \\textit{Multisensor bearing fault diagnosis based on one-dimensional convolutional long short-term memory networks}. In \\textit{Measurement}. \\url{https://doi.org/10.1016/j.measurement.2020.107802}.",
+      "hallucination_assessment": {
+        "verdict": "LIKELY",
+        "explanation": "None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.",
+        "web_search": null,
+        "author_overlap": 0.0
+      }
+    },
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Introduction to the special issue how to find them The case of the mafia game",
+      "ref_authors_cited": "Richard Magin",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed098, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Introduction to the special issue how to find them The case of the mafia game",
+        "authors": [
+          "Richard Magin"
+        ],
+        "year": 2023,
+        "journal": "IEEE Transactions on Multimedia",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed098",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed098, ...}",
+        "volume": "26",
+        "number": "",
+        "pages": "852-863"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_4",
+      "source_title": "Mixed 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Transfer learning enables the molecular transformer to predict regio and stereoselective reactions on carbohydrates",
+      "ref_authors_cited": "Anna Rogers, Olga Kovaleva, Anna Rumshisky",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed099, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Transfer learning enables the molecular transformer to predict regio and stereoselective reactions on carbohydrates",
+        "authors": [
+          "Anna Rogers",
+          "Olga Kovaleva",
+          "Anna Rumshisky"
+        ],
+        "year": 2022,
+        "journal": "Nicoletta Calzolari, Frédéric Béchet, Philippe Blache, Khalid Choukri, Christopher Cieri, Thierry Declerck, Sara Goggi, Hitoshi Isahara, Bente Maegaard, Joseph Mariani, Hélène Mazo, Jan Odijk, and Ste",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed099",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed099, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    }
+  ]
+}

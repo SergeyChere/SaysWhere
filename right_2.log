@@ -1,0 +1,200 @@
+  █████  ██████ ██████  █████ ██  ██ ██████  █████ ██  ██ ██████ █████ 
+  ██  ██ ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██  ██
+  █████  █████  █████  ██     ██████ █████  ██     ████   █████  █████ 
+  ██ ██  ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██ ██ 
+  ██  ██ ██████ ██      █████ ██  ██ ██████  █████ ██  ██ ██████ ██  ██
+
+  academic reference verification  +  AI-text detection   v3.1.27
+
+  academic-refchecker <input> [options]   ·   add --help for the full list
+
+  Check
+    --paper       one paper — ArXiv ID, URL, PDF, .tex, .bib, or text
+    --paper-list  many papers from a newline-delimited file
+    --openreview  fetch + scan an entire OpenReview venue
+
+  AI-text detection  · opt-in, advisory — never proof of misconduct
+    local         ○ desklib DeBERTa — offline & calibrated (download in Settings)
+    llm-judge     reuse your configured LLM provider (uncalibrated)
+    external      Pangram / GPTZero / AssetFeed — key + explicit consent
+
+  Output
+    --report-file structured report — json · jsonl · csv · text
+    --output-file human-readable error list
+
+  Environment
+    python 3.13.18  ·  Linux 7.0.0-1020-azure (x86_64)
+    runtime  ○ torch/onnx   ○ transformers   ○ llm sdks
+    sources  Semantic Scholar · OpenAlex · Crossref · DBLP · ACL Anthology · arXiv · OpenReview
+
+  ────────────────────────────────────────────────────────────────────────
+
+📄 Processing: Local Document right_2.bib
+   Local File: right_2.bib
+   file:///tmp/right_2.bib
+2026-12-30 20:02:12,061 - INFO - Processing BibTeX file: /tmp/right_2.bib
+   Bibliography extraction: .bib bibliography
+[1/20] Proxydet Synthesizing proxy novel classes via classwise mixup for open vocabulary object detection
+       Joonhyun Jeong, Geondo Park, Jayeon Yoo, Hyungsik Jung, Heesu Kim
+       Proceedings of the AAAI Conference on Artificial Intelligence, volume 38, pp. 2462-2470
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1609/aaai.v38i3.28022
+[2/20] Eplus llm A large language model based computing platform for automated building energy modeling
+       Gang Jiang, Zhihao Ma, Liang Zhang, Jianli Chen
+       Applied Energy
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/j.apenergy.2024.123431
+[3/20] Thor Wielding hammers to integrate language models and automated theorem provers
+       Albert Qiaochu Jiang, Wenda Li, Szymon Tworkowski, Konrad Czechowski, Tomasz Odrzygóźdź, Piotr Miłoś, Yuhuai Wu, Mateja Jamnik
+       NeurIPS
+       2022
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.52202/068431-0608
+[4/20] The flaws and human harms of animal experimentation
+       Aysha Akhtar
+       Cambridge Quarterly of Healthcare Ethics
+       2015
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1017/s0963180115000079
+[5/20] Large language models generate functional protein sequences across diverse families
+       Ali Madani, Ben Krause, Eric R Greene, Subu Subramanian, Benjamin P Mohr, James M Holton, Jose Luis Olmos Jr, Caiming Xiong, Zachary Z Sun, Richard Socher
+       Nature biotechnology
+       2023
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1038/s41587-022-01618-2
+      ❌ Error: Author count mismatch: 10 cited vs 12 correct:
+                      cited:  Ali Madani, Ben Krause, Eric R Greene, Subu Subramanian, Benjamin P Mohr, James M Holton, Jose Luis Olmos Jr, Caiming Xiong, Zachary Z Sun, Richard Socher
+                      actual: Ali Madani, Ben Krause, Eric R. Greene, Subu Subramanian, Emily P. Mohr, James M. Holton, Jose Luis Olmos, Caiming Xiong, Zachary Z. Sun, Richard Socher, James S. Fraser, Nikhil Naik
+[6/20] An automatic end to end chemical synthesis development platform powered by large language models
+       Yixiang Ruan, Chenyin Lu, Ning Xu, Yuchen He, Yixin Chen, Jian Zhang, Jun Xuan, Jianzhang Pan, Qun Fang, Hanyu Gao
+       Nature communications
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1038/s41467-024-54457-x
+      ❌ Error: Author count mismatch: 10 cited vs 14 correct:
+                      cited:  Yixiang Ruan, Chenyin Lu, Ning Xu, Yuchen He, Yixin Chen, Jian Zhang, Jun Xuan, Jianzhang Pan, Qun Fang, Hanyu Gao
+                      actual: Yixiang Ruan, Chenyin Lu, Ning Xu, Yuchen He, Yixin Chen, Jian Zhang, Jun Xuan, Jianzhang Pan, Qun Fang, Hanyu Gao, Xiaodong Shen, Ning Ye, Qiang Zhang, Yiming Mo
+[7/20] Torchmd net Equivariant transformers for neural network based molecular potentials
+       Philipp Thölke, Gianni De Fabritiis
+       Advances in Neural Information Processing Systems
+       2022
+
+       Matched Database: ArXiv
+       Verified URL: https://arxiv.org/abs/2202.02541
+       ArXiv URL: https://arxiv.org/abs/2202.02541
+[8/20] Large language models expert level global history knowledge benchmark hiST LLM
+       Jakob Hauser, Dániel Kondor, Jenny Reddish, Majid Benam, Enrico Cioni, Federica Villa, James S Bennett, Daniel Hoyer, Pieter Francois, Peter Turchin, R. Maria del Rio-Chanona
+       The Thirty-eight Conference on Neural Information Processing Systems Datasets and Benchmarks Track
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.52202/079017-1016
+[9/20] Computer aided drug design success and limitations
+       Mohammad Hassan Baig, Khurshid Ahmad, Sudeep Roy, Jalaluddin Mohammad Ashraf, Mohd Adil, Mohammad Haris Siddiqui, Saif Khan, Mohammad Amjad Kamal, Ivo Provazník, Inho Choi
+       Current pharmaceutical design
+       2016
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.2174/1381612822666151125000550
+[10/20] Qmugs quantum mechanical properties of drug like molecules
+       Clemens Isert, Kenneth Atz, José Jiménez-Luna, Gisbert Schneider
+       Scientific Data
+       2022
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1038/s41597-022-01390-7
+[11/20] Hogwild A lock free approach to parallelizing stochastic gradient descent
+       Benjamin Recht, Christopher Re, Stephen Wright, Feng Niu
+       Advances in neural information processing systems, 24
+       2011
+
+       Matched Database: ArXiv
+       Verified URL: https://arxiv.org/abs/1106.5730
+       ArXiv URL: https://arxiv.org/abs/1106.5730
+[12/20] Facilitation method for the translation of biological systems to technical design solutions
+       Bradley V. Weidner, Jacquelyn K. S. Nagel, H. Weber
+       International Journal of Design Creativity and Innovation
+       2018
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1080/21650349.2018.1428689
+[13/20] Fnet Mixing tokens with fourier transforms
+       James Lee-Thorp, Joshua Ainslie, Ilya Eckstein, Santiago Ontanon
+       Proceedings of the
+       2022
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.18653/v1/2022.naacl-main.319
+      ⚠️  Warning: Missing venue:
+                      actual: Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies
+[14/20] Mm pbsa and mm gbsa computational end point methods for estimating ligand binding affinities
+       S. Genheden, U. Ryde
+       Expert Opinion on Drug Discovery
+       2015
+
+      ❓ Could not verify: Mm pbsa and mm gbsa computational end point methods for estimating ligand binding affinities
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[15/20] Enhancing diversity in language based models for single step retrosynthesis
+       Alessandra Toniato, Alain C Vaucher, Philippe Schwaller, Teodoro Laino
+       Digital Discovery
+       2023
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1039/d2dd00110a/v2/review1
+[16/20] mathrmC 2 former Calibrated and complementary transformer for rgbinfrared object detection
+       Maoxun Yuan, Xingxing Wei. \
+       IEEE Transactions on Geoscience and Remote Sensing
+       2024
+
+      ❓ Could not verify: mathrmC 2 former Calibrated and complementary transformer for rgbinfrared object detection
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[17/20] To tune or not to tune adapting pretrained representations to diverse tasks
+       Matthew E Peters, Sebastian Ruder, Noah A Smith
+       Proceedings of the 4th Workshop on Representation Learning for NLP, pp. 7-14
+       2019
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.18653/v1/w19-4302
+[18/20] Himtok Learning hierarchical mask tokens for image segmentation with large multimodal model
+       Tao Wang, Changxu Cheng, Wuyue Zhao
+       Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV
+       2025
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1109/iccv51701.2025.02160
+      ❌ Error: Author count mismatch: 3 cited vs 5 correct:
+                      cited:  Tao Wang, Changxu Cheng, Wuyue Zhao
+                      actual: Tao Wang, Changxu Cheng, Lingfeng Wang, Senda Chen, Wuyue Zhao
+[19/20] Hlspilot Llm based high level synthesis
+       Chenwei Xiong, Cheng Liu, Huawei Li, Xiaowei Li
+       Proceedings of the 43rd IEEE/ACM International Conference on Computer-Aided Design, pages 1–9
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1145/3676536.3676781
+[20/20] Relationships between academic institutions and industry in the life sciences an industry survey
+       David Blumenthal, Nancyanne Causino, Eric Campbell, Karen Seashore Louis
+       New England Journal of Medicine
+       1996
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1056/nejm199602083340606
+
+============================================================
+📋 SUMMARY
+============================================================
+📚 Total references processed: 20
+❌ Total errors: 3
+⚠️  Total warnings: 1
+❓ Total unverified: 2
+🏅 Citation health: Poor — errors need correction
+
+💾 Detailed results saved to: /tmp/said/right_2.txt

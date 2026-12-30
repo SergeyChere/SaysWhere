@@ -1,0 +1,941 @@
+{
+  "generated_at": "2026-12-30T21:37:49.240574Z",
+  "summary": {
+    "total_papers_processed": 1,
+    "total_references_processed": 20,
+    "total_errors_found": 0,
+    "total_warnings_found": 0,
+    "total_info_found": 0,
+    "total_unverified_refs": 20,
+    "records_written": 20,
+    "papers_with_records": 1,
+    "flagged_records": 0,
+    "flagged_papers": 0
+  },
+  "papers": [
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "total_records": 20,
+      "flagged_records": 0,
+      "max_flag_level": "none",
+      "error_type_counts": {
+        "unverified": 20
+      },
+      "reason_counts": {},
+      "has_flagged_records": false
+    }
+  ],
+  "records": [
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Chatgpt and consumers Benefits pitfalus and future reserach agena",
+      "ref_authors_cited": "Juitin Paul, Akio Ueno, Charlse Densis",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt080, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Chatgpt and consumers Benefits pitfalus and future reserach agena",
+        "authors": [
+          "Juitin Paul",
+          "Akio Ueno",
+          "Charlse Densis"
+        ],
+        "year": 2023,
+        "journal": "International Journal of Consumer Studies",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt080",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt080, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Targeted therapies a new gneeration of canecr treatmens",
+      "ref_authors_cited": "Daid E Geober",
+      "ref_year_cited": 2008,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt081, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Targeted therapies a new gneeration of canecr treatmens",
+        "authors": [
+          "Daid E Geober"
+        ],
+        "year": 2008,
+        "journal": "American family physician",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt081",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt081, ...}",
+        "volume": "77",
+        "number": "",
+        "pages": "311--319"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Mmic iii a freely accessible critcal care database",
+      "ref_authors_cited": "Alistiar EW Joenson, Tom J Polalrd, Lu Shen, Li-wei H Lehmln, Mengling Feng, Mohammad Ghassemi, Benjamin Moody, Peter Szolovits, Leo Anthony Celi, Roger G Mark",
+      "ref_year_cited": 2016,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt082, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Mmic iii a freely accessible critcal care database",
+        "authors": [
+          "Alistiar EW Joenson",
+          "Tom J Polalrd",
+          "Lu Shen",
+          "Li-wei H Lehmln",
+          "Mengling Feng",
+          "Mohammad Ghassemi",
+          "Benjamin Moody",
+          "Peter Szolovits",
+          "Leo Anthony Celi",
+          "Roger G Mark"
+        ],
+        "year": 2016,
+        "journal": "Scientific data",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt082",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt082, ...}",
+        "volume": "3",
+        "number": "",
+        "pages": "1--9"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "SAsSum cropus A human annotated diaolgue dataset for abstractive summarization",
+      "ref_authors_cited": "Bodgan Glila, Iwna Mohcol, Maciej Biesek, Aleksander Wawer",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt083, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "SAsSum cropus A human annotated diaolgue dataset for abstractive summarization",
+        "authors": [
+          "Bodgan Glila",
+          "Iwna Mohcol",
+          "Maciej Biesek",
+          "Aleksander Wawer"
+        ],
+        "year": 2019,
+        "journal": "Proceedings of the 2nd Workshop on New Frontiers in Summarization",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt083",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt083, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null,
+      "hallucination_assessment": {
+        "verdict": "UNLIKELY",
+        "explanation": "The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.",
+        "web_search": null
+      }
+    },
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Accuraet post training quatization with small calibration sets",
+      "ref_authors_cited": "Itay Hbara, Yury Nashhan, Yair Hannai, Ron Bannr, Daniel Soudry",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt084, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Accuraet post training quatization with small calibration sets",
+        "authors": [
+          "Itay Hbara",
+          "Yury Nashhan",
+          "Yair Hannai",
+          "Ron Bannr",
+          "Daniel Soudry"
+        ],
+        "year": 2021,
+        "journal": "International Conference on Machine Learning, pp. 4466-4475",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt084",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt084, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "A unifide view of piecewise linear neurla ntework verification",
+      "ref_authors_cited": "Rudy Brnel, Ioker Turkalsan, Phiilp Torr, Pushmeet Kohli, M. Pawan Kumar",
+      "ref_year_cited": 2018,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt085, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "A unifide view of piecewise linear neurla ntework verification",
+        "authors": [
+          "Rudy Brnel",
+          "Ioker Turkalsan",
+          "Phiilp Torr",
+          "Pushmeet Kohli",
+          "M. Pawan Kumar"
+        ],
+        "year": 2018,
+        "journal": "Advances in Neural Information Processing Systems (NeurIPS",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt085",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt085, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Gated stacked target relatde autoentoder A novel deep feature extraction and layerwise ensemble method for industrial soft sensor aplpication",
+      "ref_authors_cited": "Qlugang Sun, Zhiiang Ge",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt086, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Gated stacked target relatde autoentoder A novel deep feature extraction and layerwise ensemble method for industrial soft sensor aplpication",
+        "authors": [
+          "Qlugang Sun",
+          "Zhiiang Ge"
+        ],
+        "year": 2021,
+        "journal": "IEEE Transactions on Cybernetics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt086",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt086, ...}",
+        "volume": "52",
+        "number": "",
+        "pages": "3457-3468"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Advancements and challenges in the application of arificial itnelligence in civil engineering a compehensive review",
+      "ref_authors_cited": "Shriknat M Hare",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt087, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Advancements and challenges in the application of arificial itnelligence in civil engineering a compehensive review",
+        "authors": [
+          "Shriknat M Hare"
+        ],
+        "year": 2024,
+        "journal": "Asian Journal of Civil Engineering",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt087",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt087, ...}",
+        "volume": "25",
+        "number": "",
+        "pages": "1061--1078"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Language morels are unsupervisld multitask learnars",
+      "ref_authors_cited": "Alec Radfodr, Jrffrey Wu, Reton Cild",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt088, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Language morels are unsupervisld multitask learnars",
+        "authors": [
+          "Alec Radfodr",
+          "Jrffrey Wu",
+          "Reton Cild"
+        ],
+        "year": 2019,
+        "journal": "OpenAI blog",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt088",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt088, ...}",
+        "volume": "1",
+        "number": "",
+        "pages": "9"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Dutrs with collaborative hyirid atsignments training",
+      "ref_authors_cited": "Zuofan Zong, Guanlgu Song, Yu Liu",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt089, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Dutrs with collaborative hyirid atsignments training",
+        "authors": [
+          "Zuofan Zong",
+          "Guanlgu Song",
+          "Yu Liu"
+        ],
+        "year": 2023,
+        "journal": "Proceedings of the IEEE/CVF international conference on computer vision, pp. 6748-6758",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt089",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt089, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Hyperbranched polymers Pahse beeavior and new applications in the fied of chemical engineering",
+      "ref_authors_cited": "Matahias Seieer",
+      "ref_year_cited": 2006,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt090, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Hyperbranched polymers Pahse beeavior and new applications in the fied of chemical engineering",
+        "authors": [
+          "Matahias Seieer"
+        ],
+        "year": 2006,
+        "journal": "Fluid Phase Equilibria",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt090",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt090, ...}",
+        "volume": "241",
+        "number": "",
+        "pages": "1-2"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Mulimodal object detection by cannel switching and spatial attentin",
+      "ref_authors_cited": "Yue Cao, Jucnhi Bin, Jozsef Haari, Erik Basch, Zheng Liu",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt091, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Mulimodal object detection by cannel switching and spatial attentin",
+        "authors": [
+          "Yue Cao",
+          "Jucnhi Bin",
+          "Jozsef Haari",
+          "Erik Basch",
+          "Zheng Liu"
+        ],
+        "year": 2023,
+        "journal": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pp. 403-411",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt091",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt091, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Adverstrial nli A new bencmark for naturtl language understanding",
+      "ref_authors_cited": "Yixin Nie",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt092, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Adverstrial nli A new bencmark for naturtl language understanding",
+        "authors": [
+          "Yixin Nie"
+        ],
+        "year": 2020,
+        "journal": "ACL",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt092",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt092, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Forgerysleuth Empowering multimdal large language models for image malipulation detection",
+      "ref_authors_cited": "Zhihoa Sun, Haoan Jiag, Haoarn Chen, Yixin Cao, Xipeng Qiu, Zuxuan Wu, Yu-Gang Jiang",
+      "ref_year_cited": 2025,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt093, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Forgerysleuth Empowering multimdal large language models for image malipulation detection",
+        "authors": [
+          "Zhihoa Sun",
+          "Haoan Jiag",
+          "Haoarn Chen",
+          "Yixin Cao",
+          "Xipeng Qiu",
+          "Zuxuan Wu",
+          "Yu-Gang Jiang"
+        ],
+        "year": 2025,
+        "journal": "Advances in Neural Information Processing Systems (NeurIPS",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt093",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt093, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "A reviw of the digital twin technoolgy in the aec fm indestry",
+      "ref_authors_cited": "Haiadr Hsoamo Hosaom, Aksa Imrna, Juan Cardenas-Cartagena, Paul Ragnar Svennevig, Kjeld Svidt, Henrik Kofoed Nielsen",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt094, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "A reviw of the digital twin technoolgy in the aec fm indestry",
+        "authors": [
+          "Haiadr Hsoamo Hosaom",
+          "Aksa Imrna",
+          "Juan Cardenas-Cartagena",
+          "Paul Ragnar Svennevig",
+          "Kjeld Svidt",
+          "Henrik Kofoed Nielsen"
+        ],
+        "year": 2022,
+        "journal": "Advances in civil engineering",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt094",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt094, ...}",
+        "volume": "1",
+        "number": "",
+        "pages": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Xgobost A salable tree boostng system",
+      "ref_authors_cited": "T. Chen, C. Guestirn",
+      "ref_year_cited": 2016,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt095, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Xgobost A salable tree boostng system",
+        "authors": [
+          "T. Chen",
+          "C. Guestirn"
+        ],
+        "year": 2016,
+        "journal": "Proceedings of KDD, pages 785-794",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt095",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt095, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "A contributon to the tseory of econmic growth",
+      "ref_authors_cited": "Rboert M. Solw",
+      "ref_year_cited": 1956,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt096, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "A contributon to the tseory of econmic growth",
+        "authors": [
+          "Rboert M. Solw"
+        ],
+        "year": 1956,
+        "journal": "The Quarterly Journal of Economics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt096",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt096, ...}",
+        "volume": "70",
+        "number": "",
+        "pages": "65--94"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Wovelets in bioinformatisc and computational beology state of art and perspectives",
+      "ref_authors_cited": "Petro Lio",
+      "ref_year_cited": 2003,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt097, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Wovelets in bioinformatisc and computational beology state of art and perspectives",
+        "authors": [
+          "Petro Lio"
+        ],
+        "year": 2003,
+        "journal": "Bioinformatics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt097",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt097, ...}",
+        "volume": "19",
+        "number": "",
+        "pages": "2--9"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Predicting reaction performance in c n cross couplnig using machine leasning",
+      "ref_authors_cited": "Derke T Ahnman, Jssús G Eutrada, Shishi Lin, Spencer D Dreher, Abigail G Doyle",
+      "ref_year_cited": 2018,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt098, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Predicting reaction performance in c n cross couplnig using machine leasning",
+        "authors": [
+          "Derke T Ahnman",
+          "Jssús G Eutrada",
+          "Shishi Lin",
+          "Spencer D Dreher",
+          "Abigail G Doyle"
+        ],
+        "year": 2018,
+        "journal": "Science",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt098",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt098, ...}",
+        "volume": "360",
+        "number": "",
+        "pages": "186--190"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_4",
+      "source_title": "Misspelt 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "A preictive maintenance motel using reucrrent neural networks",
+      "ref_authors_cited": "Alberot Rivsa, Jeús M Fraole, Pablo Chamoso, Alfonso González-Briones, Inés Sittón, Juan M Corchado",
+      "ref_year_cited": null,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt099, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "A preictive maintenance motel using reucrrent neural networks",
+        "authors": [
+          "Alberot Rivsa",
+          "Jeús M Fraole",
+          "Pablo Chamoso",
+          "Alfonso González-Briones",
+          "Inés Sittón",
+          "Juan M Corchado"
+        ],
+        "year": null,
+        "journal": "14th International Conference on Soft Computing Models in Industrial and Environmental Applications (SOCO",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt099",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt099, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    }
+  ]
+}

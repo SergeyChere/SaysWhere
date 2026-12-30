@@ -1,0 +1,1024 @@
+{
+  "generated_at": "2026-12-30T20:30:05.302397Z",
+  "summary": {
+    "total_papers_processed": 1,
+    "total_references_processed": 20,
+    "total_errors_found": 3,
+    "total_warnings_found": 3,
+    "total_info_found": 0,
+    "total_unverified_refs": 17,
+    "records_written": 20,
+    "papers_with_records": 1,
+    "flagged_records": 2,
+    "flagged_papers": 1
+  },
+  "papers": [
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "total_records": 20,
+      "flagged_records": 2,
+      "max_flag_level": "high",
+      "error_type_counts": {
+        "unverified": 17,
+        "multiple": 3
+      },
+      "reason_counts": {
+        "author_mismatch": 2,
+        "unverified": 2,
+        "venue_mismatch": 2
+      },
+      "has_flagged_records": true
+    }
+  ],
+  "records": [
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Hippocampus and its involvement in for geoscience knowledge understanding and utilization",
+      "ref_authors_cited": "Oumaima Manchadi, Fatima-Ezzahraa Ben-Bouazza, Bassma Jioudi",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed000, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Hippocampus and its involvement in for geoscience knowledge understanding and utilization",
+        "authors": [
+          "Oumaima Manchadi",
+          "Fatima-Ezzahraa Ben-Bouazza",
+          "Bassma Jioudi"
+        ],
+        "year": 2024,
+        "journal": "Advances in Neural Information Processing Systems, 36",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed000",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed000, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Masked diffusion transformer is a strong image synthesizer",
+      "ref_authors_cited": "Zhihan Zhou, Robert Riley, Satria Kautsar, Weimin Wu, Rob Egan, Steven Hofmeyr, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Fengchen Liu",
+      "ref_year_cited": null,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed001, ...}",
+      "original_reference": {
+        "title": "Masked diffusion transformer is a strong image synthesizer",
+        "authors": [
+          "Zhihan Zhou",
+          "Robert Riley",
+          "Satria Kautsar",
+          "Weimin Wu",
+          "Rob Egan",
+          "Steven Hofmeyr",
+          "Shira Goldhaber-Gordon",
+          "Mutian Yu",
+          "Harrison Ho",
+          "Fengchen Liu"
+        ],
+        "year": null,
+        "journal": "AMIA Annual Symposium Proceedings, volume",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed001",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed001, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_venue_correct": "2023 IEEE/CVF International Conference on Computer Vision (ICCV)",
+      "ref_authors_correct": "Shanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan",
+      "error_type": "multiple",
+      "error_details": "- Venue mismatch:\n       cited:  AMIA Annual Symposium Proceedings, volume\n       actual: International Conference on Computer Vision\n- no matching authors:\n       cited:  Zhihan Zhou, Robert Riley, Satria Kautsar, Weimin Wu, Rob Egan, Steven Hofmeyr, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Fengchen Liu\n       actual: Shanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  AMIA Annual Symposium Proceedings, volume\n       actual: International Conference on Computer Vision",
+          "ref_venue_correct": "2023 IEEE/CVF International Conference on Computer Vision (ICCV)"
+        },
+        {
+          "error_type": "author",
+          "error_details": "no matching authors:\n       cited:  Zhihan Zhou, Robert Riley, Satria Kautsar, Weimin Wu, Rob Egan, Steven Hofmeyr, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Fengchen Liu\n       actual: Shanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan",
+          "ref_authors_correct": "Shanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan"
+        }
+      ],
+      "ref_verified_url": "https://doi.org/10.1109/iccv51070.2023.02117",
+      "matched_database": "CrossRef",
+      "ref_corrected_plaintext": "Shanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan. (2023). \"Masked Diffusion Transformer is a Strong Image Synthesizer\". In 2023 IEEE/CVF International Conference on Computer Vision (ICCV). https://doi.org/10.1109/iccv51070.2023.02117.\n\n% Citation key for BibTeX: @inproceedings{mixed001, ...}",
+      "ref_corrected_bibtex": "@inproceedings{mixed001,\n  author = {Shanghua Gao and Pan Zhou and Ming-Ming Cheng and Shuicheng Yan},\n  title = {Masked Diffusion Transformer is a Strong Image Synthesizer},\n  booktitle = {AMIA Annual Symposium Proceedings, volume},\n  year = {2023},\n  url = {https://doi.org/10.1109/iccv51070.2023.02117}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nShanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan. (2023). \\textit{Masked Diffusion Transformer is a Strong Image Synthesizer}. In \\textit{2023 IEEE/CVF International Conference on Computer Vision (ICCV)}. \\url{https://doi.org/10.1109/iccv51070.2023.02117}.",
+      "hallucination_assessment": {
+        "verdict": "LIKELY",
+        "explanation": "None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.",
+        "web_search": null,
+        "author_overlap": 0.0
+      }
+    },
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "The art of using mixed cooperative competitive environments",
+      "ref_authors_cited": "Rezarta Islamaj Doğan, Robert Leaman, Zhiyong Lu",
+      "ref_year_cited": 2004,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed002, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "The art of using mixed cooperative competitive environments",
+        "authors": [
+          "Rezarta Islamaj Doğan",
+          "Robert Leaman",
+          "Zhiyong Lu"
+        ],
+        "year": 2004,
+        "journal": "https: //www.ee.columbia.edu/ln/dvmm/downloads/AuthSplicedDataSet",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed002",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed002, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null,
+      "hallucination_assessment": {
+        "verdict": "UNLIKELY",
+        "explanation": "The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.",
+        "web_search": null
+      }
+    },
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Humman Multi modal 4d human dataset for versatile sensing and modeling",
+      "ref_authors_cited": "Philipp Burckhardt, Daniel S Nagin, Rema Padman",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed003, ...}",
+      "original_reference": {
+        "title": "Humman Multi modal 4d human dataset for versatile sensing and modeling",
+        "authors": [
+          "Philipp Burckhardt",
+          "Daniel S Nagin",
+          "Rema Padman"
+        ],
+        "year": 2024,
+        "journal": "Advances in Neural Information Processing Systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed003",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed003, ...}",
+        "volume": "37",
+        "number": "",
+        "pages": "92891--92921"
+      },
+      "ref_authors_correct": "Zhongang Cai, Daxuan Ren, Ailing Zeng, Zhengyu Lin, Tao Yu, Wenjia Wang, Xiangyu Fan, Yang Gao, Yifan Yu, Liang Pan, Fangzhou Hong, Mingyuan Zhang, Chen Change Loy, Lei Yang, Ziwei Liu",
+      "ref_year_correct": 2022,
+      "error_type": "multiple",
+      "error_details": "- no matching authors:\n       cited:  Philipp Burckhardt, Daniel S Nagin, Rema Padman\n       actual: Zhongang Cai, Daxuan Ren, Ailing Zeng, Zhengyu Lin, Tao Yu, Wenjia Wang, Xiangyu Fan, Yang Gao, Yifan Yu, Liang Pan, Fangzhou Hong, Mingyuan Zhang, Chen Change Loy, Lei Yang, Ziwei Liu\n- Year mismatch:\n       cited:  2024\n       actual: 2022",
+      "_original_errors": [
+        {
+          "error_type": "author",
+          "error_details": "no matching authors:\n       cited:  Philipp Burckhardt, Daniel S Nagin, Rema Padman\n       actual: Zhongang Cai, Daxuan Ren, Ailing Zeng, Zhengyu Lin, Tao Yu, Wenjia Wang, Xiangyu Fan, Yang Gao, Yifan Yu, Liang Pan, Fangzhou Hong, Mingyuan Zhang, Chen Change Loy, Lei Yang, Ziwei Liu",
+          "ref_authors_correct": "Zhongang Cai, Daxuan Ren, Ailing Zeng, Zhengyu Lin, Tao Yu, Wenjia Wang, Xiangyu Fan, Yang Gao, Yifan Yu, Liang Pan, Fangzhou Hong, Mingyuan Zhang, Chen Change Loy, Lei Yang, Ziwei Liu"
+        },
+        {
+          "warning_type": "year",
+          "warning_details": "Year mismatch:\n       cited:  2024\n       actual: 2022",
+          "ref_year_correct": 2022
+        }
+      ],
+      "ref_verified_url": "https://arxiv.org/abs/2204.13686",
+      "matched_database": "ArXiv",
+      "ref_corrected_plaintext": "Zhongang Cai, Daxuan Ren, Ailing Zeng, Zhengyu Lin, Tao Yu, Wenjia Wang, Xiangyu Fan, Yang Gao, Yifan Yu, Liang Pan, Fangzhou Hong, Mingyuan Zhang, Chen Change Loy, Lei Yang, Ziwei Liu. (2022). \"HuMMan: Multi-Modal 4D Human Dataset for Versatile Sensing and Modeling\". In arXiv. https://arxiv.org/abs/2204.13686.\n\n% Citation key for BibTeX: @article{mixed003, ...}",
+      "ref_corrected_bibtex": "@article{mixed003,\n  author = {Zhongang Cai and Daxuan Ren and Ailing Zeng and Zhengyu Lin and Tao Yu and Wenjia Wang and Xiangyu Fan and Yang Gao and Yifan Yu and Liang Pan and Fangzhou Hong and Mingyuan Zhang and Chen Change Loy and Lei Yang and Ziwei Liu},\n  title = {HuMMan: Multi-Modal 4D Human Dataset for Versatile Sensing and Modeling},\n  journal = {Advances in Neural Information Processing Systems},\n  volume = {37},\n  pages = {92891--92921},\n  year = {2022},\n  url = {https://arxiv.org/abs/2204.13686}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nZhongang Cai, Daxuan Ren, Ailing Zeng, Zhengyu Lin, Tao Yu, Wenjia Wang, Xiangyu Fan, Yang Gao, Yifan Yu, Liang Pan, Fangzhou Hong, Mingyuan Zhang, Chen Change Loy, Lei Yang, Ziwei Liu. (2022). \\textit{HuMMan: Multi-Modal 4D Human Dataset for Versatile Sensing and Modeling}. In \\textit{arXiv}. \\url{https://arxiv.org/abs/2204.13686}.",
+      "hallucination_assessment": {
+        "verdict": "UNLIKELY",
+        "explanation": "The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.",
+        "web_search": null
+      }
+    },
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Laion 5b An open large scale dataset for dense object detection",
+      "ref_authors_cited": "Simranjit Singh, Michael Fore, Dimitrios Stamoulis",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed004, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Laion 5b An open large scale dataset for dense object detection",
+        "authors": [
+          "Simranjit Singh",
+          "Michael Fore",
+          "Dimitrios Stamoulis"
+        ],
+        "year": 2024,
+        "journal": "ACM Transactions on Design Automation of Electronic Systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed004",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed004, ...}",
+        "volume": "29",
+        "number": "",
+        "pages": "1--31"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null,
+      "hallucination_assessment": {
+        "verdict": "UNLIKELY",
+        "explanation": "The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.",
+        "web_search": null
+      }
+    },
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "A survey of multi objective metaheuristics applied to structural optimization",
+      "ref_authors_cited": "Jiaxin Zhang, Rikui Xiang, Zheyuan Kuang, Bowen Wang, Yunqin Li",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed005, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "A survey of multi objective metaheuristics applied to structural optimization",
+        "authors": [
+          "Jiaxin Zhang",
+          "Rikui Xiang",
+          "Zheyuan Kuang",
+          "Bowen Wang",
+          "Yunqin Li"
+        ],
+        "year": 2020,
+        "journal": "A Large-scale Open Domain Question Answering Dataset from Medical Exams. arXiv [cs. CL",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed005",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed005, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null,
+      "hallucination_assessment": {
+        "verdict": "UNLIKELY",
+        "explanation": "The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.",
+        "web_search": null
+      }
+    },
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Human 5’utr design and variant effect prediction models Principles taxonomy challenges and open questions",
+      "ref_authors_cited": "Cenlin He, Rajesh Kumar, Wenfu Tang, Gabriele Pfister, Yangyang Xu, Yun Qian, Guy Brasseur",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed006, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Human 5’utr design and variant effect prediction models Principles taxonomy challenges and open questions",
+        "authors": [
+          "Cenlin He",
+          "Rajesh Kumar",
+          "Wenfu Tang",
+          "Gabriele Pfister",
+          "Yangyang Xu",
+          "Yun Qian",
+          "Guy Brasseur"
+        ],
+        "year": 2022,
+        "journal": "Engineering Microbiology",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed006",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed006, ...}",
+        "volume": "2",
+        "number": "",
+        "pages": "100034"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Self paced learning for latent variable models",
+      "ref_authors_cited": "Zhou Wang, Alan C Bovik, Hamid R Sheikh, Eero P Simoncelli",
+      "ref_year_cited": 2017,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed007, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Self paced learning for latent variable models",
+        "authors": [
+          "Zhou Wang",
+          "Alan C Bovik",
+          "Hamid R Sheikh",
+          "Eero P Simoncelli"
+        ],
+        "year": 2017,
+        "journal": "ACM SIGKDD Explorations Newsletter",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed007",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed007, ...}",
+        "volume": "19",
+        "number": "",
+        "pages": "22-36"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Common risk factors in the the visualization and analysis of nmr data",
+      "ref_authors_cited": "Yi Bin, Wenhao Shi, Yujuan Ding, Zhiqiang Hu, Zheng Wang, Yang Yang, See-Kiong Ng, Heng Tao Shen",
+      "ref_year_cited": 2018,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed008, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Common risk factors in the the visualization and analysis of nmr data",
+        "authors": [
+          "Yi Bin",
+          "Wenhao Shi",
+          "Yujuan Ding",
+          "Zhiqiang Hu",
+          "Zheng Wang",
+          "Yang Yang",
+          "See-Kiong Ng",
+          "Heng Tao Shen"
+        ],
+        "year": 2018,
+        "journal": "International Conference on Machine Learning (ICML",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed008",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed008, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Security and privacy issues in implantable medical devices A comprehensive survey",
+      "ref_authors_cited": "Richard Socher, Alex Perelygin, Jean Wu, Jason Chuang, Christopher D. Manning, Andrew Ng, Christopher Potts",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed009, ...}",
+      "original_reference": {
+        "title": "Security and privacy issues in implantable medical devices A comprehensive survey",
+        "authors": [
+          "Richard Socher",
+          "Alex Perelygin",
+          "Jean Wu",
+          "Jason Chuang",
+          "Christopher D. Manning",
+          "Andrew Ng",
+          "Christopher Potts"
+        ],
+        "year": 2024,
+        "journal": "Proceedings of the",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed009",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed009, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_venue_correct": "International Journal For Multidisciplinary Research",
+      "ref_authors_correct": "Priya Mankar, Aniket Magar, Arti Wadhai, Nitin Indurwade, Tejshwini Gaikwad, Sheetal Khobragade",
+      "error_type": "multiple",
+      "error_details": "- Missing venue:\n       actual: International Journal For Multidisciplinary Research\n- no matching authors:\n       cited:  Richard Socher, Alex Perelygin, Jean Wu, Jason Chuang, Christopher D. Manning, Andrew Ng, Christopher Potts\n       actual: Priya Mankar, Aniket Magar, Arti Wadhai, Nitin Indurwade, Tejshwini Gaikwad, Sheetal Khobragade",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Missing venue:\n       actual: International Journal For Multidisciplinary Research",
+          "ref_venue_correct": "International Journal For Multidisciplinary Research"
+        },
+        {
+          "error_type": "author",
+          "error_details": "no matching authors:\n       cited:  Richard Socher, Alex Perelygin, Jean Wu, Jason Chuang, Christopher D. Manning, Andrew Ng, Christopher Potts\n       actual: Priya Mankar, Aniket Magar, Arti Wadhai, Nitin Indurwade, Tejshwini Gaikwad, Sheetal Khobragade",
+          "ref_authors_correct": "Priya Mankar, Aniket Magar, Arti Wadhai, Nitin Indurwade, Tejshwini Gaikwad, Sheetal Khobragade"
+        }
+      ],
+      "ref_verified_url": "https://doi.org/10.36948/ijfmr.2025.v07i02.40112",
+      "matched_database": "CrossRef",
+      "ref_corrected_plaintext": "Priya Mankar, Aniket Magar, Arti Wadhai, Nitin Indurwade, Tejshwini Gaikwad, Sheetal Khobragade. (2025). \"Awareness of Security and Privacy Issues in Implantable Medical Devices: A Comprehensive Survey\". In International Journal For Multidisciplinary Research. https://doi.org/10.36948/ijfmr.2025.v07i02.40112.\n\n% Citation key for BibTeX: @inproceedings{mixed009, ...}",
+      "ref_corrected_bibtex": "@inproceedings{mixed009,\n  author = {Priya Mankar and Aniket Magar and Arti Wadhai and Nitin Indurwade and Tejshwini Gaikwad and Sheetal Khobragade},\n  title = {Awareness of Security and Privacy Issues in Implantable Medical Devices: A Comprehensive Survey},\n  booktitle = {Proceedings of the},\n  year = {2025},\n  url = {https://doi.org/10.36948/ijfmr.2025.v07i02.40112}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nPriya Mankar, Aniket Magar, Arti Wadhai, Nitin Indurwade, Tejshwini Gaikwad, Sheetal Khobragade. (2025). \\textit{Awareness of Security and Privacy Issues in Implantable Medical Devices: A Comprehensive Survey}. In \\textit{International Journal For Multidisciplinary Research}. \\url{https://doi.org/10.36948/ijfmr.2025.v07i02.40112}.",
+      "hallucination_assessment": {
+        "verdict": "LIKELY",
+        "explanation": "None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.",
+        "web_search": null,
+        "author_overlap": 0.0
+      }
+    },
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Msr vtt A large video description dataset biomedical research question answering",
+      "ref_authors_cited": "Na Pang, Li Qian, Weimin Lyu, Jin-Dong Yang",
+      "ref_year_cited": 2007,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed010, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Msr vtt A large video description dataset biomedical research question answering",
+        "authors": [
+          "Na Pang",
+          "Li Qian",
+          "Weimin Lyu",
+          "Jin-Dong Yang"
+        ],
+        "year": 2007,
+        "journal": "Neuron",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed010",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed010, ...}",
+        "volume": "56",
+        "number": "",
+        "pages": "366--383"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null,
+      "hallucination_assessment": {
+        "verdict": "UNLIKELY",
+        "explanation": "The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.",
+        "web_search": null
+      }
+    },
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Leveraging chatgpt for enhancing the internal audit process a real world example from uniper a large multinational company",
+      "ref_authors_cited": "Yue Liu, Xin Wang, Yitian Yuan, Wenwu Zhu",
+      "ref_year_cited": 2017,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed011, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Leveraging chatgpt for enhancing the internal audit process a real world example from uniper a large multinational company",
+        "authors": [
+          "Yue Liu",
+          "Xin Wang",
+          "Yitian Yuan",
+          "Wenwu Zhu"
+        ],
+        "year": 2017,
+        "journal": "Transactions of the Association for Computational Linguistics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed011",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed011, ...}",
+        "volume": "5",
+        "number": "",
+        "pages": "339-351"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "What clinicians want Contextualizing explainable machine produce a variety of consumer products",
+      "ref_authors_cited": "Hongxu Pu, Xincong Yang, Jing Li, Runhao Guo",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed012, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "What clinicians want Contextualizing explainable machine produce a variety of consumer products",
+        "authors": [
+          "Hongxu Pu",
+          "Xincong Yang",
+          "Jing Li",
+          "Runhao Guo"
+        ],
+        "year": 2022,
+        "journal": "Journal of Machine Learning Research",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed012",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed012, ...}",
+        "volume": "23",
+        "number": "",
+        "pages": "1-46"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Highresolution image synthesis with latent diffusion models",
+      "ref_authors_cited": "Chun-Mei Lin, Ming-Chin Yang, Shang-Jyh Hwang, Junne-Ming Sung",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed013, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Highresolution image synthesis with latent diffusion models",
+        "authors": [
+          "Chun-Mei Lin",
+          "Ming-Chin Yang",
+          "Shang-Jyh Hwang",
+          "Junne-Ming Sung"
+        ],
+        "year": 2024,
+        "journal": "bioRxiv, pages",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed013",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed013, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Transformer based artificial neural networks for numerical climate modelling",
+      "ref_authors_cited": "Ryan J Tibshirani",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed014, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Transformer based artificial neural networks for numerical climate modelling",
+        "authors": [
+          "Ryan J Tibshirani"
+        ],
+        "year": 2022,
+        "journal": "Advances in neural information processing systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed014",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed014, ...}",
+        "volume": "35",
+        "number": "",
+        "pages": "1698-1710"
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Imagenet A large scale hierarchical image database",
+      "ref_authors_cited": "Michael Laskin, Aravind Srinivas, Pieter Abbeel",
+      "ref_year_cited": 2025,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed015, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found on OpenReview",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found on OpenReview"
+        }
+      ],
+      "original_reference": {
+        "title": "Imagenet A large scale hierarchical image database",
+        "authors": [
+          "Michael Laskin",
+          "Aravind Srinivas",
+          "Pieter Abbeel"
+        ],
+        "year": 2025,
+        "journal": "ICLR",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed015",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed015, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_verified_url": "https://openreview.net/forum?id=ryWob1M_WB",
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Graph neural network for language models for ediscovery",
+      "ref_authors_cited": "Daniel S Wigh, Joe Arrowsmith, Alexander Pomberger, Kobi C Felton, Alexei A Lapkin",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed016, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Graph neural network for language models for ediscovery",
+        "authors": [
+          "Daniel S Wigh",
+          "Joe Arrowsmith",
+          "Alexander Pomberger",
+          "Kobi C Felton",
+          "Alexei A Lapkin"
+        ],
+        "year": 2024,
+        "journal": "IEEE Journal of Biomedical and Health Informatics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed016",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed016, ...}",
+        "volume": "28",
+        "number": "",
+        "pages": "3167-3177"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Data driven soft sensor development based on deep learning technique",
+      "ref_authors_cited": "Xiao-Chen Zhang, Cheng-Kun Wu, Jia-Cai Yi, Xiang-Xiang Zeng, Can-Qun Yang, Ting-Jun Hou, Dong-Sheng Cao",
+      "ref_year_cited": 2012,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed017, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Data driven soft sensor development based on deep learning technique",
+        "authors": [
+          "Xiao-Chen Zhang",
+          "Cheng-Kun Wu",
+          "Jia-Cai Yi",
+          "Xiang-Xiang Zeng",
+          "Can-Qun Yang",
+          "Ting-Jun Hou",
+          "Dong-Sheng Cao"
+        ],
+        "year": 2012,
+        "journal": "Chemical Engineering Communications",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed017",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed017, ...}",
+        "volume": "199",
+        "number": "",
+        "pages": "472--511"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Automatic semantic classification of scientific literature next generation ai powered gis",
+      "ref_authors_cited": "AN Nwaobia, Jerry Kwarbai, Jayeoba Olajumoke, AT Ajibade",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed018, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Automatic semantic classification of scientific literature next generation ai powered gis",
+        "authors": [
+          "AN Nwaobia",
+          "Jerry Kwarbai",
+          "Jayeoba Olajumoke",
+          "AT Ajibade"
+        ],
+        "year": 2023,
+        "journal": "Molecules",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed018",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed018, ...}",
+        "volume": "28",
+        "number": "",
+        "pages": "4430"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_0",
+      "source_title": "Mixed 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Intelligent financial fraud detection a comprehensive review",
+      "ref_authors_cited": "Aida Amini, Saadia Gabriel, Shanchuan Lin, Rik Koncel-Kedziorski, Yejin Choi, Hannaneh Hajishirzi",
+      "ref_year_cited": 2012,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed019, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Intelligent financial fraud detection a comprehensive review",
+        "authors": [
+          "Aida Amini",
+          "Saadia Gabriel",
+          "Shanchuan Lin",
+          "Rik Koncel-Kedziorski",
+          "Yejin Choi",
+          "Hannaneh Hajishirzi"
+        ],
+        "year": 2012,
+        "journal": "International Journal of Information Technology and Business Management",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed019",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed019, ...}",
+        "volume": "2",
+        "number": "",
+        "pages": "26--30"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    }
+  ]
+}

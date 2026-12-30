@@ -1,0 +1,250 @@
+REFERENCE VERIFICATION ERRORS
+
+PAPER: Mixed 0
+Paper ID: local_mixed_0
+URL: file:///tmp/mixed_0.bib
+Authors: Unknown
+Year: 2026
+--------------------------------------------------------------------------------
+REFERENCE: Hippocampus and its involvement in for geoscience knowledge understanding and utilization
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed000, ...}
+
+================================================================================
+REFERENCE: Masked diffusion transformer is a strong image synthesizer
+Type: ❌ multiple
+Details: - Venue mismatch:
+       cited:  AMIA Annual Symposium Proceedings, volume
+       actual: International Conference on Computer Vision
+- no matching authors:
+       cited:  Zhihan Zhou, Robert Riley, Satria Kautsar, Weimin Wu, Rob Egan, Steven Hofmeyr, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Fengchen Liu
+       actual: Shanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed001, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1109/iccv51070.2023.02117
+
+CORRECTED REFERENCE (Plain Text):
+Shanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan. (2023). "Masked Diffusion Transformer is a Strong Image Synthesizer". In 2023 IEEE/CVF International Conference on Computer Vision (ICCV). https://doi.org/10.1109/iccv51070.2023.02117.
+
+% Citation key for BibTeX: @inproceedings{mixed001, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{mixed001,
+  author = {Shanghua Gao and Pan Zhou and Ming-Ming Cheng and Shuicheng Yan},
+  title = {Masked Diffusion Transformer is a Strong Image Synthesizer},
+  booktitle = {AMIA Annual Symposium Proceedings, volume},
+  year = {2023},
+  url = {https://doi.org/10.1109/iccv51070.2023.02117}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Shanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan. (2023). \textit{Masked Diffusion Transformer is a Strong Image Synthesizer}. In \textit{2023 IEEE/CVF International Conference on Computer Vision (ICCV)}. \url{https://doi.org/10.1109/iccv51070.2023.02117}.
+
+================================================================================
+REFERENCE: The art of using mixed cooperative competitive environments
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed002, ...}
+
+================================================================================
+REFERENCE: Humman Multi modal 4d human dataset for versatile sensing and modeling
+Type: ❌ multiple
+Details: - no matching authors:
+       cited:  Philipp Burckhardt, Daniel S Nagin, Rema Padman
+       actual: Zhongang Cai, Daxuan Ren, Ailing Zeng, Zhengyu Lin, Tao Yu, Wenjia Wang, Xiangyu Fan, Yang Gao, Yifan Yu, Liang Pan, Fangzhou Hong, Mingyuan Zhang, Chen Change Loy, Lei Yang, Ziwei Liu
+- Year mismatch:
+       cited:  2024
+       actual: 2022
+
+RAW REFERENCE TEXT:
+@article{mixed003, ...}
+
+VERIFIED URL:
+  https://arxiv.org/abs/2204.13686
+
+CORRECTED REFERENCE (Plain Text):
+Zhongang Cai, Daxuan Ren, Ailing Zeng, Zhengyu Lin, Tao Yu, Wenjia Wang, Xiangyu Fan, Yang Gao, Yifan Yu, Liang Pan, Fangzhou Hong, Mingyuan Zhang, Chen Change Loy, Lei Yang, Ziwei Liu. (2022). "HuMMan: Multi-Modal 4D Human Dataset for Versatile Sensing and Modeling". In arXiv. https://arxiv.org/abs/2204.13686.
+
+% Citation key for BibTeX: @article{mixed003, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{mixed003,
+  author = {Zhongang Cai and Daxuan Ren and Ailing Zeng and Zhengyu Lin and Tao Yu and Wenjia Wang and Xiangyu Fan and Yang Gao and Yifan Yu and Liang Pan and Fangzhou Hong and Mingyuan Zhang and Chen Change Loy and Lei Yang and Ziwei Liu},
+  title = {HuMMan: Multi-Modal 4D Human Dataset for Versatile Sensing and Modeling},
+  journal = {Advances in Neural Information Processing Systems},
+  volume = {37},
+  pages = {92891--92921},
+  year = {2022},
+  url = {https://arxiv.org/abs/2204.13686}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Zhongang Cai, Daxuan Ren, Ailing Zeng, Zhengyu Lin, Tao Yu, Wenjia Wang, Xiangyu Fan, Yang Gao, Yifan Yu, Liang Pan, Fangzhou Hong, Mingyuan Zhang, Chen Change Loy, Lei Yang, Ziwei Liu. (2022). \textit{HuMMan: Multi-Modal 4D Human Dataset for Versatile Sensing and Modeling}. In \textit{arXiv}. \url{https://arxiv.org/abs/2204.13686}.
+
+================================================================================
+REFERENCE: Laion 5b An open large scale dataset for dense object detection
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed004, ...}
+
+================================================================================
+REFERENCE: A survey of multi objective metaheuristics applied to structural optimization
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed005, ...}
+
+================================================================================
+REFERENCE: Human 5’utr design and variant effect prediction models Principles taxonomy challenges and open questions
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed006, ...}
+
+================================================================================
+REFERENCE: Self paced learning for latent variable models
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed007, ...}
+
+================================================================================
+REFERENCE: Common risk factors in the the visualization and analysis of nmr data
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed008, ...}
+
+================================================================================
+REFERENCE: Security and privacy issues in implantable medical devices A comprehensive survey
+Type: ❌ multiple
+Details: - Missing venue:
+       actual: International Journal For Multidisciplinary Research
+- no matching authors:
+       cited:  Richard Socher, Alex Perelygin, Jean Wu, Jason Chuang, Christopher D. Manning, Andrew Ng, Christopher Potts
+       actual: Priya Mankar, Aniket Magar, Arti Wadhai, Nitin Indurwade, Tejshwini Gaikwad, Sheetal Khobragade
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed009, ...}
+
+VERIFIED URL:
+  https://doi.org/10.36948/ijfmr.2025.v07i02.40112
+
+CORRECTED REFERENCE (Plain Text):
+Priya Mankar, Aniket Magar, Arti Wadhai, Nitin Indurwade, Tejshwini Gaikwad, Sheetal Khobragade. (2025). "Awareness of Security and Privacy Issues in Implantable Medical Devices: A Comprehensive Survey". In International Journal For Multidisciplinary Research. https://doi.org/10.36948/ijfmr.2025.v07i02.40112.
+
+% Citation key for BibTeX: @inproceedings{mixed009, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{mixed009,
+  author = {Priya Mankar and Aniket Magar and Arti Wadhai and Nitin Indurwade and Tejshwini Gaikwad and Sheetal Khobragade},
+  title = {Awareness of Security and Privacy Issues in Implantable Medical Devices: A Comprehensive Survey},
+  booktitle = {Proceedings of the},
+  year = {2025},
+  url = {https://doi.org/10.36948/ijfmr.2025.v07i02.40112}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Priya Mankar, Aniket Magar, Arti Wadhai, Nitin Indurwade, Tejshwini Gaikwad, Sheetal Khobragade. (2025). \textit{Awareness of Security and Privacy Issues in Implantable Medical Devices: A Comprehensive Survey}. In \textit{International Journal For Multidisciplinary Research}. \url{https://doi.org/10.36948/ijfmr.2025.v07i02.40112}.
+
+================================================================================
+REFERENCE: Msr vtt A large video description dataset biomedical research question answering
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed010, ...}
+
+================================================================================
+REFERENCE: Leveraging chatgpt for enhancing the internal audit process a real world example from uniper a large multinational company
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed011, ...}
+
+================================================================================
+REFERENCE: What clinicians want Contextualizing explainable machine produce a variety of consumer products
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed012, ...}
+
+================================================================================
+REFERENCE: Highresolution image synthesis with latent diffusion models
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed013, ...}
+
+================================================================================
+REFERENCE: Transformer based artificial neural networks for numerical climate modelling
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed014, ...}
+
+================================================================================
+REFERENCE: Imagenet A large scale hierarchical image database
+Type: ❓ unverified
+Details: Paper not found on OpenReview
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed015, ...}
+
+VERIFIED URL:
+  https://openreview.net/forum?id=ryWob1M_WB
+
+================================================================================
+REFERENCE: Graph neural network for language models for ediscovery
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed016, ...}
+
+================================================================================
+REFERENCE: Data driven soft sensor development based on deep learning technique
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed017, ...}
+
+================================================================================
+REFERENCE: Automatic semantic classification of scientific literature next generation ai powered gis
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed018, ...}
+
+================================================================================
+REFERENCE: Intelligent financial fraud detection a comprehensive review
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed019, ...}
+
+================================================================================

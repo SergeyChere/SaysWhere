@@ -1,0 +1,236 @@
+  █████  ██████ ██████  █████ ██  ██ ██████  █████ ██  ██ ██████ █████ 
+  ██  ██ ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██  ██
+  █████  █████  █████  ██     ██████ █████  ██     ████   █████  █████ 
+  ██ ██  ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██ ██ 
+  ██  ██ ██████ ██      █████ ██  ██ ██████  █████ ██  ██ ██████ ██  ██
+
+  academic reference verification  +  AI-text detection   v3.1.27
+
+  academic-refchecker <input> [options]   ·   add --help for the full list
+
+  Check
+    --paper       one paper — ArXiv ID, URL, PDF, .tex, .bib, or text
+    --paper-list  many papers from a newline-delimited file
+    --openreview  fetch + scan an entire OpenReview venue
+
+  AI-text detection  · opt-in, advisory — never proof of misconduct
+    local         ○ desklib DeBERTa — offline & calibrated (download in Settings)
+    llm-judge     reuse your configured LLM provider (uncalibrated)
+    external      Pangram / GPTZero / AssetFeed — key + explicit consent
+
+  Output
+    --report-file structured report — json · jsonl · csv · text
+    --output-file human-readable error list
+
+  Environment
+    python 3.13.18  ·  Linux 7.0.0-1020-azure (x86_64)
+    runtime  ○ torch/onnx   ○ transformers   ○ llm sdks
+    sources  Semantic Scholar · OpenAlex · Crossref · DBLP · ACL Anthology · arXiv · OpenReview
+
+  ────────────────────────────────────────────────────────────────────────
+
+📄 Processing: Misplaced 2
+   Local File: misplaced_2.bib
+   file:///tmp/misplaced_2.bib
+2026-12-30 20:16:07,747 - INFO - Processing BibTeX file: /tmp/misplaced_2.bib
+   Bibliography extraction: .bib bibliography
+[1/20] Ontology assisted gpt based building performance simulation and assessment Implementation of multizone airflow simulation
+       Jihwan Song, Sungmin Yoon
+       Nature Machine Intelligence
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/j.enbuild.2024.114983
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Nature Machine Intelligence
+                      actual: Energy and Buildings
+[2/20] The topological properties of the protein universe
+       Christian D Madsen, Agnese Barbensi, Stephen Y Zhang, Lucy Ham, Alessia David, Douglas E V Pires, Michael P H Stumpf
+       Energy and Buildings
+       2025
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1038/s41467-025-61108-2
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Energy and Buildings
+                      actual: Nature Communications
+[3/20] A neural probabilistic language model
+       Yoshua Bengio, Réjean Ducharme, Pascal Vincent, Christian Jauvin
+       Neurocomputing
+       2003
+
+      ❓ Could not verify: A neural probabilistic language model
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[4/20] Hyenadna Long range genomic sequence modeling at single nucleotide resolution
+       Eric Nguyen, Michael Poli, Marjan Faizi, Armin Thomas, Michael Wornow, Callum Birch-Sykes, Stefano Massaroli, Aman Patel, Clayton Rabideau, Yoshua Bengio
+       Journal of Cheminformatics
+       2023
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.52202/075280-1872
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Journal of Cheminformatics
+                      actual: Neural Information Processing Systems 36
+      ❌ Error: Author count mismatch: 10 cited vs 13 correct:
+                      cited:  Eric Nguyen, Michael Poli, Marjan Faizi, Armin Thomas, Michael Wornow, Callum Birch-Sykes, Stefano Massaroli, Aman Patel, Clayton Rabideau, Yoshua Bengio
+                      actual: Eric Nguyen, Michael Poli, Marjan Faizi, Armin Thomas, Michael Wornow, Callum Birch-Sykes, Stefano Massaroli, Aman Patel, Clayton Rabideau, Yoshua Bengio, Stefano Ermon, Christopher Ré, Stephen Baccus
+[5/20] Accurate prediction of molecular properties and drug targets using a self supervised image representation learning framework
+       Xiangxiang Zeng, Hongxin Xiang, Linhui Yu, Jianmin Wang, Kenli Li, Ruth Nussinov, Feixiong Cheng
+       Nucleic acids research
+       2022
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1038/s42256-022-00557-6
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Nucleic acids research
+                      actual: Nature Machine Intelligence
+[6/20] Artificial intelligence and the good society the us eu and uk approach
+       Corinne Cath, Sandra Wachter, Brent Mittelstadt, Mariarosaria Taddeo, Luciano Floridi
+       IEEE Intelligent Transportation Systems Magazine
+       2018
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1007/s11948-017-9901-7
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Intelligent Transportation Systems Magazine
+                      actual: Science and Engineering Ethics
+[7/20] A 5’utr language model for decoding untranslated regions of mrna and function predictions
+       Yanyi Chu, Dan Yu, Yupeng Li, Kaixuan Huang, Yue Shen, Le Cong, Jason Zhang, Mengdi Wang
+       Chemical Science
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1038/s42256-024-00823-9
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Chemical Science
+                      actual: Nature Machine Intelligence
+[8/20] Fiona Cunningham, James E Allen, Jamie Allen, Jorge Alvarez-Jarreta, M Ridwan Amode, Irina M Armean, Olanrewaju Austine-Orimoloye, Andrey G Azov, If Barnes, Ruth Bennett, et al. Ensembl. Advances in Neural Information Processing Systems, 35: 27730-27744,2022
+       Fiona Cunningham, James E Allen, Jamie Allen, Jorge Alvarez-Jarreta, M Ridwan Am
+
+      ❓ Could not verify: Fiona Cunningham, James E Allen, Jamie Allen, Jorge Alvarez-Jarreta, M Ridwan Amode, Irina M Armean, Olanrewaju Austine-Orimoloye, Andrey G Azov, If Barnes, Ruth Bennett, et al. Ensembl. Advances in Neural Information Processing Systems, 35: 27730-27744,2022
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[9/20] The history of poiseuille’s law
+       Salvatore P Sutera, Richard Skalak
+       Journal of financial economics
+       1993
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1146/annurev.fl.25.010193.000245
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Journal of financial economics
+                      actual: Annual Review of Fluid Mechanics
+[10/20] Road traffic forecasting Recent advances and new challenges
+       Ibai Lana, Javier Del Ser, Manuel Velez, Eleni I. Vlahogianni
+       Ieee Access
+       2018
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1109/mits.2018.2806634
+[11/20] Ray tracing for radio propagation modeling Principles and applications
+       Zhengqing Yun, Magdy F Iskander
+       Advances in Neural Information Processing Systems
+       2015
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1109/access.2015.2453991
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Neural Information Processing Systems
+                      actual: Access
+[12/20] Review on data driven modeling and monitoring for plant wide industrial processes
+       Zhiqiang Ge
+       ACS central science
+       2017
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/j.chemolab.2017.09.021
+      ⚠️  Warning: Venue mismatch:
+                      cited:  ACS central science
+                      actual: Chemometrics and Intelligent Laboratory Systems
+[13/20] Fine tuning large language models for chemical text mining
+       Wei Zhang, Qinggong Wang, Xiangtai Kong, Jiacheng Xiong, Shengkun Ni, Duanhua Cao, Buying Niu, Mingan Chen, Yameng Li, Runze Zhang
+       IEEE Network
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1039/d4sc00924j/v1/review1
+[14/20] Deep learning based feature representation and its application for soft sensor modeling with variable wise weighted sae
+       Xiaofeng Yuan, Bo Huang, Yalin Wang, Chunhua Yang, Weihua Gui
+       Information Fusion
+       2019
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1109/tii.2018.2809730
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Information Fusion
+                      actual: IEEE Transactions on Industrial Informatics
+[15/20] Graphcast Learning skillful medium range global weather forecasting
+       R Lam
+       IEEE Network
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.5194/egusphere-egu24-11381
+      ❌ Error: no matching authors:
+                      cited:  R Lam
+                      actual: Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind
+[16/20] Moderate impact of erps on management accounting a lag or permanent outcome
+       Markus Granlund, Teemu Malmi
+       Biotechnology and bioengineering
+       2002
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1006/mare.2002.0189
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Biotechnology and bioengineering
+                      actual: Management Accounting Research
+[17/20] Using xplor nih for nmr molecular structure determination
+       Charles D Schwieters, John J Kuszewski, G Marius Clore
+       Applied and Computational Harmonic Analysis
+       2006
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1002/chin.200644278
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Applied and Computational Harmonic Analysis
+                      actual: ChemInform
+[18/20] The algorithmic foundations of differential privacy
+       Cynthia Dwork, Aaron Roth
+       Current Opinion in Biotechnology
+       2014
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1561/0400000042
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Current Opinion in Biotechnology
+                      actual: Foundations and Trends® in Theoretical Computer Science
+[19/20] High throughput dna sequencing concepts and limitations
+       Martin Kircher, Janet Kelso
+       Nucleic acids research
+       2010
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1002/bies.200900181
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Nucleic acids research
+                      actual: BioEssays
+[20/20] Spatial channel state information prediction with generative ai Toward holographic communication and digital radio twin
+       Lihao Zhang, Haijian Sun, Yong Zeng, Rose Qingyang Hu
+       Journal of Building Engineering
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1109/mnet.2024.3421940
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Journal of Building Engineering
+                      actual: Network
+
+============================================================
+📋 SUMMARY
+============================================================
+📚 Total references processed: 20
+❌ Total errors: 2
+⚠️  Total warnings: 15
+❓ Total unverified: 2
+🏅 Citation health: Poor — errors need correction
+
+💾 Detailed results saved to: /tmp/said/misplaced_2.txt

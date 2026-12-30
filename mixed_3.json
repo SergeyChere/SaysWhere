@@ -1,0 +1,965 @@
+{
+  "generated_at": "2026-12-30T20:50:45.883585Z",
+  "summary": {
+    "total_papers_processed": 1,
+    "total_references_processed": 20,
+    "total_errors_found": 2,
+    "total_warnings_found": 2,
+    "total_info_found": 0,
+    "total_unverified_refs": 18,
+    "records_written": 20,
+    "papers_with_records": 1,
+    "flagged_records": 1,
+    "flagged_papers": 1
+  },
+  "papers": [
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "total_records": 20,
+      "flagged_records": 1,
+      "max_flag_level": "high",
+      "error_type_counts": {
+        "unverified": 18,
+        "multiple": 2
+      },
+      "reason_counts": {
+        "author_mismatch": 1,
+        "unverified": 1,
+        "year_mismatch": 1
+      },
+      "has_flagged_records": true
+    }
+  ],
+  "records": [
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Review on pid fuzzy and hybrid fuzzy pid controllers financial trading Tool augmented diversified and generalist",
+      "ref_authors_cited": "Rudy Bunel, Ilker Turkaslan, Philip Torr, Pushmeet Kohli, M. Pawan Kumar",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed060, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Review on pid fuzzy and hybrid fuzzy pid controllers financial trading Tool augmented diversified and generalist",
+        "authors": [
+          "Rudy Bunel",
+          "Ilker Turkaslan",
+          "Philip Torr",
+          "Pushmeet Kohli",
+          "M. Pawan Kumar"
+        ],
+        "year": 2024,
+        "journal": "Information",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed060",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed060, ...}",
+        "volume": "15",
+        "number": "",
+        "pages": "517"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Mollm a unified language model for integrating biomedical text with 2d and 3d molecular representations",
+      "ref_authors_cited": "Qiugang Sun, Zhiqiang Ge",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed061, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Mollm a unified language model for integrating biomedical text with 2d and 3d molecular representations",
+        "authors": [
+          "Qiugang Sun",
+          "Zhiqiang Ge"
+        ],
+        "year": 2021,
+        "journal": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pp. 3558-3568",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed061",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed061, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "How will ai text generation and processing impact sustainability reporting credit scoring A systematic literature survey",
+      "ref_authors_cited": "Shrikant M Harle",
+      "ref_year_cited": 2017,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed062, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "How will ai text generation and processing impact sustainability reporting credit scoring A systematic literature survey",
+        "authors": [
+          "Shrikant M Harle"
+        ],
+        "year": 2017,
+        "journal": "Journal of Chemical Information and Modeling",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed062",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed062, ...}",
+        "volume": "57",
+        "number": "",
+        "pages": "105--108"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Teaching machines to read and comprehend",
+      "ref_authors_cited": "Alec Radford, Jeffrey Wu, Rewon Child",
+      "ref_year_cited": 2025,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed063, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Teaching machines to read and comprehend",
+        "authors": [
+          "Alec Radford",
+          "Jeffrey Wu",
+          "Rewon Child"
+        ],
+        "year": 2025,
+        "journal": "Frontiers in Artificial Intelligence, 7:1490698",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed063",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed063, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Review of underwater sensing of sequence analysis",
+      "ref_authors_cited": "Zhuofan Zong, Guanglu Song, Yu Liu",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed064, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Review of underwater sensing of sequence analysis",
+        "authors": [
+          "Zhuofan Zong",
+          "Guanglu Song",
+          "Yu Liu"
+        ],
+        "year": 2023,
+        "journal": "Advances in Neural Information Processing Systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed064",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed064, ...}",
+        "volume": "36",
+        "number": "",
+        "pages": "45288--45299"
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Dna language model grover learns sequence context in the human genome",
+      "ref_authors_cited": "Philip Bond, Alex Edmans, Itay Goldstein",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed065, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Dna language model grover learns sequence context in the human genome",
+        "authors": [
+          "Philip Bond",
+          "Alex Edmans",
+          "Itay Goldstein"
+        ],
+        "year": 2022,
+        "journal": "Petroleum Science",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed065",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed065, ...}",
+        "volume": "19",
+        "number": "",
+        "pages": "2631--2648"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Hybrid project management between traditional software development lifecycle of its history techniques and applications of its missions",
+      "ref_authors_cited": "Matthias Seiler",
+      "ref_year_cited": 1972,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed066, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Hybrid project management between traditional software development lifecycle of its history techniques and applications of its missions",
+        "authors": [
+          "Matthias Seiler"
+        ],
+        "year": 1972,
+        "journal": "SIAM Journal on Computing",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed066",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed066, ...}",
+        "volume": "1",
+        "number": "",
+        "pages": "146-160"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null,
+      "hallucination_assessment": {
+        "verdict": "UNLIKELY",
+        "explanation": "The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.",
+        "web_search": null
+      }
+    },
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Design and synthesis of hybrid compounds as novel drugs and medicines",
+      "ref_authors_cited": "Yue Cao, Junchi Bin, Jozsef Hamari, Erik Blasch, Zheng Liu",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed067, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Design and synthesis of hybrid compounds as novel drugs and medicines",
+        "authors": [
+          "Yue Cao",
+          "Junchi Bin",
+          "Jozsef Hamari",
+          "Erik Blasch",
+          "Zheng Liu"
+        ],
+        "year": 2020,
+        "journal": "Proceedings of the AAAI conference on artificial intelligence",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed067",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed067, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "An llm based digital twin for recent developments and future trends",
+      "ref_authors_cited": "Yixin Nie",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed068, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "An llm based digital twin for recent developments and future trends",
+        "authors": [
+          "Yixin Nie"
+        ],
+        "year": 2021,
+        "journal": "ACM Transactions on Multimedia Computing, Communications, and Applications",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed068",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed068, ...}",
+        "volume": "17",
+        "number": "",
+        "pages": "1-19"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Ani 1 an extensible neural network potential with dft accuracy at force field computational cost",
+      "ref_authors_cited": "Zhihao Sun, Haoran Jiang, Haoran Chen, Yixin Cao, Xipeng Qiu, Zuxuan Wu, Yu-Gang Jiang",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed069, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Ani 1 an extensible neural network potential with dft accuracy at force field computational cost",
+        "authors": [
+          "Zhihao Sun",
+          "Haoran Jiang",
+          "Haoran Chen",
+          "Yixin Cao",
+          "Xipeng Qiu",
+          "Zuxuan Wu",
+          "Yu-Gang Jiang"
+        ],
+        "year": 2021,
+        "journal": "International Conference on Learning Representations",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed069",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed069, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Statistical description of rock bootstrapping reasoning with reasoning",
+      "ref_authors_cited": "Haidar Hosamo Hosamo, Aksa Imran, Juan Cardenas-Cartagena, Paul Ragnar Svennevig, Kjeld Svidt, Henrik Kofoed Nielsen",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed070, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Statistical description of rock bootstrapping reasoning with reasoning",
+        "authors": [
+          "Haidar Hosamo Hosamo",
+          "Aksa Imran",
+          "Juan Cardenas-Cartagena",
+          "Paul Ragnar Svennevig",
+          "Kjeld Svidt",
+          "Henrik Kofoed Nielsen"
+        ],
+        "year": 2024,
+        "journal": "Journal of Cheminformatics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed070",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed070, ...}",
+        "volume": "16",
+        "number": "",
+        "pages": "22"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "A large language model based building operation and maintenance information query",
+      "ref_authors_cited": "T. Chen, C. Guestrin",
+      "ref_year_cited": 2015,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed071, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "A large language model based building operation and maintenance information query",
+        "authors": [
+          "T. Chen",
+          "C. Guestrin"
+        ],
+        "year": 2015,
+        "journal": "ICCV",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed071",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed071, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Automated data mining framework for building energy A case study on molecule captioning task",
+      "ref_authors_cited": "Robert M. Solow",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed072, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Automated data mining framework for building energy A case study on molecule captioning task",
+        "authors": [
+          "Robert M. Solow"
+        ],
+        "year": 2019,
+        "journal": "Proceedings of the",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed072",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed072, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "A platform for automated nanomole scale reaction screening and micromole scale synthesis in flow",
+      "ref_authors_cited": "Pietro Lio",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed073, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "A platform for automated nanomole scale reaction screening and micromole scale synthesis in flow",
+        "authors": [
+          "Pietro Lio"
+        ],
+        "year": 2024,
+        "journal": "ACS omega",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed073",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed073, ...}",
+        "volume": "9",
+        "number": "",
+        "pages": "46563--46573"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Levis Large exact verifiable input and topology optimization of truss structures",
+      "ref_authors_cited": "Derek T Ahneman, Jesús G Estrada, Shishi Lin, Spencer D Dreher, Abigail G Doyle",
+      "ref_year_cited": 2025,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed074, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Levis Large exact verifiable input and topology optimization of truss structures",
+        "authors": [
+          "Derek T Ahneman",
+          "Jesús G Estrada",
+          "Shishi Lin",
+          "Spencer D Dreher",
+          "Abigail G Doyle"
+        ],
+        "year": 2025,
+        "journal": "Journal of Asian Scientific Research",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed074",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed074, ...}",
+        "volume": "15",
+        "number": "",
+        "pages": "24-30"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Protst Multi modality learning of protein sequences and biomedical texts",
+      "ref_authors_cited": "Alberto Rivas, Jesús M Fraile, Pablo Chamoso, Alfonso González-Briones, Inés Sittón, Juan M Corchado",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed075, ...}",
+      "original_reference": {
+        "title": "Protst Multi modality learning of protein sequences and biomedical texts",
+        "authors": [
+          "Alberto Rivas",
+          "Jesús M Fraile",
+          "Pablo Chamoso",
+          "Alfonso González-Briones",
+          "Inés Sittón",
+          "Juan M Corchado"
+        ],
+        "year": 2021,
+        "journal": "Proceedings of the IEEE/CVF conference on computer vision and pattern recognition, pp. 9919-9928",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed075",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed075, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_authors_correct": "Minghao Xu, Xinyu Yuan, Santiago Miret, Jian Tang",
+      "ref_year_correct": 2023,
+      "error_type": "multiple",
+      "error_details": "- no matching authors:\n       cited:  Alberto Rivas, Jesús M Fraile, Pablo Chamoso, Alfonso González-Briones, Inés Sittón, Juan M Corchado\n       actual: Minghao Xu, Xinyu Yuan, Santiago Miret, Jian Tang\n- Year mismatch:\n       cited:  2021\n       actual: 2023",
+      "_original_errors": [
+        {
+          "error_type": "author",
+          "error_details": "no matching authors:\n       cited:  Alberto Rivas, Jesús M Fraile, Pablo Chamoso, Alfonso González-Briones, Inés Sittón, Juan M Corchado\n       actual: Minghao Xu, Xinyu Yuan, Santiago Miret, Jian Tang",
+          "ref_authors_correct": "Minghao Xu, Xinyu Yuan, Santiago Miret, Jian Tang"
+        },
+        {
+          "warning_type": "year",
+          "warning_details": "Year mismatch:\n       cited:  2021\n       actual: 2023",
+          "ref_year_correct": 2023
+        }
+      ],
+      "ref_verified_url": "https://arxiv.org/abs/2301.12040",
+      "matched_database": "ArXiv",
+      "ref_corrected_plaintext": "Minghao Xu, Xinyu Yuan, Santiago Miret, Jian Tang. (2023). \"ProtST: Multi-Modality Learning of Protein Sequences and Biomedical Texts\". In arXiv. https://arxiv.org/abs/2301.12040.\n\n% Citation key for BibTeX: @inproceedings{mixed075, ...}",
+      "ref_corrected_bibtex": "@inproceedings{mixed075,\n  author = {Minghao Xu and Xinyu Yuan and Santiago Miret and Jian Tang},\n  title = {ProtST: Multi-Modality Learning of Protein Sequences and Biomedical Texts},\n  booktitle = {Proceedings of the IEEE/CVF conference on computer vision and pattern recognition, pp. 9919-9928},\n  year = {2023},\n  url = {https://arxiv.org/abs/2301.12040}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nMinghao Xu, Xinyu Yuan, Santiago Miret, Jian Tang. (2023). \\textit{ProtST: Multi-Modality Learning of Protein Sequences and Biomedical Texts}. In \\textit{arXiv}. \\url{https://arxiv.org/abs/2301.12040}.",
+      "hallucination_assessment": {
+        "verdict": "LIKELY",
+        "explanation": "None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.",
+        "web_search": null,
+        "author_overlap": 0.0
+      }
+    },
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Very deep convolutional networks with adapter based fine tuning for target specific molecular generation",
+      "ref_authors_cited": "Robert M Bushman, Abbie J Smith",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{mixed076, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Very deep convolutional networks with adapter based fine tuning for target specific molecular generation",
+        "authors": [
+          "Robert M Bushman",
+          "Abbie J Smith"
+        ],
+        "year": 2020,
+        "journal": "Nature Machine Intelligence",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed076",
+        "bibtex_type": "article",
+        "raw_text": "@article{mixed076, ...}",
+        "volume": "2",
+        "number": "",
+        "pages": "665-673"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Datasets and their influence on the development of computer assisted synthesis planning tools in the pharmaceutical domain",
+      "ref_authors_cited": "Yi Fang, Jinxin Liu",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed077, ...}",
+      "original_reference": {
+        "title": "Datasets and their influence on the development of computer assisted synthesis planning tools in the pharmaceutical domain",
+        "authors": [
+          "Yi Fang",
+          "Jinxin Liu"
+        ],
+        "year": 2021,
+        "journal": "bioRxiv",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed077",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed077, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_venue_correct": "Chemical Science",
+      "ref_authors_correct": "Amol Thakkar, Thierry Kogej, Jean-Louis Reymond, Ola Engkvist, Esben Jannik Bjerrum",
+      "error_type": "multiple",
+      "error_details": "- Venue mismatch:\n       cited:  bioRxiv\n       actual: Chemical Science\n- no matching authors:\n       cited:  Yi Fang, Jinxin Liu\n       actual: Amol Thakkar, Thierry Kogej, Jean-Louis Reymond, Ola Engkvist, Esben Jannik Bjerrum",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  bioRxiv\n       actual: Chemical Science",
+          "ref_venue_correct": "Chemical Science"
+        },
+        {
+          "error_type": "author",
+          "error_details": "no matching authors:\n       cited:  Yi Fang, Jinxin Liu\n       actual: Amol Thakkar, Thierry Kogej, Jean-Louis Reymond, Ola Engkvist, Esben Jannik Bjerrum",
+          "ref_authors_correct": "Amol Thakkar, Thierry Kogej, Jean-Louis Reymond, Ola Engkvist, Esben Jannik Bjerrum"
+        }
+      ],
+      "ref_verified_url": "https://doi.org/10.1039/c9sc04944d",
+      "matched_database": "CrossRef",
+      "ref_corrected_plaintext": "Amol Thakkar, Thierry Kogej, Jean-Louis Reymond, Ola Engkvist, Esben Jannik Bjerrum. (2020). \"Datasets and their influence on the development of computer assisted synthesis planning tools in the pharmaceutical domain\". In Chemical Science. https://doi.org/10.1039/c9sc04944d.\n\n% Citation key for BibTeX: @inproceedings{mixed077, ...}",
+      "ref_corrected_bibtex": "@inproceedings{mixed077,\n  author = {Amol Thakkar and Thierry Kogej and Jean-Louis Reymond and Ola Engkvist and Esben Jannik Bjerrum},\n  title = {Datasets and their influence on the development of computer assisted synthesis planning tools in the pharmaceutical domain},\n  booktitle = {bioRxiv},\n  year = {2020},\n  url = {https://doi.org/10.1039/c9sc04944d}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nAmol Thakkar, Thierry Kogej, Jean-Louis Reymond, Ola Engkvist, Esben Jannik Bjerrum. (2020). \\textit{Datasets and their influence on the development of computer assisted synthesis planning tools in the pharmaceutical domain}. In \\textit{Chemical Science}. \\url{https://doi.org/10.1039/c9sc04944d}.",
+      "hallucination_assessment": {
+        "verdict": "UNLIKELY",
+        "explanation": "The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.",
+        "web_search": null
+      }
+    },
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "What do llms know about financial markets a functional materials with genetically programmable properties",
+      "ref_authors_cited": "Laressa L Wolfenbarger, Paul R Phifer",
+      "ref_year_cited": 2025,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed078, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "What do llms know about financial markets a functional materials with genetically programmable properties",
+        "authors": [
+          "Laressa L Wolfenbarger",
+          "Paul R Phifer"
+        ],
+        "year": 2025,
+        "journal": "Proceedings of the 31st International Conference on Computational Linguistics: Industry Track, Abu Dhabi, UAE",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed078",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed078, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_mixed_3",
+      "source_title": "Mixed 3",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/mixed_3.bib",
+      "ref_paper_id": null,
+      "ref_title": "Winert Towards neural ray tracing for wireless channel modeling and differentiable simulations",
+      "ref_authors_cited": "Zeki Murat Çınar, Abubakar Abdussalam Nuhu, Qasim Zeeshan, Orhan Korhan, Mohammed Asmael, Babak Safaei",
+      "ref_year_cited": 2016,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{mixed079, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Winert Towards neural ray tracing for wireless channel modeling and differentiable simulations",
+        "authors": [
+          "Zeki Murat Çınar",
+          "Abubakar Abdussalam Nuhu",
+          "Qasim Zeeshan",
+          "Orhan Korhan",
+          "Mohammed Asmael",
+          "Babak Safaei"
+        ],
+        "year": 2016,
+        "journal": "Proceedings of the",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "mixed079",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{mixed079, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    }
+  ]
+}

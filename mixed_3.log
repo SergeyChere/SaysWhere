@@ -1,0 +1,207 @@
+  █████  ██████ ██████  █████ ██  ██ ██████  █████ ██  ██ ██████ █████ 
+  ██  ██ ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██  ██
+  █████  █████  █████  ██     ██████ █████  ██     ████   █████  █████ 
+  ██ ██  ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██ ██ 
+  ██  ██ ██████ ██      █████ ██  ██ ██████  █████ ██  ██ ██████ ██  ██
+
+  academic reference verification  +  AI-text detection   v3.1.27
+
+  academic-refchecker <input> [options]   ·   add --help for the full list
+
+  Check
+    --paper       one paper — ArXiv ID, URL, PDF, .tex, .bib, or text
+    --paper-list  many papers from a newline-delimited file
+    --openreview  fetch + scan an entire OpenReview venue
+
+  AI-text detection  · opt-in, advisory — never proof of misconduct
+    local         ○ desklib DeBERTa — offline & calibrated (download in Settings)
+    llm-judge     reuse your configured LLM provider (uncalibrated)
+    external      Pangram / GPTZero / AssetFeed — key + explicit consent
+
+  Output
+    --report-file structured report — json · jsonl · csv · text
+    --output-file human-readable error list
+
+  Environment
+    python 3.13.18  ·  Linux 7.0.0-1020-azure (x86_64)
+    runtime  ○ torch/onnx   ○ transformers   ○ llm sdks
+    sources  Semantic Scholar · OpenAlex · Crossref · DBLP · ACL Anthology · arXiv · OpenReview
+
+  ────────────────────────────────────────────────────────────────────────
+
+📄 Processing: Local Document mixed_3.bib
+   Local File: mixed_3.bib
+   file:///tmp/mixed_3.bib
+2026-12-30 20:43:20,425 - INFO - Processing BibTeX file: /tmp/mixed_3.bib
+   Bibliography extraction: .bib bibliography
+2026-12-30 20:43:41,817 - WARNING - Failed to search CrossRef after 3 attempts
+2026-12-30 20:44:02,797 - WARNING - CrossRef bibliographic search failed after 3 attempts
+[1/20] Review on pid fuzzy and hybrid fuzzy pid controllers financial trading Tool augmented diversified and generalist
+       Rudy Bunel, Ilker Turkaslan, Philip Torr, Pushmeet Kohli, M. Pawan Kumar
+       Information
+       2024
+
+      ❓ Could not verify: Review on pid fuzzy and hybrid fuzzy pid controllers financial trading Tool augmented diversified and generalist
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[2/20] Mollm a unified language model for integrating biomedical text with 2d and 3d molecular representations
+       Qiugang Sun, Zhiqiang Ge
+       Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pp. 3558-3568
+       2021
+
+      ❓ Could not verify: Mollm a unified language model for integrating biomedical text with 2d and 3d molecular representations
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[3/20] How will ai text generation and processing impact sustainability reporting credit scoring A systematic literature survey
+       Shrikant M Harle
+       Journal of Chemical Information and Modeling
+       2017
+
+      ❓ Could not verify: How will ai text generation and processing impact sustainability reporting credit scoring A systematic literature survey
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[4/20] Teaching machines to read and comprehend
+       Alec Radford, Jeffrey Wu, Rewon Child
+       Frontiers in Artificial Intelligence, 7:1490698
+       2025
+
+      ❓ Could not verify: Teaching machines to read and comprehend
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[5/20] Review of underwater sensing of sequence analysis
+       Zhuofan Zong, Guanglu Song, Yu Liu
+       Advances in Neural Information Processing Systems
+       2023
+
+      ❓ Could not verify: Review of underwater sensing of sequence analysis
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[6/20] Dna language model grover learns sequence context in the human genome
+       Philip Bond, Alex Edmans, Itay Goldstein
+       Petroleum Science
+       2022
+
+      ❓ Could not verify: Dna language model grover learns sequence context in the human genome
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[7/20] Hybrid project management between traditional software development lifecycle of its history techniques and applications of its missions
+       Matthias Seiler
+       SIAM Journal on Computing
+       1972
+
+       The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+      ❓ Could not verify: Hybrid project management between traditional software development lifecycle of its history techniques and applications of its missions
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+[8/20] Design and synthesis of hybrid compounds as novel drugs and medicines
+       Yue Cao, Junchi Bin, Jozsef Hamari, Erik Blasch, Zheng Liu
+       Proceedings of the AAAI conference on artificial intelligence
+       2020
+
+      ❓ Could not verify: Design and synthesis of hybrid compounds as novel drugs and medicines
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[9/20] An llm based digital twin for recent developments and future trends
+       Yixin Nie
+       ACM Transactions on Multimedia Computing, Communications, and Applications
+       2021
+
+      ❓ Could not verify: An llm based digital twin for recent developments and future trends
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[10/20] Ani 1 an extensible neural network potential with dft accuracy at force field computational cost
+       Zhihao Sun, Haoran Jiang, Haoran Chen, Yixin Cao, Xipeng Qiu, Zuxuan Wu, Yu-Gang Jiang
+       International Conference on Learning Representations
+       2021
+
+      ❓ Could not verify: Ani 1 an extensible neural network potential with dft accuracy at force field computational cost
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[11/20] Statistical description of rock bootstrapping reasoning with reasoning
+       Haidar Hosamo Hosamo, Aksa Imran, Juan Cardenas-Cartagena, Paul Ragnar Svennevig, Kjeld Svidt, Henrik Kofoed Nielsen
+       Journal of Cheminformatics
+       2024
+
+      ❓ Could not verify: Statistical description of rock bootstrapping reasoning with reasoning
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[12/20] A large language model based building operation and maintenance information query
+       T. Chen, C. Guestrin
+       ICCV
+       2015
+
+      ❓ Could not verify: A large language model based building operation and maintenance information query
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[13/20] Automated data mining framework for building energy A case study on molecule captioning task
+       Robert M. Solow
+       Proceedings of the
+       2019
+
+      ❓ Could not verify: Automated data mining framework for building energy A case study on molecule captioning task
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[14/20] A platform for automated nanomole scale reaction screening and micromole scale synthesis in flow
+       Pietro Lio
+       ACS omega
+       2024
+
+      ❓ Could not verify: A platform for automated nanomole scale reaction screening and micromole scale synthesis in flow
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[15/20] Levis Large exact verifiable input and topology optimization of truss structures
+       Derek T Ahneman, Jesús G Estrada, Shishi Lin, Spencer D Dreher, Abigail G Doyle
+       Journal of Asian Scientific Research
+       2025
+
+      ❓ Could not verify: Levis Large exact verifiable input and topology optimization of truss structures
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[16/20] Protst Multi modality learning of protein sequences and biomedical texts
+       Alberto Rivas, Jesús M Fraile, Pablo Chamoso, Alfonso González-Briones, Inés Sittón, Juan M Corchado
+       Proceedings of the IEEE/CVF conference on computer vision and pattern recognition, pp. 9919-9928
+       2021
+
+       Matched Database: ArXiv
+       Verified URL: https://arxiv.org/abs/2301.12040
+       ArXiv URL: https://arxiv.org/abs/2301.12040
+      ⚠️  Warning: Year mismatch:
+                      cited:  2021
+                      actual: 2023
+      ❌ Error: no matching authors:
+                      cited:  Alberto Rivas, Jesús M Fraile, Pablo Chamoso, Alfonso González-Briones, Inés Sittón, Juan M Corchado
+                      actual: Minghao Xu, Xinyu Yuan, Santiago Miret, Jian Tang
+      🚩 Likely hallucinated: None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.
+[17/20] Very deep convolutional networks with adapter based fine tuning for target specific molecular generation
+       Robert M Bushman, Abbie J Smith
+       Nature Machine Intelligence
+       2020
+
+      ❓ Could not verify: Very deep convolutional networks with adapter based fine tuning for target specific molecular generation
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[18/20] Datasets and their influence on the development of computer assisted synthesis planning tools in the pharmaceutical domain
+       Yi Fang, Jinxin Liu
+       bioRxiv
+       2021
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1039/c9sc04944d
+      ⚠️  Warning: Venue mismatch:
+                      cited:  bioRxiv
+                      actual: Chemical Science
+      ❌ Error: no matching authors:
+                      cited:  Yi Fang, Jinxin Liu
+                      actual: Amol Thakkar, Thierry Kogej, Jean-Louis Reymond, Ola Engkvist, Esben Jannik Bjerrum
+[19/20] What do llms know about financial markets a functional materials with genetically programmable properties
+       Laressa L Wolfenbarger, Paul R Phifer
+       Proceedings of the 31st International Conference on Computational Linguistics: Industry Track, Abu Dhabi, UAE
+       2025
+
+      ❓ Could not verify: What do llms know about financial markets a functional materials with genetically programmable properties
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[20/20] Winert Towards neural ray tracing for wireless channel modeling and differentiable simulations
+       Zeki Murat Çınar, Abubakar Abdussalam Nuhu, Qasim Zeeshan, Orhan Korhan, Mohammed Asmael, Babak Safaei
+       Proceedings of the
+       2016
+
+      ❓ Could not verify: Winert Towards neural ray tracing for wireless channel modeling and differentiable simulations
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+============================================================
+📋 SUMMARY
+============================================================
+📚 Total references processed: 20
+❌ Total errors: 2
+⚠️  Total warnings: 2
+❓ Total unverified: 18
+🚩 Total likely hallucinated: 1
+🏅 Citation health: Critical — likely hallucinations present
+
+💾 Detailed results saved to: /tmp/said/mixed_3.txt

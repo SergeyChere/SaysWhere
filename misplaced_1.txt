@@ -1,0 +1,623 @@
+REFERENCE VERIFICATION ERRORS
+
+PAPER: Misplaced 1
+Paper ID: local_misplaced_1
+URL: file:///tmp/misplaced_1.bib
+Authors: Unknown
+Year: 2026
+--------------------------------------------------------------------------------
+REFERENCE: The ecological risks and benefits of genetically engineered plants
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Intelligent Systems in Accounting, Finance & Management
+       actual: Science
+
+RAW REFERENCE TEXT:
+@article{misplaced020, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1126/science.290.5499.2088
+
+CORRECTED REFERENCE (Plain Text):
+L. L. Wolfenbarger, P. R. Phifer. (2000). "The Ecological Risks and Benefits of Genetically Engineered Plants". In Science. https://doi.org/10.1126/science.290.5499.2088.
+
+% Citation key for BibTeX: @article{misplaced020, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced020,
+  author = {L. L. Wolfenbarger and P. R. Phifer},
+  title = {The Ecological Risks and Benefits of Genetically Engineered Plants},
+  journal = {Intelligent Systems in Accounting, Finance & Management},
+  volume = {9},
+  pages = {119--144},
+  year = {2000},
+  url = {https://doi.org/10.1126/science.290.5499.2088}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+L. L. Wolfenbarger, P. R. Phifer. (2000). \textit{The Ecological Risks and Benefits of Genetically Engineered Plants}. In \textit{Science}. \url{https://doi.org/10.1126/science.290.5499.2088}.
+
+================================================================================
+REFERENCE: Machine learning in predictive maintenance towards sustainable smart manufacturing in industry 4 0
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Transactions of the Association for Computational Linguistics
+       actual: Sustainability
+
+RAW REFERENCE TEXT:
+@article{misplaced021, ...}
+
+VERIFIED URL:
+  https://doi.org/10.3390/su12198211
+
+CORRECTED REFERENCE (Plain Text):
+Zeki Murat Çınar, Abubakar Abdussalam Nuhu, Qasim Zeeshan, Orhan Korhan, Mohammed Asmael, Babak Safaei. (2020). "Machine Learning in Predictive Maintenance towards Sustainable Smart Manufacturing in Industry 4.0". In Sustainability. https://doi.org/10.3390/su12198211.
+
+% Citation key for BibTeX: @article{misplaced021, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced021,
+  author = {Zeki Murat Çınar and Abubakar Abdussalam Nuhu and Qasim Zeeshan and Orhan Korhan and Mohammed Asmael and Babak Safaei},
+  title = {Machine Learning in Predictive Maintenance towards Sustainable Smart Manufacturing in Industry 4.0},
+  journal = {Transactions of the Association for Computational Linguistics},
+  volume = {8},
+  pages = {842-866},
+  year = {2020},
+  url = {https://doi.org/10.3390/su12198211}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Zeki Murat Çınar, Abubakar Abdussalam Nuhu, Qasim Zeeshan, Orhan Korhan, Mohammed Asmael, Babak Safaei. (2020). \textit{Machine Learning in Predictive Maintenance towards Sustainable Smart Manufacturing in Industry 4.0}. In \textit{Sustainability}. \url{https://doi.org/10.3390/su12198211}.
+
+================================================================================
+REFERENCE: Control of nonlinear distributed process systems Recent developments and challenges
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Managerial auditing journal
+       actual: AIChE Journal
+
+RAW REFERENCE TEXT:
+@article{misplaced022, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1002/aic.690470302
+
+CORRECTED REFERENCE (Plain Text):
+Panagiotis D. Christofides. (2001). "Control of nonlinear distributed process systems: Recent developments and challenges". In AIChE Journal. https://doi.org/10.1002/aic.690470302.
+
+% Citation key for BibTeX: @article{misplaced022, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced022,
+  author = {Panagiotis D. Christofides},
+  title = {Control of nonlinear distributed process systems: Recent developments and challenges},
+  journal = {Managerial auditing journal},
+  volume = {16},
+  pages = {443--450},
+  year = {2001},
+  url = {https://doi.org/10.1002/aic.690470302}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Panagiotis D. Christofides. (2001). \textit{Control of nonlinear distributed process systems: Recent developments and challenges}. In \textit{AIChE Journal}. \url{https://doi.org/10.1002/aic.690470302}.
+
+================================================================================
+REFERENCE: Timewarp Transferable acceleration of molecular dynamics by learning timecoarsened dynamics
+Type: ❌ author
+Details: Author count mismatch: 1 cited vs 8 correct:
+       cited:  Leon Klein
+       actual: Leon Klein, Andrew Foong, Tor Fjelde, Bruno Mlodozeniec, Marc Brockschmidt, Sebastian Nowozin, Frank Noe, Ryota Tomioka
+
+RAW REFERENCE TEXT:
+@article{misplaced023, ...}
+
+VERIFIED URL:
+  https://doi.org/10.52202/075280-2300
+
+CORRECTED REFERENCE (Plain Text):
+Leon Klein, Andrew Foong, Tor Fjelde, Bruno Mlodozeniec, Marc Brockschmidt, Sebastian Nowozin, Frank Noe, Ryota Tomioka. (2023). "Timewarp: Transferable Acceleration of Molecular Dynamics by Learning Time-Coarsened Dynamics". In Advances in Neural Information Processing Systems 36. https://doi.org/10.52202/075280-2300.
+
+% Citation key for BibTeX: @article{misplaced023, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced023,
+  author = {Leon Klein and Andrew Foong and Tor Fjelde and Bruno Mlodozeniec and Marc Brockschmidt and Sebastian Nowozin and Frank Noe and Ryota Tomioka},
+  title = {Timewarp: Transferable Acceleration of Molecular Dynamics by Learning Time-Coarsened Dynamics},
+  journal = {Advances in neural information processing systems},
+  volume = {36},
+  pages = {43177--43201},
+  year = {2023},
+  url = {https://doi.org/10.52202/075280-2300}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Leon Klein, Andrew Foong, Tor Fjelde, Bruno Mlodozeniec, Marc Brockschmidt, Sebastian Nowozin, Frank Noe, Ryota Tomioka. (2023). \textit{Timewarp: Transferable Acceleration of Molecular Dynamics by Learning Time-Coarsened Dynamics}. In \textit{Advances in Neural Information Processing Systems 36}. \url{https://doi.org/10.52202/075280-2300}.
+
+================================================================================
+REFERENCE: Computational analysis of the mechanism of chemical reactions in terms of reaction phases hidden intermediates and hidden transition states
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Bioessays
+       actual: Accounts of Chemical Research
+
+RAW REFERENCE TEXT:
+@article{misplaced024, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1021/ar900013p
+
+CORRECTED REFERENCE (Plain Text):
+Elfi Kraka, Dieter Cremer. (2010). "Computational Analysis of the Mechanism of Chemical Reactions in Terms of Reaction Phases: Hidden Intermediates and Hidden Transition States". In Accounts of Chemical Research. https://doi.org/10.1021/ar900013p.
+
+% Citation key for BibTeX: @article{misplaced024, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced024,
+  author = {Elfi Kraka and Dieter Cremer},
+  title = {Computational Analysis of the Mechanism of Chemical Reactions in Terms of Reaction Phases: Hidden Intermediates and Hidden Transition States},
+  journal = {Bioessays},
+  volume = {32},
+  pages = {524--536},
+  year = {2010},
+  url = {https://doi.org/10.1021/ar900013p}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Elfi Kraka, Dieter Cremer. (2010). \textit{Computational Analysis of the Mechanism of Chemical Reactions in Terms of Reaction Phases: Hidden Intermediates and Hidden Transition States}. In \textit{Accounts of Chemical Research}. \url{https://doi.org/10.1021/ar900013p}.
+
+================================================================================
+REFERENCE: On the law of effect 1
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Archives of internal medicine
+       actual: Journal of the Experimental Analysis of Behavior
+
+RAW REFERENCE TEXT:
+@article{misplaced025, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1901/jeab.1970.13-243
+
+CORRECTED REFERENCE (Plain Text):
+R. J. Herrnstein. (1970). "ON THE LAW OF EFFECT
+                    <sup>1</sup>". In Journal of the Experimental Analysis of Behavior. https://doi.org/10.1901/jeab.1970.13-243.
+
+% Citation key for BibTeX: @article{misplaced025, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced025,
+  author = {R. J. Herrnstein},
+  title = {ON THE LAW OF EFFECT
+                    <sup>1</sup>},
+  journal = {Archives of internal medicine},
+  volume = {126},
+  pages = {1031--1052},
+  year = {1970},
+  url = {https://doi.org/10.1901/jeab.1970.13-243}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+R. J. Herrnstein. (1970). \textit{ON THE LAW OF EFFECT
+                    <sup>1</sup>}. In \textit{Journal of the Experimental Analysis of Behavior}. \url{https://doi.org/10.1901/jeab.1970.13-243}.
+
+================================================================================
+REFERENCE: Multimodal machine learning A survey and taxonomy
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Pattern Recognition
+       actual: IEEE Transactions on Pattern Analysis and Machine Intelligence
+
+RAW REFERENCE TEXT:
+@article{misplaced026, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1109/tpami.2018.2798607
+
+CORRECTED REFERENCE (Plain Text):
+Tadas Baltrusaitis, Chaitanya Ahuja, Louis-Philippe Morency. (2019). "Multimodal Machine Learning: A Survey and Taxonomy". In IEEE Transactions on Pattern Analysis and Machine Intelligence. https://doi.org/10.1109/tpami.2018.2798607.
+
+% Citation key for BibTeX: @article{misplaced026, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced026,
+  author = {Tadas Baltrusaitis and Chaitanya Ahuja and Louis-Philippe Morency},
+  title = {Multimodal Machine Learning: A Survey and Taxonomy},
+  journal = {Pattern Recognition},
+  volume = {85},
+  pages = {161-171},
+  year = {2019},
+  url = {https://doi.org/10.1109/tpami.2018.2798607}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Tadas Baltrusaitis, Chaitanya Ahuja, Louis-Philippe Morency. (2019). \textit{Multimodal Machine Learning: A Survey and Taxonomy}. In \textit{IEEE Transactions on Pattern Analysis and Machine Intelligence}. \url{https://doi.org/10.1109/tpami.2018.2798607}.
+
+================================================================================
+REFERENCE: Random search for hyper parameter optimization
+Type: ❌ author
+Details: no matching authors:
+       cited:  James Bergstra, Yoshua Bengio
+       actual: BergstraJames, BengioYoshua
+
+RAW REFERENCE TEXT:
+@article{misplaced027, ...}
+
+VERIFIED URL:
+  https://dl.acm.org/citation.cfm?id=2188395
+
+CORRECTED REFERENCE (Plain Text):
+BergstraJames, BengioYoshua. "Random search for hyper-parameter optimization". https://dl.acm.org/citation.cfm?id=2188395.
+
+% Citation key for BibTeX: @article{misplaced027, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced027,
+  author = {BergstraJames and BengioYoshua},
+  title = {Random search for hyper-parameter optimization},
+  journal = {Biomaterials},
+  volume = {33},
+  pages = {3813--3823},
+  url = {https://dl.acm.org/citation.cfm?id=2188395}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+BergstraJames, BengioYoshua. \textit{Random search for hyper-parameter optimization}. \url{https://dl.acm.org/citation.cfm?id=2188395}.
+
+================================================================================
+REFERENCE: Visual instruction tuning
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Nature
+       actual: Neural Information Processing Systems 36
+
+RAW REFERENCE TEXT:
+@article{misplaced028, ...}
+
+VERIFIED URL:
+  https://doi.org/10.52202/075280-1516
+
+CORRECTED REFERENCE (Plain Text):
+Haotian Liu, Chunyuan Li, Qingyang Wu, Yong Jae Lee. (2023). "Visual Instruction Tuning". In Advances in Neural Information Processing Systems 36. https://doi.org/10.52202/075280-1516.
+
+% Citation key for BibTeX: @article{misplaced028, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced028,
+  author = {Haotian Liu and Chunyuan Li and Qingyang Wu and Yong Jae Lee},
+  title = {Visual Instruction Tuning},
+  journal = {Nature},
+  volume = {625},
+  pages = {468--475},
+  year = {2023},
+  url = {https://doi.org/10.52202/075280-1516}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Haotian Liu, Chunyuan Li, Qingyang Wu, Yong Jae Lee. (2023). \textit{Visual Instruction Tuning}. In \textit{Advances in Neural Information Processing Systems 36}. \url{https://doi.org/10.52202/075280-1516}.
+
+================================================================================
+REFERENCE: Mathematical discoveries from program search with large language models
+Type: ❌ multiple
+Details: - Venue mismatch:
+       cited:  Energy and Buildings
+       actual: Nature
+- Author count mismatch: 10 cited vs 12 correct:
+       cited:  Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M Pawan Kumar, Emilien Dupont, Francisco JR Ruiz, Jordan S Ellenberg, Pengming Wang, Omar Fawzi
+       actual: Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M. Pawan Kumar, Emilien Dupont, Francisco J. R. Ruiz, Jordan S. Ellenberg, Pengming Wang, Omar Fawzi, Pushmeet Kohli, Alhussein Fawzi
+
+RAW REFERENCE TEXT:
+@article{misplaced029, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1038/s41586-023-06924-6
+
+CORRECTED REFERENCE (Plain Text):
+Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M. Pawan Kumar, Emilien Dupont, Francisco J. R. Ruiz, Jordan S. Ellenberg, Pengming Wang, Omar Fawzi, Pushmeet Kohli, Alhussein Fawzi. (2024). "Mathematical discoveries from program search with large language models". In Nature. https://doi.org/10.1038/s41586-023-06924-6.
+
+% Citation key for BibTeX: @article{misplaced029, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced029,
+  author = {Bernardino Romera-Paredes and Mohammadamin Barekatain and Alexander Novikov and Matej Balog and M. Pawan Kumar and Emilien Dupont and Francisco J. R. Ruiz and Jordan S. Ellenberg and Pengming Wang and Omar Fawzi and Pushmeet Kohli and Alhussein Fawzi},
+  title = {Mathematical discoveries from program search with large language models},
+  journal = {Energy and Buildings},
+  volume = {325},
+  pages = {114983},
+  year = {2024},
+  url = {https://doi.org/10.1038/s41586-023-06924-6}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M. Pawan Kumar, Emilien Dupont, Francisco J. R. Ruiz, Jordan S. Ellenberg, Pengming Wang, Omar Fawzi, Pushmeet Kohli, Alhussein Fawzi. (2024). \textit{Mathematical discoveries from program search with large language models}. In \textit{Nature}. \url{https://doi.org/10.1038/s41586-023-06924-6}.
+
+================================================================================
+REFERENCE: How fast folding proteins fold
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Infection and immunity
+       actual: Science
+
+RAW REFERENCE TEXT:
+@article{misplaced030, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1126/science.1208351
+
+CORRECTED REFERENCE (Plain Text):
+Kresten Lindorff-Larsen, Stefano Piana, Ron O. Dror, David E. Shaw. (2011). "How Fast-Folding Proteins Fold". In Science. https://doi.org/10.1126/science.1208351.
+
+% Citation key for BibTeX: @article{misplaced030, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced030,
+  author = {Kresten Lindorff-Larsen and Stefano Piana and Ron O. Dror and David E. Shaw},
+  title = {How Fast-Folding Proteins Fold},
+  journal = {Infection and immunity},
+  volume = {79},
+  pages = {4472--4479},
+  year = {2011},
+  url = {https://doi.org/10.1126/science.1208351}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Kresten Lindorff-Larsen, Stefano Piana, Ron O. Dror, David E. Shaw. (2011). \textit{How Fast-Folding Proteins Fold}. In \textit{Science}. \url{https://doi.org/10.1126/science.1208351}.
+
+================================================================================
+REFERENCE: Markbot a language model driven chatbot for interactive marketing in post modern world
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  IEEE Transactions on Circuits and Systems for Video Technology
+       actual: Information Systems Frontiers
+
+RAW REFERENCE TEXT:
+@article{misplaced031, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1007/s10796-021-10184-y
+
+CORRECTED REFERENCE (Plain Text):
+Amit Kumar Kushwaha, Arpan Kumar Kar. (2021). "MarkBot – A Language Model-Driven Chatbot for Interactive Marketing in Post-Modern World". In Information Systems Frontiers. https://doi.org/10.1007/s10796-021-10184-y.
+
+% Citation key for BibTeX: @article{misplaced031, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced031,
+  author = {Amit Kumar Kushwaha and Arpan Kumar Kar},
+  title = {MarkBot – A Language Model-Driven Chatbot for Interactive Marketing in Post-Modern World},
+  journal = {IEEE Transactions on Circuits and Systems for Video Technology},
+  volume = {32},
+  pages = {1510-1523},
+  year = {2021},
+  url = {https://doi.org/10.1007/s10796-021-10184-y}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Amit Kumar Kushwaha, Arpan Kumar Kar. (2021). \textit{MarkBot – A Language Model-Driven Chatbot for Interactive Marketing in Post-Modern World}. In \textit{Information Systems Frontiers}. \url{https://doi.org/10.1007/s10796-021-10184-y}.
+
+================================================================================
+REFERENCE: A review on centrifugation in the pharmaceutical industry
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{misplaced032, ...}
+
+================================================================================
+REFERENCE: A primer in bertology What we know about how bert works
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Journal of manufacturing systems
+       actual: Transactions of the Association for Computational Linguistics
+
+RAW REFERENCE TEXT:
+@article{misplaced033, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1162/tacl_a_00349
+
+CORRECTED REFERENCE (Plain Text):
+Anna Rogers, Olga Kovaleva, Anna Rumshisky. (2020). "A Primer in BERTology: What We Know About How BERT Works". In Transactions of the Association for Computational Linguistics. https://doi.org/10.1162/tacl_a_00349.
+
+% Citation key for BibTeX: @article{misplaced033, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced033,
+  author = {Anna Rogers and Olga Kovaleva and Anna Rumshisky},
+  title = {A Primer in BERTology: What We Know About How BERT Works},
+  journal = {Journal of manufacturing systems},
+  volume = {56},
+  pages = {539-557},
+  year = {2020},
+  url = {https://doi.org/10.1162/tacl_a_00349}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Anna Rogers, Olga Kovaleva, Anna Rumshisky. (2020). \textit{A Primer in BERTology: What We Know About How BERT Works}. In \textit{Transactions of the Association for Computational Linguistics}. \url{https://doi.org/10.1162/tacl_a_00349}.
+
+================================================================================
+REFERENCE: Towards multi model approaches to predictive maintenance A systematic literature survey on diagnostics and prognostics
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Nature communications
+       actual: Journal of Manufacturing Systems
+
+RAW REFERENCE TEXT:
+@article{misplaced034, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1016/j.jmsy.2020.07.008
+
+CORRECTED REFERENCE (Plain Text):
+Juan José Montero Jimenez, Sébastien Schwartz, Rob Vingerhoeds, Bernard Grabot, Michel Salaün. (2020). "Towards multi-model approaches to predictive maintenance: A systematic literature survey on diagnostics and prognostics". In Journal of Manufacturing Systems. https://doi.org/10.1016/j.jmsy.2020.07.008.
+
+% Citation key for BibTeX: @article{misplaced034, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced034,
+  author = {Juan José Montero Jimenez and Sébastien Schwartz and Rob Vingerhoeds and Bernard Grabot and Michel Salaün},
+  title = {Towards multi-model approaches to predictive maintenance: A systematic literature survey on diagnostics and prognostics},
+  journal = {Nature communications},
+  volume = {11},
+  pages = {5575},
+  year = {2020},
+  url = {https://doi.org/10.1016/j.jmsy.2020.07.008}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Juan José Montero Jimenez, Sébastien Schwartz, Rob Vingerhoeds, Bernard Grabot, Michel Salaün. (2020). \textit{Towards multi-model approaches to predictive maintenance: A systematic literature survey on diagnostics and prognostics}. In \textit{Journal of Manufacturing Systems}. \url{https://doi.org/10.1016/j.jmsy.2020.07.008}.
+
+================================================================================
+REFERENCE: Illumination aware faster r cnn for robust multispectral pedestrian detection
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  IEEE Transactions on Industrial Informatics
+       actual: Pattern Recognition
+
+RAW REFERENCE TEXT:
+@article{misplaced035, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1016/j.patcog.2018.08.005
+
+CORRECTED REFERENCE (Plain Text):
+Chengyang Li, Dan Song, Ruofeng Tong, Min Tang. (2019). "Illumination-aware faster R-CNN for robust multispectral pedestrian detection". In Pattern Recognition. https://doi.org/10.1016/j.patcog.2018.08.005.
+
+% Citation key for BibTeX: @article{misplaced035, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced035,
+  author = {Chengyang Li and Dan Song and Ruofeng Tong and Min Tang},
+  title = {Illumination-aware faster R-CNN for robust multispectral pedestrian detection},
+  journal = {IEEE Transactions on Industrial Informatics},
+  volume = {14},
+  pages = {3235-3243},
+  year = {2019},
+  url = {https://doi.org/10.1016/j.patcog.2018.08.005}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Chengyang Li, Dan Song, Ruofeng Tong, Min Tang. (2019). \textit{Illumination-aware faster R-CNN for robust multispectral pedestrian detection}. In \textit{Pattern Recognition}. \url{https://doi.org/10.1016/j.patcog.2018.08.005}.
+
+================================================================================
+REFERENCE: Density gradient centrifugation a new separation technique1
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  psychometrika
+       actual: Journal of the American Chemical Society
+
+RAW REFERENCE TEXT:
+@article{misplaced036, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1021/ja01148a508
+
+CORRECTED REFERENCE (Plain Text):
+Myron K. Brakke. (1951). "Density Gradient Centrifugation: A New Separation Technique<sup>1</sup>". In Journal of the American Chemical Society. https://doi.org/10.1021/ja01148a508.
+
+% Citation key for BibTeX: @article{misplaced036, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced036,
+  author = {Myron K. Brakke},
+  title = {Density Gradient Centrifugation: A New Separation Technique<sup>1</sup>},
+  journal = {psychometrika},
+  volume = {16},
+  pages = {297-334},
+  year = {1951},
+  url = {https://doi.org/10.1021/ja01148a508}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Myron K. Brakke. (1951). \textit{Density Gradient Centrifugation: A New Separation Technique<sup>1</sup>}. In \textit{Journal of the American Chemical Society}. \url{https://doi.org/10.1021/ja01148a508}.
+
+================================================================================
+REFERENCE: Crispr cas9 structures and mechanisms
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Chemometrics and Intelligent Laboratory Systems
+       actual: Annual Review of Biophysics
+
+RAW REFERENCE TEXT:
+@article{misplaced037, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1146/annurev-biophys-062215-010822
+
+CORRECTED REFERENCE (Plain Text):
+Fuguo Jiang, Jennifer A. Doudna. (2017). "CRISPR–Cas9 Structures and Mechanisms". In Annual Review of Biophysics. https://doi.org/10.1146/annurev-biophys-062215-010822.
+
+% Citation key for BibTeX: @article{misplaced037, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced037,
+  author = {Fuguo Jiang and Jennifer A. Doudna},
+  title = {CRISPR–Cas9 Structures and Mechanisms},
+  journal = {Chemometrics and Intelligent Laboratory Systems},
+  volume = {171},
+  pages = {16-25},
+  year = {2017},
+  url = {https://doi.org/10.1146/annurev-biophys-062215-010822}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Fuguo Jiang, Jennifer A. Doudna. (2017). \textit{CRISPR–Cas9 Structures and Mechanisms}. In \textit{Annual Review of Biophysics}. \url{https://doi.org/10.1146/annurev-biophys-062215-010822}.
+
+================================================================================
+REFERENCE: On the acceptability of arguments and its fundamental role in nonmonotonic reasoning logic programming and n person games
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Journal of the Royal Statistical Society: Series B
+       actual: Artificial Intelligence
+
+RAW REFERENCE TEXT:
+@article{misplaced038, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1016/0004-3702(94)00041-x
+
+CORRECTED REFERENCE (Plain Text):
+Phan Minh Dung. (1995). "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games". In Artificial Intelligence. https://doi.org/10.1016/0004-3702(94)00041-x.
+
+% Citation key for BibTeX: @article{misplaced038, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced038,
+  author = {Phan Minh Dung},
+  title = {On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games},
+  journal = {Journal of the Royal Statistical Society: Series B},
+  volume = {57},
+  pages = {289-300},
+  year = {1995},
+  url = {https://doi.org/10.1016/0004-3702(94)00041-x}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Phan Minh Dung. (1995). \textit{On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games}. In \textit{Artificial Intelligence}. \url{https://doi.org/10.1016/0004-3702(94)00041-x}.
+
+================================================================================
+REFERENCE: A new algorithm for data compression
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{misplaced039, ...}
+
+================================================================================

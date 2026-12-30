@@ -1,0 +1,917 @@
+{
+  "generated_at": "2026-12-30T20:19:17.494719Z",
+  "summary": {
+    "total_papers_processed": 1,
+    "total_references_processed": 20,
+    "total_errors_found": 2,
+    "total_warnings_found": 15,
+    "total_info_found": 0,
+    "total_unverified_refs": 2,
+    "records_written": 18,
+    "papers_with_records": 1,
+    "flagged_records": 0,
+    "flagged_papers": 0
+  },
+  "papers": [
+    {
+      "source_paper_id": "local_misplaced_2",
+      "source_title": "Misplaced 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_2.bib",
+      "total_records": 18,
+      "flagged_records": 0,
+      "max_flag_level": "none",
+      "error_type_counts": {
+        "venue": 14,
+        "unverified": 2,
+        "author": 1,
+        "multiple": 1
+      },
+      "reason_counts": {},
+      "has_flagged_records": false
+    }
+  ],
+  "records": [
+    {
+      "source_paper_id": "local_misplaced_2",
+      "source_title": "Misplaced 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Ontology assisted gpt based building performance simulation and assessment Implementation of multizone airflow simulation",
+      "ref_authors_cited": "Jihwan Song, Sungmin Yoon",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced040, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Nature Machine Intelligence\n       actual: Energy and Buildings",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Nature Machine Intelligence\n       actual: Energy and Buildings",
+          "ref_venue_correct": "Energy and Buildings"
+        }
+      ],
+      "original_reference": {
+        "title": "Ontology assisted gpt based building performance simulation and assessment Implementation of multizone airflow simulation",
+        "authors": [
+          "Jihwan Song",
+          "Sungmin Yoon"
+        ],
+        "year": 2024,
+        "journal": "Nature Machine Intelligence",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced040",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced040, ...}",
+        "volume": "6",
+        "number": "",
+        "pages": "449--460"
+      },
+      "ref_venue_correct": "Energy and Buildings",
+      "ref_verified_url": "https://doi.org/10.1016/j.enbuild.2024.114983",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Jihwan Song, Sungmin Yoon. (2024). \"Ontology-assisted GPT-based building performance simulation and assessment: Implementation of multizone airflow simulation\". In Energy and Buildings. https://doi.org/10.1016/j.enbuild.2024.114983.\n\n% Citation key for BibTeX: @article{misplaced040, ...}",
+      "ref_corrected_bibtex": "@article{misplaced040,\n  author = {Jihwan Song and Sungmin Yoon},\n  title = {Ontology-assisted GPT-based building performance simulation and assessment: Implementation of multizone airflow simulation},\n  journal = {Nature Machine Intelligence},\n  volume = {6},\n  pages = {449--460},\n  year = {2024},\n  url = {https://doi.org/10.1016/j.enbuild.2024.114983}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nJihwan Song, Sungmin Yoon. (2024). \\textit{Ontology-assisted GPT-based building performance simulation and assessment: Implementation of multizone airflow simulation}. In \\textit{Energy and Buildings}. \\url{https://doi.org/10.1016/j.enbuild.2024.114983}."
+    },
+    {
+      "source_paper_id": "local_misplaced_2",
+      "source_title": "Misplaced 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "The topological properties of the protein universe",
+      "ref_authors_cited": "Christian D Madsen, Agnese Barbensi, Stephen Y Zhang, Lucy Ham, Alessia David, Douglas E V Pires, Michael P H Stumpf",
+      "ref_year_cited": 2025,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced041, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Energy and Buildings\n       actual: Nature Communications",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Energy and Buildings\n       actual: Nature Communications",
+          "ref_venue_correct": "Nature Communications"
+        }
+      ],
+      "original_reference": {
+        "title": "The topological properties of the protein universe",
+        "authors": [
+          "Christian D Madsen",
+          "Agnese Barbensi",
+          "Stephen Y Zhang",
+          "Lucy Ham",
+          "Alessia David",
+          "Douglas E V Pires",
+          "Michael P H Stumpf"
+        ],
+        "year": 2025,
+        "journal": "Energy and Buildings",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced041",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced041, ...}",
+        "volume": "334",
+        "number": "",
+        "pages": "115515"
+      },
+      "ref_venue_correct": "Nature Communications",
+      "ref_verified_url": "https://doi.org/10.1038/s41467-025-61108-2",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Christian D. Madsen, Agnese Barbensi, Stephen Y. Zhang, Lucy Ham, Alessia David, Douglas E. V. Pires, Michael P. H. Stumpf. (2025). \"The topological properties of the protein universe\". In Nature Communications. https://doi.org/10.1038/s41467-025-61108-2.\n\n% Citation key for BibTeX: @article{misplaced041, ...}",
+      "ref_corrected_bibtex": "@article{misplaced041,\n  author = {Christian D. Madsen and Agnese Barbensi and Stephen Y. Zhang and Lucy Ham and Alessia David and Douglas E. V. Pires and Michael P. H. Stumpf},\n  title = {The topological properties of the protein universe},\n  journal = {Energy and Buildings},\n  volume = {334},\n  pages = {115515},\n  year = {2025},\n  url = {https://doi.org/10.1038/s41467-025-61108-2}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nChristian D. Madsen, Agnese Barbensi, Stephen Y. Zhang, Lucy Ham, Alessia David, Douglas E. V. Pires, Michael P. H. Stumpf. (2025). \\textit{The topological properties of the protein universe}. In \\textit{Nature Communications}. \\url{https://doi.org/10.1038/s41467-025-61108-2}."
+    },
+    {
+      "source_paper_id": "local_misplaced_2",
+      "source_title": "Misplaced 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "A neural probabilistic language model",
+      "ref_authors_cited": "Yoshua Bengio, Réjean Ducharme, Pascal Vincent, Christian Jauvin",
+      "ref_year_cited": 2003,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced042, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "A neural probabilistic language model",
+        "authors": [
+          "Yoshua Bengio",
+          "Réjean Ducharme",
+          "Pascal Vincent",
+          "Christian Jauvin"
+        ],
+        "year": 2003,
+        "journal": "Neurocomputing",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced042",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced042, ...}",
+        "volume": "55",
+        "number": "",
+        "pages": "1-2"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misplaced_2",
+      "source_title": "Misplaced 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Hyenadna Long range genomic sequence modeling at single nucleotide resolution",
+      "ref_authors_cited": "Eric Nguyen, Michael Poli, Marjan Faizi, Armin Thomas, Michael Wornow, Callum Birch-Sykes, Stefano Massaroli, Aman Patel, Clayton Rabideau, Yoshua Bengio",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced043, ...}",
+      "original_reference": {
+        "title": "Hyenadna Long range genomic sequence modeling at single nucleotide resolution",
+        "authors": [
+          "Eric Nguyen",
+          "Michael Poli",
+          "Marjan Faizi",
+          "Armin Thomas",
+          "Michael Wornow",
+          "Callum Birch-Sykes",
+          "Stefano Massaroli",
+          "Aman Patel",
+          "Clayton Rabideau",
+          "Yoshua Bengio"
+        ],
+        "year": 2023,
+        "journal": "Journal of Cheminformatics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced043",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced043, ...}",
+        "volume": "15",
+        "number": "",
+        "pages": "33"
+      },
+      "ref_venue_correct": "Advances in Neural Information Processing Systems 36",
+      "ref_authors_correct": "Eric Nguyen, Michael Poli, Marjan Faizi, Armin Thomas, Michael Wornow, Callum Birch-Sykes, Stefano Massaroli, Aman Patel, Clayton Rabideau, Yoshua Bengio, Stefano Ermon, Christopher Ré, Stephen Baccus",
+      "error_type": "multiple",
+      "error_details": "- Venue mismatch:\n       cited:  Journal of Cheminformatics\n       actual: Neural Information Processing Systems 36\n- Author count mismatch: 10 cited vs 13 correct:\n       cited:  Eric Nguyen, Michael Poli, Marjan Faizi, Armin Thomas, Michael Wornow, Callum Birch-Sykes, Stefano Massaroli, Aman Patel, Clayton Rabideau, Yoshua Bengio\n       actual: Eric Nguyen, Michael Poli, Marjan Faizi, Armin Thomas, Michael Wornow, Callum Birch-Sykes, Stefano Massaroli, Aman Patel, Clayton Rabideau, Yoshua Bengio, Stefano Ermon, Christopher Ré, Stephen Baccus",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Journal of Cheminformatics\n       actual: Neural Information Processing Systems 36",
+          "ref_venue_correct": "Advances in Neural Information Processing Systems 36"
+        },
+        {
+          "error_type": "author",
+          "error_details": "Author count mismatch: 10 cited vs 13 correct:\n       cited:  Eric Nguyen, Michael Poli, Marjan Faizi, Armin Thomas, Michael Wornow, Callum Birch-Sykes, Stefano Massaroli, Aman Patel, Clayton Rabideau, Yoshua Bengio\n       actual: Eric Nguyen, Michael Poli, Marjan Faizi, Armin Thomas, Michael Wornow, Callum Birch-Sykes, Stefano Massaroli, Aman Patel, Clayton Rabideau, Yoshua Bengio, Stefano Ermon, Christopher Ré, Stephen Baccus",
+          "ref_authors_correct": "Eric Nguyen, Michael Poli, Marjan Faizi, Armin Thomas, Michael Wornow, Callum Birch-Sykes, Stefano Massaroli, Aman Patel, Clayton Rabideau, Yoshua Bengio, Stefano Ermon, Christopher Ré, Stephen Baccus"
+        }
+      ],
+      "ref_verified_url": "https://doi.org/10.52202/075280-1872",
+      "matched_database": "CrossRef",
+      "ref_corrected_plaintext": "Eric Nguyen, Michael Poli, Marjan Faizi, Armin Thomas, Michael Wornow, Callum Birch-Sykes, Stefano Massaroli, Aman Patel, Clayton Rabideau, Yoshua Bengio, Stefano Ermon, Christopher Ré, Stephen Baccus. (2023). \"HyenaDNA: Long-Range Genomic Sequence Modeling at Single Nucleotide Resolution\". In Advances in Neural Information Processing Systems 36. https://doi.org/10.52202/075280-1872.\n\n% Citation key for BibTeX: @article{misplaced043, ...}",
+      "ref_corrected_bibtex": "@article{misplaced043,\n  author = {Eric Nguyen and Michael Poli and Marjan Faizi and Armin Thomas and Michael Wornow and Callum Birch-Sykes and Stefano Massaroli and Aman Patel and Clayton Rabideau and Yoshua Bengio and Stefano Ermon and Christopher Ré and Stephen Baccus},\n  title = {HyenaDNA: Long-Range Genomic Sequence Modeling at Single Nucleotide Resolution},\n  journal = {Journal of Cheminformatics},\n  volume = {15},\n  pages = {33},\n  year = {2023},\n  url = {https://doi.org/10.52202/075280-1872}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nEric Nguyen, Michael Poli, Marjan Faizi, Armin Thomas, Michael Wornow, Callum Birch-Sykes, Stefano Massaroli, Aman Patel, Clayton Rabideau, Yoshua Bengio, Stefano Ermon, Christopher Ré, Stephen Baccus. (2023). \\textit{HyenaDNA: Long-Range Genomic Sequence Modeling at Single Nucleotide Resolution}. In \\textit{Advances in Neural Information Processing Systems 36}. \\url{https://doi.org/10.52202/075280-1872}."
+    },
+    {
+      "source_paper_id": "local_misplaced_2",
+      "source_title": "Misplaced 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Accurate prediction of molecular properties and drug targets using a self supervised image representation learning framework",
+      "ref_authors_cited": "Xiangxiang Zeng, Hongxin Xiang, Linhui Yu, Jianmin Wang, Kenli Li, Ruth Nussinov, Feixiong Cheng",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced044, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Nucleic acids research\n       actual: Nature Machine Intelligence",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Nucleic acids research\n       actual: Nature Machine Intelligence",
+          "ref_venue_correct": "Nature Machine Intelligence"
+        }
+      ],
+      "original_reference": {
+        "title": "Accurate prediction of molecular properties and drug targets using a self supervised image representation learning framework",
+        "authors": [
+          "Xiangxiang Zeng",
+          "Hongxin Xiang",
+          "Linhui Yu",
+          "Jianmin Wang",
+          "Kenli Li",
+          "Ruth Nussinov",
+          "Feixiong Cheng"
+        ],
+        "year": 2022,
+        "journal": "Nucleic acids research",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced044",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced044, ...}",
+        "volume": "50",
+        "number": "",
+        "pages": "988"
+      },
+      "ref_venue_correct": "Nature Machine Intelligence",
+      "ref_verified_url": "https://doi.org/10.1038/s42256-022-00557-6",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Xiangxiang Zeng, Hongxin Xiang, Linhui Yu, Jianmin Wang, Kenli Li, Ruth Nussinov, Feixiong Cheng. (2022). \"Accurate prediction of molecular properties and drug targets using a self-supervised image representation learning framework\". In Nature Machine Intelligence. https://doi.org/10.1038/s42256-022-00557-6.\n\n% Citation key for BibTeX: @article{misplaced044, ...}",
+      "ref_corrected_bibtex": "@article{misplaced044,\n  author = {Xiangxiang Zeng and Hongxin Xiang and Linhui Yu and Jianmin Wang and Kenli Li and Ruth Nussinov and Feixiong Cheng},\n  title = {Accurate prediction of molecular properties and drug targets using a self-supervised image representation learning framework},\n  journal = {Nucleic acids research},\n  volume = {50},\n  pages = {988},\n  year = {2022},\n  url = {https://doi.org/10.1038/s42256-022-00557-6}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nXiangxiang Zeng, Hongxin Xiang, Linhui Yu, Jianmin Wang, Kenli Li, Ruth Nussinov, Feixiong Cheng. (2022). \\textit{Accurate prediction of molecular properties and drug targets using a self-supervised image representation learning framework}. In \\textit{Nature Machine Intelligence}. \\url{https://doi.org/10.1038/s42256-022-00557-6}."
+    },
+    {
+      "source_paper_id": "local_misplaced_2",
+      "source_title": "Misplaced 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Artificial intelligence and the good society the us eu and uk approach",
+      "ref_authors_cited": "Corinne Cath, Sandra Wachter, Brent Mittelstadt, Mariarosaria Taddeo, Luciano Floridi",
+      "ref_year_cited": 2018,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced045, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Intelligent Transportation Systems Magazine\n       actual: Science and Engineering Ethics",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Intelligent Transportation Systems Magazine\n       actual: Science and Engineering Ethics",
+          "ref_venue_correct": "Science and Engineering Ethics"
+        }
+      ],
+      "original_reference": {
+        "title": "Artificial intelligence and the good society the us eu and uk approach",
+        "authors": [
+          "Corinne Cath",
+          "Sandra Wachter",
+          "Brent Mittelstadt",
+          "Mariarosaria Taddeo",
+          "Luciano Floridi"
+        ],
+        "year": 2018,
+        "journal": "IEEE Intelligent Transportation Systems Magazine",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced045",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced045, ...}",
+        "volume": "10",
+        "number": "",
+        "pages": "93--109"
+      },
+      "ref_venue_correct": "Science and Engineering Ethics",
+      "ref_verified_url": "https://doi.org/10.1007/s11948-017-9901-7",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Corinne Cath, Sandra Wachter, Brent Mittelstadt, Mariarosaria Taddeo, Luciano Floridi. (2017). \"Artificial Intelligence and the ‘Good Society’: the US, EU, and UK approach\". In Science and Engineering Ethics. https://doi.org/10.1007/s11948-017-9901-7.\n\n% Citation key for BibTeX: @article{misplaced045, ...}",
+      "ref_corrected_bibtex": "@article{misplaced045,\n  author = {Corinne Cath and Sandra Wachter and Brent Mittelstadt and Mariarosaria Taddeo and Luciano Floridi},\n  title = {Artificial Intelligence and the ‘Good Society’: the US, EU, and UK approach},\n  journal = {IEEE Intelligent Transportation Systems Magazine},\n  volume = {10},\n  pages = {93--109},\n  year = {2017},\n  url = {https://doi.org/10.1007/s11948-017-9901-7}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nCorinne Cath, Sandra Wachter, Brent Mittelstadt, Mariarosaria Taddeo, Luciano Floridi. (2017). \\textit{Artificial Intelligence and the ‘Good Society’: the US, EU, and UK approach}. In \\textit{Science and Engineering Ethics}. \\url{https://doi.org/10.1007/s11948-017-9901-7}."
+    },
+    {
+      "source_paper_id": "local_misplaced_2",
+      "source_title": "Misplaced 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "A 5’utr language model for decoding untranslated regions of mrna and function predictions",
+      "ref_authors_cited": "Yanyi Chu, Dan Yu, Yupeng Li, Kaixuan Huang, Yue Shen, Le Cong, Jason Zhang, Mengdi Wang",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced046, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Chemical Science\n       actual: Nature Machine Intelligence",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Chemical Science\n       actual: Nature Machine Intelligence",
+          "ref_venue_correct": "Nature Machine Intelligence"
+        }
+      ],
+      "original_reference": {
+        "title": "A 5’utr language model for decoding untranslated regions of mrna and function predictions",
+        "authors": [
+          "Yanyi Chu",
+          "Dan Yu",
+          "Yupeng Li",
+          "Kaixuan Huang",
+          "Yue Shen",
+          "Le Cong",
+          "Jason Zhang",
+          "Mengdi Wang"
+        ],
+        "year": 2024,
+        "journal": "Chemical Science",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced046",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced046, ...}",
+        "volume": "15",
+        "number": "",
+        "pages": "10600--10611"
+      },
+      "ref_venue_correct": "Nature Machine Intelligence",
+      "ref_verified_url": "https://doi.org/10.1038/s42256-024-00823-9",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Yanyi Chu, Dan Yu, Yupeng Li, Kaixuan Huang, Yue Shen, Le Cong, Jason Zhang, Mengdi Wang. (2024). \"A 5′ UTR language model for decoding untranslated regions of mRNA and function predictions\". In Nature Machine Intelligence. https://doi.org/10.1038/s42256-024-00823-9.\n\n% Citation key for BibTeX: @article{misplaced046, ...}",
+      "ref_corrected_bibtex": "@article{misplaced046,\n  author = {Yanyi Chu and Dan Yu and Yupeng Li and Kaixuan Huang and Yue Shen and Le Cong and Jason Zhang and Mengdi Wang},\n  title = {A 5′ UTR language model for decoding untranslated regions of mRNA and function predictions},\n  journal = {Chemical Science},\n  volume = {15},\n  pages = {10600--10611},\n  year = {2024},\n  url = {https://doi.org/10.1038/s42256-024-00823-9}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nYanyi Chu, Dan Yu, Yupeng Li, Kaixuan Huang, Yue Shen, Le Cong, Jason Zhang, Mengdi Wang. (2024). \\textit{A 5′ UTR language model for decoding untranslated regions of mRNA and function predictions}. In \\textit{Nature Machine Intelligence}. \\url{https://doi.org/10.1038/s42256-024-00823-9}."
+    },
+    {
+      "source_paper_id": "local_misplaced_2",
+      "source_title": "Misplaced 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Fiona Cunningham, James E Allen, Jamie Allen, Jorge Alvarez-Jarreta, M Ridwan Amode, Irina M Armean, Olanrewaju Austine-Orimoloye, Andrey G Azov, If Barnes, Ruth Bennett, et al. Ensembl. Advances in Neural Information Processing Systems, 35: 27730-27744,2022",
+      "ref_authors_cited": "Fiona Cunningham, James E Allen, Jamie Allen, Jorge Alvarez-Jarreta, M Ridwan Am",
+      "ref_year_cited": null,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misplaced047, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Fiona Cunningham, James E Allen, Jamie Allen, Jorge Alvarez-Jarreta, M Ridwan Amode, Irina M Armean, Olanrewaju Austine-Orimoloye, Andrey G Azov, If Barnes, Ruth Bennett, et al. Ensembl. Advances in Neural Information Processing Systems, 35: 27730-27744,2022",
+        "authors": [
+          "Fiona Cunningham",
+          "James E Allen",
+          "Jamie Allen",
+          "Jorge Alvarez-Jarreta",
+          "M Ridwan Am"
+        ],
+        "year": null,
+        "journal": "",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced047",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misplaced047, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misplaced_2",
+      "source_title": "Misplaced 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "The history of poiseuille’s law",
+      "ref_authors_cited": "Salvatore P Sutera, Richard Skalak",
+      "ref_year_cited": 1993,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced048, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Journal of financial economics\n       actual: Annual Review of Fluid Mechanics",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Journal of financial economics\n       actual: Annual Review of Fluid Mechanics",
+          "ref_venue_correct": "Annual Review of Fluid Mechanics"
+        }
+      ],
+      "original_reference": {
+        "title": "The history of poiseuille’s law",
+        "authors": [
+          "Salvatore P Sutera",
+          "Richard Skalak"
+        ],
+        "year": 1993,
+        "journal": "Journal of financial economics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced048",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced048, ...}",
+        "volume": "33",
+        "number": "",
+        "pages": "3--56"
+      },
+      "ref_venue_correct": "Annual Review of Fluid Mechanics",
+      "ref_verified_url": "https://doi.org/10.1146/annurev.fl.25.010193.000245",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "S P Sutera, R Skalak. (1993). \"The History of Poiseuille's Law\". In Annual Review of Fluid Mechanics. https://doi.org/10.1146/annurev.fl.25.010193.000245.\n\n% Citation key for BibTeX: @article{misplaced048, ...}",
+      "ref_corrected_bibtex": "@article{misplaced048,\n  author = {S P Sutera and R Skalak},\n  title = {The History of Poiseuille's Law},\n  journal = {Journal of financial economics},\n  volume = {33},\n  pages = {3--56},\n  year = {1993},\n  url = {https://doi.org/10.1146/annurev.fl.25.010193.000245}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nS P Sutera, R Skalak. (1993). \\textit{The History of Poiseuille's Law}. In \\textit{Annual Review of Fluid Mechanics}. \\url{https://doi.org/10.1146/annurev.fl.25.010193.000245}."
+    },
+    {
+      "source_paper_id": "local_misplaced_2",
+      "source_title": "Misplaced 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Ray tracing for radio propagation modeling Principles and applications",
+      "ref_authors_cited": "Zhengqing Yun, Magdy F Iskander",
+      "ref_year_cited": 2015,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced050, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Neural Information Processing Systems\n       actual: Access",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Neural Information Processing Systems\n       actual: Access",
+          "ref_venue_correct": "IEEE Access"
+        }
+      ],
+      "original_reference": {
+        "title": "Ray tracing for radio propagation modeling Principles and applications",
+        "authors": [
+          "Zhengqing Yun",
+          "Magdy F Iskander"
+        ],
+        "year": 2015,
+        "journal": "Advances in Neural Information Processing Systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced050",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced050, ...}",
+        "volume": "28",
+        "number": "",
+        "pages": "649-657"
+      },
+      "ref_venue_correct": "IEEE Access",
+      "ref_verified_url": "https://doi.org/10.1109/access.2015.2453991",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Zhengqing Yun, Magdy F. Iskander. (2015). \"Ray Tracing for Radio Propagation Modeling: Principles and Applications\". In IEEE Access. https://doi.org/10.1109/access.2015.2453991.\n\n% Citation key for BibTeX: @article{misplaced050, ...}",
+      "ref_corrected_bibtex": "@article{misplaced050,\n  author = {Zhengqing Yun and Magdy F. Iskander},\n  title = {Ray Tracing for Radio Propagation Modeling: Principles and Applications},\n  journal = {Advances in Neural Information Processing Systems},\n  volume = {28},\n  pages = {649-657},\n  year = {2015},\n  url = {https://doi.org/10.1109/access.2015.2453991}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nZhengqing Yun, Magdy F. Iskander. (2015). \\textit{Ray Tracing for Radio Propagation Modeling: Principles and Applications}. In \\textit{IEEE Access}. \\url{https://doi.org/10.1109/access.2015.2453991}."
+    },
+    {
+      "source_paper_id": "local_misplaced_2",
+      "source_title": "Misplaced 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Review on data driven modeling and monitoring for plant wide industrial processes",
+      "ref_authors_cited": "Zhiqiang Ge",
+      "ref_year_cited": 2017,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced051, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  ACS central science\n       actual: Chemometrics and Intelligent Laboratory Systems",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  ACS central science\n       actual: Chemometrics and Intelligent Laboratory Systems",
+          "ref_venue_correct": "Chemometrics and Intelligent Laboratory Systems"
+        }
+      ],
+      "original_reference": {
+        "title": "Review on data driven modeling and monitoring for plant wide industrial processes",
+        "authors": [
+          "Zhiqiang Ge"
+        ],
+        "year": 2017,
+        "journal": "ACS central science",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced051",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced051, ...}",
+        "volume": "3",
+        "number": "",
+        "pages": "1103--1113"
+      },
+      "ref_venue_correct": "Chemometrics and Intelligent Laboratory Systems",
+      "ref_verified_url": "https://doi.org/10.1016/j.chemolab.2017.09.021",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Zhiqiang Ge. (2017). \"Review on data-driven modeling and monitoring for plant-wide industrial processes\". In Chemometrics and Intelligent Laboratory Systems. https://doi.org/10.1016/j.chemolab.2017.09.021.\n\n% Citation key for BibTeX: @article{misplaced051, ...}",
+      "ref_corrected_bibtex": "@article{misplaced051,\n  author = {Zhiqiang Ge},\n  title = {Review on data-driven modeling and monitoring for plant-wide industrial processes},\n  journal = {ACS central science},\n  volume = {3},\n  pages = {1103--1113},\n  year = {2017},\n  url = {https://doi.org/10.1016/j.chemolab.2017.09.021}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nZhiqiang Ge. (2017). \\textit{Review on data-driven modeling and monitoring for plant-wide industrial processes}. In \\textit{Chemometrics and Intelligent Laboratory Systems}. \\url{https://doi.org/10.1016/j.chemolab.2017.09.021}."
+    },
+    {
+      "source_paper_id": "local_misplaced_2",
+      "source_title": "Misplaced 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Deep learning based feature representation and its application for soft sensor modeling with variable wise weighted sae",
+      "ref_authors_cited": "Xiaofeng Yuan, Bo Huang, Yalin Wang, Chunhua Yang, Weihua Gui",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced053, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Information Fusion\n       actual: IEEE Transactions on Industrial Informatics",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Information Fusion\n       actual: IEEE Transactions on Industrial Informatics",
+          "ref_venue_correct": "IEEE Transactions on Industrial Informatics"
+        }
+      ],
+      "original_reference": {
+        "title": "Deep learning based feature representation and its application for soft sensor modeling with variable wise weighted sae",
+        "authors": [
+          "Xiaofeng Yuan",
+          "Bo Huang",
+          "Yalin Wang",
+          "Chunhua Yang",
+          "Weihua Gui"
+        ],
+        "year": 2019,
+        "journal": "Information Fusion",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced053",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced053, ...}",
+        "volume": "50",
+        "number": "",
+        "pages": "148-157"
+      },
+      "ref_venue_correct": "IEEE Transactions on Industrial Informatics",
+      "ref_verified_url": "https://doi.org/10.1109/tii.2018.2809730",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Xiaofeng Yuan, Biao Huang, Yalin Wang, Chunhua Yang, Weihua Gui. (2018). \"Deep Learning-Based Feature Representation and Its Application for Soft Sensor Modeling With Variable-Wise Weighted SAE\". In IEEE Transactions on Industrial Informatics. https://doi.org/10.1109/tii.2018.2809730.\n\n% Citation key for BibTeX: @article{misplaced053, ...}",
+      "ref_corrected_bibtex": "@article{misplaced053,\n  author = {Xiaofeng Yuan and Biao Huang and Yalin Wang and Chunhua Yang and Weihua Gui},\n  title = {Deep Learning-Based Feature Representation and Its Application for Soft Sensor Modeling With Variable-Wise Weighted SAE},\n  journal = {Information Fusion},\n  volume = {50},\n  pages = {148-157},\n  year = {2018},\n  url = {https://doi.org/10.1109/tii.2018.2809730}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nXiaofeng Yuan, Biao Huang, Yalin Wang, Chunhua Yang, Weihua Gui. (2018). \\textit{Deep Learning-Based Feature Representation and Its Application for Soft Sensor Modeling With Variable-Wise Weighted SAE}. In \\textit{IEEE Transactions on Industrial Informatics}. \\url{https://doi.org/10.1109/tii.2018.2809730}."
+    },
+    {
+      "source_paper_id": "local_misplaced_2",
+      "source_title": "Misplaced 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Graphcast Learning skillful medium range global weather forecasting",
+      "ref_authors_cited": "Lam, R",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced054, ...}",
+      "error_type": "author",
+      "error_details": "no matching authors:\n       cited:  R Lam\n       actual: Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind",
+      "_original_errors": [
+        {
+          "error_type": "author",
+          "error_details": "no matching authors:\n       cited:  R Lam\n       actual: Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind",
+          "ref_authors_correct": "Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind"
+        }
+      ],
+      "original_reference": {
+        "title": "Graphcast Learning skillful medium range global weather forecasting",
+        "authors": [
+          "Lam, R"
+        ],
+        "year": 2024,
+        "journal": "IEEE Network",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced054",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced054, ...}",
+        "volume": "38",
+        "number": "",
+        "pages": "93-101"
+      },
+      "ref_authors_correct": "Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind",
+      "ref_verified_url": "https://doi.org/10.5194/egusphere-egu24-11381",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind.",
+      "ref_corrected_plaintext": "Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind. (2025). \"GraphCast: Learning skillful medium-range global weather forecasting\". https://doi.org/10.5194/egusphere-egu24-11381.\n\n% Citation key for BibTeX: @article{misplaced054, ...}",
+      "ref_corrected_bibtex": "@article{misplaced054,\n  author = {Alvaro Sanchez-Gonzalez and GraphCast team from Google DeepMind},\n  title = {GraphCast: Learning skillful medium-range global weather forecasting},\n  journal = {IEEE Network},\n  volume = {38},\n  pages = {93-101},\n  year = {2025},\n  url = {https://doi.org/10.5194/egusphere-egu24-11381}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nAlvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind. (2025). \\textit{GraphCast: Learning skillful medium-range global weather forecasting}. \\url{https://doi.org/10.5194/egusphere-egu24-11381}."
+    },
+    {
+      "source_paper_id": "local_misplaced_2",
+      "source_title": "Misplaced 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Moderate impact of erps on management accounting a lag or permanent outcome",
+      "ref_authors_cited": "Markus Granlund, Teemu Malmi",
+      "ref_year_cited": 2002,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced055, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Biotechnology and bioengineering\n       actual: Management Accounting Research",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Biotechnology and bioengineering\n       actual: Management Accounting Research",
+          "ref_venue_correct": "Management Accounting Research"
+        }
+      ],
+      "original_reference": {
+        "title": "Moderate impact of erps on management accounting a lag or permanent outcome",
+        "authors": [
+          "Markus Granlund",
+          "Teemu Malmi"
+        ],
+        "year": 2002,
+        "journal": "Biotechnology and bioengineering",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced055",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced055, ...}",
+        "volume": "80",
+        "number": "",
+        "pages": "305--312"
+      },
+      "ref_venue_correct": "Management Accounting Research",
+      "ref_verified_url": "https://doi.org/10.1006/mare.2002.0189",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Markus Granlund, Teemu Malmi. (2002). \"Moderate impact of ERPS on management accounting: a lag or permanent outcome?\". In Management Accounting Research. https://doi.org/10.1006/mare.2002.0189.\n\n% Citation key for BibTeX: @article{misplaced055, ...}",
+      "ref_corrected_bibtex": "@article{misplaced055,\n  author = {Markus Granlund and Teemu Malmi},\n  title = {Moderate impact of ERPS on management accounting: a lag or permanent outcome?},\n  journal = {Biotechnology and bioengineering},\n  volume = {80},\n  pages = {305--312},\n  year = {2002},\n  url = {https://doi.org/10.1006/mare.2002.0189}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nMarkus Granlund, Teemu Malmi. (2002). \\textit{Moderate impact of ERPS on management accounting: a lag or permanent outcome?}. In \\textit{Management Accounting Research}. \\url{https://doi.org/10.1006/mare.2002.0189}."
+    },
+    {
+      "source_paper_id": "local_misplaced_2",
+      "source_title": "Misplaced 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Using xplor nih for nmr molecular structure determination",
+      "ref_authors_cited": "Charles D Schwieters, John J Kuszewski, G Marius Clore",
+      "ref_year_cited": 2006,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced056, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Applied and Computational Harmonic Analysis\n       actual: ChemInform",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Applied and Computational Harmonic Analysis\n       actual: ChemInform",
+          "ref_venue_correct": "ChemInform"
+        }
+      ],
+      "original_reference": {
+        "title": "Using xplor nih for nmr molecular structure determination",
+        "authors": [
+          "Charles D Schwieters",
+          "John J Kuszewski",
+          "G Marius Clore"
+        ],
+        "year": 2006,
+        "journal": "Applied and Computational Harmonic Analysis",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced056",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced056, ...}",
+        "volume": "21",
+        "number": "",
+        "pages": "5-30"
+      },
+      "ref_venue_correct": "ChemInform",
+      "ref_verified_url": "https://doi.org/10.1002/chin.200644278",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Charles D. Schwieters, John J. Kuszewski, G. Marius Clore. (2006). \"Using Xplor‐NIH for NMR Molecular Structure Determination\". In ChemInform. https://doi.org/10.1002/chin.200644278.\n\n% Citation key for BibTeX: @article{misplaced056, ...}",
+      "ref_corrected_bibtex": "@article{misplaced056,\n  author = {Charles D. Schwieters and John J. Kuszewski and G. Marius Clore},\n  title = {Using Xplor‐NIH for NMR Molecular Structure Determination},\n  journal = {Applied and Computational Harmonic Analysis},\n  volume = {21},\n  pages = {5-30},\n  year = {2006},\n  url = {https://doi.org/10.1002/chin.200644278}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nCharles D. Schwieters, John J. Kuszewski, G. Marius Clore. (2006). \\textit{Using Xplor‐NIH for NMR Molecular Structure Determination}. In \\textit{ChemInform}. \\url{https://doi.org/10.1002/chin.200644278}."
+    },
+    {
+      "source_paper_id": "local_misplaced_2",
+      "source_title": "Misplaced 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "The algorithmic foundations of differential privacy",
+      "ref_authors_cited": "Cynthia Dwork, Aaron Roth",
+      "ref_year_cited": 2014,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced057, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Current Opinion in Biotechnology\n       actual: Foundations and Trends® in Theoretical Computer Science",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Current Opinion in Biotechnology\n       actual: Foundations and Trends® in Theoretical Computer Science",
+          "ref_venue_correct": "Foundations and Trends® in Theoretical Computer Science"
+        }
+      ],
+      "original_reference": {
+        "title": "The algorithmic foundations of differential privacy",
+        "authors": [
+          "Cynthia Dwork",
+          "Aaron Roth"
+        ],
+        "year": 2014,
+        "journal": "Current Opinion in Biotechnology",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced057",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced057, ...}",
+        "volume": "25",
+        "number": "",
+        "pages": "17--23"
+      },
+      "ref_venue_correct": "Foundations and Trends® in Theoretical Computer Science",
+      "ref_verified_url": "https://doi.org/10.1561/0400000042",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Cynthia Dwork, Aaron Roth. (2014). \"The Algorithmic Foundations of Differential Privacy\". In Foundations and Trends® in Theoretical Computer Science. https://doi.org/10.1561/0400000042.\n\n% Citation key for BibTeX: @article{misplaced057, ...}",
+      "ref_corrected_bibtex": "@article{misplaced057,\n  author = {Cynthia Dwork and Aaron Roth},\n  title = {The Algorithmic Foundations of Differential Privacy},\n  journal = {Current Opinion in Biotechnology},\n  volume = {25},\n  pages = {17--23},\n  year = {2014},\n  url = {https://doi.org/10.1561/0400000042}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nCynthia Dwork, Aaron Roth. (2014). \\textit{The Algorithmic Foundations of Differential Privacy}. In \\textit{Foundations and Trends® in Theoretical Computer Science}. \\url{https://doi.org/10.1561/0400000042}."
+    },
+    {
+      "source_paper_id": "local_misplaced_2",
+      "source_title": "Misplaced 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "High throughput dna sequencing concepts and limitations",
+      "ref_authors_cited": "Martin Kircher, Janet Kelso",
+      "ref_year_cited": 2010,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced058, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Nucleic acids research\n       actual: BioEssays",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Nucleic acids research\n       actual: BioEssays",
+          "ref_venue_correct": "BioEssays"
+        }
+      ],
+      "original_reference": {
+        "title": "High throughput dna sequencing concepts and limitations",
+        "authors": [
+          "Martin Kircher",
+          "Janet Kelso"
+        ],
+        "year": 2010,
+        "journal": "Nucleic acids research",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced058",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced058, ...}",
+        "volume": "39",
+        "number": "",
+        "pages": "367"
+      },
+      "ref_venue_correct": "BioEssays",
+      "ref_verified_url": "https://doi.org/10.1002/bies.200900181",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Martin Kircher, Janet Kelso. (2010). \"High‐throughput DNA sequencing – concepts and limitations\". In BioEssays. https://doi.org/10.1002/bies.200900181.\n\n% Citation key for BibTeX: @article{misplaced058, ...}",
+      "ref_corrected_bibtex": "@article{misplaced058,\n  author = {Martin Kircher and Janet Kelso},\n  title = {High‐throughput DNA sequencing – concepts and limitations},\n  journal = {Nucleic acids research},\n  volume = {39},\n  pages = {367},\n  year = {2010},\n  url = {https://doi.org/10.1002/bies.200900181}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nMartin Kircher, Janet Kelso. (2010). \\textit{High‐throughput DNA sequencing – concepts and limitations}. In \\textit{BioEssays}. \\url{https://doi.org/10.1002/bies.200900181}."
+    },
+    {
+      "source_paper_id": "local_misplaced_2",
+      "source_title": "Misplaced 2",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_2.bib",
+      "ref_paper_id": null,
+      "ref_title": "Spatial channel state information prediction with generative ai Toward holographic communication and digital radio twin",
+      "ref_authors_cited": "Lihao Zhang, Haijian Sun, Yong Zeng, Rose Qingyang Hu",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced059, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Journal of Building Engineering\n       actual: Network",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Journal of Building Engineering\n       actual: Network",
+          "ref_venue_correct": "IEEE Network"
+        }
+      ],
+      "original_reference": {
+        "title": "Spatial channel state information prediction with generative ai Toward holographic communication and digital radio twin",
+        "authors": [
+          "Lihao Zhang",
+          "Haijian Sun",
+          "Yong Zeng",
+          "Rose Qingyang Hu"
+        ],
+        "year": 2024,
+        "journal": "Journal of Building Engineering",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced059",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced059, ...}",
+        "volume": "95",
+        "number": "",
+        "pages": "109996"
+      },
+      "ref_venue_correct": "IEEE Network",
+      "ref_verified_url": "https://doi.org/10.1109/mnet.2024.3421940",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Lihao Zhang, Haijian Sun, Yong Zeng, Rose Qingyang Hu. (2024). \"Spatial Channel State Information Prediction With Generative AI: Toward Holographic Communication and Digital Radio Twin\". In IEEE Network. https://doi.org/10.1109/mnet.2024.3421940.\n\n% Citation key for BibTeX: @article{misplaced059, ...}",
+      "ref_corrected_bibtex": "@article{misplaced059,\n  author = {Lihao Zhang and Haijian Sun and Yong Zeng and Rose Qingyang Hu},\n  title = {Spatial Channel State Information Prediction With Generative AI: Toward Holographic Communication and Digital Radio Twin},\n  journal = {Journal of Building Engineering},\n  volume = {95},\n  pages = {109996},\n  year = {2024},\n  url = {https://doi.org/10.1109/mnet.2024.3421940}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nLihao Zhang, Haijian Sun, Yong Zeng, Rose Qingyang Hu. (2024). \\textit{Spatial Channel State Information Prediction With Generative AI: Toward Holographic Communication and Digital Radio Twin}. In \\textit{IEEE Network}. \\url{https://doi.org/10.1109/mnet.2024.3421940}."
+    }
+  ]
+}

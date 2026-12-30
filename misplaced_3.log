@@ -1,0 +1,247 @@
+  █████  ██████ ██████  █████ ██  ██ ██████  █████ ██  ██ ██████ █████ 
+  ██  ██ ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██  ██
+  █████  █████  █████  ██     ██████ █████  ██     ████   █████  █████ 
+  ██ ██  ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██ ██ 
+  ██  ██ ██████ ██      █████ ██  ██ ██████  █████ ██  ██ ██████ ██  ██
+
+  academic reference verification  +  AI-text detection   v3.1.27
+
+  academic-refchecker <input> [options]   ·   add --help for the full list
+
+  Check
+    --paper       one paper — ArXiv ID, URL, PDF, .tex, .bib, or text
+    --paper-list  many papers from a newline-delimited file
+    --openreview  fetch + scan an entire OpenReview venue
+
+  AI-text detection  · opt-in, advisory — never proof of misconduct
+    local         ○ desklib DeBERTa — offline & calibrated (download in Settings)
+    llm-judge     reuse your configured LLM provider (uncalibrated)
+    external      Pangram / GPTZero / AssetFeed — key + explicit consent
+
+  Output
+    --report-file structured report — json · jsonl · csv · text
+    --output-file human-readable error list
+
+  Environment
+    python 3.13.18  ·  Linux 7.0.0-1020-azure (x86_64)
+    runtime  ○ torch/onnx   ○ transformers   ○ llm sdks
+    sources  Semantic Scholar · OpenAlex · Crossref · DBLP · ACL Anthology · arXiv · OpenReview
+
+  ────────────────────────────────────────────────────────────────────────
+
+📄 Processing: Misplaced 3
+   Local File: misplaced_3.bib
+   file:///tmp/misplaced_3.bib
+2026-12-30 20:19:19,073 - INFO - Processing BibTeX file: /tmp/misplaced_3.bib
+   Bibliography extraction: .bib bibliography
+[1/20] Long short term memory
+       Sepp Hochreiter, Jürgen Schmidhuber
+       Jama
+       1997
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1162/neco.1997.9.8.1735
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Jama
+                      actual: Neural Computation
+[2/20] Character level convolutional networks for text classification
+       Xiang Zhang, Junbo Zhao, Yann LeCun
+       Trends in biochemical sciences
+       2015
+
+       Matched Database: ArXiv
+       Verified URL: https://arxiv.org/abs/1509.01626
+       ArXiv URL: https://arxiv.org/abs/1509.01626
+[3/20] Intelligent design and optimization system for shear wall structures based on large language models and generative artificial intelligence
+       Sizhong Qin, Hong Guan, Wenjie Liao, Yi Gu, Zhe Zheng, Hongjing Xue, Xinzheng Lu
+       Digital Twins and Applications
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/j.jobe.2024.109996
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Digital Twins and Applications
+                      actual: Journal of Building Engineering
+[4/20] Preprocessing free gear fault diagnosis using small datasets with deep convolutional neural network based transfer learning
+       Pei Cao, Shengli Zhang, Jiong Tang
+       Journal of the American Chemical Society
+       2018
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1109/access.2018.2837621
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Journal of the American Chemical Society
+                      actual: Access
+[5/20] The meaning and use of the area under a receiver operating characteristic roc curve
+       James A Hanley, Barbara J McNeil
+       J. Legal Education
+       1982
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1148/radiology.143.1.7063747
+      ⚠️  Warning: Venue mismatch:
+                      cited:  J. Legal Education
+                      actual: Radiology
+[6/20] Drone based digital twins for water quality monitoring A systematic review
+       Abdulmughni Hamzah, Faisal Aqlan, Sabur Baidya
+       Journal of Building Engineering
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1049/dgt2.12021
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Journal of Building Engineering
+                      actual: Digital Twins and Applications
+[7/20] State of the art augmented nlp transformer models for direct and single step retrosynthesis
+       Igor V Tetko, Pavel Karpov, Ruud Van Deursen, Guillaume Godin
+       Advances in Neural Information Processing Systems
+       2020
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1038/s41467-020-19266-y
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Neural Information Processing Systems
+                      actual: Nature Communications
+[8/20] Financial time series forecasting using support vector machines
+       Kyoung-jae Kim
+       Artificial Intelligence
+       2003
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/s0925-2312(03)00372-2
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Artificial Intelligence
+                      actual: Neurocomputing
+[9/20] Dffndds prediction of synergistic drug combinations with dual feature fusion networks
+       Mengdie Xu, Xinwei Zhao, Jingyu Wang, Wei Feng, Naifeng Wen, Chunyu Wang, Junjie Wang, Yun Liu, Lingling Zhao
+       Advances in Neural Information Processing Systems
+       2023
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1186/s13321-023-00690-3
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Neural Information Processing Systems
+                      actual: Journal of Cheminformatics
+[10/20] Colorectal cancer current imaging methods and future perspectives for the diagnosis staging and therapeutic response evaluation
+       Maka Kekelidze, Luigia D'Errico, Michele Pansini, Anthony Tyndall, Joachim Hohmann
+       Proceedings of the National Academy of Sciences
+       2013
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.3748/wjg.v19.i46.8502
+      ⚠️  Warning: Venue mismatch:
+                      cited:  National Academy of Sciences
+                      actual: World Journal of Gastroenterology
+[11/20] Distributed model predictive control of nonlinear process systems
+       Jinfeng Liu, David Muñoz de la Peña, Panagiotis D Christofides
+       Journal of computational chemistry
+       2009
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1002/aic.11801
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Journal of computational chemistry
+                      actual: AIChE Journal
+[12/20] Markov state models From an art to a science
+       Brooke E Husic, Vijay S Pande
+       Nature Photonics
+       2018
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1021/jacs.7b12191
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Nature Photonics
+                      actual: Journal of the American Chemical Society
+[13/20] Artificial neural networks in accounting and finance modeling issues
+       James R Coakley, Carol E Brown
+       Proceedings of the IEEE
+       2000
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1002/1099-1174(200006)9:2<119::aid-isaf182>3.0.co;2-y
+      ⚠️  Warning: Venue mismatch:
+                      cited:  IEEE
+                      actual: International Journal of Intelligent Systems in Accounting, Finance &amp; Management
+[14/20] Next generation computational genetic analysis multiple complement alleles control survival after candida albicans infection
+       Gary Peltz, Aimee K Zaas, Ming Zheng, Norma V Solis, Mason X Zhang, Hong-Hsing Liu, Yajing Hu, Gayle M Boxx, Quynh T Phan, David Dill
+       Mathematical Programming
+       2011
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1128/iai.05666-11
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Mathematical Programming
+                      actual: Infection and Immunity
+[15/20] Osteoinductive hydroxyapatite coated titanium implants
+       Ugo Ripamonti, Laura C Roden, Louise F Renton
+       Annual Reviews in Control
+       2012
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/j.biomaterials.2012.01.050
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Annual Reviews in Control
+                      actual: Biomaterials
+[16/20] Retrosynthetic reaction prediction using neural sequence to sequence models
+       Bowen Liu, Bharath Ramsundar, Prasad Kawthekar, Jade Shi, Joseph Gomes, Quang Luu Nguyen, Stephen Ho, Jack Sloane, Paul Wender, Vijay Pande
+       Chem. Sci
+       2017
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1021/acscentsci.7b00303
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Chem. Sci
+                      actual: ACS Central Science
+[17/20] Poet A generative model of protein families as sequences of sequences
+       Timothy Truong Jr, Tristan Bepler
+       Procedia Computer Science
+       2023
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.52202/075280-3384
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Procedia Computer Science
+                      actual: Neural Information Processing Systems 36
+[18/20] Inverse design in nanophotonics
+       Sean Molesky, Zin Lin, Alexander Y Piggott, Weiliang Jin, Jelena Vucković, Alejandro W Rodriguez
+       Proceedings of the National Academy of Sciences
+       2018
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1038/s41566-018-0246-9
+      ⚠️  Warning: Venue mismatch:
+                      cited:  National Academy of Sciences
+                      actual: Nature Photonics
+[19/20] A model of legal reasoning with cases incorporating theories and values
+       Trevor Bench-Capon, Giovanni Sartor
+       Computational linguistics
+       2003
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/s0004-3702(03)00108-5
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Computational linguistics
+                      actual: Artificial Intelligence
+[20/20] Training language models to follow instructions with human feedback
+       Long Ouyang, Jeff Wu, Xu Jiang, Diogo Almeida, Carroll Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray
+       Transactions of the Association for Computational Linguistics
+       2022
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.52202/068431-2011
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Transactions of the Association for Computational Linguistics
+                      actual: Neural Information Processing Systems 35
+      ❌ Error: Author count mismatch: 10 cited vs 20 correct:
+                      cited:  Long Ouyang, Jeff Wu, Xu Jiang, Diogo Almeida, Carroll Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray
+                      actual: Long Ouyang, Jeffrey Wu, Xu Jiang, Diogo Almeida, Carroll Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, John Schulman, Jacob Hilton, Fraser Kelton, Luke Miller, Maddie Simens, Amanda Askell, Peter Welinder, Paul Christiano, Jan Leike, Ryan Lowe
+
+============================================================
+📋 SUMMARY
+============================================================
+📚 Total references processed: 20
+❌ Total errors: 1
+⚠️  Total warnings: 19
+🏅 Citation health: Poor — errors need correction
+
+💾 Detailed results saved to: /tmp/said/misplaced_3.txt

@@ -1,0 +1,978 @@
+{
+  "generated_at": "2026-12-30T21:05:42.340805Z",
+  "summary": {
+    "total_papers_processed": 1,
+    "total_references_processed": 20,
+    "total_errors_found": 0,
+    "total_warnings_found": 0,
+    "total_info_found": 0,
+    "total_unverified_refs": 20,
+    "records_written": 20,
+    "papers_with_records": 1,
+    "flagged_records": 0,
+    "flagged_papers": 0
+  },
+  "papers": [
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "total_records": 20,
+      "flagged_records": 0,
+      "max_flag_level": "none",
+      "error_type_counts": {
+        "unverified": 20
+      },
+      "reason_counts": {},
+      "has_flagged_records": false
+    }
+  ],
+  "records": [
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Preserve your own correlation A noise proir for vido diffusion moedls",
+      "ref_authors_cited": "Songwi Ge, Senugjun Nah, Guliin Liu, Tylur Poon, Andrew Tao, Bryan Catanzaro, David Jacobs, Jia-Bin Huang, Ming-Yu Liu, Yogesh Balaji",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt000, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Preserve your own correlation A noise proir for vido diffusion moedls",
+        "authors": [
+          "Songwi Ge",
+          "Senugjun Nah",
+          "Guliin Liu",
+          "Tylur Poon",
+          "Andrew Tao",
+          "Bryan Catanzaro",
+          "David Jacobs",
+          "Jia-Bin Huang",
+          "Ming-Yu Liu",
+          "Yogesh Balaji"
+        ],
+        "year": 2023,
+        "journal": "Proceedings of the IEEE/CVF International Conference on Computer Vision, pp. 22930-22941",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt000",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt000, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "An abstract domaon for certifing neural networks",
+      "ref_authors_cited": "Gagandep Slngh, Maruks Pschel, Martin Vechev",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt001, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "An abstract domaon for certifing neural networks",
+        "authors": [
+          "Gagandep Slngh",
+          "Maruks Pschel",
+          "Martin Vechev"
+        ],
+        "year": 2019,
+        "journal": "Proceedings of the ACM on Programming Languages (POPL",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt001",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt001, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Bert transforer for electronic health reords",
+      "ref_authors_cited": "Yikoan Li, Shihsir Rao, José Rlberto Ayata Solares, Abdelaali Hassaine, Rema Ramakrishnan, Dexter Canoy, Yajie Zhu, Kazem Rahimi, Gholamreza Salimi-Khorshidi",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt002, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Bert transforer for electronic health reords",
+        "authors": [
+          "Yikoan Li",
+          "Shihsir Rao",
+          "José Rlberto Ayata Solares",
+          "Abdelaali Hassaine",
+          "Rema Ramakrishnan",
+          "Dexter Canoy",
+          "Yajie Zhu",
+          "Kazem Rahimi",
+          "Gholamreza Salimi-Khorshidi"
+        ],
+        "year": 2020,
+        "journal": "Scientific reports",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt002",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt002, ...}",
+        "volume": "10",
+        "number": "",
+        "pages": "7155"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Chat2vis Generating data visualizations via natural language uisng chatgt codex and gpt 3 lrge language models",
+      "ref_authors_cited": "Paual Maddgan, Teo Suonjak",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt003, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Chat2vis Generating data visualizations via natural language uisng chatgt codex and gpt 3 lrge language models",
+        "authors": [
+          "Paual Maddgan",
+          "Teo Suonjak"
+        ],
+        "year": 2023,
+        "journal": "Ieee Access",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt003",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt003, ...}",
+        "volume": "11",
+        "number": "",
+        "pages": "45181--45193"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Geochat Grounred large visisn langage model for remote sensing",
+      "ref_authors_cited": "Katrik Kuckrjea, Mutammad Sohil Danish, Muzammal Naseer, Abhijit Das, Salman Khan, Fahad Shahbaz Khan",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt004, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Geochat Grounred large visisn langage model for remote sensing",
+        "authors": [
+          "Katrik Kuckrjea",
+          "Mutammad Sohil Danish",
+          "Muzammal Naseer",
+          "Abhijit Das",
+          "Salman Khan",
+          "Fahad Shahbaz Khan"
+        ],
+        "year": 2024,
+        "journal": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pages 27831–27840",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt004",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt004, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Domani adversarila training of nural networks",
+      "ref_authors_cited": "Y. Ganon, E. Ustniova, H. Aakan, P. Germani, H. Larochelle, F. Laviolette, M. Marchand, V. Lempitsky",
+      "ref_year_cited": 2016,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt005, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Domani adversarila training of nural networks",
+        "authors": [
+          "Y. Ganon",
+          "E. Ustniova",
+          "H. Aakan",
+          "P. Germani",
+          "H. Larochelle",
+          "F. Laviolette",
+          "M. Marchand",
+          "V. Lempitsky"
+        ],
+        "year": 2016,
+        "journal": "Journal of Machine Learning Research",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt005",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt005, ...}",
+        "volume": "17",
+        "number": "",
+        "pages": "1-35"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Large lagnuage models for software engineering A systenatic literature reeiew",
+      "ref_authors_cited": "Xnyi Hou, Yanie Zhao, Yue Liu, Zhou Yang, Kialong Wang, Li Li, Xaipu Luo, David Lo, John Grundy, Haoyu Wang",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt006, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Large lagnuage models for software engineering A systenatic literature reeiew",
+        "authors": [
+          "Xnyi Hou",
+          "Yanie Zhao",
+          "Yue Liu",
+          "Zhou Yang",
+          "Kialong Wang",
+          "Li Li",
+          "Xaipu Luo",
+          "David Lo",
+          "John Grundy",
+          "Haoyu Wang"
+        ],
+        "year": 2024,
+        "journal": "ACM Transactions on Software Engineering and Methodology",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt006",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt006, ...}",
+        "volume": "33",
+        "number": "",
+        "pages": "1--79"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null,
+      "hallucination_assessment": {
+        "verdict": "UNLIKELY",
+        "explanation": "The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.",
+        "web_search": null
+      }
+    },
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Guielines for sanger sequencing and molecular assy monitoirng",
+      "ref_authors_cited": "Beste M Coossley, Jlanfa Bai, Amy Glasr, Roger Maes, Elizabeth Porter, Mary Lea Killian, Travis Clement, Kathy Toohey-Kurth",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt007, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Guielines for sanger sequencing and molecular assy monitoirng",
+        "authors": [
+          "Beste M Coossley",
+          "Jlanfa Bai",
+          "Amy Glasr",
+          "Roger Maes",
+          "Elizabeth Porter",
+          "Mary Lea Killian",
+          "Travis Clement",
+          "Kathy Toohey-Kurth"
+        ],
+        "year": 2020,
+        "journal": "Journal of Veterinary Diagnostic Investigation",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt007",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt007, ...}",
+        "volume": "32",
+        "number": "",
+        "pages": "767--775"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Trafficgpt Vieing processing and interacting with traffic fondation moedls",
+      "ref_authors_cited": "Syiao Ztang, Daocheng Fu, Wenhze Liang, Zhao Zhang, Bin Yu, Pinlong Cai, Baozhen Yao",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt008, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Trafficgpt Vieing processing and interacting with traffic fondation moedls",
+        "authors": [
+          "Syiao Ztang",
+          "Daocheng Fu",
+          "Wenhze Liang",
+          "Zhao Zhang",
+          "Bin Yu",
+          "Pinlong Cai",
+          "Baozhen Yao"
+        ],
+        "year": 2024,
+        "journal": "Transport Policy",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt008",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt008, ...}",
+        "volume": "150",
+        "number": "",
+        "pages": "95--105"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Augmented nomalizing flosw Bridigng the gap between generative flows and latent variable models",
+      "ref_authors_cited": "C Hunag, Larent Dinh, Araon C Courville",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt009, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Augmented nomalizing flosw Bridigng the gap between generative flows and latent variable models",
+        "authors": [
+          "C Hunag",
+          "Larent Dinh",
+          "Araon C Courville"
+        ],
+        "year": 2020,
+        "journal": "arXiv, (abs",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt009",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt009, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Enegy and poicy considreations for deep learning in nlp",
+      "ref_authors_cited": "E. Stubell, A. Gnesh, A. MtCallum",
+      "ref_year_cited": null,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt010, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Enegy and poicy considreations for deep learning in nlp",
+        "authors": [
+          "E. Stubell",
+          "A. Gnesh",
+          "A. MtCallum"
+        ],
+        "year": null,
+        "journal": "Proceedings of ACL",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt010",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt010, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Mchine and deep leaoning for digital twin netowrks A survey",
+      "ref_authors_cited": "Baalin Qin, Heng Pan, Yuyeue Dai, Xuering Si, Xiaoyna Huang, Chau Yuen, Yan Zhang",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt011, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Mchine and deep leaoning for digital twin netowrks A survey",
+        "authors": [
+          "Baalin Qin",
+          "Heng Pan",
+          "Yuyeue Dai",
+          "Xuering Si",
+          "Xiaoyna Huang",
+          "Chau Yuen",
+          "Yan Zhang"
+        ],
+        "year": 2024,
+        "journal": "IEEE Internet of Things Journal",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt011",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt011, ...}",
+        "volume": "11",
+        "number": "",
+        "pages": "34694--34716"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Conifg Towards conflict free training of physics informed netral netwrks",
+      "ref_authors_cited": "Qiagn Liu, Mengu Chu, Nils Theurey",
+      "ref_year_cited": 2025,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt012, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Conifg Towards conflict free training of physics informed netral netwrks",
+        "authors": [
+          "Qiagn Liu",
+          "Mengu Chu",
+          "Nils Theurey"
+        ],
+        "year": 2025,
+        "journal": "ICLR",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt012",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt012, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Denosiing difusion probabilistic modesl",
+      "ref_authors_cited": "Jonathna Ho, Ajay Jain, Piteer Abbel",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt013, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 9,
+          "sources_negative": 7
+        }
+      ],
+      "original_reference": {
+        "title": "Denosiing difusion probabilistic modesl",
+        "authors": [
+          "Jonathna Ho",
+          "Ajay Jain",
+          "Piteer Abbel"
+        ],
+        "year": 2020,
+        "journal": "NeurIPS",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt013",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt013, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 9,
+      "sources_negative": 7,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Prtdictive maintenance in healthcere systm a survey",
+      "ref_authors_cited": "Ouaima Manchdi, Faima-Ezzaraa Ben-Bouazza, Bassma Jioudi",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt014, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Prtdictive maintenance in healthcere systm a survey",
+        "authors": [
+          "Ouaima Manchdi",
+          "Faima-Ezzaraa Ben-Bouazza",
+          "Bassma Jioudi"
+        ],
+        "year": 2023,
+        "journal": "IEEE Access",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt014",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt014, ...}",
+        "volume": "11",
+        "number": "",
+        "pages": "61313-61330"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Genomeocern An eficient genme foundation model trained on large scale metagenomic assemblies",
+      "ref_authors_cited": "Zhiuan Zhou, Robest Rirey, Sartia Kautsar, Weimin Wu, Rob Egan, Steven Hofmeyr, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Fengchen Liu",
+      "ref_year_cited": 2025,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt015, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Genomeocern An eficient genme foundation model trained on large scale metagenomic assemblies",
+        "authors": [
+          "Zhiuan Zhou",
+          "Robest Rirey",
+          "Sartia Kautsar",
+          "Weimin Wu",
+          "Rob Egan",
+          "Steven Hofmeyr",
+          "Shira Goldhaber-Gordon",
+          "Mutian Yu",
+          "Harrison Ho",
+          "Fengchen Liu"
+        ],
+        "year": 2025,
+        "journal": "bioRxiv, pages",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt015",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt015, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Ncbi diseuse corus a resource for disease name recognitin and concept normalization",
+      "ref_authors_cited": "Rezara Islemaj Drğan, Roebrt Leaman, Zhiyong Lu",
+      "ref_year_cited": 2014,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt016, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Ncbi diseuse corus a resource for disease name recognitin and concept normalization",
+        "authors": [
+          "Rezara Islemaj Drğan",
+          "Roebrt Leaman",
+          "Zhiyong Lu"
+        ],
+        "year": 2014,
+        "journal": "Journal of biomedical informatics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt016",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt016, ...}",
+        "volume": "47",
+        "number": "",
+        "pages": "1--10"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Mluti trajectory modrls of chronc kidney disease progression",
+      "ref_authors_cited": "Philip Burckoardt, Dnaiel S Nugin, Rema Padman",
+      "ref_year_cited": null,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt017, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Mluti trajectory modrls of chronc kidney disease progression",
+        "authors": [
+          "Philip Burckoardt",
+          "Dnaiel S Nugin",
+          "Rema Padman"
+        ],
+        "year": null,
+        "journal": "AMIA Annual Symposium Proceedings, volume",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt017",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt017, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Geollm egnine A realistic environment for bilding geopatial copilots",
+      "ref_authors_cited": "Sirmanjit Siagh, Michel Fore, Dimitris Stamoulis",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{misspelt018, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Geollm egnine A realistic environment for bilding geopatial copilots",
+        "authors": [
+          "Sirmanjit Siagh",
+          "Michel Fore",
+          "Dimitris Stamoulis"
+        ],
+        "year": 2024,
+        "journal": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pages 585–594",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt018",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{misspelt018, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misspelt_0",
+      "source_title": "Misspelt 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misspelt_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Archgpt harnesing large language models for supporting renovation and conservation of traditional architecural heritge",
+      "ref_authors_cited": "Jnaxin Zhing, Rikli Xiaeg, Zheyuan Kuang, Bowen Wang, Yunqin Li",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misspelt019, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Archgpt harnesing large language models for supporting renovation and conservation of traditional architecural heritge",
+        "authors": [
+          "Jnaxin Zhing",
+          "Rikli Xiaeg",
+          "Zheyuan Kuang",
+          "Bowen Wang",
+          "Yunqin Li"
+        ],
+        "year": 2024,
+        "journal": "Heritage Science",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misspelt019",
+        "bibtex_type": "article",
+        "raw_text": "@article{misspelt019, ...}",
+        "volume": "12",
+        "number": "",
+        "pages": "1--14"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    }
+  ]
+}

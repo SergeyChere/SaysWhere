@@ -1,0 +1,221 @@
+  █████  ██████ ██████  █████ ██  ██ ██████  █████ ██  ██ ██████ █████ 
+  ██  ██ ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██  ██
+  █████  █████  █████  ██     ██████ █████  ██     ████   █████  █████ 
+  ██ ██  ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██ ██ 
+  ██  ██ ██████ ██      █████ ██  ██ ██████  █████ ██  ██ ██████ ██  ██
+
+  academic reference verification  +  AI-text detection   v3.1.27
+
+  academic-refchecker <input> [options]   ·   add --help for the full list
+
+  Check
+    --paper       one paper — ArXiv ID, URL, PDF, .tex, .bib, or text
+    --paper-list  many papers from a newline-delimited file
+    --openreview  fetch + scan an entire OpenReview venue
+
+  AI-text detection  · opt-in, advisory — never proof of misconduct
+    local         ○ desklib DeBERTa — offline & calibrated (download in Settings)
+    llm-judge     reuse your configured LLM provider (uncalibrated)
+    external      Pangram / GPTZero / AssetFeed — key + explicit consent
+
+  Output
+    --report-file structured report — json · jsonl · csv · text
+    --output-file human-readable error list
+
+  Environment
+    python 3.13.18  ·  Linux 7.0.0-1020-azure (x86_64)
+    runtime  ○ torch/onnx   ○ transformers   ○ llm sdks
+    sources  Semantic Scholar · OpenAlex · Crossref · DBLP · ACL Anthology · arXiv · OpenReview
+
+  ────────────────────────────────────────────────────────────────────────
+
+📄 Processing: Local Document mixed_0.bib
+   Local File: mixed_0.bib
+   file:///tmp/mixed_0.bib
+2026-12-30 20:23:30,111 - INFO - Processing BibTeX file: /tmp/mixed_0.bib
+   Bibliography extraction: .bib bibliography
+2026-12-30 20:24:08,404 - WARNING - Failed to search CrossRef after 3 attempts
+[1/20] Hippocampus and its involvement in for geoscience knowledge understanding and utilization
+       Oumaima Manchadi, Fatima-Ezzahraa Ben-Bouazza, Bassma Jioudi
+       Advances in Neural Information Processing Systems, 36
+       2024
+
+      ❓ Could not verify: Hippocampus and its involvement in for geoscience knowledge understanding and utilization
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[2/20] Masked diffusion transformer is a strong image synthesizer
+       Zhihan Zhou, Robert Riley, Satria Kautsar, Weimin Wu, Rob Egan, Steven Hofmeyr, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Fengchen Liu
+       AMIA Annual Symposium Proceedings, volume
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1109/iccv51070.2023.02117
+      ⚠️  Warning: Venue mismatch:
+                      cited:  AMIA Annual Symposium Proceedings, volume
+                      actual: International Conference on Computer Vision
+      ❌ Error: no matching authors:
+                      cited:  Zhihan Zhou, Robert Riley, Satria Kautsar, Weimin Wu, Rob Egan, Steven Hofmeyr, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Fengchen Liu
+                      actual: Shanghua Gao, Pan Zhou, Ming-Ming Cheng, Shuicheng Yan
+      🚩 Likely hallucinated: None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.
+[3/20] The art of using mixed cooperative competitive environments
+       Rezarta Islamaj Doğan, Robert Leaman, Zhiyong Lu
+       https: //www.ee.columbia.edu/ln/dvmm/downloads/AuthSplicedDataSet
+       2004
+
+       The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+      ❓ Could not verify: The art of using mixed cooperative competitive environments
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+[4/20] Humman Multi modal 4d human dataset for versatile sensing and modeling
+       Philipp Burckhardt, Daniel S Nagin, Rema Padman
+       Advances in Neural Information Processing Systems
+       2024
+
+       Matched Database: ArXiv
+       Verified URL: https://arxiv.org/abs/2204.13686
+       ArXiv URL: https://arxiv.org/abs/2204.13686
+      ⚠️  Warning: Year mismatch:
+                      cited:  2024
+                      actual: 2022
+      ❌ Error: no matching authors:
+                      cited:  Philipp Burckhardt, Daniel S Nagin, Rema Padman
+                      actual: Zhongang Cai, Daxuan Ren, Ailing Zeng, Zhengyu Lin, Tao Yu, Wenjia Wang, Xiangyu Fan, Yang Gao, Yifan Yu, Liang Pan, Fangzhou Hong, Mingyuan Zhang, Chen Change Loy, Lei Yang, Ziwei Liu
+[5/20] Laion 5b An open large scale dataset for dense object detection
+       Simranjit Singh, Michael Fore, Dimitrios Stamoulis
+       ACM Transactions on Design Automation of Electronic Systems
+       2024
+
+       The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+      ❓ Could not verify: Laion 5b An open large scale dataset for dense object detection
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+[6/20] A survey of multi objective metaheuristics applied to structural optimization
+       Jiaxin Zhang, Rikui Xiang, Zheyuan Kuang, Bowen Wang, Yunqin Li
+       A Large-scale Open Domain Question Answering Dataset from Medical Exams. arXiv [cs. CL
+       2020
+
+       The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+      ❓ Could not verify: A survey of multi objective metaheuristics applied to structural optimization
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+[7/20] Human 5’utr design and variant effect prediction models Principles taxonomy challenges and open questions
+       Cenlin He, Rajesh Kumar, Wenfu Tang, Gabriele Pfister, Yangyang Xu, Yun Qian, Guy Brasseur
+       Engineering Microbiology
+       2022
+
+      ❓ Could not verify: Human 5’utr design and variant effect prediction models Principles taxonomy challenges and open questions
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[8/20] Self paced learning for latent variable models
+       Zhou Wang, Alan C Bovik, Hamid R Sheikh, Eero P Simoncelli
+       ACM SIGKDD Explorations Newsletter
+       2017
+
+      ❓ Could not verify: Self paced learning for latent variable models
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[9/20] Common risk factors in the the visualization and analysis of nmr data
+       Yi Bin, Wenhao Shi, Yujuan Ding, Zhiqiang Hu, Zheng Wang, Yang Yang, See-Kiong Ng, Heng Tao Shen
+       International Conference on Machine Learning (ICML
+       2018
+
+      ❓ Could not verify: Common risk factors in the the visualization and analysis of nmr data
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[10/20] Security and privacy issues in implantable medical devices A comprehensive survey
+       Richard Socher, Alex Perelygin, Jean Wu, Jason Chuang, Christopher D. Manning, Andrew Ng, Christopher Potts
+       Proceedings of the
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.36948/ijfmr.2025.v07i02.40112
+      ⚠️  Warning: Missing venue:
+                      actual: International Journal For Multidisciplinary Research
+      ❌ Error: no matching authors:
+                      cited:  Richard Socher, Alex Perelygin, Jean Wu, Jason Chuang, Christopher D. Manning, Andrew Ng, Christopher Potts
+                      actual: Priya Mankar, Aniket Magar, Arti Wadhai, Nitin Indurwade, Tejshwini Gaikwad, Sheetal Khobragade
+      🚩 Likely hallucinated: None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.
+[11/20] Msr vtt A large video description dataset biomedical research question answering
+       Na Pang, Li Qian, Weimin Lyu, Jin-Dong Yang
+       Neuron
+       2007
+
+       The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+      ❓ Could not verify: Msr vtt A large video description dataset biomedical research question answering
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+2026-12-30 20:28:11,719 - WARNING - OpenReview browser verification prevented metadata lookup for https://openreview.net/forum?id=ryWob1M_WB
+[12/20] Leveraging chatgpt for enhancing the internal audit process a real world example from uniper a large multinational company
+       Yue Liu, Xin Wang, Yitian Yuan, Wenwu Zhu
+       Transactions of the Association for Computational Linguistics
+       2017
+
+      ❓ Could not verify: Leveraging chatgpt for enhancing the internal audit process a real world example from uniper a large multinational company
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[13/20] What clinicians want Contextualizing explainable machine produce a variety of consumer products
+       Hongxu Pu, Xincong Yang, Jing Li, Runhao Guo
+       Journal of Machine Learning Research
+       2022
+
+      ❓ Could not verify: What clinicians want Contextualizing explainable machine produce a variety of consumer products
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[14/20] Highresolution image synthesis with latent diffusion models
+       Chun-Mei Lin, Ming-Chin Yang, Shang-Jyh Hwang, Junne-Ming Sung
+       bioRxiv, pages
+       2024
+
+      ❓ Could not verify: Highresolution image synthesis with latent diffusion models
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[15/20] Transformer based artificial neural networks for numerical climate modelling
+       Ryan J Tibshirani
+       Advances in neural information processing systems
+       2022
+
+      ❓ Could not verify: Transformer based artificial neural networks for numerical climate modelling
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[16/20] Imagenet A large scale hierarchical image database
+       Michael Laskin, Aravind Srinivas, Pieter Abbeel
+       ICLR
+       2025
+
+      ❓ Could not verify: Imagenet A large scale hierarchical image database
+         Subreason: Paper not found on OpenReview
+[17/20] Graph neural network for language models for ediscovery
+       Daniel S Wigh, Joe Arrowsmith, Alexander Pomberger, Kobi C Felton, Alexei A Lapkin
+       IEEE Journal of Biomedical and Health Informatics
+       2024
+
+      ❓ Could not verify: Graph neural network for language models for ediscovery
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[18/20] Data driven soft sensor development based on deep learning technique
+       Xiao-Chen Zhang, Cheng-Kun Wu, Jia-Cai Yi, Xiang-Xiang Zeng, Can-Qun Yang, Ting-Jun Hou, Dong-Sheng Cao
+       Chemical Engineering Communications
+       2012
+
+      ❓ Could not verify: Data driven soft sensor development based on deep learning technique
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[19/20] Automatic semantic classification of scientific literature next generation ai powered gis
+       AN Nwaobia, Jerry Kwarbai, Jayeoba Olajumoke, AT Ajibade
+       Molecules
+       2023
+
+      ❓ Could not verify: Automatic semantic classification of scientific literature next generation ai powered gis
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[20/20] Intelligent financial fraud detection a comprehensive review
+       Aida Amini, Saadia Gabriel, Shanchuan Lin, Rik Koncel-Kedziorski, Yejin Choi, Hannaneh Hajishirzi
+       International Journal of Information Technology and Business Management
+       2012
+
+      ❓ Could not verify: Intelligent financial fraud detection a comprehensive review
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+============================================================
+📋 SUMMARY
+============================================================
+📚 Total references processed: 20
+❌ Total errors: 3
+⚠️  Total warnings: 3
+❓ Total unverified: 17
+🚩 Total likely hallucinated: 2
+🏅 Citation health: Critical — likely hallucinations present
+
+💾 Detailed results saved to: /tmp/said/mixed_0.txt

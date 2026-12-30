@@ -1,0 +1,223 @@
+  █████  ██████ ██████  █████ ██  ██ ██████  █████ ██  ██ ██████ █████ 
+  ██  ██ ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██  ██
+  █████  █████  █████  ██     ██████ █████  ██     ████   █████  █████ 
+  ██ ██  ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██ ██ 
+  ██  ██ ██████ ██      █████ ██  ██ ██████  █████ ██  ██ ██████ ██  ██
+
+  academic reference verification  +  AI-text detection   v3.1.27
+
+  academic-refchecker <input> [options]   ·   add --help for the full list
+
+  Check
+    --paper       one paper — ArXiv ID, URL, PDF, .tex, .bib, or text
+    --paper-list  many papers from a newline-delimited file
+    --openreview  fetch + scan an entire OpenReview venue
+
+  AI-text detection  · opt-in, advisory — never proof of misconduct
+    local         ○ desklib DeBERTa — offline & calibrated (download in Settings)
+    llm-judge     reuse your configured LLM provider (uncalibrated)
+    external      Pangram / GPTZero / AssetFeed — key + explicit consent
+
+  Output
+    --report-file structured report — json · jsonl · csv · text
+    --output-file human-readable error list
+
+  Environment
+    python 3.13.18  ·  Linux 7.0.0-1020-azure (x86_64)
+    runtime  ○ torch/onnx   ○ transformers   ○ llm sdks
+    sources  Semantic Scholar · OpenAlex · Crossref · DBLP · ACL Anthology · arXiv · OpenReview
+
+  ────────────────────────────────────────────────────────────────────────
+
+📄 Processing: Local Document mixed_2.bib
+   Local File: mixed_2.bib
+   file:///tmp/mixed_2.bib
+2026-12-30 20:37:00,471 - INFO - Processing BibTeX file: /tmp/mixed_2.bib
+   Bibliography extraction: .bib bibliography
+[1/20] The seven sins of memory Insights through the incomplete interactome
+       Allen Roush, Yusuf Shabazz, Arvind Balaji, Peter Zhang, Stefano Mezza, Markus Zhang, Sanjay Basu, Sriram Vishwanath, Mehdi Fatemi, Ravid Shwartz Ziv
+       In
+       2023
+
+      ❓ Could not verify: The seven sins of memory Insights through the incomplete interactome
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[2/20] Bindgpt A scalable framework for 3d molecular design via language modeling and reinforcement learning
+       John Dagdelen, Alexander Dunn, Sanghoon Lee, Nicholas Walker, Andrew S Rosen, Gerbrand Ceder, Kristin A Persson, Anubhav Jain
+       Proceedings of the 33rd ACM International Conference on Multimedia
+       2025
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1609/aaai.v39i24.34804
+      ⚠️  Warning: Venue mismatch:
+                      cited:  International Conference on Multimedia
+                      actual: Conference on Artificial Intelligence
+      ❌ Error: no matching authors:
+                      cited:  John Dagdelen, Alexander Dunn, Sanghoon Lee, Nicholas Walker, Andrew S Rosen, Gerbrand Ceder, Kristin A Persson, Anubhav Jain
+                      actual: Artem Zholus, Maksim Kuznetsov, Roman Schutski, Rim Shayakhmetov, Daniil Polykovskiy, Sarath Chandar, Alex Zhavoronkov
+      🚩 Likely hallucinated: None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.
+2026-12-30 20:39:01,526 - WARNING - USENIX proceedings check failed for https://www.usenix.org/conference/usenixsecurity16/technical-sessions: USENIX program contains no paper links
+[3/20] Autodock4 and autodocktools4 Automated docking media engagement in cross platform content creation through generative ai
+       Angela Fan, Beliz Gokkaya, Mark Harman, Mitya Lyubarskiy, Shubho Sengupta, Shin Yoo, Jie M Zhang
+       USENIX Security Symposium
+       2016
+
+      ❓ Could not verify: Autodock4 and autodocktools4 Automated docking media engagement in cross platform content creation through generative ai
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed; official proceedings: USENIX proceedings check failed: USENIX program contains no paper links
+2026-12-30 20:39:37,807 - WARNING - Failed to search CrossRef after 3 attempts
+[4/20] Nlm chem a new resource for chemical entity recognition in pubmed full text literature
+       Takuya Shimamura, Yoshitaka Tanaka, Shunsuke Managi
+       International journal of genomics
+       2016
+
+      ❓ Could not verify: Nlm chem a new resource for chemical entity recognition in pubmed full text literature
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[5/20] Nucleotide transformer building and evaluating robust performance measures for classification tasks
+       Karen Seashore Louis, David Blumenthal, Michael E Gluck, Michael A Stoto
+       Advances in Neural Information Processing Systems
+       2022
+
+      ❓ Could not verify: Nucleotide transformer building and evaluating robust performance measures for classification tasks
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[6/20] Transformer xl Attentive language models beyond a fixed length context
+       Aleksander Madry, Aleksandar Makelov, Ludwig Schmidt, Dimitris Tsipras, Adrian Vladu
+       International Journal of Molecular Sciences
+       2023
+
+      ❓ Could not verify: Transformer xl Attentive language models beyond a fixed length context
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[7/20] Non transferable learning A new approach for through stochastic differential equations
+       Florian Schroff, Dmitry Kalenichenko, James Philbin
+       Australasian Joint Conference on Artificial Intelligence, pages 29–43. Springer
+       2025
+
+      ❓ Could not verify: Non transferable learning A new approach for through stochastic differential equations
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+2026-12-30 20:40:50,416 - WARNING - OpenReview browser verification prevented metadata lookup for https://openreview.net/forum?id=rJ4km2R5t7
+[8/20] On model selection consistency of lasso
+       Nathan Brown, Marco Fiscato, Marwin HS Segler, Alain C Vaucher
+       Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition, pp. 770-778
+       2016
+
+      ❓ Could not verify: On model selection consistency of lasso
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[9/20] Co writing screenplays and theatre scripts with with human feedback
+       Fanwang Meng, Jiale Shi, Brenden Pelkie, Connor W Coley
+       International conference on machine learning, pp. 1804-1813. PMLR
+       2016
+
+      ❓ Could not verify: Co writing screenplays and theatre scripts with with human feedback
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[10/20] Datacomp lm In search of the next generation of training sets for language models
+       Jeremy Howard, Sebastian Ruder
+       international conference on machine learning, pp. 1050-1059
+       2016
+
+      ❓ Could not verify: Datacomp lm In search of the next generation of training sets for language models
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[11/20] Integrating protein language models and automatic with deep learning based sequence model
+       Ziyi Zhao, Sena Kiciroglu, Hugues Vinzant, Yuan Cheng, Isinsu Katircioglu, Mathieu Salzmann, Pascal Fua
+       Literary and Linguistic Computing
+       2010
+
+      ❓ Could not verify: Integrating protein language models and automatic with deep learning based sequence model
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[12/20] Chemprot a disease chemical biology database
+       Kevin R Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B Burkhardt, Wouter S Chen, Antonia van den Elzen, Matthew J Hirn, Ronald R Coifman, Natalia B Ivanova, Guy Wolf, Smita Krishnaswamy
+       The Journal of Physical Chemistry C
+       2011
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1093/nar/gkq906
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Journal of Physical Chemistry C
+                      actual: Nucleic Acids Research
+      ❌ Error: no matching authors:
+                      cited:  Kevin R Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B Burkhardt, Wouter S Chen, Antonia van den Elzen, Matthew J Hirn, Ronald R Coifman, Natalia B Ivanova, Guy Wolf, Smita Krishnaswamy
+                      actual: O. Taboureau, S. K. Nielsen, K. Audouze, N. Weinhold, D. Edsgard, F. S. Roque, I. Kouskoumvekaki, A. Bora, R. Curpan, T. S. Jensen, S. Brunak, T. I. Oprea
+      🚩 Likely hallucinated: None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.
+[13/20] Statistical ranking and to interpreting model predictions
+       Yuqi Nie, Nam H. Nguyen, Phanwadee Sinthong, Jayant Kalagnanam
+       IEEE Access
+       2020
+
+      ❓ Could not verify: Statistical ranking and to interpreting model predictions
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[14/20] Glue A multi task benchmark and analysis platform for natural language understanding
+       Zhiling Zheng, Oufan Zhang, Christian Borgs, Jennifer T Chayes, Omar M Yaghi
+       Advances in Neural Information Processing Systems
+       2023
+
+      ❓ Could not verify: Glue A multi task benchmark and analysis platform for natural language understanding
+         Subreason: Paper not found on OpenReview
+[15/20] The lambada dataset Word prediction for sparsely corrupted signals
+       Orr Zohar, Kuan-Chieh Wang, Serena Yeung
+       Proceedings of the IEEE/CVF conference on computer vision and pattern recognition, pp. 3626-3636
+       2022
+
+       The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+      ❓ Could not verify: The lambada dataset Word prediction for sparsely corrupted signals
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+[16/20] Mg verilog Multi grained dataset towards enhanced llm assisted verilog generation
+       Justin Paul, Akiko Ueno, Charles Dennis
+       ChemRxiv
+       2021
+
+       The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+      ❓ Could not verify: Mg verilog Multi grained dataset towards enhanced llm assisted verilog generation
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+[17/20] Deep learning structure elucidation from via the elastic net
+       David E Gerber
+       Advances in neural information processing systems
+       2017
+
+      ❓ Could not verify: Deep learning structure elucidation from via the elastic net
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[18/20] Bartsmiles Generative masked language models for molecular representations
+       Alistair EW Johnson, Tom J Pollard, Lu Shen, Li-wei H Lehman, Mengling Feng, Mohammad Ghassemi, Benjamin Moody, Peter Szolovits, Leo Anthony Celi, Roger G Mark
+       Journal of chemical information and modeling
+       2022
+
+       Matched Database: ArXiv
+       Verified URL: https://arxiv.org/abs/2211.16349
+       ArXiv URL: https://arxiv.org/abs/2211.16349
+      ❌ Error: no matching authors:
+                      cited:  Alistair EW Johnson, Tom J Pollard, Lu Shen, Li-wei H Lehman, Mengling Feng, Mohammad Ghassemi, Benjamin Moody, Peter Szolovits, Leo Anthony Celi, Roger G Mark
+                      actual: Gayane Chilingaryan, Hovhannes Tamoyan, Ani Tevosyan, Nelly Babayan, Lusine Khondkaryan, Karen Hambardzumyan, Zaven Navoyan, Hrant Khachatrian, Armen Aghajanyan
+      🚩 Likely hallucinated: None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.
+[19/20] Ehrshot An ehr benchmark for response of circumboreal forest productivity to climate change
+       Bogdan Gliwa, Iwona Mochol, Maciej Biesek, Aleksander Wawer
+       Nature
+       2018
+
+      ❓ Could not verify: Ehrshot An ehr benchmark for response of circumboreal forest productivity to climate change
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[20/20] Big data finance and financial markets
+       Itay Hubara, Yury Nahshan, Yair Hanani, Ron Banner, Daniel Soudry
+       Advances in Neural Information Processing Systems, 30
+       2017
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1007/978-3-319-95465-3_12
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Neural Information Processing Systems, 30
+                      actual: Computational Social Sciences
+      ❌ Error: no matching authors:
+                      cited:  Itay Hubara, Yury Nahshan, Yair Hanani, Ron Banner, Daniel Soudry
+                      actual: Dehua Shen, Shu-Heng Chen
+      🚩 Likely hallucinated: None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.
+
+============================================================
+📋 SUMMARY
+============================================================
+📚 Total references processed: 20
+❌ Total errors: 4
+⚠️  Total warnings: 3
+❓ Total unverified: 16
+🚩 Total likely hallucinated: 4
+🏅 Citation health: Critical — likely hallucinations present
+
+💾 Detailed results saved to: /tmp/said/mixed_2.txt

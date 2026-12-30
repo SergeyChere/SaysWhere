@@ -1,0 +1,244 @@
+  █████  ██████ ██████  █████ ██  ██ ██████  █████ ██  ██ ██████ █████ 
+  ██  ██ ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██  ██
+  █████  █████  █████  ██     ██████ █████  ██     ████   █████  █████ 
+  ██ ██  ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██ ██ 
+  ██  ██ ██████ ██      █████ ██  ██ ██████  █████ ██  ██ ██████ ██  ██
+
+  academic reference verification  +  AI-text detection   v3.1.27
+
+  academic-refchecker <input> [options]   ·   add --help for the full list
+
+  Check
+    --paper       one paper — ArXiv ID, URL, PDF, .tex, .bib, or text
+    --paper-list  many papers from a newline-delimited file
+    --openreview  fetch + scan an entire OpenReview venue
+
+  AI-text detection  · opt-in, advisory — never proof of misconduct
+    local         ○ desklib DeBERTa — offline & calibrated (download in Settings)
+    llm-judge     reuse your configured LLM provider (uncalibrated)
+    external      Pangram / GPTZero / AssetFeed — key + explicit consent
+
+  Output
+    --report-file structured report — json · jsonl · csv · text
+    --output-file human-readable error list
+
+  Environment
+    python 3.13.18  ·  Linux 7.0.0-1020-azure (x86_64)
+    runtime  ○ torch/onnx   ○ transformers   ○ llm sdks
+    sources  Semantic Scholar · OpenAlex · Crossref · DBLP · ACL Anthology · arXiv · OpenReview
+
+  ────────────────────────────────────────────────────────────────────────
+
+📄 Processing: Misplaced 0
+   Local File: misplaced_0.bib
+   file:///tmp/misplaced_0.bib
+2026-12-30 20:10:06,500 - INFO - Processing BibTeX file: /tmp/misplaced_0.bib
+   Bibliography extraction: .bib bibliography
+[1/20] Ewa splatting
+       Matthias Zwicker, Hanspeter Pfister, Jeroen Van Baar, Markus Gross
+       Management accounting research
+       2002
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1109/tvcg.2002.1021576
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Management accounting research
+                      actual: IEEE Transactions on Visualization and Computer Graphics
+[2/20] Guacamol benchmarking models for de novo molecular design
+       Nathan Brown, Marco Fiscato, Marwin HS Segler, Alain C Vaucher
+       IEEE Transactions on Big Data
+       2019
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1021/acs.jcim.8b00839
+      ⚠️  Warning: Venue mismatch:
+                      cited:  IEEE Transactions on Big Data
+                      actual: Journal of Chemical Information and Modeling
+[3/20] Rnacentral 2021 secondary structure integration improved sequence search and new member databases
+       Unknown Author
+       IEEE Transactions on Cybernetics
+       2021
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1093/nar/gkaa921
+      ⚠️  Warning: Venue mismatch:
+                      cited:  IEEE Transactions on Cybernetics
+                      actual: Nucleic Acids Research
+      ❌ Error: no matching authors:
+                      cited:  Unknown Author
+                      actual: RNAcentral Consortium, Blake A Sweeney, Anton I Petrov, Carlos E Ribas, Robert D Finn, Alex Bateman, Maciej Szymanski, Wojciech M Karlowski, Stefan E Seemann, Jan Gorodkin, Jamie J Cannone, Robin R Gutell, Simon Kay, Steven Marygold, Gil dos Santos, Adam Frankish, Jonathan M Mudge, Ruth Barshir, Simon Fishilevich, Patricia P Chan, Todd M Lowe, Ruth Seal, Elspeth Bruford, Simona Panni, Pablo Porras, Dimitra Karagkouni, Artemis G Hatzigeorgiou, Lina Ma, Zhang Zhang, Pieter-Jan Volders, Pieter Mestdagh, Sam Griffiths-Jones, Bastian Fromm, Kevin J Peterson, Ioanna Kalvari, Eric P Nawrocki, Anton S Petrov, Shuai Weng, Philia Bouchard-Bourelle, Michelle Scott, Lauren M Lui, David Hoksza, Ruth C Lovering, Barbara Kramarz, Prita Mani, Sridhar Ramachandran, Zasha Weinberg
+[4/20] Extracting structured data from organic synthesis procedures using a fine tuned large language model
+       Fanwang Meng, Jiale Shi, Brenden Pelkie, Connor W Coley
+       Asian Journal of Civil Engineering
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.26434/chemrxiv-2024-979fz
+[5/20] Billion scale similarity search with gpus
+       Jeff Johnson, Matthijs Douze, Hervé Jégou
+       Nature Biotechnology
+       2019
+
+       Matched Database: ArXiv
+       Verified URL: https://arxiv.org/abs/1702.08734
+       ArXiv URL: https://arxiv.org/abs/1702.08734
+      ⚠️  Warning: Year mismatch:
+                      cited:  2019
+                      actual: 2017
+[6/20] Visualizing structure and transitions in high dimensional biological data
+       Kevin R Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B Burkhardt, Wouter S Chen, Antonia van den Elzen, Matthew J Hirn, Ronald R Coifman, Natalia B Ivanova, Guy Wolf, Smita Krishnaswamy
+       OpenAI blog
+       2019
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1038/s41587-019-0336-3
+      ⚠️  Warning: Venue mismatch:
+                      cited:  OpenAI blog
+                      actual: Nature Biotechnology
+      ❌ Error: Author count mismatch: 12 cited vs 13 correct:
+                      cited:  Kevin R Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B Burkhardt, Wouter S Chen, Antonia van den Elzen, Matthew J Hirn, Ronald R Coifman, Natalia B Ivanova, Guy Wolf, Smita Krishnaswamy
+                      actual: Kevin R. Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B. Burkhardt, William S. Chen, Kristina Yim, Antonia van den Elzen, Matthew J. Hirn, Ronald R. Coifman, Natalia B. Ivanova, Guy Wolf, Smita Krishnaswamy
+[7/20] Chatgpt chemistry assistant for text mining and the prediction of mof synthesis
+       Zhiling Zheng, Oufan Zhang, Christian Borgs, Jennifer T Chayes, Omar M Yaghi
+       Nature Machine Intelligence
+       2023
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1021/jacs.3c05819
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Nature Machine Intelligence
+                      actual: Journal of the American Chemical Society
+[8/20] Targeted therapies a new generation of cancer treatments
+       David E Gerber
+       Journal of the ACM
+       2008
+
+       Matched Database: OpenAlex
+       Verified URL: https://pubmed.ncbi.nlm.nih.gov/18297955
+[9/20] Mimic iii a freely accessible critical care database
+       Alistair EW Johnson, Tom J Pollard, Lu Shen, Li-wei H Lehman, Mengling Feng, Mohammad Ghassemi, Benjamin Moody, Peter Szolovits, Leo Anthony Celi, Roger G Mark
+       Archives of Disease in Childhood-Education and Practice
+       2016
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1038/sdata.2016.35
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Archives of Disease in Childhood-Education and Practice
+                      actual: Scientific Data
+[10/20] Deep learning
+       Yann LeCun, Yoshua Bengio, Geoffrey Hinton
+       Am. J. Biomed. Eng
+       2015
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1038/nature14539
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Am. J. Biomed. Eng
+                      actual: Nature
+[11/20] Gated stacked target related autoencoder A novel deep feature extraction and layerwise ensemble method for industrial soft sensor application
+       Qiugang Sun, Zhiqiang Ge
+       Inf. Syst. Frontiers
+       2021
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1109/tcyb.2020.3010331
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Inf. Syst. Frontiers
+                      actual: IEEE Transactions on Cybernetics
+[12/20] Advancements and challenges in the application of artificial intelligence in civil engineering a comprehensive review
+       Shrikant M Harle
+       Advances in neural information processing systems
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1007/s42107-023-00760-9
+      ⚠️  Warning: Venue mismatch:
+                      cited:  neural information processing systems
+                      actual: Asian Journal of Civil Engineering
+[13/20] Language models are unsupervised multitask learners
+       Alec Radford, Jeffrey Wu, Rewon Child
+       Proceedings of the National Academy of Sciences, 116(31):15344-15349
+
+      ❓ Could not verify: Language models are unsupervised multitask learners
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[14/20] The real effects of financial markets
+       Philip Bond, Alex Edmans, Itay Goldstein
+       Journal of Machine Learning Research
+       2012
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.67929/ecgi-fin-323-2012
+[15/20] Hyperbranched polymers Phase behavior and new applications in the field of chemical engineering
+       Matthias Seiler
+       Progress in nuclear magnetic resonance spectroscopy
+       2006
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1002/chin.200634270
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Progress in nuclear magnetic resonance spectroscopy
+                      actual: ChemInform
+[16/20] A contribution to the theory of economic growth
+       Robert M. Solow
+       Microbiology
+       1956
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.2307/1884513
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Microbiology
+                      actual: Quarterly Journal of Economics
+[17/20] Wavelets in bioinformatics and computational biology state of art and perspectives
+       Pietro Lio
+       Journal of machine learning research
+       2003
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1093/bioinformatics/19.1.2
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Journal of machine learning research
+                      actual: Bioinformatics
+[18/20] Predicting reaction performance in c n cross coupling using machine learning
+       Derek T Ahneman, Jesús G Estrada, Shishi Lin, Spencer D Dreher, Abigail G Doyle
+       IEEE Intelligent Transportation Systems Magazine
+       2018
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1126/science.aar5169
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Intelligent Transportation Systems Magazine
+                      actual: Science
+[19/20] Financial accounting information and corporate governance
+       Robert M Bushman, Abbie J Smith
+       AIChE Journal
+       2001
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/s0165-4101(01)00027-1
+      ⚠️  Warning: Venue mismatch:
+                      cited:  AIChE Journal
+                      actual: Journal of Accounting and Economics
+[20/20] Learning data driven discretizations for partial differential equations
+       Y Bar-Sinai
+       IEEE Transactions on Pattern Analysis and Machine Intelligence
+       2019
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1073/pnas.1814058116
+      ⚠️  Warning: Venue mismatch:
+                      cited:  IEEE Transactions on Pattern Analysis and Machine Intelligence
+                      actual: National Academy of Sciences
+      ❌ Error: Author count mismatch: 1 cited vs 4 correct:
+                      cited:  Y Bar-Sinai
+                      actual: Yohai Bar-Sinai, Stephan Hoyer, Jason Hickey, Michael P. Brenner
+
+============================================================
+📋 SUMMARY
+============================================================
+📚 Total references processed: 20
+❌ Total errors: 3
+⚠️  Total warnings: 16
+❓ Total unverified: 1
+🏅 Citation health: Poor — errors need correction
+
+💾 Detailed results saved to: /tmp/said/misplaced_0.txt

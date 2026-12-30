@@ -1,0 +1,243 @@
+  █████  ██████ ██████  █████ ██  ██ ██████  █████ ██  ██ ██████ █████ 
+  ██  ██ ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██  ██
+  █████  █████  █████  ██     ██████ █████  ██     ████   █████  █████ 
+  ██ ██  ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██ ██ 
+  ██  ██ ██████ ██      █████ ██  ██ ██████  █████ ██  ██ ██████ ██  ██
+
+  academic reference verification  +  AI-text detection   v3.1.27
+
+  academic-refchecker <input> [options]   ·   add --help for the full list
+
+  Check
+    --paper       one paper — ArXiv ID, URL, PDF, .tex, .bib, or text
+    --paper-list  many papers from a newline-delimited file
+    --openreview  fetch + scan an entire OpenReview venue
+
+  AI-text detection  · opt-in, advisory — never proof of misconduct
+    local         ○ desklib DeBERTa — offline & calibrated (download in Settings)
+    llm-judge     reuse your configured LLM provider (uncalibrated)
+    external      Pangram / GPTZero / AssetFeed — key + explicit consent
+
+  Output
+    --report-file structured report — json · jsonl · csv · text
+    --output-file human-readable error list
+
+  Environment
+    python 3.13.18  ·  Linux 7.0.0-1020-azure (x86_64)
+    runtime  ○ torch/onnx   ○ transformers   ○ llm sdks
+    sources  Semantic Scholar · OpenAlex · Crossref · DBLP · ACL Anthology · arXiv · OpenReview
+
+  ────────────────────────────────────────────────────────────────────────
+
+📄 Processing: Misplaced 4
+   Local File: misplaced_4.bib
+   file:///tmp/misplaced_4.bib
+2026-12-30 20:21:24,671 - INFO - Processing BibTeX file: /tmp/misplaced_4.bib
+   Bibliography extraction: .bib bibliography
+[1/20] Semantic enrichment for bim based building energy performance simulations using semantic textual similarity and fine tuning multilingual llm
+       Kasimir Forth, André Borrmann
+       Energy and Buildings
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/j.jobe.2024.110312
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Energy and Buildings
+                      actual: Journal of Building Engineering
+[2/20] Diffusion maps
+       Ronald R Coifman, Stephane Lafon
+       The Journal of Machine Learning Research
+       2006
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/j.acha.2006.04.006
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Journal of Machine Learning Research
+                      actual: Applied and Computational Harmonic Analysis
+[3/20] Zeroquant Efficient and affordable post training quantization for large scale transformers
+       Zhewei Yao, Reza Yazdani Aminabadi, Minjia Zhang, Xiaoxia Wu, Conglong Li, Yuxiong He
+       Transactions of the Association for Computational Linguistics
+       2022
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.52202/068431-1970
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Transactions of the Association for Computational Linguistics
+                      actual: Neural Information Processing Systems 35
+[4/20] How cryo em is revolutionizing structural biology
+       Xiao-Chen Bai, Greg McMullan, Sjors HW Scheres
+       Journal of biomedical informatics
+       2015
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/j.tibs.2014.10.005
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Journal of biomedical informatics
+                      actual: Trends in Biochemical Sciences
+[5/20] Predictive maintenance in pharmaceutical manufacturing lines using deep transformers
+       Isaak Kavasidis, Efthimios Lallas, Vassilis C Gerogiannis, Theodosia Charitou, Anthony Karageorgos
+       Advances in Neural Information Processing Systems
+       2023
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/j.procs.2023.03.073
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Neural Information Processing Systems
+                      actual: Procedia Computer Science
+[6/20] Advancing building energy modeling with large language models Exploration and case studies
+       Liang Zhang, Zhelun Chen, Vitaly Ford
+       International Journal of Accounting Information Systems
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.26868/30680611.2024.2104
+      ⚠️  Warning: Venue mismatch:
+                      cited:  International Journal of Accounting Information Systems
+                      actual: IBPSA-USA Building Simulation Conference
+[7/20] A scoping review of chatgpt research in accounting and finance
+       Mengming Michael Dong, Theophanis C Stratopoulos, Victor Xiaoqi Wang
+       Information Processing & Management
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.2139/ssrn.4680203
+[8/20] Uncertainty guided cross modal learning for robust multispectral pedestrian detection
+       Jung Uk Kim, Sungjune Park, Yong Man Ro
+       Scientific Reports
+       2021
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1109/tcsvt.2021.3076466
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Scientific Reports
+                      actual: IEEE Transactions on Circuits and Systems for Video Technology
+[9/20] Byt5 Towards a token free future with pre trained byte to byte models
+       Linting Xue, Aditya Barua, Noah Constant, Rami Al-Rfou, Sharan Narang, Mihir Kale, Adam Roberts, Colin Raffel
+       BMC medicine
+       2022
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1162/tacl_a_00461
+      ⚠️  Warning: Venue mismatch:
+                      cited:  BMC medicine
+                      actual: Transactions of the Association for Computational Linguistics
+[10/20] Bb geogpt A framework for learning a large language model for geographic information science
+       Yifan Zhang, Zhiyun Wang, Zhengting He, Jingxuan Li, Gengchen Mai, Jianfeng Lin, Cheng Wei, Wenhao Yu
+       International Journal of Medical Informatics
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/j.ipm.2024.103808
+      ⚠️  Warning: Venue mismatch:
+                      cited:  International Journal of Medical Informatics
+                      actual: Information Processing &amp; Management
+[11/20] Fusion of multispectral data through illumination aware deep neural networks for pedestrian detection
+       Dayan Guan, Yanpeng Cao, Jiangxin Yang, Yanlong Cao, Michael Ying Yang
+       Nature Communications
+       2019
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/j.inffus.2018.11.017
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Nature Communications
+                      actual: Information Fusion
+[12/20] Novel fermentation processes for manufacturing plant natural products
+       Jingwen Zhou, Guocheng Du, Jian Chen
+       Structural and Multidisciplinary Optimization
+       2014
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/j.copbio.2013.08.009
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Structural and Multidisciplinary Optimization
+                      actual: Current Opinion in Biotechnology
+[13/20] Internal auditing effectiveness an expansion of present methods
+       Mort Dittenhofer
+       Survey methodology
+       2001
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1108/eum0000000006064
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Survey methodology
+                      actual: Managerial Auditing Journal
+[14/20] What is crispr cas9
+       Melody Redman, Andrew King, Caroline Watson, David King
+       Swarm and Evolutionary Computation
+       2016
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1136/archdischild-2016-310459
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Swarm and Evolutionary Computation
+                      actual: Archives of disease in childhood - Education &amp; practice edition
+[15/20] Metaheuristics in structural optimization and discussions on harmony search algorithm
+       Mehmet Polat Saka, OĞUZHAN Hasançebi, Zong Woo Geem
+       Bioinformatics
+       2016
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/j.swevo.2016.01.005
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Bioinformatics
+                      actual: Swarm and Evolutionary Computation
+[16/20] Targeted therapies for cancer
+       Zhijun Zhou, Min Li
+       Advances in Neural Information Processing Systems
+       2022
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1186/s12916-022-02287-3
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Neural Information Processing Systems
+                      actual: BMC Medicine
+[17/20] The art of using t sne for single cell transcriptomics
+       Dmitry Kobak, Philipp Berens
+       Nature biotechnology
+       2019
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1038/s41467-019-13056-x
+[18/20] Laion 5b An open large scale dataset for training next generation image text models
+       Christoph Schuhmann, Romain Beaumont, Richard Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, Mitchell Wortsman
+       Expert Systems with Applications
+       2022
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.52202/068431-1833
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Expert Systems with Applications
+                      actual: Neural Information Processing Systems 35
+      ❌ Error: Author count mismatch: 10 cited vs 16 correct:
+                      cited:  Christoph Schuhmann, Romain Beaumont, Richard Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, Mitchell Wortsman
+                      actual: Christoph Schuhmann, Romain Beaumont, Richard Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, Mitchell Wortsman, Patrick Schramowski, Srivatsa Kundurthy, Katherine Crowson, Ludwig Schmidt, Robert Kaczmarczyk, Jenia Jitsev
+[19/20] A survey of multi objective metaheuristics applied to structural optimization
+       Gustavo R Zavala, Antonio J Nebro, Francisco Luna, Carlos A Coello Coello
+       Journal of Process Control
+       2014
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1007/s00158-013-0996-4
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Journal of Process Control
+                      actual: Structural and Multidisciplinary Optimization
+[20/20] Human 5’utr design and variant effect prediction from a massively parallel translation assay
+       Paul J Sample, Ban Wang, David W Reid, Vlad Presnyak, Iain J McFadyen, David R Morris, Georg Seelig
+       Proceedings of Machine Learning Research
+       2019
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1038/s41587-019-0164-5
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Machine Learning Research
+                      actual: Nature Biotechnology
+
+============================================================
+📋 SUMMARY
+============================================================
+📚 Total references processed: 20
+❌ Total errors: 1
+⚠️  Total warnings: 18
+🏅 Citation health: Poor — errors need correction
+
+💾 Detailed results saved to: /tmp/said/misplaced_4.txt

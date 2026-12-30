@@ -1,0 +1,189 @@
+  █████  ██████ ██████  █████ ██  ██ ██████  █████ ██  ██ ██████ █████ 
+  ██  ██ ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██  ██
+  █████  █████  █████  ██     ██████ █████  ██     ████   █████  █████ 
+  ██ ██  ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██ ██ 
+  ██  ██ ██████ ██      █████ ██  ██ ██████  █████ ██  ██ ██████ ██  ██
+
+  academic reference verification  +  AI-text detection   v3.1.27
+
+  academic-refchecker <input> [options]   ·   add --help for the full list
+
+  Check
+    --paper       one paper — ArXiv ID, URL, PDF, .tex, .bib, or text
+    --paper-list  many papers from a newline-delimited file
+    --openreview  fetch + scan an entire OpenReview venue
+
+  AI-text detection  · opt-in, advisory — never proof of misconduct
+    local         ○ desklib DeBERTa — offline & calibrated (download in Settings)
+    llm-judge     reuse your configured LLM provider (uncalibrated)
+    external      Pangram / GPTZero / AssetFeed — key + explicit consent
+
+  Output
+    --report-file structured report — json · jsonl · csv · text
+    --output-file human-readable error list
+
+  Environment
+    python 3.13.18  ·  Linux 7.0.0-1020-azure (x86_64)
+    runtime  ○ torch/onnx   ○ transformers   ○ llm sdks
+    sources  Semantic Scholar · OpenAlex · Crossref · DBLP · ACL Anthology · arXiv · OpenReview
+
+  ────────────────────────────────────────────────────────────────────────
+
+📄 Processing: Local Document misspelt_0.bib
+   Local File: misspelt_0.bib
+   file:///tmp/misspelt_0.bib
+2026-12-30 20:57:42,036 - INFO - Processing BibTeX file: /tmp/misspelt_0.bib
+   Bibliography extraction: .bib bibliography
+2026-12-30 20:58:03,533 - WARNING - Failed to search CrossRef after 3 attempts
+[1/20] Preserve your own correlation A noise proir for vido diffusion moedls
+       Songwi Ge, Senugjun Nah, Guliin Liu, Tylur Poon, Andrew Tao, Bryan Catanzaro, David Jacobs, Jia-Bin Huang, Ming-Yu Liu, Yogesh Balaji
+       Proceedings of the IEEE/CVF International Conference on Computer Vision, pp. 22930-22941
+       2023
+
+      ❓ Could not verify: Preserve your own correlation A noise proir for vido diffusion moedls
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[2/20] An abstract domaon for certifing neural networks
+       Gagandep Slngh, Maruks Pschel, Martin Vechev
+       Proceedings of the ACM on Programming Languages (POPL
+       2019
+
+      ❓ Could not verify: An abstract domaon for certifing neural networks
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[3/20] Bert transforer for electronic health reords
+       Yikoan Li, Shihsir Rao, José Rlberto Ayata Solares, Abdelaali Hassaine, Rema Ramakrishnan, Dexter Canoy, Yajie Zhu, Kazem Rahimi, Gholamreza Salimi-Khorshidi
+       Scientific reports
+       2020
+
+      ❓ Could not verify: Bert transforer for electronic health reords
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+2026-12-30 21:00:03,584 - WARNING - CrossRef bibliographic search failed after 3 attempts
+[4/20] Chat2vis Generating data visualizations via natural language uisng chatgt codex and gpt 3 lrge language models
+       Paual Maddgan, Teo Suonjak
+       Ieee Access
+       2023
+
+      ❓ Could not verify: Chat2vis Generating data visualizations via natural language uisng chatgt codex and gpt 3 lrge language models
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[5/20] Geochat Grounred large visisn langage model for remote sensing
+       Katrik Kuckrjea, Mutammad Sohil Danish, Muzammal Naseer, Abhijit Das, Salman Khan, Fahad Shahbaz Khan
+       Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pages 27831–27840
+       2024
+
+      ❓ Could not verify: Geochat Grounred large visisn langage model for remote sensing
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[6/20] Domani adversarila training of nural networks
+       Y. Ganon, E. Ustniova, H. Aakan, P. Germani, H. Larochelle, F. Laviolette, M. Marchand, V. Lempitsky
+       Journal of Machine Learning Research
+       2016
+
+      ❓ Could not verify: Domani adversarila training of nural networks
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[7/20] Large lagnuage models for software engineering A systenatic literature reeiew
+       Xnyi Hou, Yanie Zhao, Yue Liu, Zhou Yang, Kialong Wang, Li Li, Xaipu Luo, David Lo, John Grundy, Haoyu Wang
+       ACM Transactions on Software Engineering and Methodology
+       2024
+
+       The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+      ❓ Could not verify: Large lagnuage models for software engineering A systenatic literature reeiew
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+[8/20] Guielines for sanger sequencing and molecular assy monitoirng
+       Beste M Coossley, Jlanfa Bai, Amy Glasr, Roger Maes, Elizabeth Porter, Mary Lea Killian, Travis Clement, Kathy Toohey-Kurth
+       Journal of Veterinary Diagnostic Investigation
+       2020
+
+      ❓ Could not verify: Guielines for sanger sequencing and molecular assy monitoirng
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[9/20] Trafficgpt Vieing processing and interacting with traffic fondation moedls
+       Syiao Ztang, Daocheng Fu, Wenhze Liang, Zhao Zhang, Bin Yu, Pinlong Cai, Baozhen Yao
+       Transport Policy
+       2024
+
+      ❓ Could not verify: Trafficgpt Vieing processing and interacting with traffic fondation moedls
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+2026-12-30 21:02:18,334 - WARNING - Failed to search CrossRef after 3 attempts
+[10/20] Augmented nomalizing flosw Bridigng the gap between generative flows and latent variable models
+       C Hunag, Larent Dinh, Araon C Courville
+       arXiv, (abs
+       2020
+
+      ❓ Could not verify: Augmented nomalizing flosw Bridigng the gap between generative flows and latent variable models
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[11/20] Enegy and poicy considreations for deep learning in nlp
+       E. Stubell, A. Gnesh, A. MtCallum
+       Proceedings of ACL
+
+      ❓ Could not verify: Enegy and poicy considreations for deep learning in nlp
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[12/20] Mchine and deep leaoning for digital twin netowrks A survey
+       Baalin Qin, Heng Pan, Yuyeue Dai, Xuering Si, Xiaoyna Huang, Chau Yuen, Yan Zhang
+       IEEE Internet of Things Journal
+       2024
+
+      ❓ Could not verify: Mchine and deep leaoning for digital twin netowrks A survey
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[13/20] Conifg Towards conflict free training of physics informed netral netwrks
+       Qiagn Liu, Mengu Chu, Nils Theurey
+       ICLR
+       2025
+
+      ❓ Could not verify: Conifg Towards conflict free training of physics informed netral netwrks
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[14/20] Denosiing difusion probabilistic modesl
+       Jonathna Ho, Ajay Jain, Piteer Abbel
+       NeurIPS
+       2020
+
+      ❓ Could not verify: Denosiing difusion probabilistic modesl
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[15/20] Prtdictive maintenance in healthcere systm a survey
+       Ouaima Manchdi, Faima-Ezzaraa Ben-Bouazza, Bassma Jioudi
+       IEEE Access
+       2023
+
+      ❓ Could not verify: Prtdictive maintenance in healthcere systm a survey
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[16/20] Genomeocern An eficient genme foundation model trained on large scale metagenomic assemblies
+       Zhiuan Zhou, Robest Rirey, Sartia Kautsar, Weimin Wu, Rob Egan, Steven Hofmeyr, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Fengchen Liu
+       bioRxiv, pages
+       2025
+
+      ❓ Could not verify: Genomeocern An eficient genme foundation model trained on large scale metagenomic assemblies
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[17/20] Ncbi diseuse corus a resource for disease name recognitin and concept normalization
+       Rezara Islemaj Drğan, Roebrt Leaman, Zhiyong Lu
+       Journal of biomedical informatics
+       2014
+
+      ❓ Could not verify: Ncbi diseuse corus a resource for disease name recognitin and concept normalization
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[18/20] Mluti trajectory modrls of chronc kidney disease progression
+       Philip Burckoardt, Dnaiel S Nugin, Rema Padman
+       AMIA Annual Symposium Proceedings, volume
+
+      ❓ Could not verify: Mluti trajectory modrls of chronc kidney disease progression
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[19/20] Geollm egnine A realistic environment for bilding geopatial copilots
+       Sirmanjit Siagh, Michel Fore, Dimitris Stamoulis
+       Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pages 585–594
+       2024
+
+      ❓ Could not verify: Geollm egnine A realistic environment for bilding geopatial copilots
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[20/20] Archgpt harnesing large language models for supporting renovation and conservation of traditional architecural heritge
+       Jnaxin Zhing, Rikli Xiaeg, Zheyuan Kuang, Bowen Wang, Yunqin Li
+       Heritage Science
+       2024
+
+      ❓ Could not verify: Archgpt harnesing large language models for supporting renovation and conservation of traditional architecural heritge
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+============================================================
+📋 SUMMARY
+============================================================
+📚 Total references processed: 20
+❓ Total unverified: 20
+🏅 Citation health: Fair — minor warnings / unverified
+
+💾 Detailed results saved to: /tmp/said/misspelt_0.txt

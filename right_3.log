@@ -1,0 +1,209 @@
+  █████  ██████ ██████  █████ ██  ██ ██████  █████ ██  ██ ██████ █████ 
+  ██  ██ ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██  ██
+  █████  █████  █████  ██     ██████ █████  ██     ████   █████  █████ 
+  ██ ██  ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██ ██ 
+  ██  ██ ██████ ██      █████ ██  ██ ██████  █████ ██  ██ ██████ ██  ██
+
+  academic reference verification  +  AI-text detection   v3.1.27
+
+  academic-refchecker <input> [options]   ·   add --help for the full list
+
+  Check
+    --paper       one paper — ArXiv ID, URL, PDF, .tex, .bib, or text
+    --paper-list  many papers from a newline-delimited file
+    --openreview  fetch + scan an entire OpenReview venue
+
+  AI-text detection  · opt-in, advisory — never proof of misconduct
+    local         ○ desklib DeBERTa — offline & calibrated (download in Settings)
+    llm-judge     reuse your configured LLM provider (uncalibrated)
+    external      Pangram / GPTZero / AssetFeed — key + explicit consent
+
+  Output
+    --report-file structured report — json · jsonl · csv · text
+    --output-file human-readable error list
+
+  Environment
+    python 3.13.18  ·  Linux 7.0.0-1020-azure (x86_64)
+    runtime  ○ torch/onnx   ○ transformers   ○ llm sdks
+    sources  Semantic Scholar · OpenAlex · Crossref · DBLP · ACL Anthology · arXiv · OpenReview
+
+  ────────────────────────────────────────────────────────────────────────
+
+📄 Processing: Local Document right_3.bib
+   Local File: right_3.bib
+   file:///tmp/right_3.bib
+2026-12-30 20:05:08,045 - INFO - Processing BibTeX file: /tmp/right_3.bib
+   Bibliography extraction: .bib bibliography
+[1/20] Coarse grained models of protein folding toy models or predictive tools
+       Cecilia Clementi
+       Current opinion in structural biology
+       2008
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/j.sbi.2007.10.005
+[2/20] Current best practices in single cell rna seq analysis a tutorial
+       Malte D Luecken, Fabian J Theis
+       Molecular Systems Biology
+       2019
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.15252/msb.20188746
+[3/20] Timexer Empowering transformers for time series forecasting with exogenous variables
+       Yuxuan Wang, Haixu Wu, Jiaxiang Dong, Yong Liu, Yunzhong Qiu, Haoran Zhang, Jianmin Wang, Mingsheng Long
+       Advances in Neural Information Processing Systems
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.52202/079017-0015
+[4/20] Opendebateevidence A massive scale argument mining and summarization dataset
+       Allen Roush, Yusuf Shabazz, Arvind Balaji, Peter Zhang, Stefano Mezza, Markus Zhang, Sanjay Basu, Sriram Vishwanath, Mehdi Fatemi, Ravid Shwartz Ziv
+       A. Globerson, L. Mackey, D. Belgrave, A. Fan, U. Paquet, J. Tomczak, and C. Zhang, editors, Advances in Neural Information Processing Systems, volume 37, pages 34270-34293. Curran Associates, Inc
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.52202/079017-1080
+[5/20] Structured information extraction from scientific text with large language models
+       John Dagdelen, Alexander Dunn, Sanghoon Lee, Nicholas Walker, Andrew S Rosen, Gerbrand Ceder, Kristin A Persson, Anubhav Jain
+       Nature Communications
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1038/s41467-024-45563-x
+[6/20] Large language models for software engineering Survey and open problems
+       Angela Fan, Beliz Gokkaya, Mark Harman, Mitya Lyubarskiy, Shubho Sengupta, Shin Yoo, Jie M Zhang
+       In
+       2023
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1109/icse-fose59343.2023.00008
+      ⚠️  Warning: Venue mismatch:
+                      cited:  In
+                      actual: International Conference on Software Engineering: Future of Software Engineering (ICSE-FoSE)
+[7/20] Evaluating the impact of report readability on esg scores A generative ai approach
+       Takuya Shimamura, Yoshitaka Tanaka, Shunsuke Managi
+       International Review of Financial Analysis
+       2025
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/j.irfa.2025.104027
+[8/20] Entrepreneurs in academe An exploration of behaviors among life scientists
+       Karen Seashore Louis, David Blumenthal, Michael E Gluck, Michael A Stoto
+       Administrative science quarterly, pages 110–131
+       1989
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.2307/2392988
+[9/20] Towards deep learning models resistant to adversarial attacks
+       Aleksander Madry, Aleksandar Makelov, Ludwig Schmidt, Dimitris Tsipras, Adrian Vladu
+       International Conference on Learning Representations
+       2018
+
+       Matched Database: ArXiv
+       Verified URL: https://arxiv.org/abs/1706.06083
+       ArXiv URL: https://arxiv.org/abs/1706.06083
+      ⚠️  Warning: Year mismatch:
+                      cited:  2018
+                      actual: 2017
+[10/20] Facenet A unified embedding for face recognition and clustering
+       Florian Schroff, Dmitry Kalenichenko, James Philbin
+       Proceedings of the IEEE conference on computer vision and pattern recognition, pp. 815-823
+       2015
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1109/cvpr.2015.7298682
+[11/20] Guacamol benchmarking models for de novo molecular design
+       Nathan Brown, Marco Fiscato, Marwin HS Segler, Alain C Vaucher
+       Journal of chemical information and modeling
+       2019
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1021/acs.jcim.8b00839
+[12/20] Rnacentral 2021 secondary structure integration improved sequence search and new member databases
+       Unknown Author
+       Nucleic acids research
+       2021
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1093/nar/gkaa921
+      ❌ Error: no matching authors:
+                      cited:  Unknown Author
+                      actual: RNAcentral Consortium, Blake A Sweeney, Anton I Petrov, Carlos E Ribas, Robert D Finn, Alex Bateman, Maciej Szymanski, Wojciech M Karlowski, Stefan E Seemann, Jan Gorodkin, Jamie J Cannone, Robin R Gutell, Simon Kay, Steven Marygold, Gil dos Santos, Adam Frankish, Jonathan M Mudge, Ruth Barshir, Simon Fishilevich, Patricia P Chan, Todd M Lowe, Ruth Seal, Elspeth Bruford, Simona Panni, Pablo Porras, Dimitra Karagkouni, Artemis G Hatzigeorgiou, Lina Ma, Zhang Zhang, Pieter-Jan Volders, Pieter Mestdagh, Sam Griffiths-Jones, Bastian Fromm, Kevin J Peterson, Ioanna Kalvari, Eric P Nawrocki, Anton S Petrov, Shuai Weng, Philia Bouchard-Bourelle, Michelle Scott, Lauren M Lui, David Hoksza, Ruth C Lovering, Barbara Kramarz, Prita Mani, Sridhar Ramachandran, Zasha Weinberg
+[13/20] Extracting structured data from organic synthesis procedures using a fine tuned large language model
+       Fanwang Meng, Jiale Shi, Brenden Pelkie, Connor W Coley
+       Digital Discovery
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.26434/chemrxiv-2024-979fz
+[14/20] Billion scale similarity search with gpus
+       Jeff Johnson, Matthijs Douze, Hervé Jégou
+       IEEE Transactions on Big Data
+       2019
+
+       Matched Database: ArXiv
+       Verified URL: https://arxiv.org/abs/1702.08734
+       ArXiv URL: https://arxiv.org/abs/1702.08734
+      ⚠️  Warning: Year mismatch:
+                      cited:  2019
+                      actual: 2017
+[15/20] Universal language model fine tuning for text classification
+       Jeremy Howard, Sebastian Ruder
+       Proceedings of ACL, pp. 328-339
+       2018
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.18653/v1/p18-1031
+      ⚠️  Warning: Venue mismatch:
+                      cited:  ACL
+                      actual: Annual Meeting of the Association for Computational Linguistics (
+[16/20] 3d pose based feedback for physical exercises
+       Ziyi Zhao, Sena Kiciroglu, Hugues Vinzant, Yuan Cheng, Isinsu Katircioglu, Mathieu Salzmann, Pascal Fua
+       Proceedings of the Asian Conference on Computer Vision, pp. 1316-1332
+       2022
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1007/978-3-031-26316-3_12
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Asian Conference on Computer Vision
+                      actual: Lecture Notes in Computer Science
+[17/20] Visualizing structure and transitions in high dimensional biological data
+       Kevin R Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B Burkhardt, Wouter S Chen, Antonia van den Elzen, Matthew J Hirn, Ronald R Coifman, Natalia B Ivanova, Guy Wolf, Smita Krishnaswamy
+       Nature Biotechnology
+       2019
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1038/s41587-019-0336-3
+      ❌ Error: Author count mismatch: 12 cited vs 13 correct:
+                      cited:  Kevin R Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B Burkhardt, Wouter S Chen, Antonia van den Elzen, Matthew J Hirn, Ronald R Coifman, Natalia B Ivanova, Guy Wolf, Smita Krishnaswamy
+                      actual: Kevin R. Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B. Burkhardt, William S. Chen, Kristina Yim, Antonia van den Elzen, Matthew J. Hirn, Ronald R. Coifman, Natalia B. Ivanova, Guy Wolf, Smita Krishnaswamy
+[18/20] A time series is worth 64 words Long term forecasting with transformers
+       Yuqi Nie, Nam H. Nguyen, Phanwadee Sinthong, Jayant Kalagnanam
+       International Conference on Learning Representations
+       2023
+
+       Matched Database: ArXiv
+       Verified URL: https://arxiv.org/abs/2211.14730
+       ArXiv URL: https://arxiv.org/abs/2211.14730
+[19/20] Chatgpt chemistry assistant for text mining and the prediction of mof synthesis
+       Zhiling Zheng, Oufan Zhang, Christian Borgs, Jennifer T Chayes, Omar M Yaghi
+       Journal of the American Chemical Society
+       2023
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1021/jacs.3c05819
+[20/20] Prob Probabilistic objectness for open world object detection
+       Orr Zohar, Kuan-Chieh Wang, Serena Yeung
+       Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pp. 11444-11453
+       2023
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1109/cvpr52729.2023.01101
+
+============================================================
+📋 SUMMARY
+============================================================
+📚 Total references processed: 20
+❌ Total errors: 2
+⚠️  Total warnings: 5
+🏅 Citation health: Poor — errors need correction
+
+💾 Detailed results saved to: /tmp/said/right_3.txt

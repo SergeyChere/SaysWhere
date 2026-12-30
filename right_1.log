@@ -1,0 +1,227 @@
+  █████  ██████ ██████  █████ ██  ██ ██████  █████ ██  ██ ██████ █████ 
+  ██  ██ ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██  ██
+  █████  █████  █████  ██     ██████ █████  ██     ████   █████  █████ 
+  ██ ██  ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██ ██ 
+  ██  ██ ██████ ██      █████ ██  ██ ██████  █████ ██  ██ ██████ ██  ██
+
+  academic reference verification  +  AI-text detection   v3.1.27
+
+  academic-refchecker <input> [options]   ·   add --help for the full list
+
+  Check
+    --paper       one paper — ArXiv ID, URL, PDF, .tex, .bib, or text
+    --paper-list  many papers from a newline-delimited file
+    --openreview  fetch + scan an entire OpenReview venue
+
+  AI-text detection  · opt-in, advisory — never proof of misconduct
+    local         ○ desklib DeBERTa — offline & calibrated (download in Settings)
+    llm-judge     reuse your configured LLM provider (uncalibrated)
+    external      Pangram / GPTZero / AssetFeed — key + explicit consent
+
+  Output
+    --report-file structured report — json · jsonl · csv · text
+    --output-file human-readable error list
+
+  Environment
+    python 3.13.18  ·  Linux 7.0.0-1020-azure (x86_64)
+    runtime  ○ torch/onnx   ○ transformers   ○ llm sdks
+    sources  Semantic Scholar · OpenAlex · Crossref · DBLP · ACL Anthology · arXiv · OpenReview
+
+  ────────────────────────────────────────────────────────────────────────
+
+📄 Processing: Local Document right_1.bib
+   Local File: right_1.bib
+   file:///tmp/right_1.bib
+2026-12-30 20:00:11,137 - INFO - Processing BibTeX file: /tmp/right_1.bib
+   Bibliography extraction: .bib bibliography
+[1/20] Air pollution interactions with weather and climate extremes Current knowledge gaps and future directions
+       Cenlin He, Rajesh Kumar, Wenfu Tang, Gabriele Pfister, Yangyang Xu, Yun Qian, Guy Brasseur
+       Current Pollution Reports
+       2024
+
+       Matched Database: Semantic Scholar
+       Verified URL: https://www.semanticscholar.org/paper/07ac49dff1019087ac3ecdbabe137930b8b0d0a4
+       DOI URL: https://doi.org/10.1007/s40726-024-00296-9
+[2/20] Argument invention from first principles
+       Yonatan Bilu, Ariel Gera, Daniel Hershcovich, Benjamin Sznajder, Dan Lahav, Guy Moshkowich, Anael Malet, Assaf Gavron, Noam Slonim
+       Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics, pages 1013-1026, Florence, Italy, July
+       2019
+
+       Matched Database: Semantic Scholar
+       Verified URL: https://www.semanticscholar.org/paper/2819c908cd3fb0a4135eccc9ff86dc952851a5c8
+       ArXiv URL: https://arxiv.org/abs/1908.08336
+       DOI URL: https://doi.org/10.18653/v1/p19-1097
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Annual Meeting of the Association for Computational Linguistics, pages 1013-1026, Florence, Italy, July
+                      actual: Annual Meeting of the Association for Computational Linguistics
+      ℹ️  Information: Reference could include arXiv URL: https://arxiv.org/abs/1908.08336
+[3/20] Variability in triage decision making
+       K. Arnold, J. Smith, A. Doe
+       Resuscitation, 85:12341239
+       2014
+
+      ❓ Could not verify: Variability in triage decision making
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[4/20] Image quality assessment from error visibility to structural similarity
+       Zhou Wang, Alan C Bovik, Hamid R Sheikh, Eero P Simoncelli
+       IEEE transactions on image processing, volume 13, pp. 600-612. IEEE
+       2004
+
+       Matched Database: Semantic Scholar
+       Verified URL: https://www.semanticscholar.org/paper/eae2e0fa72e898c289365c0af16daf57a7a6cf40
+       DOI URL: https://doi.org/10.1109/tip.2003.819861
+[5/20] Gallerygpt Analyzing paintings with large multimodal models
+       Yi Bin, Wenhao Shi, Yujuan Ding, Zhiqiang Hu, Zheng Wang, Yang Yang, See-Kiong Ng, Heng Tao Shen
+       Proceedings of the 32nd ACM International Conference on Multimedia, pages 7734–7743
+       2024
+
+       Matched Database: Semantic Scholar
+       Verified URL: https://www.semanticscholar.org/paper/8e56cb8f1089b80a5ab9dbbe7f5432896037137d
+       ArXiv URL: https://arxiv.org/abs/2408.00491
+       DOI URL: https://doi.org/10.1145/3664647.3681656
+      ℹ️  Information: Reference could include arXiv URL: https://arxiv.org/abs/2408.00491
+[6/20] Recursive deep models for semantic compositionality over a sentiment treebank
+       Richard Socher, Alex Perelygin, Jean Wu, Jason Chuang, Christopher D. Manning, Andrew Ng, Christopher Potts
+       Proceedings of the
+       2013
+
+       Matched Database: Semantic Scholar
+       Verified URL: https://www.semanticscholar.org/paper/687bac2d3320083eb4530bf18bb8f8f721477600
+       DOI URL: https://doi.org/10.18653/v1/d13-1170
+      ⚠️  Warning: Missing venue:
+                      actual: Conference on Empirical Methods in Natural Language Processing
+[7/20] Transfer learning for scientific data chain extraction in small chemical corpus with joint bert crf model
+       Na Pang, Li Qian, Weimin Lyu, Jin-Dong Yang
+       BIRNDL@ SIGIR, pages 28–41
+       2019
+
+       Matched Database: ArXiv
+       Verified URL: https://arxiv.org/abs/1905.05615
+       ArXiv URL: https://arxiv.org/abs/1905.05615
+[8/20] Text enhanced data free approach for federated class incremental learning
+       M. T. Tran, T. Le, X. M. Le, M. Harandi
+       Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1109/cvpr52733.2024.02253
+[9/20] Cross modal dual learning for sentence tovideo generation
+       Yue Liu, Xin Wang, Yitian Yuan, Wenwu Zhu
+       Proceedings of the 27th ACM international conference on multimedia, pp. 1239-1247
+       2019
+
+       Matched Database: Semantic Scholar
+       Verified URL: https://www.semanticscholar.org/paper/3bd195e11cb554cb5f3a7ac6aab8111d03cb46c6
+       DOI URL: https://doi.org/10.1145/3343031.3350986
+[10/20] Autorepo A general framework for multimodal llm based automated construction reporting
+       Hongxu Pu, Xincong Yang, Jing Li, Runhao Guo
+       Expert Systems with Applications
+       2024
+
+       Matched Database: Semantic Scholar
+       Verified URL: https://www.semanticscholar.org/paper/231ee879ecffbe880d7a3d0ff972e29823cc2463
+       DOI URL: https://doi.org/10.1016/j.eswa.2024.124601
+[11/20] Progression of stages 3b 5 chronic kidney disease preliminary results of taiwan national pre esrd disease management program in southern taiwan
+       Chun-Mei Lin, Ming-Chin Yang, Shang-Jyh Hwang, Junne-Ming Sung
+       Journal of the Formosan Medical Association
+       2013
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/j.jfma.2013.10.021
+[12/20] Adaptive piecewise polynomial estimation via trend filtering
+       Ryan J Tibshirani
+       The Annals of Statistics
+       2014
+
+       Matched Database: Semantic Scholar
+       Verified URL: https://www.semanticscholar.org/paper/0c9a37c546efaee637b8ce510dd748860a472026
+       ArXiv URL: https://arxiv.org/abs/1304.2986
+       DOI URL: https://doi.org/10.1214/13-aos1189
+      ⚠️  Warning: Year mismatch:
+                      cited:  2014
+                      actual: 2013
+      ℹ️  Information: Reference could include arXiv URL: https://arxiv.org/abs/1304.2986
+[13/20] Molecular dynamics simulations of biomolecules
+       M. Karplus, J. A. McCammon
+       Nat. Struct. Biol
+       2002
+
+       Matched Database: Semantic Scholar
+       Verified URL: https://www.semanticscholar.org/paper/4ffb6118f9527783c35ecb81cba1f0fde8d5914d
+       DOI URL: https://doi.org/10.1038/nsb0902-646
+[14/20] Start triage development and evaluation
+       David C. Cone
+       Prehospital and Disaster Medicine
+       2003
+
+      ❓ Could not verify: Start triage development and evaluation
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[15/20] Curl Contrastive unsupervised representations for reinforcement learning
+       Michael Laskin, Aravind Srinivas, Pieter Abbeel
+       International conference on machine learning, pp. 5639-5650. PMLR
+       2020
+
+       Matched Database: Semantic Scholar
+       Verified URL: https://www.semanticscholar.org/paper/9efb64f20ab1f157ca9f4050d4aaacf6c3f9b2b2
+       ArXiv URL: https://arxiv.org/abs/2004.04136
+       DOI URL: https://doi.org/10.48550/arxiv.2004.04136
+      ℹ️  Information: Reference could include arXiv URL: https://arxiv.org/abs/2004.04136
+[16/20] Model based opponent modeling
+       Xiaopeng Yu, Jiechuan Jiang, Wanpeng Zhang, Haobin Jiang, Zongqing Lu
+       Advances in Neural Information Processing Systems, 35:28208-28221
+
+       Matched Database: Semantic Scholar
+       Verified URL: https://www.semanticscholar.org/paper/94e75cdb50261cb4b6318d41edaf43c54ec27c96
+       ArXiv URL: https://arxiv.org/abs/2108.01843
+       DOI URL: https://doi.org/10.48550/arxiv.2108.01843
+      ❌ Error: Year missing: should include '2021'
+      ℹ️  Information: Reference could include arXiv URL: https://arxiv.org/abs/2108.01843
+[17/20] Orderly data sets and benchmarks for chemical reaction data
+       Daniel S Wigh, Joe Arrowsmith, Alexander Pomberger, Kobi C Felton, Alexei A Lapkin
+       Journal of Chemical Information and Modeling
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1021/acs.jcim.4c00292
+[18/20] Pushing the boundaries of molecular property prediction for drug discovery with multitask learning bert enhanced by smiles enumeration
+       Xiao-Chen Zhang, Cheng-Kun Wu, Jia-Cai Yi, Xiang-Xiang Zeng, Can-Qun Yang, Ting-Jun Hou, Dong-Sheng Cao
+       Research
+       2022
+
+       Matched Database: Semantic Scholar
+       Verified URL: https://www.semanticscholar.org/paper/35f8dfadd490688e7b50797dacd90cd12ca92485
+       DOI URL: https://doi.org/10.34133/research.0004
+[19/20] Financial reporting quality on investors decisions
+       AN Nwaobia, Jerry Kwarbai, Jayeoba Olajumoke, AT Ajibade
+       International Journal of Economics and Financial Research
+       2013
+
+       Matched Database: OpenAlex
+       Verified URL: https://www.arpgweb.com/pdf-files/ijefr2(7)140-147.pdf
+      ❌ Error: Author 3 mismatch:
+                      cited:  Jayeoba Olajumoke
+                      actual: Olajumoke O. Jayeoba
+[20/20] Mathqa Towards interpretable math word problem solving with operation based formalisms
+       Aida Amini, Saadia Gabriel, Shanchuan Lin, Rik Koncel-Kedziorski, Yejin Choi, Hannaneh Hajishirzi
+       NAACL
+       2019
+
+       Matched Database: Semantic Scholar
+       Verified URL: https://www.semanticscholar.org/paper/eef7cfe8267954adbb4675576072a1d80ca7a3a8
+       ArXiv URL: https://arxiv.org/abs/1905.13319
+       DOI URL: https://doi.org/10.18653/v1/n19-1245
+      ⚠️  Warning: Venue mismatch:
+                      cited:  NAACL
+                      actual: North American Chapter of the Association for Computational Linguistics
+      ℹ️  Information: Reference could include arXiv URL: https://arxiv.org/abs/1905.13319
+
+============================================================
+📋 SUMMARY
+============================================================
+📚 Total references processed: 20
+❌ Total errors: 2
+⚠️  Total warnings: 4
+ℹ️  Total information: 6
+❓ Total unverified: 2
+🏅 Citation health: Poor — errors need correction
+
+💾 Detailed results saved to: /tmp/said/right_1.txt

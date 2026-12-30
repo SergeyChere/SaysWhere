@@ -1,0 +1,206 @@
+  █████  ██████ ██████  █████ ██  ██ ██████  █████ ██  ██ ██████ █████ 
+  ██  ██ ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██  ██
+  █████  █████  █████  ██     ██████ █████  ██     ████   █████  █████ 
+  ██ ██  ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██ ██ 
+  ██  ██ ██████ ██      █████ ██  ██ ██████  █████ ██  ██ ██████ ██  ██
+
+  academic reference verification  +  AI-text detection   v3.1.27
+
+  academic-refchecker <input> [options]   ·   add --help for the full list
+
+  Check
+    --paper       one paper — ArXiv ID, URL, PDF, .tex, .bib, or text
+    --paper-list  many papers from a newline-delimited file
+    --openreview  fetch + scan an entire OpenReview venue
+
+  AI-text detection  · opt-in, advisory — never proof of misconduct
+    local         ○ desklib DeBERTa — offline & calibrated (download in Settings)
+    llm-judge     reuse your configured LLM provider (uncalibrated)
+    external      Pangram / GPTZero / AssetFeed — key + explicit consent
+
+  Output
+    --report-file structured report — json · jsonl · csv · text
+    --output-file human-readable error list
+
+  Environment
+    python 3.13.18  ·  Linux 7.0.0-1020-azure (x86_64)
+    runtime  ○ torch/onnx   ○ transformers   ○ llm sdks
+    sources  Semantic Scholar · OpenAlex · Crossref · DBLP · ACL Anthology · arXiv · OpenReview
+
+  ────────────────────────────────────────────────────────────────────────
+
+📄 Processing: Local Document mixed_4.bib
+   Local File: mixed_4.bib
+   file:///tmp/mixed_4.bib
+2026-12-30 20:50:47,490 - INFO - Processing BibTeX file: /tmp/mixed_4.bib
+   Bibliography extraction: .bib bibliography
+[1/20] Progen2 exploring the boundaries framework for geospatial data retrieval
+       Kishore Papineni, Salim Roukos, Todd Ward, Wei-Jing Zhu
+       Proceedings of the 28th ACM joint meeting on european software engineering conference and symposium on the foundations of software engineering, pages 1556–1560
+       2020
+
+       The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+      ❓ Could not verify: Progen2 exploring the boundaries framework for geospatial data retrieval
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+[2/20] Leveraging language model multitasking to predict c h borylation selectivity
+       Jiahuan Cao, Yang Liu, Yongxin Shi, Kai Ding, Lianwen Jin
+       International Conference on Learning Representations (ICLR
+       2023
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1021/acs.jcim.4c00137
+      ⚠️  Warning: Venue mismatch:
+                      cited:  International Conference on Learning Representations (ICLR
+                      actual: Journal of Chemical Information and Modeling
+      ❌ Error: no matching authors:
+                      cited:  Jiahuan Cao, Yang Liu, Yongxin Shi, Kai Ding, Lianwen Jin
+                      actual: Ruslan Kotlyarov, Konstantinos Papachristos, Geoffrey P. F. Wood, Jonathan M. Goodman
+      🚩 Likely hallucinated: None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.
+[3/20] Measuring physical plausibility of 3d of large language models
+       Maurice Weber, Dan Fu, Quentin Anthony
+       Accounting Horizons
+       2015
+
+      ❓ Could not verify: Measuring physical plausibility of 3d of large language models
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+2026-12-30 20:53:48,950 - WARNING - OpenReview browser verification prevented metadata lookup for https://openreview.net/forum?id=2xYIelT7s_
+[4/20] Machine learning seismic wave discrimination Application to earthquake early warning
+       Panagiotis D Christofides
+       Advances in Neural Information Processing Systems, volume 37, pp. 128940-128966
+       2024
+
+      ❓ Could not verify: Machine learning seismic wave discrimination Application to earthquake early warning
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[5/20] Electra Pre training text encoders as image encoders and large language models
+       Leon Klein
+       IEEE Transactions on Pattern Analysis and Machine Intelligence
+       2021
+
+      ❓ Could not verify: Electra Pre training text encoders as image encoders and large language models
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[6/20] Xbrl agent Leveraging large language models for financial report analysis
+       Gustavo Aguilar, Fahad AlGhamdi, Victor Soto, Thamar Solorio, Mona Diab, Julia Hirschberg
+       The American economic review
+       1958
+
+      ❓ Could not verify: Xbrl agent Leveraging large language models for financial report analysis
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[7/20] Llm twin mini giant model driven beyond 5g digital twin networking with stochastic interpolants
+       Elfi Kraka, Dieter Cremer
+       Journal of Accounting and Economics
+       2012
+
+      ❓ Could not verify: Llm twin mini giant model driven beyond 5g digital twin networking with stochastic interpolants
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[8/20] Digitisation big data’and the transformation of accounting information
+       Richard J Herrnstein
+       Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 12700-12710
+       2021
+
+      ❓ Could not verify: Digitisation big data’and the transformation of accounting information
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[9/20] A new topology optimization framework for stiffness design of for human alignment
+       Tadas Baltrušaitis, Chaitanya Ahuja, Louis-Philippe Morency
+       International Conference on Learning Representations
+       2023
+
+      ❓ Could not verify: A new topology optimization framework for stiffness design of for human alignment
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[10/20] Vibration based damage detection in wind turbine blades using phase based motion estimation and motion magnification
+       Levon Khachatryan, Andranik Movsisyan, Vahram Tadevosyan, Roberto Henschel, Zhangyang Wang, Shant Navasardyan, Humphrey Shi
+       Biotechniques
+       2007
+
+      ❓ Could not verify: Vibration based damage detection in wind turbine blades using phase based motion estimation and motion magnification
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[11/20] Predicting retrosynthetic reactions using objects in context
+       Chantal E Holy, Molly S Shoichet, John E Davies
+       AIChE journal
+       2011
+
+      ❓ Could not verify: Predicting retrosynthetic reactions using objects in context
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[12/20] Learning graph models for retrosynthesis prediction
+       Rui Yang, Lin Song, Yanwei Li, Sijie Zhao, Yixiao Ge, Xiu Li, Ying Shan
+       Advances in Neural Information Processing Systems
+       2023
+
+      ❓ Could not verify: Learning graph models for retrosynthesis prediction
+         Subreason: Paper not found on OpenReview
+[13/20] Llm planner Few shot grounded planning for embodied neural networks using permutation invariant representations
+       Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M Pawan Kumar, Emilien Dupont, Francisco JR Ruiz, Jordan S Ellenberg, Pengming Wang, Omar Fawzi
+       Scientific data
+       2023
+
+      ❓ Could not verify: Llm planner Few shot grounded planning for embodied neural networks using permutation invariant representations
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[14/20] A deep policy inference q network for multi agent systems
+       Andrew L. Maas, Raymond E. Daly, Peter T. Pham, Dan Huang, Andrew Y. Ng, Christopher Potts
+       International Journal of Quality & Reliability Management
+       2020
+
+      ❓ Could not verify: A deep policy inference q network for multi agent systems
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[15/20] Review and big data perspectives on robust data mining approaches with latent diffusion models
+       Andreas Veit, Michael J. Wilber, Serge Belongie
+       ACM Transactions on Graphics
+       2023
+
+      ❓ Could not verify: Review and big data perspectives on robust data mining approaches with latent diffusion models
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[16/20] More centralized training still decentralized execution Multi agent conditional policy factorization
+       Amit Kumar Kushwaha, Arpan Kumar Kar
+       Progress in aerospace sciences
+       1996
+
+      ❓ Could not verify: More centralized training still decentralized execution Multi agent conditional policy factorization
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[17/20] Sampling matters in internal structure of tests
+       Stephen Olaribigbe Majekodunmi
+       Journal of Machine Learning Research
+       2020
+
+      ❓ Could not verify: Sampling matters in internal structure of tests
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[18/20] Multisensor bearing fault diagnosis based on one dimensional convolutional long short term memory networks
+       Jiang Liu, Hui Ding, Zhaowei Cai, Yuting Zhang, Ravi Kumar Satzoda, Vijay Mahadevan, R Manmatha
+       Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops, pp. 10291038
+       2019
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/j.measurement.2020.107802
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Conference on Computer Vision and Pattern Recognition Workshops
+                      actual: Measurement
+      ❌ Error: no matching authors:
+                      cited:  Jiang Liu, Hui Ding, Zhaowei Cai, Yuting Zhang, Ravi Kumar Satzoda, Vijay Mahadevan, R Manmatha
+                      actual: Shijie Hao, Feng-Xiang Ge, Yanmiao Li, Jiayu Jiang
+      🚩 Likely hallucinated: None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.
+[19/20] Introduction to the special issue how to find them The case of the mafia game
+       Richard Magin
+       IEEE Transactions on Multimedia
+       2023
+
+      ❓ Could not verify: Introduction to the special issue how to find them The case of the mafia game
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[20/20] Transfer learning enables the molecular transformer to predict regio and stereoselective reactions on carbohydrates
+       Anna Rogers, Olga Kovaleva, Anna Rumshisky
+       Nicoletta Calzolari, Frédéric Béchet, Philippe Blache, Khalid Choukri, Christopher Cieri, Thierry Declerck, Sara Goggi, Hitoshi Isahara, Bente Maegaard, Joseph Mariani, Hélène Mazo, Jan Odijk, and Ste
+       2022
+
+      ❓ Could not verify: Transfer learning enables the molecular transformer to predict regio and stereoselective reactions on carbohydrates
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+============================================================
+📋 SUMMARY
+============================================================
+📚 Total references processed: 20
+❌ Total errors: 2
+⚠️  Total warnings: 2
+❓ Total unverified: 18
+🚩 Total likely hallucinated: 2
+🏅 Citation health: Critical — likely hallucinations present
+
+💾 Detailed results saved to: /tmp/said/mixed_4.txt

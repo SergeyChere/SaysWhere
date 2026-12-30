@@ -1,0 +1,622 @@
+{
+  "generated_at": "2026-12-30T20:00:09.680422Z",
+  "summary": {
+    "total_papers_processed": 1,
+    "total_references_processed": 20,
+    "total_errors_found": 3,
+    "total_warnings_found": 4,
+    "total_info_found": 9,
+    "total_unverified_refs": 0,
+    "records_written": 11,
+    "papers_with_records": 1,
+    "flagged_records": 0,
+    "flagged_papers": 0
+  },
+  "papers": [
+    {
+      "source_paper_id": "local_right_0",
+      "source_title": "Right 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_0.bib",
+      "total_records": 11,
+      "flagged_records": 0,
+      "max_flag_level": "none",
+      "error_type_counts": {
+        "multiple": 5,
+        "url": 4,
+        "author": 1,
+        "year": 1
+      },
+      "reason_counts": {},
+      "has_flagged_records": false
+    }
+  ],
+  "records": [
+    {
+      "source_paper_id": "local_right_0",
+      "source_title": "Right 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Preserve your own correlation A noise prior for video diffusion models",
+      "ref_authors_cited": "Songwei Ge, Seungjun Nah, Guilin Liu, Tyler Poon, Andrew Tao, Bryan Catanzaro, David Jacobs, Jia-Bin Huang, Ming-Yu Liu, Yogesh Balaji",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right000, ...}",
+      "error_type": "url",
+      "error_details": "Reference could include arXiv URL: https://arxiv.org/abs/2305.10474",
+      "_original_errors": [
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/2305.10474",
+          "ref_url_correct": "https://arxiv.org/abs/2305.10474"
+        }
+      ],
+      "original_reference": {
+        "title": "Preserve your own correlation A noise prior for video diffusion models",
+        "authors": [
+          "Songwei Ge",
+          "Seungjun Nah",
+          "Guilin Liu",
+          "Tyler Poon",
+          "Andrew Tao",
+          "Bryan Catanzaro",
+          "David Jacobs",
+          "Jia-Bin Huang",
+          "Ming-Yu Liu",
+          "Yogesh Balaji"
+        ],
+        "year": 2023,
+        "journal": "Proceedings of the IEEE/CVF International Conference on Computer Vision, pp. 22930-22941",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right000",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right000, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_url_correct": "https://arxiv.org/abs/2305.10474",
+      "ref_verified_url": "https://www.semanticscholar.org/paper/02bc11de9d2f75bad48166098aa6b30fffee4d70",
+      "matched_database": "Semantic Scholar",
+      "ref_standard_format": "arXiv preprint arXiv:2305.10474.",
+      "ref_corrected_plaintext": "Songwei Ge, S. Nah, Guilin Liu, Tyler Poon, A. Tao, Bryan Catanzaro, D. Jacobs, Jia-Bin Huang, Ming-Yu Liu, Yogesh Balaji. (2023). \"Preserve Your Own Correlation: A Noise Prior for Video Diffusion Models\". In IEEE International Conference on Computer Vision. https://arxiv.org/abs/2305.10474.\n\n% Citation key for BibTeX: @inproceedings{right000, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right000,\n  author = {Songwei Ge and S. Nah and Guilin Liu and Tyler Poon and A. Tao and Bryan Catanzaro and D. Jacobs and Jia-Bin Huang and Ming-Yu Liu and Yogesh Balaji},\n  title = {Preserve Your Own Correlation: A Noise Prior for Video Diffusion Models},\n  booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision, pp. 22930-22941},\n  year = {2023},\n  url = {https://arxiv.org/abs/2305.10474}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nSongwei Ge, S. Nah, Guilin Liu, Tyler Poon, A. Tao, Bryan Catanzaro, D. Jacobs, Jia-Bin Huang, Ming-Yu Liu, Yogesh Balaji. (2023). \\textit{Preserve Your Own Correlation: A Noise Prior for Video Diffusion Models}. In \\textit{IEEE International Conference on Computer Vision}. \\url{https://arxiv.org/abs/2305.10474}."
+    },
+    {
+      "source_paper_id": "local_right_0",
+      "source_title": "Right 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Behrt transformer for electronic health records",
+      "ref_authors_cited": "Yikuan Li, Shishir Rao, José Roberto Ayala Solares, Abdelaali Hassaine, Rema Ramakrishnan, Dexter Canoy, Yajie Zhu, Kazem Rahimi, Gholamreza Salimi-Khorshidi",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{right002, ...}",
+      "original_reference": {
+        "title": "Behrt transformer for electronic health records",
+        "authors": [
+          "Yikuan Li",
+          "Shishir Rao",
+          "José Roberto Ayala Solares",
+          "Abdelaali Hassaine",
+          "Rema Ramakrishnan",
+          "Dexter Canoy",
+          "Yajie Zhu",
+          "Kazem Rahimi",
+          "Gholamreza Salimi-Khorshidi"
+        ],
+        "year": 2020,
+        "journal": "Scientific reports",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right002",
+        "bibtex_type": "article",
+        "raw_text": "@article{right002, ...}",
+        "volume": "10",
+        "number": "",
+        "pages": "7155"
+      },
+      "ref_year_correct": 2019,
+      "ref_url_correct": "https://arxiv.org/abs/1907.09538",
+      "error_type": "multiple",
+      "error_details": "- Year mismatch:\n       cited:  2020\n       actual: 2019\n- ",
+      "_original_errors": [
+        {
+          "warning_type": "year",
+          "warning_details": "Year mismatch:\n       cited:  2020\n       actual: 2019",
+          "ref_year_correct": 2019
+        },
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/1907.09538",
+          "ref_url_correct": "https://arxiv.org/abs/1907.09538"
+        }
+      ],
+      "ref_verified_url": "https://www.semanticscholar.org/paper/57633ff5c6f0708be25e651f51eef29d2fbfe48b",
+      "matched_database": "Semantic Scholar",
+      "ref_corrected_plaintext": "Yi-Kuan Li, Shishir Rao, José Roberto Ayala Solares, A. Hassaine, R. Ramakrishnan, D. Canoy, Ya-Jie Zhu, K. Rahimi, G. Salimi-Khorshidi. (2019). \"BEHRT: Transformer for Electronic Health Records\". In Scientific Reports. https://arxiv.org/abs/1907.09538.\n\n% Citation key for BibTeX: @article{right002, ...}",
+      "ref_corrected_bibtex": "@article{right002,\n  author = {Yi-Kuan Li and Shishir Rao and José Roberto Ayala Solares and A. Hassaine and R. Ramakrishnan and D. Canoy and Ya-Jie Zhu and K. Rahimi and G. Salimi-Khorshidi},\n  title = {BEHRT: Transformer for Electronic Health Records},\n  journal = {Scientific reports},\n  volume = {10},\n  pages = {7155},\n  year = {2019},\n  url = {https://arxiv.org/abs/1907.09538}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nYi-Kuan Li, Shishir Rao, José Roberto Ayala Solares, A. Hassaine, R. Ramakrishnan, D. Canoy, Ya-Jie Zhu, K. Rahimi, G. Salimi-Khorshidi. (2019). \\textit{BEHRT: Transformer for Electronic Health Records}. In \\textit{Scientific Reports}. \\url{https://arxiv.org/abs/1907.09538}."
+    },
+    {
+      "source_paper_id": "local_right_0",
+      "source_title": "Right 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Geochat Grounded large vision language model for remote sensing",
+      "ref_authors_cited": "Kartik Kuckreja, Muhammad Sohail Danish, Muzammal Naseer, Abhijit Das, Salman Khan, Fahad Shahbaz Khan",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right004, ...}",
+      "original_reference": {
+        "title": "Geochat Grounded large vision language model for remote sensing",
+        "authors": [
+          "Kartik Kuckreja",
+          "Muhammad Sohail Danish",
+          "Muzammal Naseer",
+          "Abhijit Das",
+          "Salman Khan",
+          "Fahad Shahbaz Khan"
+        ],
+        "year": 2024,
+        "journal": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pages 27831–27840",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right004",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right004, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_year_correct": 2023,
+      "ref_url_correct": "https://arxiv.org/abs/2311.15826",
+      "error_type": "multiple",
+      "error_details": "- Year mismatch:\n       cited:  2024\n       actual: 2023\n- ",
+      "_original_errors": [
+        {
+          "warning_type": "year",
+          "warning_details": "Year mismatch:\n       cited:  2024\n       actual: 2023",
+          "ref_year_correct": 2023
+        },
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/2311.15826",
+          "ref_url_correct": "https://arxiv.org/abs/2311.15826"
+        }
+      ],
+      "ref_verified_url": "https://www.semanticscholar.org/paper/d0a5a6a5b5540967d6f12651aebd446e4c0dc807",
+      "matched_database": "Semantic Scholar",
+      "ref_corrected_plaintext": "Kartik Kuckreja, M. S. Danish, Muzammal Naseer, Abhijit Das, Salman H. Khan, F. Khan. (2023). \"GeoChat:Grounded Large Vision-Language Model for Remote Sensing\". In Computer Vision and Pattern Recognition. https://arxiv.org/abs/2311.15826.\n\n% Citation key for BibTeX: @inproceedings{right004, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right004,\n  author = {Kartik Kuckreja and M. S. Danish and Muzammal Naseer and Abhijit Das and Salman H. Khan and F. Khan},\n  title = {GeoChat:Grounded Large Vision-Language Model for Remote Sensing},\n  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pages 27831–27840},\n  year = {2023},\n  url = {https://arxiv.org/abs/2311.15826}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nKartik Kuckreja, M. S. Danish, Muzammal Naseer, Abhijit Das, Salman H. Khan, F. Khan. (2023). \\textit{GeoChat:Grounded Large Vision-Language Model for Remote Sensing}. In \\textit{Computer Vision and Pattern Recognition}. \\url{https://arxiv.org/abs/2311.15826}."
+    },
+    {
+      "source_paper_id": "local_right_0",
+      "source_title": "Right 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Domain adversarial training of neural networks",
+      "ref_authors_cited": "Y. Ganin, E. Ustinova, H. Ajakan, P. Germain, H. Larochelle, F. Laviolette, M. Marchand, V. Lempitsky",
+      "ref_year_cited": 2016,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{right005, ...}",
+      "original_reference": {
+        "title": "Domain adversarial training of neural networks",
+        "authors": [
+          "Y. Ganin",
+          "E. Ustinova",
+          "H. Ajakan",
+          "P. Germain",
+          "H. Larochelle",
+          "F. Laviolette",
+          "M. Marchand",
+          "V. Lempitsky"
+        ],
+        "year": 2016,
+        "journal": "Journal of Machine Learning Research",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right005",
+        "bibtex_type": "article",
+        "raw_text": "@article{right005, ...}",
+        "volume": "17",
+        "number": "",
+        "pages": "1-35"
+      },
+      "ref_year_correct": 2015,
+      "ref_url_correct": "https://arxiv.org/abs/1505.07818",
+      "error_type": "multiple",
+      "error_details": "- Year mismatch:\n       cited:  2016\n       actual: 2015\n- ",
+      "_original_errors": [
+        {
+          "warning_type": "year",
+          "warning_details": "Year mismatch:\n       cited:  2016\n       actual: 2015",
+          "ref_year_correct": 2015
+        },
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/1505.07818",
+          "ref_url_correct": "https://arxiv.org/abs/1505.07818"
+        }
+      ],
+      "ref_verified_url": "https://www.semanticscholar.org/paper/1d5972b32a9b5a455a6eef389de5b7fca25771ad",
+      "matched_database": "Semantic Scholar",
+      "ref_corrected_plaintext": "Y. Ganin, E. Ustinova, Hana Ajakan, Pascal Germain, H. Larochelle, F. Laviolette, M. Marchand, V. Lempitsky. (2015). \"Domain-Adversarial Training of Neural Networks\". In Journal of machine learning research. https://arxiv.org/abs/1505.07818.\n\n% Citation key for BibTeX: @article{right005, ...}",
+      "ref_corrected_bibtex": "@article{right005,\n  author = {Y. Ganin and E. Ustinova and Hana Ajakan and Pascal Germain and H. Larochelle and F. Laviolette and M. Marchand and V. Lempitsky},\n  title = {Domain-Adversarial Training of Neural Networks},\n  journal = {Journal of Machine Learning Research},\n  volume = {17},\n  pages = {1-35},\n  year = {2015},\n  url = {https://arxiv.org/abs/1505.07818}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nY. Ganin, E. Ustinova, Hana Ajakan, Pascal Germain, H. Larochelle, F. Laviolette, M. Marchand, V. Lempitsky. (2015). \\textit{Domain-Adversarial Training of Neural Networks}. In \\textit{Journal of machine learning research}. \\url{https://arxiv.org/abs/1505.07818}."
+    },
+    {
+      "source_paper_id": "local_right_0",
+      "source_title": "Right 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Large language models for software engineering A systematic literature review",
+      "ref_authors_cited": "Xinyi Hou, Yanjie Zhao, Yue Liu, Zhou Yang, Kailong Wang, Li Li, Xiapu Luo, David Lo, John Grundy, Haoyu Wang",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{right006, ...}",
+      "original_reference": {
+        "title": "Large language models for software engineering A systematic literature review",
+        "authors": [
+          "Xinyi Hou",
+          "Yanjie Zhao",
+          "Yue Liu",
+          "Zhou Yang",
+          "Kailong Wang",
+          "Li Li",
+          "Xiapu Luo",
+          "David Lo",
+          "John Grundy",
+          "Haoyu Wang"
+        ],
+        "year": 2024,
+        "journal": "ACM Transactions on Software Engineering and Methodology",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right006",
+        "bibtex_type": "article",
+        "raw_text": "@article{right006, ...}",
+        "volume": "33",
+        "number": "",
+        "pages": "1--79"
+      },
+      "ref_year_correct": 2023,
+      "ref_url_correct": "https://arxiv.org/abs/2308.10620",
+      "error_type": "multiple",
+      "error_details": "- Year mismatch:\n       cited:  2024\n       actual: 2023\n- ",
+      "_original_errors": [
+        {
+          "warning_type": "year",
+          "warning_details": "Year mismatch:\n       cited:  2024\n       actual: 2023",
+          "ref_year_correct": 2023
+        },
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/2308.10620",
+          "ref_url_correct": "https://arxiv.org/abs/2308.10620"
+        }
+      ],
+      "ref_verified_url": "https://www.semanticscholar.org/paper/000f964393dafe113a8e66734d63b2a145844159",
+      "matched_database": "Semantic Scholar",
+      "ref_corrected_plaintext": "Xinying Hou, Yan-Jie Zhao, Yue Liu, Zhou Yang, Kailong Wang, Li Li, Xia-Pu Luo, David Lo, J. Grundy, Hao-Yu Wang. (2023). \"Large Language Models for Software Engineering: A Systematic Literature Review\". In ACM Transactions on Software Engineering and Methodology. https://arxiv.org/abs/2308.10620.\n\n% Citation key for BibTeX: @article{right006, ...}",
+      "ref_corrected_bibtex": "@article{right006,\n  author = {Xinying Hou and Yan-Jie Zhao and Yue Liu and Zhou Yang and Kailong Wang and Li Li and Xia-Pu Luo and David Lo and J. Grundy and Hao-Yu Wang},\n  title = {Large Language Models for Software Engineering: A Systematic Literature Review},\n  journal = {ACM Transactions on Software Engineering and Methodology},\n  volume = {33},\n  pages = {1--79},\n  year = {2023},\n  url = {https://arxiv.org/abs/2308.10620}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nXinying Hou, Yan-Jie Zhao, Yue Liu, Zhou Yang, Kailong Wang, Li Li, Xia-Pu Luo, David Lo, J. Grundy, Hao-Yu Wang. (2023). \\textit{Large Language Models for Software Engineering: A Systematic Literature Review}. In \\textit{ACM Transactions on Software Engineering and Methodology}. \\url{https://arxiv.org/abs/2308.10620}.",
+      "hallucination_assessment": {
+        "verdict": "UNLIKELY",
+        "explanation": "The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.",
+        "web_search": null
+      }
+    },
+    {
+      "source_paper_id": "local_right_0",
+      "source_title": "Right 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Augmented normalizing flows Bridging the gap between generative flows and latent variable models",
+      "ref_authors_cited": "C Huang, Laurent Dinh, Aaron C Courville",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right009, ...}",
+      "error_type": "url",
+      "error_details": "Reference could include arXiv URL: https://arxiv.org/abs/2002.07101",
+      "_original_errors": [
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/2002.07101",
+          "ref_url_correct": "https://arxiv.org/abs/2002.07101"
+        }
+      ],
+      "original_reference": {
+        "title": "Augmented normalizing flows Bridging the gap between generative flows and latent variable models",
+        "authors": [
+          "C Huang",
+          "Laurent Dinh",
+          "Aaron C Courville"
+        ],
+        "year": 2020,
+        "journal": "arXiv, (abs",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right009",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right009, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_url_correct": "https://arxiv.org/abs/2002.07101",
+      "ref_verified_url": "https://www.semanticscholar.org/paper/2d0358fdf0f4e8f599dd883ef68c50c3f855fe4c",
+      "matched_database": "Semantic Scholar",
+      "ref_standard_format": "arXiv preprint arXiv:2002.07101.",
+      "ref_corrected_plaintext": "Chin-Wei Huang, Laurent Dinh, Aaron C. Courville. (2020). \"Augmented Normalizing Flows: Bridging the Gap Between Generative Flows and Latent Variable Models\". In arXiv.org. https://arxiv.org/abs/2002.07101.\n\n% Citation key for BibTeX: @inproceedings{right009, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right009,\n  author = {Chin-Wei Huang and Laurent Dinh and Aaron C. Courville},\n  title = {Augmented Normalizing Flows: Bridging the Gap Between Generative Flows and Latent Variable Models},\n  booktitle = {arXiv, (abs},\n  year = {2020},\n  url = {https://arxiv.org/abs/2002.07101}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nChin-Wei Huang, Laurent Dinh, Aaron C. Courville. (2020). \\textit{Augmented Normalizing Flows: Bridging the Gap Between Generative Flows and Latent Variable Models}. In \\textit{arXiv.org}. \\url{https://arxiv.org/abs/2002.07101}."
+    },
+    {
+      "source_paper_id": "local_right_0",
+      "source_title": "Right 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Energy and policy considerations for deep learning in nlp",
+      "ref_authors_cited": "E. Strubell, A. Ganesh, A. McCallum",
+      "ref_year_cited": null,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right010, ...}",
+      "original_reference": {
+        "title": "Energy and policy considerations for deep learning in nlp",
+        "authors": [
+          "E. Strubell",
+          "A. Ganesh",
+          "A. McCallum"
+        ],
+        "year": null,
+        "journal": "Proceedings of ACL",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right010",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right010, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_year_correct": 2019,
+      "ref_url_correct": "https://arxiv.org/abs/1906.02243",
+      "error_type": "multiple",
+      "error_details": "- Year missing: should include '2019'\n- ",
+      "_original_errors": [
+        {
+          "error_type": "year",
+          "error_details": "Year missing: should include '2019'",
+          "ref_year_correct": 2019
+        },
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/1906.02243",
+          "ref_url_correct": "https://arxiv.org/abs/1906.02243"
+        }
+      ],
+      "ref_verified_url": "https://www.semanticscholar.org/paper/d6a083dad7114f3a39adc65c09bfbb6cf3fee9ea",
+      "matched_database": "Semantic Scholar",
+      "ref_corrected_plaintext": "Emma Strubell, Ananya Ganesh, A. Mccallum. (2019). \"Energy and Policy Considerations for Deep Learning in NLP\". In Annual Meeting of the Association for Computational Linguistics. https://arxiv.org/abs/1906.02243.\n\n% Citation key for BibTeX: @inproceedings{right010, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right010,\n  author = {Emma Strubell and Ananya Ganesh and A. Mccallum},\n  title = {Energy and Policy Considerations for Deep Learning in NLP},\n  booktitle = {Proceedings of ACL},\n  year = {2019},\n  url = {https://arxiv.org/abs/1906.02243}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nEmma Strubell, Ananya Ganesh, A. Mccallum. (2019). \\textit{Energy and Policy Considerations for Deep Learning in NLP}. In \\textit{Annual Meeting of the Association for Computational Linguistics}. \\url{https://arxiv.org/abs/1906.02243}."
+    },
+    {
+      "source_paper_id": "local_right_0",
+      "source_title": "Right 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Denoising diffusion probabilistic models",
+      "ref_authors_cited": "Jonathan Ho, Ajay Jain, Pieter Abbeel",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right013, ...}",
+      "error_type": "url",
+      "error_details": "Reference could include arXiv URL: https://arxiv.org/abs/2006.11239",
+      "_original_errors": [
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/2006.11239",
+          "ref_url_correct": "https://arxiv.org/abs/2006.11239"
+        }
+      ],
+      "original_reference": {
+        "title": "Denoising diffusion probabilistic models",
+        "authors": [
+          "Jonathan Ho",
+          "Ajay Jain",
+          "Pieter Abbeel"
+        ],
+        "year": 2020,
+        "journal": "NeurIPS",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right013",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right013, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_url_correct": "https://arxiv.org/abs/2006.11239",
+      "ref_verified_url": "https://www.semanticscholar.org/paper/5c126ae3421f05768d8edd97ecd44b1364e2c99a",
+      "matched_database": "Semantic Scholar",
+      "ref_standard_format": "arXiv preprint arXiv:2006.11239.",
+      "ref_corrected_plaintext": "Jonathan Ho, Ajay Jain, P. Abbeel. (2020). \"Denoising Diffusion Probabilistic Models\". In Neural Information Processing Systems. https://arxiv.org/abs/2006.11239.\n\n% Citation key for BibTeX: @inproceedings{right013, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right013,\n  author = {Jonathan Ho and Ajay Jain and P. Abbeel},\n  title = {Denoising Diffusion Probabilistic Models},\n  booktitle = {NeurIPS},\n  year = {2020},\n  url = {https://arxiv.org/abs/2006.11239}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nJonathan Ho, Ajay Jain, P. Abbeel. (2020). \\textit{Denoising Diffusion Probabilistic Models}. In \\textit{Neural Information Processing Systems}. \\url{https://arxiv.org/abs/2006.11239}."
+    },
+    {
+      "source_paper_id": "local_right_0",
+      "source_title": "Right 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Genomeocean An efficient genome foundation model trained on large scale metagenomic assemblies",
+      "ref_authors_cited": "Zhihan Zhou, Robert Riley, Satria Kautsar, Weimin Wu, Rob Egan, Steven Hofmeyr, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Fengchen Liu",
+      "ref_year_cited": 2025,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right015, ...}",
+      "error_type": "author",
+      "error_details": "Author count mismatch: 10 cited vs 20 correct:\n       cited:  Zhihan Zhou, Robert Riley, Satria Kautsar, Weimin Wu, Rob Egan, Steven Hofmeyr, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Fengchen Liu\n       actual: Wei-Min Wu, Zhi-Han Zhou, R. Riley, Mohammad Abdulqader, Xue-Feng Song, S. Kautsar, R. Egan, S. Hofmeyr, Ge-Fei Liu, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Ya-Ping Liu, A. Steindorff, Feng-Chen Liu, Feng Chen, R. Morgan-Kiss, Li-Zhen Shi, Han Liu, Zhong Wang",
+      "_original_errors": [
+        {
+          "error_type": "author",
+          "error_details": "Author count mismatch: 10 cited vs 20 correct:\n       cited:  Zhihan Zhou, Robert Riley, Satria Kautsar, Weimin Wu, Rob Egan, Steven Hofmeyr, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Fengchen Liu\n       actual: Wei-Min Wu, Zhi-Han Zhou, R. Riley, Mohammad Abdulqader, Xue-Feng Song, S. Kautsar, R. Egan, S. Hofmeyr, Ge-Fei Liu, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Ya-Ping Liu, A. Steindorff, Feng-Chen Liu, Feng Chen, R. Morgan-Kiss, Li-Zhen Shi, Han Liu, Zhong Wang",
+          "ref_authors_correct": "Wei-Min Wu, Zhi-Han Zhou, R. Riley, Mohammad Abdulqader, Xue-Feng Song, S. Kautsar, R. Egan, S. Hofmeyr, Ge-Fei Liu, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Ya-Ping Liu, A. Steindorff, Feng-Chen Liu, Feng Chen, R. Morgan-Kiss, Li-Zhen Shi, Han Liu, Zhong Wang"
+        }
+      ],
+      "original_reference": {
+        "title": "Genomeocean An efficient genome foundation model trained on large scale metagenomic assemblies",
+        "authors": [
+          "Zhihan Zhou",
+          "Robert Riley",
+          "Satria Kautsar",
+          "Weimin Wu",
+          "Rob Egan",
+          "Steven Hofmeyr",
+          "Shira Goldhaber-Gordon",
+          "Mutian Yu",
+          "Harrison Ho",
+          "Fengchen Liu"
+        ],
+        "year": 2025,
+        "journal": "bioRxiv, pages",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right015",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right015, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_authors_correct": "Wei-Min Wu, Zhi-Han Zhou, R. Riley, Mohammad Abdulqader, Xue-Feng Song, S. Kautsar, R. Egan, S. Hofmeyr, Ge-Fei Liu, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Ya-Ping Liu, A. Steindorff, Feng-Chen Liu, Feng Chen, R. Morgan-Kiss, Li-Zhen Shi, Han Liu, Zhong Wang",
+      "ref_verified_url": "https://www.semanticscholar.org/paper/cf414d3cd7c9faf70cab5d38a839519a34180bea",
+      "matched_database": "Semantic Scholar",
+      "ref_standard_format": "Wei-Min Wu, Zhi-Han Zhou, R. Riley et al..",
+      "ref_corrected_plaintext": "Wei-Min Wu, Zhi-Han Zhou, R. Riley, Mohammad Abdulqader, Xue-Feng Song, S. Kautsar, R. Egan, S. Hofmeyr, Ge-Fei Liu, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Ya-Ping Liu, A. Steindorff, Feng-Chen Liu, Feng Chen, R. Morgan-Kiss, Li-Zhen Shi, Han Liu, Zhong Wang. (2025). \"GenomeOcean: An Efficient Genome Foundation Model Trained on Large-Scale Metagenomic Assemblies\". In bioRxiv. https://www.semanticscholar.org/paper/cf414d3cd7c9faf70cab5d38a839519a34180bea.\n\n% Citation key for BibTeX: @inproceedings{right015, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right015,\n  author = {Wei-Min Wu and Zhi-Han Zhou and R. Riley and Mohammad Abdulqader and Xue-Feng Song and S. Kautsar and R. Egan and S. Hofmeyr and Ge-Fei Liu and Shira Goldhaber-Gordon and Mutian Yu and Harrison Ho and Ya-Ping Liu and A. Steindorff and Feng-Chen Liu and Feng Chen and R. Morgan-Kiss and Li-Zhen Shi and Han Liu and Zhong Wang},\n  title = {GenomeOcean: An Efficient Genome Foundation Model Trained on Large-Scale Metagenomic Assemblies},\n  booktitle = {bioRxiv, pages},\n  year = {2025},\n  url = {https://www.semanticscholar.org/paper/cf414d3cd7c9faf70cab5d38a839519a34180bea}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nWei-Min Wu, Zhi-Han Zhou, R. Riley, Mohammad Abdulqader, Xue-Feng Song, S. Kautsar, R. Egan, S. Hofmeyr, Ge-Fei Liu, Shira Goldhaber-Gordon, Mutian Yu, Harrison Ho, Ya-Ping Liu, A. Steindorff, Feng-Chen Liu, Feng Chen, R. Morgan-Kiss, Li-Zhen Shi, Han Liu, Zhong Wang. (2025). \\textit{GenomeOcean: An Efficient Genome Foundation Model Trained on Large-Scale Metagenomic Assemblies}. In \\textit{bioRxiv}. \\url{https://www.semanticscholar.org/paper/cf414d3cd7c9faf70cab5d38a839519a34180bea}."
+    },
+    {
+      "source_paper_id": "local_right_0",
+      "source_title": "Right 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Multi trajectory models of chronic kidney disease progression",
+      "ref_authors_cited": "Philipp Burckhardt, Daniel S Nagin, Rema Padman",
+      "ref_year_cited": null,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right017, ...}",
+      "error_type": "year",
+      "error_details": "Year missing: should include '2016'",
+      "_original_errors": [
+        {
+          "error_type": "year",
+          "error_details": "Year missing: should include '2016'",
+          "ref_year_correct": 2016
+        }
+      ],
+      "original_reference": {
+        "title": "Multi trajectory models of chronic kidney disease progression",
+        "authors": [
+          "Philipp Burckhardt",
+          "Daniel S Nagin",
+          "Rema Padman"
+        ],
+        "year": null,
+        "journal": "AMIA Annual Symposium Proceedings, volume",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right017",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right017, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_year_correct": 2016,
+      "ref_verified_url": "https://www.semanticscholar.org/paper/656d649fa870b9c3f1c5fece6bad986f4af0e47a",
+      "matched_database": "Semantic Scholar",
+      "ref_standard_format": "(2016)",
+      "ref_corrected_plaintext": "Philipp Burckhardt, D. Nagin, R. Padman. (2016). \"Multi-Trajectory Models of Chronic Kidney Disease Progression\". In American Medical Informatics Association Annual Symposium. https://www.semanticscholar.org/paper/656d649fa870b9c3f1c5fece6bad986f4af0e47a.\n\n% Citation key for BibTeX: @inproceedings{right017, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right017,\n  author = {Philipp Burckhardt and D. Nagin and R. Padman},\n  title = {Multi-Trajectory Models of Chronic Kidney Disease Progression},\n  booktitle = {AMIA Annual Symposium Proceedings, volume},\n  year = {2016},\n  url = {https://www.semanticscholar.org/paper/656d649fa870b9c3f1c5fece6bad986f4af0e47a}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nPhilipp Burckhardt, D. Nagin, R. Padman. (2016). \\textit{Multi-Trajectory Models of Chronic Kidney Disease Progression}. In \\textit{American Medical Informatics Association Annual Symposium}. \\url{https://www.semanticscholar.org/paper/656d649fa870b9c3f1c5fece6bad986f4af0e47a}."
+    },
+    {
+      "source_paper_id": "local_right_0",
+      "source_title": "Right 0",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_0.bib",
+      "ref_paper_id": null,
+      "ref_title": "Geollm engine A realistic environment for building geospatial copilots",
+      "ref_authors_cited": "Simranjit Singh, Michael Fore, Dimitrios Stamoulis",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right018, ...}",
+      "error_type": "url",
+      "error_details": "Reference could include arXiv URL: https://arxiv.org/abs/2404.15500",
+      "_original_errors": [
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/2404.15500",
+          "ref_url_correct": "https://arxiv.org/abs/2404.15500"
+        }
+      ],
+      "original_reference": {
+        "title": "Geollm engine A realistic environment for building geospatial copilots",
+        "authors": [
+          "Simranjit Singh",
+          "Michael Fore",
+          "Dimitrios Stamoulis"
+        ],
+        "year": 2024,
+        "journal": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pages 585–594",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right018",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right018, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_url_correct": "https://arxiv.org/abs/2404.15500",
+      "ref_verified_url": "https://www.semanticscholar.org/paper/038dd819357404a262c5c4272948db85c08ad737",
+      "matched_database": "Semantic Scholar",
+      "ref_standard_format": "arXiv preprint arXiv:2404.15500.",
+      "ref_corrected_plaintext": "Simranjit Singh, Michael Fore, Dimitrios Stamoulis. (2024). \"GeoLLM-Engine: A Realistic Environment for Building Geospatial Copilots\". In 2024 IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW). https://arxiv.org/abs/2404.15500.\n\n% Citation key for BibTeX: @inproceedings{right018, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right018,\n  author = {Simranjit Singh and Michael Fore and Dimitrios Stamoulis},\n  title = {GeoLLM-Engine: A Realistic Environment for Building Geospatial Copilots},\n  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pages 585–594},\n  year = {2024},\n  url = {https://arxiv.org/abs/2404.15500}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nSimranjit Singh, Michael Fore, Dimitrios Stamoulis. (2024). \\textit{GeoLLM-Engine: A Realistic Environment for Building Geospatial Copilots}. In \\textit{2024 IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW)}. \\url{https://arxiv.org/abs/2404.15500}."
+    }
+  ]
+}

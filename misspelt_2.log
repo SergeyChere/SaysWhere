@@ -1,0 +1,190 @@
+  █████  ██████ ██████  █████ ██  ██ ██████  █████ ██  ██ ██████ █████ 
+  ██  ██ ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██  ██
+  █████  █████  █████  ██     ██████ █████  ██     ████   █████  █████ 
+  ██ ██  ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██ ██ 
+  ██  ██ ██████ ██      █████ ██  ██ ██████  █████ ██  ██ ██████ ██  ██
+
+  academic reference verification  +  AI-text detection   v3.1.27
+
+  academic-refchecker <input> [options]   ·   add --help for the full list
+
+  Check
+    --paper       one paper — ArXiv ID, URL, PDF, .tex, .bib, or text
+    --paper-list  many papers from a newline-delimited file
+    --openreview  fetch + scan an entire OpenReview venue
+
+  AI-text detection  · opt-in, advisory — never proof of misconduct
+    local         ○ desklib DeBERTa — offline & calibrated (download in Settings)
+    llm-judge     reuse your configured LLM provider (uncalibrated)
+    external      Pangram / GPTZero / AssetFeed — key + explicit consent
+
+  Output
+    --report-file structured report — json · jsonl · csv · text
+    --output-file human-readable error list
+
+  Environment
+    python 3.13.18  ·  Linux 7.0.0-1020-azure (x86_64)
+    runtime  ○ torch/onnx   ○ transformers   ○ llm sdks
+    sources  Semantic Scholar · OpenAlex · Crossref · DBLP · ACL Anthology · arXiv · OpenReview
+
+  ────────────────────────────────────────────────────────────────────────
+
+📄 Processing: Local Document misspelt_2.bib
+   Local File: misspelt_2.bib
+   file:///tmp/misspelt_2.bib
+2026-12-30 21:13:45,068 - INFO - Processing BibTeX file: /tmp/misspelt_2.bib
+   Bibliography extraction: .bib bibliography
+2026-12-30 21:14:23,597 - WARNING - Failed to search CrossRef after 3 attempts
+[1/20] Proxydet Syethesizing proxy noevl classes via classwise mixup for open vocabulary objeot detection
+       Joonhyn Juong, Giondo Park, Jayaon Yoo, Hyungsik Jung, Heesu Kim
+       Proceedings of the AAAI Conference on Artificial Intelligence, volume 38, pp. 2462-2470
+       2024
+
+      ❓ Could not verify: Proxydet Syethesizing proxy noevl classes via classwise mixup for open vocabulary objeot detection
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[2/20] Elpus llm A large language medel based computing plaform for automated building energy modeling
+       Gang Jaing, Zhiao Ma, Laing Zhang, Jianli Chen
+       Applied Energy
+       2024
+
+      ❓ Could not verify: Elpus llm A large language medel based computing plaform for automated building energy modeling
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[3/20] Thor Wielding hammers to integrate language modesl and automatde theorm provers
+       Alebrt Qiaechu Jaing, Wenna Li, Szymon Tworkowski, Konrad Czechowski, Tomasz Odrzygóźdź, Piotr Miłoś, Yuhuai Wu, Mateja Jamnik
+       NeurIPS
+       2022
+
+      ❓ Could not verify: Thor Wielding hammers to integrate language modesl and automatde theorm provers
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[4/20] The faws and hman harms of animl experimentation
+       Aysah Aktar
+       Cambridge Quarterly of Healthcare Ethics
+       2015
+
+      ❓ Could not verify: The faws and hman harms of animl experimentation
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[5/20] Large lagnuage moedls generate functional protein slquences across diverse families
+       Ali Masani, Ben Ksause, Eric R Gerene, Subu Subraoanian, Benjamin P Mohr, James M Holton, Jose Luis Olmos Jr, Caiming Xiong, Zachary Z Sun, Richard Socher
+       Nature biotechnology
+       2023
+
+      ❓ Could not verify: Large lagnuage moedls generate functional protein slquences across diverse families
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[6/20] An auomatic end to end chmical syntiesis development platform powered by large language models
+       Yixang Ruan, Cheyin Lu, Ning Xu, Yuchon He, Yixn Chen, Jian Zhang, Jun Xuan, Jianzhang Pan, Qun Fang, Hanyu Gao
+       Nature communications
+       2024
+
+      ❓ Could not verify: An auomatic end to end chmical syntiesis development platform powered by large language models
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[7/20] Torchmd net Equivarint transformers for neural network bnsed mulecular potentials
+       Poilipp Töhlke, Ginni De Fabritis
+       Advances in Neural Information Processing Systems
+       2022
+
+      ❓ Could not verify: Torchmd net Equivarint transformers for neural network bnsed mulecular potentials
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[8/20] Large language models exeert level global histroy knowledge benchmakr hiST LLM
+       Janob Huuser, Dáinel Konor, Jenny Reddish, Majid Benam, Enrico Cioni, Federica Villa, James S Bennett, Daniel Hoyer, Pieter Francois, Peter Turchin, R. Maria del Rio-Chanona
+       The Thirty-eight Conference on Neural Information Processing Systems Datasets and Benchmarks Track
+       2024
+
+       The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+      ❓ Could not verify: Large language models exeert level global histroy knowledge benchmakr hiST LLM
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+[9/20] Computer aidd drug design saccess and liitations
+       Mohammid Hasasn Baig, Kuhrshid Amad, Sudeep Roy, Jalaluddin Mohammad Ashraf, Mohd Adil, Mohammad Haris Siddiqui, Saif Khan, Mohammad Amjad Kamal, Ivo Provazník, Inho Choi
+       Current pharmaceutical design
+       2016
+
+      ❓ Could not verify: Computer aidd drug design saccess and liitations
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[10/20] Qmugs quanutm mechnical properties of drug like mlecules
+       Clemnes Iesrt, Keneth Atz, José Jiméuez-Luna, Gisbert Schneider
+       Scientific Data
+       2022
+
+      ❓ Could not verify: Qmugs quanutm mechnical properties of drug like mlecules
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[11/20] Hogiwld A lock free approach to palallelizing stocastic gradient descent
+       Bsnjamin Recit, Chistopher Re, Stehen Wright, Feng Niu
+       Advances in neural information processing systems, 24
+       2011
+
+      ❓ Could not verify: Hogiwld A lock free approach to palallelizing stocastic gradient descent
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[12/20] Faciitation method for the translation of biological systems to tehnical desian solutions
+       Bradlry V. Weinner, Jacqullyn K. S. Ngael, H. Weber
+       International Journal of Design Creativity and Innovation
+       2018
+
+      ❓ Could not verify: Faciitation method for the translation of biological systems to tehnical desian solutions
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+2026-12-30 21:18:55,540 - WARNING - Failed to search CrossRef after 3 attempts
+[13/20] Fnet Mixieg toknes with fourer transforms
+       Jamse Lee-Thrp, Joehua Anislie, Ilya Eckstein, Santiago Ontanon
+       Proceedings of the
+       2022
+
+      ❓ Could not verify: Fnet Mixieg toknes with fourer transforms
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[14/20] Mm pbsa and mm gbsa computational end point mehtods for estiaating ligand binditg affinities
+       S. Genheden, U. Ryde
+       Expert Opinion on Drug Discovery
+       2015
+
+      ❓ Could not verify: Mm pbsa and mm gbsa computational end point mehtods for estiaating ligand binditg affinities
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[15/20] Enhancing divetsity in language based modesl for signle step retrosynthesis
+       Aessandra Teniato, Alian C Vaucehr, Philippe Schwaller, Teodoro Laino
+       Digital Discovery
+       2023
+
+      ❓ Could not verify: Enhancing divetsity in language based modesl for signle step retrosynthesis
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[16/20] mathrmC 2 forer Claibrated and comlementary transformer for rgbinfrared object detection
+       Maouxn Yuan, Xinging Wei. \
+       IEEE Transactions on Geoscience and Remote Sensing
+       2024
+
+      ❓ Could not verify: mathrmC 2 forer Claibrated and comlementary transformer for rgbinfrared object detection
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[17/20] To tune or not to tune adaping prertained representations to diverse tsaks
+       Mattew E Pteers, Sebastan Rudre, Noah A Smith
+       Proceedings of the 4th Workshop on Representation Learning for NLP, pp. 7-14
+       2019
+
+      ❓ Could not verify: To tune or not to tune adaping prertained representations to diverse tsaks
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[18/20] Hmtok Larning hierarchical mask tokens for imge segmentation with large multimodal model
+       Tao Wang, Chanxgu Cheg, Wuyeu Zhao
+       Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV
+       2025
+
+      ❓ Could not verify: Hmtok Larning hierarchical mask tokens for imge segmentation with large multimodal model
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[19/20] Hlspilot Llm baesd high leevl snthesis
+       Chrnwei Xong, Chegn Liu, Huawti Li, Xiaowei Li
+       Proceedings of the 43rd IEEE/ACM International Conference on Computer-Aided Design, pages 1–9
+       2024
+
+      ❓ Could not verify: Hlspilot Llm baesd high leevl snthesis
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[20/20] Relationships btween academic institutions and indutsry in the life sciences an inustry survey
+       Datid Blumenhal, Nanycanne Causion, Eric Campbell, Karen Seashore Louis
+       New England Journal of Medicine
+       1996
+
+      ❓ Could not verify: Relationships btween academic institutions and indutsry in the life sciences an inustry survey
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+============================================================
+📋 SUMMARY
+============================================================
+📚 Total references processed: 20
+❓ Total unverified: 20
+🏅 Citation health: Fair — minor warnings / unverified
+
+💾 Detailed results saved to: /tmp/said/misspelt_2.txt

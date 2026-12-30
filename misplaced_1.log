@@ -1,0 +1,246 @@
+  █████  ██████ ██████  █████ ██  ██ ██████  █████ ██  ██ ██████ █████ 
+  ██  ██ ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██  ██
+  █████  █████  █████  ██     ██████ █████  ██     ████   █████  █████ 
+  ██ ██  ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██ ██ 
+  ██  ██ ██████ ██      █████ ██  ██ ██████  █████ ██  ██ ██████ ██  ██
+
+  academic reference verification  +  AI-text detection   v3.1.27
+
+  academic-refchecker <input> [options]   ·   add --help for the full list
+
+  Check
+    --paper       one paper — ArXiv ID, URL, PDF, .tex, .bib, or text
+    --paper-list  many papers from a newline-delimited file
+    --openreview  fetch + scan an entire OpenReview venue
+
+  AI-text detection  · opt-in, advisory — never proof of misconduct
+    local         ○ desklib DeBERTa — offline & calibrated (download in Settings)
+    llm-judge     reuse your configured LLM provider (uncalibrated)
+    external      Pangram / GPTZero / AssetFeed — key + explicit consent
+
+  Output
+    --report-file structured report — json · jsonl · csv · text
+    --output-file human-readable error list
+
+  Environment
+    python 3.13.18  ·  Linux 7.0.0-1020-azure (x86_64)
+    runtime  ○ torch/onnx   ○ transformers   ○ llm sdks
+    sources  Semantic Scholar · OpenAlex · Crossref · DBLP · ACL Anthology · arXiv · OpenReview
+
+  ────────────────────────────────────────────────────────────────────────
+
+📄 Processing: Misplaced 1
+   Local File: misplaced_1.bib
+   file:///tmp/misplaced_1.bib
+2026-12-30 20:12:44,744 - INFO - Processing BibTeX file: /tmp/misplaced_1.bib
+   Bibliography extraction: .bib bibliography
+[1/20] The ecological risks and benefits of genetically engineered plants
+       Laressa L Wolfenbarger, Paul R Phifer
+       Intelligent Systems in Accounting, Finance & Management
+       2000
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1126/science.290.5499.2088
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Intelligent Systems in Accounting, Finance & Management
+                      actual: Science
+[2/20] Machine learning in predictive maintenance towards sustainable smart manufacturing in industry 4 0
+       Zeki Murat Çınar, Abubakar Abdussalam Nuhu, Qasim Zeeshan, Orhan Korhan, Mohammed Asmael, Babak Safaei
+       Transactions of the Association for Computational Linguistics
+       2020
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.3390/su12198211
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Transactions of the Association for Computational Linguistics
+                      actual: Sustainability
+[3/20] Control of nonlinear distributed process systems Recent developments and challenges
+       Panagiotis D Christofides
+       Managerial auditing journal
+       2001
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1002/aic.690470302
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Managerial auditing journal
+                      actual: AIChE Journal
+[4/20] Timewarp Transferable acceleration of molecular dynamics by learning timecoarsened dynamics
+       Leon Klein
+       Advances in neural information processing systems
+       2023
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.52202/075280-2300
+      ❌ Error: Author count mismatch: 1 cited vs 8 correct:
+                      cited:  Leon Klein
+                      actual: Leon Klein, Andrew Foong, Tor Fjelde, Bruno Mlodozeniec, Marc Brockschmidt, Sebastian Nowozin, Frank Noe, Ryota Tomioka
+[5/20] Computational analysis of the mechanism of chemical reactions in terms of reaction phases hidden intermediates and hidden transition states
+       Elfi Kraka, Dieter Cremer
+       Bioessays
+       2010
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1021/ar900013p
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Bioessays
+                      actual: Accounts of Chemical Research
+[6/20] On the law of effect 1
+       Richard J Herrnstein
+       Archives of internal medicine
+       1970
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1901/jeab.1970.13-243
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Archives of internal medicine
+                      actual: Journal of the Experimental Analysis of Behavior
+[7/20] Multimodal machine learning A survey and taxonomy
+       Tadas Baltrušaitis, Chaitanya Ahuja, Louis-Philippe Morency
+       Pattern Recognition
+       2019
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1109/tpami.2018.2798607
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Pattern Recognition
+                      actual: IEEE Transactions on Pattern Analysis and Machine Intelligence
+[8/20] Random search for hyper parameter optimization
+       James Bergstra, Yoshua Bengio
+       Biomaterials
+       2012
+
+       Matched Database: OpenAlex
+       Verified URL: https://dl.acm.org/citation.cfm?id=2188395
+      ❌ Error: no matching authors:
+                      cited:  James Bergstra, Yoshua Bengio
+                      actual: BergstraJames, BengioYoshua
+      🚩 Likely hallucinated: None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.
+[9/20] Visual instruction tuning
+       Haotian Liu, Chunyuan Li, Qingyang Wu, Yong Jae Lee
+       Nature
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.52202/075280-1516
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Nature
+                      actual: Neural Information Processing Systems 36
+[10/20] Mathematical discoveries from program search with large language models
+       Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M Pawan Kumar, Emilien Dupont, Francisco JR Ruiz, Jordan S Ellenberg, Pengming Wang, Omar Fawzi
+       Energy and Buildings
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1038/s41586-023-06924-6
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Energy and Buildings
+                      actual: Nature
+      ❌ Error: Author count mismatch: 10 cited vs 12 correct:
+                      cited:  Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M Pawan Kumar, Emilien Dupont, Francisco JR Ruiz, Jordan S Ellenberg, Pengming Wang, Omar Fawzi
+                      actual: Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M. Pawan Kumar, Emilien Dupont, Francisco J. R. Ruiz, Jordan S. Ellenberg, Pengming Wang, Omar Fawzi, Pushmeet Kohli, Alhussein Fawzi
+[11/20] How fast folding proteins fold
+       K. Lindorff-Larsen, S. Piana, R. O. Dror, D. E. Shaw
+       Infection and immunity
+       2011
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1126/science.1208351
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Infection and immunity
+                      actual: Science
+[12/20] Markbot a language model driven chatbot for interactive marketing in post modern world
+       Amit Kumar Kushwaha, Arpan Kumar Kar
+       IEEE Transactions on Circuits and Systems for Video Technology
+       2021
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1007/s10796-021-10184-y
+      ⚠️  Warning: Venue mismatch:
+                      cited:  IEEE Transactions on Circuits and Systems for Video Technology
+                      actual: Information Systems Frontiers
+[13/20] A review on centrifugation in the pharmaceutical industry
+       Stephen Olaribigbe Majekodunmi
+       IEEE Access
+       2015
+
+      ❓ Could not verify: A review on centrifugation in the pharmaceutical industry
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[14/20] A primer in bertology What we know about how bert works
+       Anna Rogers, Olga Kovaleva, Anna Rumshisky
+       Journal of manufacturing systems
+       2020
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1162/tacl_a_00349
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Journal of manufacturing systems
+                      actual: Transactions of the Association for Computational Linguistics
+[15/20] Towards multi model approaches to predictive maintenance A systematic literature survey on diagnostics and prognostics
+       Juan José Montero Jimenez, Sébastien Schwartz, Rob Vingerhoeds, Bernard Grabot, Michel Salaün
+       Nature communications
+       2020
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/j.jmsy.2020.07.008
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Nature communications
+                      actual: Journal of Manufacturing Systems
+[16/20] Illumination aware faster r cnn for robust multispectral pedestrian detection
+       Chengyang Li, Dan Song, Ruofeng Tong, Min Tang
+       IEEE Transactions on Industrial Informatics
+       2019
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/j.patcog.2018.08.005
+      ⚠️  Warning: Venue mismatch:
+                      cited:  IEEE Transactions on Industrial Informatics
+                      actual: Pattern Recognition
+[17/20] Density gradient centrifugation a new separation technique1
+       Myron K Brakke
+       psychometrika
+       1951
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1021/ja01148a508
+      ⚠️  Warning: Venue mismatch:
+                      cited:  psychometrika
+                      actual: Journal of the American Chemical Society
+[18/20] Crispr cas9 structures and mechanisms
+       Fuguo Jiang, Jennifer A Doudna
+       Chemometrics and Intelligent Laboratory Systems
+       2017
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1146/annurev-biophys-062215-010822
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Chemometrics and Intelligent Laboratory Systems
+                      actual: Annual Review of Biophysics
+[19/20] On the acceptability of arguments and its fundamental role in nonmonotonic reasoning logic programming and n person games
+       Phan Minh Dung
+       Journal of the Royal Statistical Society: Series B
+       1995
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1016/0004-3702(94)00041-x
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Journal of the Royal Statistical Society: Series B
+                      actual: Artificial Intelligence
+[20/20] A new algorithm for data compression
+       Philip Gage
+       Journal of biomolecular NMR
+       1994
+
+      ❓ Could not verify: A new algorithm for data compression
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+============================================================
+📋 SUMMARY
+============================================================
+📚 Total references processed: 20
+❌ Total errors: 3
+⚠️  Total warnings: 16
+❓ Total unverified: 2
+🚩 Total likely hallucinated: 1
+🏅 Citation health: Critical — likely hallucinations present
+
+💾 Detailed results saved to: /tmp/said/misplaced_1.txt

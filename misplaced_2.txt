@@ -1,0 +1,555 @@
+REFERENCE VERIFICATION ERRORS
+
+PAPER: Misplaced 2
+Paper ID: local_misplaced_2
+URL: file:///tmp/misplaced_2.bib
+Authors: Unknown
+Year: 2026
+--------------------------------------------------------------------------------
+REFERENCE: Ontology assisted gpt based building performance simulation and assessment Implementation of multizone airflow simulation
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Nature Machine Intelligence
+       actual: Energy and Buildings
+
+RAW REFERENCE TEXT:
+@article{misplaced040, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1016/j.enbuild.2024.114983
+
+CORRECTED REFERENCE (Plain Text):
+Jihwan Song, Sungmin Yoon. (2024). "Ontology-assisted GPT-based building performance simulation and assessment: Implementation of multizone airflow simulation". In Energy and Buildings. https://doi.org/10.1016/j.enbuild.2024.114983.
+
+% Citation key for BibTeX: @article{misplaced040, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced040,
+  author = {Jihwan Song and Sungmin Yoon},
+  title = {Ontology-assisted GPT-based building performance simulation and assessment: Implementation of multizone airflow simulation},
+  journal = {Nature Machine Intelligence},
+  volume = {6},
+  pages = {449--460},
+  year = {2024},
+  url = {https://doi.org/10.1016/j.enbuild.2024.114983}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Jihwan Song, Sungmin Yoon. (2024). \textit{Ontology-assisted GPT-based building performance simulation and assessment: Implementation of multizone airflow simulation}. In \textit{Energy and Buildings}. \url{https://doi.org/10.1016/j.enbuild.2024.114983}.
+
+================================================================================
+REFERENCE: The topological properties of the protein universe
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Energy and Buildings
+       actual: Nature Communications
+
+RAW REFERENCE TEXT:
+@article{misplaced041, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1038/s41467-025-61108-2
+
+CORRECTED REFERENCE (Plain Text):
+Christian D. Madsen, Agnese Barbensi, Stephen Y. Zhang, Lucy Ham, Alessia David, Douglas E. V. Pires, Michael P. H. Stumpf. (2025). "The topological properties of the protein universe". In Nature Communications. https://doi.org/10.1038/s41467-025-61108-2.
+
+% Citation key for BibTeX: @article{misplaced041, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced041,
+  author = {Christian D. Madsen and Agnese Barbensi and Stephen Y. Zhang and Lucy Ham and Alessia David and Douglas E. V. Pires and Michael P. H. Stumpf},
+  title = {The topological properties of the protein universe},
+  journal = {Energy and Buildings},
+  volume = {334},
+  pages = {115515},
+  year = {2025},
+  url = {https://doi.org/10.1038/s41467-025-61108-2}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Christian D. Madsen, Agnese Barbensi, Stephen Y. Zhang, Lucy Ham, Alessia David, Douglas E. V. Pires, Michael P. H. Stumpf. (2025). \textit{The topological properties of the protein universe}. In \textit{Nature Communications}. \url{https://doi.org/10.1038/s41467-025-61108-2}.
+
+================================================================================
+REFERENCE: A neural probabilistic language model
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{misplaced042, ...}
+
+================================================================================
+REFERENCE: Hyenadna Long range genomic sequence modeling at single nucleotide resolution
+Type: ❌ multiple
+Details: - Venue mismatch:
+       cited:  Journal of Cheminformatics
+       actual: Neural Information Processing Systems 36
+- Author count mismatch: 10 cited vs 13 correct:
+       cited:  Eric Nguyen, Michael Poli, Marjan Faizi, Armin Thomas, Michael Wornow, Callum Birch-Sykes, Stefano Massaroli, Aman Patel, Clayton Rabideau, Yoshua Bengio
+       actual: Eric Nguyen, Michael Poli, Marjan Faizi, Armin Thomas, Michael Wornow, Callum Birch-Sykes, Stefano Massaroli, Aman Patel, Clayton Rabideau, Yoshua Bengio, Stefano Ermon, Christopher Ré, Stephen Baccus
+
+RAW REFERENCE TEXT:
+@article{misplaced043, ...}
+
+VERIFIED URL:
+  https://doi.org/10.52202/075280-1872
+
+CORRECTED REFERENCE (Plain Text):
+Eric Nguyen, Michael Poli, Marjan Faizi, Armin Thomas, Michael Wornow, Callum Birch-Sykes, Stefano Massaroli, Aman Patel, Clayton Rabideau, Yoshua Bengio, Stefano Ermon, Christopher Ré, Stephen Baccus. (2023). "HyenaDNA: Long-Range Genomic Sequence Modeling at Single Nucleotide Resolution". In Advances in Neural Information Processing Systems 36. https://doi.org/10.52202/075280-1872.
+
+% Citation key for BibTeX: @article{misplaced043, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced043,
+  author = {Eric Nguyen and Michael Poli and Marjan Faizi and Armin Thomas and Michael Wornow and Callum Birch-Sykes and Stefano Massaroli and Aman Patel and Clayton Rabideau and Yoshua Bengio and Stefano Ermon and Christopher Ré and Stephen Baccus},
+  title = {HyenaDNA: Long-Range Genomic Sequence Modeling at Single Nucleotide Resolution},
+  journal = {Journal of Cheminformatics},
+  volume = {15},
+  pages = {33},
+  year = {2023},
+  url = {https://doi.org/10.52202/075280-1872}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Eric Nguyen, Michael Poli, Marjan Faizi, Armin Thomas, Michael Wornow, Callum Birch-Sykes, Stefano Massaroli, Aman Patel, Clayton Rabideau, Yoshua Bengio, Stefano Ermon, Christopher Ré, Stephen Baccus. (2023). \textit{HyenaDNA: Long-Range Genomic Sequence Modeling at Single Nucleotide Resolution}. In \textit{Advances in Neural Information Processing Systems 36}. \url{https://doi.org/10.52202/075280-1872}.
+
+================================================================================
+REFERENCE: Accurate prediction of molecular properties and drug targets using a self supervised image representation learning framework
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Nucleic acids research
+       actual: Nature Machine Intelligence
+
+RAW REFERENCE TEXT:
+@article{misplaced044, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1038/s42256-022-00557-6
+
+CORRECTED REFERENCE (Plain Text):
+Xiangxiang Zeng, Hongxin Xiang, Linhui Yu, Jianmin Wang, Kenli Li, Ruth Nussinov, Feixiong Cheng. (2022). "Accurate prediction of molecular properties and drug targets using a self-supervised image representation learning framework". In Nature Machine Intelligence. https://doi.org/10.1038/s42256-022-00557-6.
+
+% Citation key for BibTeX: @article{misplaced044, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced044,
+  author = {Xiangxiang Zeng and Hongxin Xiang and Linhui Yu and Jianmin Wang and Kenli Li and Ruth Nussinov and Feixiong Cheng},
+  title = {Accurate prediction of molecular properties and drug targets using a self-supervised image representation learning framework},
+  journal = {Nucleic acids research},
+  volume = {50},
+  pages = {988},
+  year = {2022},
+  url = {https://doi.org/10.1038/s42256-022-00557-6}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Xiangxiang Zeng, Hongxin Xiang, Linhui Yu, Jianmin Wang, Kenli Li, Ruth Nussinov, Feixiong Cheng. (2022). \textit{Accurate prediction of molecular properties and drug targets using a self-supervised image representation learning framework}. In \textit{Nature Machine Intelligence}. \url{https://doi.org/10.1038/s42256-022-00557-6}.
+
+================================================================================
+REFERENCE: Artificial intelligence and the good society the us eu and uk approach
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Intelligent Transportation Systems Magazine
+       actual: Science and Engineering Ethics
+
+RAW REFERENCE TEXT:
+@article{misplaced045, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1007/s11948-017-9901-7
+
+CORRECTED REFERENCE (Plain Text):
+Corinne Cath, Sandra Wachter, Brent Mittelstadt, Mariarosaria Taddeo, Luciano Floridi. (2017). "Artificial Intelligence and the ‘Good Society’: the US, EU, and UK approach". In Science and Engineering Ethics. https://doi.org/10.1007/s11948-017-9901-7.
+
+% Citation key for BibTeX: @article{misplaced045, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced045,
+  author = {Corinne Cath and Sandra Wachter and Brent Mittelstadt and Mariarosaria Taddeo and Luciano Floridi},
+  title = {Artificial Intelligence and the ‘Good Society’: the US, EU, and UK approach},
+  journal = {IEEE Intelligent Transportation Systems Magazine},
+  volume = {10},
+  pages = {93--109},
+  year = {2017},
+  url = {https://doi.org/10.1007/s11948-017-9901-7}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Corinne Cath, Sandra Wachter, Brent Mittelstadt, Mariarosaria Taddeo, Luciano Floridi. (2017). \textit{Artificial Intelligence and the ‘Good Society’: the US, EU, and UK approach}. In \textit{Science and Engineering Ethics}. \url{https://doi.org/10.1007/s11948-017-9901-7}.
+
+================================================================================
+REFERENCE: A 5’utr language model for decoding untranslated regions of mrna and function predictions
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Chemical Science
+       actual: Nature Machine Intelligence
+
+RAW REFERENCE TEXT:
+@article{misplaced046, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1038/s42256-024-00823-9
+
+CORRECTED REFERENCE (Plain Text):
+Yanyi Chu, Dan Yu, Yupeng Li, Kaixuan Huang, Yue Shen, Le Cong, Jason Zhang, Mengdi Wang. (2024). "A 5′ UTR language model for decoding untranslated regions of mRNA and function predictions". In Nature Machine Intelligence. https://doi.org/10.1038/s42256-024-00823-9.
+
+% Citation key for BibTeX: @article{misplaced046, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced046,
+  author = {Yanyi Chu and Dan Yu and Yupeng Li and Kaixuan Huang and Yue Shen and Le Cong and Jason Zhang and Mengdi Wang},
+  title = {A 5′ UTR language model for decoding untranslated regions of mRNA and function predictions},
+  journal = {Chemical Science},
+  volume = {15},
+  pages = {10600--10611},
+  year = {2024},
+  url = {https://doi.org/10.1038/s42256-024-00823-9}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Yanyi Chu, Dan Yu, Yupeng Li, Kaixuan Huang, Yue Shen, Le Cong, Jason Zhang, Mengdi Wang. (2024). \textit{A 5′ UTR language model for decoding untranslated regions of mRNA and function predictions}. In \textit{Nature Machine Intelligence}. \url{https://doi.org/10.1038/s42256-024-00823-9}.
+
+================================================================================
+REFERENCE: Fiona Cunningham, James E Allen, Jamie Allen, Jorge Alvarez-Jarreta, M Ridwan Amode, Irina M Armean, Olanrewaju Austine-Orimoloye, Andrey G Azov, If Barnes, Ruth Bennett, et al. Ensembl. Advances in Neural Information Processing Systems, 35: 27730-27744,2022
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{misplaced047, ...}
+
+================================================================================
+REFERENCE: The history of poiseuille’s law
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Journal of financial economics
+       actual: Annual Review of Fluid Mechanics
+
+RAW REFERENCE TEXT:
+@article{misplaced048, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1146/annurev.fl.25.010193.000245
+
+CORRECTED REFERENCE (Plain Text):
+S P Sutera, R Skalak. (1993). "The History of Poiseuille's Law". In Annual Review of Fluid Mechanics. https://doi.org/10.1146/annurev.fl.25.010193.000245.
+
+% Citation key for BibTeX: @article{misplaced048, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced048,
+  author = {S P Sutera and R Skalak},
+  title = {The History of Poiseuille's Law},
+  journal = {Journal of financial economics},
+  volume = {33},
+  pages = {3--56},
+  year = {1993},
+  url = {https://doi.org/10.1146/annurev.fl.25.010193.000245}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+S P Sutera, R Skalak. (1993). \textit{The History of Poiseuille's Law}. In \textit{Annual Review of Fluid Mechanics}. \url{https://doi.org/10.1146/annurev.fl.25.010193.000245}.
+
+================================================================================
+REFERENCE: Ray tracing for radio propagation modeling Principles and applications
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Neural Information Processing Systems
+       actual: Access
+
+RAW REFERENCE TEXT:
+@article{misplaced050, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1109/access.2015.2453991
+
+CORRECTED REFERENCE (Plain Text):
+Zhengqing Yun, Magdy F. Iskander. (2015). "Ray Tracing for Radio Propagation Modeling: Principles and Applications". In IEEE Access. https://doi.org/10.1109/access.2015.2453991.
+
+% Citation key for BibTeX: @article{misplaced050, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced050,
+  author = {Zhengqing Yun and Magdy F. Iskander},
+  title = {Ray Tracing for Radio Propagation Modeling: Principles and Applications},
+  journal = {Advances in Neural Information Processing Systems},
+  volume = {28},
+  pages = {649-657},
+  year = {2015},
+  url = {https://doi.org/10.1109/access.2015.2453991}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Zhengqing Yun, Magdy F. Iskander. (2015). \textit{Ray Tracing for Radio Propagation Modeling: Principles and Applications}. In \textit{IEEE Access}. \url{https://doi.org/10.1109/access.2015.2453991}.
+
+================================================================================
+REFERENCE: Review on data driven modeling and monitoring for plant wide industrial processes
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  ACS central science
+       actual: Chemometrics and Intelligent Laboratory Systems
+
+RAW REFERENCE TEXT:
+@article{misplaced051, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1016/j.chemolab.2017.09.021
+
+CORRECTED REFERENCE (Plain Text):
+Zhiqiang Ge. (2017). "Review on data-driven modeling and monitoring for plant-wide industrial processes". In Chemometrics and Intelligent Laboratory Systems. https://doi.org/10.1016/j.chemolab.2017.09.021.
+
+% Citation key for BibTeX: @article{misplaced051, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced051,
+  author = {Zhiqiang Ge},
+  title = {Review on data-driven modeling and monitoring for plant-wide industrial processes},
+  journal = {ACS central science},
+  volume = {3},
+  pages = {1103--1113},
+  year = {2017},
+  url = {https://doi.org/10.1016/j.chemolab.2017.09.021}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Zhiqiang Ge. (2017). \textit{Review on data-driven modeling and monitoring for plant-wide industrial processes}. In \textit{Chemometrics and Intelligent Laboratory Systems}. \url{https://doi.org/10.1016/j.chemolab.2017.09.021}.
+
+================================================================================
+REFERENCE: Deep learning based feature representation and its application for soft sensor modeling with variable wise weighted sae
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Information Fusion
+       actual: IEEE Transactions on Industrial Informatics
+
+RAW REFERENCE TEXT:
+@article{misplaced053, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1109/tii.2018.2809730
+
+CORRECTED REFERENCE (Plain Text):
+Xiaofeng Yuan, Biao Huang, Yalin Wang, Chunhua Yang, Weihua Gui. (2018). "Deep Learning-Based Feature Representation and Its Application for Soft Sensor Modeling With Variable-Wise Weighted SAE". In IEEE Transactions on Industrial Informatics. https://doi.org/10.1109/tii.2018.2809730.
+
+% Citation key for BibTeX: @article{misplaced053, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced053,
+  author = {Xiaofeng Yuan and Biao Huang and Yalin Wang and Chunhua Yang and Weihua Gui},
+  title = {Deep Learning-Based Feature Representation and Its Application for Soft Sensor Modeling With Variable-Wise Weighted SAE},
+  journal = {Information Fusion},
+  volume = {50},
+  pages = {148-157},
+  year = {2018},
+  url = {https://doi.org/10.1109/tii.2018.2809730}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Xiaofeng Yuan, Biao Huang, Yalin Wang, Chunhua Yang, Weihua Gui. (2018). \textit{Deep Learning-Based Feature Representation and Its Application for Soft Sensor Modeling With Variable-Wise Weighted SAE}. In \textit{IEEE Transactions on Industrial Informatics}. \url{https://doi.org/10.1109/tii.2018.2809730}.
+
+================================================================================
+REFERENCE: Graphcast Learning skillful medium range global weather forecasting
+Type: ❌ author
+Details: no matching authors:
+       cited:  R Lam
+       actual: Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind
+
+RAW REFERENCE TEXT:
+@article{misplaced054, ...}
+
+VERIFIED URL:
+  https://doi.org/10.5194/egusphere-egu24-11381
+
+CORRECTED REFERENCE (Plain Text):
+Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind. (2025). "GraphCast: Learning skillful medium-range global weather forecasting". https://doi.org/10.5194/egusphere-egu24-11381.
+
+% Citation key for BibTeX: @article{misplaced054, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced054,
+  author = {Alvaro Sanchez-Gonzalez and GraphCast team from Google DeepMind},
+  title = {GraphCast: Learning skillful medium-range global weather forecasting},
+  journal = {IEEE Network},
+  volume = {38},
+  pages = {93-101},
+  year = {2025},
+  url = {https://doi.org/10.5194/egusphere-egu24-11381}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Alvaro Sanchez-Gonzalez, GraphCast team from Google DeepMind. (2025). \textit{GraphCast: Learning skillful medium-range global weather forecasting}. \url{https://doi.org/10.5194/egusphere-egu24-11381}.
+
+================================================================================
+REFERENCE: Moderate impact of erps on management accounting a lag or permanent outcome
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Biotechnology and bioengineering
+       actual: Management Accounting Research
+
+RAW REFERENCE TEXT:
+@article{misplaced055, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1006/mare.2002.0189
+
+CORRECTED REFERENCE (Plain Text):
+Markus Granlund, Teemu Malmi. (2002). "Moderate impact of ERPS on management accounting: a lag or permanent outcome?". In Management Accounting Research. https://doi.org/10.1006/mare.2002.0189.
+
+% Citation key for BibTeX: @article{misplaced055, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced055,
+  author = {Markus Granlund and Teemu Malmi},
+  title = {Moderate impact of ERPS on management accounting: a lag or permanent outcome?},
+  journal = {Biotechnology and bioengineering},
+  volume = {80},
+  pages = {305--312},
+  year = {2002},
+  url = {https://doi.org/10.1006/mare.2002.0189}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Markus Granlund, Teemu Malmi. (2002). \textit{Moderate impact of ERPS on management accounting: a lag or permanent outcome?}. In \textit{Management Accounting Research}. \url{https://doi.org/10.1006/mare.2002.0189}.
+
+================================================================================
+REFERENCE: Using xplor nih for nmr molecular structure determination
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Applied and Computational Harmonic Analysis
+       actual: ChemInform
+
+RAW REFERENCE TEXT:
+@article{misplaced056, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1002/chin.200644278
+
+CORRECTED REFERENCE (Plain Text):
+Charles D. Schwieters, John J. Kuszewski, G. Marius Clore. (2006). "Using Xplor‐NIH for NMR Molecular Structure Determination". In ChemInform. https://doi.org/10.1002/chin.200644278.
+
+% Citation key for BibTeX: @article{misplaced056, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced056,
+  author = {Charles D. Schwieters and John J. Kuszewski and G. Marius Clore},
+  title = {Using Xplor‐NIH for NMR Molecular Structure Determination},
+  journal = {Applied and Computational Harmonic Analysis},
+  volume = {21},
+  pages = {5-30},
+  year = {2006},
+  url = {https://doi.org/10.1002/chin.200644278}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Charles D. Schwieters, John J. Kuszewski, G. Marius Clore. (2006). \textit{Using Xplor‐NIH for NMR Molecular Structure Determination}. In \textit{ChemInform}. \url{https://doi.org/10.1002/chin.200644278}.
+
+================================================================================
+REFERENCE: The algorithmic foundations of differential privacy
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Current Opinion in Biotechnology
+       actual: Foundations and Trends® in Theoretical Computer Science
+
+RAW REFERENCE TEXT:
+@article{misplaced057, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1561/0400000042
+
+CORRECTED REFERENCE (Plain Text):
+Cynthia Dwork, Aaron Roth. (2014). "The Algorithmic Foundations of Differential Privacy". In Foundations and Trends® in Theoretical Computer Science. https://doi.org/10.1561/0400000042.
+
+% Citation key for BibTeX: @article{misplaced057, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced057,
+  author = {Cynthia Dwork and Aaron Roth},
+  title = {The Algorithmic Foundations of Differential Privacy},
+  journal = {Current Opinion in Biotechnology},
+  volume = {25},
+  pages = {17--23},
+  year = {2014},
+  url = {https://doi.org/10.1561/0400000042}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Cynthia Dwork, Aaron Roth. (2014). \textit{The Algorithmic Foundations of Differential Privacy}. In \textit{Foundations and Trends® in Theoretical Computer Science}. \url{https://doi.org/10.1561/0400000042}.
+
+================================================================================
+REFERENCE: High throughput dna sequencing concepts and limitations
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Nucleic acids research
+       actual: BioEssays
+
+RAW REFERENCE TEXT:
+@article{misplaced058, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1002/bies.200900181
+
+CORRECTED REFERENCE (Plain Text):
+Martin Kircher, Janet Kelso. (2010). "High‐throughput DNA sequencing – concepts and limitations". In BioEssays. https://doi.org/10.1002/bies.200900181.
+
+% Citation key for BibTeX: @article{misplaced058, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced058,
+  author = {Martin Kircher and Janet Kelso},
+  title = {High‐throughput DNA sequencing – concepts and limitations},
+  journal = {Nucleic acids research},
+  volume = {39},
+  pages = {367},
+  year = {2010},
+  url = {https://doi.org/10.1002/bies.200900181}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Martin Kircher, Janet Kelso. (2010). \textit{High‐throughput DNA sequencing – concepts and limitations}. In \textit{BioEssays}. \url{https://doi.org/10.1002/bies.200900181}.
+
+================================================================================
+REFERENCE: Spatial channel state information prediction with generative ai Toward holographic communication and digital radio twin
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Journal of Building Engineering
+       actual: Network
+
+RAW REFERENCE TEXT:
+@article{misplaced059, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1109/mnet.2024.3421940
+
+CORRECTED REFERENCE (Plain Text):
+Lihao Zhang, Haijian Sun, Yong Zeng, Rose Qingyang Hu. (2024). "Spatial Channel State Information Prediction With Generative AI: Toward Holographic Communication and Digital Radio Twin". In IEEE Network. https://doi.org/10.1109/mnet.2024.3421940.
+
+% Citation key for BibTeX: @article{misplaced059, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced059,
+  author = {Lihao Zhang and Haijian Sun and Yong Zeng and Rose Qingyang Hu},
+  title = {Spatial Channel State Information Prediction With Generative AI: Toward Holographic Communication and Digital Radio Twin},
+  journal = {Journal of Building Engineering},
+  volume = {95},
+  pages = {109996},
+  year = {2024},
+  url = {https://doi.org/10.1109/mnet.2024.3421940}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Lihao Zhang, Haijian Sun, Yong Zeng, Rose Qingyang Hu. (2024). \textit{Spatial Channel State Information Prediction With Generative AI: Toward Holographic Communication and Digital Radio Twin}. In \textit{IEEE Network}. \url{https://doi.org/10.1109/mnet.2024.3421940}.
+
+================================================================================

@@ -1,0 +1,223 @@
+REFERENCE VERIFICATION ERRORS
+
+PAPER: Mixed 4
+Paper ID: local_mixed_4
+URL: file:///tmp/mixed_4.bib
+Authors: Unknown
+Year: 2026
+--------------------------------------------------------------------------------
+REFERENCE: Progen2 exploring the boundaries framework for geospatial data retrieval
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed080, ...}
+
+================================================================================
+REFERENCE: Leveraging language model multitasking to predict c h borylation selectivity
+Type: ❌ multiple
+Details: - Venue mismatch:
+       cited:  International Conference on Learning Representations (ICLR
+       actual: Journal of Chemical Information and Modeling
+- no matching authors:
+       cited:  Jiahuan Cao, Yang Liu, Yongxin Shi, Kai Ding, Lianwen Jin
+       actual: Ruslan Kotlyarov, Konstantinos Papachristos, Geoffrey P. F. Wood, Jonathan M. Goodman
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed081, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1021/acs.jcim.4c00137
+
+CORRECTED REFERENCE (Plain Text):
+Ruslan Kotlyarov, Konstantinos Papachristos, Geoffrey P. F. Wood, Jonathan M. Goodman. (2024). "Leveraging Language Model Multitasking To Predict C–H Borylation Selectivity". In Journal of Chemical Information and Modeling. https://doi.org/10.1021/acs.jcim.4c00137.
+
+% Citation key for BibTeX: @inproceedings{mixed081, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{mixed081,
+  author = {Ruslan Kotlyarov and Konstantinos Papachristos and Geoffrey P. F. Wood and Jonathan M. Goodman},
+  title = {Leveraging Language Model Multitasking To Predict C–H Borylation Selectivity},
+  booktitle = {International Conference on Learning Representations (ICLR},
+  year = {2024},
+  url = {https://doi.org/10.1021/acs.jcim.4c00137}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Ruslan Kotlyarov, Konstantinos Papachristos, Geoffrey P. F. Wood, Jonathan M. Goodman. (2024). \textit{Leveraging Language Model Multitasking To Predict C–H Borylation Selectivity}. In \textit{Journal of Chemical Information and Modeling}. \url{https://doi.org/10.1021/acs.jcim.4c00137}.
+
+================================================================================
+REFERENCE: Measuring physical plausibility of 3d of large language models
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed082, ...}
+
+================================================================================
+REFERENCE: Machine learning seismic wave discrimination Application to earthquake early warning
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed083, ...}
+
+================================================================================
+REFERENCE: Electra Pre training text encoders as image encoders and large language models
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed084, ...}
+
+================================================================================
+REFERENCE: Xbrl agent Leveraging large language models for financial report analysis
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed085, ...}
+
+================================================================================
+REFERENCE: Llm twin mini giant model driven beyond 5g digital twin networking with stochastic interpolants
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed086, ...}
+
+================================================================================
+REFERENCE: Digitisation big data’and the transformation of accounting information
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed087, ...}
+
+================================================================================
+REFERENCE: A new topology optimization framework for stiffness design of for human alignment
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed088, ...}
+
+================================================================================
+REFERENCE: Vibration based damage detection in wind turbine blades using phase based motion estimation and motion magnification
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed089, ...}
+
+================================================================================
+REFERENCE: Predicting retrosynthetic reactions using objects in context
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed090, ...}
+
+================================================================================
+REFERENCE: Learning graph models for retrosynthesis prediction
+Type: ❓ unverified
+Details: Paper not found on OpenReview
+
+RAW REFERENCE TEXT:
+@article{mixed091, ...}
+
+VERIFIED URL:
+  https://openreview.net/forum?id=2xYIelT7s_
+
+================================================================================
+REFERENCE: Llm planner Few shot grounded planning for embodied neural networks using permutation invariant representations
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed092, ...}
+
+================================================================================
+REFERENCE: A deep policy inference q network for multi agent systems
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed093, ...}
+
+================================================================================
+REFERENCE: Review and big data perspectives on robust data mining approaches with latent diffusion models
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed094, ...}
+
+================================================================================
+REFERENCE: More centralized training still decentralized execution Multi agent conditional policy factorization
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed095, ...}
+
+================================================================================
+REFERENCE: Sampling matters in internal structure of tests
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed096, ...}
+
+================================================================================
+REFERENCE: Multisensor bearing fault diagnosis based on one dimensional convolutional long short term memory networks
+Type: ❌ multiple
+Details: - Venue mismatch:
+       cited:  Conference on Computer Vision and Pattern Recognition Workshops
+       actual: Measurement
+- no matching authors:
+       cited:  Jiang Liu, Hui Ding, Zhaowei Cai, Yuting Zhang, Ravi Kumar Satzoda, Vijay Mahadevan, R Manmatha
+       actual: Shijie Hao, Feng-Xiang Ge, Yanmiao Li, Jiayu Jiang
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed097, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1016/j.measurement.2020.107802
+
+CORRECTED REFERENCE (Plain Text):
+Shijie Hao, Feng-Xiang Ge, Yanmiao Li, Jiayu Jiang. (2020). "Multisensor bearing fault diagnosis based on one-dimensional convolutional long short-term memory networks". In Measurement. https://doi.org/10.1016/j.measurement.2020.107802.
+
+% Citation key for BibTeX: @inproceedings{mixed097, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{mixed097,
+  author = {Shijie Hao and Feng-Xiang Ge and Yanmiao Li and Jiayu Jiang},
+  title = {Multisensor bearing fault diagnosis based on one-dimensional convolutional long short-term memory networks},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops, pp. 10291038},
+  year = {2020},
+  url = {https://doi.org/10.1016/j.measurement.2020.107802}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Shijie Hao, Feng-Xiang Ge, Yanmiao Li, Jiayu Jiang. (2020). \textit{Multisensor bearing fault diagnosis based on one-dimensional convolutional long short-term memory networks}. In \textit{Measurement}. \url{https://doi.org/10.1016/j.measurement.2020.107802}.
+
+================================================================================
+REFERENCE: Introduction to the special issue how to find them The case of the mafia game
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed098, ...}
+
+================================================================================
+REFERENCE: Transfer learning enables the molecular transformer to predict regio and stereoselective reactions on carbohydrates
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed099, ...}
+
+================================================================================

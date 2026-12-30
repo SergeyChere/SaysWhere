@@ -1,0 +1,605 @@
+REFERENCE VERIFICATION ERRORS
+
+PAPER: Misplaced 4
+Paper ID: local_misplaced_4
+URL: file:///tmp/misplaced_4.bib
+Authors: Unknown
+Year: 2026
+--------------------------------------------------------------------------------
+REFERENCE: Semantic enrichment for bim based building energy performance simulations using semantic textual similarity and fine tuning multilingual llm
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Energy and Buildings
+       actual: Journal of Building Engineering
+
+RAW REFERENCE TEXT:
+@article{misplaced080, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1016/j.jobe.2024.110312
+
+CORRECTED REFERENCE (Plain Text):
+Kasimir Forth, André Borrmann. (2024). "Semantic enrichment for BIM-based building energy performance simulations using semantic textual similarity and fine-tuning multilingual LLM". In Journal of Building Engineering. https://doi.org/10.1016/j.jobe.2024.110312.
+
+% Citation key for BibTeX: @article{misplaced080, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced080,
+  author = {Kasimir Forth and André Borrmann},
+  title = {Semantic enrichment for BIM-based building energy performance simulations using semantic textual similarity and fine-tuning multilingual LLM},
+  journal = {Energy and Buildings},
+  volume = {323},
+  pages = {114788},
+  year = {2024},
+  url = {https://doi.org/10.1016/j.jobe.2024.110312}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Kasimir Forth, André Borrmann. (2024). \textit{Semantic enrichment for BIM-based building energy performance simulations using semantic textual similarity and fine-tuning multilingual LLM}. In \textit{Journal of Building Engineering}. \url{https://doi.org/10.1016/j.jobe.2024.110312}.
+
+================================================================================
+REFERENCE: Diffusion maps
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Journal of Machine Learning Research
+       actual: Applied and Computational Harmonic Analysis
+
+RAW REFERENCE TEXT:
+@article{misplaced081, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1016/j.acha.2006.04.006
+
+CORRECTED REFERENCE (Plain Text):
+Ronald R. Coifman, Stéphane Lafon. (2006). "Diffusion maps". In Applied and Computational Harmonic Analysis. https://doi.org/10.1016/j.acha.2006.04.006.
+
+% Citation key for BibTeX: @article{misplaced081, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced081,
+  author = {Ronald R. Coifman and Stéphane Lafon},
+  title = {Diffusion maps},
+  journal = {The Journal of Machine Learning Research},
+  volume = {7},
+  pages = {2541-2563},
+  year = {2006},
+  url = {https://doi.org/10.1016/j.acha.2006.04.006}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Ronald R. Coifman, Stéphane Lafon. (2006). \textit{Diffusion maps}. In \textit{Applied and Computational Harmonic Analysis}. \url{https://doi.org/10.1016/j.acha.2006.04.006}.
+
+================================================================================
+REFERENCE: Zeroquant Efficient and affordable post training quantization for large scale transformers
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Transactions of the Association for Computational Linguistics
+       actual: Neural Information Processing Systems 35
+
+RAW REFERENCE TEXT:
+@article{misplaced082, ...}
+
+VERIFIED URL:
+  https://doi.org/10.52202/068431-1970
+
+CORRECTED REFERENCE (Plain Text):
+Zhewei Yao, Reza Yazdani Aminabadi, Minjia Zhang, Xiaoxia Wu, Conglong Li, Yuxiong He. (2022). "ZeroQuant: Efficient and Affordable Post-Training Quantization for Large-Scale Transformers". In Advances in Neural Information Processing Systems 35. https://doi.org/10.52202/068431-1970.
+
+% Citation key for BibTeX: @article{misplaced082, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced082,
+  author = {Zhewei Yao and Reza Yazdani Aminabadi and Minjia Zhang and Xiaoxia Wu and Conglong Li and Yuxiong He},
+  title = {ZeroQuant: Efficient and Affordable Post-Training Quantization for Large-Scale Transformers},
+  journal = {Transactions of the Association for Computational Linguistics},
+  volume = {10},
+  pages = {291-306},
+  year = {2022},
+  url = {https://doi.org/10.52202/068431-1970}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Zhewei Yao, Reza Yazdani Aminabadi, Minjia Zhang, Xiaoxia Wu, Conglong Li, Yuxiong He. (2022). \textit{ZeroQuant: Efficient and Affordable Post-Training Quantization for Large-Scale Transformers}. In \textit{Advances in Neural Information Processing Systems 35}. \url{https://doi.org/10.52202/068431-1970}.
+
+================================================================================
+REFERENCE: How cryo em is revolutionizing structural biology
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Journal of biomedical informatics
+       actual: Trends in Biochemical Sciences
+
+RAW REFERENCE TEXT:
+@article{misplaced083, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1016/j.tibs.2014.10.005
+
+CORRECTED REFERENCE (Plain Text):
+Xiao-chen Bai, Greg McMullan, Sjors H.W Scheres. (2015). "How cryo-EM is revolutionizing structural biology". In Trends in Biochemical Sciences. https://doi.org/10.1016/j.tibs.2014.10.005.
+
+% Citation key for BibTeX: @article{misplaced083, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced083,
+  author = {Xiao-chen Bai and Greg McMullan and Sjors H.W Scheres},
+  title = {How cryo-EM is revolutionizing structural biology},
+  journal = {Journal of biomedical informatics},
+  volume = {55},
+  pages = {272--289},
+  year = {2015},
+  url = {https://doi.org/10.1016/j.tibs.2014.10.005}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Xiao-chen Bai, Greg McMullan, Sjors H.W Scheres. (2015). \textit{How cryo-EM is revolutionizing structural biology}. In \textit{Trends in Biochemical Sciences}. \url{https://doi.org/10.1016/j.tibs.2014.10.005}.
+
+================================================================================
+REFERENCE: Predictive maintenance in pharmaceutical manufacturing lines using deep transformers
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Neural Information Processing Systems
+       actual: Procedia Computer Science
+
+RAW REFERENCE TEXT:
+@article{misplaced084, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1016/j.procs.2023.03.073
+
+CORRECTED REFERENCE (Plain Text):
+Isaak Kavasidis, Efthimios Lallas, Vassilis C. Gerogiannis, Theodosia Charitou, Anthony Karageorgos. (2023). "Predictive maintenance in pharmaceutical manufacturing lines using deep transformers". In Procedia Computer Science. https://doi.org/10.1016/j.procs.2023.03.073.
+
+% Citation key for BibTeX: @article{misplaced084, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced084,
+  author = {Isaak Kavasidis and Efthimios Lallas and Vassilis C. Gerogiannis and Theodosia Charitou and Anthony Karageorgos},
+  title = {Predictive maintenance in pharmaceutical manufacturing lines using deep transformers},
+  journal = {Advances in Neural Information Processing Systems},
+  volume = {36},
+  pages = {67125--67137},
+  year = {2023},
+  url = {https://doi.org/10.1016/j.procs.2023.03.073}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Isaak Kavasidis, Efthimios Lallas, Vassilis C. Gerogiannis, Theodosia Charitou, Anthony Karageorgos. (2023). \textit{Predictive maintenance in pharmaceutical manufacturing lines using deep transformers}. In \textit{Procedia Computer Science}. \url{https://doi.org/10.1016/j.procs.2023.03.073}.
+
+================================================================================
+REFERENCE: Advancing building energy modeling with large language models Exploration and case studies
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  International Journal of Accounting Information Systems
+       actual: IBPSA-USA Building Simulation Conference
+
+RAW REFERENCE TEXT:
+@article{misplaced085, ...}
+
+VERIFIED URL:
+  https://doi.org/10.26868/30680611.2024.2104
+
+CORRECTED REFERENCE (Plain Text):
+Liang Zhang, Zhelun Chen, Vitaly Ford, Peng Xu. (2024). "Advancing Building Energy Modeling with Large Language Models: Exploration and Case Studies". In IBPSA-USA Building Simulation Conference. https://doi.org/10.26868/30680611.2024.2104.
+
+% Citation key for BibTeX: @article{misplaced085, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced085,
+  author = {Liang Zhang and Zhelun Chen and Vitaly Ford and Peng Xu},
+  title = {Advancing Building Energy Modeling with Large Language Models: Exploration and Case Studies},
+  journal = {International Journal of Accounting Information Systems},
+  volume = {55},
+  pages = {100715},
+  year = {2024},
+  url = {https://doi.org/10.26868/30680611.2024.2104}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Liang Zhang, Zhelun Chen, Vitaly Ford, Peng Xu. (2024). \textit{Advancing Building Energy Modeling with Large Language Models: Exploration and Case Studies}. In \textit{IBPSA-USA Building Simulation Conference}. \url{https://doi.org/10.26868/30680611.2024.2104}.
+
+================================================================================
+REFERENCE: Uncertainty guided cross modal learning for robust multispectral pedestrian detection
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Scientific Reports
+       actual: IEEE Transactions on Circuits and Systems for Video Technology
+
+RAW REFERENCE TEXT:
+@article{misplaced087, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1109/tcsvt.2021.3076466
+
+CORRECTED REFERENCE (Plain Text):
+Jung Uk Kim, Sungjune Park, Yong Man Ro. (2022). "Uncertainty-Guided Cross-Modal Learning for Robust Multispectral Pedestrian Detection". In IEEE Transactions on Circuits and Systems for Video Technology. https://doi.org/10.1109/tcsvt.2021.3076466.
+
+% Citation key for BibTeX: @article{misplaced087, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced087,
+  author = {Jung Uk Kim and Sungjune Park and Yong Man Ro},
+  title = {Uncertainty-Guided Cross-Modal Learning for Robust Multispectral Pedestrian Detection},
+  journal = {Scientific Reports},
+  volume = {11},
+  pages = {14798},
+  year = {2022},
+  url = {https://doi.org/10.1109/tcsvt.2021.3076466}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Jung Uk Kim, Sungjune Park, Yong Man Ro. (2022). \textit{Uncertainty-Guided Cross-Modal Learning for Robust Multispectral Pedestrian Detection}. In \textit{IEEE Transactions on Circuits and Systems for Video Technology}. \url{https://doi.org/10.1109/tcsvt.2021.3076466}.
+
+================================================================================
+REFERENCE: Byt5 Towards a token free future with pre trained byte to byte models
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  BMC medicine
+       actual: Transactions of the Association for Computational Linguistics
+
+RAW REFERENCE TEXT:
+@article{misplaced088, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1162/tacl_a_00461
+
+CORRECTED REFERENCE (Plain Text):
+Linting Xue, Aditya Barua, Noah Constant, Rami Al-Rfou, Sharan Narang, Mihir Kale, Adam Roberts, Colin Raffel. (2022). "ByT5: Towards a Token-Free Future with Pre-trained Byte-to-Byte Models". In Transactions of the Association for Computational Linguistics. https://doi.org/10.1162/tacl_a_00461.
+
+% Citation key for BibTeX: @article{misplaced088, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced088,
+  author = {Linting Xue and Aditya Barua and Noah Constant and Rami Al-Rfou and Sharan Narang and Mihir Kale and Adam Roberts and Colin Raffel},
+  title = {ByT5: Towards a Token-Free Future with Pre-trained Byte-to-Byte Models},
+  journal = {BMC medicine},
+  volume = {20},
+  pages = {90},
+  year = {2022},
+  url = {https://doi.org/10.1162/tacl_a_00461}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Linting Xue, Aditya Barua, Noah Constant, Rami Al-Rfou, Sharan Narang, Mihir Kale, Adam Roberts, Colin Raffel. (2022). \textit{ByT5: Towards a Token-Free Future with Pre-trained Byte-to-Byte Models}. In \textit{Transactions of the Association for Computational Linguistics}. \url{https://doi.org/10.1162/tacl_a_00461}.
+
+================================================================================
+REFERENCE: Bb geogpt A framework for learning a large language model for geographic information science
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  International Journal of Medical Informatics
+       actual: Information Processing &amp; Management
+
+RAW REFERENCE TEXT:
+@article{misplaced089, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1016/j.ipm.2024.103808
+
+CORRECTED REFERENCE (Plain Text):
+Yifan Zhang, Zhiyun Wang, Zhengting He, Jingxuan Li, Gengchen Mai, Jianfeng Lin, Cheng Wei, Wenhao Yu. (2024). "BB-GeoGPT: A framework for learning a large language model for geographic information science". In Information Processing &amp; Management. https://doi.org/10.1016/j.ipm.2024.103808.
+
+% Citation key for BibTeX: @article{misplaced089, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced089,
+  author = {Yifan Zhang and Zhiyun Wang and Zhengting He and Jingxuan Li and Gengchen Mai and Jianfeng Lin and Cheng Wei and Wenhao Yu},
+  title = {BB-GeoGPT: A framework for learning a large language model for geographic information science},
+  journal = {International Journal of Medical Informatics},
+  volume = {192},
+  pages = {105654},
+  year = {2024},
+  url = {https://doi.org/10.1016/j.ipm.2024.103808}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Yifan Zhang, Zhiyun Wang, Zhengting He, Jingxuan Li, Gengchen Mai, Jianfeng Lin, Cheng Wei, Wenhao Yu. (2024). \textit{BB-GeoGPT: A framework for learning a large language model for geographic information science}. In \textit{Information Processing &amp; Management}. \url{https://doi.org/10.1016/j.ipm.2024.103808}.
+
+================================================================================
+REFERENCE: Fusion of multispectral data through illumination aware deep neural networks for pedestrian detection
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Nature Communications
+       actual: Information Fusion
+
+RAW REFERENCE TEXT:
+@article{misplaced090, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1016/j.inffus.2018.11.017
+
+CORRECTED REFERENCE (Plain Text):
+Dayan Guan, Yanpeng Cao, Jiangxin Yang, Yanlong Cao, Michael Ying Yang. (2019). "Fusion of multispectral data through illumination-aware deep neural networks for pedestrian detection". In Information Fusion. https://doi.org/10.1016/j.inffus.2018.11.017.
+
+% Citation key for BibTeX: @article{misplaced090, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced090,
+  author = {Dayan Guan and Yanpeng Cao and Jiangxin Yang and Yanlong Cao and Michael Ying Yang},
+  title = {Fusion of multispectral data through illumination-aware deep neural networks for pedestrian detection},
+  journal = {Nature Communications},
+  volume = {10},
+  pages = {5416},
+  year = {2019},
+  url = {https://doi.org/10.1016/j.inffus.2018.11.017}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Dayan Guan, Yanpeng Cao, Jiangxin Yang, Yanlong Cao, Michael Ying Yang. (2019). \textit{Fusion of multispectral data through illumination-aware deep neural networks for pedestrian detection}. In \textit{Information Fusion}. \url{https://doi.org/10.1016/j.inffus.2018.11.017}.
+
+================================================================================
+REFERENCE: Novel fermentation processes for manufacturing plant natural products
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Structural and Multidisciplinary Optimization
+       actual: Current Opinion in Biotechnology
+
+RAW REFERENCE TEXT:
+@article{misplaced091, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1016/j.copbio.2013.08.009
+
+CORRECTED REFERENCE (Plain Text):
+Jingwen Zhou, Guocheng Du, Jian Chen. (2014). "Novel fermentation processes for manufacturing plant natural products". In Current Opinion in Biotechnology. https://doi.org/10.1016/j.copbio.2013.08.009.
+
+% Citation key for BibTeX: @article{misplaced091, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced091,
+  author = {Jingwen Zhou and Guocheng Du and Jian Chen},
+  title = {Novel fermentation processes for manufacturing plant natural products},
+  journal = {Structural and Multidisciplinary Optimization},
+  volume = {49},
+  pages = {537--558},
+  year = {2014},
+  url = {https://doi.org/10.1016/j.copbio.2013.08.009}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Jingwen Zhou, Guocheng Du, Jian Chen. (2014). \textit{Novel fermentation processes for manufacturing plant natural products}. In \textit{Current Opinion in Biotechnology}. \url{https://doi.org/10.1016/j.copbio.2013.08.009}.
+
+================================================================================
+REFERENCE: Internal auditing effectiveness an expansion of present methods
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Survey methodology
+       actual: Managerial Auditing Journal
+
+RAW REFERENCE TEXT:
+@article{misplaced092, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1108/eum0000000006064
+
+CORRECTED REFERENCE (Plain Text):
+Mort Dittenhofer. (2001). "Internal auditing effectiveness: an expansion of present methods". In Managerial Auditing Journal. https://doi.org/10.1108/eum0000000006064.
+
+% Citation key for BibTeX: @article{misplaced092, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced092,
+  author = {Mort Dittenhofer},
+  title = {Internal auditing effectiveness: an expansion of present methods},
+  journal = {Survey methodology},
+  volume = {27},
+  pages = {85-96},
+  year = {2001},
+  url = {https://doi.org/10.1108/eum0000000006064}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Mort Dittenhofer. (2001). \textit{Internal auditing effectiveness: an expansion of present methods}. In \textit{Managerial Auditing Journal}. \url{https://doi.org/10.1108/eum0000000006064}.
+
+================================================================================
+REFERENCE: What is crispr cas9
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Swarm and Evolutionary Computation
+       actual: Archives of disease in childhood - Education &amp; practice edition
+
+RAW REFERENCE TEXT:
+@article{misplaced093, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1136/archdischild-2016-310459
+
+CORRECTED REFERENCE (Plain Text):
+Melody Redman, Andrew King, Caroline Watson, David King. (2016). "What is CRISPR/Cas9?". In Archives of disease in childhood - Education &amp; practice edition. https://doi.org/10.1136/archdischild-2016-310459.
+
+% Citation key for BibTeX: @article{misplaced093, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced093,
+  author = {Melody Redman and Andrew King and Caroline Watson and David King},
+  title = {What is CRISPR/Cas9?},
+  journal = {Swarm and Evolutionary Computation},
+  volume = {28},
+  pages = {88--97},
+  year = {2016},
+  url = {https://doi.org/10.1136/archdischild-2016-310459}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Melody Redman, Andrew King, Caroline Watson, David King. (2016). \textit{What is CRISPR/Cas9?}. In \textit{Archives of disease in childhood - Education &amp; practice edition}. \url{https://doi.org/10.1136/archdischild-2016-310459}.
+
+================================================================================
+REFERENCE: Metaheuristics in structural optimization and discussions on harmony search algorithm
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Bioinformatics
+       actual: Swarm and Evolutionary Computation
+
+RAW REFERENCE TEXT:
+@article{misplaced094, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1016/j.swevo.2016.01.005
+
+CORRECTED REFERENCE (Plain Text):
+M.P. Saka, O. Hasançebi, Z.W. Geem. (2016). "Metaheuristics in structural optimization and discussions on harmony search algorithm". In Swarm and Evolutionary Computation. https://doi.org/10.1016/j.swevo.2016.01.005.
+
+% Citation key for BibTeX: @article{misplaced094, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced094,
+  author = {M.P. Saka and O. Hasançebi and Z.W. Geem},
+  title = {Metaheuristics in structural optimization and discussions on harmony search algorithm},
+  journal = {Bioinformatics},
+  volume = {32},
+  pages = {432--440},
+  year = {2016},
+  url = {https://doi.org/10.1016/j.swevo.2016.01.005}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+M.P. Saka, O. Hasançebi, Z.W. Geem. (2016). \textit{Metaheuristics in structural optimization and discussions on harmony search algorithm}. In \textit{Swarm and Evolutionary Computation}. \url{https://doi.org/10.1016/j.swevo.2016.01.005}.
+
+================================================================================
+REFERENCE: Targeted therapies for cancer
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Neural Information Processing Systems
+       actual: BMC Medicine
+
+RAW REFERENCE TEXT:
+@article{misplaced095, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1186/s12916-022-02287-3
+
+CORRECTED REFERENCE (Plain Text):
+Zhijun Zhou, Min Li. (2022). "Targeted therapies for cancer". In BMC Medicine. https://doi.org/10.1186/s12916-022-02287-3.
+
+% Citation key for BibTeX: @article{misplaced095, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced095,
+  author = {Zhijun Zhou and Min Li},
+  title = {Targeted therapies for cancer},
+  journal = {Advances in Neural Information Processing Systems},
+  volume = {35},
+  pages = {25278-25294},
+  year = {2022},
+  url = {https://doi.org/10.1186/s12916-022-02287-3}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Zhijun Zhou, Min Li. (2022). \textit{Targeted therapies for cancer}. In \textit{BMC Medicine}. \url{https://doi.org/10.1186/s12916-022-02287-3}.
+
+================================================================================
+REFERENCE: Laion 5b An open large scale dataset for training next generation image text models
+Type: ❌ multiple
+Details: - Venue mismatch:
+       cited:  Expert Systems with Applications
+       actual: Neural Information Processing Systems 35
+- Author count mismatch: 10 cited vs 16 correct:
+       cited:  Christoph Schuhmann, Romain Beaumont, Richard Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, Mitchell Wortsman
+       actual: Christoph Schuhmann, Romain Beaumont, Richard Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, Mitchell Wortsman, Patrick Schramowski, Srivatsa Kundurthy, Katherine Crowson, Ludwig Schmidt, Robert Kaczmarczyk, Jenia Jitsev
+
+RAW REFERENCE TEXT:
+@article{misplaced097, ...}
+
+VERIFIED URL:
+  https://doi.org/10.52202/068431-1833
+
+CORRECTED REFERENCE (Plain Text):
+Christoph Schuhmann, Romain Beaumont, Richard Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, Mitchell Wortsman, Patrick Schramowski, Srivatsa Kundurthy, Katherine Crowson, Ludwig Schmidt, Robert Kaczmarczyk, Jenia Jitsev. (2022). "LAION-5B: An Open Large-Scale Dataset for Training Next Generation Image-Text Models". In Advances in Neural Information Processing Systems 35. https://doi.org/10.52202/068431-1833.
+
+% Citation key for BibTeX: @article{misplaced097, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced097,
+  author = {Christoph Schuhmann and Romain Beaumont and Richard Vencu and Cade Gordon and Ross Wightman and Mehdi Cherti and Theo Coombes and Aarush Katta and Clayton Mullis and Mitchell Wortsman and Patrick Schramowski and Srivatsa Kundurthy and Katherine Crowson and Ludwig Schmidt and Robert Kaczmarczyk and Jenia Jitsev},
+  title = {LAION-5B: An Open Large-Scale Dataset for Training Next Generation Image-Text Models},
+  journal = {Expert Systems with Applications},
+  volume = {207},
+  pages = {117921},
+  year = {2022},
+  url = {https://doi.org/10.52202/068431-1833}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Christoph Schuhmann, Romain Beaumont, Richard Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, Mitchell Wortsman, Patrick Schramowski, Srivatsa Kundurthy, Katherine Crowson, Ludwig Schmidt, Robert Kaczmarczyk, Jenia Jitsev. (2022). \textit{LAION-5B: An Open Large-Scale Dataset for Training Next Generation Image-Text Models}. In \textit{Advances in Neural Information Processing Systems 35}. \url{https://doi.org/10.52202/068431-1833}.
+
+================================================================================
+REFERENCE: A survey of multi objective metaheuristics applied to structural optimization
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Journal of Process Control
+       actual: Structural and Multidisciplinary Optimization
+
+RAW REFERENCE TEXT:
+@article{misplaced098, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1007/s00158-013-0996-4
+
+CORRECTED REFERENCE (Plain Text):
+Gustavo R. Zavala, Antonio J. Nebro, Francisco Luna, Carlos A. Coello Coello. (2014). "A survey of multi-objective metaheuristics applied to structural optimization". In Structural and Multidisciplinary Optimization. https://doi.org/10.1007/s00158-013-0996-4.
+
+% Citation key for BibTeX: @article{misplaced098, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced098,
+  author = {Gustavo R. Zavala and Antonio J. Nebro and Francisco Luna and Carlos A. Coello Coello},
+  title = {A survey of multi-objective metaheuristics applied to structural optimization},
+  journal = {Journal of Process Control},
+  volume = {24},
+  pages = {223-233},
+  year = {2014},
+  url = {https://doi.org/10.1007/s00158-013-0996-4}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Gustavo R. Zavala, Antonio J. Nebro, Francisco Luna, Carlos A. Coello Coello. (2014). \textit{A survey of multi-objective metaheuristics applied to structural optimization}. In \textit{Structural and Multidisciplinary Optimization}. \url{https://doi.org/10.1007/s00158-013-0996-4}.
+
+================================================================================
+REFERENCE: Human 5’utr design and variant effect prediction from a massively parallel translation assay
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Machine Learning Research
+       actual: Nature Biotechnology
+
+RAW REFERENCE TEXT:
+@article{misplaced099, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1038/s41587-019-0164-5
+
+CORRECTED REFERENCE (Plain Text):
+Paul J. Sample, Ban Wang, David W. Reid, Vlad Presnyak, Iain J. McFadyen, David R. Morris, Georg Seelig. (2019). "Human 5′ UTR design and variant effect prediction from a massively parallel translation assay". In Nature Biotechnology. https://doi.org/10.1038/s41587-019-0164-5.
+
+% Citation key for BibTeX: @article{misplaced099, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced099,
+  author = {Paul J. Sample and Ban Wang and David W. Reid and Vlad Presnyak and Iain J. McFadyen and David R. Morris and Georg Seelig},
+  title = {Human 5′ UTR design and variant effect prediction from a massively parallel translation assay},
+  journal = {Proceedings of Machine Learning Research},
+  volume = {106},
+  pages = {359-380},
+  year = {2019},
+  url = {https://doi.org/10.1038/s41587-019-0164-5}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Paul J. Sample, Ban Wang, David W. Reid, Vlad Presnyak, Iain J. McFadyen, David R. Morris, Georg Seelig. (2019). \textit{Human 5′ UTR design and variant effect prediction from a massively parallel translation assay}. In \textit{Nature Biotechnology}. \url{https://doi.org/10.1038/s41587-019-0164-5}.
+
+================================================================================

@@ -1,0 +1,542 @@
+{
+  "generated_at": "2026-12-30T20:02:08.496862Z",
+  "summary": {
+    "total_papers_processed": 1,
+    "total_references_processed": 20,
+    "total_errors_found": 2,
+    "total_warnings_found": 4,
+    "total_info_found": 6,
+    "total_unverified_refs": 2,
+    "records_written": 10,
+    "papers_with_records": 1,
+    "flagged_records": 0,
+    "flagged_papers": 0
+  },
+  "papers": [
+    {
+      "source_paper_id": "local_right_1",
+      "source_title": "Right 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_1.bib",
+      "total_records": 10,
+      "flagged_records": 0,
+      "max_flag_level": "none",
+      "error_type_counts": {
+        "multiple": 4,
+        "unverified": 2,
+        "url": 2,
+        "author": 1,
+        "venue": 1
+      },
+      "reason_counts": {},
+      "has_flagged_records": false
+    }
+  ],
+  "records": [
+    {
+      "source_paper_id": "local_right_1",
+      "source_title": "Right 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Argument invention from first principles",
+      "ref_authors_cited": "Yonatan Bilu, Ariel Gera, Daniel Hershcovich, Benjamin Sznajder, Dan Lahav, Guy Moshkowich, Anael Malet, Assaf Gavron, Noam Slonim",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right021, ...}",
+      "original_reference": {
+        "title": "Argument invention from first principles",
+        "authors": [
+          "Yonatan Bilu",
+          "Ariel Gera",
+          "Daniel Hershcovich",
+          "Benjamin Sznajder",
+          "Dan Lahav",
+          "Guy Moshkowich",
+          "Anael Malet",
+          "Assaf Gavron",
+          "Noam Slonim"
+        ],
+        "year": 2019,
+        "journal": "Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics, pages 1013-1026, Florence, Italy, July",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right021",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right021, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_venue_correct": "Annual Meeting of the Association for Computational Linguistics",
+      "ref_url_correct": "https://arxiv.org/abs/1908.08336",
+      "error_type": "multiple",
+      "error_details": "- Venue mismatch:\n       cited:  Annual Meeting of the Association for Computational Linguistics, pages 1013-1026, Florence, Italy, July\n       actual: Annual Meeting of the Association for Computational Linguistics\n- ",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Annual Meeting of the Association for Computational Linguistics, pages 1013-1026, Florence, Italy, July\n       actual: Annual Meeting of the Association for Computational Linguistics",
+          "ref_venue_correct": "Annual Meeting of the Association for Computational Linguistics"
+        },
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/1908.08336",
+          "ref_url_correct": "https://arxiv.org/abs/1908.08336"
+        }
+      ],
+      "ref_verified_url": "https://www.semanticscholar.org/paper/2819c908cd3fb0a4135eccc9ff86dc952851a5c8",
+      "matched_database": "Semantic Scholar",
+      "ref_corrected_plaintext": "Yonatan Bilu, Ariel Gera, Daniel Hershcovich, Benjamin Sznajder, Dan Lahav, Guy Moshkowich, A. Malet, Assaf Gavron, N. Slonim. (2019). \"Argument Invention from First Principles\". In Annual Meeting of the Association for Computational Linguistics. https://arxiv.org/abs/1908.08336.\n\n% Citation key for BibTeX: @inproceedings{right021, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right021,\n  author = {Yonatan Bilu and Ariel Gera and Daniel Hershcovich and Benjamin Sznajder and Dan Lahav and Guy Moshkowich and A. Malet and Assaf Gavron and N. Slonim},\n  title = {Argument Invention from First Principles},\n  booktitle = {Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics, pages 1013-1026, Florence, Italy, July},\n  year = {2019},\n  url = {https://arxiv.org/abs/1908.08336}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nYonatan Bilu, Ariel Gera, Daniel Hershcovich, Benjamin Sznajder, Dan Lahav, Guy Moshkowich, A. Malet, Assaf Gavron, N. Slonim. (2019). \\textit{Argument Invention from First Principles}. In \\textit{Annual Meeting of the Association for Computational Linguistics}. \\url{https://arxiv.org/abs/1908.08336}."
+    },
+    {
+      "source_paper_id": "local_right_1",
+      "source_title": "Right 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Variability in triage decision making",
+      "ref_authors_cited": "K. Arnold, J. Smith, A. Doe",
+      "ref_year_cited": 2014,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right022, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Variability in triage decision making",
+        "authors": [
+          "K. Arnold",
+          "J. Smith",
+          "A. Doe"
+        ],
+        "year": 2014,
+        "journal": "Resuscitation, 85:12341239",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right022",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right022, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_right_1",
+      "source_title": "Right 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Gallerygpt Analyzing paintings with large multimodal models",
+      "ref_authors_cited": "Yi Bin, Wenhao Shi, Yujuan Ding, Zhiqiang Hu, Zheng Wang, Yang Yang, See-Kiong Ng, Heng Tao Shen",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right024, ...}",
+      "error_type": "url",
+      "error_details": "Reference could include arXiv URL: https://arxiv.org/abs/2408.00491",
+      "_original_errors": [
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/2408.00491",
+          "ref_url_correct": "https://arxiv.org/abs/2408.00491"
+        }
+      ],
+      "original_reference": {
+        "title": "Gallerygpt Analyzing paintings with large multimodal models",
+        "authors": [
+          "Yi Bin",
+          "Wenhao Shi",
+          "Yujuan Ding",
+          "Zhiqiang Hu",
+          "Zheng Wang",
+          "Yang Yang",
+          "See-Kiong Ng",
+          "Heng Tao Shen"
+        ],
+        "year": 2024,
+        "journal": "Proceedings of the 32nd ACM International Conference on Multimedia, pages 7734–7743",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right024",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right024, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_url_correct": "https://arxiv.org/abs/2408.00491",
+      "ref_verified_url": "https://www.semanticscholar.org/paper/8e56cb8f1089b80a5ab9dbbe7f5432896037137d",
+      "matched_database": "Semantic Scholar",
+      "ref_standard_format": "arXiv preprint arXiv:2408.00491.",
+      "ref_corrected_plaintext": "Yi Bin, Wenhao Shi, Yu-Juan Ding, Zhiqiang Hu, Zheng Wang, Yang Yang, See-Kiong Ng, Heng-Tao Shen. (2024). \"GalleryGPT: Analyzing Paintings with Large Multimodal Models\". In ACM Multimedia. https://arxiv.org/abs/2408.00491.\n\n% Citation key for BibTeX: @inproceedings{right024, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right024,\n  author = {Yi Bin and Wenhao Shi and Yu-Juan Ding and Zhiqiang Hu and Zheng Wang and Yang Yang and See-Kiong Ng and Heng-Tao Shen},\n  title = {GalleryGPT: Analyzing Paintings with Large Multimodal Models},\n  booktitle = {Proceedings of the 32nd ACM International Conference on Multimedia, pages 7734–7743},\n  year = {2024},\n  url = {https://arxiv.org/abs/2408.00491}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nYi Bin, Wenhao Shi, Yu-Juan Ding, Zhiqiang Hu, Zheng Wang, Yang Yang, See-Kiong Ng, Heng-Tao Shen. (2024). \\textit{GalleryGPT: Analyzing Paintings with Large Multimodal Models}. In \\textit{ACM Multimedia}. \\url{https://arxiv.org/abs/2408.00491}."
+    },
+    {
+      "source_paper_id": "local_right_1",
+      "source_title": "Right 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Recursive deep models for semantic compositionality over a sentiment treebank",
+      "ref_authors_cited": "Richard Socher, Alex Perelygin, Jean Wu, Jason Chuang, Christopher D. Manning, Andrew Ng, Christopher Potts",
+      "ref_year_cited": 2013,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right025, ...}",
+      "error_type": "venue",
+      "error_details": "Missing venue:\n       actual: Conference on Empirical Methods in Natural Language Processing",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Missing venue:\n       actual: Conference on Empirical Methods in Natural Language Processing",
+          "ref_venue_correct": "Conference on Empirical Methods in Natural Language Processing"
+        }
+      ],
+      "original_reference": {
+        "title": "Recursive deep models for semantic compositionality over a sentiment treebank",
+        "authors": [
+          "Richard Socher",
+          "Alex Perelygin",
+          "Jean Wu",
+          "Jason Chuang",
+          "Christopher D. Manning",
+          "Andrew Ng",
+          "Christopher Potts"
+        ],
+        "year": 2013,
+        "journal": "Proceedings of the",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right025",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right025, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_venue_correct": "Conference on Empirical Methods in Natural Language Processing",
+      "ref_verified_url": "https://www.semanticscholar.org/paper/687bac2d3320083eb4530bf18bb8f8f721477600",
+      "matched_database": "Semantic Scholar",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "R. Socher, A. Perelygin, Jean Y. Wu, Jason Chuang, Christopher D. Manning, A. Ng, Christopher Potts. (2013). \"Recursive Deep Models for Semantic Compositionality Over a Sentiment Treebank\". In Conference on Empirical Methods in Natural Language Processing. https://www.semanticscholar.org/paper/687bac2d3320083eb4530bf18bb8f8f721477600.\n\n% Citation key for BibTeX: @inproceedings{right025, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right025,\n  author = {R. Socher and A. Perelygin and Jean Y. Wu and Jason Chuang and Christopher D. Manning and A. Ng and Christopher Potts},\n  title = {Recursive Deep Models for Semantic Compositionality Over a Sentiment Treebank},\n  booktitle = {Proceedings of the},\n  year = {2013},\n  url = {https://www.semanticscholar.org/paper/687bac2d3320083eb4530bf18bb8f8f721477600}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nR. Socher, A. Perelygin, Jean Y. Wu, Jason Chuang, Christopher D. Manning, A. Ng, Christopher Potts. (2013). \\textit{Recursive Deep Models for Semantic Compositionality Over a Sentiment Treebank}. In \\textit{Conference on Empirical Methods in Natural Language Processing}. \\url{https://www.semanticscholar.org/paper/687bac2d3320083eb4530bf18bb8f8f721477600}."
+    },
+    {
+      "source_paper_id": "local_right_1",
+      "source_title": "Right 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Adaptive piecewise polynomial estimation via trend filtering",
+      "ref_authors_cited": "Ryan J Tibshirani",
+      "ref_year_cited": 2014,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{right031, ...}",
+      "original_reference": {
+        "title": "Adaptive piecewise polynomial estimation via trend filtering",
+        "authors": [
+          "Ryan J Tibshirani"
+        ],
+        "year": 2014,
+        "journal": "The Annals of Statistics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right031",
+        "bibtex_type": "article",
+        "raw_text": "@article{right031, ...}",
+        "volume": "42",
+        "number": "",
+        "pages": "285-323"
+      },
+      "ref_year_correct": 2013,
+      "ref_url_correct": "https://arxiv.org/abs/1304.2986",
+      "error_type": "multiple",
+      "error_details": "- Year mismatch:\n       cited:  2014\n       actual: 2013\n- ",
+      "_original_errors": [
+        {
+          "warning_type": "year",
+          "warning_details": "Year mismatch:\n       cited:  2014\n       actual: 2013",
+          "ref_year_correct": 2013
+        },
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/1304.2986",
+          "ref_url_correct": "https://arxiv.org/abs/1304.2986"
+        }
+      ],
+      "ref_verified_url": "https://www.semanticscholar.org/paper/0c9a37c546efaee637b8ce510dd748860a472026",
+      "matched_database": "Semantic Scholar",
+      "ref_corrected_plaintext": "R. Tibshirani. (2013). \"Adaptive piecewise polynomial estimation via trend filtering\". In Annals of Statistics. https://arxiv.org/abs/1304.2986.\n\n% Citation key for BibTeX: @article{right031, ...}",
+      "ref_corrected_bibtex": "@article{right031,\n  author = {R. Tibshirani},\n  title = {Adaptive piecewise polynomial estimation via trend filtering},\n  journal = {The Annals of Statistics},\n  volume = {42},\n  pages = {285-323},\n  year = {2013},\n  url = {https://arxiv.org/abs/1304.2986}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nR. Tibshirani. (2013). \\textit{Adaptive piecewise polynomial estimation via trend filtering}. In \\textit{Annals of Statistics}. \\url{https://arxiv.org/abs/1304.2986}."
+    },
+    {
+      "source_paper_id": "local_right_1",
+      "source_title": "Right 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Start triage development and evaluation",
+      "ref_authors_cited": "David C. Cone",
+      "ref_year_cited": 2003,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{right033, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "Start triage development and evaluation",
+        "authors": [
+          "David C. Cone"
+        ],
+        "year": 2003,
+        "journal": "Prehospital and Disaster Medicine",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right033",
+        "bibtex_type": "article",
+        "raw_text": "@article{right033, ...}",
+        "volume": "18",
+        "number": "",
+        "pages": "279-284"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_right_1",
+      "source_title": "Right 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Curl Contrastive unsupervised representations for reinforcement learning",
+      "ref_authors_cited": "Michael Laskin, Aravind Srinivas, Pieter Abbeel",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right034, ...}",
+      "error_type": "url",
+      "error_details": "Reference could include arXiv URL: https://arxiv.org/abs/2004.04136",
+      "_original_errors": [
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/2004.04136",
+          "ref_url_correct": "https://arxiv.org/abs/2004.04136"
+        }
+      ],
+      "original_reference": {
+        "title": "Curl Contrastive unsupervised representations for reinforcement learning",
+        "authors": [
+          "Michael Laskin",
+          "Aravind Srinivas",
+          "Pieter Abbeel"
+        ],
+        "year": 2020,
+        "journal": "International conference on machine learning, pp. 5639-5650. PMLR",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right034",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right034, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_url_correct": "https://arxiv.org/abs/2004.04136",
+      "ref_verified_url": "https://www.semanticscholar.org/paper/9efb64f20ab1f157ca9f4050d4aaacf6c3f9b2b2",
+      "matched_database": "Semantic Scholar",
+      "ref_standard_format": "arXiv preprint arXiv:2004.04136.",
+      "ref_corrected_plaintext": "A. Srinivas, Michael Laskin, P. Abbeel. (2020). \"CURL: Contrastive Unsupervised Representations for Reinforcement Learning\". In International Conference on Machine Learning. https://arxiv.org/abs/2004.04136.\n\n% Citation key for BibTeX: @inproceedings{right034, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right034,\n  author = {A. Srinivas and Michael Laskin and P. Abbeel},\n  title = {CURL: Contrastive Unsupervised Representations for Reinforcement Learning},\n  booktitle = {International conference on machine learning, pp. 5639-5650. PMLR},\n  year = {2020},\n  url = {https://arxiv.org/abs/2004.04136}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nA. Srinivas, Michael Laskin, P. Abbeel. (2020). \\textit{CURL: Contrastive Unsupervised Representations for Reinforcement Learning}. In \\textit{International Conference on Machine Learning}. \\url{https://arxiv.org/abs/2004.04136}."
+    },
+    {
+      "source_paper_id": "local_right_1",
+      "source_title": "Right 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Model based opponent modeling",
+      "ref_authors_cited": "Xiaopeng Yu, Jiechuan Jiang, Wanpeng Zhang, Haobin Jiang, Zongqing Lu",
+      "ref_year_cited": null,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right035, ...}",
+      "original_reference": {
+        "title": "Model based opponent modeling",
+        "authors": [
+          "Xiaopeng Yu",
+          "Jiechuan Jiang",
+          "Wanpeng Zhang",
+          "Haobin Jiang",
+          "Zongqing Lu"
+        ],
+        "year": null,
+        "journal": "Advances in Neural Information Processing Systems, 35:28208-28221",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right035",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right035, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_year_correct": 2021,
+      "ref_url_correct": "https://arxiv.org/abs/2108.01843",
+      "error_type": "multiple",
+      "error_details": "- Year missing: should include '2021'\n- ",
+      "_original_errors": [
+        {
+          "error_type": "year",
+          "error_details": "Year missing: should include '2021'",
+          "ref_year_correct": 2021
+        },
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/2108.01843",
+          "ref_url_correct": "https://arxiv.org/abs/2108.01843"
+        }
+      ],
+      "ref_verified_url": "https://www.semanticscholar.org/paper/94e75cdb50261cb4b6318d41edaf43c54ec27c96",
+      "matched_database": "Semantic Scholar",
+      "ref_corrected_plaintext": "Xiao-Peng Yu, Jiechuan Jiang, Wanpeng Zhang, Hao-Bin Jiang, Zong-Qing Lu. (2021). \"Model-Based Opponent Modeling\". In Neural Information Processing Systems. https://arxiv.org/abs/2108.01843.\n\n% Citation key for BibTeX: @inproceedings{right035, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right035,\n  author = {Xiao-Peng Yu and Jiechuan Jiang and Wanpeng Zhang and Hao-Bin Jiang and Zong-Qing Lu},\n  title = {Model-Based Opponent Modeling},\n  booktitle = {Advances in Neural Information Processing Systems, 35:28208-28221},\n  year = {2021},\n  url = {https://arxiv.org/abs/2108.01843}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nXiao-Peng Yu, Jiechuan Jiang, Wanpeng Zhang, Hao-Bin Jiang, Zong-Qing Lu. (2021). \\textit{Model-Based Opponent Modeling}. In \\textit{Neural Information Processing Systems}. \\url{https://arxiv.org/abs/2108.01843}."
+    },
+    {
+      "source_paper_id": "local_right_1",
+      "source_title": "Right 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Financial reporting quality on investors decisions",
+      "ref_authors_cited": "AN Nwaobia, Jerry Kwarbai, Jayeoba Olajumoke, AT Ajibade",
+      "ref_year_cited": 2013,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{right038, ...}",
+      "error_type": "author",
+      "error_details": "Author 3 mismatch:\n       cited:  Jayeoba Olajumoke\n       actual: Olajumoke O. Jayeoba",
+      "_original_errors": [
+        {
+          "error_type": "author",
+          "error_details": "Author 3 mismatch:\n       cited:  Jayeoba Olajumoke\n       actual: Olajumoke O. Jayeoba",
+          "ref_authors_correct": "Appolos Nwabuisi Nwaobia, Jerry Danjuma Kwarbai, Olajumoke O. Jayeoba, Ayodeji Temitope Ajibade"
+        }
+      ],
+      "original_reference": {
+        "title": "Financial reporting quality on investors decisions",
+        "authors": [
+          "AN Nwaobia",
+          "Jerry Kwarbai",
+          "Jayeoba Olajumoke",
+          "AT Ajibade"
+        ],
+        "year": 2013,
+        "journal": "International Journal of Economics and Financial Research",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right038",
+        "bibtex_type": "article",
+        "raw_text": "@article{right038, ...}",
+        "volume": "2",
+        "number": "",
+        "pages": "140--147"
+      },
+      "ref_authors_correct": "Appolos Nwabuisi Nwaobia, Jerry Danjuma Kwarbai, Olajumoke O. Jayeoba, Ayodeji Temitope Ajibade",
+      "ref_verified_url": "https://www.arpgweb.com/pdf-files/ijefr2(7)140-147.pdf",
+      "matched_database": "OpenAlex",
+      "ref_standard_format": "Appolos Nwabuisi Nwaobia, Jerry Danjuma Kwarbai, Olajumoke O. Jayeoba et al..",
+      "ref_corrected_plaintext": "Appolos Nwabuisi Nwaobia, Jerry Danjuma Kwarbai, Olajumoke O. Jayeoba, Ayodeji Temitope Ajibade. \"Financial Reporting Quality on Investors’ Decisions\". https://www.arpgweb.com/pdf-files/ijefr2(7)140-147.pdf.\n\n% Citation key for BibTeX: @article{right038, ...}",
+      "ref_corrected_bibtex": "@article{right038,\n  author = {Appolos Nwabuisi Nwaobia and Jerry Danjuma Kwarbai and Olajumoke O. Jayeoba and Ayodeji Temitope Ajibade},\n  title = {Financial Reporting Quality on Investors’ Decisions},\n  journal = {International Journal of Economics and Financial Research},\n  volume = {2},\n  pages = {140--147},\n  url = {https://www.arpgweb.com/pdf-files/ijefr2(7)140-147.pdf}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nAppolos Nwabuisi Nwaobia, Jerry Danjuma Kwarbai, Olajumoke O. Jayeoba, Ayodeji Temitope Ajibade. \\textit{Financial Reporting Quality on Investors’ Decisions}. \\url{https://www.arpgweb.com/pdf-files/ijefr2(7)140-147.pdf}."
+    },
+    {
+      "source_paper_id": "local_right_1",
+      "source_title": "Right 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/right_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Mathqa Towards interpretable math word problem solving with operation based formalisms",
+      "ref_authors_cited": "Aida Amini, Saadia Gabriel, Shanchuan Lin, Rik Koncel-Kedziorski, Yejin Choi, Hannaneh Hajishirzi",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@inproceedings{right039, ...}",
+      "original_reference": {
+        "title": "Mathqa Towards interpretable math word problem solving with operation based formalisms",
+        "authors": [
+          "Aida Amini",
+          "Saadia Gabriel",
+          "Shanchuan Lin",
+          "Rik Koncel-Kedziorski",
+          "Yejin Choi",
+          "Hannaneh Hajishirzi"
+        ],
+        "year": 2019,
+        "journal": "NAACL",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "right039",
+        "bibtex_type": "inproceedings",
+        "raw_text": "@inproceedings{right039, ...}",
+        "pages": "",
+        "organization": ""
+      },
+      "ref_venue_correct": "North American Chapter of the Association for Computational Linguistics",
+      "ref_url_correct": "https://arxiv.org/abs/1905.13319",
+      "error_type": "multiple",
+      "error_details": "- Venue mismatch:\n       cited:  NAACL\n       actual: North American Chapter of the Association for Computational Linguistics\n- ",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  NAACL\n       actual: North American Chapter of the Association for Computational Linguistics",
+          "ref_venue_correct": "North American Chapter of the Association for Computational Linguistics"
+        },
+        {
+          "info_type": "url",
+          "info_details": "Reference could include arXiv URL: https://arxiv.org/abs/1905.13319",
+          "ref_url_correct": "https://arxiv.org/abs/1905.13319"
+        }
+      ],
+      "ref_verified_url": "https://www.semanticscholar.org/paper/eef7cfe8267954adbb4675576072a1d80ca7a3a8",
+      "matched_database": "Semantic Scholar",
+      "ref_corrected_plaintext": "Aida Amini, Saadia Gabriel, Shanchuan Lin, Rik Koncel-Kedziorski, Yejin Choi, Hannaneh Hajishirzi. (2019). \"MathQA: Towards Interpretable Math Word Problem Solving with Operation-Based Formalisms\". In North American Chapter of the Association for Computational Linguistics. https://arxiv.org/abs/1905.13319.\n\n% Citation key for BibTeX: @inproceedings{right039, ...}",
+      "ref_corrected_bibtex": "@inproceedings{right039,\n  author = {Aida Amini and Saadia Gabriel and Shanchuan Lin and Rik Koncel-Kedziorski and Yejin Choi and Hannaneh Hajishirzi},\n  title = {MathQA: Towards Interpretable Math Word Problem Solving with Operation-Based Formalisms},\n  booktitle = {NAACL},\n  year = {2019},\n  url = {https://arxiv.org/abs/1905.13319}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nAida Amini, Saadia Gabriel, Shanchuan Lin, Rik Koncel-Kedziorski, Yejin Choi, Hannaneh Hajishirzi. (2019). \\textit{MathQA: Towards Interpretable Math Word Problem Solving with Operation-Based Formalisms}. In \\textit{North American Chapter of the Association for Computational Linguistics}. \\url{https://arxiv.org/abs/1905.13319}."
+    }
+  ]
+}

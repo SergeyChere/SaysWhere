@@ -1,0 +1,934 @@
+{
+  "generated_at": "2026-12-30T20:23:28.423802Z",
+  "summary": {
+    "total_papers_processed": 1,
+    "total_references_processed": 20,
+    "total_errors_found": 1,
+    "total_warnings_found": 18,
+    "total_info_found": 0,
+    "total_unverified_refs": 0,
+    "records_written": 18,
+    "papers_with_records": 1,
+    "flagged_records": 0,
+    "flagged_papers": 0
+  },
+  "papers": [
+    {
+      "source_paper_id": "local_misplaced_4",
+      "source_title": "Misplaced 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_4.bib",
+      "total_records": 18,
+      "flagged_records": 0,
+      "max_flag_level": "none",
+      "error_type_counts": {
+        "venue": 17,
+        "multiple": 1
+      },
+      "reason_counts": {},
+      "has_flagged_records": false
+    }
+  ],
+  "records": [
+    {
+      "source_paper_id": "local_misplaced_4",
+      "source_title": "Misplaced 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Semantic enrichment for bim based building energy performance simulations using semantic textual similarity and fine tuning multilingual llm",
+      "ref_authors_cited": "Kasimir Forth, André Borrmann",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced080, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Energy and Buildings\n       actual: Journal of Building Engineering",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Energy and Buildings\n       actual: Journal of Building Engineering",
+          "ref_venue_correct": "Journal of Building Engineering"
+        }
+      ],
+      "original_reference": {
+        "title": "Semantic enrichment for bim based building energy performance simulations using semantic textual similarity and fine tuning multilingual llm",
+        "authors": [
+          "Kasimir Forth",
+          "André Borrmann"
+        ],
+        "year": 2024,
+        "journal": "Energy and Buildings",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced080",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced080, ...}",
+        "volume": "323",
+        "number": "",
+        "pages": "114788"
+      },
+      "ref_venue_correct": "Journal of Building Engineering",
+      "ref_verified_url": "https://doi.org/10.1016/j.jobe.2024.110312",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Kasimir Forth, André Borrmann. (2024). \"Semantic enrichment for BIM-based building energy performance simulations using semantic textual similarity and fine-tuning multilingual LLM\". In Journal of Building Engineering. https://doi.org/10.1016/j.jobe.2024.110312.\n\n% Citation key for BibTeX: @article{misplaced080, ...}",
+      "ref_corrected_bibtex": "@article{misplaced080,\n  author = {Kasimir Forth and André Borrmann},\n  title = {Semantic enrichment for BIM-based building energy performance simulations using semantic textual similarity and fine-tuning multilingual LLM},\n  journal = {Energy and Buildings},\n  volume = {323},\n  pages = {114788},\n  year = {2024},\n  url = {https://doi.org/10.1016/j.jobe.2024.110312}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nKasimir Forth, André Borrmann. (2024). \\textit{Semantic enrichment for BIM-based building energy performance simulations using semantic textual similarity and fine-tuning multilingual LLM}. In \\textit{Journal of Building Engineering}. \\url{https://doi.org/10.1016/j.jobe.2024.110312}."
+    },
+    {
+      "source_paper_id": "local_misplaced_4",
+      "source_title": "Misplaced 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Diffusion maps",
+      "ref_authors_cited": "Ronald R Coifman, Stephane Lafon",
+      "ref_year_cited": 2006,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced081, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Journal of Machine Learning Research\n       actual: Applied and Computational Harmonic Analysis",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Journal of Machine Learning Research\n       actual: Applied and Computational Harmonic Analysis",
+          "ref_venue_correct": "Applied and Computational Harmonic Analysis"
+        }
+      ],
+      "original_reference": {
+        "title": "Diffusion maps",
+        "authors": [
+          "Ronald R Coifman",
+          "Stephane Lafon"
+        ],
+        "year": 2006,
+        "journal": "The Journal of Machine Learning Research",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced081",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced081, ...}",
+        "volume": "7",
+        "number": "",
+        "pages": "2541-2563"
+      },
+      "ref_venue_correct": "Applied and Computational Harmonic Analysis",
+      "ref_verified_url": "https://doi.org/10.1016/j.acha.2006.04.006",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Ronald R. Coifman, Stéphane Lafon. (2006). \"Diffusion maps\". In Applied and Computational Harmonic Analysis. https://doi.org/10.1016/j.acha.2006.04.006.\n\n% Citation key for BibTeX: @article{misplaced081, ...}",
+      "ref_corrected_bibtex": "@article{misplaced081,\n  author = {Ronald R. Coifman and Stéphane Lafon},\n  title = {Diffusion maps},\n  journal = {The Journal of Machine Learning Research},\n  volume = {7},\n  pages = {2541-2563},\n  year = {2006},\n  url = {https://doi.org/10.1016/j.acha.2006.04.006}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nRonald R. Coifman, Stéphane Lafon. (2006). \\textit{Diffusion maps}. In \\textit{Applied and Computational Harmonic Analysis}. \\url{https://doi.org/10.1016/j.acha.2006.04.006}."
+    },
+    {
+      "source_paper_id": "local_misplaced_4",
+      "source_title": "Misplaced 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Zeroquant Efficient and affordable post training quantization for large scale transformers",
+      "ref_authors_cited": "Zhewei Yao, Reza Yazdani Aminabadi, Minjia Zhang, Xiaoxia Wu, Conglong Li, Yuxiong He",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced082, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Transactions of the Association for Computational Linguistics\n       actual: Neural Information Processing Systems 35",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Transactions of the Association for Computational Linguistics\n       actual: Neural Information Processing Systems 35",
+          "ref_venue_correct": "Advances in Neural Information Processing Systems 35"
+        }
+      ],
+      "original_reference": {
+        "title": "Zeroquant Efficient and affordable post training quantization for large scale transformers",
+        "authors": [
+          "Zhewei Yao",
+          "Reza Yazdani Aminabadi",
+          "Minjia Zhang",
+          "Xiaoxia Wu",
+          "Conglong Li",
+          "Yuxiong He"
+        ],
+        "year": 2022,
+        "journal": "Transactions of the Association for Computational Linguistics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced082",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced082, ...}",
+        "volume": "10",
+        "number": "",
+        "pages": "291-306"
+      },
+      "ref_venue_correct": "Advances in Neural Information Processing Systems 35",
+      "ref_verified_url": "https://doi.org/10.52202/068431-1970",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Zhewei Yao, Reza Yazdani Aminabadi, Minjia Zhang, Xiaoxia Wu, Conglong Li, Yuxiong He. (2022). \"ZeroQuant: Efficient and Affordable Post-Training Quantization for Large-Scale Transformers\". In Advances in Neural Information Processing Systems 35. https://doi.org/10.52202/068431-1970.\n\n% Citation key for BibTeX: @article{misplaced082, ...}",
+      "ref_corrected_bibtex": "@article{misplaced082,\n  author = {Zhewei Yao and Reza Yazdani Aminabadi and Minjia Zhang and Xiaoxia Wu and Conglong Li and Yuxiong He},\n  title = {ZeroQuant: Efficient and Affordable Post-Training Quantization for Large-Scale Transformers},\n  journal = {Transactions of the Association for Computational Linguistics},\n  volume = {10},\n  pages = {291-306},\n  year = {2022},\n  url = {https://doi.org/10.52202/068431-1970}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nZhewei Yao, Reza Yazdani Aminabadi, Minjia Zhang, Xiaoxia Wu, Conglong Li, Yuxiong He. (2022). \\textit{ZeroQuant: Efficient and Affordable Post-Training Quantization for Large-Scale Transformers}. In \\textit{Advances in Neural Information Processing Systems 35}. \\url{https://doi.org/10.52202/068431-1970}."
+    },
+    {
+      "source_paper_id": "local_misplaced_4",
+      "source_title": "Misplaced 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "How cryo em is revolutionizing structural biology",
+      "ref_authors_cited": "Xiao-Chen Bai, Greg McMullan, Sjors HW Scheres",
+      "ref_year_cited": 2015,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced083, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Journal of biomedical informatics\n       actual: Trends in Biochemical Sciences",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Journal of biomedical informatics\n       actual: Trends in Biochemical Sciences",
+          "ref_venue_correct": "Trends in Biochemical Sciences"
+        }
+      ],
+      "original_reference": {
+        "title": "How cryo em is revolutionizing structural biology",
+        "authors": [
+          "Xiao-Chen Bai",
+          "Greg McMullan",
+          "Sjors HW Scheres"
+        ],
+        "year": 2015,
+        "journal": "Journal of biomedical informatics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced083",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced083, ...}",
+        "volume": "55",
+        "number": "",
+        "pages": "272--289"
+      },
+      "ref_venue_correct": "Trends in Biochemical Sciences",
+      "ref_verified_url": "https://doi.org/10.1016/j.tibs.2014.10.005",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Xiao-chen Bai, Greg McMullan, Sjors H.W Scheres. (2015). \"How cryo-EM is revolutionizing structural biology\". In Trends in Biochemical Sciences. https://doi.org/10.1016/j.tibs.2014.10.005.\n\n% Citation key for BibTeX: @article{misplaced083, ...}",
+      "ref_corrected_bibtex": "@article{misplaced083,\n  author = {Xiao-chen Bai and Greg McMullan and Sjors H.W Scheres},\n  title = {How cryo-EM is revolutionizing structural biology},\n  journal = {Journal of biomedical informatics},\n  volume = {55},\n  pages = {272--289},\n  year = {2015},\n  url = {https://doi.org/10.1016/j.tibs.2014.10.005}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nXiao-chen Bai, Greg McMullan, Sjors H.W Scheres. (2015). \\textit{How cryo-EM is revolutionizing structural biology}. In \\textit{Trends in Biochemical Sciences}. \\url{https://doi.org/10.1016/j.tibs.2014.10.005}."
+    },
+    {
+      "source_paper_id": "local_misplaced_4",
+      "source_title": "Misplaced 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Predictive maintenance in pharmaceutical manufacturing lines using deep transformers",
+      "ref_authors_cited": "Isaak Kavasidis, Efthimios Lallas, Vassilis C Gerogiannis, Theodosia Charitou, Anthony Karageorgos",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced084, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Neural Information Processing Systems\n       actual: Procedia Computer Science",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Neural Information Processing Systems\n       actual: Procedia Computer Science",
+          "ref_venue_correct": "Procedia Computer Science"
+        }
+      ],
+      "original_reference": {
+        "title": "Predictive maintenance in pharmaceutical manufacturing lines using deep transformers",
+        "authors": [
+          "Isaak Kavasidis",
+          "Efthimios Lallas",
+          "Vassilis C Gerogiannis",
+          "Theodosia Charitou",
+          "Anthony Karageorgos"
+        ],
+        "year": 2023,
+        "journal": "Advances in Neural Information Processing Systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced084",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced084, ...}",
+        "volume": "36",
+        "number": "",
+        "pages": "67125--67137"
+      },
+      "ref_venue_correct": "Procedia Computer Science",
+      "ref_verified_url": "https://doi.org/10.1016/j.procs.2023.03.073",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Isaak Kavasidis, Efthimios Lallas, Vassilis C. Gerogiannis, Theodosia Charitou, Anthony Karageorgos. (2023). \"Predictive maintenance in pharmaceutical manufacturing lines using deep transformers\". In Procedia Computer Science. https://doi.org/10.1016/j.procs.2023.03.073.\n\n% Citation key for BibTeX: @article{misplaced084, ...}",
+      "ref_corrected_bibtex": "@article{misplaced084,\n  author = {Isaak Kavasidis and Efthimios Lallas and Vassilis C. Gerogiannis and Theodosia Charitou and Anthony Karageorgos},\n  title = {Predictive maintenance in pharmaceutical manufacturing lines using deep transformers},\n  journal = {Advances in Neural Information Processing Systems},\n  volume = {36},\n  pages = {67125--67137},\n  year = {2023},\n  url = {https://doi.org/10.1016/j.procs.2023.03.073}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nIsaak Kavasidis, Efthimios Lallas, Vassilis C. Gerogiannis, Theodosia Charitou, Anthony Karageorgos. (2023). \\textit{Predictive maintenance in pharmaceutical manufacturing lines using deep transformers}. In \\textit{Procedia Computer Science}. \\url{https://doi.org/10.1016/j.procs.2023.03.073}."
+    },
+    {
+      "source_paper_id": "local_misplaced_4",
+      "source_title": "Misplaced 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Advancing building energy modeling with large language models Exploration and case studies",
+      "ref_authors_cited": "Liang Zhang, Zhelun Chen, Vitaly Ford",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced085, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  International Journal of Accounting Information Systems\n       actual: IBPSA-USA Building Simulation Conference",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  International Journal of Accounting Information Systems\n       actual: IBPSA-USA Building Simulation Conference",
+          "ref_venue_correct": "IBPSA-USA Building Simulation Conference"
+        }
+      ],
+      "original_reference": {
+        "title": "Advancing building energy modeling with large language models Exploration and case studies",
+        "authors": [
+          "Liang Zhang",
+          "Zhelun Chen",
+          "Vitaly Ford"
+        ],
+        "year": 2024,
+        "journal": "International Journal of Accounting Information Systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced085",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced085, ...}",
+        "volume": "55",
+        "number": "",
+        "pages": "100715"
+      },
+      "ref_venue_correct": "IBPSA-USA Building Simulation Conference",
+      "ref_verified_url": "https://doi.org/10.26868/30680611.2024.2104",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Liang Zhang, Zhelun Chen, Vitaly Ford, Peng Xu. (2024). \"Advancing Building Energy Modeling with Large Language Models: Exploration and Case Studies\". In IBPSA-USA Building Simulation Conference. https://doi.org/10.26868/30680611.2024.2104.\n\n% Citation key for BibTeX: @article{misplaced085, ...}",
+      "ref_corrected_bibtex": "@article{misplaced085,\n  author = {Liang Zhang and Zhelun Chen and Vitaly Ford and Peng Xu},\n  title = {Advancing Building Energy Modeling with Large Language Models: Exploration and Case Studies},\n  journal = {International Journal of Accounting Information Systems},\n  volume = {55},\n  pages = {100715},\n  year = {2024},\n  url = {https://doi.org/10.26868/30680611.2024.2104}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nLiang Zhang, Zhelun Chen, Vitaly Ford, Peng Xu. (2024). \\textit{Advancing Building Energy Modeling with Large Language Models: Exploration and Case Studies}. In \\textit{IBPSA-USA Building Simulation Conference}. \\url{https://doi.org/10.26868/30680611.2024.2104}."
+    },
+    {
+      "source_paper_id": "local_misplaced_4",
+      "source_title": "Misplaced 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Uncertainty guided cross modal learning for robust multispectral pedestrian detection",
+      "ref_authors_cited": "Jung Uk Kim, Sungjune Park, Yong Man Ro",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced087, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Scientific Reports\n       actual: IEEE Transactions on Circuits and Systems for Video Technology",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Scientific Reports\n       actual: IEEE Transactions on Circuits and Systems for Video Technology",
+          "ref_venue_correct": "IEEE Transactions on Circuits and Systems for Video Technology"
+        }
+      ],
+      "original_reference": {
+        "title": "Uncertainty guided cross modal learning for robust multispectral pedestrian detection",
+        "authors": [
+          "Jung Uk Kim",
+          "Sungjune Park",
+          "Yong Man Ro"
+        ],
+        "year": 2021,
+        "journal": "Scientific Reports",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced087",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced087, ...}",
+        "volume": "11",
+        "number": "",
+        "pages": "14798"
+      },
+      "ref_venue_correct": "IEEE Transactions on Circuits and Systems for Video Technology",
+      "ref_verified_url": "https://doi.org/10.1109/tcsvt.2021.3076466",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Jung Uk Kim, Sungjune Park, Yong Man Ro. (2022). \"Uncertainty-Guided Cross-Modal Learning for Robust Multispectral Pedestrian Detection\". In IEEE Transactions on Circuits and Systems for Video Technology. https://doi.org/10.1109/tcsvt.2021.3076466.\n\n% Citation key for BibTeX: @article{misplaced087, ...}",
+      "ref_corrected_bibtex": "@article{misplaced087,\n  author = {Jung Uk Kim and Sungjune Park and Yong Man Ro},\n  title = {Uncertainty-Guided Cross-Modal Learning for Robust Multispectral Pedestrian Detection},\n  journal = {Scientific Reports},\n  volume = {11},\n  pages = {14798},\n  year = {2022},\n  url = {https://doi.org/10.1109/tcsvt.2021.3076466}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nJung Uk Kim, Sungjune Park, Yong Man Ro. (2022). \\textit{Uncertainty-Guided Cross-Modal Learning for Robust Multispectral Pedestrian Detection}. In \\textit{IEEE Transactions on Circuits and Systems for Video Technology}. \\url{https://doi.org/10.1109/tcsvt.2021.3076466}."
+    },
+    {
+      "source_paper_id": "local_misplaced_4",
+      "source_title": "Misplaced 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Byt5 Towards a token free future with pre trained byte to byte models",
+      "ref_authors_cited": "Linting Xue, Aditya Barua, Noah Constant, Rami Al-Rfou, Sharan Narang, Mihir Kale, Adam Roberts, Colin Raffel",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced088, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  BMC medicine\n       actual: Transactions of the Association for Computational Linguistics",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  BMC medicine\n       actual: Transactions of the Association for Computational Linguistics",
+          "ref_venue_correct": "Transactions of the Association for Computational Linguistics"
+        }
+      ],
+      "original_reference": {
+        "title": "Byt5 Towards a token free future with pre trained byte to byte models",
+        "authors": [
+          "Linting Xue",
+          "Aditya Barua",
+          "Noah Constant",
+          "Rami Al-Rfou",
+          "Sharan Narang",
+          "Mihir Kale",
+          "Adam Roberts",
+          "Colin Raffel"
+        ],
+        "year": 2022,
+        "journal": "BMC medicine",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced088",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced088, ...}",
+        "volume": "20",
+        "number": "",
+        "pages": "90"
+      },
+      "ref_venue_correct": "Transactions of the Association for Computational Linguistics",
+      "ref_verified_url": "https://doi.org/10.1162/tacl_a_00461",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Linting Xue, Aditya Barua, Noah Constant, Rami Al-Rfou, Sharan Narang, Mihir Kale, Adam Roberts, Colin Raffel. (2022). \"ByT5: Towards a Token-Free Future with Pre-trained Byte-to-Byte Models\". In Transactions of the Association for Computational Linguistics. https://doi.org/10.1162/tacl_a_00461.\n\n% Citation key for BibTeX: @article{misplaced088, ...}",
+      "ref_corrected_bibtex": "@article{misplaced088,\n  author = {Linting Xue and Aditya Barua and Noah Constant and Rami Al-Rfou and Sharan Narang and Mihir Kale and Adam Roberts and Colin Raffel},\n  title = {ByT5: Towards a Token-Free Future with Pre-trained Byte-to-Byte Models},\n  journal = {BMC medicine},\n  volume = {20},\n  pages = {90},\n  year = {2022},\n  url = {https://doi.org/10.1162/tacl_a_00461}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nLinting Xue, Aditya Barua, Noah Constant, Rami Al-Rfou, Sharan Narang, Mihir Kale, Adam Roberts, Colin Raffel. (2022). \\textit{ByT5: Towards a Token-Free Future with Pre-trained Byte-to-Byte Models}. In \\textit{Transactions of the Association for Computational Linguistics}. \\url{https://doi.org/10.1162/tacl_a_00461}."
+    },
+    {
+      "source_paper_id": "local_misplaced_4",
+      "source_title": "Misplaced 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Bb geogpt A framework for learning a large language model for geographic information science",
+      "ref_authors_cited": "Yifan Zhang, Zhiyun Wang, Zhengting He, Jingxuan Li, Gengchen Mai, Jianfeng Lin, Cheng Wei, Wenhao Yu",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced089, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  International Journal of Medical Informatics\n       actual: Information Processing &amp; Management",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  International Journal of Medical Informatics\n       actual: Information Processing &amp; Management",
+          "ref_venue_correct": "Information Processing &amp; Management"
+        }
+      ],
+      "original_reference": {
+        "title": "Bb geogpt A framework for learning a large language model for geographic information science",
+        "authors": [
+          "Yifan Zhang",
+          "Zhiyun Wang",
+          "Zhengting He",
+          "Jingxuan Li",
+          "Gengchen Mai",
+          "Jianfeng Lin",
+          "Cheng Wei",
+          "Wenhao Yu"
+        ],
+        "year": 2024,
+        "journal": "International Journal of Medical Informatics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced089",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced089, ...}",
+        "volume": "192",
+        "number": "",
+        "pages": "105654"
+      },
+      "ref_venue_correct": "Information Processing &amp; Management",
+      "ref_verified_url": "https://doi.org/10.1016/j.ipm.2024.103808",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Yifan Zhang, Zhiyun Wang, Zhengting He, Jingxuan Li, Gengchen Mai, Jianfeng Lin, Cheng Wei, Wenhao Yu. (2024). \"BB-GeoGPT: A framework for learning a large language model for geographic information science\". In Information Processing &amp; Management. https://doi.org/10.1016/j.ipm.2024.103808.\n\n% Citation key for BibTeX: @article{misplaced089, ...}",
+      "ref_corrected_bibtex": "@article{misplaced089,\n  author = {Yifan Zhang and Zhiyun Wang and Zhengting He and Jingxuan Li and Gengchen Mai and Jianfeng Lin and Cheng Wei and Wenhao Yu},\n  title = {BB-GeoGPT: A framework for learning a large language model for geographic information science},\n  journal = {International Journal of Medical Informatics},\n  volume = {192},\n  pages = {105654},\n  year = {2024},\n  url = {https://doi.org/10.1016/j.ipm.2024.103808}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nYifan Zhang, Zhiyun Wang, Zhengting He, Jingxuan Li, Gengchen Mai, Jianfeng Lin, Cheng Wei, Wenhao Yu. (2024). \\textit{BB-GeoGPT: A framework for learning a large language model for geographic information science}. In \\textit{Information Processing &amp; Management}. \\url{https://doi.org/10.1016/j.ipm.2024.103808}."
+    },
+    {
+      "source_paper_id": "local_misplaced_4",
+      "source_title": "Misplaced 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Fusion of multispectral data through illumination aware deep neural networks for pedestrian detection",
+      "ref_authors_cited": "Dayan Guan, Yanpeng Cao, Jiangxin Yang, Yanlong Cao, Michael Ying Yang",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced090, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Nature Communications\n       actual: Information Fusion",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Nature Communications\n       actual: Information Fusion",
+          "ref_venue_correct": "Information Fusion"
+        }
+      ],
+      "original_reference": {
+        "title": "Fusion of multispectral data through illumination aware deep neural networks for pedestrian detection",
+        "authors": [
+          "Dayan Guan",
+          "Yanpeng Cao",
+          "Jiangxin Yang",
+          "Yanlong Cao",
+          "Michael Ying Yang"
+        ],
+        "year": 2019,
+        "journal": "Nature Communications",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced090",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced090, ...}",
+        "volume": "10",
+        "number": "",
+        "pages": "5416"
+      },
+      "ref_venue_correct": "Information Fusion",
+      "ref_verified_url": "https://doi.org/10.1016/j.inffus.2018.11.017",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Dayan Guan, Yanpeng Cao, Jiangxin Yang, Yanlong Cao, Michael Ying Yang. (2019). \"Fusion of multispectral data through illumination-aware deep neural networks for pedestrian detection\". In Information Fusion. https://doi.org/10.1016/j.inffus.2018.11.017.\n\n% Citation key for BibTeX: @article{misplaced090, ...}",
+      "ref_corrected_bibtex": "@article{misplaced090,\n  author = {Dayan Guan and Yanpeng Cao and Jiangxin Yang and Yanlong Cao and Michael Ying Yang},\n  title = {Fusion of multispectral data through illumination-aware deep neural networks for pedestrian detection},\n  journal = {Nature Communications},\n  volume = {10},\n  pages = {5416},\n  year = {2019},\n  url = {https://doi.org/10.1016/j.inffus.2018.11.017}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nDayan Guan, Yanpeng Cao, Jiangxin Yang, Yanlong Cao, Michael Ying Yang. (2019). \\textit{Fusion of multispectral data through illumination-aware deep neural networks for pedestrian detection}. In \\textit{Information Fusion}. \\url{https://doi.org/10.1016/j.inffus.2018.11.017}."
+    },
+    {
+      "source_paper_id": "local_misplaced_4",
+      "source_title": "Misplaced 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Novel fermentation processes for manufacturing plant natural products",
+      "ref_authors_cited": "Jingwen Zhou, Guocheng Du, Jian Chen",
+      "ref_year_cited": 2014,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced091, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Structural and Multidisciplinary Optimization\n       actual: Current Opinion in Biotechnology",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Structural and Multidisciplinary Optimization\n       actual: Current Opinion in Biotechnology",
+          "ref_venue_correct": "Current Opinion in Biotechnology"
+        }
+      ],
+      "original_reference": {
+        "title": "Novel fermentation processes for manufacturing plant natural products",
+        "authors": [
+          "Jingwen Zhou",
+          "Guocheng Du",
+          "Jian Chen"
+        ],
+        "year": 2014,
+        "journal": "Structural and Multidisciplinary Optimization",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced091",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced091, ...}",
+        "volume": "49",
+        "number": "",
+        "pages": "537--558"
+      },
+      "ref_venue_correct": "Current Opinion in Biotechnology",
+      "ref_verified_url": "https://doi.org/10.1016/j.copbio.2013.08.009",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Jingwen Zhou, Guocheng Du, Jian Chen. (2014). \"Novel fermentation processes for manufacturing plant natural products\". In Current Opinion in Biotechnology. https://doi.org/10.1016/j.copbio.2013.08.009.\n\n% Citation key for BibTeX: @article{misplaced091, ...}",
+      "ref_corrected_bibtex": "@article{misplaced091,\n  author = {Jingwen Zhou and Guocheng Du and Jian Chen},\n  title = {Novel fermentation processes for manufacturing plant natural products},\n  journal = {Structural and Multidisciplinary Optimization},\n  volume = {49},\n  pages = {537--558},\n  year = {2014},\n  url = {https://doi.org/10.1016/j.copbio.2013.08.009}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nJingwen Zhou, Guocheng Du, Jian Chen. (2014). \\textit{Novel fermentation processes for manufacturing plant natural products}. In \\textit{Current Opinion in Biotechnology}. \\url{https://doi.org/10.1016/j.copbio.2013.08.009}."
+    },
+    {
+      "source_paper_id": "local_misplaced_4",
+      "source_title": "Misplaced 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Internal auditing effectiveness an expansion of present methods",
+      "ref_authors_cited": "Mort Dittenhofer",
+      "ref_year_cited": 2001,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced092, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Survey methodology\n       actual: Managerial Auditing Journal",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Survey methodology\n       actual: Managerial Auditing Journal",
+          "ref_venue_correct": "Managerial Auditing Journal"
+        }
+      ],
+      "original_reference": {
+        "title": "Internal auditing effectiveness an expansion of present methods",
+        "authors": [
+          "Mort Dittenhofer"
+        ],
+        "year": 2001,
+        "journal": "Survey methodology",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced092",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced092, ...}",
+        "volume": "27",
+        "number": "",
+        "pages": "85-96"
+      },
+      "ref_venue_correct": "Managerial Auditing Journal",
+      "ref_verified_url": "https://doi.org/10.1108/eum0000000006064",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Mort Dittenhofer. (2001). \"Internal auditing effectiveness: an expansion of present methods\". In Managerial Auditing Journal. https://doi.org/10.1108/eum0000000006064.\n\n% Citation key for BibTeX: @article{misplaced092, ...}",
+      "ref_corrected_bibtex": "@article{misplaced092,\n  author = {Mort Dittenhofer},\n  title = {Internal auditing effectiveness: an expansion of present methods},\n  journal = {Survey methodology},\n  volume = {27},\n  pages = {85-96},\n  year = {2001},\n  url = {https://doi.org/10.1108/eum0000000006064}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nMort Dittenhofer. (2001). \\textit{Internal auditing effectiveness: an expansion of present methods}. In \\textit{Managerial Auditing Journal}. \\url{https://doi.org/10.1108/eum0000000006064}."
+    },
+    {
+      "source_paper_id": "local_misplaced_4",
+      "source_title": "Misplaced 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "What is crispr cas9",
+      "ref_authors_cited": "Melody Redman, Andrew King, Caroline Watson, David King",
+      "ref_year_cited": 2016,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced093, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Swarm and Evolutionary Computation\n       actual: Archives of disease in childhood - Education &amp; practice edition",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Swarm and Evolutionary Computation\n       actual: Archives of disease in childhood - Education &amp; practice edition",
+          "ref_venue_correct": "Archives of disease in childhood - Education &amp; practice edition"
+        }
+      ],
+      "original_reference": {
+        "title": "What is crispr cas9",
+        "authors": [
+          "Melody Redman",
+          "Andrew King",
+          "Caroline Watson",
+          "David King"
+        ],
+        "year": 2016,
+        "journal": "Swarm and Evolutionary Computation",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced093",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced093, ...}",
+        "volume": "28",
+        "number": "",
+        "pages": "88--97"
+      },
+      "ref_venue_correct": "Archives of disease in childhood - Education &amp; practice edition",
+      "ref_verified_url": "https://doi.org/10.1136/archdischild-2016-310459",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Melody Redman, Andrew King, Caroline Watson, David King. (2016). \"What is CRISPR/Cas9?\". In Archives of disease in childhood - Education &amp; practice edition. https://doi.org/10.1136/archdischild-2016-310459.\n\n% Citation key for BibTeX: @article{misplaced093, ...}",
+      "ref_corrected_bibtex": "@article{misplaced093,\n  author = {Melody Redman and Andrew King and Caroline Watson and David King},\n  title = {What is CRISPR/Cas9?},\n  journal = {Swarm and Evolutionary Computation},\n  volume = {28},\n  pages = {88--97},\n  year = {2016},\n  url = {https://doi.org/10.1136/archdischild-2016-310459}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nMelody Redman, Andrew King, Caroline Watson, David King. (2016). \\textit{What is CRISPR/Cas9?}. In \\textit{Archives of disease in childhood - Education &amp; practice edition}. \\url{https://doi.org/10.1136/archdischild-2016-310459}."
+    },
+    {
+      "source_paper_id": "local_misplaced_4",
+      "source_title": "Misplaced 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Metaheuristics in structural optimization and discussions on harmony search algorithm",
+      "ref_authors_cited": "Mehmet Polat Saka, OĞUZHAN Hasançebi, Zong Woo Geem",
+      "ref_year_cited": 2016,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced094, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Bioinformatics\n       actual: Swarm and Evolutionary Computation",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Bioinformatics\n       actual: Swarm and Evolutionary Computation",
+          "ref_venue_correct": "Swarm and Evolutionary Computation"
+        }
+      ],
+      "original_reference": {
+        "title": "Metaheuristics in structural optimization and discussions on harmony search algorithm",
+        "authors": [
+          "Mehmet Polat Saka",
+          "OĞUZHAN Hasançebi",
+          "Zong Woo Geem"
+        ],
+        "year": 2016,
+        "journal": "Bioinformatics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced094",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced094, ...}",
+        "volume": "32",
+        "number": "",
+        "pages": "432--440"
+      },
+      "ref_venue_correct": "Swarm and Evolutionary Computation",
+      "ref_verified_url": "https://doi.org/10.1016/j.swevo.2016.01.005",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "M.P. Saka, O. Hasançebi, Z.W. Geem. (2016). \"Metaheuristics in structural optimization and discussions on harmony search algorithm\". In Swarm and Evolutionary Computation. https://doi.org/10.1016/j.swevo.2016.01.005.\n\n% Citation key for BibTeX: @article{misplaced094, ...}",
+      "ref_corrected_bibtex": "@article{misplaced094,\n  author = {M.P. Saka and O. Hasançebi and Z.W. Geem},\n  title = {Metaheuristics in structural optimization and discussions on harmony search algorithm},\n  journal = {Bioinformatics},\n  volume = {32},\n  pages = {432--440},\n  year = {2016},\n  url = {https://doi.org/10.1016/j.swevo.2016.01.005}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nM.P. Saka, O. Hasançebi, Z.W. Geem. (2016). \\textit{Metaheuristics in structural optimization and discussions on harmony search algorithm}. In \\textit{Swarm and Evolutionary Computation}. \\url{https://doi.org/10.1016/j.swevo.2016.01.005}."
+    },
+    {
+      "source_paper_id": "local_misplaced_4",
+      "source_title": "Misplaced 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Targeted therapies for cancer",
+      "ref_authors_cited": "Zhijun Zhou, Min Li",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced095, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Neural Information Processing Systems\n       actual: BMC Medicine",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Neural Information Processing Systems\n       actual: BMC Medicine",
+          "ref_venue_correct": "BMC Medicine"
+        }
+      ],
+      "original_reference": {
+        "title": "Targeted therapies for cancer",
+        "authors": [
+          "Zhijun Zhou",
+          "Min Li"
+        ],
+        "year": 2022,
+        "journal": "Advances in Neural Information Processing Systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced095",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced095, ...}",
+        "volume": "35",
+        "number": "",
+        "pages": "25278-25294"
+      },
+      "ref_venue_correct": "BMC Medicine",
+      "ref_verified_url": "https://doi.org/10.1186/s12916-022-02287-3",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Zhijun Zhou, Min Li. (2022). \"Targeted therapies for cancer\". In BMC Medicine. https://doi.org/10.1186/s12916-022-02287-3.\n\n% Citation key for BibTeX: @article{misplaced095, ...}",
+      "ref_corrected_bibtex": "@article{misplaced095,\n  author = {Zhijun Zhou and Min Li},\n  title = {Targeted therapies for cancer},\n  journal = {Advances in Neural Information Processing Systems},\n  volume = {35},\n  pages = {25278-25294},\n  year = {2022},\n  url = {https://doi.org/10.1186/s12916-022-02287-3}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nZhijun Zhou, Min Li. (2022). \\textit{Targeted therapies for cancer}. In \\textit{BMC Medicine}. \\url{https://doi.org/10.1186/s12916-022-02287-3}."
+    },
+    {
+      "source_paper_id": "local_misplaced_4",
+      "source_title": "Misplaced 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Laion 5b An open large scale dataset for training next generation image text models",
+      "ref_authors_cited": "Christoph Schuhmann, Romain Beaumont, Richard Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, Mitchell Wortsman",
+      "ref_year_cited": 2022,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced097, ...}",
+      "original_reference": {
+        "title": "Laion 5b An open large scale dataset for training next generation image text models",
+        "authors": [
+          "Christoph Schuhmann",
+          "Romain Beaumont",
+          "Richard Vencu",
+          "Cade Gordon",
+          "Ross Wightman",
+          "Mehdi Cherti",
+          "Theo Coombes",
+          "Aarush Katta",
+          "Clayton Mullis",
+          "Mitchell Wortsman"
+        ],
+        "year": 2022,
+        "journal": "Expert Systems with Applications",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced097",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced097, ...}",
+        "volume": "207",
+        "number": "",
+        "pages": "117921"
+      },
+      "ref_venue_correct": "Advances in Neural Information Processing Systems 35",
+      "ref_authors_correct": "Christoph Schuhmann, Romain Beaumont, Richard Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, Mitchell Wortsman, Patrick Schramowski, Srivatsa Kundurthy, Katherine Crowson, Ludwig Schmidt, Robert Kaczmarczyk, Jenia Jitsev",
+      "error_type": "multiple",
+      "error_details": "- Venue mismatch:\n       cited:  Expert Systems with Applications\n       actual: Neural Information Processing Systems 35\n- Author count mismatch: 10 cited vs 16 correct:\n       cited:  Christoph Schuhmann, Romain Beaumont, Richard Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, Mitchell Wortsman\n       actual: Christoph Schuhmann, Romain Beaumont, Richard Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, Mitchell Wortsman, Patrick Schramowski, Srivatsa Kundurthy, Katherine Crowson, Ludwig Schmidt, Robert Kaczmarczyk, Jenia Jitsev",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Expert Systems with Applications\n       actual: Neural Information Processing Systems 35",
+          "ref_venue_correct": "Advances in Neural Information Processing Systems 35"
+        },
+        {
+          "error_type": "author",
+          "error_details": "Author count mismatch: 10 cited vs 16 correct:\n       cited:  Christoph Schuhmann, Romain Beaumont, Richard Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, Mitchell Wortsman\n       actual: Christoph Schuhmann, Romain Beaumont, Richard Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, Mitchell Wortsman, Patrick Schramowski, Srivatsa Kundurthy, Katherine Crowson, Ludwig Schmidt, Robert Kaczmarczyk, Jenia Jitsev",
+          "ref_authors_correct": "Christoph Schuhmann, Romain Beaumont, Richard Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, Mitchell Wortsman, Patrick Schramowski, Srivatsa Kundurthy, Katherine Crowson, Ludwig Schmidt, Robert Kaczmarczyk, Jenia Jitsev"
+        }
+      ],
+      "ref_verified_url": "https://doi.org/10.52202/068431-1833",
+      "matched_database": "CrossRef",
+      "ref_corrected_plaintext": "Christoph Schuhmann, Romain Beaumont, Richard Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, Mitchell Wortsman, Patrick Schramowski, Srivatsa Kundurthy, Katherine Crowson, Ludwig Schmidt, Robert Kaczmarczyk, Jenia Jitsev. (2022). \"LAION-5B: An Open Large-Scale Dataset for Training Next Generation Image-Text Models\". In Advances in Neural Information Processing Systems 35. https://doi.org/10.52202/068431-1833.\n\n% Citation key for BibTeX: @article{misplaced097, ...}",
+      "ref_corrected_bibtex": "@article{misplaced097,\n  author = {Christoph Schuhmann and Romain Beaumont and Richard Vencu and Cade Gordon and Ross Wightman and Mehdi Cherti and Theo Coombes and Aarush Katta and Clayton Mullis and Mitchell Wortsman and Patrick Schramowski and Srivatsa Kundurthy and Katherine Crowson and Ludwig Schmidt and Robert Kaczmarczyk and Jenia Jitsev},\n  title = {LAION-5B: An Open Large-Scale Dataset for Training Next Generation Image-Text Models},\n  journal = {Expert Systems with Applications},\n  volume = {207},\n  pages = {117921},\n  year = {2022},\n  url = {https://doi.org/10.52202/068431-1833}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nChristoph Schuhmann, Romain Beaumont, Richard Vencu, Cade Gordon, Ross Wightman, Mehdi Cherti, Theo Coombes, Aarush Katta, Clayton Mullis, Mitchell Wortsman, Patrick Schramowski, Srivatsa Kundurthy, Katherine Crowson, Ludwig Schmidt, Robert Kaczmarczyk, Jenia Jitsev. (2022). \\textit{LAION-5B: An Open Large-Scale Dataset for Training Next Generation Image-Text Models}. In \\textit{Advances in Neural Information Processing Systems 35}. \\url{https://doi.org/10.52202/068431-1833}.",
+      "hallucination_assessment": {
+        "verdict": "UNLIKELY",
+        "explanation": "The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.",
+        "web_search": null
+      }
+    },
+    {
+      "source_paper_id": "local_misplaced_4",
+      "source_title": "Misplaced 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "A survey of multi objective metaheuristics applied to structural optimization",
+      "ref_authors_cited": "Gustavo R Zavala, Antonio J Nebro, Francisco Luna, Carlos A Coello Coello",
+      "ref_year_cited": 2014,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced098, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Journal of Process Control\n       actual: Structural and Multidisciplinary Optimization",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Journal of Process Control\n       actual: Structural and Multidisciplinary Optimization",
+          "ref_venue_correct": "Structural and Multidisciplinary Optimization"
+        }
+      ],
+      "original_reference": {
+        "title": "A survey of multi objective metaheuristics applied to structural optimization",
+        "authors": [
+          "Gustavo R Zavala",
+          "Antonio J Nebro",
+          "Francisco Luna",
+          "Carlos A Coello Coello"
+        ],
+        "year": 2014,
+        "journal": "Journal of Process Control",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced098",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced098, ...}",
+        "volume": "24",
+        "number": "",
+        "pages": "223-233"
+      },
+      "ref_venue_correct": "Structural and Multidisciplinary Optimization",
+      "ref_verified_url": "https://doi.org/10.1007/s00158-013-0996-4",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Gustavo R. Zavala, Antonio J. Nebro, Francisco Luna, Carlos A. Coello Coello. (2014). \"A survey of multi-objective metaheuristics applied to structural optimization\". In Structural and Multidisciplinary Optimization. https://doi.org/10.1007/s00158-013-0996-4.\n\n% Citation key for BibTeX: @article{misplaced098, ...}",
+      "ref_corrected_bibtex": "@article{misplaced098,\n  author = {Gustavo R. Zavala and Antonio J. Nebro and Francisco Luna and Carlos A. Coello Coello},\n  title = {A survey of multi-objective metaheuristics applied to structural optimization},\n  journal = {Journal of Process Control},\n  volume = {24},\n  pages = {223-233},\n  year = {2014},\n  url = {https://doi.org/10.1007/s00158-013-0996-4}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nGustavo R. Zavala, Antonio J. Nebro, Francisco Luna, Carlos A. Coello Coello. (2014). \\textit{A survey of multi-objective metaheuristics applied to structural optimization}. In \\textit{Structural and Multidisciplinary Optimization}. \\url{https://doi.org/10.1007/s00158-013-0996-4}."
+    },
+    {
+      "source_paper_id": "local_misplaced_4",
+      "source_title": "Misplaced 4",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_4.bib",
+      "ref_paper_id": null,
+      "ref_title": "Human 5’utr design and variant effect prediction from a massively parallel translation assay",
+      "ref_authors_cited": "Paul J Sample, Ban Wang, David W Reid, Vlad Presnyak, Iain J McFadyen, David R Morris, Georg Seelig",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced099, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Machine Learning Research\n       actual: Nature Biotechnology",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Machine Learning Research\n       actual: Nature Biotechnology",
+          "ref_venue_correct": "Nature Biotechnology"
+        }
+      ],
+      "original_reference": {
+        "title": "Human 5’utr design and variant effect prediction from a massively parallel translation assay",
+        "authors": [
+          "Paul J Sample",
+          "Ban Wang",
+          "David W Reid",
+          "Vlad Presnyak",
+          "Iain J McFadyen",
+          "David R Morris",
+          "Georg Seelig"
+        ],
+        "year": 2019,
+        "journal": "Proceedings of Machine Learning Research",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced099",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced099, ...}",
+        "volume": "106",
+        "number": "",
+        "pages": "359-380"
+      },
+      "ref_venue_correct": "Nature Biotechnology",
+      "ref_verified_url": "https://doi.org/10.1038/s41587-019-0164-5",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Paul J. Sample, Ban Wang, David W. Reid, Vlad Presnyak, Iain J. McFadyen, David R. Morris, Georg Seelig. (2019). \"Human 5′ UTR design and variant effect prediction from a massively parallel translation assay\". In Nature Biotechnology. https://doi.org/10.1038/s41587-019-0164-5.\n\n% Citation key for BibTeX: @article{misplaced099, ...}",
+      "ref_corrected_bibtex": "@article{misplaced099,\n  author = {Paul J. Sample and Ban Wang and David W. Reid and Vlad Presnyak and Iain J. McFadyen and David R. Morris and Georg Seelig},\n  title = {Human 5′ UTR design and variant effect prediction from a massively parallel translation assay},\n  journal = {Proceedings of Machine Learning Research},\n  volume = {106},\n  pages = {359-380},\n  year = {2019},\n  url = {https://doi.org/10.1038/s41587-019-0164-5}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nPaul J. Sample, Ban Wang, David W. Reid, Vlad Presnyak, Iain J. McFadyen, David R. Morris, Georg Seelig. (2019). \\textit{Human 5′ UTR design and variant effect prediction from a massively parallel translation assay}. In \\textit{Nature Biotechnology}. \\url{https://doi.org/10.1038/s41587-019-0164-5}."
+    }
+  ]
+}

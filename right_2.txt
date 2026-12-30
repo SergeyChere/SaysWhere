@@ -1,0 +1,151 @@
+REFERENCE VERIFICATION ERRORS
+
+PAPER: Right 2
+Paper ID: local_right_2
+URL: file:///tmp/right_2.bib
+Authors: Unknown
+Year: 2026
+--------------------------------------------------------------------------------
+REFERENCE: Large language models generate functional protein sequences across diverse families
+Type: ❌ author
+Details: Author count mismatch: 10 cited vs 12 correct:
+       cited:  Ali Madani, Ben Krause, Eric R Greene, Subu Subramanian, Benjamin P Mohr, James M Holton, Jose Luis Olmos Jr, Caiming Xiong, Zachary Z Sun, Richard Socher
+       actual: Ali Madani, Ben Krause, Eric R. Greene, Subu Subramanian, Emily P. Mohr, James M. Holton, Jose Luis Olmos, Caiming Xiong, Zachary Z. Sun, Richard Socher, James S. Fraser, Nikhil Naik
+
+RAW REFERENCE TEXT:
+@article{right044, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1038/s41587-022-01618-2
+
+CORRECTED REFERENCE (Plain Text):
+Ali Madani, Ben Krause, Eric R. Greene, Subu Subramanian, Emily P. Mohr, James M. Holton, Jose Luis Olmos, Caiming Xiong, Zachary Z. Sun, Richard Socher, James S. Fraser, Nikhil Naik. (2023). "Large language models generate functional protein sequences across diverse families". In Nature Biotechnology. https://doi.org/10.1038/s41587-022-01618-2.
+
+% Citation key for BibTeX: @article{right044, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{right044,
+  author = {Ali Madani and Ben Krause and Eric R. Greene and Subu Subramanian and Emily P. Mohr and James M. Holton and Jose Luis Olmos and Caiming Xiong and Zachary Z. Sun and Richard Socher and James S. Fraser and Nikhil Naik},
+  title = {Large language models generate functional protein sequences across diverse families},
+  journal = {Nature biotechnology},
+  volume = {41},
+  pages = {1099--1106},
+  year = {2023},
+  url = {https://doi.org/10.1038/s41587-022-01618-2}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Ali Madani, Ben Krause, Eric R. Greene, Subu Subramanian, Emily P. Mohr, James M. Holton, Jose Luis Olmos, Caiming Xiong, Zachary Z. Sun, Richard Socher, James S. Fraser, Nikhil Naik. (2023). \textit{Large language models generate functional protein sequences across diverse families}. In \textit{Nature Biotechnology}. \url{https://doi.org/10.1038/s41587-022-01618-2}.
+
+================================================================================
+REFERENCE: An automatic end to end chemical synthesis development platform powered by large language models
+Type: ❌ author
+Details: Author count mismatch: 10 cited vs 14 correct:
+       cited:  Yixiang Ruan, Chenyin Lu, Ning Xu, Yuchen He, Yixin Chen, Jian Zhang, Jun Xuan, Jianzhang Pan, Qun Fang, Hanyu Gao
+       actual: Yixiang Ruan, Chenyin Lu, Ning Xu, Yuchen He, Yixin Chen, Jian Zhang, Jun Xuan, Jianzhang Pan, Qun Fang, Hanyu Gao, Xiaodong Shen, Ning Ye, Qiang Zhang, Yiming Mo
+
+RAW REFERENCE TEXT:
+@article{right045, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1038/s41467-024-54457-x
+
+CORRECTED REFERENCE (Plain Text):
+Yixiang Ruan, Chenyin Lu, Ning Xu, Yuchen He, Yixin Chen, Jian Zhang, Jun Xuan, Jianzhang Pan, Qun Fang, Hanyu Gao, Xiaodong Shen, Ning Ye, Qiang Zhang, Yiming Mo. (2024). "An automatic end-to-end chemical synthesis development platform powered by large language models". In Nature Communications. https://doi.org/10.1038/s41467-024-54457-x.
+
+% Citation key for BibTeX: @article{right045, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{right045,
+  author = {Yixiang Ruan and Chenyin Lu and Ning Xu and Yuchen He and Yixin Chen and Jian Zhang and Jun Xuan and Jianzhang Pan and Qun Fang and Hanyu Gao and Xiaodong Shen and Ning Ye and Qiang Zhang and Yiming Mo},
+  title = {An automatic end-to-end chemical synthesis development platform powered by large language models},
+  journal = {Nature communications},
+  volume = {15},
+  pages = {10160},
+  year = {2024},
+  url = {https://doi.org/10.1038/s41467-024-54457-x}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Yixiang Ruan, Chenyin Lu, Ning Xu, Yuchen He, Yixin Chen, Jian Zhang, Jun Xuan, Jianzhang Pan, Qun Fang, Hanyu Gao, Xiaodong Shen, Ning Ye, Qiang Zhang, Yiming Mo. (2024). \textit{An automatic end-to-end chemical synthesis development platform powered by large language models}. In \textit{Nature Communications}. \url{https://doi.org/10.1038/s41467-024-54457-x}.
+
+================================================================================
+REFERENCE: Fnet Mixing tokens with fourier transforms
+Type: ⚠️ venue
+Details: Missing venue:
+       actual: Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies
+
+RAW REFERENCE TEXT:
+@inproceedings{right052, ...}
+
+VERIFIED URL:
+  https://doi.org/10.18653/v1/2022.naacl-main.319
+
+CORRECTED REFERENCE (Plain Text):
+James Lee-Thorp, Joshua Ainslie, Ilya Eckstein, Santiago Ontanon. (2022). "FNet: Mixing Tokens with Fourier Transforms". In Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies. https://doi.org/10.18653/v1/2022.naacl-main.319.
+
+% Citation key for BibTeX: @inproceedings{right052, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{right052,
+  author = {James Lee-Thorp and Joshua Ainslie and Ilya Eckstein and Santiago Ontanon},
+  title = {FNet: Mixing Tokens with Fourier Transforms},
+  booktitle = {Proceedings of the},
+  year = {2022},
+  url = {https://doi.org/10.18653/v1/2022.naacl-main.319}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+James Lee-Thorp, Joshua Ainslie, Ilya Eckstein, Santiago Ontanon. (2022). \textit{FNet: Mixing Tokens with Fourier Transforms}. In \textit{Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies}. \url{https://doi.org/10.18653/v1/2022.naacl-main.319}.
+
+================================================================================
+REFERENCE: Mm pbsa and mm gbsa computational end point methods for estimating ligand binding affinities
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{right053, ...}
+
+================================================================================
+REFERENCE: mathrmC 2 former Calibrated and complementary transformer for rgbinfrared object detection
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{right055, ...}
+
+================================================================================
+REFERENCE: Himtok Learning hierarchical mask tokens for image segmentation with large multimodal model
+Type: ❌ author
+Details: Author count mismatch: 3 cited vs 5 correct:
+       cited:  Tao Wang, Changxu Cheng, Wuyue Zhao
+       actual: Tao Wang, Changxu Cheng, Lingfeng Wang, Senda Chen, Wuyue Zhao
+
+RAW REFERENCE TEXT:
+@inproceedings{right057, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1109/iccv51701.2025.02160
+
+CORRECTED REFERENCE (Plain Text):
+Tao Wang, Changxu Cheng, Lingfeng Wang, Senda Chen, Wuyue Zhao. (2025). "HiMTok: Learning Hierarchical Mask Tokens for Image Segmentation with Large Multimodal Model". In 2025 IEEE/CVF International Conference on Computer Vision (ICCV). https://doi.org/10.1109/iccv51701.2025.02160.
+
+% Citation key for BibTeX: @inproceedings{right057, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{right057,
+  author = {Tao Wang and Changxu Cheng and Lingfeng Wang and Senda Chen and Wuyue Zhao},
+  title = {HiMTok: Learning Hierarchical Mask Tokens for Image Segmentation with Large Multimodal Model},
+  booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV},
+  year = {2025},
+  url = {https://doi.org/10.1109/iccv51701.2025.02160}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Tao Wang, Changxu Cheng, Lingfeng Wang, Senda Chen, Wuyue Zhao. (2025). \textit{HiMTok: Learning Hierarchical Mask Tokens for Image Segmentation with Large Multimodal Model}. In \textit{2025 IEEE/CVF International Conference on Computer Vision (ICCV)}. \url{https://doi.org/10.1109/iccv51701.2025.02160}.
+
+================================================================================

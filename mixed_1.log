@@ -1,0 +1,209 @@
+  █████  ██████ ██████  █████ ██  ██ ██████  █████ ██  ██ ██████ █████ 
+  ██  ██ ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██  ██
+  █████  █████  █████  ██     ██████ █████  ██     ████   █████  █████ 
+  ██ ██  ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██ ██ 
+  ██  ██ ██████ ██      █████ ██  ██ ██████  █████ ██  ██ ██████ ██  ██
+
+  academic reference verification  +  AI-text detection   v3.1.27
+
+  academic-refchecker <input> [options]   ·   add --help for the full list
+
+  Check
+    --paper       one paper — ArXiv ID, URL, PDF, .tex, .bib, or text
+    --paper-list  many papers from a newline-delimited file
+    --openreview  fetch + scan an entire OpenReview venue
+
+  AI-text detection  · opt-in, advisory — never proof of misconduct
+    local         ○ desklib DeBERTa — offline & calibrated (download in Settings)
+    llm-judge     reuse your configured LLM provider (uncalibrated)
+    external      Pangram / GPTZero / AssetFeed — key + explicit consent
+
+  Output
+    --report-file structured report — json · jsonl · csv · text
+    --output-file human-readable error list
+
+  Environment
+    python 3.13.18  ·  Linux 7.0.0-1020-azure (x86_64)
+    runtime  ○ torch/onnx   ○ transformers   ○ llm sdks
+    sources  Semantic Scholar · OpenAlex · Crossref · DBLP · ACL Anthology · arXiv · OpenReview
+
+  ────────────────────────────────────────────────────────────────────────
+
+📄 Processing: Local Document mixed_1.bib
+   Local File: mixed_1.bib
+   file:///tmp/mixed_1.bib
+2026-12-30 20:30:06,936 - INFO - Processing BibTeX file: /tmp/mixed_1.bib
+   Bibliography extraction: .bib bibliography
+2026-12-30 20:30:45,195 - WARNING - Failed to search CrossRef after 3 attempts
+[1/20] Efficiently modeling long sequences with transformer based generative adversarial imitation learning
+       Joonhyun Jeong, Geondo Park, Jayeon Yoo, Hyungsik Jung, Heesu Kim
+       NPJ Digital Medicine
+       2024
+
+      ❓ Could not verify: Efficiently modeling long sequences with transformer based generative adversarial imitation learning
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[2/20] Gluecos An evaluation benchmark for code switched nlp
+       Gang Jiang, Zhihao Ma, Liang Zhang, Jianli Chen
+       Proceedings of the National Academy of Sciences
+       2016
+
+      ❓ Could not verify: Gluecos An evaluation benchmark for code switched nlp
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[3/20] Mm algorithms for model for protein protein interaction prediction
+       Albert Qiaochu Jiang, Wenda Li, Szymon Tworkowski, Konrad Czechowski, Tomasz Odrzygóźdź, Piotr Miłoś, Yuhuai Wu, Mateja Jamnik
+       Advances in Neural Information Processing Systems
+       2023
+
+      ❓ Could not verify: Mm algorithms for model for protein protein interaction prediction
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[4/20] Coarse grained protein models and their applications
+       Aysha Akhtar
+       NeurIPS
+       2021
+
+      ❓ Could not verify: Coarse grained protein models and their applications
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[5/20] Optimization strategy for short video content electronic health record dataset
+       Ali Madani, Ben Krause, Eric R Greene, Subu Subramanian, Benjamin P Mohr, James M Holton, Jose Luis Olmos Jr, Caiming Xiong, Zachary Z Sun, Richard Socher
+       Proceedings of the National Academy of Sciences
+       2021
+
+       The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+      ❓ Could not verify: Optimization strategy for short video content electronic health record dataset
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+         Not flagged: The reference appears to cite a dataset, software release, repository, or other non-paper source. Paper-style author/title mismatch checks should not be treated as hallucination evidence for this source type.
+[6/20] Calibrating a high fidelity finite element model of a highway bridge using a multi variable sensitivity based optimisation approach
+       Yixiang Ruan, Chenyin Lu, Ning Xu, Yuchen He, Yixin Chen, Jian Zhang, Jun Xuan, Jianzhang Pan, Qun Fang, Hanyu Gao
+       Advances in neural information processing systems
+       2022
+
+      ❓ Could not verify: Calibrating a high fidelity finite element model of a highway bridge using a multi variable sensitivity based optimisation approach
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[7/20] Bert Pre training of deep bidirectional of cancer growth and immune evasion
+       Philipp Thölke, Gianni De Fabritiis
+       International Conference on Artificial Intelligence in Education (AIED
+       2020
+
+      ❓ Could not verify: Bert Pre training of deep bidirectional of cancer growth and immune evasion
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[8/20] Automated hardware logic obfuscation framework using gpt
+       Jakob Hauser, Dániel Kondor, Jenny Reddish, Majid Benam, Enrico Cioni, Federica Villa, James S Bennett, Daniel Hoyer, Pieter Francois, Peter Turchin, R. Maria del Rio-Chanona
+       IEEE Transactions on Geoscience and Remote Sensing
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1109/dcas61159.2024.10539877
+      ❌ Error: no matching authors:
+                      cited:  Jakob Hauser, Dániel Kondor, Jenny Reddish, Majid Benam, Enrico Cioni, Federica Villa, James S Bennett, Daniel Hoyer, Pieter Francois, Peter Turchin, R. Maria del Rio-Chanona
+                      actual: Banafsheh Saber Latibari, Sujan Ghimire, Muhtasim Alam Chowdhury, Najmeh Nazari, Kevin Immanuel Gubbi, Houman Homayoun, Avesta Sasan, Soheil Salehi
+      🚩 Likely hallucinated: None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.
+[9/20] Deep learning to represent subgrid machine learning in civil engineering
+       Mohammad Hassan Baig, Khurshid Ahmad, Sudeep Roy, Jalaluddin Mohammad Ashraf, Mohd Adil, Mohammad Haris Siddiqui, Saif Khan, Mohammad Amjad Kamal, Ivo Provazník, Inho Choi
+       Accounting horizons
+       2015
+
+      ❓ Could not verify: Deep learning to represent subgrid machine learning in civil engineering
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[10/20] Dear sir or madam may I introduce the GYAFC dataset Corpus benchmarks and metrics for formality style transfer
+       Clemens Isert, Kenneth Atz, José Jiménez-Luna, Gisbert Schneider
+       Proceedings of the IEEE conference on computer vision and pattern recognition, pp. 6541-6549
+       2017
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.18653/v1/n18-1012
+      ⚠️  Warning: Venue mismatch:
+                      cited:  conference on computer vision and pattern recognition
+                      actual: Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies
+      ❌ Error: no matching authors:
+                      cited:  Clemens Isert, Kenneth Atz, José Jiménez-Luna, Gisbert Schneider
+                      actual: Sudha Rao, Joel Tetreault
+[11/20] Svcca Singular vector canonical correlation analysis economics and beyond
+       Benjamin Recht, Christopher Re, Stephen Wright, Feng Niu
+       Reliability Engineering & System Safety
+       2022
+
+      ❓ Could not verify: Svcca Singular vector canonical correlation analysis economics and beyond
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[12/20] Chemspaceal an efficient active learning methodology applied to protein specific molecular generation
+       Bradley V. Weidner, Jacquelyn K. S. Nagel, H. Weber
+       International Conference on Learning Representations
+       2018
+
+      ❓ Could not verify: Chemspaceal an efficient active learning methodology applied to protein specific molecular generation
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[13/20] Large language models can support generation of standardized discharge culture of microorganisms utilizing inhibitory substrates
+       James Lee-Thorp, Joshua Ainslie, Ilya Eckstein, Santiago Ontanon
+       Ecology
+       1989
+
+      ❓ Could not verify: Large language models can support generation of standardized discharge culture of microorganisms utilizing inhibitory substrates
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[14/20] Smart water management with digital twins and multimodal transformers A predictive approach to usage and leakage detection
+       S. Genheden, U. Ryde
+       Proceedings of the 5th ACM International Conference on AI in Finance, pages 248–256
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.3390/w16233410
+      ⚠️  Warning: Venue mismatch:
+                      cited:  International Conference on AI in Finance, pages 248–256
+                      actual: Water
+      ❌ Error: no matching authors:
+                      cited:  S. Genheden, U. Ryde
+                      actual: Toqeer Ali Syed, Munir Azam Muhammad, Abdul Aziz AlShahrani, Muhammad Hammad, Muhammad Tayyab Naqash
+      🚩 Likely hallucinated: None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.
+[15/20] Language modeling for code mixing The role decisions an exploratory empirical study
+       Alessandra Toniato, Alain C Vaucher, Philippe Schwaller, Teodoro Laino
+       Journal of Computational Chemistry
+       2022
+
+      ❓ Could not verify: Language modeling for code mixing The role decisions an exploratory empirical study
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[16/20] Constructing and evaluating automated literature review systems
+       Maoxun Yuan, Xingxing Wei
+       Advances in Neural Information Processing Systems, 31
+       2018
+
+      ❓ Could not verify: Constructing and evaluating automated literature review systems
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[17/20] Estimating causal effects of treatments are zero shot reasoners
+       Matthew E Peters, Sebastian Ruder, Noah A Smith
+       Journal of Immunology
+       2017
+
+      ❓ Could not verify: Estimating causal effects of treatments are zero shot reasoners
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[18/20] Human level play in the game of diplomacy by combining language models with strategic reasoning
+       Tao Wang, Changxu Cheng, Wuyue Zhao
+       Nucleic acids research
+       2025
+
+      ❓ Could not verify: Human level play in the game of diplomacy by combining language models with strategic reasoning
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[19/20] Epigenetic inheritance of acquired traits through question answering challenge
+       David Blumenthal, Nancyanne Causino, Eric Campbell, Karen Seashore Louis
+       70:3435–3438
+       2019
+
+      ❓ Could not verify: Epigenetic inheritance of acquired traits through question answering challenge
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[20/20] Back to reality Crossing the reality gap in evolutionary robotics
+       Malte D Luecken, Fabian J Theis
+       Science
+       2000
+
+      ❓ Could not verify: Back to reality Crossing the reality gap in evolutionary robotics
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+============================================================
+📋 SUMMARY
+============================================================
+📚 Total references processed: 20
+❌ Total errors: 3
+⚠️  Total warnings: 2
+❓ Total unverified: 17
+🚩 Total likely hallucinated: 2
+🏅 Citation health: Critical — likely hallucinations present
+
+💾 Detailed results saved to: /tmp/said/mixed_1.txt

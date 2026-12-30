@@ -1,0 +1,638 @@
+REFERENCE VERIFICATION ERRORS
+
+PAPER: Misplaced 3
+Paper ID: local_misplaced_3
+URL: file:///tmp/misplaced_3.bib
+Authors: Unknown
+Year: 2026
+--------------------------------------------------------------------------------
+REFERENCE: Long short term memory
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Jama
+       actual: Neural Computation
+
+RAW REFERENCE TEXT:
+@article{misplaced060, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1162/neco.1997.9.8.1735
+
+CORRECTED REFERENCE (Plain Text):
+Sepp Hochreiter, Jürgen Schmidhuber. (1997). "Long Short-Term Memory". In Neural Computation. https://doi.org/10.1162/neco.1997.9.8.1735.
+
+% Citation key for BibTeX: @article{misplaced060, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced060,
+  author = {Sepp Hochreiter and Jürgen Schmidhuber},
+  title = {Long Short-Term Memory},
+  journal = {Jama},
+  volume = {277},
+  pages = {1224--1228},
+  year = {1997},
+  url = {https://doi.org/10.1162/neco.1997.9.8.1735}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Sepp Hochreiter, Jürgen Schmidhuber. (1997). \textit{Long Short-Term Memory}. In \textit{Neural Computation}. \url{https://doi.org/10.1162/neco.1997.9.8.1735}.
+
+================================================================================
+REFERENCE: Intelligent design and optimization system for shear wall structures based on large language models and generative artificial intelligence
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Digital Twins and Applications
+       actual: Journal of Building Engineering
+
+RAW REFERENCE TEXT:
+@article{misplaced062, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1016/j.jobe.2024.109996
+
+CORRECTED REFERENCE (Plain Text):
+Sizhong Qin, Hong Guan, Wenjie Liao, Yi Gu, Zhe Zheng, Hongjing Xue, Xinzheng Lu. (2024). "Intelligent design and optimization system for shear wall structures based on large language models and generative artificial intelligence". In Journal of Building Engineering. https://doi.org/10.1016/j.jobe.2024.109996.
+
+% Citation key for BibTeX: @article{misplaced062, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced062,
+  author = {Sizhong Qin and Hong Guan and Wenjie Liao and Yi Gu and Zhe Zheng and Hongjing Xue and Xinzheng Lu},
+  title = {Intelligent design and optimization system for shear wall structures based on large language models and generative artificial intelligence},
+  journal = {Digital Twins and Applications},
+  volume = {1},
+  pages = {131--160},
+  year = {2024},
+  url = {https://doi.org/10.1016/j.jobe.2024.109996}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Sizhong Qin, Hong Guan, Wenjie Liao, Yi Gu, Zhe Zheng, Hongjing Xue, Xinzheng Lu. (2024). \textit{Intelligent design and optimization system for shear wall structures based on large language models and generative artificial intelligence}. In \textit{Journal of Building Engineering}. \url{https://doi.org/10.1016/j.jobe.2024.109996}.
+
+================================================================================
+REFERENCE: Preprocessing free gear fault diagnosis using small datasets with deep convolutional neural network based transfer learning
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Journal of the American Chemical Society
+       actual: Access
+
+RAW REFERENCE TEXT:
+@article{misplaced063, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1109/access.2018.2837621
+
+CORRECTED REFERENCE (Plain Text):
+Pei Cao, Shengli Zhang, Jiong Tang. (2018). "Preprocessing-Free Gear Fault Diagnosis Using Small Datasets With Deep Convolutional Neural Network-Based Transfer Learning". In IEEE Access. https://doi.org/10.1109/access.2018.2837621.
+
+% Citation key for BibTeX: @article{misplaced063, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced063,
+  author = {Pei Cao and Shengli Zhang and Jiong Tang},
+  title = {Preprocessing-Free Gear Fault Diagnosis Using Small Datasets With Deep Convolutional Neural Network-Based Transfer Learning},
+  journal = {Journal of the American Chemical Society},
+  volume = {140},
+  pages = {2386-2396},
+  year = {2018},
+  url = {https://doi.org/10.1109/access.2018.2837621}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Pei Cao, Shengli Zhang, Jiong Tang. (2018). \textit{Preprocessing-Free Gear Fault Diagnosis Using Small Datasets With Deep Convolutional Neural Network-Based Transfer Learning}. In \textit{IEEE Access}. \url{https://doi.org/10.1109/access.2018.2837621}.
+
+================================================================================
+REFERENCE: The meaning and use of the area under a receiver operating characteristic roc curve
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  J. Legal Education
+       actual: Radiology
+
+RAW REFERENCE TEXT:
+@article{misplaced064, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1148/radiology.143.1.7063747
+
+CORRECTED REFERENCE (Plain Text):
+J A Hanley, B J McNeil. (1982). "The meaning and use of the area under a receiver operating characteristic (ROC) curve.". In Radiology. https://doi.org/10.1148/radiology.143.1.7063747.
+
+% Citation key for BibTeX: @article{misplaced064, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced064,
+  author = {J A Hanley and B J McNeil},
+  title = {The meaning and use of the area under a receiver operating characteristic (ROC) curve.},
+  journal = {J. Legal Education},
+  volume = {32},
+  pages = {591},
+  year = {1982},
+  url = {https://doi.org/10.1148/radiology.143.1.7063747}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+J A Hanley, B J McNeil. (1982). \textit{The meaning and use of the area under a receiver operating characteristic (ROC) curve.}. In \textit{Radiology}. \url{https://doi.org/10.1148/radiology.143.1.7063747}.
+
+================================================================================
+REFERENCE: Drone based digital twins for water quality monitoring A systematic review
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Journal of Building Engineering
+       actual: Digital Twins and Applications
+
+RAW REFERENCE TEXT:
+@article{misplaced065, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1049/dgt2.12021
+
+CORRECTED REFERENCE (Plain Text):
+Abdulmughni Hamzah, Faisal Aqlan, Sabur Baidya. (2024). "Drone‐based digital twins for water quality monitoring: A systematic review". In Digital Twins and Applications. https://doi.org/10.1049/dgt2.12021.
+
+% Citation key for BibTeX: @article{misplaced065, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced065,
+  author = {Abdulmughni Hamzah and Faisal Aqlan and Sabur Baidya},
+  title = {Drone‐based digital twins for water quality monitoring: A systematic review},
+  journal = {Journal of Building Engineering},
+  volume = {95},
+  pages = {110312},
+  year = {2024},
+  url = {https://doi.org/10.1049/dgt2.12021}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Abdulmughni Hamzah, Faisal Aqlan, Sabur Baidya. (2024). \textit{Drone‐based digital twins for water quality monitoring: A systematic review}. In \textit{Digital Twins and Applications}. \url{https://doi.org/10.1049/dgt2.12021}.
+
+================================================================================
+REFERENCE: State of the art augmented nlp transformer models for direct and single step retrosynthesis
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Neural Information Processing Systems
+       actual: Nature Communications
+
+RAW REFERENCE TEXT:
+@article{misplaced066, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1038/s41467-020-19266-y
+
+CORRECTED REFERENCE (Plain Text):
+Igor V. Tetko, Pavel Karpov, Ruud Van Deursen, Guillaume Godin. (2020). "State-of-the-art augmented NLP transformer models for direct and single-step retrosynthesis". In Nature Communications. https://doi.org/10.1038/s41467-020-19266-y.
+
+% Citation key for BibTeX: @article{misplaced066, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced066,
+  author = {Igor V. Tetko and Pavel Karpov and Ruud Van Deursen and Guillaume Godin},
+  title = {State-of-the-art augmented NLP transformer models for direct and single-step retrosynthesis},
+  journal = {Advances in Neural Information Processing Systems},
+  volume = {33},
+  pages = {1877-1901},
+  year = {2020},
+  url = {https://doi.org/10.1038/s41467-020-19266-y}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Igor V. Tetko, Pavel Karpov, Ruud Van Deursen, Guillaume Godin. (2020). \textit{State-of-the-art augmented NLP transformer models for direct and single-step retrosynthesis}. In \textit{Nature Communications}. \url{https://doi.org/10.1038/s41467-020-19266-y}.
+
+================================================================================
+REFERENCE: Financial time series forecasting using support vector machines
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Artificial Intelligence
+       actual: Neurocomputing
+
+RAW REFERENCE TEXT:
+@article{misplaced067, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1016/s0925-2312(03)00372-2
+
+CORRECTED REFERENCE (Plain Text):
+Kyoung-jae Kim. (2003). "Financial time series forecasting using support vector machines". In Neurocomputing. https://doi.org/10.1016/s0925-2312(03)00372-2.
+
+% Citation key for BibTeX: @article{misplaced067, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced067,
+  author = {Kyoung-jae Kim},
+  title = {Financial time series forecasting using support vector machines},
+  journal = {Artificial Intelligence},
+  volume = {150},
+  pages = {1-2},
+  year = {2003},
+  url = {https://doi.org/10.1016/s0925-2312(03)00372-2}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Kyoung-jae Kim. (2003). \textit{Financial time series forecasting using support vector machines}. In \textit{Neurocomputing}. \url{https://doi.org/10.1016/s0925-2312(03)00372-2}.
+
+================================================================================
+REFERENCE: Dffndds prediction of synergistic drug combinations with dual feature fusion networks
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Neural Information Processing Systems
+       actual: Journal of Cheminformatics
+
+RAW REFERENCE TEXT:
+@article{misplaced068, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1186/s13321-023-00690-3
+
+CORRECTED REFERENCE (Plain Text):
+Mengdie Xu, Xinwei Zhao, Jingyu Wang, Wei Feng, Naifeng Wen, Chunyu Wang, Junjie Wang, Yun Liu, Lingling Zhao. (2023). "DFFNDDS: prediction of synergistic drug combinations with dual feature fusion networks". In Journal of Cheminformatics. https://doi.org/10.1186/s13321-023-00690-3.
+
+% Citation key for BibTeX: @article{misplaced068, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced068,
+  author = {Mengdie Xu and Xinwei Zhao and Jingyu Wang and Wei Feng and Naifeng Wen and Chunyu Wang and Junjie Wang and Yun Liu and Lingling Zhao},
+  title = {DFFNDDS: prediction of synergistic drug combinations with dual feature fusion networks},
+  journal = {Advances in Neural Information Processing Systems},
+  volume = {36},
+  pages = {77379--77415},
+  year = {2023},
+  url = {https://doi.org/10.1186/s13321-023-00690-3}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Mengdie Xu, Xinwei Zhao, Jingyu Wang, Wei Feng, Naifeng Wen, Chunyu Wang, Junjie Wang, Yun Liu, Lingling Zhao. (2023). \textit{DFFNDDS: prediction of synergistic drug combinations with dual feature fusion networks}. In \textit{Journal of Cheminformatics}. \url{https://doi.org/10.1186/s13321-023-00690-3}.
+
+================================================================================
+REFERENCE: Colorectal cancer current imaging methods and future perspectives for the diagnosis staging and therapeutic response evaluation
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  National Academy of Sciences
+       actual: World Journal of Gastroenterology
+
+RAW REFERENCE TEXT:
+@article{misplaced069, ...}
+
+VERIFIED URL:
+  https://doi.org/10.3748/wjg.v19.i46.8502
+
+CORRECTED REFERENCE (Plain Text):
+Maka Kekelidze. (2013). "Colorectal cancer: Current imaging methods and future perspectives for the diagnosis, staging and therapeutic response evaluation". In World Journal of Gastroenterology. https://doi.org/10.3748/wjg.v19.i46.8502.
+
+% Citation key for BibTeX: @article{misplaced069, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced069,
+  author = {Maka Kekelidze},
+  title = {Colorectal cancer: Current imaging methods and future perspectives for the diagnosis, staging and therapeutic response evaluation},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume = {110},
+  pages = {19872--19877},
+  year = {2013},
+  url = {https://doi.org/10.3748/wjg.v19.i46.8502}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Maka Kekelidze. (2013). \textit{Colorectal cancer: Current imaging methods and future perspectives for the diagnosis, staging and therapeutic response evaluation}. In \textit{World Journal of Gastroenterology}. \url{https://doi.org/10.3748/wjg.v19.i46.8502}.
+
+================================================================================
+REFERENCE: Distributed model predictive control of nonlinear process systems
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Journal of computational chemistry
+       actual: AIChE Journal
+
+RAW REFERENCE TEXT:
+@article{misplaced070, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1002/aic.11801
+
+CORRECTED REFERENCE (Plain Text):
+Jinfeng Liu, David Muñoz de la Peña, Panagiotis D. Christofides. (2009). "Distributed model predictive control of nonlinear process systems". In AIChE Journal. https://doi.org/10.1002/aic.11801.
+
+% Citation key for BibTeX: @article{misplaced070, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced070,
+  author = {Jinfeng Liu and David Muñoz de la Peña and Panagiotis D. Christofides},
+  title = {Distributed model predictive control of nonlinear process systems},
+  journal = {Journal of computational chemistry},
+  volume = {30},
+  pages = {2785--2791},
+  year = {2009},
+  url = {https://doi.org/10.1002/aic.11801}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Jinfeng Liu, David Muñoz de la Peña, Panagiotis D. Christofides. (2009). \textit{Distributed model predictive control of nonlinear process systems}. In \textit{AIChE Journal}. \url{https://doi.org/10.1002/aic.11801}.
+
+================================================================================
+REFERENCE: Markov state models From an art to a science
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Nature Photonics
+       actual: Journal of the American Chemical Society
+
+RAW REFERENCE TEXT:
+@article{misplaced071, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1021/jacs.7b12191
+
+CORRECTED REFERENCE (Plain Text):
+Brooke E. Husic, Vijay S. Pande. (2018). "Markov State Models: From an Art to a Science". In Journal of the American Chemical Society. https://doi.org/10.1021/jacs.7b12191.
+
+% Citation key for BibTeX: @article{misplaced071, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced071,
+  author = {Brooke E. Husic and Vijay S. Pande},
+  title = {Markov State Models: From an Art to a Science},
+  journal = {Nature Photonics},
+  volume = {12},
+  pages = {659--670},
+  year = {2018},
+  url = {https://doi.org/10.1021/jacs.7b12191}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Brooke E. Husic, Vijay S. Pande. (2018). \textit{Markov State Models: From an Art to a Science}. In \textit{Journal of the American Chemical Society}. \url{https://doi.org/10.1021/jacs.7b12191}.
+
+================================================================================
+REFERENCE: Artificial neural networks in accounting and finance modeling issues
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  IEEE
+       actual: International Journal of Intelligent Systems in Accounting, Finance &amp; Management
+
+RAW REFERENCE TEXT:
+@article{misplaced072, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1002/1099-1174(200006)9:2<119::aid-isaf182>3.0.co;2-y
+
+CORRECTED REFERENCE (Plain Text):
+James R. Coakley, Carol E. Brown. (2000). "Artificial neural networks in accounting and finance: modeling issues". In International Journal of Intelligent Systems in Accounting, Finance &amp; Management. https://doi.org/10.1002/1099-1174(200006)9:2<119::aid-isaf182>3.0.co;2-y.
+
+% Citation key for BibTeX: @article{misplaced072, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced072,
+  author = {James R. Coakley and Carol E. Brown},
+  title = {Artificial neural networks in accounting and finance: modeling issues},
+  journal = {Proceedings of the IEEE},
+  volume = {88},
+  pages = {1270--1278},
+  year = {2000},
+  url = {https://doi.org/10.1002/1099-1174(200006)9:2<119::aid-isaf182>3.0.co;2-y}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+James R. Coakley, Carol E. Brown. (2000). \textit{Artificial neural networks in accounting and finance: modeling issues}. In \textit{International Journal of Intelligent Systems in Accounting, Finance &amp; Management}. \url{https://doi.org/10.1002/1099-1174(200006)9:2<119::aid-isaf182>3.0.co;2-y}.
+
+================================================================================
+REFERENCE: Next generation computational genetic analysis multiple complement alleles control survival after candida albicans infection
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Mathematical Programming
+       actual: Infection and Immunity
+
+RAW REFERENCE TEXT:
+@article{misplaced073, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1128/iai.05666-11
+
+CORRECTED REFERENCE (Plain Text):
+Gary Peltz, Aimee K. Zaas, Ming Zheng, Norma V. Solis, Mason X. Zhang, Hong-Hsing Liu, Yajing Hu, Gayle M. Boxx, Quynh T. Phan, David Dill, Scott G. Filler. (2011). "Next-Generation Computational Genetic Analysis: Multiple Complement Alleles Control Survival after Candida albicans Infection". In Infection and Immunity. https://doi.org/10.1128/iai.05666-11.
+
+% Citation key for BibTeX: @article{misplaced073, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced073,
+  author = {Gary Peltz and Aimee K. Zaas and Ming Zheng and Norma V. Solis and Mason X. Zhang and Hong-Hsing Liu and Yajing Hu and Gayle M. Boxx and Quynh T. Phan and David Dill and Scott G. Filler},
+  title = {Next-Generation Computational Genetic Analysis: Multiple Complement Alleles Control Survival after Candida albicans Infection},
+  journal = {Mathematical Programming},
+  volume = {127},
+  pages = {203-244},
+  year = {2011},
+  url = {https://doi.org/10.1128/iai.05666-11}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Gary Peltz, Aimee K. Zaas, Ming Zheng, Norma V. Solis, Mason X. Zhang, Hong-Hsing Liu, Yajing Hu, Gayle M. Boxx, Quynh T. Phan, David Dill, Scott G. Filler. (2011). \textit{Next-Generation Computational Genetic Analysis: Multiple Complement Alleles Control Survival after Candida albicans Infection}. In \textit{Infection and Immunity}. \url{https://doi.org/10.1128/iai.05666-11}.
+
+================================================================================
+REFERENCE: Osteoinductive hydroxyapatite coated titanium implants
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Annual Reviews in Control
+       actual: Biomaterials
+
+RAW REFERENCE TEXT:
+@article{misplaced074, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1016/j.biomaterials.2012.01.050
+
+CORRECTED REFERENCE (Plain Text):
+Ugo Ripamonti, Laura C. Roden, Louise F. Renton. (2012). "Osteoinductive hydroxyapatite-coated titanium implants". In Biomaterials. https://doi.org/10.1016/j.biomaterials.2012.01.050.
+
+% Citation key for BibTeX: @article{misplaced074, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced074,
+  author = {Ugo Ripamonti and Laura C. Roden and Louise F. Renton},
+  title = {Osteoinductive hydroxyapatite-coated titanium implants},
+  journal = {Annual Reviews in Control},
+  volume = {36},
+  pages = {220-234},
+  year = {2012},
+  url = {https://doi.org/10.1016/j.biomaterials.2012.01.050}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Ugo Ripamonti, Laura C. Roden, Louise F. Renton. (2012). \textit{Osteoinductive hydroxyapatite-coated titanium implants}. In \textit{Biomaterials}. \url{https://doi.org/10.1016/j.biomaterials.2012.01.050}.
+
+================================================================================
+REFERENCE: Retrosynthetic reaction prediction using neural sequence to sequence models
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Chem. Sci
+       actual: ACS Central Science
+
+RAW REFERENCE TEXT:
+@article{misplaced075, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1021/acscentsci.7b00303
+
+CORRECTED REFERENCE (Plain Text):
+Bowen Liu, Bharath Ramsundar, Prasad Kawthekar, Jade Shi, Joseph Gomes, Quang Luu Nguyen, Stephen Ho, Jack Sloane, Paul Wender, Vijay Pande. (2017). "Retrosynthetic Reaction Prediction Using Neural Sequence-to-Sequence Models". In ACS Central Science. https://doi.org/10.1021/acscentsci.7b00303.
+
+% Citation key for BibTeX: @article{misplaced075, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced075,
+  author = {Bowen Liu and Bharath Ramsundar and Prasad Kawthekar and Jade Shi and Joseph Gomes and Quang Luu Nguyen and Stephen Ho and Jack Sloane and Paul Wender and Vijay Pande},
+  title = {Retrosynthetic Reaction Prediction Using Neural Sequence-to-Sequence Models},
+  journal = {Chem. Sci},
+  volume = {8},
+  pages = {3192-3203},
+  year = {2017},
+  url = {https://doi.org/10.1021/acscentsci.7b00303}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Bowen Liu, Bharath Ramsundar, Prasad Kawthekar, Jade Shi, Joseph Gomes, Quang Luu Nguyen, Stephen Ho, Jack Sloane, Paul Wender, Vijay Pande. (2017). \textit{Retrosynthetic Reaction Prediction Using Neural Sequence-to-Sequence Models}. In \textit{ACS Central Science}. \url{https://doi.org/10.1021/acscentsci.7b00303}.
+
+================================================================================
+REFERENCE: Poet A generative model of protein families as sequences of sequences
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Procedia Computer Science
+       actual: Neural Information Processing Systems 36
+
+RAW REFERENCE TEXT:
+@article{misplaced076, ...}
+
+VERIFIED URL:
+  https://doi.org/10.52202/075280-3384
+
+CORRECTED REFERENCE (Plain Text):
+Timothy Truong Jr, Tristan Bepler. (2023). "PoET: A generative model of protein families as sequences-of-sequences". In Advances in Neural Information Processing Systems 36. https://doi.org/10.52202/075280-3384.
+
+% Citation key for BibTeX: @article{misplaced076, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced076,
+  author = {Timothy Truong Jr and Tristan Bepler},
+  title = {PoET: A generative model of protein families as sequences-of-sequences},
+  journal = {Procedia Computer Science},
+  volume = {220},
+  pages = {576-583},
+  year = {2023},
+  url = {https://doi.org/10.52202/075280-3384}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Timothy Truong Jr, Tristan Bepler. (2023). \textit{PoET: A generative model of protein families as sequences-of-sequences}. In \textit{Advances in Neural Information Processing Systems 36}. \url{https://doi.org/10.52202/075280-3384}.
+
+================================================================================
+REFERENCE: Inverse design in nanophotonics
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  National Academy of Sciences
+       actual: Nature Photonics
+
+RAW REFERENCE TEXT:
+@article{misplaced077, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1038/s41566-018-0246-9
+
+CORRECTED REFERENCE (Plain Text):
+Sean Molesky, Zin Lin, Alexander Y. Piggott, Weiliang Jin, Jelena Vucković, Alejandro W. Rodriguez. (2018). "Inverse design in nanophotonics". In Nature Photonics. https://doi.org/10.1038/s41566-018-0246-9.
+
+% Citation key for BibTeX: @article{misplaced077, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced077,
+  author = {Sean Molesky and Zin Lin and Alexander Y. Piggott and Weiliang Jin and Jelena Vucković and Alejandro W. Rodriguez},
+  title = {Inverse design in nanophotonics},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume = {115},
+  pages = {9684-9689},
+  year = {2018},
+  url = {https://doi.org/10.1038/s41566-018-0246-9}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Sean Molesky, Zin Lin, Alexander Y. Piggott, Weiliang Jin, Jelena Vucković, Alejandro W. Rodriguez. (2018). \textit{Inverse design in nanophotonics}. In \textit{Nature Photonics}. \url{https://doi.org/10.1038/s41566-018-0246-9}.
+
+================================================================================
+REFERENCE: A model of legal reasoning with cases incorporating theories and values
+Type: ⚠️ venue
+Details: Venue mismatch:
+       cited:  Computational linguistics
+       actual: Artificial Intelligence
+
+RAW REFERENCE TEXT:
+@article{misplaced078, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1016/s0004-3702(03)00108-5
+
+CORRECTED REFERENCE (Plain Text):
+Trevor Bench-Capon, Giovanni Sartor. (2003). "A model of legal reasoning with cases incorporating theories and values". In Artificial Intelligence. https://doi.org/10.1016/s0004-3702(03)00108-5.
+
+% Citation key for BibTeX: @article{misplaced078, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced078,
+  author = {Trevor Bench-Capon and Giovanni Sartor},
+  title = {A model of legal reasoning with cases incorporating theories and values},
+  journal = {Computational linguistics},
+  volume = {29},
+  pages = {333--347},
+  year = {2003},
+  url = {https://doi.org/10.1016/s0004-3702(03)00108-5}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Trevor Bench-Capon, Giovanni Sartor. (2003). \textit{A model of legal reasoning with cases incorporating theories and values}. In \textit{Artificial Intelligence}. \url{https://doi.org/10.1016/s0004-3702(03)00108-5}.
+
+================================================================================
+REFERENCE: Training language models to follow instructions with human feedback
+Type: ❌ multiple
+Details: - Venue mismatch:
+       cited:  Transactions of the Association for Computational Linguistics
+       actual: Neural Information Processing Systems 35
+- Author count mismatch: 10 cited vs 20 correct:
+       cited:  Long Ouyang, Jeff Wu, Xu Jiang, Diogo Almeida, Carroll Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray
+       actual: Long Ouyang, Jeffrey Wu, Xu Jiang, Diogo Almeida, Carroll Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, John Schulman, Jacob Hilton, Fraser Kelton, Luke Miller, Maddie Simens, Amanda Askell, Peter Welinder, Paul Christiano, Jan Leike, Ryan Lowe
+
+RAW REFERENCE TEXT:
+@article{misplaced079, ...}
+
+VERIFIED URL:
+  https://doi.org/10.52202/068431-2011
+
+CORRECTED REFERENCE (Plain Text):
+Long Ouyang, Jeffrey Wu, Xu Jiang, Diogo Almeida, Carroll Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, John Schulman, Jacob Hilton, Fraser Kelton, Luke Miller, Maddie Simens, Amanda Askell, Peter Welinder, Paul Christiano, Jan Leike, Ryan Lowe. (2022). "Training Language Models to Follow Instructions with Human Feedback". In Advances in Neural Information Processing Systems 35. https://doi.org/10.52202/068431-2011.
+
+% Citation key for BibTeX: @article{misplaced079, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{misplaced079,
+  author = {Long Ouyang and Jeffrey Wu and Xu Jiang and Diogo Almeida and Carroll Wainwright and Pamela Mishkin and Chong Zhang and Sandhini Agarwal and Katarina Slama and Alex Ray and John Schulman and Jacob Hilton and Fraser Kelton and Luke Miller and Maddie Simens and Amanda Askell and Peter Welinder and Paul Christiano and Jan Leike and Ryan Lowe},
+  title = {Training Language Models to Follow Instructions with Human Feedback},
+  journal = {Transactions of the Association for Computational Linguistics},
+  volume = {10},
+  pages = {291-306},
+  year = {2022},
+  url = {https://doi.org/10.52202/068431-2011}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Long Ouyang, Jeffrey Wu, Xu Jiang, Diogo Almeida, Carroll Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, John Schulman, Jacob Hilton, Fraser Kelton, Luke Miller, Maddie Simens, Amanda Askell, Peter Welinder, Paul Christiano, Jan Leike, Ryan Lowe. (2022). \textit{Training Language Models to Follow Instructions with Human Feedback}. In \textit{Advances in Neural Information Processing Systems 35}. \url{https://doi.org/10.52202/068431-2011}.
+
+================================================================================

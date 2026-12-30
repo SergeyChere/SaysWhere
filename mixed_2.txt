@@ -1,0 +1,276 @@
+REFERENCE VERIFICATION ERRORS
+
+PAPER: Mixed 2
+Paper ID: local_mixed_2
+URL: file:///tmp/mixed_2.bib
+Authors: Unknown
+Year: 2026
+--------------------------------------------------------------------------------
+REFERENCE: The seven sins of memory Insights through the incomplete interactome
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed040, ...}
+
+================================================================================
+REFERENCE: Bindgpt A scalable framework for 3d molecular design via language modeling and reinforcement learning
+Type: ❌ multiple
+Details: - Venue mismatch:
+       cited:  International Conference on Multimedia
+       actual: Conference on Artificial Intelligence
+- no matching authors:
+       cited:  John Dagdelen, Alexander Dunn, Sanghoon Lee, Nicholas Walker, Andrew S Rosen, Gerbrand Ceder, Kristin A Persson, Anubhav Jain
+       actual: Artem Zholus, Maksim Kuznetsov, Roman Schutski, Rim Shayakhmetov, Daniil Polykovskiy, Sarath Chandar, Alex Zhavoronkov
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed041, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1609/aaai.v39i24.34804
+
+CORRECTED REFERENCE (Plain Text):
+Artem Zholus, Maksim Kuznetsov, Roman Schutski, Rim Shayakhmetov, Daniil Polykovskiy, Sarath Chandar, Alex Zhavoronkov. (2025). "BindGPT: A Scalable Framework for 3D Molecular Design via Language Modeling and Reinforcement Learning". In Proceedings of the AAAI Conference on Artificial Intelligence. https://doi.org/10.1609/aaai.v39i24.34804.
+
+% Citation key for BibTeX: @inproceedings{mixed041, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{mixed041,
+  author = {Artem Zholus and Maksim Kuznetsov and Roman Schutski and Rim Shayakhmetov and Daniil Polykovskiy and Sarath Chandar and Alex Zhavoronkov},
+  title = {BindGPT: A Scalable Framework for 3D Molecular Design via Language Modeling and Reinforcement Learning},
+  booktitle = {Proceedings of the 33rd ACM International Conference on Multimedia},
+  year = {2025},
+  url = {https://doi.org/10.1609/aaai.v39i24.34804}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Artem Zholus, Maksim Kuznetsov, Roman Schutski, Rim Shayakhmetov, Daniil Polykovskiy, Sarath Chandar, Alex Zhavoronkov. (2025). \textit{BindGPT: A Scalable Framework for 3D Molecular Design via Language Modeling and Reinforcement Learning}. In \textit{Proceedings of the AAAI Conference on Artificial Intelligence}. \url{https://doi.org/10.1609/aaai.v39i24.34804}.
+
+================================================================================
+REFERENCE: Autodock4 and autodocktools4 Automated docking media engagement in cross platform content creation through generative ai
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed; official proceedings: USENIX proceedings check failed: USENIX program contains no paper links
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed042, ...}
+
+================================================================================
+REFERENCE: Nlm chem a new resource for chemical entity recognition in pubmed full text literature
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed043, ...}
+
+================================================================================
+REFERENCE: Nucleotide transformer building and evaluating robust performance measures for classification tasks
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed044, ...}
+
+================================================================================
+REFERENCE: Transformer xl Attentive language models beyond a fixed length context
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed045, ...}
+
+================================================================================
+REFERENCE: Non transferable learning A new approach for through stochastic differential equations
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed046, ...}
+
+================================================================================
+REFERENCE: On model selection consistency of lasso
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed047, ...}
+
+================================================================================
+REFERENCE: Co writing screenplays and theatre scripts with with human feedback
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed048, ...}
+
+================================================================================
+REFERENCE: Datacomp lm In search of the next generation of training sets for language models
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed049, ...}
+
+================================================================================
+REFERENCE: Integrating protein language models and automatic with deep learning based sequence model
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed050, ...}
+
+================================================================================
+REFERENCE: Chemprot a disease chemical biology database
+Type: ❌ multiple
+Details: - Venue mismatch:
+       cited:  Journal of Physical Chemistry C
+       actual: Nucleic Acids Research
+- no matching authors:
+       cited:  Kevin R Moon, David van Dijk, Zheng Wang, Scott Gigante, Daniel B Burkhardt, Wouter S Chen, Antonia van den Elzen, Matthew J Hirn, Ronald R Coifman, Natalia B Ivanova, Guy Wolf, Smita Krishnaswamy
+       actual: O. Taboureau, S. K. Nielsen, K. Audouze, N. Weinhold, D. Edsgard, F. S. Roque, I. Kouskoumvekaki, A. Bora, R. Curpan, T. S. Jensen, S. Brunak, T. I. Oprea
+
+RAW REFERENCE TEXT:
+@article{mixed051, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1093/nar/gkq906
+
+CORRECTED REFERENCE (Plain Text):
+O. Taboureau, S. K. Nielsen, K. Audouze, N. Weinhold, D. Edsgard, F. S. Roque, I. Kouskoumvekaki, A. Bora, R. Curpan, T. S. Jensen, S. Brunak, T. I. Oprea. (2011). "ChemProt: a disease chemical biology database". In Nucleic Acids Research. https://doi.org/10.1093/nar/gkq906.
+
+% Citation key for BibTeX: @article{mixed051, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{mixed051,
+  author = {O. Taboureau and S. K. Nielsen and K. Audouze and N. Weinhold and D. Edsgard and F. S. Roque and I. Kouskoumvekaki and A. Bora and R. Curpan and T. S. Jensen and S. Brunak and T. I. Oprea},
+  title = {ChemProt: a disease chemical biology database},
+  journal = {The Journal of Physical Chemistry C},
+  volume = {115},
+  pages = {16200--16210},
+  year = {2011},
+  url = {https://doi.org/10.1093/nar/gkq906}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+O. Taboureau, S. K. Nielsen, K. Audouze, N. Weinhold, D. Edsgard, F. S. Roque, I. Kouskoumvekaki, A. Bora, R. Curpan, T. S. Jensen, S. Brunak, T. I. Oprea. (2011). \textit{ChemProt: a disease chemical biology database}. In \textit{Nucleic Acids Research}. \url{https://doi.org/10.1093/nar/gkq906}.
+
+================================================================================
+REFERENCE: Statistical ranking and to interpreting model predictions
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed052, ...}
+
+================================================================================
+REFERENCE: Glue A multi task benchmark and analysis platform for natural language understanding
+Type: ❓ unverified
+Details: Paper not found on OpenReview
+
+RAW REFERENCE TEXT:
+@article{mixed053, ...}
+
+VERIFIED URL:
+  https://openreview.net/forum?id=rJ4km2R5t7
+
+================================================================================
+REFERENCE: The lambada dataset Word prediction for sparsely corrupted signals
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed054, ...}
+
+================================================================================
+REFERENCE: Mg verilog Multi grained dataset towards enhanced llm assisted verilog generation
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed055, ...}
+
+================================================================================
+REFERENCE: Deep learning structure elucidation from via the elastic net
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, OpenReview, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed056, ...}
+
+================================================================================
+REFERENCE: Bartsmiles Generative masked language models for molecular representations
+Type: ❌ author
+Details: no matching authors:
+       cited:  Alistair EW Johnson, Tom J Pollard, Lu Shen, Li-wei H Lehman, Mengling Feng, Mohammad Ghassemi, Benjamin Moody, Peter Szolovits, Leo Anthony Celi, Roger G Mark
+       actual: Gayane Chilingaryan, Hovhannes Tamoyan, Ani Tevosyan, Nelly Babayan, Lusine Khondkaryan, Karen Hambardzumyan, Zaven Navoyan, Hrant Khachatrian, Armen Aghajanyan
+
+RAW REFERENCE TEXT:
+@article{mixed057, ...}
+
+VERIFIED URL:
+  https://arxiv.org/abs/2211.16349
+
+CORRECTED REFERENCE (Plain Text):
+Gayane Chilingaryan, Hovhannes Tamoyan, Ani Tevosyan, Nelly Babayan, Lusine Khondkaryan, Karen Hambardzumyan, Zaven Navoyan, Hrant Khachatrian, Armen Aghajanyan. (2022). "BARTSmiles: Generative Masked Language Models for Molecular Representations". In arXiv. https://arxiv.org/abs/2211.16349.
+
+% Citation key for BibTeX: @article{mixed057, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{mixed057,
+  author = {Gayane Chilingaryan and Hovhannes Tamoyan and Ani Tevosyan and Nelly Babayan and Lusine Khondkaryan and Karen Hambardzumyan and Zaven Navoyan and Hrant Khachatrian and Armen Aghajanyan},
+  title = {BARTSmiles: Generative Masked Language Models for Molecular Representations},
+  journal = {Journal of chemical information and modeling},
+  volume = {62},
+  pages = {1207--1213},
+  year = {2022},
+  url = {https://arxiv.org/abs/2211.16349}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Gayane Chilingaryan, Hovhannes Tamoyan, Ani Tevosyan, Nelly Babayan, Lusine Khondkaryan, Karen Hambardzumyan, Zaven Navoyan, Hrant Khachatrian, Armen Aghajanyan. (2022). \textit{BARTSmiles: Generative Masked Language Models for Molecular Representations}. In \textit{arXiv}. \url{https://arxiv.org/abs/2211.16349}.
+
+================================================================================
+REFERENCE: Ehrshot An ehr benchmark for response of circumboreal forest productivity to climate change
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{mixed058, ...}
+
+================================================================================
+REFERENCE: Big data finance and financial markets
+Type: ❌ multiple
+Details: - Venue mismatch:
+       cited:  Neural Information Processing Systems, 30
+       actual: Computational Social Sciences
+- no matching authors:
+       cited:  Itay Hubara, Yury Nahshan, Yair Hanani, Ron Banner, Daniel Soudry
+       actual: Dehua Shen, Shu-Heng Chen
+
+RAW REFERENCE TEXT:
+@inproceedings{mixed059, ...}
+
+VERIFIED URL:
+  https://doi.org/10.1007/978-3-319-95465-3_12
+
+CORRECTED REFERENCE (Plain Text):
+Dehua Shen, Shu-Heng Chen. (2018). "Big Data Finance and Financial Markets". In Computational Social Sciences. https://doi.org/10.1007/978-3-319-95465-3_12.
+
+% Citation key for BibTeX: @inproceedings{mixed059, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{mixed059,
+  author = {Dehua Shen and Shu-Heng Chen},
+  title = {Big Data Finance and Financial Markets},
+  booktitle = {Advances in Neural Information Processing Systems, 30},
+  year = {2018},
+  url = {https://doi.org/10.1007/978-3-319-95465-3_12}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Dehua Shen, Shu-Heng Chen. (2018). \textit{Big Data Finance and Financial Markets}. In \textit{Computational Social Sciences}. \url{https://doi.org/10.1007/978-3-319-95465-3_12}.
+
+================================================================================

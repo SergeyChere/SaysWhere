@@ -1,0 +1,1000 @@
+{
+  "generated_at": "2026-12-30T20:16:06.214685Z",
+  "summary": {
+    "total_papers_processed": 1,
+    "total_references_processed": 20,
+    "total_errors_found": 3,
+    "total_warnings_found": 16,
+    "total_info_found": 0,
+    "total_unverified_refs": 2,
+    "records_written": 20,
+    "papers_with_records": 1,
+    "flagged_records": 1,
+    "flagged_papers": 1
+  },
+  "papers": [
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "total_records": 20,
+      "flagged_records": 1,
+      "max_flag_level": "high",
+      "error_type_counts": {
+        "venue": 15,
+        "author": 2,
+        "unverified": 2,
+        "multiple": 1
+      },
+      "reason_counts": {
+        "author_mismatch": 1
+      },
+      "has_flagged_records": true
+    }
+  ],
+  "records": [
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "The ecological risks and benefits of genetically engineered plants",
+      "ref_authors_cited": "Laressa L Wolfenbarger, Paul R Phifer",
+      "ref_year_cited": 2000,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced020, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Intelligent Systems in Accounting, Finance & Management\n       actual: Science",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Intelligent Systems in Accounting, Finance & Management\n       actual: Science",
+          "ref_venue_correct": "Science"
+        }
+      ],
+      "original_reference": {
+        "title": "The ecological risks and benefits of genetically engineered plants",
+        "authors": [
+          "Laressa L Wolfenbarger",
+          "Paul R Phifer"
+        ],
+        "year": 2000,
+        "journal": "Intelligent Systems in Accounting, Finance & Management",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced020",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced020, ...}",
+        "volume": "9",
+        "number": "",
+        "pages": "119--144"
+      },
+      "ref_venue_correct": "Science",
+      "ref_verified_url": "https://doi.org/10.1126/science.290.5499.2088",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "L. L. Wolfenbarger, P. R. Phifer. (2000). \"The Ecological Risks and Benefits of Genetically Engineered Plants\". In Science. https://doi.org/10.1126/science.290.5499.2088.\n\n% Citation key for BibTeX: @article{misplaced020, ...}",
+      "ref_corrected_bibtex": "@article{misplaced020,\n  author = {L. L. Wolfenbarger and P. R. Phifer},\n  title = {The Ecological Risks and Benefits of Genetically Engineered Plants},\n  journal = {Intelligent Systems in Accounting, Finance & Management},\n  volume = {9},\n  pages = {119--144},\n  year = {2000},\n  url = {https://doi.org/10.1126/science.290.5499.2088}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nL. L. Wolfenbarger, P. R. Phifer. (2000). \\textit{The Ecological Risks and Benefits of Genetically Engineered Plants}. In \\textit{Science}. \\url{https://doi.org/10.1126/science.290.5499.2088}."
+    },
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Machine learning in predictive maintenance towards sustainable smart manufacturing in industry 4 0",
+      "ref_authors_cited": "Zeki Murat Çınar, Abubakar Abdussalam Nuhu, Qasim Zeeshan, Orhan Korhan, Mohammed Asmael, Babak Safaei",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced021, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Transactions of the Association for Computational Linguistics\n       actual: Sustainability",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Transactions of the Association for Computational Linguistics\n       actual: Sustainability",
+          "ref_venue_correct": "Sustainability"
+        }
+      ],
+      "original_reference": {
+        "title": "Machine learning in predictive maintenance towards sustainable smart manufacturing in industry 4 0",
+        "authors": [
+          "Zeki Murat Çınar",
+          "Abubakar Abdussalam Nuhu",
+          "Qasim Zeeshan",
+          "Orhan Korhan",
+          "Mohammed Asmael",
+          "Babak Safaei"
+        ],
+        "year": 2020,
+        "journal": "Transactions of the Association for Computational Linguistics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced021",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced021, ...}",
+        "volume": "8",
+        "number": "",
+        "pages": "842-866"
+      },
+      "ref_venue_correct": "Sustainability",
+      "ref_verified_url": "https://doi.org/10.3390/su12198211",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Zeki Murat Çınar, Abubakar Abdussalam Nuhu, Qasim Zeeshan, Orhan Korhan, Mohammed Asmael, Babak Safaei. (2020). \"Machine Learning in Predictive Maintenance towards Sustainable Smart Manufacturing in Industry 4.0\". In Sustainability. https://doi.org/10.3390/su12198211.\n\n% Citation key for BibTeX: @article{misplaced021, ...}",
+      "ref_corrected_bibtex": "@article{misplaced021,\n  author = {Zeki Murat Çınar and Abubakar Abdussalam Nuhu and Qasim Zeeshan and Orhan Korhan and Mohammed Asmael and Babak Safaei},\n  title = {Machine Learning in Predictive Maintenance towards Sustainable Smart Manufacturing in Industry 4.0},\n  journal = {Transactions of the Association for Computational Linguistics},\n  volume = {8},\n  pages = {842-866},\n  year = {2020},\n  url = {https://doi.org/10.3390/su12198211}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nZeki Murat Çınar, Abubakar Abdussalam Nuhu, Qasim Zeeshan, Orhan Korhan, Mohammed Asmael, Babak Safaei. (2020). \\textit{Machine Learning in Predictive Maintenance towards Sustainable Smart Manufacturing in Industry 4.0}. In \\textit{Sustainability}. \\url{https://doi.org/10.3390/su12198211}."
+    },
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Control of nonlinear distributed process systems Recent developments and challenges",
+      "ref_authors_cited": "Panagiotis D Christofides",
+      "ref_year_cited": 2001,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced022, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Managerial auditing journal\n       actual: AIChE Journal",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Managerial auditing journal\n       actual: AIChE Journal",
+          "ref_venue_correct": "AIChE Journal"
+        }
+      ],
+      "original_reference": {
+        "title": "Control of nonlinear distributed process systems Recent developments and challenges",
+        "authors": [
+          "Panagiotis D Christofides"
+        ],
+        "year": 2001,
+        "journal": "Managerial auditing journal",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced022",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced022, ...}",
+        "volume": "16",
+        "number": "",
+        "pages": "443--450"
+      },
+      "ref_venue_correct": "AIChE Journal",
+      "ref_verified_url": "https://doi.org/10.1002/aic.690470302",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Panagiotis D. Christofides. (2001). \"Control of nonlinear distributed process systems: Recent developments and challenges\". In AIChE Journal. https://doi.org/10.1002/aic.690470302.\n\n% Citation key for BibTeX: @article{misplaced022, ...}",
+      "ref_corrected_bibtex": "@article{misplaced022,\n  author = {Panagiotis D. Christofides},\n  title = {Control of nonlinear distributed process systems: Recent developments and challenges},\n  journal = {Managerial auditing journal},\n  volume = {16},\n  pages = {443--450},\n  year = {2001},\n  url = {https://doi.org/10.1002/aic.690470302}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nPanagiotis D. Christofides. (2001). \\textit{Control of nonlinear distributed process systems: Recent developments and challenges}. In \\textit{AIChE Journal}. \\url{https://doi.org/10.1002/aic.690470302}."
+    },
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Timewarp Transferable acceleration of molecular dynamics by learning timecoarsened dynamics",
+      "ref_authors_cited": "Leon Klein",
+      "ref_year_cited": 2023,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced023, ...}",
+      "error_type": "author",
+      "error_details": "Author count mismatch: 1 cited vs 8 correct:\n       cited:  Leon Klein\n       actual: Leon Klein, Andrew Foong, Tor Fjelde, Bruno Mlodozeniec, Marc Brockschmidt, Sebastian Nowozin, Frank Noe, Ryota Tomioka",
+      "_original_errors": [
+        {
+          "error_type": "author",
+          "error_details": "Author count mismatch: 1 cited vs 8 correct:\n       cited:  Leon Klein\n       actual: Leon Klein, Andrew Foong, Tor Fjelde, Bruno Mlodozeniec, Marc Brockschmidt, Sebastian Nowozin, Frank Noe, Ryota Tomioka",
+          "ref_authors_correct": "Leon Klein, Andrew Foong, Tor Fjelde, Bruno Mlodozeniec, Marc Brockschmidt, Sebastian Nowozin, Frank Noe, Ryota Tomioka"
+        }
+      ],
+      "original_reference": {
+        "title": "Timewarp Transferable acceleration of molecular dynamics by learning timecoarsened dynamics",
+        "authors": [
+          "Leon Klein"
+        ],
+        "year": 2023,
+        "journal": "Advances in neural information processing systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced023",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced023, ...}",
+        "volume": "36",
+        "number": "",
+        "pages": "43177--43201"
+      },
+      "ref_authors_correct": "Leon Klein, Andrew Foong, Tor Fjelde, Bruno Mlodozeniec, Marc Brockschmidt, Sebastian Nowozin, Frank Noe, Ryota Tomioka",
+      "ref_verified_url": "https://doi.org/10.52202/075280-2300",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "Andrew Foong Leon Klein, Bruno Mlodozeniec Tor Fjelde, Sebastian Nowozin Marc Brockschmidt et al..",
+      "ref_corrected_plaintext": "Leon Klein, Andrew Foong, Tor Fjelde, Bruno Mlodozeniec, Marc Brockschmidt, Sebastian Nowozin, Frank Noe, Ryota Tomioka. (2023). \"Timewarp: Transferable Acceleration of Molecular Dynamics by Learning Time-Coarsened Dynamics\". In Advances in Neural Information Processing Systems 36. https://doi.org/10.52202/075280-2300.\n\n% Citation key for BibTeX: @article{misplaced023, ...}",
+      "ref_corrected_bibtex": "@article{misplaced023,\n  author = {Leon Klein and Andrew Foong and Tor Fjelde and Bruno Mlodozeniec and Marc Brockschmidt and Sebastian Nowozin and Frank Noe and Ryota Tomioka},\n  title = {Timewarp: Transferable Acceleration of Molecular Dynamics by Learning Time-Coarsened Dynamics},\n  journal = {Advances in neural information processing systems},\n  volume = {36},\n  pages = {43177--43201},\n  year = {2023},\n  url = {https://doi.org/10.52202/075280-2300}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nLeon Klein, Andrew Foong, Tor Fjelde, Bruno Mlodozeniec, Marc Brockschmidt, Sebastian Nowozin, Frank Noe, Ryota Tomioka. (2023). \\textit{Timewarp: Transferable Acceleration of Molecular Dynamics by Learning Time-Coarsened Dynamics}. In \\textit{Advances in Neural Information Processing Systems 36}. \\url{https://doi.org/10.52202/075280-2300}."
+    },
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Computational analysis of the mechanism of chemical reactions in terms of reaction phases hidden intermediates and hidden transition states",
+      "ref_authors_cited": "Elfi Kraka, Dieter Cremer",
+      "ref_year_cited": 2010,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced024, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Bioessays\n       actual: Accounts of Chemical Research",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Bioessays\n       actual: Accounts of Chemical Research",
+          "ref_venue_correct": "Accounts of Chemical Research"
+        }
+      ],
+      "original_reference": {
+        "title": "Computational analysis of the mechanism of chemical reactions in terms of reaction phases hidden intermediates and hidden transition states",
+        "authors": [
+          "Elfi Kraka",
+          "Dieter Cremer"
+        ],
+        "year": 2010,
+        "journal": "Bioessays",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced024",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced024, ...}",
+        "volume": "32",
+        "number": "",
+        "pages": "524--536"
+      },
+      "ref_venue_correct": "Accounts of Chemical Research",
+      "ref_verified_url": "https://doi.org/10.1021/ar900013p",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Elfi Kraka, Dieter Cremer. (2010). \"Computational Analysis of the Mechanism of Chemical Reactions in Terms of Reaction Phases: Hidden Intermediates and Hidden Transition States\". In Accounts of Chemical Research. https://doi.org/10.1021/ar900013p.\n\n% Citation key for BibTeX: @article{misplaced024, ...}",
+      "ref_corrected_bibtex": "@article{misplaced024,\n  author = {Elfi Kraka and Dieter Cremer},\n  title = {Computational Analysis of the Mechanism of Chemical Reactions in Terms of Reaction Phases: Hidden Intermediates and Hidden Transition States},\n  journal = {Bioessays},\n  volume = {32},\n  pages = {524--536},\n  year = {2010},\n  url = {https://doi.org/10.1021/ar900013p}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nElfi Kraka, Dieter Cremer. (2010). \\textit{Computational Analysis of the Mechanism of Chemical Reactions in Terms of Reaction Phases: Hidden Intermediates and Hidden Transition States}. In \\textit{Accounts of Chemical Research}. \\url{https://doi.org/10.1021/ar900013p}."
+    },
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "On the law of effect 1",
+      "ref_authors_cited": "Richard J Herrnstein",
+      "ref_year_cited": 1970,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced025, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Archives of internal medicine\n       actual: Journal of the Experimental Analysis of Behavior",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Archives of internal medicine\n       actual: Journal of the Experimental Analysis of Behavior",
+          "ref_venue_correct": "Journal of the Experimental Analysis of Behavior"
+        }
+      ],
+      "original_reference": {
+        "title": "On the law of effect 1",
+        "authors": [
+          "Richard J Herrnstein"
+        ],
+        "year": 1970,
+        "journal": "Archives of internal medicine",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced025",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced025, ...}",
+        "volume": "126",
+        "number": "",
+        "pages": "1031--1052"
+      },
+      "ref_venue_correct": "Journal of the Experimental Analysis of Behavior",
+      "ref_verified_url": "https://doi.org/10.1901/jeab.1970.13-243",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "R. J. Herrnstein. (1970). \"ON THE LAW OF EFFECT\n                    <sup>1</sup>\". In Journal of the Experimental Analysis of Behavior. https://doi.org/10.1901/jeab.1970.13-243.\n\n% Citation key for BibTeX: @article{misplaced025, ...}",
+      "ref_corrected_bibtex": "@article{misplaced025,\n  author = {R. J. Herrnstein},\n  title = {ON THE LAW OF EFFECT\n                    <sup>1</sup>},\n  journal = {Archives of internal medicine},\n  volume = {126},\n  pages = {1031--1052},\n  year = {1970},\n  url = {https://doi.org/10.1901/jeab.1970.13-243}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nR. J. Herrnstein. (1970). \\textit{ON THE LAW OF EFFECT\n                    <sup>1</sup>}. In \\textit{Journal of the Experimental Analysis of Behavior}. \\url{https://doi.org/10.1901/jeab.1970.13-243}."
+    },
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Multimodal machine learning A survey and taxonomy",
+      "ref_authors_cited": "Tadas Baltrušaitis, Chaitanya Ahuja, Louis-Philippe Morency",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced026, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Pattern Recognition\n       actual: IEEE Transactions on Pattern Analysis and Machine Intelligence",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Pattern Recognition\n       actual: IEEE Transactions on Pattern Analysis and Machine Intelligence",
+          "ref_venue_correct": "IEEE Transactions on Pattern Analysis and Machine Intelligence"
+        }
+      ],
+      "original_reference": {
+        "title": "Multimodal machine learning A survey and taxonomy",
+        "authors": [
+          "Tadas Baltrušaitis",
+          "Chaitanya Ahuja",
+          "Louis-Philippe Morency"
+        ],
+        "year": 2019,
+        "journal": "Pattern Recognition",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced026",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced026, ...}",
+        "volume": "85",
+        "number": "",
+        "pages": "161-171"
+      },
+      "ref_venue_correct": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+      "ref_verified_url": "https://doi.org/10.1109/tpami.2018.2798607",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Tadas Baltrusaitis, Chaitanya Ahuja, Louis-Philippe Morency. (2019). \"Multimodal Machine Learning: A Survey and Taxonomy\". In IEEE Transactions on Pattern Analysis and Machine Intelligence. https://doi.org/10.1109/tpami.2018.2798607.\n\n% Citation key for BibTeX: @article{misplaced026, ...}",
+      "ref_corrected_bibtex": "@article{misplaced026,\n  author = {Tadas Baltrusaitis and Chaitanya Ahuja and Louis-Philippe Morency},\n  title = {Multimodal Machine Learning: A Survey and Taxonomy},\n  journal = {Pattern Recognition},\n  volume = {85},\n  pages = {161-171},\n  year = {2019},\n  url = {https://doi.org/10.1109/tpami.2018.2798607}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nTadas Baltrusaitis, Chaitanya Ahuja, Louis-Philippe Morency. (2019). \\textit{Multimodal Machine Learning: A Survey and Taxonomy}. In \\textit{IEEE Transactions on Pattern Analysis and Machine Intelligence}. \\url{https://doi.org/10.1109/tpami.2018.2798607}."
+    },
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Random search for hyper parameter optimization",
+      "ref_authors_cited": "James Bergstra, Yoshua Bengio",
+      "ref_year_cited": 2012,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced027, ...}",
+      "error_type": "author",
+      "error_details": "no matching authors:\n       cited:  James Bergstra, Yoshua Bengio\n       actual: BergstraJames, BengioYoshua",
+      "_original_errors": [
+        {
+          "error_type": "author",
+          "error_details": "no matching authors:\n       cited:  James Bergstra, Yoshua Bengio\n       actual: BergstraJames, BengioYoshua",
+          "ref_authors_correct": "BergstraJames, BengioYoshua"
+        }
+      ],
+      "original_reference": {
+        "title": "Random search for hyper parameter optimization",
+        "authors": [
+          "James Bergstra",
+          "Yoshua Bengio"
+        ],
+        "year": 2012,
+        "journal": "Biomaterials",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced027",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced027, ...}",
+        "volume": "33",
+        "number": "",
+        "pages": "3813--3823"
+      },
+      "ref_authors_correct": "BergstraJames, BengioYoshua",
+      "ref_verified_url": "https://dl.acm.org/citation.cfm?id=2188395",
+      "matched_database": "OpenAlex",
+      "ref_standard_format": "BergstraJames, BengioYoshua.",
+      "ref_corrected_plaintext": "BergstraJames, BengioYoshua. \"Random search for hyper-parameter optimization\". https://dl.acm.org/citation.cfm?id=2188395.\n\n% Citation key for BibTeX: @article{misplaced027, ...}",
+      "ref_corrected_bibtex": "@article{misplaced027,\n  author = {BergstraJames and BengioYoshua},\n  title = {Random search for hyper-parameter optimization},\n  journal = {Biomaterials},\n  volume = {33},\n  pages = {3813--3823},\n  url = {https://dl.acm.org/citation.cfm?id=2188395}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nBergstraJames, BengioYoshua. \\textit{Random search for hyper-parameter optimization}. \\url{https://dl.acm.org/citation.cfm?id=2188395}.",
+      "hallucination_assessment": {
+        "verdict": "LIKELY",
+        "explanation": "None of the cited authors match the actual authors — the reference likely cites a different or fabricated paper.",
+        "web_search": null,
+        "author_overlap": 0.0
+      }
+    },
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Visual instruction tuning",
+      "ref_authors_cited": "Haotian Liu, Chunyuan Li, Qingyang Wu, Yong Jae Lee",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced028, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Nature\n       actual: Neural Information Processing Systems 36",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Nature\n       actual: Neural Information Processing Systems 36",
+          "ref_venue_correct": "Advances in Neural Information Processing Systems 36"
+        }
+      ],
+      "original_reference": {
+        "title": "Visual instruction tuning",
+        "authors": [
+          "Haotian Liu",
+          "Chunyuan Li",
+          "Qingyang Wu",
+          "Yong Jae Lee"
+        ],
+        "year": 2024,
+        "journal": "Nature",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced028",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced028, ...}",
+        "volume": "625",
+        "number": "",
+        "pages": "468--475"
+      },
+      "ref_venue_correct": "Advances in Neural Information Processing Systems 36",
+      "ref_verified_url": "https://doi.org/10.52202/075280-1516",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Haotian Liu, Chunyuan Li, Qingyang Wu, Yong Jae Lee. (2023). \"Visual Instruction Tuning\". In Advances in Neural Information Processing Systems 36. https://doi.org/10.52202/075280-1516.\n\n% Citation key for BibTeX: @article{misplaced028, ...}",
+      "ref_corrected_bibtex": "@article{misplaced028,\n  author = {Haotian Liu and Chunyuan Li and Qingyang Wu and Yong Jae Lee},\n  title = {Visual Instruction Tuning},\n  journal = {Nature},\n  volume = {625},\n  pages = {468--475},\n  year = {2023},\n  url = {https://doi.org/10.52202/075280-1516}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nHaotian Liu, Chunyuan Li, Qingyang Wu, Yong Jae Lee. (2023). \\textit{Visual Instruction Tuning}. In \\textit{Advances in Neural Information Processing Systems 36}. \\url{https://doi.org/10.52202/075280-1516}."
+    },
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Mathematical discoveries from program search with large language models",
+      "ref_authors_cited": "Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M Pawan Kumar, Emilien Dupont, Francisco JR Ruiz, Jordan S Ellenberg, Pengming Wang, Omar Fawzi",
+      "ref_year_cited": 2024,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced029, ...}",
+      "original_reference": {
+        "title": "Mathematical discoveries from program search with large language models",
+        "authors": [
+          "Bernardino Romera-Paredes",
+          "Mohammadamin Barekatain",
+          "Alexander Novikov",
+          "Matej Balog",
+          "M Pawan Kumar",
+          "Emilien Dupont",
+          "Francisco JR Ruiz",
+          "Jordan S Ellenberg",
+          "Pengming Wang",
+          "Omar Fawzi"
+        ],
+        "year": 2024,
+        "journal": "Energy and Buildings",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced029",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced029, ...}",
+        "volume": "325",
+        "number": "",
+        "pages": "114983"
+      },
+      "ref_venue_correct": "Nature",
+      "ref_authors_correct": "Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M. Pawan Kumar, Emilien Dupont, Francisco J. R. Ruiz, Jordan S. Ellenberg, Pengming Wang, Omar Fawzi, Pushmeet Kohli, Alhussein Fawzi",
+      "error_type": "multiple",
+      "error_details": "- Venue mismatch:\n       cited:  Energy and Buildings\n       actual: Nature\n- Author count mismatch: 10 cited vs 12 correct:\n       cited:  Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M Pawan Kumar, Emilien Dupont, Francisco JR Ruiz, Jordan S Ellenberg, Pengming Wang, Omar Fawzi\n       actual: Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M. Pawan Kumar, Emilien Dupont, Francisco J. R. Ruiz, Jordan S. Ellenberg, Pengming Wang, Omar Fawzi, Pushmeet Kohli, Alhussein Fawzi",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Energy and Buildings\n       actual: Nature",
+          "ref_venue_correct": "Nature"
+        },
+        {
+          "error_type": "author",
+          "error_details": "Author count mismatch: 10 cited vs 12 correct:\n       cited:  Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M Pawan Kumar, Emilien Dupont, Francisco JR Ruiz, Jordan S Ellenberg, Pengming Wang, Omar Fawzi\n       actual: Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M. Pawan Kumar, Emilien Dupont, Francisco J. R. Ruiz, Jordan S. Ellenberg, Pengming Wang, Omar Fawzi, Pushmeet Kohli, Alhussein Fawzi",
+          "ref_authors_correct": "Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M. Pawan Kumar, Emilien Dupont, Francisco J. R. Ruiz, Jordan S. Ellenberg, Pengming Wang, Omar Fawzi, Pushmeet Kohli, Alhussein Fawzi"
+        }
+      ],
+      "ref_verified_url": "https://doi.org/10.1038/s41586-023-06924-6",
+      "matched_database": "CrossRef",
+      "ref_corrected_plaintext": "Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M. Pawan Kumar, Emilien Dupont, Francisco J. R. Ruiz, Jordan S. Ellenberg, Pengming Wang, Omar Fawzi, Pushmeet Kohli, Alhussein Fawzi. (2024). \"Mathematical discoveries from program search with large language models\". In Nature. https://doi.org/10.1038/s41586-023-06924-6.\n\n% Citation key for BibTeX: @article{misplaced029, ...}",
+      "ref_corrected_bibtex": "@article{misplaced029,\n  author = {Bernardino Romera-Paredes and Mohammadamin Barekatain and Alexander Novikov and Matej Balog and M. Pawan Kumar and Emilien Dupont and Francisco J. R. Ruiz and Jordan S. Ellenberg and Pengming Wang and Omar Fawzi and Pushmeet Kohli and Alhussein Fawzi},\n  title = {Mathematical discoveries from program search with large language models},\n  journal = {Energy and Buildings},\n  volume = {325},\n  pages = {114983},\n  year = {2024},\n  url = {https://doi.org/10.1038/s41586-023-06924-6}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nBernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M. Pawan Kumar, Emilien Dupont, Francisco J. R. Ruiz, Jordan S. Ellenberg, Pengming Wang, Omar Fawzi, Pushmeet Kohli, Alhussein Fawzi. (2024). \\textit{Mathematical discoveries from program search with large language models}. In \\textit{Nature}. \\url{https://doi.org/10.1038/s41586-023-06924-6}."
+    },
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "How fast folding proteins fold",
+      "ref_authors_cited": "K. Lindorff-Larsen, S. Piana, R. O. Dror, D. E. Shaw",
+      "ref_year_cited": 2011,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced030, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Infection and immunity\n       actual: Science",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Infection and immunity\n       actual: Science",
+          "ref_venue_correct": "Science"
+        }
+      ],
+      "original_reference": {
+        "title": "How fast folding proteins fold",
+        "authors": [
+          "K. Lindorff-Larsen",
+          "S. Piana",
+          "R. O. Dror",
+          "D. E. Shaw"
+        ],
+        "year": 2011,
+        "journal": "Infection and immunity",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced030",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced030, ...}",
+        "volume": "79",
+        "number": "",
+        "pages": "4472--4479"
+      },
+      "ref_venue_correct": "Science",
+      "ref_verified_url": "https://doi.org/10.1126/science.1208351",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Kresten Lindorff-Larsen, Stefano Piana, Ron O. Dror, David E. Shaw. (2011). \"How Fast-Folding Proteins Fold\". In Science. https://doi.org/10.1126/science.1208351.\n\n% Citation key for BibTeX: @article{misplaced030, ...}",
+      "ref_corrected_bibtex": "@article{misplaced030,\n  author = {Kresten Lindorff-Larsen and Stefano Piana and Ron O. Dror and David E. Shaw},\n  title = {How Fast-Folding Proteins Fold},\n  journal = {Infection and immunity},\n  volume = {79},\n  pages = {4472--4479},\n  year = {2011},\n  url = {https://doi.org/10.1126/science.1208351}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nKresten Lindorff-Larsen, Stefano Piana, Ron O. Dror, David E. Shaw. (2011). \\textit{How Fast-Folding Proteins Fold}. In \\textit{Science}. \\url{https://doi.org/10.1126/science.1208351}."
+    },
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Markbot a language model driven chatbot for interactive marketing in post modern world",
+      "ref_authors_cited": "Amit Kumar Kushwaha, Arpan Kumar Kar",
+      "ref_year_cited": 2021,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced031, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  IEEE Transactions on Circuits and Systems for Video Technology\n       actual: Information Systems Frontiers",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  IEEE Transactions on Circuits and Systems for Video Technology\n       actual: Information Systems Frontiers",
+          "ref_venue_correct": "Information Systems Frontiers"
+        }
+      ],
+      "original_reference": {
+        "title": "Markbot a language model driven chatbot for interactive marketing in post modern world",
+        "authors": [
+          "Amit Kumar Kushwaha",
+          "Arpan Kumar Kar"
+        ],
+        "year": 2021,
+        "journal": "IEEE Transactions on Circuits and Systems for Video Technology",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced031",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced031, ...}",
+        "volume": "32",
+        "number": "",
+        "pages": "1510-1523"
+      },
+      "ref_venue_correct": "Information Systems Frontiers",
+      "ref_verified_url": "https://doi.org/10.1007/s10796-021-10184-y",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Amit Kumar Kushwaha, Arpan Kumar Kar. (2021). \"MarkBot – A Language Model-Driven Chatbot for Interactive Marketing in Post-Modern World\". In Information Systems Frontiers. https://doi.org/10.1007/s10796-021-10184-y.\n\n% Citation key for BibTeX: @article{misplaced031, ...}",
+      "ref_corrected_bibtex": "@article{misplaced031,\n  author = {Amit Kumar Kushwaha and Arpan Kumar Kar},\n  title = {MarkBot – A Language Model-Driven Chatbot for Interactive Marketing in Post-Modern World},\n  journal = {IEEE Transactions on Circuits and Systems for Video Technology},\n  volume = {32},\n  pages = {1510-1523},\n  year = {2021},\n  url = {https://doi.org/10.1007/s10796-021-10184-y}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nAmit Kumar Kushwaha, Arpan Kumar Kar. (2021). \\textit{MarkBot – A Language Model-Driven Chatbot for Interactive Marketing in Post-Modern World}. In \\textit{Information Systems Frontiers}. \\url{https://doi.org/10.1007/s10796-021-10184-y}."
+    },
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "A review on centrifugation in the pharmaceutical industry",
+      "ref_authors_cited": "Stephen Olaribigbe Majekodunmi",
+      "ref_year_cited": 2015,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced032, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "A review on centrifugation in the pharmaceutical industry",
+        "authors": [
+          "Stephen Olaribigbe Majekodunmi"
+        ],
+        "year": 2015,
+        "journal": "IEEE Access",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced032",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced032, ...}",
+        "volume": "3",
+        "number": "",
+        "pages": "1089-1100"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    },
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "A primer in bertology What we know about how bert works",
+      "ref_authors_cited": "Anna Rogers, Olga Kovaleva, Anna Rumshisky",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced033, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Journal of manufacturing systems\n       actual: Transactions of the Association for Computational Linguistics",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Journal of manufacturing systems\n       actual: Transactions of the Association for Computational Linguistics",
+          "ref_venue_correct": "Transactions of the Association for Computational Linguistics"
+        }
+      ],
+      "original_reference": {
+        "title": "A primer in bertology What we know about how bert works",
+        "authors": [
+          "Anna Rogers",
+          "Olga Kovaleva",
+          "Anna Rumshisky"
+        ],
+        "year": 2020,
+        "journal": "Journal of manufacturing systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced033",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced033, ...}",
+        "volume": "56",
+        "number": "",
+        "pages": "539-557"
+      },
+      "ref_venue_correct": "Transactions of the Association for Computational Linguistics",
+      "ref_verified_url": "https://doi.org/10.1162/tacl_a_00349",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Anna Rogers, Olga Kovaleva, Anna Rumshisky. (2020). \"A Primer in BERTology: What We Know About How BERT Works\". In Transactions of the Association for Computational Linguistics. https://doi.org/10.1162/tacl_a_00349.\n\n% Citation key for BibTeX: @article{misplaced033, ...}",
+      "ref_corrected_bibtex": "@article{misplaced033,\n  author = {Anna Rogers and Olga Kovaleva and Anna Rumshisky},\n  title = {A Primer in BERTology: What We Know About How BERT Works},\n  journal = {Journal of manufacturing systems},\n  volume = {56},\n  pages = {539-557},\n  year = {2020},\n  url = {https://doi.org/10.1162/tacl_a_00349}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nAnna Rogers, Olga Kovaleva, Anna Rumshisky. (2020). \\textit{A Primer in BERTology: What We Know About How BERT Works}. In \\textit{Transactions of the Association for Computational Linguistics}. \\url{https://doi.org/10.1162/tacl_a_00349}."
+    },
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Towards multi model approaches to predictive maintenance A systematic literature survey on diagnostics and prognostics",
+      "ref_authors_cited": "Juan José Montero Jimenez, Sébastien Schwartz, Rob Vingerhoeds, Bernard Grabot, Michel Salaün",
+      "ref_year_cited": 2020,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced034, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Nature communications\n       actual: Journal of Manufacturing Systems",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Nature communications\n       actual: Journal of Manufacturing Systems",
+          "ref_venue_correct": "Journal of Manufacturing Systems"
+        }
+      ],
+      "original_reference": {
+        "title": "Towards multi model approaches to predictive maintenance A systematic literature survey on diagnostics and prognostics",
+        "authors": [
+          "Juan José Montero Jimenez",
+          "Sébastien Schwartz",
+          "Rob Vingerhoeds",
+          "Bernard Grabot",
+          "Michel Salaün"
+        ],
+        "year": 2020,
+        "journal": "Nature communications",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced034",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced034, ...}",
+        "volume": "11",
+        "number": "",
+        "pages": "5575"
+      },
+      "ref_venue_correct": "Journal of Manufacturing Systems",
+      "ref_verified_url": "https://doi.org/10.1016/j.jmsy.2020.07.008",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Juan José Montero Jimenez, Sébastien Schwartz, Rob Vingerhoeds, Bernard Grabot, Michel Salaün. (2020). \"Towards multi-model approaches to predictive maintenance: A systematic literature survey on diagnostics and prognostics\". In Journal of Manufacturing Systems. https://doi.org/10.1016/j.jmsy.2020.07.008.\n\n% Citation key for BibTeX: @article{misplaced034, ...}",
+      "ref_corrected_bibtex": "@article{misplaced034,\n  author = {Juan José Montero Jimenez and Sébastien Schwartz and Rob Vingerhoeds and Bernard Grabot and Michel Salaün},\n  title = {Towards multi-model approaches to predictive maintenance: A systematic literature survey on diagnostics and prognostics},\n  journal = {Nature communications},\n  volume = {11},\n  pages = {5575},\n  year = {2020},\n  url = {https://doi.org/10.1016/j.jmsy.2020.07.008}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nJuan José Montero Jimenez, Sébastien Schwartz, Rob Vingerhoeds, Bernard Grabot, Michel Salaün. (2020). \\textit{Towards multi-model approaches to predictive maintenance: A systematic literature survey on diagnostics and prognostics}. In \\textit{Journal of Manufacturing Systems}. \\url{https://doi.org/10.1016/j.jmsy.2020.07.008}."
+    },
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Illumination aware faster r cnn for robust multispectral pedestrian detection",
+      "ref_authors_cited": "Chengyang Li, Dan Song, Ruofeng Tong, Min Tang",
+      "ref_year_cited": 2019,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced035, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  IEEE Transactions on Industrial Informatics\n       actual: Pattern Recognition",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  IEEE Transactions on Industrial Informatics\n       actual: Pattern Recognition",
+          "ref_venue_correct": "Pattern Recognition"
+        }
+      ],
+      "original_reference": {
+        "title": "Illumination aware faster r cnn for robust multispectral pedestrian detection",
+        "authors": [
+          "Chengyang Li",
+          "Dan Song",
+          "Ruofeng Tong",
+          "Min Tang"
+        ],
+        "year": 2019,
+        "journal": "IEEE Transactions on Industrial Informatics",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced035",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced035, ...}",
+        "volume": "14",
+        "number": "",
+        "pages": "3235-3243"
+      },
+      "ref_venue_correct": "Pattern Recognition",
+      "ref_verified_url": "https://doi.org/10.1016/j.patcog.2018.08.005",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Chengyang Li, Dan Song, Ruofeng Tong, Min Tang. (2019). \"Illumination-aware faster R-CNN for robust multispectral pedestrian detection\". In Pattern Recognition. https://doi.org/10.1016/j.patcog.2018.08.005.\n\n% Citation key for BibTeX: @article{misplaced035, ...}",
+      "ref_corrected_bibtex": "@article{misplaced035,\n  author = {Chengyang Li and Dan Song and Ruofeng Tong and Min Tang},\n  title = {Illumination-aware faster R-CNN for robust multispectral pedestrian detection},\n  journal = {IEEE Transactions on Industrial Informatics},\n  volume = {14},\n  pages = {3235-3243},\n  year = {2019},\n  url = {https://doi.org/10.1016/j.patcog.2018.08.005}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nChengyang Li, Dan Song, Ruofeng Tong, Min Tang. (2019). \\textit{Illumination-aware faster R-CNN for robust multispectral pedestrian detection}. In \\textit{Pattern Recognition}. \\url{https://doi.org/10.1016/j.patcog.2018.08.005}."
+    },
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Density gradient centrifugation a new separation technique1",
+      "ref_authors_cited": "Myron K Brakke",
+      "ref_year_cited": 1951,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced036, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  psychometrika\n       actual: Journal of the American Chemical Society",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  psychometrika\n       actual: Journal of the American Chemical Society",
+          "ref_venue_correct": "Journal of the American Chemical Society"
+        }
+      ],
+      "original_reference": {
+        "title": "Density gradient centrifugation a new separation technique1",
+        "authors": [
+          "Myron K Brakke"
+        ],
+        "year": 1951,
+        "journal": "psychometrika",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced036",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced036, ...}",
+        "volume": "16",
+        "number": "",
+        "pages": "297-334"
+      },
+      "ref_venue_correct": "Journal of the American Chemical Society",
+      "ref_verified_url": "https://doi.org/10.1021/ja01148a508",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Myron K. Brakke. (1951). \"Density Gradient Centrifugation: A New Separation Technique<sup>1</sup>\". In Journal of the American Chemical Society. https://doi.org/10.1021/ja01148a508.\n\n% Citation key for BibTeX: @article{misplaced036, ...}",
+      "ref_corrected_bibtex": "@article{misplaced036,\n  author = {Myron K. Brakke},\n  title = {Density Gradient Centrifugation: A New Separation Technique<sup>1</sup>},\n  journal = {psychometrika},\n  volume = {16},\n  pages = {297-334},\n  year = {1951},\n  url = {https://doi.org/10.1021/ja01148a508}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nMyron K. Brakke. (1951). \\textit{Density Gradient Centrifugation: A New Separation Technique<sup>1</sup>}. In \\textit{Journal of the American Chemical Society}. \\url{https://doi.org/10.1021/ja01148a508}."
+    },
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "Crispr cas9 structures and mechanisms",
+      "ref_authors_cited": "Fuguo Jiang, Jennifer A Doudna",
+      "ref_year_cited": 2017,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced037, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Chemometrics and Intelligent Laboratory Systems\n       actual: Annual Review of Biophysics",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Chemometrics and Intelligent Laboratory Systems\n       actual: Annual Review of Biophysics",
+          "ref_venue_correct": "Annual Review of Biophysics"
+        }
+      ],
+      "original_reference": {
+        "title": "Crispr cas9 structures and mechanisms",
+        "authors": [
+          "Fuguo Jiang",
+          "Jennifer A Doudna"
+        ],
+        "year": 2017,
+        "journal": "Chemometrics and Intelligent Laboratory Systems",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced037",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced037, ...}",
+        "volume": "171",
+        "number": "",
+        "pages": "16-25"
+      },
+      "ref_venue_correct": "Annual Review of Biophysics",
+      "ref_verified_url": "https://doi.org/10.1146/annurev-biophys-062215-010822",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Fuguo Jiang, Jennifer A. Doudna. (2017). \"CRISPR–Cas9 Structures and Mechanisms\". In Annual Review of Biophysics. https://doi.org/10.1146/annurev-biophys-062215-010822.\n\n% Citation key for BibTeX: @article{misplaced037, ...}",
+      "ref_corrected_bibtex": "@article{misplaced037,\n  author = {Fuguo Jiang and Jennifer A. Doudna},\n  title = {CRISPR–Cas9 Structures and Mechanisms},\n  journal = {Chemometrics and Intelligent Laboratory Systems},\n  volume = {171},\n  pages = {16-25},\n  year = {2017},\n  url = {https://doi.org/10.1146/annurev-biophys-062215-010822}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nFuguo Jiang, Jennifer A. Doudna. (2017). \\textit{CRISPR–Cas9 Structures and Mechanisms}. In \\textit{Annual Review of Biophysics}. \\url{https://doi.org/10.1146/annurev-biophys-062215-010822}."
+    },
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning logic programming and n person games",
+      "ref_authors_cited": "Phan Minh Dung",
+      "ref_year_cited": 1995,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced038, ...}",
+      "error_type": "venue",
+      "error_details": "Venue mismatch:\n       cited:  Journal of the Royal Statistical Society: Series B\n       actual: Artificial Intelligence",
+      "_original_errors": [
+        {
+          "warning_type": "venue",
+          "warning_details": "Venue mismatch:\n       cited:  Journal of the Royal Statistical Society: Series B\n       actual: Artificial Intelligence",
+          "ref_venue_correct": "Artificial Intelligence"
+        }
+      ],
+      "original_reference": {
+        "title": "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning logic programming and n person games",
+        "authors": [
+          "Phan Minh Dung"
+        ],
+        "year": 1995,
+        "journal": "Journal of the Royal Statistical Society: Series B",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced038",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced038, ...}",
+        "volume": "57",
+        "number": "",
+        "pages": "289-300"
+      },
+      "ref_venue_correct": "Artificial Intelligence",
+      "ref_verified_url": "https://doi.org/10.1016/0004-3702(94)00041-x",
+      "matched_database": "CrossRef",
+      "ref_standard_format": "",
+      "ref_corrected_plaintext": "Phan Minh Dung. (1995). \"On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games\". In Artificial Intelligence. https://doi.org/10.1016/0004-3702(94)00041-x.\n\n% Citation key for BibTeX: @article{misplaced038, ...}",
+      "ref_corrected_bibtex": "@article{misplaced038,\n  author = {Phan Minh Dung},\n  title = {On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games},\n  journal = {Journal of the Royal Statistical Society: Series B},\n  volume = {57},\n  pages = {289-300},\n  year = {1995},\n  url = {https://doi.org/10.1016/0004-3702(94)00041-x}\n}",
+      "ref_corrected_bibitem": "\\bibitem{unknown}\nPhan Minh Dung. (1995). \\textit{On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games}. In \\textit{Artificial Intelligence}. \\url{https://doi.org/10.1016/0004-3702(94)00041-x}."
+    },
+    {
+      "source_paper_id": "local_misplaced_1",
+      "source_title": "Misplaced 1",
+      "source_authors": "Unknown",
+      "source_year": 2026,
+      "source_url": "file:///tmp/misplaced_1.bib",
+      "ref_paper_id": null,
+      "ref_title": "A new algorithm for data compression",
+      "ref_authors_cited": "Philip Gage",
+      "ref_year_cited": 1994,
+      "ref_url_cited": "",
+      "ref_raw_text": "@article{misplaced039, ...}",
+      "error_type": "unverified",
+      "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+      "_original_errors": [
+        {
+          "error_type": "unverified",
+          "error_details": "Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed",
+          "sources_checked": 8,
+          "sources_negative": 6
+        }
+      ],
+      "original_reference": {
+        "title": "A new algorithm for data compression",
+        "authors": [
+          "Philip Gage"
+        ],
+        "year": 1994,
+        "journal": "Journal of biomolecular NMR",
+        "doi": "",
+        "url": "",
+        "type": "other",
+        "bibtex_key": "misplaced039",
+        "bibtex_type": "article",
+        "raw_text": "@article{misplaced039, ...}",
+        "volume": "4",
+        "number": "",
+        "pages": "603--614"
+      },
+      "sources_checked": 8,
+      "sources_negative": 6,
+      "ref_standard_format": null
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+  █████  ██████ ██████  █████ ██  ██ ██████  █████ ██  ██ ██████ █████ 
+  ██  ██ ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██  ██
+  █████  █████  █████  ██     ██████ █████  ██     ████   █████  █████ 
+  ██ ██  ██     ██     ██     ██  ██ ██     ██     ██ ██  ██     ██ ██ 
+  ██  ██ ██████ ██      █████ ██  ██ ██████  █████ ██  ██ ██████ ██  ██
+
+  academic reference verification  +  AI-text detection   v3.1.27
+
+  academic-refchecker <input> [options]   ·   add --help for the full list
+
+  Check
+    --paper       one paper — ArXiv ID, URL, PDF, .tex, .bib, or text
+    --paper-list  many papers from a newline-delimited file
+    --openreview  fetch + scan an entire OpenReview venue
+
+  AI-text detection  · opt-in, advisory — never proof of misconduct
+    local         ○ desklib DeBERTa — offline & calibrated (download in Settings)
+    llm-judge     reuse your configured LLM provider (uncalibrated)
+    external      Pangram / GPTZero / AssetFeed — key + explicit consent
+
+  Output
+    --report-file structured report — json · jsonl · csv · text
+    --output-file human-readable error list
+
+  Environment
+    python 3.13.18  ·  Linux 7.0.0-1020-azure (x86_64)
+    runtime  ○ torch/onnx   ○ transformers   ○ llm sdks
+    sources  Semantic Scholar · OpenAlex · Crossref · DBLP · ACL Anthology · arXiv · OpenReview
+
+  ────────────────────────────────────────────────────────────────────────
+
+📄 Processing: Local Document right_4.bib
+   Local File: right_4.bib
+   file:///tmp/right_4.bib
+2026-12-30 20:07:12,646 - INFO - Processing BibTeX file: /tmp/right_4.bib
+   Bibliography extraction: .bib bibliography
+[1/20] Chatgpt and consumers Benefits pitfalls and future research agenda
+       Justin Paul, Akiko Ueno, Charles Dennis
+       International Journal of Consumer Studies
+       2023
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1111/ijcs.12928
+2026-12-30 20:07:58,457 - WARNING - OpenReview browser verification prevented metadata lookup for https://openreview.net/forum?id=lnA-U-4KiJ
+[2/20] Targeted therapies a new generation of cancer treatments
+       David E Gerber
+       American family physician
+       2008
+
+       Matched Database: OpenAlex
+       Verified URL: https://pubmed.ncbi.nlm.nih.gov/18297955
+[3/20] Mimic iii a freely accessible critical care database
+       Alistair EW Johnson, Tom J Pollard, Lu Shen, Li-wei H Lehman, Mengling Feng, Mohammad Ghassemi, Benjamin Moody, Peter Szolovits, Leo Anthony Celi, Roger G Mark
+       Scientific data
+       2016
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1038/sdata.2016.35
+[4/20] SAMSum corpus A human annotated dialogue dataset for abstractive summarization
+       Bogdan Gliwa, Iwona Mochol, Maciej Biesek, Aleksander Wawer
+       Proceedings of the 2nd Workshop on New Frontiers in Summarization
+       2019
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.18653/v1/d19-5409
+[5/20] Accurate post training quantization with small calibration sets
+       Itay Hubara, Yury Nahshan, Yair Hanani, Ron Banner, Daniel Soudry
+       International Conference on Machine Learning, pp. 4466-4475
+       2021
+
+      ❓ Could not verify: Accurate post training quantization with small calibration sets
+         Subreason: Paper not found on OpenReview
+[6/20] A unified view of piecewise linear neural network verification
+       Rudy Bunel, Ilker Turkaslan, Philip Torr, Pushmeet Kohli, M. Pawan Kumar
+       Advances in Neural Information Processing Systems (NeurIPS
+       2018
+
+       Matched Database: ArXiv
+       Verified URL: https://arxiv.org/abs/1711.00455
+       ArXiv URL: https://arxiv.org/abs/1711.00455
+[7/20] Gated stacked target related autoencoder A novel deep feature extraction and layerwise ensemble method for industrial soft sensor application
+       Qiugang Sun, Zhiqiang Ge
+       IEEE Transactions on Cybernetics
+       2021
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1109/tcyb.2020.3010331
+[8/20] Advancements and challenges in the application of artificial intelligence in civil engineering a comprehensive review
+       Shrikant M Harle
+       Asian Journal of Civil Engineering
+       2024
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1007/s42107-023-00760-9
+[9/20] Language models are unsupervised multitask learners
+       Alec Radford, Jeffrey Wu, Rewon Child
+       OpenAI blog
+       2019
+
+      ❓ Could not verify: Language models are unsupervised multitask learners
+         Subreason: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+[10/20] Detrs with collaborative hybrid assignments training
+       Zhuofan Zong, Guanglu Song, Yu Liu
+       Proceedings of the IEEE/CVF international conference on computer vision, pp. 6748-6758
+       2023
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1109/iccv51070.2023.00621
+[11/20] Hyperbranched polymers Phase behavior and new applications in the field of chemical engineering
+       Matthias Seiler
+       Fluid Phase Equilibria
+       2006
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1002/chin.200634270
+      ⚠️  Warning: Venue mismatch:
+                      cited:  Fluid Phase Equilibria
+                      actual: ChemInform
+[12/20] Multimodal object detection by channel switching and spatial attention
+       Yue Cao, Junchi Bin, Jozsef Hamari, Erik Blasch, Zheng Liu
+       Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pp. 403-411
+       2023
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1109/cvprw59228.2023.00046
+[13/20] Adversarial nli A new benchmark for natural language understanding
+       Yixin Nie
+       ACL
+       2020
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.18653/v1/2020.acl-main.441
+      ❌ Error: Author count mismatch: 1 cited vs 6 correct:
+                      cited:  Yixin Nie
+                      actual: Yixin Nie, Adina Williams, Emily Dinan, Mohit Bansal, Jason Weston, Douwe Kiela
+[14/20] Forgerysleuth Empowering multimodal large language models for image manipulation detection
+       Zhihao Sun, Haoran Jiang, Haoran Chen, Yixin Cao, Xipeng Qiu, Zuxuan Wu, Yu-Gang Jiang
+       Advances in Neural Information Processing Systems (NeurIPS
+       2025
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.52202/085713-5121
+[15/20] A review of the digital twin technology in the aec fm industry
+       Haidar Hosamo Hosamo, Aksa Imran, Juan Cardenas-Cartagena, Paul Ragnar Svennevig, Kjeld Svidt, Henrik Kofoed Nielsen
+       Advances in civil engineering
+       2022
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1155/2022/2185170
+[16/20] Xgboost A scalable tree boosting system
+       T. Chen, C. Guestrin
+       Proceedings of KDD, pages 785-794
+       2016
+
+       Matched Database: ArXiv
+       Verified URL: https://doi.org/10.1145/2939672.2939785
+       ArXiv URL: https://arxiv.org/abs/1603.02754
+       https://arxiv.org/abs/1603.02754
+[17/20] A contribution to the theory of economic growth
+       Robert M. Solow
+       The Quarterly Journal of Economics
+       1956
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.2307/1884513
+[18/20] Wavelets in bioinformatics and computational biology state of art and perspectives
+       Pietro Lio
+       Bioinformatics
+       2003
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1093/bioinformatics/19.1.2
+[19/20] Predicting reaction performance in c n cross coupling using machine learning
+       Derek T Ahneman, Jesús G Estrada, Shishi Lin, Spencer D Dreher, Abigail G Doyle
+       Science
+       2018
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1126/science.aar5169
+[20/20] A predictive maintenance model using recurrent neural networks
+       Alberto Rivas, Jesús M Fraile, Pablo Chamoso, Alfonso González-Briones, Inés Sittón, Juan M Corchado
+       14th International Conference on Soft Computing Models in Industrial and Environmental Applications (SOCO
+
+       Matched Database: CrossRef
+       Verified URL: https://doi.org/10.1007/978-3-030-20055-8_25
+      ⚠️  Warning: Venue mismatch:
+                      cited:  14th International Conference on Soft Computing Models in Industrial and Environmental Applications (SOCO
+                      actual: Intelligent Systems and Computing
+
+============================================================
+📋 SUMMARY
+============================================================
+📚 Total references processed: 20
+❌ Total errors: 1
+⚠️  Total warnings: 2
+❓ Total unverified: 2
+🏅 Citation health: Poor — errors need correction
+
+💾 Detailed results saved to: /tmp/said/right_4.txt

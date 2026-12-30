@@ -1,0 +1,272 @@
+REFERENCE VERIFICATION ERRORS
+
+PAPER: Right 1
+Paper ID: local_right_1
+URL: file:///tmp/right_1.bib
+Authors: Unknown
+Year: 2026
+--------------------------------------------------------------------------------
+REFERENCE: Argument invention from first principles
+Type: ❌ multiple
+Details: - Venue mismatch:
+       cited:  Annual Meeting of the Association for Computational Linguistics, pages 1013-1026, Florence, Italy, July
+       actual: Annual Meeting of the Association for Computational Linguistics
+- 
+
+RAW REFERENCE TEXT:
+@inproceedings{right021, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/2819c908cd3fb0a4135eccc9ff86dc952851a5c8
+
+CORRECTED REFERENCE (Plain Text):
+Yonatan Bilu, Ariel Gera, Daniel Hershcovich, Benjamin Sznajder, Dan Lahav, Guy Moshkowich, A. Malet, Assaf Gavron, N. Slonim. (2019). "Argument Invention from First Principles". In Annual Meeting of the Association for Computational Linguistics. https://arxiv.org/abs/1908.08336.
+
+% Citation key for BibTeX: @inproceedings{right021, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{right021,
+  author = {Yonatan Bilu and Ariel Gera and Daniel Hershcovich and Benjamin Sznajder and Dan Lahav and Guy Moshkowich and A. Malet and Assaf Gavron and N. Slonim},
+  title = {Argument Invention from First Principles},
+  booktitle = {Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics, pages 1013-1026, Florence, Italy, July},
+  year = {2019},
+  url = {https://arxiv.org/abs/1908.08336}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Yonatan Bilu, Ariel Gera, Daniel Hershcovich, Benjamin Sznajder, Dan Lahav, Guy Moshkowich, A. Malet, Assaf Gavron, N. Slonim. (2019). \textit{Argument Invention from First Principles}. In \textit{Annual Meeting of the Association for Computational Linguistics}. \url{https://arxiv.org/abs/1908.08336}.
+
+================================================================================
+REFERENCE: Variability in triage decision making
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@inproceedings{right022, ...}
+
+================================================================================
+REFERENCE: Gallerygpt Analyzing paintings with large multimodal models
+Type: ℹ️ url
+Details: Reference could include arXiv URL: https://arxiv.org/abs/2408.00491
+
+RAW REFERENCE TEXT:
+@inproceedings{right024, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/8e56cb8f1089b80a5ab9dbbe7f5432896037137d
+
+CORRECTED REFERENCE (Plain Text):
+Yi Bin, Wenhao Shi, Yu-Juan Ding, Zhiqiang Hu, Zheng Wang, Yang Yang, See-Kiong Ng, Heng-Tao Shen. (2024). "GalleryGPT: Analyzing Paintings with Large Multimodal Models". In ACM Multimedia. https://arxiv.org/abs/2408.00491.
+
+% Citation key for BibTeX: @inproceedings{right024, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{right024,
+  author = {Yi Bin and Wenhao Shi and Yu-Juan Ding and Zhiqiang Hu and Zheng Wang and Yang Yang and See-Kiong Ng and Heng-Tao Shen},
+  title = {GalleryGPT: Analyzing Paintings with Large Multimodal Models},
+  booktitle = {Proceedings of the 32nd ACM International Conference on Multimedia, pages 7734–7743},
+  year = {2024},
+  url = {https://arxiv.org/abs/2408.00491}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Yi Bin, Wenhao Shi, Yu-Juan Ding, Zhiqiang Hu, Zheng Wang, Yang Yang, See-Kiong Ng, Heng-Tao Shen. (2024). \textit{GalleryGPT: Analyzing Paintings with Large Multimodal Models}. In \textit{ACM Multimedia}. \url{https://arxiv.org/abs/2408.00491}.
+
+================================================================================
+REFERENCE: Recursive deep models for semantic compositionality over a sentiment treebank
+Type: ⚠️ venue
+Details: Missing venue:
+       actual: Conference on Empirical Methods in Natural Language Processing
+
+RAW REFERENCE TEXT:
+@inproceedings{right025, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/687bac2d3320083eb4530bf18bb8f8f721477600
+
+CORRECTED REFERENCE (Plain Text):
+R. Socher, A. Perelygin, Jean Y. Wu, Jason Chuang, Christopher D. Manning, A. Ng, Christopher Potts. (2013). "Recursive Deep Models for Semantic Compositionality Over a Sentiment Treebank". In Conference on Empirical Methods in Natural Language Processing. https://www.semanticscholar.org/paper/687bac2d3320083eb4530bf18bb8f8f721477600.
+
+% Citation key for BibTeX: @inproceedings{right025, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{right025,
+  author = {R. Socher and A. Perelygin and Jean Y. Wu and Jason Chuang and Christopher D. Manning and A. Ng and Christopher Potts},
+  title = {Recursive Deep Models for Semantic Compositionality Over a Sentiment Treebank},
+  booktitle = {Proceedings of the},
+  year = {2013},
+  url = {https://www.semanticscholar.org/paper/687bac2d3320083eb4530bf18bb8f8f721477600}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+R. Socher, A. Perelygin, Jean Y. Wu, Jason Chuang, Christopher D. Manning, A. Ng, Christopher Potts. (2013). \textit{Recursive Deep Models for Semantic Compositionality Over a Sentiment Treebank}. In \textit{Conference on Empirical Methods in Natural Language Processing}. \url{https://www.semanticscholar.org/paper/687bac2d3320083eb4530bf18bb8f8f721477600}.
+
+================================================================================
+REFERENCE: Adaptive piecewise polynomial estimation via trend filtering
+Type: ❌ multiple
+Details: - Year mismatch:
+       cited:  2014
+       actual: 2013
+- 
+
+RAW REFERENCE TEXT:
+@article{right031, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/0c9a37c546efaee637b8ce510dd748860a472026
+
+CORRECTED REFERENCE (Plain Text):
+R. Tibshirani. (2013). "Adaptive piecewise polynomial estimation via trend filtering". In Annals of Statistics. https://arxiv.org/abs/1304.2986.
+
+% Citation key for BibTeX: @article{right031, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{right031,
+  author = {R. Tibshirani},
+  title = {Adaptive piecewise polynomial estimation via trend filtering},
+  journal = {The Annals of Statistics},
+  volume = {42},
+  pages = {285-323},
+  year = {2013},
+  url = {https://arxiv.org/abs/1304.2986}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+R. Tibshirani. (2013). \textit{Adaptive piecewise polynomial estimation via trend filtering}. In \textit{Annals of Statistics}. \url{https://arxiv.org/abs/1304.2986}.
+
+================================================================================
+REFERENCE: Start triage development and evaluation
+Type: ❓ unverified
+Details: Paper not found by any checker; no match in CrossRef, OpenAlex, ACL Anthology, official proceedings, institutional reports, datacite; checker failures: Semantic Scholar API failed: rate_limited_or_timeout; DBLP API request failed
+
+RAW REFERENCE TEXT:
+@article{right033, ...}
+
+================================================================================
+REFERENCE: Curl Contrastive unsupervised representations for reinforcement learning
+Type: ℹ️ url
+Details: Reference could include arXiv URL: https://arxiv.org/abs/2004.04136
+
+RAW REFERENCE TEXT:
+@inproceedings{right034, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/9efb64f20ab1f157ca9f4050d4aaacf6c3f9b2b2
+
+CORRECTED REFERENCE (Plain Text):
+A. Srinivas, Michael Laskin, P. Abbeel. (2020). "CURL: Contrastive Unsupervised Representations for Reinforcement Learning". In International Conference on Machine Learning. https://arxiv.org/abs/2004.04136.
+
+% Citation key for BibTeX: @inproceedings{right034, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{right034,
+  author = {A. Srinivas and Michael Laskin and P. Abbeel},
+  title = {CURL: Contrastive Unsupervised Representations for Reinforcement Learning},
+  booktitle = {International conference on machine learning, pp. 5639-5650. PMLR},
+  year = {2020},
+  url = {https://arxiv.org/abs/2004.04136}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+A. Srinivas, Michael Laskin, P. Abbeel. (2020). \textit{CURL: Contrastive Unsupervised Representations for Reinforcement Learning}. In \textit{International Conference on Machine Learning}. \url{https://arxiv.org/abs/2004.04136}.
+
+================================================================================
+REFERENCE: Model based opponent modeling
+Type: ❌ multiple
+Details: - Year missing: should include '2021'
+- 
+
+RAW REFERENCE TEXT:
+@inproceedings{right035, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/94e75cdb50261cb4b6318d41edaf43c54ec27c96
+
+CORRECTED REFERENCE (Plain Text):
+Xiao-Peng Yu, Jiechuan Jiang, Wanpeng Zhang, Hao-Bin Jiang, Zong-Qing Lu. (2021). "Model-Based Opponent Modeling". In Neural Information Processing Systems. https://arxiv.org/abs/2108.01843.
+
+% Citation key for BibTeX: @inproceedings{right035, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{right035,
+  author = {Xiao-Peng Yu and Jiechuan Jiang and Wanpeng Zhang and Hao-Bin Jiang and Zong-Qing Lu},
+  title = {Model-Based Opponent Modeling},
+  booktitle = {Advances in Neural Information Processing Systems, 35:28208-28221},
+  year = {2021},
+  url = {https://arxiv.org/abs/2108.01843}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Xiao-Peng Yu, Jiechuan Jiang, Wanpeng Zhang, Hao-Bin Jiang, Zong-Qing Lu. (2021). \textit{Model-Based Opponent Modeling}. In \textit{Neural Information Processing Systems}. \url{https://arxiv.org/abs/2108.01843}.
+
+================================================================================
+REFERENCE: Financial reporting quality on investors decisions
+Type: ❌ author
+Details: Author 3 mismatch:
+       cited:  Jayeoba Olajumoke
+       actual: Olajumoke O. Jayeoba
+
+RAW REFERENCE TEXT:
+@article{right038, ...}
+
+VERIFIED URL:
+  https://www.arpgweb.com/pdf-files/ijefr2(7)140-147.pdf
+
+CORRECTED REFERENCE (Plain Text):
+Appolos Nwabuisi Nwaobia, Jerry Danjuma Kwarbai, Olajumoke O. Jayeoba, Ayodeji Temitope Ajibade. "Financial Reporting Quality on Investors’ Decisions". https://www.arpgweb.com/pdf-files/ijefr2(7)140-147.pdf.
+
+% Citation key for BibTeX: @article{right038, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@article{right038,
+  author = {Appolos Nwabuisi Nwaobia and Jerry Danjuma Kwarbai and Olajumoke O. Jayeoba and Ayodeji Temitope Ajibade},
+  title = {Financial Reporting Quality on Investors’ Decisions},
+  journal = {International Journal of Economics and Financial Research},
+  volume = {2},
+  pages = {140--147},
+  url = {https://www.arpgweb.com/pdf-files/ijefr2(7)140-147.pdf}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Appolos Nwabuisi Nwaobia, Jerry Danjuma Kwarbai, Olajumoke O. Jayeoba, Ayodeji Temitope Ajibade. \textit{Financial Reporting Quality on Investors’ Decisions}. \url{https://www.arpgweb.com/pdf-files/ijefr2(7)140-147.pdf}.
+
+================================================================================
+REFERENCE: Mathqa Towards interpretable math word problem solving with operation based formalisms
+Type: ❌ multiple
+Details: - Venue mismatch:
+       cited:  NAACL
+       actual: North American Chapter of the Association for Computational Linguistics
+- 
+
+RAW REFERENCE TEXT:
+@inproceedings{right039, ...}
+
+VERIFIED URL:
+  https://www.semanticscholar.org/paper/eef7cfe8267954adbb4675576072a1d80ca7a3a8
+
+CORRECTED REFERENCE (Plain Text):
+Aida Amini, Saadia Gabriel, Shanchuan Lin, Rik Koncel-Kedziorski, Yejin Choi, Hannaneh Hajishirzi. (2019). "MathQA: Towards Interpretable Math Word Problem Solving with Operation-Based Formalisms". In North American Chapter of the Association for Computational Linguistics. https://arxiv.org/abs/1905.13319.
+
+% Citation key for BibTeX: @inproceedings{right039, ...}
+
+CORRECTED REFERENCE (BibTeX):
+@inproceedings{right039,
+  author = {Aida Amini and Saadia Gabriel and Shanchuan Lin and Rik Koncel-Kedziorski and Yejin Choi and Hannaneh Hajishirzi},
+  title = {MathQA: Towards Interpretable Math Word Problem Solving with Operation-Based Formalisms},
+  booktitle = {NAACL},
+  year = {2019},
+  url = {https://arxiv.org/abs/1905.13319}
+}
+
+CORRECTED REFERENCE (LaTeX/Biblatex):
+\bibitem{unknown}
+Aida Amini, Saadia Gabriel, Shanchuan Lin, Rik Koncel-Kedziorski, Yejin Choi, Hannaneh Hajishirzi. (2019). \textit{MathQA: Towards Interpretable Math Word Problem Solving with Operation-Based Formalisms}. In \textit{North American Chapter of the Association for Computational Linguistics}. \url{https://arxiv.org/abs/1905.13319}.
+
+================================================================================
