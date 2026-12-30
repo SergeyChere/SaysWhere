@@ -56,8 +56,8 @@ RETRACTS = {"retraction", "withdrawal", "removal"}
 MAX_ANSWER = 20_000_000  # bytes of one answer of a service
 WORD = re.compile(r"\w+")
 PRINT = re.compile(r"\s*[\[(][^()\[\]]*\b(?:editions?|ed|vol(?:ume)?|abstract|reprint|paperback|hardcover|revised|translated)\b[^()\[\]]*[\])]\s*$|\s+/\s+[^/]{3,80}$", re.I)  # "(Revised 2nd Edition)", "(Student Abstract)", "Boats / by Ann Roe"
-PART = re.compile(r"^(?:chapter|section|part|kapitel|chapitre|\u0433\u043b\u0430\u0432\u0430)\s+[\dIVXLC]+\W+(?=\w)", re.I)  # "Chapter 7. Proof complexity", as Crossref has the titles of chapters
-LEFT_OVER = re.compile(r"\\(?:math(?:cal|bb|rm|bf|it|sf|frak|scr|tt)|text(?:it|bf|rm|sf|tt)?|emph|sqrt|frac|left|right|operatorname|overline|underline|bar|hat|tilde|wide(?:hat|tilde)|bf|it|rm)(?![a-zA-Z])|\\[,;:! ]|[${}]|&[a-zA-Z]{2,10};")  # of LaTeX, and names of HTML that nobody knows, "&thinspace;"
+PART = re.compile(r"^(?:(?:chapter|section|part|kapitel|chapitre|\u0433\u043b\u0430\u0432\u0430)\s+[\dIVXLC]+\W+|\d{1,2}\.\s+)(?=\w)", re.I)  # "Chapter 7. Proof complexity", "7. Proof complexity", as Crossref has the titles of chapters
+LEFT_OVER = re.compile(r"\\(?:math(?:cal|bb|rm|bf|it|sf|frak|scr|tt)|text(?:it|bf|rm|sf|tt)?|emph|sqrt|frac|left|right|operatorname|overline|underline|bar|hat|tilde|wide(?:hat|tilde)|bf|it|rm|(?:thin|med|thick|neg)space|q?quad)(?![a-zA-Z])|\\[,;:! ]|[${}]|&[a-zA-Z]{2,10};")  # of LaTeX, and names of HTML that nobody knows, "&thinspace;"
 INVITED = re.compile(r"^\W*invited (?:paper|talk)\W+(?=\w)", re.I)  # "Invited Paper: ", as Crossref has the titles of a conference
 ATOM = "{http://www.w3.org/2005/Atom}"
 GROUP = re.compile(r"\b(?:collaborat|consorti|investigators\b|group\b|team\b)", re.IGNORECASE)
@@ -172,7 +172,8 @@ def about(item: dict) -> dict:
     title = INVITED.sub("", PART.sub("", title) if "chapter" in kind else title)
     return {"title": title, "author": first, "second": second, "people": people, "year": year, "journal": html.unescape(" | ".join(names)),
             "volume": str(item.get("volume") or ""), "page": re.split(r"[-\u2013,]", page)[0].strip(), "pages": page, "ids": {"doi": str(item.get("DOI") or "").lower()},
-            "kind": "book" if "book" in kind and "chapter" not in kind or kind == "monograph" else "preprint" if kind == "posted-content" or "SSRN Electronic Journal" in names else "article" if kind == "journal-article" else ""}
+            "kind": "book" if "book" in kind and "chapter" not in kind or kind == "monograph" else "preprint" if kind == "posted-content" or "SSRN Electronic Journal" in names else "article" if kind == "journal-article" else "",
+            "anew": "book" in kind or kind == "monograph"}  # the year is often that of a reprint, or of the file
 
 
 def of_arxiv(entry) -> dict:

@@ -470,6 +470,12 @@ class WorksTests(unittest.TestCase):
         work = self.resolved("Lindqvist M, Brandt Y. Glass frogs that sleep beside the road. Journal of Ponds 1998;12:61-70.")
         self.assertEqual((work["found"], work["ids"], work.get("journal")), (True, {"doi": "10.1000/frogs"}, None))
 
+    def test_a_chapter_of_an_older_book(self):
+        """Crossref has the number of the chapter before its title, and the year in which the file was made. Neither is a mistake of the reference."""
+        self.services.known["10.1000/motives"] = {**record("5. Triangulated Categories of Ponds", "Quist", 2011, "Cycles of Ponds", "", "", "188-238"), "type": "book-chapter"}
+        work = self.resolved("Pilar Quist, Triangulated categories of ponds, Cycles of ponds, Ann. of Math. Stud., vol. 143, Oslo Univ. Press, 2000, pp. 188-238.")
+        self.assertEqual((work["found"], work["title"], differs(work["differs"])), (True, "Triangulated Categories of Ponds", False))
+
     def test_a_short_title_at_its_place(self):
         """A paper with a title of two words is known by its journal, its volume and its page. That title stands in the reference, so the
         work is no other, however much there is beside it: whole first names, and a remark."""

@@ -323,15 +323,16 @@ def is_crowd(one: Person, people: list[Person]) -> bool:
 
 
 def same_year(work: dict, entry: str) -> bool:
-    """Whether a reference may give the year of a work, give or take one: a preprint is printed up to five years later, and a book
-    anew at any time; a year before that of arXiv, which knows the day, is that of the conference or the journal which the
-    reference names, or the paper has one of the first numbers of January. True where either has none."""
+    """Whether a reference may give the year of a work, give or take one: a preprint is printed up to five years later, and one that is
+    cited without a journal may have been; a book is printed anew at any time, and the record may know the last print alone (`anew`).
+    A year before that of arXiv, which knows the day, is that of the conference or the journal which the reference names, or the paper
+    has one of the first numbers of January. True where either has none."""
     years = years_in(entry)
-    if not work.get("year") or not years:
+    if not work.get("year") or not years or work.get("anew"):
         return True
     last = {"preprint": work["year"] + 5, "book": 2100}.get(work.get("kind", ""), work["year"] + 1)
-    number = (work.get("ids") or {}).get("arxiv") or ""
-    first = work["year"] - (not number or bool(re.match(r"\d\d01\.0[01]", number)) or any(one.search(entry) for one in (PRINTED, SHORT, NUMBERS)))
+    number, printed = (work.get("ids") or {}).get("arxiv") or "", any(one.search(entry) for one in (PRINTED, SHORT, NUMBERS))
+    first = work["year"] - ((not number or bool(re.match(r"\d\d01\.0[01]", number)) or printed) if number or printed or not work.get("journal") else 5)
     return any(first <= year <= last for year in years)
 
 
