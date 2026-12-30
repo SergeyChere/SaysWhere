@@ -50,6 +50,17 @@ class PlaceTests(unittest.TestCase):
         many = cut("\n".join(f"Aspirin and stroke, sentence number {n}." for n in range(30)))
         self.assertEqual((len(places("aspirin and stroke", many)), len(places("barley", many))), (10, 0))
 
+    def test_a_board_drawn_with_letters(self):
+        """The text of a PDF holds the squares of a chess board as letters: its rows are numbered, and it is no place. The person
+        finds it by its words all the same."""
+        board = " ".join(f"{8 - n} {'0Z0Z0Z0Z' if n % 2 == 0 else 'Z0ZKZ0Z0'}" for n in range(8)) + " a b c d e f g h, the first row"
+        sentences = cut("\n".join([f"The judges of town number {n} came by train." for n in range(20, 50)] + ["The judges sat in the first row of the hall, and saw every move.", board]))
+        found = places("Within 4 hours the 8 judges in the first row had seen 7 of the 20 moves", sentences)
+        self.assertEqual((found[0]["text"], board in [one["text"] for one in found]), ("The judges sat in the first row of the hall, and saw every move.", False))
+        self.assertEqual([one["text"] for one in find("first row", sentences)], [sentences[-2]["text"], board])
+        for said in ("The marks H3K4me3, H3K27ac, H3K9me3 and H3K36me3 were seen.", "H3K4me3 H3K27ac H3K9me3 H3K36me3 row", "8 4 7 2 1 0 0 12", "It is 0Z0Z0Z0Z here."):
+            self.assertEqual(places("The mark H3K4me3 was seen in row 8, it is here", [{"text": said}, *sentences])[0]["text"], said)
+
     def test_words_that_begin_as_little_ones_do(self):
         """"Therapy" begins as "there" does, and "withdrawal" as "with": only the little words themselves say nothing."""
         bridges = [{"text": f"The town has {n} bridges and a river."} for n in range(2, 32)]

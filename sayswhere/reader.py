@@ -81,11 +81,19 @@ def places(phrase: str, sentences: list[dict], count: int = PLACES, on: set[int]
     before the others: "n" the number of the sentence, "text" as it is read, "words" where its words are the phrase's,
     "page" from 0, and "named" on the author's page."""
     want, sets = keys(phrase), [keys(one["text"]) for one in sentences]
-    score = scores(want, sets)
+    score = [found and found * (not drawn(one["text"])) for found, one in zip(scores(want, sets), sentences)]
     named = lambda i: sentences[i].get("page", -1) in on  # noqa: E731
     few = len(sentences) <= 2 * count  # of an abstract every sentence is worth a look
     order = [i for i in sorted(range(len(sentences)), key=lambda i: (not named(i), -score[i], i)) if score[i] > 0 or few]
     return [{**shown(sentences, i, want), "named": True} if named(i) else shown(sentences, i, want) for i in order[:count]]
+
+
+def drawn(text: str) -> bool:
+    """Whether this is no sentence, but what a picture made of letters leaves in the text of a PDF: a chess board, "8 0Z0Z0Z0Z 7
+    Z0Z0Z0Z0 ...". The numbers of its rows are found in many a phrase."""
+    words = re.findall(r"\w+", text)
+    squares = [word for word in words if len(runs := re.findall(r"\d+|\D+", word)) > 4 and len({run for run in runs if run.isdecimal()}) == 1]
+    return len(squares) > max(2, sum(word.isalpha() and len(word) > 2 for word in words))
 
 
 def shown(sentences: list[dict], i: int, want: set[str]) -> dict:
