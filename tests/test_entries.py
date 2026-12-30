@@ -52,7 +52,10 @@ class EntriesTests(unittest.TestCase):
             self.assertFalse(is_paper(entry), entry)
 
     def test_long_and_odd_texts_take_no_time(self):
+        """Nor does a title in capitals with a comma in it, which could be cut into words in a million ways: SaysWhere stood still for good."""
         started = time.monotonic()
+        self.assertEqual(title_in("Lindqvist M. Boats of paper, THE ELECTROMAGNETOHYDRODYNAMICS OF PONDS in the north. J Ponds 2001;5:1-9."),
+                         "Boats of paper THE ELECTROMAGNETOHYDRODYNAMICS OF PONDS in the north")
         for piece in ("a", "Smith J, ", "Deep Learning ", "A, ", "Smith, J., ", "Nature 5: abc", "J. ", "de la ", "(1990) ", "A.-", "Ann B. ", "in 5, "):
             title_in(piece * 1500)
         self.assertLess(time.monotonic() - started, 5)
