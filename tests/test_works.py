@@ -309,6 +309,15 @@ class WorksTests(unittest.TestCase):
                 work = self.resolved(f"Lindqvist M. Glass boats on a frozen pond in winter. {place}.")
                 self.assertEqual((work["found"], work["differs"].get("place")), (True, [told, name] if told and name else None), (journal, place))
 
+    def test_a_reference_that_names_nobody(self):
+        """Its long title is that of one work, whoever has signed that, and it is told that none of them is named; a title of a few words is
+        that of many works, and so is that of a page of the web. An office that stands before the title is somebody."""
+        self.services.known.update({"10.1000/census": record("Pondcentral 2021: boats of paper and new counts of frogs", "Lindqvist", 2021, "Journal of Ponds", "J Ponds", "49", "212-20"), "10.1000/short": record("Counts of frogs", "Lindqvist", 2021)})
+        work = self.resolved("Pondcentral 2021: boats of paper and new counts of frogs. Journal of Ponds, 49:212-220, 2021.")
+        self.assertEqual((work["found"], work["ids"], work["differs"]), (True, {"doi": "10.1000/census"}, {"unsigned": True}))
+        for entry in ("Counts of frogs. Journal of Reeds, 7:30-41, 2021.", "Pondcentral 2021: boats of paper and new counts of frogs. Accessed 12 May 2021.", "World Pond Organization. Pondcentral 2021: boats of paper and new counts of frogs. Journal of Ponds, 49:212-220, 2021."):
+            self.assertFalse(self.resolved(entry)["found"], entry)
+
     def test_what_stands_where_a_paper_is_said_to(self):
         """The journal, the volume and the page lead to a paper by others and with another title: it is told, whether the paper itself is found
         or not. Of a paper that stands there itself nothing is told, though a note begins on the same page; nor of page 1, where there
