@@ -162,8 +162,8 @@ class Services(Site):
 
     def found(self, path: str, query: dict):
         if path == "/crossref/works":
-            asked = set(query["query.bibliographic"].lower().replace(".", " ").replace(",", " ").split())
-            score = lambda doi: len(asked & set(" ".join([*self.known[doi]["title"], *(one["family"] for one in self.known[doi]["author"][:1]), self.known[doi]["volume"]]).lower().split()))  # noqa: E731
+            asked, by = set((query.get("query.bibliographic") or query["query.author"]).lower().replace(".", " ").replace(",", " ").split()), "query.author" in query
+            score = lambda doi: len(asked & set(" ".join([*self.known[doi]["title"], *(one["family"] for one in self.known[doi]["author"][:9 if by else 1]), self.known[doi]["volume"]]).lower().split()))  # noqa: E731
             first, last = [int(year) for year in re.findall(r"date:(\d{4})", query["filter"])] if "filter" in query else (0, 9999)
             return {"message": {"items": [{"DOI": doi.upper(), **self.known[doi]} for doi in sorted(self.known, key=lambda d: -score(d)) if first <= self.known[doi]["issued"]["date-parts"][0][0] <= last][:int(query["rows"])]}}
         if path == "/crossref/journals":

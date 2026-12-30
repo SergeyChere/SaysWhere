@@ -70,11 +70,14 @@ Europe PMC does not. A service that failed three times in a row is left alone fo
 that wait for it go on without it (`works.Service`).
 
 What nobody has as it is written is looked for once more, in other ways (`works.Works._look_closer`). Crossref is asked for the
-fifty works of that year, or of the one before or after, that are most like the entry; arXiv for any words of the title; Open
-Library for the title without its author. `compare.is_misspelt` counts the letters in which the title of each differs from that of
-the entry (Levenshtein), so that neither a slip of the pen in every other word nor a word that a PDF has torn in two hides the
-paper; another word is no slip. None of these works is taken for the one that is meant, since whoever makes up a reference likes to
-put it together out of several real ones: up to three are offered (`doubts.offered`), and the person says which it is.
+fifty works of that year, or of the one before or after, that are most like the entry, and for what its people have published then;
+arXiv for any words of the title; Open Library for the title without its author. `compare.is_misspelt` counts the letters in which
+the title of each differs from that of the entry (Levenshtein), so that neither a slip of the pen in every other word nor a word
+that a PDF has torn in two hides the paper; another word is no slip. Where the titles have nothing in common, for somebody may have
+told one in his own words, `works.same_hand` adds up what else agrees: the people, more if their first names are written out and if
+nobody else has signed; the journal; single words of the title; the year. None of these works is taken for the one that is meant,
+since whoever makes up a reference likes to put it together out of several real ones: up to three are offered (`doubts.offered`),
+and the person says which it is.
 
 `entries` reads the people, the title and the kind of the work out of the entry, by its form alone: there are as many ways of
 writing one as there are journals. `compare.compare` puts it beside the record of the work, and `doubts` says in one of three

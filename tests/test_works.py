@@ -285,6 +285,22 @@ class WorksTests(unittest.TestCase):
         self.assertEqual((near["found"], near["link"]), (True, "https://openlibrary.org/works/OL5W"))
         self.assertFalse(self.resolved("Quist P. The gardener's almanac of moss. Oslo: Moss; 1961.")["found"])
 
+    def test_a_title_in_other_words(self):
+        """No word of it is right, but the people and the year are: what they have published then is offered, the likeliest first, and
+        called what it is. Of one person, or of a few with their initials, other works say little, unless the journal is the same."""
+        people = lambda *names: [{"family": one.split()[-1], "given": one.split()[0]} for one in names]  # noqa: E731
+        two, five = people("Mira Lindqvist", "Yuki Brandt"), people("Mira Lindqvist", "Yuki Brandt", "Otto Fernsby", "Pilar Quist", "Ravi Ostrom")
+        for number, title, year, by, journal in (("boats", "Glass boats on a frozen pond in winter", 2021, two, "Boats"), ("later", "Paper kites", 2022, two, "Kites"), ("many", "Reeds and their names", 2015, five, "Reeds"),
+                                                 ("alone", "Glass boats and how to steer them", 2011, people("Ravi Ostrom"), "The Journal of Ponds")):
+            self.services.known[f"10.1000/{number}"] = {**record(title, "", year, journal, journal), "author": by}
+        entry = "{}. How ships of ice cross the water when it is cold. {} {};3:4-9.".format
+        for by, journal, year, offered in (("Mira Lindqvist and Yuki Brandt", "Boats", 2021, ["10.1000/boats"]), ("Mira Lindqvist and Yuki Brandt", "Frogs", 2021, ["10.1000/boats", "10.1000/later"]), ("Mira Lindqvist and Yuki Brandt", "Frogs", 2019, []),
+                                           ("Mira Lindqvist and Wei Zhou", "Boats", 2021, []), ("Mira Lindqvist, Yuki Brandt, Otto Fernsby, et al", "Frogs", 2015, ["10.1000/many"]), ("Lindqvist M, Brandt Y", "Frogs", 2015, []),
+                                           ("Ravi Ostrom", "Journal of Ponds", 2011, ["10.1000/alone"]), ("Ravi Ostrom", "Frogs", 2011, []), ("Rolf Ostrom", "Journal of Ponds", 2011, [])):
+            work = self.resolved(entry(by, journal, year))
+            self.assertEqual((work["found"], [one["take"] for one in (*filter(None, [work.get("near")]), *work.get("also", ()))]), (False, offered), (by, journal, year))
+            self.assertTrue(all(one["signed"] for one in (*filter(None, [work.get("near")]), *work.get("also", ()))))
+
     def test_more_than_one_that_may_be_meant(self):
         """The two next ones are told as well, each once, though several services have it."""
         for n, title in enumerate(("Glass boats on a frozen pond in winter", "Glass boats on a frozen lake in winter", "Glass boats on a frozen sea in winter", "Glass boats on a frozen bay in winter")):
@@ -429,7 +445,8 @@ class WorksTests(unittest.TestCase):
                       "Virtanen et al., Lancet 1999;3:44"):
             self.assertFalse(self.resolved(entry)["found"], entry)
         stretched = self.resolved("Virtanen O. Barley cures every known disease of horses, cows and people. Agronomy 1999;3:44-50.")
-        self.assertTrue(stretched.get("other"))  # the place is right and the title is another
+        self.assertEqual(stretched.get("other"), "title")  # the place is right and he who has signed it, and the title is another
+        self.assertIs(self.resolved("Virtanen O, Roe A. Barley cures every known disease of horses, cows and people. Agronomy 1999;3:44-50.").get("other"), True)
 
     def test_what_does_not_speak_against_a_work(self):
         """A DOI whose work has the journal, the volume and the page of the reference is that work, though a name is spelled

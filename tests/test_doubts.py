@@ -101,6 +101,7 @@ class DoubtsTests(unittest.TestCase):
         self.assertEqual(offered({"near": one, "also": [{"at": "Crossref", "title": "Glass boats", "people": ["Fox, Cy"], "more": 0, "year": 2020, "take": "10.1000/glass"}]}),
                          [{"says": f"{said}, other authors", "take": "arXiv:2101.00077"}, {"says": "Crossref has \u201cGlass boats\u201d by Cy Fox, 2020 as well", "take": "10.1000/glass"}])
         self.assertEqual(offered({}), [])
+        self.assertEqual(near({"near": {**near_, "signed": True, "differs": {"title": [[BOATS["title"], "Ships of ice"]]}}}), "arXiv has another title of the same people, \u201cPaper boats that cross a lake by themselves\u201d by Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others, 2021")
 
     def test_a_record_without_a_number(self):
         """OpenAlex has gathered it from a page, and its authors with it: that another one stands there proves little."""
@@ -115,6 +116,7 @@ class DoubtsTests(unittest.TestCase):
     def test_numbers_and_notices(self):
         self.assertEqual(self.told(SAID, outcome="not-found", found=False, why="no such DOI"), (["It does not exist: no such DOI"], [], ""))
         self.assertEqual(self.told(SAID, outcome="read", found=True, title="The birds of a city", other=True), (["Its number leads to another work: \u201cThe birds of a city\u201d"], [], ""))
+        self.assertEqual(self.told(SAID, outcome="read", found=True, title="The birds of a city", other="title", by="place"), (["Its journal, volume and page lead to a work of the same people with another title: \u201cThe birds of a city\u201d"], [], ""))
         self.assertEqual(self.told(SAID, outcome="read", found=True, notices=[{"type": "retraction", "label": "Retraction", "date": "2019-07-26"}, {"type": "correction", "label": "Correction", "date": ""}])[0], ["Retraction, 2019-07-26"])
         self.assertEqual(self.told("Roe A. Boats. arXiv:2407.XXXX, 2024.", outcome="not-found", found=False, why="not at Crossref")[0][-1], "It is not finished: \u201c2407.XXXX\u201d stands in it")
 
