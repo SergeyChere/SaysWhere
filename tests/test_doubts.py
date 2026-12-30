@@ -161,6 +161,10 @@ class DoubtsTests(unittest.TestCase):
         wrong, small, hand = self.closest(f"Zhou W. {SAID} Oslo: Moss; 2005.")
         self.assertEqual((wrong, small, hand[:12]), ([], [], "Not found at"))
 
+    def test_a_notice_that_is_registered_twice(self):
+        one = {"type": "expression_of_concern", "label": "Expression of concern", "date": "2026-06-11"}
+        self.assertEqual(self.told(SAID, outcome="read", found=True, notices=[one, one, {**one, "date": "2026-07-01"}])[0], ["Expression of concern, 2026-06-11", "Expression of concern, 2026-07-01"])
+
     def test_numbers_and_notices(self):
         self.assertEqual(self.told(SAID, outcome="not-found", found=False, why="no such DOI"), (["It does not exist: no such DOI"], [], ""))
         self.assertEqual(self.told(SAID, outcome="read", found=True, title="The birds of a city", other=True), (["Its number leads to another work: \u201cThe birds of a city\u201d"], [], ""))

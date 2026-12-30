@@ -139,7 +139,7 @@ def taken_by_another(item: dict) -> str:
 
 def wrong_with(item: dict, entry: str) -> list[str]:
     """What is wrong with a reference itself, as the services tell it."""
-    out = [f"{n['label']}, {n['date']}".rstrip(", ") for n in item.get("notices") or [] if n["type"] in SERIOUS]
+    out = [*dict.fromkeys(f"{n['label']}, {n['date']}".rstrip(", ") for n in item.get("notices") or [] if n["type"] in SERIOUS)]  # a notice may be registered twice
     if item.get("other"):
         leads = "Its journal, volume and page lead" if item.get("by") == "place" else "Its number leads"
         what = "a work of the same people with another title" if item["other"] == "title" else "another work"
