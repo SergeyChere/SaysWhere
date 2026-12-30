@@ -57,6 +57,14 @@ class PageTests(unittest.TestCase):
         self.assertIn("The rest.", parse_html("<p>A picture <img class='ltx_ERROR' src='x'> here.</p><p>The rest.</p>").text)
         self.assertIn("We asked the farmers.", parse_html("<h2>Sources</h2><p>We asked the farmers.</p><p>They told us in 2015.</p><p>It was cold.</p>").text)
 
+    def test_what_the_site_says_beside_the_paper(self):
+        """A library puts a word of its own beside each paper, and names that part by its role instead of a tag."""
+        note = "<div>As a library, we give access to papers.</div> That a paper is here does not mean that we agree with it."
+        for role in ("complementary", "navigation", "banner", "contentinfo", "search"):
+            page = f"<body><div class='all'><div class='note' role='{role}'>{note}</div><main role='main'><h1>A paper</h1><p>Who walks lives longer.</p></main></div><p>We thank the nurses.</p></body>"
+            self.assertEqual(parse_html(page).text, "A paper\n\nWho walks lives longer.\n\nWe thank the nurses.", role)
+        self.assertIn("That a paper is here", parse_html(f"<div role='note'>{note}</div>").text)
+
     def test_robots_and_tdm_rules(self):
         self.assertIsNone(robots_from(None, b"")[0])  # unreachable: nothing
         self.assertIsNone(robots_from(503, b"")[0])
