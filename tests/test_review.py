@@ -216,12 +216,25 @@ class ReviewTests(ReviewCase):
         self.read(paper)
         i, one = self.check(paper, "Barley grows")
         view, state, said = paper.view(i, one["source"]), paper.state()["sources"][one["source"]], "Crossref has a work with this title by Virtanen, 1999; the reference gives another year"
-        self.assertEqual((view["outcome"], view["wrong"], view["slips"], view["near"], state["slips"]), ("not-found", [], [said], {"take": "10.1000/barley", "link": "https://doi.org/10.1000/barley", "says": said}, [said]))
+        self.assertEqual((view["outcome"], view["wrong"], view["slips"], view["near"], state["slips"]), ("not-found", [], [said], [{"take": "10.1000/barley", "link": "https://doi.org/10.1000/barley", "says": said}], [said]))
         self.assertIn(f"1989;3:44-50.<br><b>{said}.</b></li>", report(paper))
-        paper.choose(i, one["source"], one["cite"], said=view["near"]["take"])
+        paper.choose(i, one["source"], one["cite"], said=view["near"][0]["take"])
         self.read(paper)
         view = paper.view(i, one["source"])
-        self.assertEqual((view["title"][:12], view["wrong"], view["near"], view["work"]), ("Soil acidity", [], None, "10.1000/barley"))
+        self.assertEqual((view["title"][:12], view["wrong"], view["near"], view["work"]), ("Soil acidity", [], [], "10.1000/barley"))
+
+    def test_two_entries_that_are_mixed_up(self):
+        """The authors of two of them have changed places: each says with which one, in the check, in the list and in the report."""
+        text = "Barley grows in acid soils [1]. Aspirin lowers the risk [2].\n\nReferences\n\n1. Peto R, Roe A. Soil acidity and the growth of barley in northern Finland. Agronomy 1999;3:44-50.\n2. Virtanen O, Berg L. Daily aspirin and the risk of stroke in older adults. J Neurol 2018;5:1-9.\n"
+        self.services.known.update({"10.1000/barley": {**self.services.known["10.1000/barley"], "author": [{"family": "Virtanen", "given": "Olga"}, {"family": "Berg", "given": "Lars"}]},
+                                    "10.1000/daily": {**self.services.known["10.1000/good"], "title": ["Daily aspirin and the risk of stroke in older adults"], "author": [{"family": "Peto", "given": "Rolf"}, {"family": "Roe", "given": "Ann"}]}})
+        paper = self.home.add("a.txt", text.encode())
+        self.read(paper)
+        for begin, label in (("Barley grows", "[2]"), ("Aspirin lowers", "[1]")):
+            i, one = self.check(paper, begin)
+            said = f"It may be mixed up with {label}: the people whom it names are the authors of that one"
+            self.assertEqual((paper.view(i, one["source"])["wrong"][-1], paper.state()["sources"][one["source"]]["wrong"][-1]), (said, said))
+            self.assertIn(f"{said}.</b>", report(paper))
 
     def test_an_entry_that_was_not_looked_up(self):
         """What does not look like a reference is not sent out; the report says so, and not only that it could not be opened."""

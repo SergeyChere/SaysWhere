@@ -17,7 +17,7 @@ from __future__ import annotations
 import difflib
 import re
 
-from .entries import NUMBERS, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, person, spelt_out, title_at, whole
+from .entries import NUMBERS, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, journal_in, person, place_in, spelt_out, title_at, title_in, whole
 from .sentences import plainly
 
 BEFORE = re.compile(r"[.?!;:,)\d\u201c\u201d\"\u00ab\u00bb]")  # what stands between two words of a reference where a title begins,
@@ -26,6 +26,9 @@ LONGEST = 60  # words of a title that are compared
 JOINING = frozenset("a an the and of for in on to with by from at via using through towards toward".split())  # another one of these is no other title
 LIKE = 0.8  # how alike two spellings of one word are at least, or two names (difflib)
 SAME, NEAR = 0.92, 0.6  # of the words of two titles, this share is common to them: the same title, and one like it
+SLIPS = 1 / 12  # of the letters of a title, so many at most are otherwise where it is misspelt: three of 36, and "lake" is no misspelt "river"
+GENERAL = frozenset("""journal j international int proceedings proc transactions trans annual conference conf review reviews rev letters lett research res science sciences sci advances
+adv annals ann bulletin bull american am european eur new""".split())  # words that say little of which journal it is
 WITHIN = re.compile(r"[,.;]\s*[Ii]n:?\s")
 NICKNAMES = {frozenset(pair.split("/")) for pair in """tom/thomas mike/michael jim/james bill/william will/william bob/robert rob/robert tony/anthony dick/richard
 rick/richard ted/edward ted/theodore jack/john hank/henry harry/henry larry/lawrence larry/laurence liz/elizabeth beth/elizabeth betty/elizabeth peggy/margaret
@@ -84,6 +87,63 @@ def closest(title: str, entry: str) -> tuple[float, int, int, list[list[str]]]:
     return best[0], have[first][1], have[last][2], best[1]
 
 
+def apart(one: str, other: str) -> int:
+    """How many letters have to be changed, added or left out to make one text of another (Levenshtein), counted as Myers does (1999):
+    a column of the table is two numbers, whose bits say where the count goes up and where it goes down."""
+    places: dict[str, int] = {}
+    for n, letter in enumerate(one):
+        places[letter] = places.get(letter, 0) | 1 << n
+    every, last = (1 << len(one)) - 1, 1 << len(one) >> 1
+    up, down, count = every, 0, len(one)
+    for letter in other if one else ():
+        same = places.get(letter, 0) | down
+        level = ((same & up) + up ^ up) | same
+        right, left = down | ~(level | up) & every, up & level
+        count += bool(right & last) - bool(left & last)
+        right, left = (right << 1 | 1) & every, left << 1 & every
+        up, down = left | ~(same | right) & every, right & same
+    return count if one else len(other)
+
+
+def is_turned(one: str, other: str) -> bool:
+    """Whether two letters that stand side by side have changed places: "thye"."""
+    unlike = [n for n, (a, b) in enumerate(zip(one, other)) if a != b]
+    return len(one) == len(other) and len(unlike) == 2 and unlike[1] == unlike[0] + 1 and one[unlike[0]] == other[unlike[1]] and one[unlike[1]] == other[unlike[0]]
+
+
+def is_misspelt(title: str, entry: str) -> bool:
+    """Whether the title that a reference gives is this one with mistakes of the pen: a few letters are otherwise, however either is cut
+    into words, "purific ation"; or a letter or two of any of its words, "thye". Another word is no mistake of the pen, unless it is a
+    little one, or says once more what stands before it, "Structural intervention distance (SID)"."""
+    at, given = title_at(entry), title_in(entry)
+    if not at or not given:
+        return False
+    ours, theirs = ([plainly(word) for word in WORD.findall(one)] for one in (title, given))
+    if len(theirs) < len(ours) <= 2 * len(theirs):  # a stop in the midst of the title: "HYSYS.Plant"
+        longer = [plainly(word) for word in WORD.findall(entry[at[0]:])[:len(ours)]]
+        if is_same_text(ours, longer):
+            return True
+    return is_same_text(ours, theirs)
+
+
+def is_same_text(ours: list[str], theirs: list[str]) -> bool:
+    want, said = "".join(ours), "".join(theirs)
+    most = max(len(want), len(said))
+    unlike = apart(want, said) if min(len(want), len(said)) > 0.6 * most else most
+    if most > 15 and unlike <= SLIPS * most or unlike > 0.4 * most:
+        return unlike <= SLIPS * most
+    same = lambda one, other: apart(one, other) <= (len(one) > 2) + (len(one) > 4) or is_turned(one, other)  # noqa: E731
+    at, initials = 0, "".join(word[0] for word in ours)
+    for word in theirs:
+        while at < len(ours) and ours[at] in JOINING and not same(ours[at], word):
+            at += 1
+        if at < len(ours) and same(ours[at], word):
+            at += 1
+        elif word not in JOINING and not (len(word) > 1 and word in initials):
+            return False
+    return len(ours) > 2 and JOINING.issuperset(ours[at:])
+
+
 # ---- the authors --------------------------------------------------------------------------------------------------------
 
 def forms(word: str) -> set[str]:
@@ -115,7 +175,12 @@ def agree(given: list[str], short: str, others: list[str], their: str) -> str:
 
 
 def alike_names(one: str, other: str) -> bool:
-    return min(len(one), len(other)) > 2 and difflib.SequenceMatcher(None, one, other, autojunk=False).ratio() >= LIKE
+    return min(len(one), len(other)) > 2 and (difflib.SequenceMatcher(None, one, other, autojunk=False).ratio() >= LIKE or is_turned(one, other))
+
+
+def people_of(work: dict) -> list[Person]:
+    """The authors of a work, as its record names them: "Family, First" or "First Family"."""
+    return [one for name in work.get("people") or [] if (one := person(name.replace(",", " "), name.split(",")[0] if "," in name else ""))]
 
 
 HOW = ("", "first name", "spelling", "same")  # how a person of a reference fits one of a record, the best last
@@ -147,8 +212,9 @@ def fits(one: Person, other: Person) -> str:
 def compare(work: dict, entry: str) -> dict:
     """What a reference says otherwise than the record of a work: "title", the words that differ; "others", the people who are none of
     its authors, and "names", those with another first name; "spelt", the names that are spelt otherwise; "met", how many of those
-    named are its authors, and "of" how many; "missing", how many authors are not named, with nothing to say so; "year", the work's.
-    `work`: "title", "people" (its authors, "Family, First" or "First Family") and "year"."""
+    named are its authors, and "of" how many; "missing", how many authors are not named, with nothing to say so; "year", the work's;
+    "place", where it was printed, and where the reference says so.
+    `work`: "title", "people" (its authors, "Family, First" or "First Family") and "year"; "journal", "volume" and "pages" if they are known."""
     out: dict = {}
     at, place, differ, renamed = title_at(entry), whole(work["title"], entry), [], False
     if not place:
@@ -156,6 +222,9 @@ def compare(work: dict, entry: str) -> dict:
         renamed = share < NEAR
         if renamed and not (place := at):
             return {}
+        want, have = ({spelt_out(word) for word in WORD.findall(one) if len(word) > 2} for one in (work["title"], entry))
+        if at and len(want & have) < 0.85 * len(want) and is_misspelt(work["title"], entry):
+            renamed, place, differ = False, at, [[work["title"], entry[slice(*at)]]]  # known by its letters alone: that is always told
         said = {plainly(word) for word in WORD.findall(entry[slice(*place)])}
         if renamed and (len(said) < 3 or said <= {plainly(word) for word in WORD.findall(work.get("journal") or "")}):  # a journal stands where others give the title
             renamed = False
@@ -165,9 +234,11 @@ def compare(work: dict, entry: str) -> dict:
         out["title"] = differ
     if not same_year(work, entry):
         out["year"] = work["year"]
+    if other := elsewhere(work, entry):
+        out["place"] = other
     if WITHIN.search(entry, 0, place[0]):  # "B. Roe, in: A. Lee (Ed.), The book of boats": the book that holds the work
         return out
-    people = [one for name in work.get("people") or [] if (one := person(name.replace(",", " "), name.split(",")[0] if "," in name else ""))]
+    people = people_of(work)
     people = [one for one in people if not is_group(one)] if not all(map(is_group, people[1:])) else [] if any(map(is_group, people[:1])) else people  # a team, and those in it
     if "title" in out:  # a name may stand before the title with nothing between them
         known = {plainly(word) for one in people for word in one.words}
@@ -195,6 +266,40 @@ def compare(work: dict, entry: str) -> dict:
         if not more and len(people) > len(named) + 1 and len(people) <= 30:
             out["missing"] = len(people) - len(named)
     return {} if renamed and not (same_hands(out) and out["met"] > 1) else out  # of another title the people have to be the same
+
+
+def elsewhere(work: dict, entry: str) -> list[str] | None:
+    """Where a work was printed, and the journal that a reference names, if that is quite another place: another name, another volume and
+    another first page, unless that is 1; nothing if it is the same, and None if it cannot be told. A preprint is printed elsewhere later."""
+    (name, _), (volume, page) = journal_in(entry), place_in(entry)
+    names, its, pages = [one for one in (work.get("journal") or "").split(" | ") if one], work.get("volume") or "", work.get("pages") or ""
+    first, numbers = next(iter(re.findall(r"\d+", pages)), "").lstrip("0"), {one.lstrip("0") for one in re.findall(r"\d+", entry)}
+    if not (name and volume and page and names and (its or first)) or work.get("kind") == "preprint" or (name[0] < "\u0250") != (names[0][0] < "\u0250"):
+        return None
+    if its == volume or first == str(page) != "1" or {one for one in (its.lstrip("0"), first) if one} <= numbers or any(may_be_one(name, one) for one in names):
+        return []
+    return [f"{names[0]} {its}{':' if its and pages else ''}{pages}", name]
+
+
+def may_be_one(name: str, other: str) -> bool:
+    """Whether two names may be those of one journal: every word of the one begins a word of the other, "J Phys", or most of those that say
+    which it is; or the one is made of the first letters of the other, "PNAS"."""
+    short, long = sorted(([word for word in WORD.findall(plainly(one)) if word not in JOINING] for one in (name, other)), key=len)
+    begins = lambda one, another: one.startswith(another) or another.startswith(one)  # noqa: E731
+    at = 0
+    for word in long:
+        at += at < len(short) and begins(word, short[at])
+    telling = [[word for word in one if word not in GENERAL and len(word) > 2] for one in (short, long)]
+    met = sum(any(begins(one, another) for another in telling[1]) for one in telling[0])
+    return at == len(short) or "".join(word[0] for word in long) in short or met > 0.5 * min(map(len, telling))
+
+
+def same_signers(work: dict, named: list[Person]) -> float:
+    """How much says that the people whom a reference names have signed a work, whatever its title: 1 for each whose first name is written
+    out, a half for one with an initial, and 1 more if nobody else has signed it; 0 if one of them has not, or of many a quarter."""
+    people = people_of(work)
+    met = [min(2, *(len(who.words) for who in (one, other))) / 2 for one in named if (other := next((other for other in people if fits(one, other) in HOW[2:]), None))]
+    return sum(met) + (len(people) == len(named)) if met and (len(met) == len(named) or len(met) > 2 and 4 * len(met) >= 3 * len(named)) else 0.0
 
 
 def is_crowd(one: Person, people: list[Person]) -> bool:
@@ -232,4 +337,4 @@ def same_hands(told: dict) -> bool:
 
 
 def differs(told: dict) -> bool:
-    return any(told.get(what) for what in ("title", "others", "names", "spelt", "missing", "year"))
+    return any(told.get(what) for what in ("title", "others", "names", "spelt", "missing", "year", "place"))

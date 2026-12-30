@@ -69,15 +69,37 @@ which gives the papers of arXiv their DOIs and so has a record of each. So does 
 Europe PMC does not. A service that failed three times in a row is left alone for a minute, then for two, four and eight, and those
 that wait for it go on without it (`works.Service`).
 
+What nobody has as it is written is looked for once more, in other ways (`works.Works._look_closer`). Crossref is asked for the
+fifty works of that year, or of the one before or after, that are most like the entry, and for what its people have published then;
+arXiv for any words of the title; Open Library for the title without its author. `compare.is_misspelt` counts the letters in which
+the title of each differs from that of the entry (Levenshtein), so that neither a slip of the pen in every other word nor a word
+that a PDF has torn in two hides the paper; another word is no slip. Where the titles have nothing in common, for somebody may have
+told one in his own words, `works.same_hand` adds up what else agrees: the people, more if their first names are written out and if
+nobody else has signed; the journal; single words of the title; the year. None of these works is taken for the one that is meant,
+since whoever makes up a reference likes to put it together out of several real ones: up to three are offered (`doubts.offered`),
+and the person says which it is.
+
 `entries` reads the people, the title and the kind of the work out of the entry, by its form alone: there are as many ways of
 writing one as there are journals. `compare.compare` puts it beside the record of the work, and `doubts` says in one of three
 places what comes of it:
 
 - something is wrong (`doubts.wrong_with`): the work was retracted; its number leads to another work or nowhere; the entry names
   people who are none of its authors, two or more, or a third of those named; or nobody has a work that the entry says is a paper;
-- a little is otherwise (`doubts.slips`): one name, a word of the title, the year, authors left out;
+- a little is otherwise (`doubts.slips`): one name, a word of the title, the year, authors left out, or the journal, if neither its
+  name nor the volume nor the first page is that of the work (`compare.elsewhere`);
 - it is to be looked up by hand (`doubts.unfound`): a book, a report, a page of the web or a paper in another language than English
   that nobody has, which is no reproach.
+
+That nobody has a paper tells something only if a service has the others of its journal and year. So Crossref is asked for the
+journal that the entry names, and how many works of it each year has; and if it has them, for all the papers of that year, in one
+answer, or, where they are more than a thousand, for the hundred that are most like the entry; Europe PMC the same, for it knows the
+short names of the journals of medicine (`works.Works.has_journal`). The paper is looked for among them as well, for no search may
+have found its title, and if it is not there, what stands on the page that the entry gives is told.
+If the journal is known, and that year is not, the paper is to be looked up by hand. If the journal is not known, the year decides:
+before 2010 many a paper was not registered anywhere (`entries.seldom_listed`).
+
+Whoever writes a list by hand may mix up two of its entries. So what one has otherwise than its work, the people, the journal and
+the pages, or the work to which its number leads, is looked for in all the others (`doubts.mixed_up`): no service is asked for that.
 
 None of these says that a reference was made up. `tests/invented.py` measures how often one that was is told of, and how often a
 right one.

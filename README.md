@@ -81,10 +81,18 @@ DOI, an address, a title, or a file. "Report" is your own answers, ready to prin
 
 - **Something is wrong.** The work was retracted. Its DOI does not exist, or it leads to another work. The entry names people who
   are none of the authors. Nobody has the paper: neither Crossref nor arXiv, Europe PMC, Open Library, or OpenAlex if you have a
-  key.
-- **A little otherwise than the work itself.** One name, a word of the title, the year.
-- **Not found.** That says nothing against a book, a report, a web page or a paper in another language than English: many are
-  nowhere. Google Scholar is one click away.
+  key. If they have the other papers of its journal and year, SaysWhere looks through them, and says how many there are and what
+  stands on the page that the entry gives.
+- **A little otherwise than the work itself.** One name, a word of the title, the year, or the journal: then it says in which
+  one the services have the work.
+- **Not found.** That says nothing against a book, a report, a web page, a paper in another language than English, or one of a
+  journal and a year of which they have nothing: many are nowhere. Google Scholar is one click away.
+
+What nobody has as it is written is looked for a second time, with more patience: by the title alone, by the people and the year,
+and among all that the journal printed in that year. So a paper turns up whose title and names are misspelt, and often one whose
+title is told in other words. SaysWhere does not take it by itself, for a language model likes to mix several real papers into one
+that never was. It says "Perhaps this one is meant", shows up to three, and you take one of them or none. And if the people, the
+journal and pages, or the DOI of an entry are those of another one in the list, it says with which one it may be mixed up.
 
 A reference that a language model has made up is mostly told in the first two of these. SaysWhere never says that one is made up: it
 says who was asked and what the answer was, and you look. When a service does not answer, it says so and asks again.
@@ -94,7 +102,7 @@ papers, each checked by hand (CiteAudit, 2026). Of 100 references each:
 
 | | made-up ones told of | right ones told of | F1 |
 |---|---|---|---|
-| **SaysWhere**, without AI and without Google | 67 | 4 | 0.69 |
+| **SaysWhere**, without AI and without Google | 69 | 4 | 0.71 |
 | GPTZero | 72 | 47 | 0.31 |
 | GPT-5.2 | 78 | 48 | 0.33 |
 | Claude Sonnet 4.5 | 75 | 26 | 0.44 |
@@ -104,7 +112,7 @@ papers, each checked by hand (CiteAudit, 2026). Of 100 references each:
 
 F1 puts both into one number; 1 would be no mistake at all. The numbers of the others are those that the authors of
 [CiteAudit](https://arxiv.org/abs/2602.23452) and [CiteAnchor](https://arxiv.org/abs/2610.30355) have published, on all 3,356
-references; SaysWhere's are from the 2,441 that its rules were not written on. Where it does worse stands under [Tests](#tests).
+references; SaysWhere's are from the 2,446 that its rules were not written on. Where it does worse stands under [Tests](#tests).
 
 ## Measure
 
@@ -151,18 +159,23 @@ times of 100. Among the first ten it is 66 times of 100 for a citation that is t
 for one that says the opposite of its source.
 
 `python tests/invented.py` measures the check of the references, on six open sets of real and made-up ones, beside what others have
-published on the same sets. It takes a network and, the first time, some hours. Besides the table above, and all without a key of
-OpenAlex:
+published on the same sets, and on what a program makes of right references. It takes a network and, the first time, some hours.
+Besides the table above, and all without a key of OpenAlex:
 
 - Three papers whose 104 references were checked by hand (GESIS, 2026): something is said to be wrong with 29 of the 36 made-up ones
-  and with 3 of the 68 right ones. Of six open programs that were tried on them, RefChecker tells of the most, 34 and 34.
-- 100 made-up references that GPTZero found in papers of NeurIPS 2025: with 85. AtomGPT tells of 94.
-- 341 journal articles that ChatGPT cited: with 59 of the 168 made-up ones and 1 of the 172 right ones. 92 more, and 4 of the right
-  ones, are only "not found": the set gives no volume and no pages, by which SaysWhere sees that a work is a paper, and a third of
-  them are given as older than 2010, a time of which the services lack many a journal.
-- References in which a program has changed a word of the title, an author or the year: of 100, 65 are told of, mostly as "a little
-  otherwise", and 10 of 100 that it left alone. GPTZero tells of 72 and 17, CiteAudit of 97 and 4.
-- 192 right references out of papers of every field from before the language models: 9 are told of for nothing, 77 are "not found".
+  and with 2 of the 68 right ones. Of six open programs that were tried on them, RefChecker tells of the most, 34 and 34.
+- 100 made-up references that GPTZero found in papers of NeurIPS 2025: with 88. AtomGPT tells of 94.
+- 341 journal articles that ChatGPT cited: with 132 of the 169 made-up ones and 1 of the 172 right ones; 17 more, and 3 of the right
+  ones, are only "not found". Before SaysWhere asked for the other papers of a journal it was 59: that was added after a look at
+  these very totals, so this set is no test on unseen references any more.
+- References in which a program has changed a word of the title, an author or the year: of 100, 64 are told of, mostly as "a little
+  otherwise", and 8 of 100 that it left alone. GPTZero tells of 72 and 17, CiteAudit of 97 and 4.
+- 193 right references out of papers of every field from before the language models: 9 are told of for nothing, 75 are "not found".
+- Right references that a program has spoilt as people do, 100 in each way; the rules were finished while looking at these. With
+  mistakes in every third word of the title and in the names: 94 are known to the services when they are written right, and all of
+  these are found or offered. With the journal, the volume, the pages and the year of another paper: 96 are told of, 87 of them with
+  the journal in which the services have the work. Put together out of three, the people of one, the title of another or halves of
+  two, the place of a third: something is said to be wrong with 96, 3 are "not found", and none passes without a word.
 
 [docs/architecture.md](docs/architecture.md) shows in diagrams how SaysWhere works inside, [CONTRIBUTING.md](CONTRIBUTING.md)
 says how to change it, [SECURITY.md](SECURITY.md) how to report a hole, [RELEASE.md](RELEASE.md) how the files for the releases

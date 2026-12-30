@@ -45,7 +45,7 @@ _LINK = r"(?!(?:and|et|und|y|e|i|de|den|der|van|von|del|della|da|di|dos|la|le|te
 INITIAL = re.compile(r"(?<=\b[^\W\d_])\.\s+(?=" + _LINK + r"[a-z]|" + _WORD + r"(?:\s*:\s|\s+and\s+(?:[a-z]|" + _WORD + r"\s+" + _WORD + r"\s+" + _WORD + r"[\s:])|\s+" + _LINK
                      + r"(?:[a-z\d(]|" + _WORD + r"(?:[:?!]|\s+" + _LINK + r"\w[\w'\u2019-]*(?!\.?,)))))")  # "Lee K. Videos and their", "Lee K. Deep Learning For Cats"; not "K. Lee, A. Roe"
 COLON = re.compile(r"[^:]{3,}?(?:\b[^\W\d_]\.|\bal\.?|\(\s*" + YEAR + r"\s*\))\s*:\s+")  # "Smith, J., Roe, B.: A title"
-DATED = re.compile(r"([^():]{3,}?)\(\s*" + YEAR + r"[^()]{0,20}\)\s*[.,:]?\s*|([^():\d]{3,}?)[.,;]\s*" + YEAR + r"[.:]\s+")  # "Smith, J. (2020). ", "Jane Smith. 2020. "
+DATED = re.compile(r"([^():\d]{3,}?)[.,;]\s*" + YEAR + r"[.:]\s+|([^():]{3,}?)\(\s*" + YEAR + r"[^()]{0,20}\)\s*[.,:]?\s*")  # "Jane Smith. 2020. ", "Smith, J. (2020). "
 # People with their initials, in all the ways of writing them; a capital is any letter that is no small one, Latin or Cyrillic
 _BIG = r"[^\W\d_a-z\u00df-\u00f6\u00f8-\u00ff\u0430-\u045f]"
 _FAMILY = rf"(?:(?:de|da|do|dos|das|di|del|della|der|den|van|von|vom|zu|zur|la|le|el|al|bin|ibn|ben|ter|ten|af|av)\s+)*(?:[dlDLO]['\u2019])?{_BIG}[\w'\u2019\u02bc-]+(?:\s+(?:(?:de|da|van|von|der|la|di)\s+)*{_BIG}[\w'\u2019-]+){{0,2}}"
@@ -324,6 +324,8 @@ OTHER = re.compile(r"\bthes[ei]s\b|\bdissertation\b|\btech(?:nical|\.)? rep(?:or
                    r"|\bsoftware\b|\bdocumentation\b|\bdata ?sets?\b(?=[^.]*$)|\bsystem card\b|\bmodel card\b|\baccessed\b|\bretrieved\b|\bavailable (?:at|from|online)\b|\bpersonal communication\b|\bin prep\b|\bpat\.|\bunpublished\b|\bisbn\b|\b\d+(?:st|nd|rd|th) ed\b|\bedition\b|\bpatent\b|\bpress release\b", re.I)
 PRESS = re.compile(r"\b(?:press|publish(?:ers?|ing)|verlag|books|wiley|springer|elsevier|routledge|mcgraw|pearson|prentice|addison|o'?reilly|norton|penguin|harper|blackwell|sage|chapman|crc|academic)\b", re.I)
 EDITED = re.compile(r"\b(?:[Ii]n|[Dd]ans|[Ee]n|\u0412):?\s.*?\b(?:eds?|editors?|dir|hrsg|\u0440\u0435\u0434)\b", re.S)  # a chapter in a book that somebody has edited
+NO_JOURNAL = re.compile(rf"(?:[Ii]n|[Dd]ans|[Ee]n|\u0412)\b:?\s|{MONTH}\b|.*\b(?:[Pp]ress|[Pp]ublish\w*|[Vv]erlag|[Tt]hes[ei]s|[Dd]issertation|[Aa]ccessed|[Rr]etrieved|[Aa]vailable|https?|www|URL|[Oo]nline)\b")
+VOLUMED = re.compile(r"[\d;(\[]|(?:^|[,.\s])(?:[Vv]ol(?:ume|s)?|[Bb]d|[Nn]o|[Ii]ssue|[Pp]p?|[Aa]rt(?:icle)?|[Dd][Oo][Ii]|https?|arXiv)\b[.:]?\s*(?=[\d:]|$)|\s//?\s|\s[-\u2013\u2014]\s")  # what stands behind the name of a journal
 HOUSE = re.compile(r"\b(?:institut\w*|universit\w*|laborator(?:y|ies)|department|ministry|agency)\b", re.I)  # which gives out reports, and numbers them
 BLANK = re.compile(r"\b\d{0,4}\.?[xX]{3,}\b|\b(?:arXiv:|abs/)\s*(?:\d{4}\.0{4,5}|0{4}\.\d{4,5}|1234\.5678\d?|\d{4}\.12345)\b|\b(?:First ?name|Last ?name|Author ?(?:One|Two|Name|[12AB])|A\. ?N\. ?Author)\b|\b(?:John|Jane) Doe\b|\bto be (?:updated|added|determined|confirmed)\b|\bplaceholder\b|\bTODO\b|\bcitation needed\b|\blorem ipsum\b", re.I)
 
@@ -334,12 +336,39 @@ ABROAD = re.compile(r"[\[(.,;]\s*(?:(?:article|paper|text|book|original|publishe
                     r"|Norwegian|Persian|Farsi|Polish|Portuguese|Romanian|Russian|Serbian|Slovak|Slovene|Spanish|Swedish|Thai|Turkish|Ukrainian|Vietnamese)\s*(?:[\]).,;]|$|(?:with|and)\b)|\[[JCDMRN](?:/OL)?\]", re.I)  # "(in Russian)"; "[J]" stands in Chinese references
 ENGLISH = LITTLE["en"] | set("a can do does how into no or over than their through under using via what when why without".split())
 AWAITED = re.compile(r"\b(?:in press|forthcoming|to appear|submitted|under review|in prep(?:aration|\.)|accepted (?:for|in|at|by|manuscript)|unpublished|personal communication|poster|presented at|(?:oral|conference) presentation)\b"
-                     r"|[\[(](?:meeting |conference |congress )?abstracts?\b|\babstract\s+(?:no\b|#|[A-Z]{0,2}-?\d)", re.I)  # not printed yet, or said at a meeting
+                     r"|[\[(](?:manuscript|(?:meeting |conference |congress )?abstracts?)\b|\babstract\s+(?:no\b|#|[A-Z]{0,2}-?\d)", re.I)  # not printed yet, or said at a meeting
 ARCHIVES = re.compile(r"\b(?!(?:ar|bior|medr|chemr|psyar|socar|earthar|engr|techr|edar|africar|ecoevor|metaar|lawar|agri|paleor|sportr|nutri|mindr|mar)xiv\b)[a-z]{2,12}xiv\b|\bvixra\b", re.I)  # of preprints, which none of the services knows
 SITES = re.compile(r"\b(?:doi|arxiv|usenix|acm|ieee|jstor|plos|science|cambridge|jmlr|pnas|royalsocietypublishing|biorxiv|medrxiv|aaai|ijcai|isca-(?:speech|archive)|semanticscholar|frontiersin)\.org\b|\bacl(?:anthology|web)\.org\b|\bopenreview\.net\b"
                    r"|\b(?:neurips|nips)\.cc\b|\bmlr\.press\b|\b(?:thecvf|springer(?:link)?|sciencedirect|elsevier|wiley|nature|cell|tandfonline|sagepub|oup|mdpi|biomedcentral|ssrn|researchgate|bmj|thelancet|nejm|jamanetwork)\.com\b|\b(?:nih|nlm)\.gov\b", re.I)  # where papers stand that the services know
 UNNUMBERED = re.compile(r"\bCEUR\b|\bLaw (?:Rev|J|Q)(?:iew|ournal|uarterly)?\b|\bL\. ?(?:Rev|J|Q)\.")  # which give no DOI to this day: law reviews, and small workshops
 OF_LATE = 2010, 2015  # papers of small journals were seldom registered before the first year, those of such conferences before the second
+
+
+def year_in(entry: str) -> int:
+    """The year of a reference that has a title and gives one year, neither in the title nor as a page; else 0."""
+    at = title_at(entry)
+    said = re.sub(r"\w?\d+\s*[-\u2010-\u2014]+\s*\w?\d+", " ", entry[:at[0]] + " " + entry[at[1]:]) if at else ""
+    years = {int(year) for year in re.findall(r"(?<![\w./-])(?:19|20)\d\d(?!\w)", said)}
+    return years.pop() if len(years) == 1 else 0
+
+
+def journal_in(entry: str) -> tuple[str, int]:
+    """What stands behind the title of a reference, up to a number: its journal, if it has one, or a publisher, or a place; and its year. A
+    service that knows journals tells which it is (works.Works.has_journal)."""
+    at, year = title_at(entry), year_in(entry)
+    behind = re.sub(r"^(?:[\W_]|\(?" + YEAR + r"\b)+", "", entry[at[1]:]) if at else ""
+    name = VOLUMED.split(behind)[0].strip(" .,:;-\u2013\u2014\"\u201d\u2019")
+    return (name, year) if year and 2 < len(name) <= 120 and not NO_JOURNAL.match(behind[:len(name) + 4]) and not re.search(ARCHIVE, name, re.I) else ("", 0)
+
+
+def place_in(entry: str) -> tuple[str, int]:
+    """The volume and the first page that a reference gives behind the name of its journal; "" and 0 for what it does not say."""
+    name, year = journal_in(entry)
+    behind = re.split(r"\b(?:doi|https?|PMID|arXiv)\b", entry[title_at(entry)[1]:].partition(name)[2], maxsplit=1, flags=re.I)[0] if name else ""
+    said = re.sub(rf"\(?\b{year}\b\)?(?!\s*[-\u2010-\u2014]+\s*\d)(?:\s*{MONTH}\b\.?(?:\s*\d{{1,2}}\b)?)?|\b{MONTH}\b\.?\s*\d{{0,2}}(?=\W+{year}\b)", " ", behind)
+    pages = ([*re.finditer(r"(?<![\w.(])[A-Za-z]?([1-9]\d{0,5})\s*[-\u2010-\u2014]+\s*[A-Za-z]?\d{1,6}\b(?!\s*\))", said)] or [*re.finditer(r"(?::|,|\bpp?\.?)\s*[A-Za-z]?([1-9]\d{0,5})\b(?!\s*(?:\(|pages\b|,\s*[Aa]rt))", said)] or [None])[-1]
+    volume = re.search(r"\b[1-9]\d{0,3}\b", said[:pages.start()] if pages else said)
+    return (volume[0], int(pages[1]) if pages else 0) if volume else ("", 0)
 
 
 def is_paper(entry: str) -> bool:

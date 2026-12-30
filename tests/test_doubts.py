@@ -6,7 +6,7 @@ hand; each reference in one of these at most, and in words that say who was aske
 import unittest
 
 from sayswhere.compare import compare
-from sayswhere.doubts import near, signed, slips, unfound, wrong_with
+from sayswhere.doubts import mixed_up, near, offered, signed, slips, unfound, wrong_with
 
 BOATS = {"title": "Paper boats that cross a lake by themselves", "people": ["Lindqvist, Mira", "Brandt, Yuki", "Fernsby, Otto", "Quist, Pilar", "Ostrom, Ravi"], "year": 2021}
 PEOPLE, SAID = "Lindqvist M, Brandt Y, Fernsby O, Quist P, Ostrom R.", "Paper boats that cross a lake by themselves."
@@ -44,6 +44,20 @@ class DoubtsTests(unittest.TestCase):
                              (f"{PEOPLE} {SAID.replace('Paper boats', 'Boats')} J Ponds 2021;3:4-9.", "its title has \u201cPaper\u201d as well"), (f"Lindqvist M, Brandt Y. {SAID} J Ponds 2021;3:4-9.", "3 of its authors are not named"),
                              (f"{PEOPLE} {SAID} J Ponds 2016;3:4-9.", "it is of 2021"), (f"Lindqvst M, Brand Y, Fernsby O, Quist P, Ostrom R. {SAID} J Ponds 2021;3:4-9.", "Lindqvst M, Brand Y are spelt otherwise there")):
             self.assertEqual(self.found(entry), ([], [small], ""), entry)
+        elsewhere = {**BOATS, "journal": "Annals of Kites | Ann Kites", "volume": "12", "pages": "120-31"}
+        self.assertEqual(self.found(f"{PEOPLE} {SAID} J Ponds 2021;3:4-9.", elsewhere), ([], ["the services have it in Annals of Kites 12:120-31, not in J Ponds"], ""))
+
+    def test_two_that_are_mixed_up(self):
+        """What one reference has otherwise than its work stands in another one of the list: the people, the place, or the title of the work
+        to which its number leads. One person proves nothing, for people write more than one paper, nor does another first name."""
+        kites = {"title": "How paper kites are steered by children", "people": ["Berg, Anton", "Zhou, Wei"], "year": 2021, "journal": "Annals of Kites | Ann Kites", "volume": "12", "pages": "120-31"}
+        boats, written = {**BOATS, "journal": "Journal of Ponds | J Ponds", "volume": "3", "pages": "4-9"}, "Berg A, Zhou W. How paper kites are steered by children. Ann Kites 2021;12:120-31."
+        others = [("[5]", {"people": ["Fox, Ida"]}, "Fox I. Moss. Oslo Press; 1961."), ("[6]", {"people": kites["people"], "title": kites["title"]}, written)]
+        found = lambda entry, **more: mixed_up({"title": BOATS["title"], "people": BOATS["people"], "differs": compare(boats, entry), **more}, entry, others)  # noqa: E731
+        for entry, said in ((f"Berg A, Zhou W. {SAID} J Ponds 2021;3:4-9.", "the people whom it names are the authors of that one"), (f"{PEOPLE} {SAID} Ann Kites 2021;12:120-31.", None),
+                            (f"{PEOPLE} {SAID} J Ponds 2021;3:4-9.", ""), (f"{PEOPLE[:-1]}, Berg A. {SAID} J Ponds 2021;3:4-9.", ""), (f"Berg H, Zhou W. {SAID} J Ponds 2021;3:4-9.", ""), (f"{PEOPLE} {SAID} Kites Today 2021;7:1-3.", "")):
+            self.assertEqual(found(entry), f"it may be mixed up with [6]: {said}" if said else "it may be mixed up with [6], which says the same of where it was printed" if said is None else "", entry)
+        self.assertEqual(found(f"{PEOPLE} {SAID} doi:10.1000/kites", title=kites["title"], other=True, differs={}), "it may be mixed up with [6], which has the title of that work")
 
     def test_what_nobody_has(self):
         """A paper that no service has is told; a book, a report or a page may well be nowhere. So may an old paper, or one of a
@@ -66,6 +80,19 @@ class DoubtsTests(unittest.TestCase):
             wrong, _, hand = self.told(entry, outcome="not-found", found=False, why="not at Crossref, arXiv, OpenAlex, Europe PMC or Open Library")
             self.assertEqual((wrong, hand[:12]), ([], "Not found at"), entry)
 
+    def test_what_the_journal_has(self):
+        """That nobody has a paper tells something if a service has the others of its journal and year, and nothing if it has not. What stands
+        in its place is told as well."""
+        others = {"at": "Crossref", "name": "The Journal of Ponds", "year": 1999, "papers": 61, "all": True}
+        there = {"volume": "3", "page": 4, "title": "Roads around a lake", "people": ["Quist, Pilar", "Ostrom, Ravi"], "more": 0}
+        said = "No work with this title was found at Crossref, arXiv, Europe PMC or Open Library, though Crossref has 61 papers that The Journal of Ponds printed in 1999"
+        for entry in (f"{PEOPLE} {SAID} J Ponds 1999;3:4-9.", f"{PEOPLE} {SAID} Journal of Ponds, 1999."):
+            for more, behind in (({}, ""), (there, "; page 4 of its volume 3 is in \u201cRoads around a lake\u201d by Pilar Quist and Ravi Ostrom"), ({**there, "people": []}, "; page 4 of its volume 3 is in \u201cRoads around a lake\u201d"),
+                                 ({"volume": "3", "volumes": ["11", "12"]}, ", in volume 11 and 12, not 3")):
+                self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED, journal={**others, **more}), ([said + behind], [], ""), entry)
+        wrong, _, hand = self.told(f"{PEOPLE} {SAID} J Ponds 2021;3:4-9.", outcome="not-found", found=False, why=ASKED, journal={**others, "year": 2021, "papers": 0, "all": False})
+        self.assertEqual((wrong, hand[:12]), ([], "Not found at"))
+
     def test_the_closest_work(self):
         """The very title with other people or of another year; or another title of the same people: a preprint may have been renamed since."""
         other = self.closest(f"Zhou W, Berg H. {SAID} J Ponds 2021;3:4-9.")
@@ -76,6 +103,19 @@ class DoubtsTests(unittest.TestCase):
         self.assertEqual(self.closest(other, {**BOATS, "kind": "preprint"}), ([], [said], ""))
         self.assertEqual(self.closest(other), (["No work with this title was found at Crossref, arXiv, Europe PMC or Open Library"], [], ""))  # one that was printed keeps its title
         self.assertEqual(near({}), "")
+
+    def test_mistakes_of_the_pen(self):
+        """In the title: the work is told, and that the reference has it with mistakes; with other people it is none of theirs. The others that
+        may be meant are told as well."""
+        said = "arXiv has \u201cPaper boats that cross a lake by themselves\u201d by Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others, 2021; the reference gives this title with mistakes"
+        entry, near_ = "{} Papr boats that corss a lake by thmselves. J Ponds 2021;3:4-9.", {"at": "arXiv", "title": BOATS["title"], "people": BOATS["people"][:3], "more": 2, "year": 2021, "kind": "", "take": "arXiv:2101.00077", "misspelt": True}
+        for people, told in ((PEOPLE, ([], [said], "")), ("Zhou W, Berg H.", ([f"{said}, other authors"], [], ""))):
+            one = {**near_, "differs": compare(BOATS, entry.format(people))}
+            self.assertEqual(self.told(entry.format(people), outcome="not-found", found=False, why=ASKED, near=one), told, people)
+        self.assertEqual(offered({"near": one, "also": [{"at": "Crossref", "title": "Glass boats", "people": ["Fox, Cy"], "more": 0, "year": 2020, "take": "10.1000/glass"}]}),
+                         [{"says": f"{said}, other authors", "take": "arXiv:2101.00077"}, {"says": "Crossref has \u201cGlass boats\u201d by Cy Fox, 2020 as well", "take": "10.1000/glass"}])
+        self.assertEqual(offered({}), [])
+        self.assertEqual(near({"near": {**near_, "signed": True, "differs": {"title": [[BOATS["title"], "Ships of ice"]]}}}), "arXiv has another title of the same people, \u201cPaper boats that cross a lake by themselves\u201d by Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others, 2021")
 
     def test_a_record_without_a_number(self):
         """OpenAlex has gathered it from a page, and its authors with it: that another one stands there proves little."""
@@ -90,6 +130,7 @@ class DoubtsTests(unittest.TestCase):
     def test_numbers_and_notices(self):
         self.assertEqual(self.told(SAID, outcome="not-found", found=False, why="no such DOI"), (["It does not exist: no such DOI"], [], ""))
         self.assertEqual(self.told(SAID, outcome="read", found=True, title="The birds of a city", other=True), (["Its number leads to another work: \u201cThe birds of a city\u201d"], [], ""))
+        self.assertEqual(self.told(SAID, outcome="read", found=True, title="The birds of a city", other="title", by="place"), (["Its journal, volume and page lead to a work of the same people with another title: \u201cThe birds of a city\u201d"], [], ""))
         self.assertEqual(self.told(SAID, outcome="read", found=True, notices=[{"type": "retraction", "label": "Retraction", "date": "2019-07-26"}, {"type": "correction", "label": "Correction", "date": ""}])[0], ["Retraction, 2019-07-26"])
         self.assertEqual(self.told("Roe A. Boats. arXiv:2407.XXXX, 2024.", outcome="not-found", found=False, why="not at Crossref")[0][-1], "It is not finished: \u201c2407.XXXX\u201d stands in it")
 

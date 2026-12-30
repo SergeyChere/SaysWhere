@@ -4,10 +4,11 @@
 differs."""
 
 import itertools
+import random
 import time
 import unittest
 
-from sayswhere.compare import compare, differs, heavy, same_hands
+from sayswhere.compare import apart, compare, differs, elsewhere, heavy, is_misspelt, may_be_one, same_hands
 
 BOATS = {"title": "Paper boats that cross a lake by themselves", "people": ["Lindqvist, Mira", "Brandt, Yuki T.", "de la Quist, Pilar", "M\u00fcller, Otto", "Ostrom, Xiao-Ming"], "year": 2021}
 SAID = "Paper boats that cross a lake by themselves"
@@ -79,6 +80,24 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(self.told("Zhou W, Berg H, Xu L.", birds), {})  # another work of other people: nothing to compare
         self.assertEqual(self.told(who, birds)["title"], [[SAID, birds]])  # and another one of the same
 
+    def test_letters_that_are_otherwise(self):
+        """How many of them, counted as in the books, a row of the table after another."""
+        drawn = random.Random(7)
+        for _ in range(300):
+            one, other = ("".join(drawn.choices("abc", k=drawn.randint(0, 30))) for _ in range(2))
+            row = [*range(len(other) + 1)]
+            for n, letter in enumerate(one, 1):
+                now = [n]
+                for m, their in enumerate(other, 1):
+                    now.append(min(now[-1] + 1, row[m] + 1, row[m - 1] + (letter != their)))
+                row = now
+            self.assertEqual(apart(one, other), row[-1], (one, other))
+
+    def test_a_title_that_is_misspelt(self):
+        """A few letters of it are otherwise, or it is cut into words in other places. Another word is no mistake of the pen, in a short title."""
+        for said, so in (("Papr boats that cros a lake by themselfes", True), ("Pa per bo ats th at cr oss a la ke by them selves", True), ("Paper boats that cross a river by themselves", False), ("Glass boats that cross a lake by themselves", False), ("Boats", False)):
+            self.assertEqual(is_misspelt("Paper boats that cross a lake by themselves", f"Lindqvist M, Brandt Y. {said}. J Ponds 2021;3:4-9."), so, said)
+
     def test_the_year(self):
         self.assertEqual(self.told("Lindqvist M, et al.", more="J Ponds 2015;3:4-9.")["year"], 2021)
         self.assertNotIn("year", self.told("Lindqvist M, et al.", more="J Ponds 2022;3:4-9."))
@@ -87,6 +106,19 @@ class CompareTests(unittest.TestCase):
             self.assertEqual(self.told("Lindqvist M, et al.", more=more, work=preprint).get("year"), year, more)
         for ids in ({"doi": "10.1000/boats"}, {"arxiv": "2101.00077"}):  # another archive may have it registered later, and the first numbers of January were sent in in December
             self.assertNotIn("year", self.told("Lindqvist M, et al.", more="2020.", work={**preprint, "ids": ids}))
+
+    def test_another_journal(self):
+        """It is told only where nothing agrees: a journal has short names, or the first letters of its long one, and a volume or a page
+        that is the same says that it is the same place."""
+        work = {**BOATS, "journal": "Annals of Boats and Ponds | Ann Boats Ponds", "volume": "12", "pages": "120-31"}
+        for more, told in (("Kites Today 2021;3:4-9.", ["Annals of Boats and Ponds 12:120-31", "Kites Today"]), ("Kites Today, vol. 3, pp. 4-9, 2021.", ["Annals of Boats and Ponds 12:120-31", "Kites Today"]), ("Ann Boats 2021;3:4-9.", None), ("ABP 2021;3:4-9.", None),
+                           ("Kites Today 2021;12:4-9.", None), ("Kites Today 2021;3:120-9.", None), ("Kites Today, 2021.", None), ("Kites Today 2021;3.", None), ("In Proceedings of the Kite Conference, pages 4-9, 2021.", None), ("arXiv:2104.00077, 2021.", None), ("\u0412\u0435\u0441\u0442\u043d\u0438\u043a 2021;3:4-9.", None)):
+            self.assertEqual(self.told("Lindqvist M, Brandt Y, de la Quist P, M\u00fcller O, Ostrom X.", more=more, work=work).get("place"), told, more)
+        self.assertEqual(elsewhere({**work, "volume": ""}, f"Lindqvist M. {SAID}. Kites Today 2021;3:4-9."), ["Annals of Boats and Ponds 120-31", "Kites Today"])  # the proceedings of a conference
+        for one in ({"kind": "preprint"}, {"volume": "", "pages": ""}, {"volume": "", "pages": "n/a"}, {"journal": ""}):  # which is printed somewhere else later, or it is not known where
+            self.assertNotIn("place", self.told("Lindqvist M, et al.", more="Kites Today 2021;3:4-9.", work={**work, **one}))
+        for name, other, so in (("J. Res.", "Journal of Research", True), ("Phys Rev Lett", "Physical Review Letters", True), ("BMJ", "British Medical Journal", True), ("Science", "Nature", False), ("Annual Review of Ponds", "Annual Review of Kites", False)):
+            self.assertEqual((may_be_one(name, other), may_be_one(other, name)), (so, so), name)
 
     def test_a_title_without_an_end(self):
         """Some records hold a whole abstract where the title should be."""
