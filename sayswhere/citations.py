@@ -28,6 +28,7 @@ import re
 from itertools import takewhile
 
 from .documents import AUTHOR, BARE, CELLS, ENTRY, HEADING, LABELLED, LEGEND, SAME, Reading, bare
+from .entries import is_paper, people_in, title_at
 from .sentences import CITED, MONTH, STARTERS, plainly, sentence_spans
 from .works import identifiers
 
@@ -99,6 +100,8 @@ WHEN = r"(?:" + MONTH + r"|Forthcoming|In press|Accepted|Submitted)\.?,? (?:19|2
 MIN_WORDS = 3
 SPEAKS = frozenset("""we our us was were is are has have had been this these they it which that can may not but such both each
 \u043c\u044b \u043d\u0430\u0448 \u0431\u044b\u043b \u0431\u044b\u043b\u0430 \u0431\u044b\u043b\u043e \u0431\u044b\u043b\u0438 \u044d\u0442\u043e \u044d\u0442\u0438 \u0447\u0442\u043e \u043a\u0430\u043a \u043d\u0435 \u043d\u043e \u043e\u043d\u0438 \u043a\u043e\u0442\u043e\u0440\u044b\u0439 \u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u043c\u0438 \u0431\u0443\u0432 \u0431\u0443\u043b\u0430 \u0431\u0443\u043b\u043e \u0449\u043e \u0432\u043e\u043d\u0438 \u044f\u043a\u0456""".split())
+ENDED = re.compile(r"\b(?:19|20)\d\d[a-z]?\W*(?:(?:URL|Online|Available(?: at| from| online)?|Retrieved from|Accessed)\W*)?$")  # by its year, or by where it is to be had
+AMONG_NAMES = PARTICLES | AND | {"et", "al", "others", "ed", "eds"}  # words that begin small where an entry names people
 UMLAUTS = str.maketrans({"\u00e4": "ae", "\u00f6": "oe", "\u00fc": "ue", "\u00df": "ss", "\u00f8": "oe", "\u00e5": "aa", "\u00e6": "ae"})
 
 
@@ -956,13 +959,24 @@ def is_reference(text: str) -> bool:
     """Whether an entry may be sent out to look it up. A paragraph of the manuscript that was taken for an entry never is:
     it is long, it speaks in sentences (we, was, which), it cites others in its midst, or has neither a year nor a place. A title
     may speak as well, "Absence of evidence is not evidence of absence", and name a conference in brackets: more is let pass of
-    an entry that is signed as entries are and says where it stands."""
-    said, signed = re.findall(r"\w+", text.lower()), SIGNED.match(text)
-    formed = signed and (signed["full"] or PLACED.search(text) or NUMBERED.search(text) or DATED.match(text))
+    an entry that is signed as entries are and says where it stands, or that begins with the names of people and a title."""
+    said, signed, (people, title) = re.findall(r"\w+", text.lower()), SIGNED.match(text), beginning(text)
+    formed = signed and (signed["full"] or PLACED.search(text) or NUMBERED.search(text) or DATED.match(text)) or people > 1 or people and bool(is_paper(text) or ENDED.search(text))
     inside = re.search(r"\((?!" + WHEN + r")(?:see |e\.g\.,? )?[" + UP + r"][^()]{2,60},? (?:19|20)\d\d[a-z]?(?:[;,][^()]*)?\)(?=.{40})", text)
     most = max(4, 0.2 * len(said)) if formed else max(1, 0.05 * len(said))
-    return len(text) <= 1200 and sum(word in SPEAKS for word in said) <= most and not (inside and not formed) and any(
-        sign.search(text) for sign in (YEAR, UNDATED, VOLUME, URL, NUMBERED))
+    return len(text) <= 1200 and sum(word in SPEAKS for word in said) <= most and not (inside and not formed) and (any(
+        sign.search(text) for sign in (YEAR, UNDATED, VOLUME, URL, NUMBERED)) or people > 1 and len(text) <= 600 and not SPEAKS.intersection(re.findall(r"\w+", title.lower())))
+
+
+def beginning(text: str) -> tuple[int, str]:
+    """How many people an entry names at its beginning, each with a first name or initials and with nothing else said there, and the
+    title that stands behind them."""
+    at = title_at(text)
+    names = text[:at[0]] if at and text[:at[0]].count("(") == text[:at[0]].count(")") else ""  # "Shiny (Chang et al. 2016) is a package"
+    people, more = people_in(names)
+    alone = all(one.initials or len(one.words) > 1 for one in people) and {word for word in re.findall(r"[^\W\d_]+", names) if word[0].islower()} <= AMONG_NAMES
+    title = text[slice(*at)] if at else ""
+    return (len(people) + more) * (alone and not title[:1].islower()), title  # "Lee et al. (2020) have shown that" is none
 
 
 def names_or_journal(text: str) -> bool:

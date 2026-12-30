@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""What the person is told of a reference itself, whatever phrase cites it:
+
+    wrong_with(item, entry)    # what is wrong with it: it was retracted, its number leads to another work, nobody has such a paper
+    slips(item, entry)         # what it says a little otherwise than the work: a name, a word of the title, the year
+    unfound(item, entry)       # why it was not found, where that speaks against nothing
+    unanswered(item)           # which service did not answer, so that not all of this is known yet
+
+`item` is what reader.Reader knows of the source, `entry` the words of the reference. No sentence here says that a reference is
+made up: each says what was asked, of whom, and what the answer was. tests/invented.py measures how often a made-up reference is
+told of, and how often a real one."""
+
+from __future__ import annotations
+
+from .compare import heavy, same_hands
+from .entries import SITES, is_bare, is_paper, never_listed, seldom_listed, unfinished
+
+SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
+CARE = "So the services say that know papers. Of 100 right references 4 or so stand here all the same: look before you write it."  # tests/invented.py measures them
+
+
+def signed(people: list[str], more: int = 0) -> str:
+    """The first authors of a work, as one says it: "Ann Smith, Bo Lee, Cy Roe and 4 others"."""
+    said = [" ".join(reversed([part.strip() for part in one.split(",", 1)])).strip() for one in people]
+    more += len(said) - 3 if len(said) > 4 else 0
+    said = said[:3] if len(said) > 4 else said
+    return ", ".join(said) + f" and {more} other{'s' * (more > 1)}" if more else " and ".join(filter(None, (", ".join(said[:-1]), said[-1] if said else "")))
+
+
+def listed(names: list[str], most: int = 4) -> str:
+    return ", ".join(names[:most]) + (f" and {len(names) - most} more" if len(names) > most else "")
+
+
+def strangers(told: dict) -> list[str]:
+    return [*told.get("others", ()), *told.get("names", ())]
+
+
+def near(item: dict) -> str:
+    """The work that comes closest to a reference that was not found, and what the reference has otherwise."""
+    one = item.get("near")
+    if not one:
+        return ""
+    by, told = f"{signed(one['people'], one['more']) or 'nobody named'}, {one['year'] or 'without a year'}", one["differs"]
+    if told.get("title"):
+        return f"The closest that {one['at']} has is \u201c{one['title']}\u201d by {by}"
+    unlike = " and ".join(what for what, so in (("other authors", strangers(told)), ("another year", told.get("year"))) if so) or "it otherwise"
+    return f"{one['at']} has a work with this title by {by}; the reference gives {unlike}"
+
+
+def twin(item: dict) -> dict:
+    """What a reference has otherwise than the work with its very title, which is not taken for it: other authors, another year."""
+    one = item.get("near")
+    return one["differs"] if one and not one["differs"].get("title") else {}
+
+
+def signed_by_others(item: dict, entry: str) -> bool:
+    """Whether a paper has the very title of another one, and other authors: a language model likes to write that. A book with the
+    title of another book is none."""
+    return heavy(twin(item)) and (is_paper(entry) or is_bare(entry))
+
+
+def is_gathered(item: dict) -> bool:
+    """Whether the closest record has no number of its own: OpenAlex gathers such ones from pages, and may take a street for an author."""
+    return not (item.get("near") or {}).get("take")
+
+
+def renamed(item: dict) -> bool:
+    """Whether the closest that a service has is a preprint of the same people with another title: it may have been given a new one.
+    A paper that was printed is not."""
+    one = item.get("near")
+    return bool(one and one["differs"].get("title")) and one.get("kind") == "preprint" and same_hands(one["differs"])
+
+
+def nowhere(item: dict, entry: str) -> bool:
+    """Whether none of the services has what a reference says that it is, a paper, nor one like it by the same people. All the
+    services have to have answered. What stands at an address of its own, not at a publisher's, is to be looked at there."""
+    apart = item.get("outcome") == "address" and not SITES.search(item.get("link") or "")
+    if not (item.get("why") or "").startswith("not at ") or item.get("missed") or twin(item) or renamed(item) or apart or never_listed(entry):
+        return False
+    asked = "OpenAlex" in item["why"]  # which has what the others seldom do: what everybody cites without saying where it is
+    return not seldom_listed(entry) and (is_paper(entry) or asked and is_bare(entry))
+
+
+def wrong_with(item: dict, entry: str) -> list[str]:
+    """What is wrong with a reference itself, as the services tell it."""
+    out = [f"{n['label']}, {n['date']}".rstrip(", ") for n in item.get("notices") or [] if n["type"] in SERIOUS]
+    if item.get("other"):
+        leads = "Its journal, volume and page lead" if item.get("by") == "place" else "Its number leads"
+        out.append(f"{leads} to another work: \u201c{item.get('title', '')}\u201d")
+    if (why := item.get("why")) and not why.startswith("not at "):
+        out.append(f"It does not exist: {why}")
+    if heavy(told := item.get("differs") or {}):
+        out.append(f"The work with this title is by {signed(item.get('people') or [])}. The reference names others: {listed(strangers(told))}")
+    if signed_by_others(item, entry) and not is_gathered(item):
+        out.append(near(item))
+    if nowhere(item, entry):
+        out.append(f"No work with this title was found {item['why'].removeprefix('not ')}")
+    if blank := unfinished(entry):
+        out.append(f"It is not finished: \u201c{blank}\u201d stands in it")
+    return out
+
+
+def slips(item: dict, entry: str) -> list[str]:
+    """What a reference has a little otherwise than its work."""
+    told, out = item.get("differs") or {}, []
+    if twin(item) and not heavy(twin(item)) or renamed(item) or signed_by_others(item, entry) and is_gathered(item):
+        return [near(item)]
+    if strangers(told) and not heavy(told):
+        out.append(f"{listed(strangers(told))} is none of its authors, who are {signed(item.get('people') or [])}")
+    if told.get("spelt"):
+        out.append(f"{listed(told['spelt'])} are spelt otherwise there")
+    for theirs, ours in told.get("title", ())[:2]:
+        out.append(f"its title does not have \u201c{ours}\u201d" if not theirs else f"its title has \u201c{theirs}\u201d" + (f", not \u201c{ours}\u201d" if ours else " as well"))
+    if told.get("missing"):
+        out.append(f"{told['missing']} of its authors are not named")
+    if told.get("year"):
+        out.append(f"it is of {told['year']}")
+    return out
+
+
+def unfound(item: dict, entry: str) -> str:
+    """What is to be looked up by hand: a book or a report that no service has, and that gives no address, or a paper that is not
+    printed yet or is in another language than English. That speaks against nothing."""
+    why = item.get("why") or ""
+    return f"Not found {why.removeprefix('not ')}: check it by hand. Many books, reports, web sites and papers in other languages are not there" \
+        if item.get("outcome") == "not-found" and why.startswith("not at ") and not wrong_with(item, entry) and not slips(item, entry) else ""
+
+
+def unanswered(item: dict) -> str:
+    """What is not known of a reference yet, for a service did not answer; it is asked again."""
+    missed = item.get("missed") or []
+    return item.get("unreached") or (f"{' and '.join(missed)} did not answer" if missed else "")

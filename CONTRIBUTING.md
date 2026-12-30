@@ -6,12 +6,14 @@ here is public. Say what you saw, what you expected, your system, and what `pyth
 ## The rules that the code keeps
 
 - What the file or the page itself says goes before what SaysWhere would guess.
-- It says only what it knows. "Not found at Crossref" is no reproach, and there are no verdicts.
+- It says only what it knows: who was asked, and what the answer was. That a book was not found is no reproach, and there are no
+  verdicts.
 - It searches in a copy of the text and shows the original, word for word.
 - Nothing of a manuscript goes out before the person has seen it and says so.
 - No AI, one library, Python's own for all the rest.
 - What is said to help is measured: `python -m sayswhere corpus` fails when the right places are found less often, `python
-  tests/joss.py` when fewer citations are tied to their sources.
+  tests/joss.py` when fewer citations are tied to their sources; `python tests/invented.py` says how many made-up references are
+  told of, and how many right ones.
 
 ## A change
 
@@ -24,6 +26,7 @@ here is public. Say what you saw, what you expected, your system, and what `pyth
        python tests/latex.py                       # reading PDFs: needs pdflatex
        python tests/joss.py FOLDER                 # citations of published papers: needs git, pandoc and the network
        python -m sayswhere corpus                  # the search for places: downloads 8 MB once
+       python tests/invented.py                    # made-up references: needs the network, and hours the first time
        python -m sayswhere services                # whether the real services answer as expected
        python packaging/build.py && python tests/built.py      # the single program: needs pyinstaller
 

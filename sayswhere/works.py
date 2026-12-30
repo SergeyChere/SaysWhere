@@ -5,9 +5,9 @@ text if it is open.
 
 A reference is brought to its identifiers (a DOI, a PubMed or PubMed Central number, an arXiv number); one without any is
 looked up at Crossref by its title, or, where it gives no title, by its first author, journal, year, volume and first page,
-all of them together. One that Crossref does not have is looked for by its title at OpenAlex, with the person's key: it knows
-what other agencies, repositories and libraries have. That neither has a work says little: many books, reports and web sites
-are nowhere there. Then:
+all of them together. One that Crossref does not have is looked for by its title at arXiv, at OpenAlex, with the person's key,
+at Europe PMC, which has what PubMed has, and at Open Library, which has books. That none of them has a work says little of a
+report or a web site; of a paper in a journal it says a lot. Then:
 
 - a DOI that Crossref does not know is asked for at doi.org, which knows the DOIs of every agency: one that is nowhere is
   "no such DOI"; one that leads to another work than the reference describes is said to;
@@ -23,6 +23,7 @@ User-Agent that names the program and the person's e-mail."""
 from __future__ import annotations
 
 import html
+import itertools
 import json
 import re
 import threading
@@ -31,19 +32,25 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ElementTree
 import zlib
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, unquote, urlencode
 from xml.sax.saxutils import escape
 
+from .compare import SAME, closest, compare, differs, heavy, same_hands, same_year
 from .documents import raised
+from .entries import families, signer, spelt_out, title_at, title_in, whole
 from .fetch import Gate, agent
 from .page import in_a_line, tidied, typed
 from .sentences import GAP, REF, plainly
 
-DOI = re.compile(r"\b(10\.\d{4,9}/[^\s\"<>\u201d\u00bb]+)", re.I)
+DOI = re.compile(r"\b(10\.\d{4,9}/(?:\(SICI\)\S+?;2-[\w#@+]|[^\s\"<>\u201d\u00bb]+))", re.I)  # the old ones of Wiley hold a "<857::AID-SIM777>"
+DASHES = dict.fromkeys([*range(0x2010, 0x2016), 0x2212], "-")  # which a DOI has none of but the plain one, and a file may
+# what stands behind a DOI without a space, or in the address of a page: "/abstract", "?download=true", ".Epub", "PMID:33782057", "v1.full.pdf"
+BEHIND_DOI = re.compile(r"\?[a-z]\w*=.*$|(?<!;2-)#\w+$|/(?:abstract|summary|full|full-?text|pdf|epdf|pdfdirect|meta|references|html|epub)$|[.,;:\[(]+(?:epub|accessed|retrieved|available|e?-?issn|isbn)\b.*$"
+                        r"|[.,;:\[(]*pmc?id(?:\W.*)?$|(?<=\d)v\d+(?:\.(?:full|abstract|article-info))?(?:\.pdf|\.full-text)?$", re.I)
 PMID = re.compile(r"(?:\bPMID:?\s*|pubmed\.ncbi\.nlm\.nih\.gov/|ncbi\.nlm\.nih\.gov/pubmed/)(\d{4,9})\b", re.I)
 PMCID = re.compile(r"\bPMC\s?(\d{4,9})\b", re.I)
 # a line's end may leave a space inside a number
-ARXIV = re.compile(r"(?:\barXiv:\s*|arxiv\.org/(?:abs|pdf|html)/|10\.48550/arXiv\.)(\d{4}\.\s?\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\s?\d{7})", re.I)
+ARXIV = re.compile(r"(?:\barXiv:\s*|arxiv\.org/\s?(?:abs|pdf|html)/\s?|10\.48550/arXiv\.\s?)(\d{4}\.\s?\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\s?\d{7})", re.I)
 # what names a work and says nothing of it: an address, a number, and the day when somebody looked
 NAMES_ONLY = re.compile(r"https?://\S+|\b(?:doi:?\s*)?10\.\d{4,9}/\S+|\barXiv:\s*\S+|\bPMID:?\s*\d+|\bPMC\s?\d+|\b(?:available|accessed|retrieved|viewed|visited|online)\b[^.;()\[\]]*", re.I)
 RETRACTS = {"retraction", "withdrawal", "removal"}
@@ -57,9 +64,13 @@ PAPER_SKIP = {"xref", "table-wrap", "fig", "table", "ref-list", "supplementary-m
              "fn-group", "ack", "glossary", "app-group"}
 INSIDE = "\ue003"  # stands, until a paper is cut into paragraphs, where one that is inside another begins and where it ends
 WORD = re.compile(r"\w+")
+PRINT = re.compile(r"\s*[\[(][^()\[\]]*\b(?:editions?|ed|vol(?:ume)?|abstract|reprint|paperback|hardcover|revised|translated)\b[^()\[\]]*[\])]\s*$|\s+/\s+[^/]{3,80}$", re.I)  # "(Revised 2nd Edition)", "(Student Abstract)", "Boats / by Ann Roe"
 PART = re.compile(r"^(?:chapter|section|part|kapitel|chapitre|\u0433\u043b\u0430\u0432\u0430)\s+[\dIVXLC]+\W+(?=\w)", re.I)  # "Chapter 7. Proof complexity", as Crossref has the titles of chapters
+ATOM = "{http://www.w3.org/2005/Atom}"
 GROUP = re.compile(r"\b(?:collaborat|consorti|investigators\b|group\b|team\b)", re.IGNORECASE)
-SELECT = "DOI,title,author,issued,container-title,short-container-title,volume,page,article-number"
+NO_PAPER = {"peer-review", "component", "grant", "journal-issue"}  # what Crossref has beside a paper, often with the same title and the same people
+ABOUT_IT = re.compile(r"\W*(?:(?:publisher|author|editorial)\W+)?(correction|corrigendum|corrigenda|erratum|errata|addendum|retraction|expression of concern|faculty opinions|comments?(?= on\b)|commentary(?= on\b)|reply(?= to\b)|response(?= to\b| for\b)|review(?= of\b| for\b))\b", re.I)
+SELECT = "DOI,type,title,subtitle,author,issued,container-title,short-container-title,volume,page,article-number"
 
 
 def identifiers(text: str) -> dict:
@@ -68,18 +79,19 @@ def identifiers(text: str) -> dict:
     found = ARXIV.search(text)
     if found:
         ids["arxiv"] = re.sub(r"\s", "", found[1])
-    found = DOI.search(text)
+    found = DOI.search(re.sub(r"(\b10\.\d{4,9})%2F", r"\1/", html.unescape(text), flags=re.I))
     if found:
-        doi = found[1]
+        doi = re.sub(r"[\u00ad\u200b-\u200f\u2060\ufeff]", "", unquote(found[1])).translate(DASHES)
         while True:
             before = doi
             doi = doi.rstrip(".,;:!?'\"*")
+            doi = shorter if "/" in (shorter := BEHIND_DOI.sub("", doi)) else doi  # "10.1000/pdf" is one
             for opening, closing in ("()", "[]"):
                 if doi.endswith(closing) and doi.count(closing) > doi.count(opening):
                     doi = doi[:-1]
             if doi == before:
                 break
-        if not doi.lower().startswith("10.48550/arxiv."):
+        if not doi.lower().startswith("10.48550/arxiv"):
             ids["doi"] = doi.lower()
     found = PMCID.search(text)
     if found:
@@ -113,12 +125,25 @@ def link_of(ids: dict) -> str:
 
 
 def sent(entry: str) -> str:
-    """The words of a reference that go out when it is looked up."""
-    return " ".join(entry.split())[:400]
+    """The words of a reference that go out when it is looked up: 400 characters; of one that begins with a long list of authors,
+    the first of them and what stands behind the list."""
+    said = " ".join(entry.split())
+    if len(said) > 400 and (place := whole(title_in(said), said)) and place[0] > 100:
+        said = said[:100].rsplit(" ", 1)[0] + " \u2026 " + said[place[0]:]
+    return said[:400]
+
+
+def phrases(title: str) -> list[str]:
+    """A title as the phrases by which it is searched for: the whole, and its two halves, for a word of it may be wrong in the
+    reference, and then the other half is still right. A word such as "Let's" parts it, for every service has it in its own way."""
+    runs = [WORD.findall(part) for part in re.split(r"\w+['\u2019\u02bc]\w+", title)]
+    said = max(runs, key=len)
+    half = (len(said) + 1) // 2
+    return [" ".join(said), *([" ".join(said[:half]), " ".join(said[half:])] if len(said) > 5 else [])]
 
 
 def words(text: str) -> set[str]:
-    return {w for w in WORD.findall(plainly(text)) if len(w) > 2}
+    return {w for w in WORD.findall(spelt_out(text)) if len(w) > 2}
 
 
 def parsed_xml(data: bytes):
@@ -238,36 +263,85 @@ def without_tags(text: str) -> str:
 # ---- is it the work that the reference describes ---------------------------------------------------------------------
 
 def about(item: dict) -> dict:
-    """What Crossref says of a work, plainly: its title, its first author, its year, its journal, its volume and page."""
-    first, second = ([a.get("family") or a.get("name") or "" for a in item.get("author") or []] + ["", ""])[:2]
+    """What Crossref says of a work, plainly: its title, its authors, its year, its journal, its volume and page."""
+    people = [html.unescape(f"{a['family']}, {a.get('given') or ''}".strip() if a.get("family") else a.get("name") or "") for a in item.get("author") or []]
+    first, second = ([one.split(",")[0] for one in people] + ["", ""])[:2]
     year = (((item.get("issued") or {}).get("date-parts") or [[None]])[0] or [None])[0]
     names = [*(item.get("container-title") or []), *(item.get("short-container-title") or [])]
-    page = str(item.get("page") or item.get("article-number") or "")
-    title = html.unescape(re.sub(r"<[^>]+>", " ", " ".join(item.get("title") or [])))
-    return {"title": " ".join(title.split()), "author": first, "second": second, "year": year, "journal": html.unescape(" | ".join(names)),
-            "volume": str(item.get("volume") or ""), "page": re.split(r"[-\u2013,]", page)[0].strip()}
+    page, kind = str(item.get("page") or item.get("article-number") or ""), str(item.get("type") or "")
+    title, more = (PRINT.sub("", html.unescape(re.sub(r"<[^>]+>", " ", " ".join(item.get(name) or [])))) for name in ("title", "subtitle"))
+    title += f": {more}" if words(more) - words(title) else ""  # "BLEU", "a method for ..."
+    title = PART.sub("", title) if "chapter" in kind else title
+    return {"title": " ".join(title.split()), "author": first, "second": second, "people": people, "year": year, "journal": html.unescape(" | ".join(names)),
+            "volume": str(item.get("volume") or ""), "page": re.split(r"[-\u2013,]", page)[0].strip(), "ids": {"doi": str(item.get("DOI") or "").lower()},
+            "kind": "book" if "book" in kind and "chapter" not in kind or kind == "monograph" else "preprint" if kind == "posted-content" else ""}
+
+
+def of_arxiv(entry) -> dict:
+    """What arXiv says of a paper, in the same form."""
+    text = lambda name: " ".join((entry.findtext(f"{ATOM}{name}") or "").split())  # noqa: E731
+    people = [" ".join((one.findtext(f"{ATOM}name") or "").split()) for one in entry.iterfind(f"{ATOM}author")]
+    number = re.sub(r"v\d+$", "", text("id").rsplit("/abs/", 1)[-1])
+    return {"title": text("title"), "author": people[0].split()[-1] if people and people[0] else "", "people": people, "year": int(text("published")[:4]) if text("published")[:4].isdecimal() else None,
+            "kind": "preprint", "ids": {"arxiv": number}, "abstract": text("summary")}
+
+
+def of_datacite(item: dict) -> dict:
+    """What DataCite says of a paper of arXiv."""
+    said = item.get("attributes") or {}
+    title = " ".join(str((said.get("titles") or [{}])[0].get("title") or "").split())
+    abstract = next((" ".join(str(one.get("description") or "").split()) for one in said.get("descriptions") or [] if one.get("descriptionType") == "Abstract"), "")
+    people = [f"{one['familyName']}, {one.get('givenName') or ''}".strip() if one.get("familyName") else str(one.get("name") or "") for one in said.get("creators") or []]
+    return {"title": title, "author": people[0].split(",")[0] if people else "", "people": people, "year": int(said["publicationYear"]) if str(said.get("publicationYear") or "").isdecimal() else None,
+            "kind": "preprint", "ids": {"arxiv": str(said.get("doi") or "").lower().partition("/arxiv.")[2]}, "abstract": abstract}
+
+
+def of_openalex(item: dict) -> dict:
+    people = [" ".join(str((one.get("author") or {}).get("display_name") or "").split()) for one in item.get("authorships") or []]
+    page = str((item.get("primary_location") or {}).get("landing_page_url") or "")
+    ids = {**identifiers(page), **identifiers(str((item.get("ids") or {}).get("pmid") or ""))}
+    if not item.get("doi"):
+        ids.pop("doi", None)
+    return {"title": str(item.get("title") or ""), "author": people[0].split()[-1] if people and people[0] else "", "people": people, "year": item.get("publication_year"),
+            "kind": {"book": "book", "preprint": "preprint"}.get(str(item.get("type") or ""), ""), "ids": {**ids, **identifiers(str(item.get("doi") or ""))},
+            "openalex": str(item.get("id") or "").rsplit("/", 1)[-1], "link": page}
+
+
+def of_pmc(item: dict) -> dict:
+    """What Europe PMC says of a paper: it writes "Smith JA, Roe B."."""
+    people = [re.sub(r"\s+([A-Z]{1,4})$", r", \1", one.strip()) for one in str(item.get("authorString") or "").rstrip(". ").split(",") if one.strip()]
+    ids = {key: str(item[key]).lower() if key == "doi" else str(item[key]) for key in ("doi", "pmid", "pmcid") if item.get(key)}
+    return {"title": " ".join(html.unescape(re.sub(r"<[^>]+>", "", str(item.get("title") or ""))).split()), "author": people[0].split(",")[0] if people else "", "people": people,
+            "year": int(item["pubYear"]) if str(item.get("pubYear") or "").isdecimal() else None, "kind": "preprint" if item.get("source") == "PPR" else "", "ids": ids}
+
+
+def of_openlibrary(item: dict) -> dict:
+    """What Open Library says of a book: of all its editions at once, the first of them first."""
+    people = [str(one) for one in item.get("author_name") or []]
+    return {"title": PRINT.sub("", str(item.get("title") or "")), "author": people[0].split()[-1] if people and people[0] else "", "people": people, "year": item.get("first_publish_year"),
+            "kind": "book", "ids": {}, "link": f"https://openlibrary.org{item.get('key') or ''}"}
 
 
 def names(entry: str, author: str) -> bool:
     return bool(re.search(r"(?<!\w)" + re.escape(plainly(author)) + r"(?!\w)", plainly(entry)))
 
 
-def same_year(work: dict, entry: str) -> bool:
-    return not work["year"] or any(str(y) in entry for y in (work["year"] - 1, work["year"], work["year"] + 1))
-
-
 def same_people(work: dict, entry: str) -> bool | None:
-    """Whether a reference names the first author of a work and its year, give or take one; None if no author is known."""
-    return same_year(work, entry) and names(entry, work["author"]) if work["author"] else None
+    """Whether a reference names the first author of a work, or of a book any of them, and its year; None if no author is known."""
+    people = [work["author"], *(one.split()[-1] for one in work.get("people") or () if work.get("kind") == "book" and one.split())]
+    return same_year(work, entry) and any(names(entry, one) for one in people if one) if work["author"] else None
 
 
-def slip(work: dict, entry: str) -> str:
-    """What a reference has otherwise than the work with its very title: "first author", "year" or both. "" for a work with
-    another title, or with one of a few words, which many have; and for one that agrees."""
-    want = words(PART.sub("", work["title"]))
-    if sum(len(w) > 3 for w in want) < 4 or len(want & words(entry)) < 0.9 * len(want) or same_people(work, entry) is not False:
-        return ""
-    return " and ".join(what for what, same in (("first author", names(entry, work["author"])), ("year", same_year(work, entry))) if not same)
+def nearness(work: dict, entry: str) -> float:
+    """How near a work is that is not the one of a reference: the share of its title that the reference has, and more where the
+    reference names its authors as well; 0 for one that says nothing. A title of a few words is that of many works, unless two of
+    the authors at least are the same; and if they are, a preprint may have been given another title."""
+    told = work["differs"]
+    share, known = 1.0 if whole(work["title"], entry) else closest(work["title"], entry)[0], same_hands(told)
+    least = 0.85 if not known else 0.4 if told["met"] > 1 and work.get("kind") == "preprint" else 0.6
+    common = sum(len(w) > 3 for w in words(work["title"]) & words(title_in(entry) or entry))
+    enough = common >= (2 if share >= SAME and known and told["met"] > 1 else 4)
+    return share + 0.3 * known if share >= least and enough and (known or told.get("of")) else 0.0
 
 
 def same_place(work: dict, entry: str, known: bool = False) -> bool:
@@ -286,9 +360,10 @@ def same_place(work: dict, entry: str, known: bool = False) -> bool:
 
 
 def is_titled(work: dict, entry: str) -> bool:
-    """Whether a reference gives a title of a word or two as a title, with a stop before it and after it."""
-    title = r"\W+".join(map(re.escape, WORD.findall(plainly(work["title"]))))
-    return len(title) > 4 and bool(re.search(rf"[.:)\"\u201c]\s*{title}\s*[.,?!\"\u201d]", plainly(entry)))
+    """Whether a reference gives a title of a word or two as a title: by its form, or with a stop before it and after it, or a colon and more."""
+    title = WORD.findall(plainly(work["title"]))
+    said = r"\W+".join(map(re.escape, title))
+    return len(said) > 3 and (title == WORD.findall(plainly(title_in(entry))) or bool(re.search(rf"[.:)\"\u201c]\s*{said}\s*[.,:?!\"\u201d]", plainly(entry))))
 
 
 def in_latin(text: str) -> bool:
@@ -308,28 +383,34 @@ def is_other(work: dict, entry: str) -> bool:
         and in_latin(entry) == in_latin(work["title"])
 
 
+def is_its_title(title: str, entry: str) -> bool:
+    """Whether a title is the one that a reference gives, or the part of it before the colon: not a few words out of it, nor the name
+    of the conference, whose proceedings are a work as well, nor that of the author."""
+    at = title_at(entry)
+    said = entry[slice(*at)] if at else ""
+    return not said or any(len(one & words(title)) >= 0.7 * len(one) for one in (words(said), words(said.split(": ")[0])) if len(one) > 2 or one == words(said))
+
+
 def is_it(work: dict, entry: str, titled: bool) -> bool:
     """Whether a work that a service has found is the one of a reference: nearly all the words of its title stand there, and
-    its first author and year; `titled`: the reference is a title and no more."""
+    its first author, or half of those named, and its year; if the service names no author, the title stands there as the title.
+    A correction of a paper is another work, and so is a comment on it. `titled`: the reference is a title and no more."""
     have, want = words(entry), words(PART.sub("", work["title"]))
     if len(want) < 3:
         return bool(not titled and same_people(work, entry) and is_titled(work, entry))
-    return len(want & have) >= 0.85 * len(want) and (len(want & have) >= 0.9 * len(have) if titled else same_people(work, entry) is not False)
-
-
-def title_in(entry: str) -> str:
-    """The title that a reference gives, as far as its form tells: what stands in quotation marks, or the piece between two
-    stops with the most words of the language; "" where there is none."""
-    quoted = re.search(r"[\u201c\"\u00ab]([^\u201c\u201d\"\u00ab\u00bb]{12,300})[\u201d\"\u00bb]", entry)
-    pieces = [quoted[1]] if quoted else re.split(r"(?<=[^\W\d_]{3})[.?!]\s+|(?<=[\d)])\.\s+|(?<=\b[A-Z])\.\s+(?=[^\W\d_]+\s+[a-z])|\(\d{4}[a-z]?\)[.,:]?\s*", re.sub(r"https?://\S+", " ", entry))
-    small = lambda piece: sum(w.islower() and len(w) > 2 for w in WORD.findall(piece))  # noqa: E731
-    best = max(pieces, key=small)
-    return " ".join(WORD.findall(best)[:25]) if small(best) >= 2 or quoted else ""
+    if (about := ABOUT_IT.match(work["title"])) and plainly(about[1]) not in plainly(entry):
+        return False
+    signed = same_people(work, entry)
+    if (len(want & have) < 0.85 * len(want) or signed is None and not titled) and not whole(work["title"], entry) and closest(work["title"], entry)[0] < SAME:
+        return False  # a word may be torn in two there, or two be one; and where no author is known, the words have to stand in their order
+    if titled:
+        return len(want & have) >= 0.9 * len(have)
+    return bool(signed) or same_year(work, entry) and is_its_title(work["title"], entry) and (signed is None or same_hands(work.get("differs") or {}))
 
 
 class Service:
     """One service, asked politely: a few requests at a time, a pause between them, the contact in the User-Agent. One that
-    failed three times in a row is left alone for a minute."""
+    failed three times in a row is left alone for a minute, and for two, four and eight if it goes on so."""
 
     def __init__(self, name: str, contact: str, pause: float, at_once: int = 1, proxies: dict | None = None, timeout: float = 30.0):
         self.name, self.agent, self.gate, self.timeout = name, agent(contact), Gate(pause, at_once), timeout
@@ -343,17 +424,18 @@ class Service:
 
     def _ended(self, status: int, trouble: str = "", body: bytes = b"") -> tuple[int, bytes]:
         self.state.trouble = f"{self.name} {trouble}" if trouble else ""
-        self.failed, self.until = self.failed + 1 if trouble else 0, time.monotonic() + (60.0 if self.gate.pause else 0.0)
+        self.failed = self.failed + 1 if trouble else 0
+        self.until = time.monotonic() + (60.0 * 2 ** min(3, max(0, self.failed // 3 - 1)) if self.gate.pause else 0.0)
         return status, body
 
     def get(self, url: str, accept: str = "application/json", none: tuple = (404,)) -> tuple[int, bytes]:
         """The status and the body of an answer; 0 when nothing came. `none`: what says that there is no such thing."""
-        if self.failed >= 3 and time.monotonic() < self.until:
-            self.state.trouble = f"{self.name} did not answer"
-            return 0, b""
+        alone = lambda: self.failed >= 3 and time.monotonic() < self.until  # noqa: E731
         request = urllib.request.Request(url, headers={"User-Agent": self.agent, "Accept": accept})
-        for left in (2, 1, 0):
+        for left in (2, 1, 0) if not alone() else ():
             with self.gate():
+                if alone():  # it fell silent while this one waited for its turn
+                    break
                 try:
                     with self.opener.open(request, timeout=self.timeout) as answer:
                         return self._ended(answer.status, body=answer.read(MAX_ANSWER))
@@ -364,8 +446,9 @@ class Service:
                         continue
                     return self._ended(error.code, "" if error.code in none else f"answered with an error ({error.code})")
                 except (urllib.error.URLError, OSError, ValueError):
-                    break
-        return self._ended(0, "did not answer")
+                    return self._ended(0, "did not answer")
+        self.state.trouble = f"{self.name} did not answer"
+        return 0, b""
 
     def json(self, url: str, key: str) -> tuple[int, dict]:
         """The status and an answer in JSON, {} for none; what does not hold `key` is no answer."""
@@ -386,15 +469,19 @@ class Works:
     def __init__(self, contact: str, openalex_key: str = "", crossref: str = "https://api.crossref.org",
                  europepmc: str = "https://www.ebi.ac.uk/europepmc/webservices/rest", arxiv: str = "https://export.arxiv.org/api/query",
                  openalex: str = "https://api.openalex.org", handles: str = "https://doi.org/api/handles", content: str = "https://content.openalex.org",
+                 openlibrary: str = "https://openlibrary.org", datacite: str = "https://api.datacite.org", ncbi: str = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils",
                  pause: float = 0.12, proxies: dict | None = None):
         self.crossref, self.europepmc, self.arxiv, self.openalex, self.handles, self.content = crossref, europepmc, arxiv, openalex, handles, content
+        self.openlibrary, self.datacite, self.ncbi = openlibrary, datacite, ncbi
         self.openalex_key, self.mail = openalex_key, contact if "@" in contact and "://" not in contact else ""
         # Crossref lets one who names an e-mail ask for ten works a second and three searches, three at once; arXiv asks for
         # three seconds between requests, one at a time.
-        self.at_crossref, self.at_europepmc, self.at_openalex, self.at_doi, self.at_content = (
-            Service(name, contact, pause, 3, proxies) for name in ("Crossref", "Europe PMC", "OpenAlex", "doi.org", "OpenAlex"))
+        self.at_crossref, self.at_europepmc, self.texts, self.at_openalex, self.at_doi, self.at_content = (
+            Service(name, contact, pause, 3, proxies) for name in ("Crossref", "Europe PMC", "Europe PMC", "OpenAlex", "doi.org", "OpenAlex"))
+        self.at_datacite = Service("DataCite", contact, pause, 3, proxies, 60.0)  # it takes its time over a title
+        self.at_ncbi = Service("PubMed Central", contact, 3 * pause, 1, proxies)
         self.spent = 0.0  # until when the free allowance of texts is taken to be used up
-        self.searches, self.at_arxiv = Service("Crossref", contact, 3 * pause, 1, proxies), Service("arXiv", contact, 25 * pause, 1, proxies)
+        self.searches, self.at_arxiv, self.at_openlibrary = (Service(name, contact, times * pause, 1, proxies) for name, times in (("Crossref", 3), ("arXiv", 25), ("Open Library", 9)))
 
     # ---- what a work is ---------------------------------------------------------------------------------------------
 
@@ -402,24 +489,19 @@ class Works:
         """Another try: a service that failed is asked again at once; and with `spent`, when the person wants it, also the one whose
         free allowance is used up."""
         self.spent = 0.0 if spent else self.spent
-        for one in (self.at_crossref, self.searches, self.at_doi, self.at_europepmc, self.at_arxiv, self.at_openalex, self.at_content):
+        for one in (self.at_crossref, self.searches, self.at_doi, self.at_europepmc, self.texts, self.at_arxiv, self.at_openalex, self.at_openlibrary, self.at_datacite, self.at_ncbi, self.at_content):
             one.failed = 0
 
     def resolve(self, ids: dict, entry: str = "", titled: bool = False) -> dict:
         """A work: its identifiers, its title, its notices and whether it was retracted. "found" is False for a reference
         that matched nothing, and for a DOI that does not exist ("why"); "other" says that the reference describes another
         work than its DOI; "unreached" which service did not answer. `titled`: the reference is a title and no more."""
-        work = {"ids": dict(ids), "title": "", "notices": [], "retracted": False, "found": True, "open": False, "abstract": ""}
+        work = {"ids": dict(ids), "title": "", "notices": [], "retracted": False, "found": True, "open": False, "abstract": "", "unreached": ""}
         ids = work["ids"]
         if not ids:
-            item = self._look_up(work, entry, titled)
-            work["unreached"] = self.searches.trouble
-            if item:
-                ids["doi"], work["by"] = str(item["DOI"]).lower(), item["by"]
-            elif not work["unreached"] and not self._at_openalex(work, entry, titled):
-                work.update(found=False, why="not at Crossref" + (", nor at OpenAlex" if self.openalex_key and not self.at_openalex.trouble else ""))
+            self._look_up(work, entry, titled)
         if ids.get("doi"):
-            self._crossref(work, "" if work.get("by") == "title" else entry)
+            self._crossref(work, entry, titled)
             work["unreached"] = self.at_crossref.trouble
             if work.get("crossref") == 404:  # not at Crossref: at another agency (DataCite, say), or nowhere
                 status, data = self.at_doi.json(f"{self.handles}/{quote(ids['doi'], safe='/')}", "responseCode")
@@ -433,54 +515,126 @@ class Works:
         work["link"] = work.get("link") or link_of(ids)
         return work
 
-    def _look_up(self, work: dict, entry: str, titled: bool) -> dict | None:
-        """The work of a reference that gives no identifier, if Crossref has one with nearly all the words of its title in
-        the reference, and its first author and year; or one with the same author, journal, year, volume and first page. One that
-        has the title and another author or year is none, and is told ("near")."""
-        if len(words(entry)) < 2:
-            self.searches.state.trouble = ""
-            return None
+    def known(self, ids: dict, entry: str = "", titled: bool = False) -> dict:
+        """A work as `resolve` gives it, and what PubMed and arXiv say of their numbers: all that is told of a reference without its
+        text."""
+        work = self.resolve(ids, entry, titled)
+        said = "" if work.get("by") else entry
+        if not work["title"] and (work["ids"].get("pmid") or work["ids"].get("pmcid")):
+            self.at_pmc(work, said)
+        if work["ids"].get("arxiv") and not work["abstract"]:
+            self.at_arxiv_api(work, said)
+        return work
+
+    def _look_up(self, work: dict, entry: str, titled: bool) -> None:
+        """The work of a reference that gives no number: one with nearly all the words of its title in the reference, and its first
+        author and year; or, at Crossref, one with the same author, journal, year, volume and first page. One service is asked
+        after another until one has it, and has it signed as the reference has it. What comes near and is not it is told ("near")."""
+        title, best, near, asked = entry if titled else title_in(entry), None, [], []
+        for name, service, ask in (("Crossref", self.searches, lambda: self.has_crossref(entry)), ("arXiv", self.at_arxiv, lambda: self.has_arxiv(title)),
+                                   ("OpenAlex", self.at_openalex, lambda: self.has_openalex(title)), ("Europe PMC", self.at_europepmc, lambda: self.has_pmc(title)),
+                                   ("Open Library", self.at_openlibrary, lambda: self.has_openlibrary(title, "" if titled else signer(entry, title)))):
+            service.state.trouble = ""
+            if name == "OpenAlex" and not self.openalex_key or len(words(entry if name == "Crossref" else title)) < 2:
+                asked += [name] * (name == "Crossref")
+                continue
+            records = ask()
+            if service.trouble and name == "Crossref":
+                work["unreached"] = service.trouble
+                return
+            if service.trouble:
+                work["missed"] = [*work.get("missed", ()), name]
+                continue
+            asked.append(name)
+            for one in records:
+                one["differs"] = {} if titled else compare(one, entry)
+                if is_it(one, entry, titled):
+                    best = min(filter(None, (best, {**one, "by": "title"})), key=lambda one: (heavy(one["differs"]), differs(one["differs"])))
+                elif not titled:
+                    near.append((nearness(one, entry), -len(near), {**one, "at": name}))
+            if name == "Crossref" and not best and not titled:
+                best = next(({**one, "by": "place"} for one in records if same_people(one, entry) and same_place(one, entry)), None)
+            if best and not heavy(best["differs"]):
+                break
+        if not best and not titled and not (near and max(near)[0]) and (people := families(entry, title)) and "arXiv" in asked:
+            for one in self.has_arxiv_of(people, title):  # another title of the same people
+                one["differs"] = compare(one, entry)
+                near.append((nearness(one, entry), -len(near), {**one, "at": "arXiv"}))
+        if best:
+            work["ids"].update({kind: number for kind, number in best["ids"].items() if number})
+            work.update({key: best[key] for key in ("title", "author", "people", "year", "by", "differs", "abstract", "openalex") if key in best}, link=link_of(work["ids"]) or best.get("link", ""))
+            return
+        work.update(found=False, why="not at " + " or ".join(filter(None, (", ".join(asked[:-1]), asked[-1]))))
+        if near and max(near)[0]:
+            one = max(near)[2]
+            number = one["ids"].get("doi") or one["ids"].get("arxiv") and f"arXiv:{one['ids']['arxiv']}" or one["ids"].get("pmid") and f"PMID: {one['ids']['pmid']}"
+            work["near"] = {**{key: one[key] for key in ("at", "title", "year", "differs")}, "kind": one.get("kind", ""), "take": number or "",
+                            "people": one["people"][:3], "more": max(0, len(one["people"]) - 3)}
+
+    # ---- what each service has for a reference, in one form for all: title, people, year, ids ----------------------------
+
+    def has_crossref(self, entry: str) -> list[dict]:
         query = urlencode({"query.bibliographic": sent(entry), "rows": "5", "select": SELECT, **self._mail()})
         _, data = self.searches.json(f"{self.crossref}/works?{query}", "message")
-        items = [i for i in (data.get("message") or {}).get("items") or [] if i.get("DOI")]
-        for item in items:
-            if is_it(about(item), entry, titled):
-                return {**item, "by": "title"}
-        for item in items:
-            one = about(item)
-            if not titled and same_people(one, entry) and same_place(one, entry):
-                return {**item, "by": "place"}
-        for item in items if not titled else ():
-            if differs := slip(one := about(item), entry):
-                work["near"] = {"doi": item["DOI"].lower(), "author": one["author"], "year": one["year"], "differs": differs}
-                break
-        return None
+        return [about(item) for item in (data.get("message") or {}).get("items") or [] if item.get("DOI") and item.get("type") not in NO_PAPER]
 
-    def _at_openalex(self, work: dict, entry: str, titled: bool) -> bool:
-        """Whether OpenAlex has the work of a reference that Crossref does not have; then its numbers, if it has any, its name
-        there and where a person finds it go into `work`."""
-        title = entry if titled else title_in(entry)
-        if not self.openalex_key or len(words(title)) < 2:
-            return False
-        query = urlencode({"search.title": " ".join(WORD.findall(title.lower())[:25]), "per_page": "5", "select": "id,doi,ids,title,authorships,publication_year,primary_location", "api_key": self.openalex_key})
+    def has_arxiv(self, title: str) -> list[dict]:
+        return self._preprints(*(" OR ".join(f'{field}:"{one}"' for one in phrases(title)) for field in ("ti", "titles.title")))
+
+    def has_arxiv_of(self, people: list[str], title: str) -> list[dict]:
+        """The papers at arXiv that two of these people have signed, or the only one, those first whose titles have the most of this one's words."""
+        said = sorted({word for word in WORD.findall(plainly(title)) if len(word) > 3}, key=lambda word: (-len(word), word))[:8]
+        if not said:
+            return []
+        two = lambda who: " OR ".join([f"({one} AND {other})" for one, other in itertools.combinations(who, 2)] or who)  # noqa: E731
+        signed, made = [f'au:"{name}"' for name in people[:3]], ["creators.name:(" + " AND ".join(name.split()) + ")" for name in people[:3]]
+        return self._preprints(f"({two(signed)}) AND ({' OR '.join(f'ti:{word}' for word in said)})", f"({two(made)}) AND titles.title:({' OR '.join(said)})")
+
+    def _preprints(self, said: str, same: str) -> list[dict]:
+        """What arXiv has for a question. Now and then it answers nobody, for too many ask; then DataCite is asked the `same`, more
+        slowly: it keeps the DOIs of all the papers of arXiv."""
+        query = urlencode({"search_query": said, "max_results": "5"})
+        found = [one for entry in self._feed(f"{self.arxiv}?{query}").iterfind(f"{ATOM}entry") if (one := of_arxiv(entry))["title"] not in ("", "Error")]
+        if self.at_arxiv.trouble:
+            query = urlencode({"query": same, "client-id": "arxiv.content", "sort": "relevance", "page[size]": "5", "fields[dois]": "doi,titles,creators,publicationYear,descriptions"})
+            _, data = self.at_datacite.json(f"{self.datacite}/dois?{query}", "data")
+            found = [one for item in data.get("data") or [] if (one := of_datacite(item))["title"]]
+            self.at_arxiv.state.trouble = self.at_datacite.trouble and self.at_arxiv.trouble
+        return found
+
+    def has_openalex(self, title: str) -> list[dict]:
+        query = urlencode({"search.title": " ".join(WORD.findall(title.lower())[:25]), "per_page": "5", "select": "id,doi,ids,type,title,authorships,publication_year,primary_location", "api_key": self.openalex_key})
         _, data = self.at_openalex.json(f"{self.openalex}/works?{query}", "results")
-        for item in data.get("results") or []:
-            people = [str((one.get("author") or {}).get("display_name") or "").split() for one in item.get("authorships") or []]
-            one = {"title": str(item.get("title") or ""), "author": people[0][-1] if people and people[0] else "", "year": item.get("publication_year")}
-            if not one["title"] or not is_it(one, entry, titled):
-                continue
-            place = item.get("primary_location") or {}
-            page = str(place.get("landing_page_url") or "")
-            numbers = {**identifiers(page), **identifiers(str(item.get("doi") or "")), **identifiers(str((item.get("ids") or {}).get("pmid") or ""))}
-            work["ids"].update({kind: number for kind, number in numbers.items() if kind != "doi" or item.get("doi")})
-            work.update(**one, by="title", openalex=str(item.get("id") or "").rsplit("/", 1)[-1], link=link_of(work["ids"]) or page)
-            return True
-        return False
+        return [one for item in data.get("results") or [] if (one := of_openalex(item))["title"]]
+
+    def has_pmc(self, title: str) -> list[dict]:
+        """It puts the newest first, not the likest, so its halves are asked for only where the whole title is nowhere."""
+        said, *halves = phrases(title)
+        for some in filter(None, ([said], halves)):
+            params = urlencode({"query": " OR ".join(f'TITLE:"{one}"' for one in some), "resultType": "lite", "format": "json", "pageSize": "5", **({"email": self.mail} if self.mail else {})})
+            _, data = self.at_europepmc.json(f"{self.europepmc}/search?{params}", "resultList")
+            if found := (data.get("resultList") or {}).get("result"):
+                return [of_pmc(item) for item in found]
+        return []
+
+    def has_openlibrary(self, title: str, author: str) -> list[dict]:
+        query = urlencode({"title": " ".join(WORD.findall(title.split(": ")[0])), **({"author": author} if author else {}), "limit": "5", "fields": "key,title,author_name,first_publish_year"})
+        _, data = self.at_openlibrary.json(f"{self.openlibrary}/search.json?{query}", "docs")
+        return [of_openlibrary(item) for item in data.get("docs") or []]
+
+    def _feed(self, url: str):
+        """An answer of arXiv, as XML; an empty one where there is none."""
+        status, body = self.at_arxiv.get(url, "application/atom+xml", none=(400, 404))
+        try:
+            return ElementTree.fromstring(body) if status == 200 else ElementTree.Element("none")
+        except ElementTree.ParseError:
+            self.at_arxiv.state.trouble = "arXiv gave an answer that cannot be read"
+            return ElementTree.Element("none")
 
     def _mail(self) -> dict:
         return {"mailto": self.mail} if self.mail else {}
 
-    def _crossref(self, work: dict, entry: str) -> None:
+    def _crossref(self, work: dict, entry: str, titled_only: bool = False) -> None:
         query = urlencode(self._mail())
         status, data = self.at_crossref.json(f"{self.crossref}/works/{quote(work['ids']['doi'], safe='/')}" + (f"?{query}" if query else ""), "message")
         message = data.get("message")
@@ -488,12 +642,13 @@ class Works:
             work["crossref"] = status  # not registered at Crossref, or Crossref not reached
             return
         one = about(message)
-        work.update(title=one["title"], author=one["author"], year=one["year"], abstract=without_tags(str(message.get("abstract") or "")))
+        work.update(title=one["title"], author=one["author"], people=one["people"], year=one["year"], abstract=without_tags(str(message.get("abstract") or "")))
         # Where the journal, the volume and the page agree, only a title speaks against the work: one that the reference gives
         # and that is not the work's own. A title in brackets is a translation, "[On the soils of Finland]", and does not.
         left = words(entry) - words(one["title"]) - words(one["journal"]) - words(" ".join(a.get("family") or a.get("name") or "" for a in message.get("author") or []))
         titled = sum(w.isalpha() and len(w) > 3 for w in left) >= 5 and in_latin(entry) == in_latin(one["title"]) and not re.search(r"\[[^\[\]]{15,}\]", entry)
-        work["other"] = titled if work.get("by") == "place" else is_other(one, entry) and (titled or not same_place(one, entry, known=True))
+        work["other"] = titled if work.get("by") == "place" else work.get("by") != "title" and is_other(one, entry) and (titled or not same_place(one, entry, known=True))
+        work["differs"] = {} if work["other"] or titled_only else compare(one, entry)
         for update in message.get("updated-by") or []:
             kind = str(update.get("type") or "").lower().replace("-", "_")
             date = ((update.get("updated") or {}).get("date-parts") or [[]])[0]
@@ -528,12 +683,9 @@ class Works:
             if found.get(key) and not ids.get(key):
                 ids[key] = str(found[key]).lower() if key == "doi" else str(found[key])
         if not work["title"]:
-            work["title"] = " ".join(html.unescape(str(found.get("title") or "")).split())
-            author = str(found.get("authorString") or "").split(" ")[0].strip(",.")
-            year = int(found["pubYear"]) if str(found.get("pubYear") or "").isdecimal() else None
-            work.update(author=author, year=year)
-            if is_other({"title": work["title"], "author": author, "year": year}, entry):
-                work["other"] = True
+            one = of_pmc(found)
+            work.update({key: one[key] for key in ("title", "author", "people", "year")}, other=is_other(one, entry))
+            work["differs"] = {} if work["other"] else compare(one, entry)
         if "Retracted Publication" in ((found.get("pubTypeList") or {}).get("pubType") or []) and not work["retracted"]:
             work["notices"].append({"type": "retraction", "label": "Retracted publication", "date": "", "url": ""})
             work["retracted"] = True
@@ -541,8 +693,10 @@ class Works:
         work["abstract"] = work["abstract"] or without_tags(str(found.get("abstractText") or ""))
         if not ids.get("pmcid") or found.get("isOpenAccess") != "Y":
             return None
-        status, body = self.at_europepmc.get(f"{self.europepmc}/{ids['pmcid']}/fullTextXML", accept="application/xml")
-        work["unreached"] = work.get("unreached") or self.at_europepmc.trouble
+        status, body = self.texts.get(f"{self.europepmc}/{ids['pmcid']}/fullTextXML", accept="application/xml")
+        if trouble := self.texts.trouble:  # its search may answer all the same
+            status, body = self.from_ncbi(ids["pmcid"])
+            work["unreached"] = work.get("unreached") or self.at_ncbi.trouble and trouble
         try:
             title, text = paper_text(body) if status == 200 and body else ("", "")
         except ElementTree.ParseError:
@@ -550,31 +704,31 @@ class Works:
         return {"title": title or work["title"], "text": text, "where": "PubMed Central", "part": "full text", "marked": REF in text,
                 "url": f"https://pmc.ncbi.nlm.nih.gov/articles/{ids['pmcid']}/"} if len(text) > 400 else None
 
+    def from_ncbi(self, number: str) -> tuple[int, bytes]:
+        """The same file of an open paper from PubMed Central itself, for the days on which Europe PMC gives none."""
+        query = urlencode({"db": "pmc", "id": number.removeprefix("PMC"), "tool": "SaysWhere", **({"email": self.mail} if self.mail else {})})
+        return self.at_ncbi.get(f"{self.ncbi}/efetch.fcgi?{query}", accept="application/xml", none=(400, 404))
+
     def at_arxiv_api(self, work: dict, entry: str = "") -> None:
-        """An arXiv paper's title and abstract, from arXiv's own API; a number that arXiv does not have."""
+        """An arXiv paper's title, authors and abstract, from arXiv's own API, or from DataCite when that does not answer; a number
+        that arXiv does not have."""
         number = work["ids"].get("arxiv")
-        status, body = self.at_arxiv.get(f"{self.arxiv}?{urlencode({'id_list': number})}", "application/atom+xml", none=(400, 404))
-        try:
-            root = ElementTree.fromstring(body) if status == 200 else ElementTree.Element("none")
-        except ElementTree.ParseError:
-            self.at_arxiv.state.trouble = "arXiv gave an answer that cannot be read"
-        work["unreached"] = work.get("unreached") or self.at_arxiv.trouble
-        if self.at_arxiv.trouble:
-            return
-        atom = "{http://www.w3.org/2005/Atom}"
-        found = root.find(f"{atom}entry")
-        title = " ".join((found.findtext(f"{atom}title") or "").split()) if found is not None else ""
-        summary = " ".join((found.findtext(f"{atom}summary") or "").split()) if found is not None else ""
-        if not summary or title == "Error":
+        found = self._feed(f"{self.arxiv}?{urlencode({'id_list': number})}").find(f"{ATOM}entry")
+        one = of_arxiv(found) if found is not None else {"title": "Error", "abstract": ""}
+        if trouble := self.at_arxiv.trouble:
+            _, data = self.at_datacite.json(f"{self.datacite}/dois/10.48550/arXiv.{quote(number, safe='/')}", "data")
+            if not data:  # that DataCite has no such number says nothing: the paper may be of today
+                work["unreached"] = work.get("unreached") or trouble
+                return
+            one = of_datacite(data["data"])
+        if not one["abstract"] or one["title"] == "Error":
             if not work["ids"].get("doi"):
                 work.update(found=False, why="no such number at arXiv")
             return
         if not work["title"]:
-            author = (found.findtext(f"{atom}author/{atom}name") or "").split()
-            year = (found.findtext(f"{atom}published") or "")[:4]
-            work.update(title=title, author=author[-1] if author else "", year=int(year) if year.isdecimal() else None)
-            work["other"] = is_other({"title": title, "author": work["author"], "year": work["year"]}, entry)
-        work["abstract"] = work["abstract"] or summary
+            work.update({key: one[key] for key in ("title", "author", "people", "year")}, other=is_other(one, entry))
+            work["differs"] = {} if work["other"] else compare(one, entry)
+        work["abstract"] = work["abstract"] or one["abstract"]
 
     def open_copies(self, work: dict) -> dict:
         """Where open copies of the work are, as far as OpenAlex knows: "pages" to read and "pdf", an address that is only

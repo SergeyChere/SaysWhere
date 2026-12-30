@@ -32,6 +32,7 @@ from .policy import Rules, robots_from, tdm_from
 TEXT_TYPES = ("text/html", "application/xhtml+xml", "text/plain")
 HOPS = 5  # redirects followed from one address
 REMEMBERED = 300  # pages kept in memory
+PDF = b"%PDF-"
 RANK = threading.local()  # .of: a function that says how soon this thread's answer is needed, the smallest first
 
 
@@ -107,9 +108,9 @@ class _Site:
 
 
 class Web:
-    def __init__(self, contact: str, interval: float = 10.0, per_site: int = 60, max_bytes: int = 4_000_000, timeout: float = 20.0,
-                 patience: float = 60.0, allow_private: bool = False, proxies: dict | None = None):
-        self.contact, self.interval, self.per_site, self.max_bytes = contact, interval, per_site, max_bytes
+    def __init__(self, contact: str, interval: float = 10.0, per_site: int = 60, max_bytes: int = 4_000_000, max_pdf: int = 40_000_000,
+                 timeout: float = 20.0, patience: float = 60.0, allow_private: bool = False, proxies: dict | None = None):
+        self.contact, self.interval, self.per_site, self.max_bytes, self.max_pdf = contact, interval, per_site, max_bytes, max_pdf
         self.timeout, self.allow_private = timeout, allow_private  # private addresses only for tests on this computer
         self.patience = patience  # a site whose robots.txt asks for longer pauses than this is not read
         handlers: list = [_NoRedirect()]
@@ -121,16 +122,17 @@ class Web:
         self.known: OrderedDict[str, dict] = OrderedDict()
         self.lock = threading.Lock()
 
-    def read(self, address: str) -> dict:
-        """A page: its last address, and "outcome": "read", with its title, text and fingerprint; otherwise why not. A page read before in this session is not asked for again."""
+    def read(self, address: str, pdf=None) -> dict:
+        """A page: its last address, and "outcome": "read", with its title, text and fingerprint; otherwise why not. Of a file in PDF
+        what the function `pdf` says of its bytes; without one the outcome is "pdf". A page read before in this session is not asked for again."""
         url = clean(address)
         for _ in range(HOPS + 1):
             if url is None:
                 return {"url": address, "outcome": "no-address"}
             with self.lock:
                 record = self.known.get(url)
-            if record is None:
-                record = {"url": url, **self._visit(url)}
+            if record is None or pdf and record["outcome"] == "pdf" and "tried" not in record:
+                record = {"url": url, **self._visit(url, pdf)}
                 if record["outcome"] not in ("error", "site-busy"):
                     with self.lock:
                         self.known[url] = record
@@ -143,7 +145,7 @@ class Web:
 
     # ---- one site ------------------------------------------------------------------------------------------------
 
-    def _visit(self, address: str) -> dict:
+    def _visit(self, address: str, pdf=None) -> dict:
         parts, host = urlsplit(address), host_of(address)
         try:
             if not self._public(parts.hostname or ""):
@@ -181,7 +183,9 @@ class Web:
         if answer.status != 200:
             return {"outcome": "http-error", "note": f"the site answered {answer.status}"}
         kind = answer.headers.get("content-type", "").split(";")[0].strip().lower()
-        why = "pdf" if kind == "application/pdf" or answer.body[:5] == b"%PDF-" else "not-text" if kind not in TEXT_TYPES else "too-big" if answer.too_big else ""
+        why = "pdf" if kind == "application/pdf" or answer.body[:5] == PDF else "not-text" if kind not in TEXT_TYPES else "too-big" if answer.too_big else ""
+        if why == "pdf" and pdf and answer.headers.get("tdm-reservation", "").strip() != "1":
+            return {"outcome": "pdf", "tried": True, **(pdf(answer.body) if answer.body[:5] == PDF and not answer.too_big else {})}
         if why:
             return {"outcome": why}
         page = self._parse(answer, kind)
@@ -221,9 +225,10 @@ class Web:
         request = urllib.request.Request(url, headers={"User-Agent": agent(self.contact), "Accept": accept, "Accept-Language": "en"})
         try:
             with self.opener.open(request, timeout=self.timeout) as response:
-                body = response.read(self.max_bytes + 1)
-                return Answer(response.status, {k.lower(): v for k, v in response.headers.items()}, body[:self.max_bytes],
-                              too_big=len(body) > self.max_bytes)
+                body = response.read(len(PDF))
+                most = self.max_pdf if body == PDF else self.max_bytes
+                body += response.read(most + 1 - len(body))
+                return Answer(response.status, {k.lower(): v for k, v in response.headers.items()}, body[:most], too_big=len(body) > most)
         except urllib.error.HTTPError as error:
             headers = {k.lower(): v for k, v in (error.headers or {}).items()}
             return Answer(error.code, headers, b"", location=headers.get("location", ""))

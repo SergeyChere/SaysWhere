@@ -30,7 +30,7 @@ from .works import Works, sent, words
 
 PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
 LIKELY = {10: 63, 20: 77, "wrong": 55}  # of 100 phrases, so many have the right sentence among the first ten and the first twenty; and of those that have the source wrong, among the first ten (corpus.py)
-CUT = 6  # the way a source is looked for and cut into sentences: what an older SaysWhere has kept of it, a text or none, is asked for anew
+CUT = 7  # the way a source is looked for and cut into sentences: what an older SaysWhere has kept of it, a text or none, is asked for anew
 AT_ONCE = 64  # sources in work at once; most of them wait for their turn at a service or a site
 WORDS = (5, 8)  # the words by which the browser finds a place on a page
 MARKS = "\"'\u201c\u201d\u2018\u2019(),;:."
@@ -41,8 +41,8 @@ WHOLE = 8000  # characters: a page of a paper with less text than this is not th
 # what a paper says of its licence, and not of its subject
 LEGAL = re.compile(r"\bdistributed under the terms\b|\bunder the terms (?:and conditions )?of the creative commons\b|\bthis is an open[- ]access article\b|\ball rights reserved\b|"
                    r"\bprovided the original (?:work|author)|^\s*licen[cs]e\s*:|^\s*(?:\u00a9|copyright\b.{0,12}\b(?:19|20)\d\d)", re.I)
-ABOUT = ("ids", "title", "found", "why", "near", "by", "other", "notices", "retracted", "link", "unreached", "openalex")  # told of a work
-ARXIV = "https://arxiv.org/html/"
+ABOUT = ("ids", "title", "people", "found", "why", "missed", "near", "by", "other", "differs", "notices", "retracted", "link", "unreached", "openalex")  # told of a work
+ARXIV = "https://arxiv.org"
 HOMEPAGE = "https://github.com/SergeyChere/sayswhere"  # it signs the requests to the sites of papers: one may be the author's, who need not know who reads
 # an address, also one that leaves out how it begins: "oeis.org/A000045"; small letters only, so that "J.Org.Chem." is none
 ADDRESS = re.compile(r"[hH]ttps?://[^\s<>\"\u201c\u201d]+|(?<![\w@./-])(?:(?:www\.(?:[a-z\d-]+\.)+[a-z]{2,}|(?:[a-z\d-]{2,}\.)+[a-z]{2,}(?=/[\w~]))(?:/[^\s<>\"\u201c\u201d]*)?|(?:[a-z\d-]{3,}\.)+(?:org|com|net|edu|gov|int|io)(?![\w./]))")
@@ -175,6 +175,13 @@ def from_file(name: str, data: bytes) -> dict:
             "sha256": hashlib.sha256(reading.text.encode("utf-8")).hexdigest()}
 
 
+def of_pdf(data: bytes) -> dict:
+    """A PDF that a site has, read as one that the person gives is; {} where it cannot be, for it is a scan, say."""
+    with contextlib.suppress(Exception):  # whatever is wrong with it, it is still a copy that the person can open
+        return {key: value for key, value in from_file("copy.pdf", data).items() if key not in ("part", "where", "file")}
+    return {}
+
+
 def is_it(item: dict, title: str) -> bool:
     """Whether a file holds the work of this title, as far as its first sentences tell; True where that cannot be said."""
     want = words(title)
@@ -292,7 +299,7 @@ class Reader:
                 if mine.get("sentences") and not item.get("sentences"):
                     item = mine
                 self.items[key] = item
-                if item["outcome"] in AGAIN or item.get("unreached"):
+                if {item["outcome"], item.get("without")} & AGAIN or item.get("unreached") or item.get("missed"):
                     self._later(key, source, item)
             with contextlib.suppress(Exception):  # the disk is full, say: what was read is known until SaysWhere stops, and the others go on
                 self.keep(key, item)
@@ -314,9 +321,9 @@ class Reader:
                     self.waiting[key] = source
                     self._one_more()
 
-    def look(self, source: dict, tell=lambda so_far: None) -> dict:
-        """What a source is, and its text: the work ("found", "why", "other", "notices", "retracted", "title", "link"),
-        then "outcome": "read" with "sentences", "part" and "url", or why there is no text."""
+    def identify(self, source: dict) -> tuple[dict, dict, str]:
+        """What a source is, before its text is looked for: what is told of it, with an "outcome" where the way ends here; the work;
+        and an address of its own that may be read."""
         ids, entry, titled = dict(source.get("ids") or {}), source["text"], bool(source.get("titled"))
         address = source.get("address") or next(iter(ADDRESS.findall(entry)), "").rstrip(".,;)")
         address = clean(address if "://" in address or not address else f"https://{address}") or ""
@@ -326,37 +333,42 @@ class Reader:
         # sees it word for word and says whether it may be looked up; to agree to an address is to agree to that alone.
         described = reads and bool(source.get("listed") or source.get("managed") or source.get("agreed") and not address)
         if not ids and not address and not described:
-            return {"outcome": "unasked", "query": sent(entry)} if reads else {"outcome": "not-asked"}
-        work = self.works.resolve(ids, entry, titled) if ids or described else {"ids": {}}
-        about = lambda: {key: work[key] for key in ABOUT if work.get(key)}  # noqa: E731
-        known = work["ids"] or work.get("openalex")
-        if not known and address and not source.get("agreed"):  # its owner, who may be the author, would see who reads
-            return {"found": True, "link": address, "outcome": "address"}
-        if not known and address:
-            page = self.web.read(address)
-            return {"found": True, "link": address, "title": page.get("title", ""), **as_text(page, "web page")}
+            return {"outcome": "unasked", "query": sent(entry)} if reads else {"outcome": "not-asked"}, {}, ""
+        work = self.works.known(ids, entry, titled) if ids or described else {"ids": {}}
+        told, known = told_of(work), work["ids"] or work.get("by")
+        if not known and address:  # its owner, who may be the author, would see who reads
+            return {**told, "found": True, "link": address, **({} if source.get("agreed") else {"outcome": "address"})}, work, address
         if not known:
-            return {**about(), **({"outcome": "error", "note": work["unreached"]} if work["unreached"] else {"outcome": "not-found"})}
+            return {**told, **({"outcome": "error", "note": work["unreached"]} if work["unreached"] else {"outcome": "not-found"})}, work, ""
+        return {**told, **({} if work["found"] else {"outcome": "not-found"})}, work, ""
+
+    def look(self, source: dict, tell=lambda so_far: None) -> dict:
+        """What a source is, and its text: the work ("found", "why", "other", "notices", "retracted", "title", "link"),
+        then "outcome": "read" with "sentences", "part" and "url", or why there is no text."""
+        item, work, address = self.identify(source)
+        if "outcome" in item:
+            return item
+        if address:
+            page = self.web.read(address, of_pdf)
+            return {**item, "title": page.get("title", ""), **as_text(page, "full text" if "sentences" in page else "web page")}
+        about, entry = lambda: told_of(work), source["text"]
+        tell(item)
+        full = self.works.at_pmc(work, "" if work.get("by") else entry)
         tell(about())
-        entry = "" if work.get("by") else entry
-        full = self.works.at_pmc(work, entry)
-        if work["ids"].get("arxiv") and not full:
-            self.works.at_arxiv_api(work, entry)
-        tell(about())
-        if not work["found"]:
-            return {**about(), "outcome": "not-found"}
         if full:
             return {**about(), **as_text({**full, "outcome": "read"}, "full text"), "where": full["where"]}
         arxiv, copies = work["ids"].get("arxiv"), {"access": "open", "pages": [], "pdf": ""}
-        page = self.web.read(ARXIV + arxiv) if arxiv else {"outcome": ""}
-        refused = page["outcome"].startswith("refused")
+        page = self.web.read(f"{ARXIV}/html/{arxiv}") if arxiv else {"outcome": ""}
+        refused, tried = page["outcome"].startswith("refused"), {"outcome": ""}
         if page["outcome"] != "read":
             copies = self.works.open_copies(work)
         for one in copies["pages"]:
             if page["outcome"] == "read":
                 break
             at_arxiv = re.search(r"arxiv\.org/abs/([\w./-]+)", one)
-            page = self.web.read(ARXIV + at_arxiv[1] if at_arxiv else one)
+            page = self.web.read(f"{ARXIV}/html/{at_arxiv[1]}" if at_arxiv else one, of_pdf)
+            if "sentences" in page and not is_it(page, work["title"]):  # a cover, say, or an annex
+                page, tried = {"outcome": "pdf"}, page
             refused = refused or page["outcome"].startswith("refused")
         text = as_text(page, "full text")
         length = lambda item: sum(len(one["text"]) for one in item.get("sentences", ()))  # noqa: E731
@@ -368,18 +380,23 @@ class Reader:
         out_of_pdf = as_text({**kept, "url": copies["pdf"] or work.get("link") or ""}, "full text")
         if length(out_of_pdf) > max(size, len(work["abstract"])):
             return {**about(), **out_of_pdf, "where": "OpenAlex, out of its PDF", "pdf": copies["pdf"]}
+        if pdf := copies["pdf"] or arxiv and f"{ARXIV}/pdf/{arxiv}":
+            tried = self.web.read(pdf, of_pdf)
+            own = as_text(tried, "full text")
+            if length(own) > max(size, len(work["abstract"])) and is_it(own, work["title"]):
+                return {**about(), **own, "where": f"a PDF at {urlsplit(own['url']).netloc}", "pdf": pdf}
         if kept["outcome"] == "allowance":
             why = "allowance"
         elif copies["access"] == "closed":
             why = "closed"
         elif copies["pdf"] or page["outcome"] == "pdf":
-            why = "only-pdf"
+            why = tried["outcome"] if tried["outcome"] in AGAIN else "only-pdf"
         elif page["outcome"] in ("", "read"):
             why = "error" if work.get("unreached") else "no-copy"
         else:
             why = page["outcome"]
-        note = page.get("note") or (why == "error" and work.get("unreached"))
-        out = {**about(), "pdf": copies["pdf"], "outcome": why, **({"note": note} if note else {})}
+        note = (tried if why in (tried["outcome"], "only-pdf") else page).get("note") or (why == "error" and work.get("unreached"))
+        out = {**about(), "pdf": copies["pdf"], "outcome": why, **({"note": note} if note else {}), **({"barred": tried["outcome"] or "pdf"} if why == "only-pdf" else {})}
         if size > len(work["abstract"]):  # a page of the paper, which holds little more than its abstract
             out.update(text, part="web page", where=urlsplit(text["url"]).netloc, without=why)
         elif work["abstract"]:
@@ -389,10 +406,16 @@ class Reader:
         return out
 
 
+def told_of(work: dict) -> dict:
+    return {key: work[key] for key in ABOUT if work.get(key)}
+
+
 def as_text(page: dict, part: str) -> dict:
     """A text that was read, as its sentences; of one that was not, why."""
     if page["outcome"] != "read":
         return {key: page[key] for key in ("outcome", "note", "url") if key in page}
+    if "sentences" in page:  # of a PDF, each with its page
+        return {**{key: value for key, value in page.items() if key != "tried"}, "part": part}
     text = page["text"]
     skip, marked = entries(documents.Reading(text, end=len(text))), page.get("marked", False) or part == "abstract"  # which hardly ever has any
     return {"outcome": "read", "cut": CUT, "part": part, "url": page["url"], "sentences": cut(text, skip=skip, marked=marked),

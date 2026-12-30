@@ -398,6 +398,15 @@ class HereTests(unittest.TestCase):
                       "Hen, L., & Fox, J. A. (2023). Coordinates of a farmyard with lattices. In E. W. Goose & J. Owl (Eds.), 39th Symposium on Farms (FaCG 2023) (Vol. 258, pp. 57:1\u201357:20).",
                       "\u0421\u043e\u0432\u0430 \u0418. \u0418. \u041a\u0430\u043a \u043d\u0435 \u043d\u0430\u0434\u043e \u0441\u0447\u0438\u0442\u0430\u0442\u044c \u044f\u0439\u0446\u0430. \u0424\u0435\u0440\u043c\u0430. 2015. \u0422. 5, \u2116 2. \u0421. 3\u20139."):
             self.assertTrue(citations.is_reference(entry), entry)
+        for entry in ("Olaf Goose, Andy Hen, Susanne Fox, and Kai Mole. Building a list of the arguments of hens. In Proceedings of the Eleventh Conference on Farms (FARM 2018), Oslo, Norway, May 2018.",
+                      "Olaf Goose and Andy Hen. Clucking is not explanation. In Proceedings of the 2019 Conference of the Society of Barns, 2019.", "Olaf Goose, Andy Hen, and Kai Mole. HenNet: Counting eggs with a net. Available at Barn 48.",
+                      "O. Goose, A. Hen, K. Mole. Counting the 24 hens on a cluster of farms. Technical Report FARM-IS-2004-6, University of Farms.", "Olaf Goose. This hen is the best, and she's not happy about it, 2022. URL",
+                      "Olaf H Goose. On trying to count hens in the barns in which they live. In Farms From the Outside, pages 159\u2013177. Barnhouse, 2013."):  # signed with the whole names
+            self.assertTrue(citations.is_reference(entry), entry)
+        for prose in ("Henhouse (Hen et al. 2016) is a package for building barns without wood, nails or paint. As barns grow, so do they.", "In Hen et al. (2020), we have shown that this was so, and that it is not so in 12 of the barns that we have seen.",
+                      "I thank Olaf H. Goose, Andy M. Hen, and Susanne T. Fox for their input on the decisions that were made in 2018.", "Olaf Goose gratefully acknowledges the support of the Farm Foundation, which has paid for this work since 2018.",
+                      "Olaf Goose, Andy Hen, and Kai Mole. The authors have no conflict of interest that they know of."):
+            self.assertFalse(citations.is_reference(prose), prose)
         for prose in ("We thank the farmers, who were asked in 2019, and it is not clear that they had been told of this.", "The hens were kept in the dark for 12 days, and this was not known to the staff until 2018.",
                       "J. Owl was supported by the grant 12(3) of 2019, which had no part in this work; A. Hen was not paid, and they have both seen the text.",
                       "Owl J. and Hen K. were the first who saw in 2018 that this may be so, and we have shown here that it is.",

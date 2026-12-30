@@ -34,6 +34,7 @@ import math
 import re
 import statistics
 import threading
+import time
 import unicodedata
 import zipfile
 from collections import Counter
@@ -604,8 +605,10 @@ def pdf_reading(data: bytes) -> Reading:
     links, sizes, frames = [], [], []
     with PDFIUM:
         pdf, raw = opened(data)
-        try:
-            for n, page in enumerate(pdf):
+    try:
+        for n in range(len(pdf)):
+            with PDFIUM:  # page by page: a long book must not keep the window waiting for the pictures of the manuscript
+                page = pdf[n]
                 height = max(page.get_height(), 1.0)
                 sizes.append((page.get_width(), height))
                 frame, textpage = frame_of(page, raw), page.get_textpage()
@@ -616,9 +619,12 @@ def pdf_reading(data: bytes) -> Reading:
                 links += [(n, where, what) for where, what in page_links(pdf, page, raw, frame)]
                 textpage.close()
                 page.close()
-            pages = without_line_numbers(pages)
+            time.sleep(0.001)
+        pages = without_line_numbers(pages)
+        with PDFIUM:
             numbers = printed_numbers(pdf, raw, pages, alone)
-        finally:
+    finally:
+        with PDFIUM:
             pdf.close()
     running = Counter()  # lines that stand at the top or the bottom of most pages, whatever their numbers
     for lines in pages:

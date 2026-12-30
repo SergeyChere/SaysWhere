@@ -10,10 +10,13 @@ import io
 import json
 import re
 import struct
+import threading
+import time
 import unittest
 import zipfile
 import zlib
 from collections import Counter
+from unittest import mock
 
 from sayswhere import citations, documents
 from tests.made import W, column, docx, field, make_pdf, paragraph, run
@@ -485,6 +488,17 @@ class OtherTests(unittest.TestCase):
         reading = documents.read("a.docx", moved.getvalue())
         self.assertEqual(reading.text, documents.read("a.docx", whole).text)
         self.assertIn("Smith A. Aspirin.", reading.text)
+
+    def test_a_long_file_keeps_nobody_waiting(self):
+        """While a source of many pages is read, the window still gets the pictures of the manuscript."""
+        real, long = documents.page_lines, make_pdf([[(72, 720, 10.0, f"This is page {n} of a long book.")] for n in range(60)])
+        with mock.patch("sayswhere.documents.page_lines", lambda *more: time.sleep(0.02) or real(*more)):
+            reading = threading.Thread(target=documents.read, args=("long.pdf", long))
+            reading.start()
+            time.sleep(0.1)
+            documents.picture(ARTICLE, 0, 100)
+            self.assertTrue(reading.is_alive())
+            reading.join()
 
     def test_what_is_refused(self):
         for name, data, why in (

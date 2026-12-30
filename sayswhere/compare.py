@@ -1,0 +1,235 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""What a reference says otherwise than the record of the work that was found for it: its title, its authors, its year.
+
+    told = compare(work, entry)       # what differs, and how many of the people named are its authors
+    heavy(told)                       # whether that much differs that the person should look at it first
+
+A reference that a language model has made up is seldom made up whole: most often it is the title of a real paper with
+other authors, or a real paper with a word of its title changed. A person makes slips as well, a name misspelt, a year of the
+preprint, so nothing here is called false. What differs is told word for word, and the person looks at the paper.
+
+A name is told to be another only where that is sure: "J. Smith", "Smith, John" and "John A. Smith" are one, and so are
+Dave and David, M\u00fcller and Mueller, Xiao-Ming and Xiaoming; a group, "OpenAI", is compared with nobody."""
+
+from __future__ import annotations
+
+import difflib
+import re
+
+from .entries import NUMBERS, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, person, spelt_out, title_at, whole
+from .sentences import plainly
+
+BEFORE = re.compile(r"[.?!;:,)\d\u201c\u201d\"\u00ab\u00bb]")  # what stands between two words of a reference where a title begins,
+AFTER = re.compile(r"[.?!;,(\[\u201c\u201d\"\u00ab\u00bb]|//|\s[-\u2013\u2014]\s")  # and where it ends
+LONGEST = 60  # words of a title that are compared
+JOINING = frozenset("a an the and of for in on to with by from at via using through towards toward".split())  # another one of these is no other title
+LIKE = 0.8  # how alike two spellings of one word are at least, or two names (difflib)
+SAME, NEAR = 0.92, 0.6  # of the words of two titles, this share is common to them: the same title, and one like it
+WITHIN = re.compile(r"[,.;]\s*[Ii]n:?\s")
+NICKNAMES = {frozenset(pair.split("/")) for pair in """tom/thomas mike/michael jim/james bill/william will/william bob/robert rob/robert tony/anthony dick/richard
+rick/richard ted/edward ted/theodore jack/john hank/henry harry/henry larry/lawrence larry/laurence liz/elizabeth beth/elizabeth betty/elizabeth peggy/margaret
+meg/margaret maggie/margaret sasha/alexander sasha/aleksandr misha/mikhail volodya/vladimir kolya/nikolai dima/dmitry dima/dmitri zhenya/evgeny gene/eugene
+chuck/charles charlie/charles jerry/gerald gerry/gerald bert/albert al/albert ron/ronald nate/nathan nate/nathaniel gus/august kate/catherine kathy/catherine
+cathy/katherine tina/christina trish/patricia pat/patricia patty/patricia sandy/alexander sandy/sandra hans/johannes jan/johannes pepe/jose paco/francisco
+nacho/ignacio aleksandr/alexander aleksandr/alexandre aleksei/alexey aleksey/alexey yury/yuri yuriy/yuri mikhail/michael piotr/peter pyotr/peter petr/peter
+pavel/paul evgeny/eugene ilya/ilia vasily/basil""".split()}
+
+
+# ---- the title ----------------------------------------------------------------------------------------------------------
+
+def alike(one: str, other: str) -> bool:
+    """Whether two words are one word: spelled otherwise, or in the plural."""
+    return one == other or min(len(one), len(other)) > 3 and one[:2] == other[:2] and difflib.SequenceMatcher(None, one, other, autojunk=False).ratio() >= LIKE + 0.05
+
+
+def closest(title: str, entry: str) -> tuple[float, int, int, list[list[str]]]:
+    """The piece of a reference that is most like a title: how alike they are, where the piece stands, and the words that
+    differ, those of the title and those of the reference."""
+    words = [*WORD.finditer(title)][:LONGEST]
+    want = [m.group() for m in words]
+    have = [(spelt_out(m.group()), m.start(), m.end()) for m in WORD.finditer(entry)]
+    stops = [n for n in range(1, len(have)) if re.search(r"[.?!]\W*\s", entry[have[n - 1][2]:have[n][1]])] if not re.search(r"[.?!]\s+\w", title) else []
+    plain, best = [spelt_out(word) for word in want], (0.0, 0, 0)
+    for first in range(len(have)) if want else ():
+        if have[first][0] in plain[:4]:
+            window = [word for word, _, _ in have[first:min([first + len(want) + 1, *(n for n in stops if n > first)])]]
+            blocks = [b for b in difflib.SequenceMatcher(None, plain, window, autojunk=False).get_matching_blocks() if b.size]
+            same = sum(b.size for b in blocks)
+            if blocks and same / len(want) > best[0]:
+                best = (same / len(want), first + blocks[0].b, first + blocks[-1].b + blocks[-1].size - 1)
+    if not best[0]:
+        return 0.0, 0, 0, []
+    _, first, last = best
+    # The piece goes on to the stops around it, or to where the title of the reference ends by its form: a word may have been
+    # changed at its beginning or its end.
+    at, between = title_at(entry) or (0, len(entry)), lambda n: entry[have[n][2]:have[n + 1][1]]
+    while first and have[first][1] > at[0] and not BEFORE.search(between(first - 1)) and len(have[first - 1][0]) > 1:
+        first -= 1
+    while last + 1 < len(have) and have[last][2] < at[1] and not AFTER.search(between(last)) and have[last + 1][0] != "in" \
+            and not have[last + 1][0].isdecimal() and not is_journal(entry, have[last + 1][1]):
+        last += 1
+    piece = [entry[a:b] for _, a, b in have[first:last + 1]]
+    marks = [n for n in range(1, len(want)) if re.search(r":|\s[-\u2013\u2014]\s", title[words[n - 1].end():words[n].start()])]  # "A name: what it is", as a whole, and either half alone
+    best = (0.0, [])
+    for a, b in [(0, len(want)), *((0, n) for n in marks), *((n, len(want)) for n in marks)]:
+        pairs, same = [], 0
+        for kind, i, j, k, m in difflib.SequenceMatcher(None, plain[a:b], [spelt_out(word) for word in piece], autojunk=False).get_opcodes():
+            left, right = plain[a + i:a + j], [spelt_out(word) for word in piece[k:m]]
+            if kind == "equal" or "".join(left) == "".join(right) or left and len(left) == len(right) and all(map(alike, left, right)) or JOINING.issuperset([*left, *right]):
+                same += len(left)
+            else:
+                pairs.append([" ".join(want[a + i:a + j]), " ".join(piece[k:m])])
+        best = max(best, (2 * same / (b - a + len(piece)), pairs), key=lambda one: one[0])
+    return best[0], have[first][1], have[last][2], best[1]
+
+
+# ---- the authors --------------------------------------------------------------------------------------------------------
+
+def forms(word: str) -> set[str]:
+    """A name as it may be written elsewhere, without its accents: Muller and Mueller."""
+    umlauts = word.lower().translate(str.maketrans({"\u00e4": "ae", "\u00f6": "oe", "\u00fc": "ue", "\u00f8": "oe", "\u00e5": "aa", "\u00df": "ss", "\u00e6": "ae", "\u0142": "l", "\u00f0": "d", "\u0131": "i"}))
+    return {re.sub(r"\W", "", plainly(one).replace("\u0142", "l").replace("\u00f8", "o").replace("\u0131", "i").replace("\u00df", "ss")) for one in (word, umlauts)}
+
+
+def agree(given: list[str], short: str, others: list[str], their: str) -> str:
+    """Whether the first names of two people may be those of one: "same", "spelling" where they are alike and not the same, or "".
+    `given` and `others` are whole ones, `short` and `their` are initials."""
+    if not (given or short) or not (others or their):
+        return "same"
+    ours, theirs = "".join(word[0] for word in given) + short, "".join(word[0] for word in others) + their
+    if not given or not others:
+        return "same" if {*ours} & {*theirs} else ""
+    if any(forms(a) & forms(b) for a in given for b in others) or forms("".join(given)) & forms("".join(others)):
+        return "same"
+    spelt = ""
+    for a in given:
+        for b in others:
+            short_, long_ = sorted((min(forms(a)), min(forms(b))), key=len)
+            common = next((i for i, (x, y) in enumerate(zip(short_, long_)) if x != y), len(short_))
+            if common == len(short_) or common >= 3 and len(short_) <= 5 and len(short_) - common <= 2 or frozenset((short_, long_)) in NICKNAMES:
+                return "same"
+            if alike_names(short_, long_):
+                spelt = "spelling"
+    return spelt
+
+
+def alike_names(one: str, other: str) -> bool:
+    return min(len(one), len(other)) > 2 and difflib.SequenceMatcher(None, one, other, autojunk=False).ratio() >= LIKE
+
+
+HOW = ("", "first name", "spelling", "same")  # how a person of a reference fits one of a record, the best last
+
+
+def fits(one: Person, other: Person) -> str:
+    """How a person of a reference fits one of a record: "same"; "spelling" where the name is alike and not the same; "first name"
+    where the family name is the same and the first is another; "" for somebody else."""
+    ours = [part for word in one.words for part in re.split(r"[-\u2010\u2011]", word) if part]
+    theirs = [part for word in other.words for part in re.split(r"[-\u2010\u2011]", word) if part]
+    if not ours or not theirs:
+        return ""
+    if forms("".join(ours)) & forms("".join(theirs)) or forms("".join(sorted(ours))) & forms("".join(sorted(theirs))):
+        return "same"
+    best = ""
+    for family in (other.family,) if other.family else (theirs[-1:], theirs[:1]):  # "Nguyen Van An" may begin with the family
+        whole_ = [n for n, word in enumerate(ours) if any(forms(word) & forms(name) for name in family)]
+        held = whole_ or {n for n in (next((n for n, word in enumerate(ours) if alike_names(min(forms(word)), min(forms(name)))), None) for name in family) if n is not None}
+        if held:
+            given, others = [word for n, word in enumerate(ours) if n not in held], [word for word in theirs if not any(forms(word) & forms(name) for name in family)]
+            how = agree(given, one.initials, others, other.initials)
+            if how or whole_:
+                best = max(best, "first name" if not how else "same" if how == "same" and whole_ else "spelling", key=HOW.index)
+    return best
+
+
+# ---- the whole reference ------------------------------------------------------------------------------------------------
+
+def compare(work: dict, entry: str) -> dict:
+    """What a reference says otherwise than the record of a work: "title", the words that differ; "others", the people who are none of
+    its authors, and "names", those with another first name; "spelt", the names that are spelt otherwise; "met", how many of those
+    named are its authors, and "of" how many; "missing", how many authors are not named, with nothing to say so; "year", the work's.
+    `work`: "title", "people" (its authors, "Family, First" or "First Family") and "year"."""
+    out: dict = {}
+    at, place, differ, renamed = title_at(entry), whole(work["title"], entry), [], False
+    if not place:
+        share, *place, differ = closest(work["title"], entry)
+        renamed = share < NEAR
+        if renamed and not (place := at):
+            return {}
+        said = {plainly(word) for word in WORD.findall(entry[slice(*place)])}
+        if renamed and (len(said) < 3 or said <= {plainly(word) for word in WORD.findall(work.get("journal") or "")}):  # a journal stands where others give the title
+            renamed = False
+        elif renamed:
+            differ = [[work["title"], entry[slice(*place)]]]
+    if differ:
+        out["title"] = differ
+    if not same_year(work, entry):
+        out["year"] = work["year"]
+    if WITHIN.search(entry, 0, place[0]):  # "B. Roe, in: A. Lee (Ed.), The book of boats": the book that holds the work
+        return out
+    people = [one for name in work.get("people") or [] if (one := person(name.replace(",", " "), name.split(",")[0] if "," in name else ""))]
+    people = [one for one in people if not is_group(one)] if not all(map(is_group, people[1:])) else [] if any(map(is_group, people[:1])) else people  # a team, and those in it
+    if "title" in out:  # a name may stand before the title with nothing between them
+        known = {plainly(word) for one in people for word in one.words}
+        out["title"] = [[theirs, ours] for theirs, ours in out["title"] if theirs or not known.issuperset(map(plainly, WORD.findall(ours)))]
+        out = {key: value for key, value in out.items() if value}
+    start = place[0]
+    if at and at[0] < start and not {form for word in WORD.findall(entry[at[0]:start]) for form in forms(word)} & {form for one in people for name in one.words for form in forms(name)}:
+        start = at[0]  # what stands between is no person, but a conference, say
+    named, more = authors_of(entry, start, place[1])
+    named = [one for one in named if not is_group(one, alone=not more)]  # "Smith et al." is a person
+    if named and people and in_one_alphabet(named, people):
+        more = more or any(is_crowd(one, people) for one in named)
+        found = ["same" if is_crowd(one, people) else max((fits(one, other) for other in people), key=HOW.index) for one in named]
+        others, names, spelt = ([one.said for one, how in zip(named, found) if how == what] for what in HOW[:3])
+        if any(found) and (work.get("kind") == "book" or len(people) == 1 and (work.get("year") or 0) < 2010):
+            # of a book the services seldom name all the authors, and of some old papers the first alone
+            others, names, spelt, people = [], [], [], named
+        if others and len(people) < 100:  # OpenAlex tells no more than a hundred
+            out["others"] = others
+        if names:
+            out["names"] = names
+        if len(spelt) > 1:  # one may be a slip, or another way to write a name in Latin letters
+            out["spelt"] = spelt
+        out["met"], out["of"] = len(named) - len(others) - len(names), len(named)
+        if not more and len(people) > len(named) + 1 and len(people) <= 30:
+            out["missing"] = len(people) - len(named)
+    return {} if renamed and not (same_hands(out) and out["met"] > 1) else out  # of another title the people have to be the same
+
+
+def is_crowd(one: Person, people: list[Person]) -> bool:
+    """Whether what was read as one person is several of the authors, with no comma between them: "Roe R. Lee S. Fox G"."""
+    return len(one.words) > 2 and sum(any(forms(word) & forms(name) for word in one.words for name in other.family or other.words[-1:]) for other in people) > 1
+
+
+def same_year(work: dict, entry: str) -> bool:
+    """Whether a reference may give the year of a work, give or take one: a preprint is printed up to five years later, and a book
+    anew at any time; a year before that of arXiv, which knows the day, is that of the conference or the journal which the
+    reference names, or the paper has one of the first numbers of January. True where either has none."""
+    years = [int(year) for year in re.findall(r"(?<![\d./])(?:1[4-9]|20)\d\d(?!\d)", entry)]
+    if not work.get("year") or not years:
+        return True
+    last = {"preprint": work["year"] + 5, "book": 2100}.get(work.get("kind", ""), work["year"] + 1)
+    number = (work.get("ids") or {}).get("arxiv") or ""
+    first = work["year"] - (not number or bool(re.match(r"\d\d01\.0[01]", number)) or any(one.search(entry) for one in (PRINTED, SHORT, NUMBERS)))
+    return any(first <= year <= last for year in years)
+
+
+def in_one_alphabet(named: list[Person], people: list[Person]) -> bool:
+    latin = lambda some: sum(word[0] < "\u0250" for one in some for word in one.words) * 2 >= sum(len(one.words) for one in some)  # noqa: E731
+    return latin(named) == latin(people)
+
+
+def heavy(told: dict) -> bool:
+    """Whether so much differs that a slip of the pen is no longer likely: two people who are none of the authors, or a third of those named."""
+    others = len(told.get("others", ())) + len(told.get("names", ()))
+    return others >= 2 or others > 0 and 3 * others >= told["of"]
+
+
+def same_hands(told: dict) -> bool:
+    """Whether at least half of the people whom a reference names are authors of the work."""
+    return told.get("met", 0) > 0 and 2 * told["met"] >= told["of"]
+
+
+def differs(told: dict) -> bool:
+    return any(told.get(what) for what in ("title", "others", "names", "spelt", "missing", "year"))

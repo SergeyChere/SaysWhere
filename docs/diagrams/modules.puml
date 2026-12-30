@@ -21,6 +21,11 @@ package "Manuscript" {
   component "citations\nwhat is cited, and where" as citations $own
   component "documents\nPDF, DOCX and text as text" as documents $own
 }
+package "References" {
+  component "doubts\nwhat the reviewer is told of one" as doubts $own
+  component "compare\na reference beside its work" as compare $own
+  component "entries\nits people, title and kind" as entries $own
+}
 package "Sources" {
   component "reader\nreads ahead, finds places" as reader $own
   component "works\nwhich work it is, open texts" as works $own
@@ -42,6 +47,9 @@ window --> review
 window --> reader
 window --> documents
 report --> review
+report --> doubts
+review --> doubts
+review --> entries
 review --> reader
 review --> citations
 review --> documents
@@ -54,15 +62,22 @@ reader --> citations
 reader --> documents
 citations --> documents
 citations --> works
+citations --> entries
 works --> fetch
 works --> page
 works --> documents
+works --> compare
+works --> entries
+doubts --> compare
+doubts --> entries
+compare --> entries
 fetch --> page
 fetch --> policy
 page --> documents
 corpus --> review
 services --> reader
 services --> works
+services --> entries
 documents -[hidden]-> sentences
 sentences -[hidden]> home
 @enduml
