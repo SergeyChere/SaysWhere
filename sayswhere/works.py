@@ -107,6 +107,12 @@ def mended(entry: str, doi: str) -> str:
     return longer if longer != doi.lower() else ""
 
 
+def shorter(doi: str) -> list[str]:
+    """A DOI without what an address may have behind it, the longer first: "10.1000/1.35/1397/file" is "10.1000/1.35" and a file."""
+    parts = doi.split("/")
+    return ["/".join(parts[:n]) for n in range(len(parts) - 1, 1, -1)]
+
+
 def link_of(ids: dict) -> str:
     """Where a person reads the work."""
     if ids.get("doi"):
@@ -482,8 +488,9 @@ class Works:
                 work["unreached"] = self.at_doi.trouble
                 if status == 404 or data.get("responseCode") == 100:
                     work["found"], work["why"] = False, "no such DOI"
-            if (not work["found"] or work.get("other")) and (longer := mended(entry, ids["doi"])):  # before anything is said against it
-                again = self.resolve({**ids, "doi": longer}, entry)
+            longer = mended(entry, ids["doi"]) if not work["found"] or work.get("other") else ""
+            for doi in [*([longer] if longer else []), *(shorter(ids["doi"]) if not work["found"] else [])]:  # before anything is said against it
+                again = self.resolve({**ids, "doi": doi}, entry)
                 if again["found"] and not again.get("other") and not again["unreached"]:
                     return again
         work["link"] = work.get("link") or link_of(ids)

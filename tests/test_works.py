@@ -160,6 +160,14 @@ class WorksTests(unittest.TestCase):
         self.services.known["10.1000/film"] = record("Something else that is about horses", "Roe", 1990)  # what is left of it may be another work's
         self.assertFalse(self.resolved("Lee A. Families on the screen of a small town. J Neurol 2007. doi:10.1000/film. 2007.12.043.").get("other"))
 
+    def test_a_number_in_the_address_of_a_file(self):
+        """The address goes on behind the DOI, with numbers of its own. The DOI alone is asked for before it is said that there is none."""
+        entry = "Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. https://pubs.example.org/j/article-pdf/doi/10.1000/good/13972503/132503_1_online.pdf"
+        work = self.resolved(entry)
+        self.assertEqual((work["found"], work["ids"], work["link"]), (True, {"doi": "10.1000/good"}, "https://doi.org/10.1000/good"))
+        work = self.resolved(entry.replace("Peto R. Aspirin and stroke: a trial", "Roe A. The weather of the ponds in the north"))
+        self.assertEqual((work["found"], work["why"]), (False, "no such DOI"))
+
     def test_a_number_alone_describes_no_work(self):
         """An address or a number, with the day when it was seen at most, says nothing that could speak against the work; a name with
         a journal does."""
