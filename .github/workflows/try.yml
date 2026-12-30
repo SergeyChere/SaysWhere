@@ -5,13 +5,13 @@ on:
 permissions:
   contents: write
 jobs:
-  refchecker:
+  hundred:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with: {python-version: "3.13"}
-      - run: pip install -q academic-refchecker
-      - run: bash try/refchecker2.sh
+      - run: pip install -q "pypdfium2>=5,<6"
+      - run: python try/hundred.py
         env: {PUSH: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"}

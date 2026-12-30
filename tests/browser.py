@@ -280,7 +280,7 @@ def main(pictures: str) -> None:
             time.sleep(0.05 * (asked() < 3))
         assert asked() == 3, services.paths()[before:]
         page.click("[title='All manuscripts']")
-        (folder / "slip.txt").write_text("Barley grows in acid soils [1].\n\nReferences\n\n1. Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;3:44-50.\n", encoding="utf-8")
+        (folder / "slip.txt").write_text("Barley grows in acid soils [1].\n\nReferences\n\n1. Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;7:30-1.\n", encoding="utf-8")
         with page.expect_file_chooser() as chooser:
             page.click("text=Choose a file")
         chooser.value.set_files(str(folder / "slip.txt"))

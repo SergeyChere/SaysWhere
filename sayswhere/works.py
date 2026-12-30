@@ -36,9 +36,9 @@ from urllib.parse import quote, unquote, urlencode
 
 from .compare import SAME, closest, compare, differs, elsewhere, heavy, is_misspelt, may_be_one, same_hands, same_signers, same_year
 from .documents import raised
-from .entries import NO_DOI, families, is_bare, is_paper, journal_in, never_listed, place_in, signer, signers, spelt_out, title_at, title_in, whole, year_in
+from .entries import NO_DOI, families, is_bare, is_paper, journal_in, never_listed, people_in, place_in, signer, signers, spelt_out, title_at, title_in, whole, year_in
 from .fetch import Gate, agent
-from .paper import paper_text
+from .paper import listed, paper_text
 from .sentences import GAP, REF, plainly
 
 DOI = re.compile(r"\b(10\.\d{4,9}/(?:\(SICI\)\S+?;2-[\w#@+]|[^\s\"<>\u201d\u00bb]+))", re.I)  # the old ones of Wiley hold a "<857::AID-SIM777>"
@@ -209,6 +209,14 @@ def of_openlibrary(item: dict) -> dict:
     people = [str(one) for one in item.get("author_name") or []]
     return {"title": PRINT.sub("", str(item.get("title") or "")), "author": people[0].split()[-1] if people and people[0] else "", "people": people, "year": item.get("first_publish_year"),
             "kind": "book", "ids": {}, "link": f"https://openlibrary.org{item.get('key') or ''}"}
+
+
+def as_work(record: dict) -> dict:
+    """An entry of another paper's list as a record of the work, with what is not marked there read out of its words; "cut": whether it
+    names only the first of the authors."""
+    said, at = record["said"], title_at(record["said"])
+    people, more = people_in(said[:at[0]]) if at else ([], False)
+    return {**record, "title": record["title"] or (said[slice(*at)] if at else ""), "people": record["people"] or [one.said for one in people], "year": record["year"] or year_in(said) or None, "cut": more or bool(re.search(r"\bet al\b", said))}
 
 
 def names(entry: str, author: str) -> bool:
@@ -529,6 +537,9 @@ class Works:
                 told[letters] = {**{key: one[key] for key in ("at", "title", "year", "differs")}, "kind": one.get("kind", ""), "take": number or "",
                                  "people": one["people"][:3], "more": max(0, len(one["people"]) - 3), **({"signed": one["signed"]} if one.get("signed") else {}), **({"misspelt": True} if one["differs"].get("title") and is_misspelt(one["title"], entry) else {})}
         work.update({name: said for name, said in (("near", next(iter(told.values()), None)), ("also", [*told.values()][1:])) if said})
+        one = work.get("near")
+        if not titled and "Europe PMC" in asked and (not one or one["differs"].get("title") and not one.get("misspelt")) and (cited := self.who_cites(entry, title)):
+            work["cited"] = cited
 
     def _look_closer(self, work: dict, entry: str, title: str) -> list[dict]:
         """What may be the work of a reference that nobody has as it is written, for there are mistakes in its title or in its names. Each
@@ -606,6 +617,36 @@ class Works:
             if found := (data.get("resultList") or {}).get("result"):
                 return [of_pmc(item) for item in found]
         return []
+
+    def who_cites(self, entry: str, title: str) -> dict:
+        """The papers that cite a work which nobody has, as far as Europe PMC can search their lists of references: how many give its
+        title, the oldest of them, and what the reference has otherwise than that one. They prove nothing, for a mistake is copied with
+        a reference; but a paper that was printed before there were language models has it from somewhere."""
+        said = phrases(title)[0]
+        if len(said.split()) < 5:  # "Machine learning and law" is a part of many a title
+            return {}
+        params = urlencode({"query": f'REF:"{said}" AND FIRST_PDATE:[1800-01-01 TO 2100-12-31]', "resultType": "lite", "format": "json", "pageSize": "5", "sort": "FIRST_PDATE_D asc", **({"email": self.mail} if self.mail else {})})
+        _, data = self.at_europepmc.json(f"{self.europepmc}/search?{params}", "resultList")
+        papers = (data.get("resultList") or {}).get("result") or []
+        if not papers:
+            return {}
+        first = of_pmc(papers[0])
+        out = {"at": "Europe PMC", "papers": int(data.get("hitCount") or len(papers)), "since": str(papers[0].get("firstPublicationDate") or ""), "title": first["title"].rstrip("."),
+               "people": first["people"][:3], "more": max(0, len(first["people"]) - 3), "link": link_of(first["ids"])}
+        if len(signers(entry, title)) < 2:  # nobody to compare
+            return out
+        for number in [paper["pmcid"] for paper in papers if paper.get("pmcid")][:2]:
+            if its := next((record for record in map(as_work, self._list_of(number)) if whole(title, record["title"])), None):
+                told = {} if its["cut"] else compare(its, entry)
+                return {**out, "said": its["said"][:300], **({"differs": told, "signed": its["people"]} if heavy(told) else {})}
+        return out
+
+    def _list_of(self, number: str) -> list[dict]:
+        """The references of an open paper."""
+        try:
+            return listed(body) if (body := self._file_of(number)[1]) else []
+        except ElementTree.ParseError:
+            return []
 
     def has_openlibrary(self, title: str, author: str, most: int = 5) -> list[dict]:
         query = urlencode({"title": " ".join(WORD.findall(title.split(": ")[0])), **({"author": author} if author else {}), "limit": str(most), "fields": "key,title,author_name,first_publish_year"})
@@ -739,16 +780,22 @@ class Works:
         work["abstract"] = work["abstract"] or without_tags(str(found.get("abstractText") or ""))
         if not ids.get("pmcid") or found.get("isOpenAccess") != "Y":
             return None
-        status, body = self.texts.get(f"{self.europepmc}/{ids['pmcid']}/fullTextXML", accept="application/xml")
-        if trouble := self.texts.trouble:  # its search may answer all the same
-            status, body = self.from_ncbi(ids["pmcid"])
-            work["unreached"] = work.get("unreached") or self.at_ncbi.trouble and trouble
+        status, body, trouble = self._file_of(ids["pmcid"])
+        work["unreached"] = work.get("unreached") or trouble
         try:
             title, text = paper_text(body) if status == 200 and body else ("", "")
         except ElementTree.ParseError:
             return None
         return {"title": title or work["title"], "text": text, "where": "PubMed Central", "part": "full text", "marked": REF in text,
                 "url": f"https://pmc.ncbi.nlm.nih.gov/articles/{ids['pmcid']}/"} if len(text) > 400 else None
+
+    def _file_of(self, number: str) -> tuple[int, bytes, str]:
+        """An open paper in JATS, from Europe PMC or from PubMed Central itself; and why there is none, if neither has answered."""
+        status, body = self.texts.get(f"{self.europepmc}/{number}/fullTextXML", accept="application/xml")
+        if trouble := self.texts.trouble:  # its search may answer all the same
+            status, body = self.from_ncbi(number)
+            trouble = self.at_ncbi.trouble and trouble
+        return status, body, trouble
 
     def from_ncbi(self, number: str) -> tuple[int, bytes]:
         """The same file of an open paper from PubMed Central itself, for the days on which Europe PMC gives none."""

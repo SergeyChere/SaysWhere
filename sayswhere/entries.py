@@ -70,6 +70,10 @@ PLACE = re.compile(NO_TITLE.pattern + r"|\s*(?:In:?\s|(?:\w+ ){0,3}(?:Proceeding
 LATEX = re.compile(r"\\[\"'`^~=.uvHcdbkr](?:\s*\{(\w)\}|(?<=[\"'`^~=.])(\w))")  # "Sch\\"olkopf", as BibTeX has it
 
 
+WHOLE_NAME = re.compile(r"([^,;:]{3,60}?)(?:,\s+(?:(?:and|&)\s+)?|\s+(?:and|&)\s+)")  # and what stands behind it, if nothing but a comma parts the people from the title
+NEW_PIECE = re.compile(r",\s+(?=[A-Z](?![IVX]*\b)|(?:to appear|in press|preprint|submitted|accepted|unpublished|forthcoming)\b)")  # in a title in small letters only names have a capital: it has ended, or a journal, a series or a publisher follows
+
+
 def is_names(piece: str, first: bool = True) -> bool:
     """Whether a piece of a reference names people, or whoever signs it, and says nothing: the `first` one, or what comes after it,
     where an initial has to show it."""
@@ -134,6 +138,17 @@ def goes_on_with_names(entry: str, at: int) -> bool:
     return count > 1 or count == 1 and not PLACE.match(behind) and not is_journal(behind, 0) and sum(word.islower() for word in WORD.findall(STOP.split(behind)[0])) > 2
 
 
+def whole_names_end(entry: str, begin: int) -> int:
+    """Where the title begins behind people with their whole names and nothing but commas between them and it, as mathematicians write:
+    "Ann B. Roe and Bo Lee, On the boats of paper, J. Ponds 5 (2010), 1-9"; `begin` where the entry does not look so."""
+    at = begin
+    while (found := WHOLE_NAME.match(entry, at)) and FULL.fullmatch(found[1].strip()):
+        at = found.end()
+    behind = re.split(r",\s", entry[at:], maxsplit=1)[0]
+    says = sum(word.islower() and len(word) > 2 for word in WORD.findall(behind)) > 0 and behind[:1].isupper()
+    return at if at > begin and says and not PLACE.match(behind) and not is_journal(entry, at) and re.search(YEAR, entry[at + len(behind):]) else begin
+
+
 def title_at(entry: str) -> tuple[int, int] | None:
     """Where the title of a reference stands, as far as its form tells: in quotation marks; or behind the authors, or the year
     behind them, up to the next stop, or the journal. None where there is none, as in "O. Virtanen, Agron. 3, 44-50 (1999)"."""
@@ -142,11 +157,13 @@ def title_at(entry: str) -> tuple[int, int] | None:
         n = 1 if quoted[1] else 2
         return quoted.start(n), quoted.start(n) + len(quoted[n].rstrip(" ,."))
     lead = re.match(r"\s*(?:\[[^\]]{1,20}\]|\(?\d{1,3}[.)])\s+", entry)
-    begin = start = lead.end() if lead else 0
+    begin = start = listed = lead.end() if lead else 0
     people = people_end(entry, begin)
     colon, dated, behind = COLON.match(entry, begin), DATED.match(entry, begin), BEHIND.match(entry, people) if people else None
     if behind and (entry[people - 1] == "." or behind.group().strip()) and not (behind.group().strip() in ("", ",") and goes_on_with_names(entry, behind.end())):
         start = behind.end()
+        if behind.group().strip() == "," and (after := whole_names_end(entry, start)) > start:  # "J. Roe, Bo Lee, A title"
+            start = listed = after
     elif colon and is_names(colon[0].rstrip(": ")):
         start = colon.end()
     elif dated and is_names(dated[1] or dated[2]) and not re.search(r"\.\s+[^.]*\b(?!" + _LINK[3:-1] + r")[a-z]{3,}[^.]*$", dated[1] or dated[2]):
@@ -157,10 +174,12 @@ def title_at(entry: str) -> tuple[int, int] | None:
                 break
             if stops or not goes_on_with_names(entry, after):  # "Ann F. Lee Roe and Bo Fox. A title"
                 start = after
+        start = start if start > begin else (listed := whole_names_end(entry, begin))
     ends = sorted((m.start() + (m[0][0] in "?!"), m.end(), m[0][0] in "?!" and "." not in m[0]) for one in (STOP, INITIAL) for m in one.finditer(entry, start + 3)) + [(len(entry), len(entry), False)]
     end = next((a for n, (a, b, asks) in enumerate(ends) if not (asks and n + 1 < len(ends) and goes_on(entry[b:ends[n + 1][0]]))), len(entry))
     inside = BESIDE.search(entry, start, end)
     end = inside.start() if inside else end
+    end = piece.start() if listed > begin and (piece := NEW_PIECE.search(entry, start, end)) else end
     place = next((m.start() for m in re.finditer(r",\s+", entry[start:end]) if is_journal(entry, start + m.end())), None)
     said = TAIL.sub("", entry[start:start + place if place else end]).rstrip(" .,;:")
     while (last := LAST.search(said)) and (PRESS.search(last[1]) or HOUSE.search(last[1])):  # "Boats, Oslo University Press"

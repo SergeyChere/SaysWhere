@@ -14,9 +14,10 @@ from urllib.parse import unquote
 from sayswhere import services as command
 from sayswhere.fetch import Web
 from sayswhere.page import parse_html
+from sayswhere.paper import paper_text
 from sayswhere.reader import ADDRESS, Reader, as_text, cut, find, from_file, is_it, jump, pages_named, places
 from sayswhere.sentences import GAP, REF, keys, language, relays, scores
-from sayswhere.works import identifiers, paper_text
+from sayswhere.works import identifiers
 from tests.made import column, make_pdf
 from tests import sites
 from tests.sites import CONTACT, FILLER, HTML, JATS, TEI, Services, Site, html, near_web, notice, record

@@ -17,6 +17,7 @@ from __future__ import annotations
 from .compare import HOW, fits, heavy, may_be_one, people_of, same_hands
 from .entries import SITES, is_bare, is_paper, is_preprint, journal_in, never_listed, place_in, seldom_listed, unfinished, whole
 
+TALKING = "2022-12"  # since that month everybody can have references made up by a language model
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
 CARE = "So the services say that know papers. Of 100 right references 4 or so stand here all the same: look before you write it."  # tests/invented.py measures them
 
@@ -92,13 +93,30 @@ def renamed(item: dict, entry: str) -> bool:
 
 def nowhere(item: dict, entry: str) -> bool:
     """Whether none of the services has what a reference says that it is, a paper, nor one like it by the same people. All the
-    services have to have answered. What stands at an address of its own, not at a publisher's, is to be looked at there. If one of them
-    knows the journal, it tells something if it has the others of that year, however old they are, and nothing if it has not."""
+    services have to have answered. What stands at an address of its own, not at a publisher's, is to be looked at there, and what others
+    cited before a language model could invent it was not invented by one. If one of the services knows the journal, it tells something if
+    it has the others of that year, however old they are, and nothing if it has not."""
     apart = item.get("outcome") == "address" and not SITES.search(item.get("link") or "")
-    if not (item.get("why") or "").startswith("not at ") or item.get("missed") or twin(item) or renamed(item, entry) or apart or never_listed(entry):
+    if not (item.get("why") or "").startswith("not at ") or item.get("missed") or twin(item) or renamed(item, entry) or apart or never_listed(entry) or cited_before(item):
         return False
     asked = "OpenAlex" in item["why"]  # which has what the others seldom do: what everybody cites without saying where it is
     return item["journal"]["all"] if item.get("journal") else not seldom_listed(entry) and (is_paper(entry) or asked and is_bare(entry))
+
+
+def cited_before(item: dict) -> bool:
+    """Whether a paper from the time before language models cites what nobody has, and gives it the same authors."""
+    one = item.get("cited") or {}
+    return "" < one.get("since", "") < TALKING and not one.get("differs")
+
+
+def who_cites(item: dict) -> str:
+    """Who else cites what nobody has: a clue where to look for it."""
+    one = item.get("cited")
+    if not one:
+        return ""
+    several = one["papers"] > 1
+    return f"{one['papers']} paper{'s' * several} at {one['at']} cite{'s' * (not several)} it, " + (f"the oldest of {one['since'][:4]}: " if several else f"of {one['since'][:4]}: ") + \
+        f"\u201c{one['title']}\u201d by {signed(one['people'], one['more']) or 'nobody named'}"
 
 
 def in_its_place(item: dict) -> str:
@@ -133,9 +151,11 @@ def wrong_with(item: dict, entry: str) -> list[str]:
     if signed_by_others(item, entry) and not is_gathered(item):
         out.append(near(item))
     if nowhere(item, entry):
-        out.append(f"No work with this title was found {item['why'].removeprefix('not ')}{in_its_place(item)}")
+        out.append(f"No work with this title was found {item['why'].removeprefix('not ')}{in_its_place(item)}" + f". {who_cites(item)}" * bool(item.get("cited")))
     elif item.get("there") and not item.get("found"):
         out.append(taken_by_another(item))
+    if told := (item.get("cited") or {}).get("differs"):
+        out.append(f"Other papers cite a work with this title by {signed(item['cited']['signed'])}. The reference names others: {listed(strangers(told))}")
     if blank := unfinished(entry):
         out.append(f"It is not finished: \u201c{blank}\u201d stands in it")
     return out
@@ -186,7 +206,7 @@ def unfound(item: dict, entry: str) -> str:
     printed yet, is in another language than English, or stands in a journal that none of them knows; whether it gives an address or not,
     for a page says nothing of a journal. That speaks against nothing."""
     why, sought = item.get("why") or "", item.get("outcome") == "not-found" or item.get("outcome") == "address" and is_paper(entry)
-    return f"Not found {why.removeprefix('not ')}: check it by hand. Many books, reports, web sites and papers in other languages are not there" \
+    return f"Not found {why.removeprefix('not ')}: check it by hand. {who_cites(item) or 'Many books, reports, web sites and papers in other languages are not there'}" \
         if sought and why.startswith("not at ") and not wrong_with(item, entry) and not slips(item, entry) else ""
 
 

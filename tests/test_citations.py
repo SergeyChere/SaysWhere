@@ -421,6 +421,15 @@ class HereTests(unittest.TestCase):
         self.assertEqual(names("As \u201cWalking at home\u201d (M\u00fcller, 2019) says." + NAMED), ["M\u00fcller"])  # once, not twice
 
 
+    def test_addresses_that_are_no_sources(self):
+        """The page of an author at ORCID, a licence, the number that a form has not got yet, and the number of the manuscript itself on
+        its first page: none of them is cited. One in the text is, also on that page."""
+        first = [(72, 740, 14, "Boats of paper on the acid lakes"), *column(["Ann Roe https://orcid.org/0000-0001-2345-6789", "DOI: 10.1000/boats.1"], 72, 700), *column(["We made boats and let them go, as others did (doi:10.1000/kites).", "The way to fold them is told at https://ponds.example/fold and we", "have done so."], 72, 640),
+                 *column(["Ann Roe. 2021. Boats of paper on the acid lakes. In Ponds 21, 8 pages. https://doi.org/10.1000/boats.1"], 72, 560, 8), *column(["\u00a9 2021 The author. ISBN 978-1-4503-0000-0. https://doi.org/10.1145/XXXXXXX.XXXXXXX", "This work has the licence https://creativecommons.org/licenses/by/4.0/"], 72, 500, 8)]
+        parsed = citations.parse(documents.read("a.pdf", make_pdf([first, [(72, 740, 10, "They go far, as we have said before: doi:10.1000/boats.1 tells how far they went in all.")]])))
+        self.assertEqual([one["text"] for one in parsed["sources"]], ["doi:10.1000/kites", "https://ponds.example/fold", "doi:10.1000/boats.1"])
+
+
 class NoteTests(unittest.TestCase):
     def test_footnotes_of_a_pdf(self):
         notes = ["1 Doe J. Aspirin and stroke. Lancet 2001;5:1-9.", "2 Ibid., p. 15.", "3 The patients were asked twice.",
@@ -547,6 +556,15 @@ class ListTests(unittest.TestCase):
         self.assertEqual([(one["text"].split(",")[0], one["ids"].get("doi", ""), one["label"]) for one in parsed["sources"]], [("Berg", "10.1000/a", ""), ("Doe", "10.1000/b", ""), ("Moor", "", "")])
         self.assertEqual(names("", name="m.pdf", data=pdf), ["Doe", "Berg", "Moor"])
 
+
+    def test_a_line_that_is_drawn_for_the_same_authors(self):
+        """Mathematicians draw it, so that the file has no letter there, and the entry begins with the comma behind it: it stands for all the
+        authors of the entry before, or, where others are named with them, for one of them."""
+        listed = ["Ann Roe, Bo Lee, and Cy Fox, Barley of the north, I: The acid soils, J. Ponds 5 (2010), no. 1, 1\u20139.", ", Barley of the north, II: The other soils, J. Ponds 6 (2011), no. 2, 3\u20138.", ", Oats, moss and hay, Kites 7 (2012), 1\u20132.",
+                  "Petty, Dan and Eve Hill, \u201cWalking after a stroke in the towns,\u201d Lancet, 1983, 10, 135\u2013146.", "and Ida Jones, \u201cSleep after a stroke in the towns,\u201d Lancet, 1984, 11, 1\u20139.", "and , \u201cRivers and the people of the towns,\u201d Lancet, 1985, 12, 3\u20138."]
+        parsed = read("Barley grows [1].\n\nReferences\n\n" + "\n".join(f"[{n}] {one}" for n, one in enumerate(listed, 1)))[1]
+        self.assertEqual([one["text"].partition(before)[0] for one, before in zip(parsed["sources"], ("Barley", "Barley", "Oats", "\u201c", "\u201c", "\u201c"))],
+                         ["Ann Roe, Bo Lee, and Cy Fox, "] * 3 + ["Petty, Dan and Eve Hill, ", "Petty, Dan and Ida Jones, ", "Petty, Dan and Ida Jones, "])
 
     def test_a_dash_for_the_same_authors(self):
         """"———. 2017b." has the authors of the entry before; without them "Abs 2018" would lead to somebody else, or nowhere."""
