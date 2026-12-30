@@ -1,0 +1,319 @@
+Timeout (0:14:00)!
+Thread 0x00007f51a7fff6c0 (most recent call first):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 363 in wait
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/fetch.py", line 66 in __call__
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/contextlib.py", line 141 in __enter__
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 377 in get
+  File "/home/runner/work/SaysWhere/SaysWhere/tests/invented.py", line 211 in kept
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 396 in json
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 574 in has_crossref
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 488 in <lambda>
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 495 in _look_up
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 443 in resolve
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 462 in known
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/reader.py", line 337 in identify
+  File "/home/runner/work/SaysWhere/SaysWhere/try/stuck.py", line 22 in one
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 59 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 995 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f51b5ffd6c0 (most recent call first):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 363 in wait
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/fetch.py", line 66 in __call__
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/contextlib.py", line 141 in __enter__
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 377 in get
+  File "/home/runner/work/SaysWhere/SaysWhere/tests/invented.py", line 211 in kept
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 396 in json
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 726 in _crossref
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 445 in resolve
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 462 in known
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/reader.py", line 337 in identify
+  File "/home/runner/work/SaysWhere/SaysWhere/try/stuck.py", line 22 in one
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 59 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 995 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f51b6ffe6c0 (most recent call first):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 363 in wait
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/fetch.py", line 66 in __call__
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/contextlib.py", line 141 in __enter__
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 377 in get
+  File "/home/runner/work/SaysWhere/SaysWhere/tests/invented.py", line 211 in kept
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 396 in json
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 676 in has_journal
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 559 in _look_closer
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 518 in _look_up
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 443 in resolve
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 462 in known
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/reader.py", line 337 in identify
+  File "/home/runner/work/SaysWhere/SaysWhere/try/stuck.py", line 22 in one
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 59 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 995 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f51b7fff6c0 (most recent call first):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 363 in wait
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/fetch.py", line 66 in __call__
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/contextlib.py", line 141 in __enter__
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 377 in get
+  File "/home/runner/work/SaysWhere/SaysWhere/tests/invented.py", line 211 in kept
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 396 in json
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 726 in _crossref
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 445 in resolve
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 462 in known
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/reader.py", line 337 in identify
+  File "/home/runner/work/SaysWhere/SaysWhere/try/stuck.py", line 22 in one
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 59 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 995 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f51c5ffd6c0 (most recent call first):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 363 in wait
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/fetch.py", line 66 in __call__
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/contextlib.py", line 141 in __enter__
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 377 in get
+  File "/home/runner/work/SaysWhere/SaysWhere/tests/invented.py", line 211 in kept
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 396 in json
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 726 in _crossref
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 445 in resolve
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 462 in known
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/reader.py", line 337 in identify
+  File "/home/runner/work/SaysWhere/SaysWhere/try/stuck.py", line 22 in one
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 59 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 995 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f51c6ffe6c0 (most recent call first):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 363 in wait
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/fetch.py", line 66 in __call__
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/contextlib.py", line 141 in __enter__
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 377 in get
+  File "/home/runner/work/SaysWhere/SaysWhere/tests/invented.py", line 211 in kept
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 396 in json
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 726 in _crossref
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 445 in resolve
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 462 in known
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/reader.py", line 337 in identify
+  File "/home/runner/work/SaysWhere/SaysWhere/try/stuck.py", line 22 in one
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 59 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 995 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f51c7fff6c0 (most recent call first):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/ssl.py", line 1149 in read
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/ssl.py", line 1315 in recv_into
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/socket.py", line 723 in readinto
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/http/client.py", line 304 in _read_status
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/http/client.py", line 343 in begin
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/http/client.py", line 1478 in getresponse
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/urllib/request.py", line 1335 in do_open
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/urllib/request.py", line 1379 in https_open
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/urllib/request.py", line 466 in _call_chain
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/urllib/request.py", line 506 in _open
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/urllib/request.py", line 489 in open
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 381 in get
+  File "/home/runner/work/SaysWhere/SaysWhere/tests/invented.py", line 211 in kept
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 396 in json
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 574 in has_crossref
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 488 in <lambda>
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 495 in _look_up
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 443 in resolve
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 462 in known
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/reader.py", line 337 in identify
+  File "/home/runner/work/SaysWhere/SaysWhere/try/stuck.py", line 22 in one
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 59 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 995 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f51d5ffd6c0 (most recent call first):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 363 in wait
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/fetch.py", line 66 in __call__
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/contextlib.py", line 141 in __enter__
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 377 in get
+  File "/home/runner/work/SaysWhere/SaysWhere/tests/invented.py", line 211 in kept
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 714 in _feed
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 598 in _preprints
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 587 in has_arxiv_of
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 513 in _look_up
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 443 in resolve
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 462 in known
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/reader.py", line 337 in identify
+  File "/home/runner/work/SaysWhere/SaysWhere/try/stuck.py", line 22 in one
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 59 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 995 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f51d6ffe6c0 (most recent call first):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 363 in wait
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/fetch.py", line 66 in __call__
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/contextlib.py", line 141 in __enter__
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 377 in get
+  File "/home/runner/work/SaysWhere/SaysWhere/tests/invented.py", line 211 in kept
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 396 in json
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 726 in _crossref
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 445 in resolve
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 462 in known
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/reader.py", line 337 in identify
+  File "/home/runner/work/SaysWhere/SaysWhere/try/stuck.py", line 22 in one
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 59 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 995 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f51d7fff6c0 (most recent call first):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 363 in wait
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/fetch.py", line 66 in __call__
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/contextlib.py", line 141 in __enter__
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 377 in get
+  File "/home/runner/work/SaysWhere/SaysWhere/tests/invented.py", line 211 in kept
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 396 in json
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 574 in has_crossref
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 488 in <lambda>
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 495 in _look_up
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 443 in resolve
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 462 in known
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/reader.py", line 337 in identify
+  File "/home/runner/work/SaysWhere/SaysWhere/try/stuck.py", line 22 in one
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 59 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 995 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f51e5ffd6c0 (most recent call first):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 363 in wait
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/fetch.py", line 66 in __call__
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/contextlib.py", line 141 in __enter__
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 377 in get
+  File "/home/runner/work/SaysWhere/SaysWhere/tests/invented.py", line 211 in kept
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 396 in json
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 574 in has_crossref
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 488 in <lambda>
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 495 in _look_up
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 443 in resolve
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 462 in known
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/reader.py", line 337 in identify
+  File "/home/runner/work/SaysWhere/SaysWhere/try/stuck.py", line 22 in one
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 59 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 995 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f51e6ffe6c0 (most recent call first):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 363 in wait
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/fetch.py", line 66 in __call__
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/contextlib.py", line 141 in __enter__
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 377 in get
+  File "/home/runner/work/SaysWhere/SaysWhere/tests/invented.py", line 211 in kept
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 396 in json
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 726 in _crossref
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 445 in resolve
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 462 in known
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/reader.py", line 337 in identify
+  File "/home/runner/work/SaysWhere/SaysWhere/try/stuck.py", line 22 in one
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 59 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 995 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f51e7fff6c0 (most recent call first):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 363 in wait
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/fetch.py", line 66 in __call__
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/contextlib.py", line 141 in __enter__
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 377 in get
+  File "/home/runner/work/SaysWhere/SaysWhere/tests/invented.py", line 211 in kept
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 396 in json
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 726 in _crossref
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 445 in resolve
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 462 in known
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/reader.py", line 337 in identify
+  File "/home/runner/work/SaysWhere/SaysWhere/try/stuck.py", line 22 in one
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 59 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 995 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f51f5ffd6c0 (most recent call first):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 363 in wait
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/fetch.py", line 66 in __call__
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/contextlib.py", line 141 in __enter__
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 377 in get
+  File "/home/runner/work/SaysWhere/SaysWhere/tests/invented.py", line 211 in kept
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 396 in json
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 726 in _crossref
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 445 in resolve
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 462 in known
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/reader.py", line 337 in identify
+  File "/home/runner/work/SaysWhere/SaysWhere/try/stuck.py", line 22 in one
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 59 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 995 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f51f6ffe6c0 (most recent call first):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 363 in wait
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/fetch.py", line 66 in __call__
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/contextlib.py", line 141 in __enter__
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 377 in get
+  File "/home/runner/work/SaysWhere/SaysWhere/tests/invented.py", line 211 in kept
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 396 in json
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 574 in has_crossref
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 488 in <lambda>
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 495 in _look_up
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 443 in resolve
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 462 in known
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/reader.py", line 337 in identify
+  File "/home/runner/work/SaysWhere/SaysWhere/try/stuck.py", line 22 in one
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 59 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 995 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f51f7fff6c0 (most recent call first):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 363 in wait
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/fetch.py", line 66 in __call__
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/contextlib.py", line 141 in __enter__
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 377 in get
+  File "/home/runner/work/SaysWhere/SaysWhere/tests/invented.py", line 211 in kept
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 396 in json
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 574 in has_crossref
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 488 in <lambda>
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 495 in _look_up
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 443 in resolve
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/works.py", line 462 in known
+  File "/home/runner/work/SaysWhere/SaysWhere/sayswhere/reader.py", line 337 in identify
+  File "/home/runner/work/SaysWhere/SaysWhere/try/stuck.py", line 22 in one
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 59 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 995 in run
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f51ff897b80 (most recent call first):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py", line 359 in wait
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/_base.py", line 455 in result
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/_base.py", line 318 in _result_or_cancel
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/_base.py", line 625 in result_iterator
+  File "/home/runner/work/SaysWhere/SaysWhere/try/stuck.py", line 43 in <module>
