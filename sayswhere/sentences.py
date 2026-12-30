@@ -202,11 +202,12 @@ def keys(text: str) -> set[str]:
 
 def scores(want: set[str], sentences: list[set[str]]) -> list[float]:
     """How much each sentence shares with the words wanted, a shared word counting the more the fewer of the sentences
-    have it: a word that every sentence of a text has tells them apart by nothing."""
+    have it: a word that every sentence of a text has tells them apart by nothing. The sum is the same in whatever order the words come, so
+    that two sentences which share as much are equal."""
     total = len(sentences)
     seen = {k: sum(k in s for s in sentences) for k in want}
     weight = {k: math.log((total + 1) / n) for k, n in seen.items() if n}
-    return [sum(weight[k] for k in want & s if k in weight) for s in sentences]
+    return [math.fsum(weight[k] for k in want & s if k in weight) for s in sentences]
 
 
 def plainly(text: str) -> str:
