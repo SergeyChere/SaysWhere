@@ -125,9 +125,10 @@ async function ask(path, body, name) {  // JSON from this computer's server; wit
   const how = {headers: {"X-Start": START, ...(body === undefined ? {} : file ? {"Content-Type": "application/octet-stream", "X-Name": encodeURIComponent(name)} : {"Content-Type": "application/json"})},
     ...(body === undefined ? {} : {method: "POST", body: file ? body : JSON.stringify(body)})};
   let answer;
+  const sent = () => fetch("/api/" + path, how);
   try {
-    answer = await fetch("/api/" + path, how);
-    if (answer.status === 401) { await fetch("/"); answer = await fetch("/api/" + path, how); }  // the door gives the key of this start to the person's own browser
+    answer = await (how.method ? sent() : sent().catch(() => new Promise((on) => setTimeout(on, 1000)).then(sent)));  // one refusal does not mean that it has stopped; what the person does is sent once
+    if (answer.status === 401) { await fetch("/"); answer = await sent(); }  // the door gives the key of this start to the person's own browser
   } catch { throw new Error("SaysWhere is not running: start it again, then reload this page"); }
   const said = await answer.json();
   if (answer.status === 401) locked();

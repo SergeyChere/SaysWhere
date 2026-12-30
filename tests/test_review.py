@@ -740,6 +740,19 @@ class WindowTests(ReviewCase):
                 server.shutdown()
             server.server_close()
 
+    def test_many_requests_at_once(self):
+        """They wait for their turn while the server is busy: what has no room in its queue is refused, on Windows at once."""
+        server, waiting = make_server(self.home), []  # it does not take anybody in
+        try:
+            for _ in range(41):
+                waiting.append(socket.create_connection(server.server_address, timeout=0.5))
+        except OSError:
+            pass
+        for one in waiting:
+            one.close()
+        server.server_close()
+        self.assertEqual(len(waiting), 41)
+
     def test_nobody_else_may_ask(self):
         """Another site in the same browser, or a name that was pointed at this computer, gets nothing."""
         port = self.base.rsplit(":", 1)[1]
