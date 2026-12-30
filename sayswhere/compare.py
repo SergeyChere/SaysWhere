@@ -231,6 +231,9 @@ def fits(one: Person, other: Person) -> str:
         return ""
     if forms("".join(ours)) & forms("".join(theirs)) or forms("".join(sorted(ours))) & forms("".join(sorted(theirs))):
         return "same"
+    for n, (particle, name) in enumerate(zip(theirs, theirs[1:])):
+        if particle.lower() in PARTICLES and any(forms(particle + name) & forms(word) for word in ours):  # "DelMagno" for "Del Magno"
+            return fits(one, Person(other.said, [*theirs[:n], particle + name, *theirs[n + 2:]], other.initials, particle + name))
     if other.family and len(ours) == 1 and one.initials[:1].lower() == plainly(other.family[0])[:1] and any(forms(ours[0]) & forms(word) for word in theirs if word not in other.family):
         return "same"  # the record has the family name for the first one: "Eric, Roe J."
     best = ""

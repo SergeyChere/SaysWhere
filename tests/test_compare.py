@@ -38,6 +38,12 @@ class CompareTests(unittest.TestCase):
             self.assertFalse(differs(self.told(people, work=work)), people)
         self.assertEqual(self.told("O. Van Der Quist, Juan De Brandt, Di Lindqvist, and Otto Wu.", work=work)["names"], ["O. Van Der Quist", "Juan De Brandt", "Otto Wu"])
 
+    def test_a_particle_that_is_glued(self):
+        """"DelQuist" is "Del Quist", if the first name agrees."""
+        work = {**BOATS, "people": ["Del Quist, Gianluigi", "Berg, Roberto"]}
+        self.assertFalse(differs(self.told("DelQuist G and Berg R.", work=work)))
+        self.assertTrue(differs(self.told("DelQuist O and Berg R.", work=work)))
+
     def test_a_stroke_in_a_title(self):
         """What stands behind it is no author, "ice/Moss/Ice ponds", unless there is a space beside it, "Boats / A. Roe"."""
         work = {"title": "Slow boats in layers of ice", "people": ["Quist, Pilar", "Ostrom, Ravi"], "year": 2003}
