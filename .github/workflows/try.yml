@@ -1,0 +1,20 @@
+# A trial of the services that know references, for the benchmark; it goes away
+name: try
+on:
+  push:
+    branches: [try-the-services]
+permissions:
+  contents: write
+jobs:
+  try:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: python try/probe.py out
+      - run: | # kept beside the branches, where nobody's git pull fetches it
+          cd out && git init -q && git add -A && git -c user.name=try -c user.email=noreply@github.com commit -qm "What the services answered"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/bench/probe
