@@ -49,7 +49,7 @@ PACE = 600  # seconds of work that the counter looks back
 # texts and by the whole; for an abstract, nine tenths by the beginnings. corpus.py measures how often that is right.
 APART, FEW, BEGINNING = (2 / 3, 0.9), 10, 2000  # fewer sources than ten tell nothing
 SAME = 0.75  # how alike two readings of one phrase are at least, or of one entry (difflib): less may be another phrase
-TOLD = ("state", "outcome", "note", "query", "title", "notices", "part", "where", "without", "pdf", "file", "doubt", "sha256")  # of a source
+TOLD = ("state", "outcome", "note", "query", "title", "notices", "part", "where", "without", "barred", "pdf", "file", "doubt", "sha256")  # of a source
 LABEL = re.compile(r"^\[[^\]\n]{2,80}\]\s+(?=\S)")  # of an entry, "[Roe 2001] ", which an older SaysWhere left in the entry's text
 # PubMed Central checks the browser in each new tab, loads the page once more, and the words by which the browser finds a place are
 # lost. These publishers' pages keep them (tried by hand on 29 December 2026): PLOS, Frontiers, The BMJ, eLife and Wiley. MDPI's

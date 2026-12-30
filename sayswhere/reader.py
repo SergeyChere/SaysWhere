@@ -299,7 +299,7 @@ class Reader:
                 if mine.get("sentences") and not item.get("sentences"):
                     item = mine
                 self.items[key] = item
-                if item["outcome"] in AGAIN or item.get("unreached") or item.get("missed"):
+                if {item["outcome"], item.get("without")} & AGAIN or item.get("unreached") or item.get("missed"):
                     self._later(key, source, item)
             with contextlib.suppress(Exception):  # the disk is full, say: what was read is known until SaysWhere stops, and the others go on
                 self.keep(key, item)
@@ -359,7 +359,7 @@ class Reader:
             return {**about(), **as_text({**full, "outcome": "read"}, "full text"), "where": full["where"]}
         arxiv, copies = work["ids"].get("arxiv"), {"access": "open", "pages": [], "pdf": ""}
         page = self.web.read(f"{ARXIV}/html/{arxiv}") if arxiv else {"outcome": ""}
-        refused = page["outcome"].startswith("refused")
+        refused, tried = page["outcome"].startswith("refused"), {"outcome": ""}
         if page["outcome"] != "read":
             copies = self.works.open_copies(work)
         for one in copies["pages"]:
@@ -368,7 +368,7 @@ class Reader:
             at_arxiv = re.search(r"arxiv\.org/abs/([\w./-]+)", one)
             page = self.web.read(f"{ARXIV}/html/{at_arxiv[1]}" if at_arxiv else one, of_pdf)
             if "sentences" in page and not is_it(page, work["title"]):  # a cover, say, or an annex
-                page = {"outcome": "pdf"}
+                page, tried = {"outcome": "pdf"}, page
             refused = refused or page["outcome"].startswith("refused")
         text = as_text(page, "full text")
         length = lambda item: sum(len(one["text"]) for one in item.get("sentences", ()))  # noqa: E731
@@ -381,7 +381,8 @@ class Reader:
         if length(out_of_pdf) > max(size, len(work["abstract"])):
             return {**about(), **out_of_pdf, "where": "OpenAlex, out of its PDF", "pdf": copies["pdf"]}
         if pdf := copies["pdf"] or arxiv and f"{ARXIV}/pdf/{arxiv}":
-            own = as_text(self.web.read(pdf, of_pdf), "full text")
+            tried = self.web.read(pdf, of_pdf)
+            own = as_text(tried, "full text")
             if length(own) > max(size, len(work["abstract"])) and is_it(own, work["title"]):
                 return {**about(), **own, "where": f"a PDF at {urlsplit(own['url']).netloc}", "pdf": pdf}
         if kept["outcome"] == "allowance":
@@ -389,13 +390,13 @@ class Reader:
         elif copies["access"] == "closed":
             why = "closed"
         elif copies["pdf"] or page["outcome"] == "pdf":
-            why = "only-pdf"
+            why = tried["outcome"] if tried["outcome"] in AGAIN else "only-pdf"
         elif page["outcome"] in ("", "read"):
             why = "error" if work.get("unreached") else "no-copy"
         else:
             why = page["outcome"]
-        note = page.get("note") or (why == "error" and work.get("unreached"))
-        out = {**about(), "pdf": copies["pdf"], "outcome": why, **({"note": note} if note else {})}
+        note = (tried if why in (tried["outcome"], "only-pdf") else page).get("note") or (why == "error" and work.get("unreached"))
+        out = {**about(), "pdf": copies["pdf"], "outcome": why, **({"note": note} if note else {}), **({"barred": tried["outcome"] or "pdf"} if why == "only-pdf" else {})}
         if size > len(work["abstract"]):  # a page of the paper, which holds little more than its abstract
             out.update(text, part="web page", where=urlsplit(text["url"]).netloc, without=why)
         elif work["abstract"]:

@@ -295,7 +295,7 @@ class ReaderTests(unittest.TestCase):
 
     def test_an_open_copy_that_is_only_a_pdf(self):
         """It is read as a file that the person gives is, each sentence with its page, if it is the paper, and has a text, and its site
-        lets programs read it. So is a paper of arXiv that is not there as a page."""
+        lets programs read it; otherwise it says why not. So is a paper of arXiv that is not there as a page."""
         entry = "Kim. A study whose open copy is a file. doi:10.1000/pdf"
         page = lambda *lines: column([*lines, *["Nobody was asked twice, and nobody was paid for it."] * 20], 72, 720)  # noqa: E731
         paper = make_pdf([page("A study whose open copy is a file", "We asked fifty adults who walk every day."), page("Those who walked for half an hour slept better.")])
@@ -305,12 +305,15 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual([one["page"] for one in read["sentences"] if one["text"].startswith(("We asked", "Those who"))], [0, 1])
         self.look(entry)
         self.assertEqual(self.site.paths().count("/open.pdf"), 1)  # it is not asked for again
-        for body in (make_pdf([page("The annual report of the hospital of Lyon")]), make_pdf([[]]), paper[:200], b"%PDF-1.4 and no more"):  # another file, a scan, one that is torn
+        for body, barred in ((make_pdf([page("The annual report of the hospital of Lyon")]), "read"), (make_pdf([[]]), "pdf"), (paper[:200], "pdf"), (b"%PDF-1.4 and no more", "pdf")):  # another file, a scan, one that is torn
             self.site.routes["/open.pdf"], self.reader.web = (200, {"Content-Type": "application/pdf"}, body), near_web(interval=0.0)
-            self.assertEqual(self.look(entry)["outcome"], "only-pdf")
+            shut = self.look(entry)
+            self.assertEqual((shut["outcome"], shut["barred"]), ("only-pdf", barred))
+        self.site.routes["/open.pdf"], self.reader.web = (403, {}, b""), near_web(interval=0.0)
+        self.assertEqual([self.look(entry)[k] for k in ("outcome", "barred", "note")], ["only-pdf", "http-error", "the site answered 403"])
         self.site.routes.update({"/open.pdf": (200, {}, paper), "/robots.txt": (200, {}, b"User-agent: *\nDisallow: /open.pdf\n")})
         self.reader.web = near_web(interval=0.0)
-        self.assertEqual((self.look(entry)["outcome"], self.site.paths().count("/open.pdf")), ("only-pdf", 5))
+        self.assertEqual(([self.look(entry)[k] for k in ("outcome", "barred")], self.site.paths().count("/open.pdf")), (["only-pdf", "refused-robots"], 6))
         boats = make_pdf([page("Paper boats that cross a lake by themselves", "They sank in the end, all but one.")])
         self.site.routes["/pdf/2201.00077"] = (200, {"Content-Type": "application/pdf"}, boats)
         with mock.patch("sayswhere.reader.ARXIV", self.site.base):
@@ -371,6 +374,22 @@ class ReaderTests(unittest.TestCase):
         reader.take("mine", {"state": "done", "outcome": "read"})  # given by hand meanwhile
         time.sleep(0.3)
         self.assertEqual((len(seen), reader.known("mine")["outcome"]), (8, "read"))
+
+    def test_a_text_that_did_not_come_is_asked_for_again(self):
+        """The site of an open copy asks to come later, or does not answer: that says nothing of the copy, and may go better soon. What
+        is known until then, the abstract, is there meanwhile."""
+        seen, entry = [], "Kim. A study whose open copy is a file. doi:10.1000/pdf"
+        page = column(["A study whose open copy is a file", "We asked fifty adults who walk every day.", *["Nobody was asked twice, and nobody was paid for it."] * 20], 72, 720)
+        self.services.known = {**self.services.known, "10.1000/pdf": {**self.services.known["10.1000/pdf"], "abstract": "<jats:p>Fifty adults were asked how they walk.</jats:p>"}}
+        self.site.routes["/open.pdf"] = (503, {}, b"")
+        reader = Reader(CONTACT, works=self.services.works(), web=near_web(interval=0.0), keep=lambda key, item: seen.append(item), patience=0.1)
+        with mock.patch.object(reader, "web", near_web(interval=0.0)):
+            reader.want("k", {"text": entry, "ids": identifiers(entry), "listed": True}, 0.0)
+            until(lambda: len(seen) == 1)
+            self.assertEqual([seen[0].get(k) for k in ("outcome", "part", "without", "barred")], ["read", "abstract", "site-busy", None])
+            self.site.routes["/open.pdf"], reader.web = (200, {"Content-Type": "application/pdf"}, make_pdf([page])), near_web(interval=0.0)
+            until(lambda: len(seen) == 2)
+        self.assertEqual([seen[1].get(k) for k in ("outcome", "part", "without")], ["read", "full text", None])
 
     def test_a_service_that_was_left_alone(self):
         """One that failed three times in a row is left alone for a minute; the second try asks it all the same, as the button does."""
