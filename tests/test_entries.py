@@ -51,6 +51,12 @@ class EntriesTests(unittest.TestCase):
             self.assertEqual(title_in(entry), "", entry)
             self.assertFalse(is_paper(entry), entry)
 
+    def test_what_is_no_title(self):
+        """An archive with its number, however its name is written, and an office that signs with its name, the plural of "center" in it."""
+        for entry, title in (("Lindqvist, M., Brandt, Y., et al. 2013, ArXiv e-prints, arXiv:1303.00077", ""), ("Lindqvist, M. et al. 2013, arXiv e-print (arXiv:1303.00077)", ""), ("Lindqvist M. ArXiv: a new way to print. J Ponds 2001;5:1-9.", "ArXiv a new way to print"),
+                             ("Centers for the Study and Care of Ponds (2020). Signs of ice. https://ponds.example/ice.html.", "Signs of ice"), ("Center for Ponds (2020). Signs of ice. https://ponds.example/ice.html.", "Signs of ice")):
+            self.assertEqual(title_in(entry), title, entry)
+
     def test_long_and_odd_texts_take_no_time(self):
         """Nor does a title in capitals with a comma in it, which could be cut into words in a million ways: SaysWhere stood still for good."""
         started = time.monotonic()

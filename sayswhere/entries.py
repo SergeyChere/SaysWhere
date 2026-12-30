@@ -31,10 +31,10 @@ PARTICLES = frozenset("d de da do dos das di del della der den van von zu zur la
 GROUPS = frozenset("""team group groups collaboration collaborations consortium institute institution university college school department ministry
 office agency commission committee council organization organisation association society federation foundation bank center centre laboratory
 laboratories lab labs network project initiative inc ltd llc gmbh corp corporation company community contributors developers authors press
-government administration bureau service services union nations world national international european research ai openai google deepmind
+government administration bureau service services union nations world national international european research ai openai google deepmind centers centres
 meta microsoft nvidia anthropic wikipedia github""".split())
 SIGNS = frozenset("""team group collaboration consortium institute institutes institution department ministry office agency commission committee council organization
-organisation association society foundation centre center panel investigators trialists network initiative authority bureau administration board federation""".split())  # words of the name of a group that signs a work
+organisation association society foundation centre center centres centers panel investigators trialists network initiative authority bureau administration board federation""".split())  # words of the name of a group that signs a work
 BETWEEN = frozenset("of for the on in to and at de la du des et und f\u00fcr der".split())
 
 
@@ -68,7 +68,7 @@ JOURNAL = re.compile(rf"{_SAID}(?:\s+{_SAID}){{0,11}},?\s*(?:\(?(?:[Vv]ol(?:ume|
 BESIDE = re.compile(r",\s+(?=[Ii]n:?\s+(?:Proc|[A-Z0-9])|(?:Proceedings|Proc\.|Transactions)\s|(?:doi|DOI)\b|(?:\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|rev(?:ised)?\.?)\s+ed)|\s+(?=https?://|arXiv)")  # what is no part of a title
 LAST = re.compile(r",\s+((?:(?:[A-Z][\w.&'\u2019-]*|of|and|the|for)(?:\s+|$))+)$")  # the words are parted for sure, or capitals in a row could be cut in a million ways
 TAIL = re.compile(r"(?:[,.]?\s*(?:\(?\b" + YEAR + r"\b\)?|\b(?:vol(?:ume|\.)?|no\.|pp?\.)\s*\d+\S*|\[[^\]]*\]|\((?:\d+(?:st|nd|rd|th)|rev(?:ised)?|first|second|third)\s+ed[^)]*\)|\b" + MONTH + r"\b\.?(?:\s+\d{1,2})?))+\s*[.,]*$", re.I)
-NO_TITLE = re.compile(r"\s*(?:[Ii]n:|Ph\.?\s?D|(?:Doctoral |Master'?s? )?(?:[Tt]hesis|[Dd]issertation)\b|arXiv|CoRR|bioRxiv|medRxiv|https?:|doi\b|URL\b|Available\b|Accessed\b|Retrieved\b|Proc\.|J\.\s|IEEE Trans|ACM Trans)")
+NO_TITLE = re.compile(r"\s*(?:[Ii]n:|Ph\.?\s?D|(?:Doctoral |Master'?s? )?(?:[Tt]hesis|[Dd]issertation)\b|[Aa]r[Xx]iv\b(?!:\s+[a-z]+\s+[a-z])|CoRR|bioRxiv|medRxiv|https?:|doi\b|URL\b|Available\b|Accessed\b|Retrieved\b|Proc\.|J\.\s|IEEE Trans|ACM Trans)")
 PLACE = re.compile(NO_TITLE.pattern + r"|\s*(?:In:?\s|(?:\w+ ){0,3}(?:Proceedings|Journal|Transactions|Annals|Bulletin|Letters|Archives|Quarterly|Magazine|Review|Reviews|Conference|Acta)\b|IEEE\b|ACM\b|Advances in\b)")
 LATEX = re.compile(r"\\[\"'`^~=.uvHcdbkr](?:\s*\{(\w)\}|(?<=[\"'`^~=.])(\w))")  # "Sch\\"olkopf", as BibTeX has it
 
