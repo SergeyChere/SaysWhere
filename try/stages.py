@@ -55,7 +55,10 @@ def run(name, entries):
             if n % 25 == 0: (OUT / f"{name}.json").write_text(json.dumps(out, ensure_ascii=False)); push(f"{name} {n}")
     (OUT / f"{name}.json").write_text(json.dumps(out, ensure_ascii=False)); push(name)
 
-more, count = {}, 0
+more = {}
+with lzma.open(ROOT / "try" / "more.xz", "rt", encoding="utf-8") as before:
+    for line in before:
+        asked, status, body = json.loads(line); more[asked] = status, body
 def trimmed(url, body):
     if "crossref" not in url: return body.decode("utf-8", "replace")
     data = json.loads(body); message = data.get("message") or {}; items = message.get("items") or []
@@ -84,15 +87,15 @@ def lists():
     said = json.loads(got.stdout) if got.returncode == 0 and got.stdout.strip() else {"urls": [], "last": False}
     todo = [url for url in said["urls"] if url not in more]
     if todo:
-        with ThreadPoolExecutor(8) as pool:
+        with ThreadPoolExecutor(24) as pool:
             for n, (url, answer) in enumerate(pool.map(ask, todo), 1):
                 if answer: more[url] = answer
                 if n % 100 == 0: push_more(f"{n} of {len(todo)}")
         push_more(f"all {len(todo)}")
     return said["last"]
 run("own", [one["entry"] for one in json.loads((ROOT / "try" / "own.json").read_text())])
+last = lists()
 run("misspelt", [entry for entry, _ in inv.references("misspelt", folder)[:100]])
 run("misplaced", [entry for entry, _ in inv.references("misplaced", folder)[:100]])
-last = lists()
 run("mixed", [entry for entry, _ in inv.references("mixed", folder)[:100]])
 while not (last := lists()) and time.monotonic() - started < 150 * 60: time.sleep(60)

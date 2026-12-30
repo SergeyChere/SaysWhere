@@ -47,7 +47,7 @@ def main() -> int:
             ("Crossref, a retraction", known, "Wakefield AJ, et al. Lancet 1998;351:637-41. doi:10.1016/S0140-6736(97)11096-0",
              lambda work: work["retracted"], lambda work: "; ".join(f"{n['label']} {n['date']}" for n in work["notices"])),
             ("Crossref, the papers of a journal and a year", year_of, "Ioannidis JPA. Why most published research findings are false. PLoS Medicine 2005;2:e124.",
-             lambda found: any("research findings are false" in one["title"] for one in found["there"]), lambda found: f"{len(found['there'])} papers"),
+             lambda found: any("research findings are false" in one["title"].lower() for one in found["there"]), lambda found: f"{len(found['there'])} papers"),
             ("doi.org, a DOI that is made up", known, "Nobody N. A paper that was never written. doi:10.1234/sayswhere-made-this-up",
              lambda work: work.get("why") == "no such DOI", lambda work: work.get("why", "found")),
             ("doi.org, a DOI of another agency", known, "The pandas development team. pandas-dev/pandas: Pandas. Zenodo. doi:10.5281/zenodo.3509134",

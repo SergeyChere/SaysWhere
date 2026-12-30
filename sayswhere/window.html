@@ -510,7 +510,7 @@ function check() {
   out.push(...(view.wrong || []).map((what) => h("p", {class: "bad"}, "\u26a0 ", what)));
   out.push(...(view.notices || []).filter((one) => !(view.wrong || []).some((what) => what.startsWith(one.label))).map((one) => h("p", {class: "note"}, `${one.label} ${one.date}`)));
   const meant = view.near || [];
-  if (meant.length) out.push(h("p", {}, meant.length > 1 ? "Perhaps one of these is meant:" : "Perhaps this one is meant:"), h("ul", {class: "meant"}, meant.map((one) => h("li", {}, `${one.says}. `,
+  if (meant.length) out.push(h("p", {}, meant.length > 1 ? "Perhaps one of these is meant:" : "Perhaps this one is meant:"), h("ul", {class: "meant"}, meant.map((one) => h("li", {}, !(view.wrong || []).includes(one.says) && `${one.says}. `,
     one.take && h("button", {onclick: () => choose({said: one.take})}, "Take it as the source"), " ", one.link && h("a", {href: one.link, ...away}, "Look at it first")))));
   if (view.unfound) out.push(h("p", {class: "note"}, `${view.unfound}.`));
   if (view.words) out.push(h("p", {class: "note"}, "Look for it yourself: ", h("a", {href: `https://scholar.google.com/scholar?q=${encodeURIComponent(view.words)}`, ...away}, "Google Scholar"), ", ",

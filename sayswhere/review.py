@@ -385,7 +385,8 @@ class Document:
         wrong, small = wrong_with(item, entry), slips(item, entry)
         if wrong or small:
             others = [(f"[{one['label']}]" if one.get("label") else f"\u201c{short(one['text'], 80)}\u201d", self.item(other), self.entry(other)) for other, one in self.sources.items() if other != key]
-            (wrong or small).extend(filter(None, [mixed_up(item, entry, others)]))
+            said = mixed_up(item, entry, others)
+            (wrong or small).extend([said[0].upper() + said[1:] if wrong else said] if said else [])
         return wrong, small
 
     def called(self, key: str) -> str:

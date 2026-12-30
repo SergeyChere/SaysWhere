@@ -263,28 +263,30 @@ def compare(work: dict, entry: str) -> dict:
     return {} if renamed and not (same_hands(out) and out["met"] > 1) else out  # of another title the people have to be the same
 
 
-def elsewhere(work: dict, entry: str) -> list[str]:
-    """Where a work was printed, and the journal that a reference names, if that is quite another place: the names have nothing in common, and
-    neither the volume of the work nor its first page stands in the reference. A preprint is printed somewhere else later."""
+def elsewhere(work: dict, entry: str) -> list[str] | None:
+    """Where a work was printed, and the journal that a reference names, if that is quite another place: another name, another volume and
+    another first page, unless that is 1; nothing if it is the same, and None if it cannot be told. A preprint is printed elsewhere later."""
     (name, _), (volume, page) = journal_in(entry), place_in(entry)
-    names, pages = [one for one in (work.get("journal") or "").split(" | ") if one], work.get("pages") or ""
-    if not (name and volume and page and names and work.get("volume")) or work.get("kind") == "preprint" or (name[0] < "\u0250") != (names[0][0] < "\u0250"):
+    names, its, pages = [one for one in (work.get("journal") or "").split(" | ") if one], work.get("volume") or "", work.get("pages") or ""
+    first, numbers = next(iter(re.findall(r"\d+", pages)), "").lstrip("0"), {one.lstrip("0") for one in re.findall(r"\d+", entry)}
+    if not (name and volume and page and names and (its or first)) or work.get("kind") == "preprint" or (name[0] < "\u0250") != (names[0][0] < "\u0250"):
+        return None
+    if its == volume or first == str(page) != "1" or {one for one in (its.lstrip("0"), first) if one} <= numbers or any(may_be_one(name, one) for one in names):
         return []
-    numbers = {one.lstrip("0") for one in re.findall(r"\d+", entry)}
-    if numbers & {one.lstrip("0") for one in (work["volume"], *re.findall(r"\d+", pages)[:1])} or any(may_be_one(name, one) for one in names):
-        return []
-    return [f"{names[0]} {work['volume']}" + (f":{pages}" if pages else ""), name]
+    return [f"{names[0]} {its}{':' if its and pages else ''}{pages}", name]
 
 
 def may_be_one(name: str, other: str) -> bool:
-    """Whether two names may be those of one journal: every word of the one begins a word of the other, "J Phys", or a word that says which
-    it is; or the one is made of the first letters of the other, "PNAS"."""
+    """Whether two names may be those of one journal: every word of the one begins a word of the other, "J Phys", or most of those that say
+    which it is; or the one is made of the first letters of the other, "PNAS"."""
     short, long = sorted(([word for word in WORD.findall(plainly(one)) if word not in JOINING] for one in (name, other)), key=len)
     begins = lambda one, another: one.startswith(another) or another.startswith(one)  # noqa: E731
     at = 0
     for word in long:
         at += at < len(short) and begins(word, short[at])
-    return at == len(short) or "".join(word[0] for word in long) in short or any(begins(one, another) for one in short for another in long if not GENERAL & {one, another} and len(min(one, another, key=len)) > 2)
+    telling = [[word for word in one if word not in GENERAL and len(word) > 2] for one in (short, long)]
+    met = sum(any(begins(one, another) for another in telling[1]) for one in telling[0])
+    return at == len(short) or "".join(word[0] for word in long) in short or met > 0.5 * min(map(len, telling))
 
 
 def same_signers(work: dict, named: list[Person]) -> float:

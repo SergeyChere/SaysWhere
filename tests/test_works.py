@@ -254,6 +254,9 @@ class WorksTests(unittest.TestCase):
             self.assertEqual((torn["ids"], differs(torn["differs"])), ({"doi": "10.1000/right"}, False))
             self.assertEqual(self.resolved("Zhou W, Berg H. Papr boats and the ise that thye corss in the nihgt. J Ponds 2021;3:4-9.")["near"]["differs"]["met"], 0)  # and other people
             self.assertFalse(self.resolved("Lindqvist M, Brandt Y. Glass boats and the wind that they meet in the night. J Ponds 2021;3:4-9.").get("near", {}).get("misspelt"))  # another paper of theirs
+        self.services.known["10.1000/short"] = record("The sleep of glass frogs", "Ostrom", 1971, "Frogs", "Frogs", "65", "682-93")  # a few words, and one person, who has signed it alone
+        self.assertEqual(self.resolved("Ostrm R. The slep of galss frgos. Frogs 1971;65:682-93.")["near"]["take"], "10.1000/short")
+        self.assertNotIn("near", self.resolved("Berg A. The slep of galss frgos. Frogs 1971;65:682-93."))
 
     def test_mistakes_in_what_crossref_does_not_have(self):
         """At arXiv any words of the title will do, and at Open Library the title without its author."""
@@ -274,7 +277,8 @@ class WorksTests(unittest.TestCase):
             work = self.resolved(entry(place))
             self.assertEqual((work["ids"], work["differs"].get("place")), ({"doi": "10.1000/boats"}, told), place)
         self.services.known["10.1000/again"] = {**record("Glass boats on a frozen pond in winter", "", 2021, "Annals of Kites", "Ann Kites", "12", "120-31"), "author": by}
-        for place, number in (("Ann Kites 2021;12:120-31", "10.1000/again"), ("J Ponds 2021;5:1-9", "10.1000/boats")):
+        self.services.known["10.1000/afirst"] = {**record("Glass boats on a frozen pond in winter", "", 2020, "", "", "", ""), "type": "posted-content", "author": by}  # and a preprint
+        for place, number in (("Ann Kites 2021;12:120-31", "10.1000/again"), ("J Ponds 2021;5:1-9", "10.1000/boats"), ("Reeds 2021;7:30-1", "10.1000/boats")):
             self.assertEqual(self.resolved(entry(place))["ids"], {"doi": number})
 
     def test_a_title_in_other_words(self):

@@ -35,7 +35,7 @@ import zlib
 from urllib.parse import quote, unquote, urlencode
 from xml.sax.saxutils import escape
 
-from .compare import SAME, closest, compare, differs, heavy, is_misspelt, same_hands, same_signers, same_year
+from .compare import SAME, closest, compare, differs, elsewhere, heavy, is_misspelt, same_hands, same_signers, same_year
 from .documents import raised
 from .entries import families, is_bare, is_paper, journal_in, never_listed, place_in, signer, signers, spelt_out, title_at, title_in, whole, year_in
 from .fetch import Gate, agent
@@ -359,15 +359,15 @@ def same_people(work: dict, entry: str) -> bool | None:
 def nearness(work: dict, entry: str) -> float:
     """How near a work is that is not the one of a reference: the share of its title that the reference has, and more where the
     reference names its authors as well; 0 for one that says nothing. A title of a few words is that of many works, unless two of
-    the authors at least are the same; and if they are, a preprint may have been given another title. The least near is one of the
-    same people, whatever its title: somebody may have written that in his own words."""
+    the authors at least are the same, or the only one; and if they are, a preprint may have been given another title. The least near is
+    one of the same people, whatever its title: somebody may have written that in his own words."""
     if work.get("signed"):
         return work["signed"] / 100
     told, misspelt = work["differs"], is_misspelt(work["title"], entry)
     share, known = 1.0 if whole(work["title"], entry) or misspelt else closest(work["title"], entry)[0], same_hands(told)
     least = 0.85 if not known else 0.4 if told["met"] > 1 and work.get("kind") == "preprint" else 0.6
     common = sum(len(w) > 3 for w in words(work["title"]) if misspelt or w in words(title_in(entry) or entry))
-    enough = common >= (2 if share >= SAME and known and told["met"] > 1 else 4)
+    enough = common >= (2 if share >= SAME and known and (told["met"] > 1 or misspelt and told["met"] == len(work["people"])) else 4)
     return share + 0.3 * known if share >= least and enough and (known or told.get("of") or misspelt and not work["people"]) else 0.0
 
 
@@ -586,8 +586,8 @@ class Works:
             asked.append(name)
             for one in records:
                 one["differs"] = {} if titled else compare(one, entry)
-                if is_it(one, entry, titled):  # of two prints of it the one that stands where the reference says
-                    best = min(filter(None, (best, {**one, "by": "title"})), key=lambda one: (heavy(one["differs"]), "place" in one["differs"], differs(one["differs"])))
+                if is_it(one, entry, titled):  # best the one that stands where the reference says, then one that was printed elsewhere, for of a preprint nothing is known
+                    best = min(filter(None, (best, {**one, "by": "title"})), key=lambda one: (heavy(one["differs"]), 2 if (there := elsewhere(one, entry)) is None else bool(there), differs(one["differs"])))
                 elif not titled:
                     near.append((nearness(one, entry), -len(near), {**one, "at": name}))
             if name == "Crossref" and not best and not titled:

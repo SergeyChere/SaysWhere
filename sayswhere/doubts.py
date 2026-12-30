@@ -159,11 +159,11 @@ def mixed_up(item: dict, entry: str, others: list[tuple[str, dict, str]]) -> str
     for called, its, words in others:
         people = parts(its.get("people") or (its.get("near") or {}).get("people") or [])  # of a work that is only near no more than three are known
         if sum(any(one <= other or other <= one for other in people) for one in strange) >= max(2, min(len(strange), len(people))):
-            return f"It may be mixed up with {called}: the people whom it names are the authors of that one"
+            return f"it may be mixed up with {called}: the people whom it names are the authors of that one"
         if told.get("place") and place_in(words) == place_in(entry) and may_be_one(journal_in(words)[0], told["place"][1]):
-            return f"It may be mixed up with {called}, which says the same of where it was printed"
+            return f"it may be mixed up with {called}, which says the same of where it was printed"
         if item.get("other") and item.get("title") and whole(item["title"], words):
-            return f"It may be mixed up with {called}, which has the title of that work"
+            return f"it may be mixed up with {called}, which has the title of that work"
     return ""
 
 

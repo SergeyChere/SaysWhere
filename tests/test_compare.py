@@ -8,7 +8,7 @@ import random
 import time
 import unittest
 
-from sayswhere.compare import apart, compare, differs, heavy, is_misspelt, may_be_one, same_hands
+from sayswhere.compare import apart, compare, differs, elsewhere, heavy, is_misspelt, may_be_one, same_hands
 
 BOATS = {"title": "Paper boats that cross a lake by themselves", "people": ["Lindqvist, Mira", "Brandt, Yuki T.", "de la Quist, Pilar", "M\u00fcller, Otto", "Ostrom, Xiao-Ming"], "year": 2021}
 SAID = "Paper boats that cross a lake by themselves"
@@ -114,7 +114,8 @@ class CompareTests(unittest.TestCase):
         for more, told in (("Kites Today 2021;3:4-9.", ["Annals of Boats and Ponds 12:120-31", "Kites Today"]), ("Kites Today, vol. 3, pp. 4-9, 2021.", ["Annals of Boats and Ponds 12:120-31", "Kites Today"]), ("Ann Boats 2021;3:4-9.", None), ("ABP 2021;3:4-9.", None),
                            ("Kites Today 2021;12:4-9.", None), ("Kites Today 2021;3:120-9.", None), ("Kites Today, 2021.", None), ("Kites Today 2021;3.", None), ("In Proceedings of the Kite Conference, pages 4-9, 2021.", None), ("arXiv:2104.00077, 2021.", None), ("\u0412\u0435\u0441\u0442\u043d\u0438\u043a 2021;3:4-9.", None)):
             self.assertEqual(self.told("Lindqvist M, Brandt Y, de la Quist P, M\u00fcller O, Ostrom X.", more=more, work=work).get("place"), told, more)
-        for one in ({"kind": "preprint"}, {"volume": ""}, {"journal": ""}):  # which is printed somewhere else later, or it is not known where
+        self.assertEqual(elsewhere({**work, "volume": ""}, f"Lindqvist M. {SAID}. Kites Today 2021;3:4-9."), ["Annals of Boats and Ponds 120-31", "Kites Today"])  # the proceedings of a conference
+        for one in ({"kind": "preprint"}, {"volume": "", "pages": ""}, {"volume": "", "pages": "n/a"}, {"journal": ""}):  # which is printed somewhere else later, or it is not known where
             self.assertNotIn("place", self.told("Lindqvist M, et al.", more="Kites Today 2021;3:4-9.", work={**work, **one}))
         for name, other, so in (("J. Res.", "Journal of Research", True), ("Phys Rev Lett", "Physical Review Letters", True), ("BMJ", "British Medical Journal", True), ("Science", "Nature", False), ("Annual Review of Ponds", "Annual Review of Kites", False)):
             self.assertEqual((may_be_one(name, other), may_be_one(other, name)), (so, so), name)
