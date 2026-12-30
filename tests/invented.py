@@ -4,7 +4,7 @@
 very same references. It needs a network, and hours the first time, for Crossref answers one reference after another, so it is not
 one of the unit tests:
 
-    python tests/invented.py                 every set: gesis, chatgpt, neurips, citeaudit, changed, before
+    python tests/invented.py                 every set: gesis, chatgpt, neurips, citeaudit, changed, mixed, misspelt, before
     python tests/invented.py gesis chatgpt   these sets
     python tests/invented.py changed 600     so many references of each, drawn by lot, the same ones every time
     python tests/invented.py --wrong gesis   and each reference that was judged otherwise than its set does
@@ -25,6 +25,7 @@ import html
 import io
 import json
 import math
+import random
 import re
 import sqlite3
 import sys
@@ -39,6 +40,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sayswhere import doubts, home  # noqa: E402
+from sayswhere.entries import is_paper, title_at  # noqa: E402
 from sayswhere.reader import Reader  # noqa: E402
 from sayswhere.works import Service, Works, identifiers  # noqa: E402
 
@@ -53,6 +55,8 @@ SETS = {  # a set: what it is, where it is, its fingerprint
                 RAW + "atomgptlab/hallucination_detector/1e4140b123a622bd5bf0117d126aa6b30258da30/data/neurips2025_hallucinated.json", "becb494b7f469f7aff12f55aaa2363a0a27351b4ccff724500a43344d0fc9ca9"),
     "citeaudit": ("references out of real papers, each checked by hand (CiteAudit, arXiv:2602.23452)", *CITEAUDIT),
     "changed": ("references of which a program has changed two in five a little: a word of the title, an author, the year (the other part of CiteAudit)", *CITEAUDIT),
+    "mixed": ("references put together out of real ones: the people of one paper, the title of another, or two halves of titles, and the place of a third (CiteAudit)", *CITEAUDIT),
+    "misspelt": ("right references out of real papers, with mistakes of the pen put into every third word of the title and into the names (CiteAudit)", *CITEAUDIT),
     "before": ("references out of papers of every field that came out before 2022, when no language model wrote them, and that give no number of the work (Crossref)",
                "https://api.crossref.org/works", "")}
 # What others have published on these sets: made-up references told of and missed, real ones told of and let pass
@@ -63,7 +67,7 @@ OTHERS = {
     "citeaudit": {"GPTZero": (338, 129, 1358, 1531), "GPT-5.2": (366, 101, 1379, 1510), "Claude Sonnet 4.5": (349, 118, 756, 2133), "Gemini 3 Pro": (351, 116, 412, 2477),
                   "CiteAudit, with Google and an LLM": (444, 23, 149, 2740), "CiteAnchor, with Google and an LLM": (378, 89, 54, 2835)},
     "changed": {"GPTZero": (1809, 691, 623, 2963), "GPT-5.2": (2284, 216, 0, 3586), "Claude Sonnet 4.5": (2475, 25, 3364, 222), "Gemini 3 Pro": (1879, 621, 511, 3075), "CiteAudit, with Google and an LLM": (2428, 72, 136, 3450)}}
-TUNED = {"citeaudit": 64, "changed": 64, "before": 128}  # of 256 references, by the first byte of their fingerprint: the rules were written while looking at these, so they are left out
+TUNED = {"citeaudit": 64, "changed": 64, "mixed": 64, "misspelt": 64, "before": 128}  # of 256 references, by the first byte of their fingerprint: the rules were written while looking at these, so they are left out
 BEFORE = Path(__file__).with_name("before.tsv")  # which paper, which of its references, and the beginning of its fingerprint
 
 
@@ -113,9 +117,45 @@ def references(name: str, folder: Path) -> list[tuple[str, bool]]:
     elif name == "chatgpt":
         rows = [(written(row["fields"]), row["label"] == "VALID") for row in map(json.loads, data.decode("utf-8").splitlines())]
     else:
-        kind = {"citeaudit": "realworld", "changed": "generated"}.get(name)
+        kind = {"citeaudit": "realworld", "changed": "generated", "mixed": "realworld", "misspelt": "realworld"}.get(name)
         rows = [(row["citation"], bool(row["GT"])) for row in json.loads(data)["data"] if not kind or row["source_type"] == kind and not tuned(name, row["citation"])]
-    return sorted(rows, key=lambda row: mark(row[0])[2:])
+    rows.sort(key=lambda row: mark(row[0])[2:])
+    if name == "misspelt":
+        return [(wrong, True) for said, real in rows if real and (wrong := misspelt(said))][:200]
+    return [(said, False) for said in mixed([said for said, real in rows if real])] if name == "mixed" else rows
+
+
+def mixed(right: list[str]) -> list[str]:
+    """Two hundred references that a language model might make up out of real ones: the people of one paper, the title of another and the
+    journal, the pages and the year of a third; in every other one the title is two halves of two."""
+    parts = [(said[:at[0]], said[slice(*at)], said[at[1]:]) for said in right if is_paper(said) and not identifiers(said) and (at := title_at(said))]
+    parts = [one for one in parts if one[0].strip()[-1:] == "." and one[2][:1] == "." and re.search(r"\b(?:19|20)\d\d\b", one[2]) and not re.search(r"\d", one[0]) and len(one[1].split()) > 5]
+    out, most = [], min(200, len(parts) // 4)
+    for n in range(most):
+        (people, *_), (_, title, _), (*_, place), (_, other, _) = (parts[n + most * k] for k in range(4))
+        half, rest = title.split(), other.split()
+        out.append(people + (title if n % 2 else " ".join(half[:(len(half) + 1) // 2] + rest[len(rest) // 2:])) + place)
+    return out
+
+
+def misspelt(entry: str) -> str:
+    """A reference to a paper, without its number, with a letter left out, changed, or in the place of the next one: in every third word of its
+    title, three at least, and in the names of the first people; "" for one that has too few words for it."""
+    drawn, at = random.Random(mark(entry)), title_at(entry)
+    if not at or identifiers(entry) or not is_paper(entry):
+        return ""
+
+    def slip(word: str) -> str:
+        n, how = drawn.randrange(1, len(word) - 1), drawn.randrange(3)
+        return word[:n] + (word[n + 1:] if not how else word[n + 1] + word[n] + word[n + 2:] if how == 1 else drawn.choice("aeiourstln") + word[n + 1:])
+
+    title, names = [*re.finditer(r"[^\W\d_]{5,}", entry[slice(*at)])], [*re.finditer(r"[^\W\d_]{5,}", entry[:at[0]])][:4]
+    if len(title) < 4:
+        return ""
+    chosen = [(at[0] + one.start(), one[0]) for one in drawn.sample(title, max(3, len(title) // 3))] + [(one.start(), one[0]) for one in names]
+    for start, word in sorted(chosen, reverse=True):
+        entry = entry[:start] + slip(word) + entry[start + len(word):]
+    return entry
 
 
 def mark(text: str) -> str:

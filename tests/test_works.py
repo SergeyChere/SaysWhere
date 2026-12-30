@@ -241,15 +241,44 @@ class WorksTests(unittest.TestCase):
         work = self.works.known({"arxiv": "2201.00077"}, "Lindqvist M, Zhou W, Berg H. Paper boats that cross a lake by themselves. arXiv:2201.00077")
         self.assertEqual((work["differs"]["others"], work.get("other")), (["Zhou W", "Berg H"], False))
 
-    def test_a_paper_with_mistakes_in_its_title_and_its_names(self):
-        """It is known by its letters, though hardly a word is as it should be, and what is otherwise is told; not another paper of theirs,
-        nor the same one with other people."""
+    def test_mistakes_in_a_title_and_in_names(self):
+        """The paper is known by its letters, though hardly a word is as it should be, and is offered; it is not taken before the person says
+        so. Words that a PDF has torn are no mistakes. If the five likest works of all years are others, it is among the fifty of its own."""
         self.services.known["10.1000/right"] = {**record("Paper boats and the ice that they cross in the night", "", 2021), "author": [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}]}
-        for said, unlike in (("Lindqist M, Brant Y. Papr boats and the ise that thye corss in the nihgt.", True), ("Lindqvist M, Brandt Y. Pa per bo ats and th e ice that they cr oss in the ni ght.", False)):
-            work = self.resolved(f"{said} J Ponds 2021;3:4-9.")
-            self.assertEqual((work["found"], work["ids"].get("doi"), differs(work["differs"])), (True, "10.1000/right", unlike), said)
-        for said in ("Lindqvist M, Brandt Y. Glass boats and the wind that they meet in the night.", "Zhou W, Berg H. Papr boats and the ise that thye corss in the nihgt."):
-            self.assertFalse(self.resolved(f"{said} J Ponds 2021;3:4-9.")["found"], said)
+        for more in ({}, {f"10.1000/{n}": record(f"Of those that cross the pond, and the boats in it, part {n}", "Fox", 2001 + n) for n in range(9)}):
+            self.services.known.update(more)
+            work = self.resolved("Lindqist M, Brant Y. Papr boats and the ise that thye corss in the nihgt. J Ponds 2021;3:4-9.")
+            near = work["near"]
+            self.assertEqual((work["found"], near["take"], near["misspelt"], near["differs"]), (False, "10.1000/right", True, {"title": [["Paper boats and the ice that they cross in the night", "Papr boats and the ise that thye corss in the nihgt"]], "spelt": ["Lindqist M", "Brant Y"], "met": 2, "of": 2}))
+            torn = self.resolved("Lindqvist M, Brandt Y. Pa per bo ats and th e ice that they cr oss in the ni ght. J Ponds 2021;3:4-9.")
+            self.assertEqual((torn["ids"], differs(torn["differs"])), ({"doi": "10.1000/right"}, False))
+            self.assertEqual(self.resolved("Zhou W, Berg H. Papr boats and the ise that thye corss in the nihgt. J Ponds 2021;3:4-9.")["near"]["differs"]["met"], 0)  # and other people
+            self.assertFalse(self.resolved("Lindqvist M, Brandt Y. Glass boats and the wind that they meet in the night. J Ponds 2021;3:4-9.").get("near", {}).get("misspelt"))  # another paper of theirs
+
+    def test_mistakes_in_what_crossref_does_not_have(self):
+        """At arXiv any words of the title will do, and at Open Library the title without its author."""
+        near = self.resolved("Mria Lindqvst, Yuki Brnadt, Oto Fernsby, Pilar Quist, and Ravi Ostrm. Papr boats that corss a lake by thmselves. In ICLR, 2022.")["near"]
+        self.assertEqual((near["take"], near["misspelt"], near["differs"]["met"]), ("arXiv:2201.00077", True, 5))
+        near = self.resolved("Fernzby H. The gardener's almanac of moss. Oslo: Moss; 1961.")
+        self.assertEqual((near["found"], near["link"]), (True, "https://openlibrary.org/works/OL5W"))
+        self.assertFalse(self.resolved("Quist P. The gardener's almanac of moss. Oslo: Moss; 1961.")["found"])
+
+    def test_a_title_in_other_words(self):
+        """No word of it is right, but the people and the year are: what they have published then is offered, and called what it is."""
+        self.services.known["10.1000/boats"] = {**record("Glass boats on a frozen pond in winter", "", 2021), "author": [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}]}
+        self.services.known["10.1000/alone"] = {**record("Glass boats and how to steer them", "", 2015), "author": [{"family": "Ostrom", "given": "Ravi"}]}
+        for entry, number in (("Mira Lindqvist and Yuki Brandt. How ships of ice cross the water when it is cold. J Ponds 2021;3:4-9.", "10.1000/boats"), ("Ravi Ostrom. How ships of ice are guided. J Ponds 2015;3:4-9.", "10.1000/alone")):
+            near = self.resolved(entry)["near"]
+            self.assertEqual((near["take"], near["signed"]), (number, True), entry)
+        for entry in ("Mira Lindqvist and Wei Zhou. How ships of ice cross the water when it is cold. J Ponds 2021;3:4-9.", "Rolf Ostrom. How ships of ice are guided. J Ponds 2015;3:4-9.", "Mira Lindqvist and Yuki Brandt. How ships of ice cross the water when it is cold. J Ponds 2011;3:4-9."):  # one of them is another, or the year
+            self.assertNotIn("near", self.resolved(entry), entry)
+
+    def test_more_than_one_that_may_be_meant(self):
+        """The two next ones are told as well, each once, though several services have it."""
+        for n, title in enumerate(("Glass boats on a frozen pond in winter", "Glass boats on a frozen lake in winter", "Glass boats on a frozen sea in winter", "Glass boats on a frozen bay in winter")):
+            self.services.known[f"10.1000/{n}"] = {**record(title, "Lindqvist", 2021), "author": [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}]}
+        work = self.resolved("Lindqvist M, Brandt Y. Glass boats on a frozen river in winter. J Ponds 2021;3:4-9.")
+        self.assertEqual((work["found"], len({one["title"] for one in [work["near"], *work["also"]]}), len(work["also"])), (False, 3, 2))
 
     def test_the_other_papers_of_its_journal(self):
         """That nobody has a paper tells something if a service has all the others of its journal and year, however old it is, and nothing if
@@ -286,7 +315,8 @@ class WorksTests(unittest.TestCase):
         self.assertEqual([work["journal"][key] for key in ("at", "title", "people")], ["Europe PMC", "Boats and their makers", ["Fernsby, O", "Xu, L"]])
         self.services.issues["1000-0002 1998"].append({**record("On glass frogs that sleep beside the road", "Lindqvist", 1998, volume="12", page="61-70"), "DOI": "10.1000/frogs", "author": [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}]})
         self.services.known["10.1000/frogs"] = self.services.issues["1000-0002 1998"][-1]
-        self.assertEqual(self.resolved("Lindqvist M, Brandt Y. Glass frogs that sleep beside the road. Journal of Ponds 1998;12:61-70.")["ids"], {"doi": "10.1000/frogs"})
+        work = self.resolved("Lindqvist M, Brandt Y. Glass frogs that sleep beside the road. Journal of Ponds 1998;12:61-70.")
+        self.assertEqual((work["found"], work["ids"], work.get("journal")), (True, {"doi": "10.1000/frogs"}, None))
 
     def test_a_book(self):
         """Open Library has it, with the year of its first print and one of its authors."""

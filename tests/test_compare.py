@@ -86,8 +86,11 @@ class CompareTests(unittest.TestCase):
         for _ in range(300):
             one, other = ("".join(drawn.choices("abc", k=drawn.randint(0, 30))) for _ in range(2))
             row = [*range(len(other) + 1)]
-            for i, a in enumerate(one, 1):
-                row = [i, *(0 for _ in other)] and [*itertools.accumulate(enumerate(other, 1), lambda left, now: min(left + 1, row[now[0]] + 1, row[now[0] - 1] + (a != now[1])), initial=i)]
+            for n, letter in enumerate(one, 1):
+                now = [n]
+                for m, their in enumerate(other, 1):
+                    now.append(min(now[-1] + 1, row[m] + 1, row[m - 1] + (letter != their)))
+                row = now
             self.assertEqual(apart(one, other), row[-1], (one, other))
 
     def test_a_title_that_is_misspelt(self):

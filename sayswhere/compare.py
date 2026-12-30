@@ -17,7 +17,7 @@ from __future__ import annotations
 import difflib
 import re
 
-from .entries import NUMBERS, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, person, spelt_out, spread, title_at, title_in, whole
+from .entries import NUMBERS, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, person, spelt_out, title_at, title_in, whole
 from .sentences import plainly
 
 BEFORE = re.compile(r"[.?!;:,)\d\u201c\u201d\"\u00ab\u00bb]")  # what stands between two words of a reference where a title begins,
@@ -103,18 +103,34 @@ def apart(one: str, other: str) -> int:
     return count if one else len(other)
 
 
+def is_turned(one: str, other: str) -> bool:
+    """Whether two letters that stand side by side have changed places: "thye"."""
+    unlike = [n for n, (a, b) in enumerate(zip(one, other)) if a != b]
+    return len(one) == len(other) and len(unlike) == 2 and unlike[1] == unlike[0] + 1 and one[unlike[0]] == other[unlike[1]] and one[unlike[1]] == other[unlike[0]]
+
+
 def is_misspelt(title: str, entry: str) -> bool:
     """Whether the title that a reference gives is this one with mistakes of the pen: a few letters are otherwise, however either is cut
     into words, "purific ation"; or a letter or two of any of its words, "thye". Another word is no mistake of the pen, unless it is a
     little one, or says once more what stands before it, "Structural intervention distance (SID)"."""
-    given = title_in(entry)
-    want, said = spread(title)[0], spread(given)[0]
+    at, given = title_at(entry), title_in(entry)
+    if not at or not given:
+        return False
+    ours, theirs = ([plainly(word) for word in WORD.findall(one)] for one in (title, given))
+    if len(theirs) < len(ours) <= 2 * len(theirs):  # a stop in the midst of the title: "HYSYS.Plant"
+        longer = [plainly(word) for word in WORD.findall(entry[at[0]:])[:len(ours)]]
+        if is_same_text(ours, longer):
+            return True
+    return is_same_text(ours, theirs)
+
+
+def is_same_text(ours: list[str], theirs: list[str]) -> bool:
+    want, said = "".join(ours), "".join(theirs)
     most = max(len(want), len(said))
     unlike = apart(want, said) if min(len(want), len(said)) > 0.6 * most else most
     if most > 15 and unlike <= SLIPS * most or unlike > 0.4 * most:
         return unlike <= SLIPS * most
-    ours, theirs = ([plainly(word) for word in WORD.findall(one)] for one in (title, given))
-    same = lambda one, other: apart(one, other) <= (len(one) > 2) + (len(one) > 4) or sorted(one) == sorted(other)  # noqa: E731
+    same = lambda one, other: apart(one, other) <= (len(one) > 2) + (len(one) > 4) or is_turned(one, other)  # noqa: E731
     at, initials = 0, "".join(word[0] for word in ours)
     for word in theirs:
         while at < len(ours) and ours[at] in JOINING and not same(ours[at], word):
@@ -157,7 +173,7 @@ def agree(given: list[str], short: str, others: list[str], their: str) -> str:
 
 
 def alike_names(one: str, other: str) -> bool:
-    return min(len(one), len(other)) > 2 and difflib.SequenceMatcher(None, one, other, autojunk=False).ratio() >= LIKE
+    return min(len(one), len(other)) > 2 and (difflib.SequenceMatcher(None, one, other, autojunk=False).ratio() >= LIKE or is_turned(one, other))
 
 
 HOW = ("", "first name", "spelling", "same")  # how a person of a reference fits one of a record, the best last
@@ -198,8 +214,9 @@ def compare(work: dict, entry: str) -> dict:
         renamed = share < NEAR
         if renamed and not (place := at):
             return {}
-        if renamed and is_misspelt(work["title"], entry):
-            renamed, differ = False, [[work["title"], entry[slice(*place)]]]
+        want, have = ({spelt_out(word) for word in WORD.findall(one) if len(word) > 2} for one in (work["title"], entry))
+        if at and len(want & have) < 0.85 * len(want) and is_misspelt(work["title"], entry):
+            renamed, place, differ = False, at, [[work["title"], entry[slice(*at)]]]  # known by its letters alone: that is always told
         said = {plainly(word) for word in WORD.findall(entry[slice(*place)])}
         if renamed and (len(said) < 3 or said <= {plainly(word) for word in WORD.findall(work.get("journal") or "")}):  # a journal stands where others give the title
             renamed = False
@@ -239,6 +256,16 @@ def compare(work: dict, entry: str) -> dict:
         if not more and len(people) > len(named) + 1 and len(people) <= 30:
             out["missing"] = len(people) - len(named)
     return {} if renamed and not (same_hands(out) and out["met"] > 1) else out  # of another title the people have to be the same
+
+
+def same_signers(work: dict, entry: str) -> bool:
+    """Whether the people whom a reference names have all signed a work, whatever its title: two of them at least, or a single one who alone
+    has signed it, with the same first name."""
+    at = title_at(entry)
+    named = [one for one in authors_of(entry, *at)[0] if not is_group(one)] if at else []
+    people = [one for name in work.get("people") or [] if (one := person(name.replace(",", " "), name.split(",")[0] if "," in name else ""))]
+    met = sum(any(fits(one, other) in HOW[2:] for other in people) for one in named)
+    return met == len(named) > 1 or met > 2 and 4 * met >= 3 * len(named) or met == len(named) == len(people) == 1 and len(named[0].words) > 1 < len(people[0].words)
 
 
 def is_crowd(one: Person, people: list[Person]) -> bool:

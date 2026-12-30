@@ -162,9 +162,10 @@ class Services(Site):
 
     def found(self, path: str, query: dict):
         if path == "/crossref/works":
-            asked = set(query["query.bibliographic"].lower().replace(".", " ").replace(",", " ").split())
-            score = lambda doi: len(asked & set(" ".join([*self.known[doi]["title"], *(one["family"] for one in self.known[doi]["author"][:1]), self.known[doi]["volume"]]).lower().split()))  # noqa: E731
-            return {"message": {"items": [{"DOI": doi.upper(), **self.known[doi]} for doi in sorted(self.known, key=lambda d: -score(d))[:5]]}}
+            asked, by = set((query.get("query.bibliographic") or query["query.author"]).lower().replace(".", " ").replace(",", " ").split()), "query.author" in query
+            score = lambda doi: len(asked & set(" ".join([*self.known[doi]["title"], *(one["family"] for one in self.known[doi]["author"][:9 if by else 1]), self.known[doi]["volume"]]).lower().split()))  # noqa: E731
+            first, last = [int(year) for year in re.findall(r"date:(\d{4})", query["filter"])] if "filter" in query else (0, 9999)
+            return {"message": {"items": [{"DOI": doi.upper(), **self.known[doi]} for doi in sorted(self.known, key=lambda d: -score(d)) if first <= self.known[doi]["issued"]["date-parts"][0][0] <= last][:int(query["rows"])]}}
         if path == "/crossref/journals":
             return {"message": {"items": [one for one in JOURNALS if set(re.findall(r"\w+", query["query"].lower())) <= set(re.findall(r"\w+", one["title"].lower()))]}}  # each word of it
         if path.startswith("/crossref/journals/"):
@@ -192,7 +193,7 @@ class Services(Site):
                 return ATOM.encode()
             plain, said = lambda text: " ".join(re.findall(r"\w+", text.lower())), query.get("search_query", "")  # noqa: E731
             phrases, people, single = [plain(one) for one in re.findall(r'ti:"([^"]+)"', said)], set(re.findall(r'au:"([^"]+)"', said)), re.findall(r"ti:(\w+)", said)
-            has = lambda number, title, signed: number == query.get("id_list") or any(one in plain(title) for one in phrases) or people and any(one in plain(title) for one in single) \
+            has = lambda number, title, signed: number == query.get("id_list") or any(one in plain(title) for one in phrases) or (people or query.get("max_results") == "50") and any(one in plain(title) for one in single) \
                 and sum(one in plain(" ".join(signed)) for one in people) >= min(2, len(people))  # noqa: E731
             return ATOM_FEED.format("".join(ATOM_ENTRY.format(number, title, year, "".join(f"<author><name>{name}</name></author>" for name in signed)) for number, (title, signed, year) in PREPRINTS.items()
                                             if has(number, title, signed))).encode()

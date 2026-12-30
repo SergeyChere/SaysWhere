@@ -35,7 +35,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from . import citations, documents, home
-from .doubts import CARE, near, slips, unanswered, unfound, wrong_with
+from .doubts import CARE, near, offered, slips, unanswered, unfound, wrong_with
 from .entries import title_in
 from .fetch import Web
 from .reader import AGAIN, CUT, LIKELY, MOST, PLACES, TOMORROW, Reader, find, from_file, is_it, jump, pages_named, places
@@ -405,7 +405,7 @@ class Document:
         entry = self.entry(key)
         out.update({k: item[k] for k in TOLD if k in item}, link=link, called=self.called(key), unreached=unanswered(item),
                    wrong=wrong_with(item, entry), slips=slips(item, entry), unfound=unfound(item, entry), words=title_in(entry) if item.get("outcome") == "not-found" else "",
-                   near={"take": item["near"]["take"], "link": link_of(identifiers(item["near"]["take"])), "says": near(item)} if near(item) else None)
+                   near=[{**one, "link": link_of(identifiers(one["take"]))} for one in offered(item)])
         if item.get("sentences") and not self.mute[i]:
             page = next((one["page"] for one in self.checks(i) if one["source"] == key), "")
             on = pages_named(item.get("numbers") or [], page)
