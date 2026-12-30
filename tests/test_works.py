@@ -300,6 +300,15 @@ class WorksTests(unittest.TestCase):
         for place, number in (("Ann Kites 2021;12:120-31", "10.1000/again"), ("J Ponds 2021;5:1-9", "10.1000/boats"), ("Reeds 2021;7:30-1", "10.1000/boats")):
             self.assertEqual(self.resolved(entry(place))["ids"], {"doi": number})
 
+    def test_an_article_without_a_volume(self):
+        """Its publisher has registered neither the volume nor the pages: the name of its journal is known all the same. SSRN keeps papers
+        that are not printed yet, and is called a journal there."""
+        for journal, short, told in (("Journal of Ponds", "J Ponds", "Journal of Ponds"), ("SSRN Electronic Journal", "SSRN Journal", None)):
+            self.services.known["10.1000/boats"] = {**record("Glass boats on a frozen pond in winter", "Lindqvist", 2021, journal, short, "", ""), "type": "journal-article"}
+            for place, name in (("Annals of Kites 2021;12:120-31", "Annals of Kites"), ("J Ponds 2021;5:1-9", None), ("Annals of Kites 2021", None)):
+                work = self.resolved(f"Lindqvist M. Glass boats on a frozen pond in winter. {place}.")
+                self.assertEqual((work["found"], work["differs"].get("place")), (True, [told, name] if told and name else None), (journal, place))
+
     def test_a_paper_that_was_printed_long_after(self):
         """arXiv has it, and Crossref knows where it was printed, some years after the one that the reference gives with the journal, the
         volume and the pages of another paper. Of a conference that Crossref does not have this says nothing: a journal has printed the

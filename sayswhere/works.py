@@ -277,7 +277,7 @@ def about(item: dict) -> dict:
     title = INVITED.sub("", PART.sub("", title) if "chapter" in kind else title)
     return {"title": " ".join(title.split()), "author": first, "second": second, "people": people, "year": year, "journal": html.unescape(" | ".join(names)),
             "volume": str(item.get("volume") or ""), "page": re.split(r"[-\u2013,]", page)[0].strip(), "pages": page, "ids": {"doi": str(item.get("DOI") or "").lower()},
-            "kind": "book" if "book" in kind and "chapter" not in kind or kind == "monograph" else "preprint" if kind == "posted-content" else ""}
+            "kind": "book" if "book" in kind and "chapter" not in kind or kind == "monograph" else "preprint" if kind == "posted-content" or "SSRN Electronic Journal" in names else "article" if kind == "journal-article" else ""}
 
 
 def of_arxiv(entry) -> dict:

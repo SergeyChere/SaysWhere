@@ -270,15 +270,17 @@ def compare(work: dict, entry: str) -> dict:
 
 def elsewhere(work: dict, entry: str) -> list[str] | None:
     """Where a work was printed, and the journal that a reference names, if that is quite another place: another name, another volume and
-    another first page, unless that is 1; nothing if it is the same, and None if it cannot be told. A preprint is printed elsewhere later."""
+    another first page, unless that is 1, or the name alone of an article whose volume and pages were never registered; nothing if it is
+    the same, and None if it cannot be told. A preprint is printed elsewhere later."""
     (name, _), (volume, page) = journal_in(entry), place_in(entry)
     names, its, pages = [one for one in (work.get("journal") or "").split(" | ") if one], work.get("volume") or "", work.get("pages") or ""
     first, numbers = next(iter(re.findall(r"\d+", pages)), "").lstrip("0"), {one.lstrip("0") for one in re.findall(r"\d+", entry)}
-    if not (name and volume and page and names and (its or first)) or work.get("kind") == "preprint" or (name[0] < "\u0250") != (names[0][0] < "\u0250"):
+    if not (name and volume and page and names and (its or first or work.get("kind") == "article")) or work.get("kind") == "preprint" or (name[0] < "\u0250") != (names[0][0] < "\u0250"):
         return None
-    if its == volume or first == str(page) != "1" or {one for one in (its.lstrip("0"), first) if one} <= numbers or any(may_be_one(name, one) for one in names):
+    known = {one for one in (its.lstrip("0"), first) if one}
+    if its == volume or first == str(page) != "1" or known and known <= numbers or any(may_be_one(name, one) for one in names):
         return []
-    return [f"{names[0]} {its}{':' if its and pages else ''}{pages}", name]
+    return [f"{names[0]} {its}{':' if its and pages else ''}{pages}".rstrip(), name]
 
 
 def may_be_one(name: str, other: str) -> bool:
