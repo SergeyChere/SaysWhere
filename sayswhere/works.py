@@ -55,7 +55,7 @@ NAMES_ONLY = re.compile(r"https?://\S+|\b(?:doi:?\s*)?10\.\d{4,9}/\S+|\barXiv:\s
 RETRACTS = {"retraction", "withdrawal", "removal"}
 MAX_ANSWER = 20_000_000  # bytes of one answer of a service
 WORD = re.compile(r"\w+")
-PRINT = re.compile(r"\s*[\[(][^()\[\]]*\b(?:editions?|ed|vol(?:ume)?|abstract|reprint|paperback|hardcover|revised|translated)\b[^()\[\]]*[\])]\s*$|\s+/\s+[^/]{3,80}$", re.I)  # "(Revised 2nd Edition)", "(Student Abstract)", "Boats / by Ann Roe"
+PRINT = re.compile(r"\s*[\[(][^()\[\]]*\b(?:editions?|ed|vol(?:ume)?|abstract|reprint|paperback|hardcover|revised|translated)\b[^()\[\]]*[\])]\s*$|\s+/\s+(?!\d)[^/]{3,80}$", re.I)  # "(Revised 2nd Edition)", "(Student Abstract)", "Boats / by Ann Roe"; not "of spin 1 / 2 particles"
 PART = re.compile(r"^(?:(?:chapter|section|part|kapitel|chapitre|\u0433\u043b\u0430\u0432\u0430)\s+[\dIVXLC]+\W+|\d{1,2}\.\s+)(?=\w)", re.I)  # "Chapter 7. Proof complexity", "7. Proof complexity", as Crossref has the titles of chapters
 LEFT_OVER = re.compile(r"\\(?:math(?:cal|bb|rm|bf|it|sf|frak|scr|tt)|text(?:it|bf|rm|sf|tt)?|emph|sqrt|frac|left|right|operatorname|overline|underline|bar|hat|tilde|wide(?:hat|tilde)|bf|it|rm|(?:thin|med|thick|neg)space|q?quad)(?![a-zA-Z])|\\[,;:! ]|[${}]|&[a-zA-Z]{2,10};")  # of LaTeX, and names of HTML that nobody knows, "&thinspace;"
 INVITED = re.compile(r"^\W*invited (?:paper|talk)\W+(?=\w)", re.I)  # "Invited Paper: ", as Crossref has the titles of a conference

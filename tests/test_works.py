@@ -476,6 +476,13 @@ class WorksTests(unittest.TestCase):
         work = self.resolved("Pilar Quist, Triangulated categories of ponds, Cycles of ponds, Ann. of Math. Stud., vol. 143, Oslo Univ. Press, 2000, pp. 188-238.")
         self.assertEqual((work["found"], work["title"], differs(work["differs"])), (True, "Triangulated Categories of Ponds", False))
 
+    def test_a_fraction_in_a_title(self):
+        """What stands behind the stroke of "spin 1/2" is no author, neither in the record, which has spaces around it, nor in the reference."""
+        self.services.known["10.1000/spin"] = {**record("Boats that cross a pond of spin <math> 1 / 2 </math> particles", "", 2003, "Pond Rev. Lett.", "PRL", "90", "037902"), "author": [{"family": "Quist", "given": "P."}, {"family": "Ostrom", "given": "R."}]}
+        for title in ("Boats that cross a pond of spin 1/2 particles", "Boats that cross a pond of spin-1/2 particles"):
+            work = self.resolved(f"P. Quist and R. Ostrom. {title}. Pond Rev. Lett., 90(3):037902, 2003. doi: 10.1000/spin.")
+            self.assertEqual((work["title"], work["differs"]), ("Boats that cross a pond of spin 1 / 2 particles", {"met": 2, "of": 2}), title)
+
     def test_two_papers_of_one_name(self):
         """In one volume, by the same author: the page tells which is meant."""
         for doi, title, page in (("10.1000/second", "$L^2$-Approximation by paper boats", "184-209"), ("10.1000/first", "$L^\\infty  $-Approximation by paper boats", "161-183")):
