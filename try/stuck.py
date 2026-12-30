@@ -1,5 +1,5 @@
 """Where the hundred papers got stuck; goes away."""
-import faulthandler; faulthandler.dump_traceback_later(200, exit=True, file=open("/tmp/stuck.txt", "w"))
+import faulthandler; faulthandler.dump_traceback_later(840, exit=True, file=open("/tmp/stuck.txt", "w"))
 import importlib.util, json, lzma, os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -33,7 +33,7 @@ def push(what):
     (OUT / "stage.txt").write_text(f"{what}: {len(said)} of {len(rows)}, {sum(s.get('open', False) for s in said.values())} open, after {(time.monotonic() - started) / 60:.0f} min\n")
     subprocess.run(["sh", "-c", f"cd {OUT} && rm -rf .git && git init -q && git add -A && git -c user.name=try -c user.email=noreply@github.com commit -qm 'A hundred papers' && git push -q -f \"$PUSH\" HEAD:refs/bench/stuck"], check=False)
 
-rows = rows[28:60]; last = time.monotonic()
+rows = rows[34:]; last = time.monotonic()
 for turn in range(1):
     todo = [row for row in rows if row[:2] not in said or said[row[:2]].get("open") or "error" in said[row[:2]]]
     if turn:
