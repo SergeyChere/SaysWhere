@@ -28,8 +28,8 @@ closed. Any browser will do; Chrome jumps to a place in a PDF as well.
 
 At the first start it asks for two things:
 
-- your e-mail, which signs the requests to Crossref, doi.org, Europe PMC, arXiv and OpenAlex, as they ask for it. The sites where
-  SaysWhere reads the papers do not get it: one of them may be the author's own;
+- your e-mail, which signs the requests to Crossref, doi.org, Europe PMC, arXiv, DataCite, Open Library and OpenAlex, as they ask
+  for it. The sites where SaysWhere reads the papers do not get it: one of them may be the author's own;
 - a key of OpenAlex, free at <https://openalex.org/settings/api>. You can leave it out, but then open copies outside PubMed
   Central and arXiv are hardly ever found. With it SaysWhere also gets the texts that OpenAlex has read out of open PDFs, about a
   hundred a day.
@@ -70,13 +70,23 @@ At the top stands what could be read of the sources: "full text 15, abstract 6, 
 source that could not be opened: open the paper yourself, or give its file, and the places are looked for in it. A book will do
 as well: drop its PDF once, and every phrase that cites it has it; one of 800 pages is read in half a minute. A dotted frame is
 a citation that could not be tied to a source. You can click any phrase and name its source: a number or a name from the list, a
-DOI, an address, a title, or a file. "References" shows what is wrong with the entries themselves: a DOI that does not exist or
-leads to another work, a retraction; when a service does not answer, it says so and asks again. What was only not found stands
-apart from that: many books, reports and web sites are neither at Crossref nor at OpenAlex, and it says nothing against them.
-Where Crossref has a work with the same title and another year or first author, you are told: the entry may have a slip.
-"Report" is your own answers, ready to print or to copy:
+DOI, an address, a title, or a file. "Report" is your own answers, ready to print or to copy:
 
 ![The report: what is wrong with the references, what the source does not confirm, what was not looked at](docs/report.png)
+
+## Is there such a work?
+
+"References" shows what the services that know papers say of the entries themselves, and so does the report:
+
+- **Something is wrong.** The work was retracted. Its DOI does not exist, or it leads to another work. The entry names people who
+  are none of the authors. Nobody has the paper: neither Crossref nor arXiv, Europe PMC, Open Library, or OpenAlex if you have a
+  key.
+- **A little otherwise than the work itself.** One name, a word of the title, the year.
+- **Not found.** That says nothing against a book, a report, a web page or a paper in another language than English: many are
+  nowhere. Google Scholar is one click away.
+
+A reference that a language model has made up is mostly told in the first two of these. SaysWhere never says that one is made up: it
+says who was asked and what the answer was, and you look. When a service does not answer, it says so and asks again.
 
 ## Measure
 
@@ -93,10 +103,10 @@ the hints, when the check was shown and when it was answered.
 ## What leaves the computer
 
 Only what is needed to find the cited works: the entries of the list of references, or what a reference manager wrote, and the
-numbers of works (DOI, PubMed, arXiv, OpenAlex). Of the rest of the manuscript nothing goes out unasked. A source that the text
-or a footnote describes in words, an interview, say, or the title of another paper, is shown to you first in exactly the words
-that would go to Crossref, and goes there only if you say so. The manuscript, its phrases, your answers and the files that you
-give stay in `~/.sayswhere`.
+numbers of works (DOI, PubMed, arXiv, OpenAlex). They go to the services named above, which are asked one after another until one
+knows the work. Of the rest of the manuscript nothing goes out unasked. A source that the text or a footnote describes in words, an
+interview, say, or the title of another paper, is shown to you first in exactly the words that would go there, and goes only if you
+say so. The manuscript, its phrases, your answers and the files that you give stay in `~/.sayswhere`.
 
 The window is served to this computer alone, and it opens with a key made anew at every start, so that nobody else with an
 account on the computer can look into it. Your own browsers get the key by themselves. If the window says that it is locked, the

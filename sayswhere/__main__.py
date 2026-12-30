@@ -18,7 +18,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(prog="python -m sayswhere", description="Where's the quote? Shows a reviewer the likeliest places in each cited paper.")
     parser.add_argument("command", nargs="?", default="window", choices=("window", "services", "corpus"),
                         help="window: open a manuscript in the browser (as without a command); services: ask Crossref, doi.org, Europe PMC, "
-                             "arXiv and OpenAlex for a few known works; corpus: how often the right place is shown, on 2,441 checked citations")
+                             "arXiv, DataCite, Open Library and OpenAlex for a few known works; corpus: how often the right place is shown, on 2,441 checked citations")
     parser.add_argument("--port", type=int, default=0, help="the port of the window; 8425, or the next free one, if none is named")
     parser.add_argument("--no-browser", action="store_true", help="only say the address")
     parser.add_argument("--version", action="version", version=f"SaysWhere {__version__}")

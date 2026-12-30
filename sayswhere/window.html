@@ -170,7 +170,7 @@ const start = tried(async () => {
   const key = h("input", {type: "text", value: state.key, placeholder: "you can leave it out", autocomplete: "off", spellcheck: "false", id: "key", onfocus: () => key.select()});  // of one that is kept, dots and its last letters
   const settings = h("details", {class: "box", open: !state.email},
     h("summary", {}, state.email ? `Requests are signed ${state.email}; OpenAlex key: ${state.key ? "saved" : "none"}` : "Before the first manuscript"),
-    h("p", {}, "SaysWhere looks up the cited works at Crossref, doi.org, Europe PMC, arXiv and OpenAlex and reads open papers " +
+    h("p", {}, "SaysWhere looks up the cited works at Crossref, doi.org, Europe PMC, arXiv, DataCite, Open Library and OpenAlex and reads open papers " +
       "at their sites. These services ask that every request carry an e-mail; the sites do not get it. What goes out is the entries of the list of references; " +
       "of the rest of the manuscript nothing does, unless you have seen the words and say so."),
     h("form", {onsubmit: (e) => { e.preventDefault(); save(); }}, h("label", {}, "Your e-mail", email),
@@ -502,15 +502,19 @@ function check() {
   if (view.alone) return [...out, h("p", {}, link()), keys()];
   out.push(...(view.wrong || []).map((what) => h("p", {class: "bad"}, "\u26a0 ", what)));
   out.push(...(view.notices || []).filter((one) => !(view.wrong || []).some((what) => what.startsWith(one.label))).map((one) => h("p", {class: "note"}, `${one.label} ${one.date}`)));
-  if (view.near) out.push(h("p", {}, `Not found as it is written. ${view.near.says}. `, h("button", {onclick: () => choose({said: view.near.doi})}, "Take it as the source"), " ",
-    h("a", {href: `https://doi.org/${encodeURI(view.near.doi)}`, ...away}, "Look at it first")));
-  else if (view.unfound) out.push(h("p", {class: "note"}, `${view.unfound}.`));
+  if (view.near) out.push(h("p", {}, !(view.wrong || []).includes(view.near.says) && `${view.near.says}. `, view.near.take && h("button", {onclick: () => choose({said: view.near.take})}, "Take it as the source"), " ",
+    view.near.link && h("a", {href: view.near.link, ...away}, "Look at it first")));
+  if (view.unfound) out.push(h("p", {class: "note"}, `${view.unfound}.`));
+  if (view.words) out.push(h("p", {class: "note"}, "Look for it yourself: ", h("a", {href: `https://scholar.google.com/scholar?q=${encodeURIComponent(view.words)}`, ...away}, "Google Scholar"), ", ",
+    h("a", {href: `https://www.google.com/search?q=${encodeURIComponent(`"${view.words}"`)}`, ...away}, "Google"), "."));
+  const small = (view.slips || []).filter((one) => !view.near || one !== view.near.says);
+  if (small.length) out.push(h("p", {class: "note"}, `A little otherwise than the work itself: ${small.join("; ")}.`));
   if (view.doubt) out.push(h("p", {class: "bad"}, view.doubt));
   if (view.page) out.push(h("p", {class: "note"}, `The author names page ${view.page}. ${view.on ? "The places on it come first." : ""}`));
   if (view.state === "waiting" || view.state === "reading") out.push(h("p", {class: "note"}, view.title && `\u201c${view.title}\u201d. `, "The source is being read, before all the others\u2026"));
   else if (view.state === "none") out.push(h("p", {class: "note"}, "Nothing is looked up before you give an e-mail: click SaysWhere at the top left."));
-  else if (view.outcome === "unasked") out.push(h("p", {}, "The text itself describes this source and no list has it, so nothing of it was sent out. To look it up, these words would go to Crossref, signed with your e-mail:"),
-    h("p", {class: "query"}, view.query), h("p", {}, h("button", {onclick: again}, "Look it up at Crossref"), waiting().length > 1 && [" ", all(`all ${waiting().length} such sources`)]));
+  else if (view.outcome === "unasked") out.push(h("p", {}, "The text itself describes this source and no list has it, so nothing of it was sent out. To look it up, these words would go to Crossref, and where it has no such work to arXiv or DataCite, OpenAlex, Europe PMC and Open Library, signed with your e-mail:"),
+    h("p", {class: "query"}, view.query), h("p", {}, h("button", {onclick: again}, "Look it up"), waiting().length > 1 && [" ", all(`all ${waiting().length} such sources`)]));
   else if (view.outcome !== "read") out.push(h("p", {}, view.outcome === "error" ? `The source could not be reached${view.note ? `: ${view.note}` : ""}. ` :
     `${WHY[view.outcome] ?? `The source could not be read (${view.note || view.outcome}).`} `,
     /error|busy|address/.test(view.outcome) && h("button", {onclick: again}, view.outcome === "address" ? "Read it now" : "Try again")));
@@ -588,28 +592,31 @@ function other() {  // the way by hand, for any case
 function file() { const pick = h("input", {type: "file", accept: ".pdf,.docx,.txt,.md,.html,.htm", onchange: () => pick.files[0] && give(pick.files[0])}); pick.click(); }
 function sources() {  // the whole list, checked in the background
   const rows = Object.entries(paper.sources), bad = rows.filter(([key]) => (now.sources[key] || {wrong: []}).wrong.length);
-  const hand = rows.filter(([key]) => (now.sources[key] || {}).unfound);  // no reproach: most of them are books and the like
+  const about = (key) => ({state: "", wrong: [], slips: [], ...now.sources[key]});
+  const hand = rows.filter(([key]) => about(key).unfound);  // no reproach: most of them are books and the like
+  const small = rows.filter((one) => about(one[0]).slips.length && !bad.includes(one));
   const open = rows.filter(([key]) => (now.sources[key] || {}).unreached).length;
   const state = (one) => one.state !== "done" ? "being looked up" : one.outcome === "read" ? PARTS[one.part] || "your file" : one.outcome === "not-found" ? "" :
     one.outcome === "address" ? "a web address, not opened yet" : one.outcome === "unasked" ? "described in the text, not looked up" :
     one.outcome === "not-asked" ? "not looked up, for it does not look like a reference: check it by hand" : "its text could not be opened";
-  const row = ([key, one]) => { const about = now.sources[key] || {state: "", wrong: []};
+  const row = ([key, one]) => { const its = about(key);
     const cited = checks.find((check) => check.source === key) || checks.find((check) => (check.choose || []).includes(key)), named = !cited && one.named;
     const tied = cited ? !cited.source && "a citation that is not resolved may mean it" : named ? `no citation was tied to it, though its name stands in the text${named.page >= 0 ? `, page ${named.page + 1}` : ""}` : "not cited in the text";
     return h("button", {onclick: () => cited ? go(cited) : named ? meet(named.phrase) : say("Neither a citation of it nor its author's name was found in the text")}, one.label && `[${one.label}] `, one.text,
-      h("div", {class: "note"}, [about.called && `\u201c${about.called}\u201d`, state(about), about.near, about.unreached && `not fully checked: ${about.unreached}`, tied].filter(Boolean).join("; ")), about.wrong.map((what) => h("div", {class: "bad"}, "\u26a0 ", what))); };
+      h("div", {class: "note"}, [its.called && `\u201c${its.called}\u201d`, state(its), ...new Set([!its.wrong.includes(its.near) && its.near, ...its.slips]), its.unreached && `not fully checked: ${its.unreached}`, tied].filter(Boolean).join("; ")), its.wrong.map((what) => h("div", {class: "bad"}, "\u26a0 ", what))); };
   return [h("h3", {}, bad.length ? `Something is wrong with these: ${bad.length} of ${rows.length}` : `${rows.length} sources${now.read < now.of ? ", still being checked" : open ? "" : ", nothing wrong found"}`),
     open ? h("p", {class: "bad"}, `${open} could not be fully checked, for a service did not answer. SaysWhere asks again by itself.`) : "",
     waiting().length ? h("p", {}, "Not looked up, for no list has them: ", all(`${waiting().length} described in the text`), ".") : "",
-    h("div", {class: "list"}, bad.map(row)),
-    hand.length ? [h("h3", {}, `Not found at Crossref: ${hand.length}`), h("p", {class: "note"}, "That says nothing against them: many books, reports and web sites are not there. Check them by hand.")] : "", h("div", {class: "list"}, hand.map(row)),
-    bad.length + hand.length ? h("h3", {}, "The others") : "", h("div", {class: "list"}, rows.filter((one) => !bad.includes(one) && !hand.includes(one)).map(row))].flat();
+    bad.length ? h("p", {class: "note"}, paper.care) : "", h("div", {class: "list"}, bad.map(row)),
+    hand.length ? [h("h3", {}, `Not found: ${hand.length}`), h("p", {class: "note"}, "That says nothing against them: many books, reports, web sites and papers in other languages are nowhere at the services that know papers. Check them by hand.")] : "", h("div", {class: "list"}, hand.map(row)),
+    small.length ? h("h3", {}, `A little otherwise than the work itself: ${small.length}`) : "", h("div", {class: "list"}, small.map(row)),
+    bad.length + hand.length + small.length ? h("h3", {}, "The others") : "", h("div", {class: "list"}, rows.filter((one) => ![bad, hand, small].some((some) => some.includes(one))).map(row))].flat();
 }
 
 const all = (words) => h("button", {class: "link", onclick: () => { side = "words"; draw(); }}, words);
 function consent() {  // the sources that the text describes, in the words that would go out
   const keys = waiting();
-  return [h("h3", {}, `Described in the text, in no list: ${keys.length}`), h("p", {}, "Nothing of these was sent out. To look them up, the words below, and no others, would go to Crossref, signed with your e-mail."),
+  return [h("h3", {}, `Described in the text, in no list: ${keys.length}`), h("p", {}, "Nothing of these was sent out. To look them up, the words below, and no others, would go to Crossref, and where it has no such work to arXiv or DataCite, OpenAlex, Europe PMC and Open Library, signed with your e-mail."),
     keys.map((key) => h("p", {class: "query"}, now.sources[key].query)), h("p", {}, keys.length ? h("button", {class: "main", onclick: agree}, keys.length > 1 ? `Look up all ${keys.length}` : "Look it up") : "", " ",
       h("button", {onclick: () => { side = "check"; draw(); }}, "Not now"))].flat();
 }

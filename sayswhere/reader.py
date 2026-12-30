@@ -30,7 +30,7 @@ from .works import Works, sent, words
 
 PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
 LIKELY = {10: 63, 20: 77, "wrong": 55}  # of 100 phrases, so many have the right sentence among the first ten and the first twenty; and of those that have the source wrong, among the first ten (corpus.py)
-CUT = 6  # the way a source is looked for and cut into sentences: what an older SaysWhere has kept of it, a text or none, is asked for anew
+CUT = 7  # the way a source is looked for and cut into sentences: what an older SaysWhere has kept of it, a text or none, is asked for anew
 AT_ONCE = 64  # sources in work at once; most of them wait for their turn at a service or a site
 WORDS = (5, 8)  # the words by which the browser finds a place on a page
 MARKS = "\"'\u201c\u201d\u2018\u2019(),;:."
@@ -41,7 +41,7 @@ WHOLE = 8000  # characters: a page of a paper with less text than this is not th
 # what a paper says of its licence, and not of its subject
 LEGAL = re.compile(r"\bdistributed under the terms\b|\bunder the terms (?:and conditions )?of the creative commons\b|\bthis is an open[- ]access article\b|\ball rights reserved\b|"
                    r"\bprovided the original (?:work|author)|^\s*licen[cs]e\s*:|^\s*(?:\u00a9|copyright\b.{0,12}\b(?:19|20)\d\d)", re.I)
-ABOUT = ("ids", "title", "found", "why", "near", "by", "other", "notices", "retracted", "link", "unreached", "openalex")  # told of a work
+ABOUT = ("ids", "title", "people", "found", "why", "missed", "near", "by", "other", "differs", "notices", "retracted", "link", "unreached", "openalex")  # told of a work
 ARXIV = "https://arxiv.org/html/"
 HOMEPAGE = "https://github.com/SergeyChere/sayswhere"  # it signs the requests to the sites of papers: one may be the author's, who need not know who reads
 # an address, also one that leaves out how it begins: "oeis.org/A000045"; small letters only, so that "J.Org.Chem." is none
@@ -292,7 +292,7 @@ class Reader:
                 if mine.get("sentences") and not item.get("sentences"):
                     item = mine
                 self.items[key] = item
-                if item["outcome"] in AGAIN or item.get("unreached"):
+                if item["outcome"] in AGAIN or item.get("unreached") or item.get("missed"):
                     self._later(key, source, item)
             with contextlib.suppress(Exception):  # the disk is full, say: what was read is known until SaysWhere stops, and the others go on
                 self.keep(key, item)
@@ -327,24 +327,21 @@ class Reader:
         described = reads and bool(source.get("listed") or source.get("managed") or source.get("agreed") and not address)
         if not ids and not address and not described:
             return {"outcome": "unasked", "query": sent(entry)} if reads else {"outcome": "not-asked"}
-        work = self.works.resolve(ids, entry, titled) if ids or described else {"ids": {}}
+        work = self.works.known(ids, entry, titled) if ids or described else {"ids": {}}
         about = lambda: {key: work[key] for key in ABOUT if work.get(key)}  # noqa: E731
-        known = work["ids"] or work.get("openalex")
+        known = work["ids"] or work.get("by")
         if not known and address and not source.get("agreed"):  # its owner, who may be the author, would see who reads
-            return {"found": True, "link": address, "outcome": "address"}
+            return {**about(), "found": True, "link": address, "outcome": "address"}
         if not known and address:
             page = self.web.read(address)
-            return {"found": True, "link": address, "title": page.get("title", ""), **as_text(page, "web page")}
+            return {**about(), "found": True, "link": address, "title": page.get("title", ""), **as_text(page, "web page")}
         if not known:
             return {**about(), **({"outcome": "error", "note": work["unreached"]} if work["unreached"] else {"outcome": "not-found"})}
         tell(about())
-        entry = "" if work.get("by") else entry
-        full = self.works.at_pmc(work, entry)
-        if work["ids"].get("arxiv") and not full:
-            self.works.at_arxiv_api(work, entry)
-        tell(about())
         if not work["found"]:
             return {**about(), "outcome": "not-found"}
+        full = self.works.at_pmc(work, "" if work.get("by") else entry)
+        tell(about())
         if full:
             return {**about(), **as_text({**full, "outcome": "read"}, "full text"), "where": full["where"]}
         arxiv, copies = work["ids"].get("arxiv"), {"access": "open", "pages": [], "pdf": ""}

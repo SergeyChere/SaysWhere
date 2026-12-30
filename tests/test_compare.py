@@ -1,0 +1,94 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""References beside the records of their works: names and titles that are the same though they are written otherwise, and what
+differs."""
+
+import itertools
+import time
+import unittest
+
+from sayswhere.compare import compare, differs, heavy, same_hands
+
+BOATS = {"title": "Paper boats that cross a lake by themselves", "people": ["Lindqvist, Mira", "Brandt, Yuki T.", "de la Quist, Pilar", "M\u00fcller, Otto", "Ostrom, Xiao-Ming"], "year": 2021}
+SAID = "Paper boats that cross a lake by themselves"
+
+
+class CompareTests(unittest.TestCase):
+    def told(self, people: str, title: str = SAID, more: str = "J Ponds 2021;3:4-9.", work: dict = BOATS) -> dict:
+        return compare(work, f"{people} {title}. {more}")
+
+    def test_one_list_of_authors_in_many_forms(self):
+        for people in ("Lindqvist M, Brandt YT, de la Quist P, M\u00fcller O, Ostrom XM.", "Lindqvist, M., Brandt, Y. T., de la Quist, P., M\u00fcller, O., & Ostrom, X.-M. (2021).", "M. Lindqvist, Y. T. Brandt, P. de la Quist, O. Mueller, and X.-M. Ostrom.",
+                       "Mira Lindqvist, Yuki T. Brandt, Pilar de la Quist, Otto M\u00fcller, and Xiaoming Ostrom.", "Lindqvist, Mira, Yuki Brandt, Pilar de la Quist, Otto Muller, and Xiao Ming Ostrom. 2021.", "Mira Lindqvist, Yuki Brandt, et al.", "Lindqvist M, et al.",
+                       "Lindqvist Mira, Brandt Yuki, Quist Pilar de la, M\u00fcller Otto, Ostrom Xiao-Ming.", "LINDQVIST M, BRANDT Y, DE LA QUIST P, MUELLER O, OSTROM X.", "Lindqvist, M., Brandt, Y., de la Quist, P., M\u00fcller, O., Ostrom, X.:", "Ponds Consortium."):
+            told = self.told(people)
+            self.assertFalse(differs(told), (people, told))
+        self.assertFalse(differs(compare(BOATS, "Paper boats that cross a lake by themselves / M. Lindqvist, Y. Brandt, P. de la Quist, O. M\u00fcller, X.-M. Ostrom // Ponds. \u2013 2021. \u2013 3. \u2013 C. 4-9.")))
+
+    def test_short_and_long_first_names(self):
+        work = {**BOATS, "people": ["Thomas Lindqvist", "David Brandt", "Li Xu", "Aleksandr Petrov"]}
+        self.assertFalse(differs(self.told("Tom Lindqvist, Dave Brandt, Xu Li, and Alexander Petrov.", work=work)))
+        self.assertEqual(self.told("Tim Lindqvist, Dave Brandt, Li Xu, and Alexander Petrov.", work=work)["names"], ["Tim Lindqvist"])
+
+    def test_other_people(self):
+        """The title of a real paper with others beside its first author, as language models write it; with nobody of its own; and with one
+        name too many in a long list, which may be a slip."""
+        told = self.told("Mira Lindqvist, Wei Zhou, Yuki Fernsby, Hilda Berg, and Xiaoming Ostrom.")
+        self.assertEqual((told["others"], told["met"], told["of"], heavy(told), same_hands(told)), (["Wei Zhou", "Yuki Fernsby", "Hilda Berg"], 2, 5, True, False))
+        self.assertEqual(self.told("Mira Lindqvist, Jun Brandt, Pilar de la Quist, Karl M\u00fcller, and Xiaoming Ostrom.")["names"], ["Jun Brandt", "Karl M\u00fcller"])
+        alone = self.told("Wei Zhou.")
+        self.assertEqual((alone["others"], heavy(alone)), (["Wei Zhou"], True))
+        one = self.told("Mira Lindqvist, Yuki Brandt, Pilar de la Quist, Otto M\u00fcller, Xiaoming Ostrom, and Wei Zhou.")
+        self.assertEqual((one["others"], heavy(one), same_hands(one)), (["Wei Zhou"], False, True))
+        self.assertEqual(self.told("Mira Lindqvst, Yuki Brand, Pilar de la Quist, Otto M\u00fcller, and Xiaoming Ostrom.")["spelt"], ["Mira Lindqvst", "Yuki Brand"])
+        self.assertEqual(self.told("Mira Lindqvist and Yuki Brandt.")["missing"], 3)
+        self.assertFalse(differs(self.told("Wei Zhou.", work={**BOATS, "people": ["\u041c\u0438\u0440\u0430 \u041b\u0438\u043d\u0434\u043a\u0432\u0438\u0441\u0442"]})))  # another alphabet: it cannot be told
+
+    def test_a_team_and_those_in_it(self):
+        """A record may name a team before its people, or a team alone, which is compared with nobody."""
+        team = {**BOATS, "people": ["Ponds Team", *BOATS["people"]]}
+        self.assertFalse(differs(self.told("Mira Lindqvist, Yuki Brandt, Pilar de la Quist, Otto M\u00fcller, and Xiaoming Ostrom.", work=team)))
+        self.assertEqual(self.told("Ponds Team, Mira Lindqvist, Wei Zhou, and Hilda Berg.", work=team)["others"], ["Wei Zhou", "Hilda Berg"])
+        self.assertFalse(differs(self.told("Mira Lindqvist and Yuki Brandt.", work={**BOATS, "people": ["Ponds Team"]})))
+
+    def test_a_record_with_one_author_of_many(self):
+        """So it is with books, and with some old papers."""
+        book, old = {**BOATS, "kind": "book", "people": ["Mira Lindqvist"]}, {**BOATS, "people": ["Lindqvist, M."], "year": 2003}
+        self.assertFalse(differs(self.told("Mira Lindqvist and Yuki Brandt.", work=book)))
+        self.assertTrue(heavy(self.told("Wei Zhou.", work=book)))
+        self.assertFalse(differs(self.told("Mira Lindqvist and Yuki Brandt.", more="J Ponds 2003;3:4-9.", work=old)))
+        self.assertEqual(self.told("Mira Lindqvist and Yuki Brandt.", work={**old, "year": 2021})["others"], ["Yuki Brandt"])
+
+    def test_words_of_a_title(self):
+        who = "Lindqvist M, Brandt YT, de la Quist P, M\u00fcller O, Ostrom XM."
+        self.assertEqual(self.told(who, "Paper boats that cross a river by themselves")["title"], [["lake", "river"]])
+        self.assertEqual(self.told(who, "Iron boats that cross a lake by themselves")["title"], [["Paper", "Iron"]])
+        for title in ("Paper-boats that cross a lake by them-selves", "PAPER BOATS THAT CROSS A LAKE BY THEMSELVES", "Paper boats that cross a lake by themselves: a study of ponds"):
+            self.assertFalse(differs(self.told(who, title)), title)
+        for title in ("PondNet: Paper boats that cross a lake by themselves", "Paper boats that cross a lake by themselves: a study of ponds"):  # the record has more
+            self.assertFalse(differs(self.told(who, work={**BOATS, "title": title})), title)
+        self.assertFalse(differs(self.told(who, "The paper boats that cross the lake by themselves")))  # an article is no other title
+        for one, other in itertools.permutations(("\u03b2-carotene and TNF-\u03b1 in \u03bb birds of the lake", "Beta-carotene and TNF-alpha in lambda birds of the lake", "$\\beta$-carotene and TNF$\\alpha$ in $\\lambda$ birds of the lake"), 2):
+            self.assertFalse(differs(self.told(who, one, work={**BOATS, "title": other})), (one, other))
+        birds = "Counting the birds of a city with one microphone"
+        self.assertEqual(self.told("Zhou W, Berg H, Xu L.", birds), {})  # another work of other people: nothing to compare
+        self.assertEqual(self.told(who, birds)["title"], [[SAID, birds]])  # and another one of the same
+
+    def test_the_year(self):
+        self.assertEqual(self.told("Lindqvist M, et al.", more="J Ponds 2015;3:4-9.")["year"], 2021)
+        self.assertNotIn("year", self.told("Lindqvist M, et al.", more="J Ponds 2022;3:4-9."))
+        preprint = {**BOATS, "kind": "preprint", "ids": {"arxiv": "2104.00077"}}  # it is not of a year before it was sent in, unless it stood elsewhere first
+        for more, year in (("2020.", 2021), ("arXiv:2104.00077, 2020.", 2021), ("In ICLR, 2020.", None), ("J Ponds 2020;3:4-9.", None), ("2025.", None), ("2027.", 2021)):
+            self.assertEqual(self.told("Lindqvist M, et al.", more=more, work=preprint).get("year"), year, more)
+        for ids in ({"doi": "10.1000/boats"}, {"arxiv": "2101.00077"}):  # another archive may have it registered later, and the first numbers of January were sent in in December
+            self.assertNotIn("year", self.told("Lindqvist M, et al.", more="2020.", work={**preprint, "ids": ids}))
+
+    def test_a_title_without_an_end(self):
+        """Some records hold a whole abstract where the title should be."""
+        started = time.monotonic()
+        self.told("Lindqvist M, et al.", work={**BOATS, "title": "Paper boats that cross a lake " * 3000})
+        self.assertLess(time.monotonic() - started, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

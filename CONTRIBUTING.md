@@ -6,7 +6,8 @@ here is public. Say what you saw, what you expected, your system, and what `pyth
 ## The rules that the code keeps
 
 - What the file or the page itself says goes before what SaysWhere would guess.
-- It says only what it knows. "Not found at Crossref" is no reproach, and there are no verdicts.
+- It says only what it knows: who was asked, and what the answer was. That a book was not found is no reproach, and there are no
+  verdicts.
 - It searches in a copy of the text and shows the original, word for word.
 - Nothing of a manuscript goes out before the person has seen it and says so.
 - No AI, one library, Python's own for all the rest.

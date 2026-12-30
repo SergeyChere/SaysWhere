@@ -7,7 +7,7 @@ if (may it be asked about? An entry of the list may,\na number of a work, and wh
   :""unasked"": words that only the text has
   ""address"": a web address of its own
   the reviewer sees them first; <<ask>>
-(yes) elseif (**Crossref**, or else doi.org, OpenAlex, arXiv:\nis there such a work?) then (no)
+(yes) elseif (**Crossref**, or else arXiv or DataCite, OpenAlex, Europe PMC,\nOpen Library, and doi.org for a DOI: is there such a work?) then (no)
   :""not-found"": to be looked up by hand,
   or its number does not exist; <<out>>
 (yes) elseif (**Europe PMC**: is it open access\nin PubMed Central?) then (yes)

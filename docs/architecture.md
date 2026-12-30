@@ -9,7 +9,7 @@ green is a text that was read, and grey is what is kept on the disk, or has no t
 
 ## What it talks to
 
-![The browser talks to SaysWhere on the same computer; SaysWhere talks to its folder, to five services and to the sites of papers](diagrams/context.svg)
+![The browser talks to SaysWhere on the same computer; SaysWhere talks to its folder, to seven services and to the sites of papers](diagrams/context.svg)
 
 SaysWhere is one process. Its window is one page, `sayswhere/window.html`, which a browser shows and SaysWhere serves at
 127.0.0.1. A request is answered only if this page made it and brings the key of this start, so that neither a web site that is
@@ -59,10 +59,25 @@ and the reviewer says what it means. That then holds for every citation written 
 
 The best kinds of text are asked for first, and the first one that is there is taken.
 
-A work without a number is looked up at Crossref by the words of its entry. Of the five works that Crossref names at most, one is
-taken only if nearly all the words of its title stand in the entry, together with its first author and its year, or if author,
-journal, year, volume and first page all agree. One that has the title and another author or year is not taken, and the reviewer is
-told of it: the entry may have a slip. So is a number that leads to another work than the entry describes, and a retraction.
+A work without a number is looked up by the words of its entry at Crossref, and where Crossref has no such work, by its title at
+arXiv, at OpenAlex (with a key), at Europe PMC and at Open Library, one after another until one has it. It is taken only if nearly
+all the words of its title stand in the entry, together with its first author, or half of the people whom the entry names, and its
+year; or, at Crossref, if author, journal, year, volume and first page all agree. Halves of the title are asked for as well as the
+whole, for a word of it may be wrong. If nobody has it, arXiv is asked for papers that two of the people have signed, with a title
+like this one: a preprint may have been renamed. When arXiv does not answer, as happens on busy days, DataCite is asked instead,
+which gives the papers of arXiv their DOIs and so has a record of each.
+
+`entries` reads the people, the title and the kind of the work out of the entry, by its form alone: there are as many ways of
+writing one as there are journals. `compare.compare` puts it beside the record of the work, and `doubts` says in one of three
+places what comes of it:
+
+- something is wrong (`doubts.wrong_with`): the work was retracted; its number leads to another work or nowhere; the entry names
+  people who are none of its authors, two or more, or a third of those named; or nobody has a work that the entry says is a paper;
+- a little is otherwise (`doubts.slips`): one name, a word of the title, the year, authors left out;
+- it is to be looked up by hand (`doubts.unfound`): a book, a report, a page of the web or a paper in another language than English
+  that nobody has, which is no reproach.
+
+None of these says that a reference was made up.
 
 What a site does not let programs read (robots.txt, TDMRep) is not taken by another door either, unless its licence is open.
 

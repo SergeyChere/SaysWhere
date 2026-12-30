@@ -11,7 +11,8 @@ Only the newest version gets corrections.
 
 - Of a manuscript only the entries of its list of references and the numbers of works go out unasked; anything else only after
   the person has seen the words and says so.
-- The person's e-mail goes to Crossref, doi.org, Europe PMC, arXiv and OpenAlex, and to no site whose pages are read.
+- The person's e-mail goes to Crossref, doi.org, Europe PMC, arXiv, DataCite, Open Library and OpenAlex, and to no site whose pages
+  are read.
 - The window answers at 127.0.0.1 only, only to its own page, and only with a key that is made anew at every start. The key goes
   to the browser that SaysWhere opens, and to one that the system says is the same person's (on Windows: that runs in the same
   session); to nobody else on the computer.

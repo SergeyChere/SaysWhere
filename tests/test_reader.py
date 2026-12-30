@@ -18,6 +18,7 @@ from sayswhere.reader import ADDRESS, Reader, as_text, cut, find, from_file, is_
 from sayswhere.sentences import GAP, REF, keys, language, relays
 from sayswhere.works import identifiers, paper_text
 from tests.made import column, make_pdf
+from tests import sites
 from tests.sites import CONTACT, FILLER, HTML, JATS, TEI, Services, Site, html, near_web, notice, record
 
 LONG = "".join(f"<p>In town number {n} the nurses of the trial wrote down what every family ate and how far it walked.</p>" for n in range(120))
@@ -250,7 +251,7 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(self.look("In 2019 we took fifty adults who had had a stroke, and we asked them what they ate and how far they walked.")["outcome"], "not-asked")
         self.assertEqual(len(self.services.hits), asked)  # a paragraph taken for an entry is not sent anywhere
         nothing = self.look("Nobody N. A book that no one registered anywhere at all. 1950.")
-        self.assertEqual((nothing["outcome"], nothing["why"]), ("not-found", "not at Crossref"))
+        self.assertEqual((nothing["outcome"], nothing["why"]), ("not-found", "not at Crossref, arXiv, Europe PMC or Open Library"))
 
     def test_what_has_no_stops(self):
         """A table or a list that a file gives as one line of text: too long to be shown as a sentence, it is shown in parts, each on
@@ -372,11 +373,12 @@ class ReaderTests(unittest.TestCase):
         said = []
         for silent in ({}, {"/handles/": [403] * 9}):
             self.services.failing, out = silent, io.StringIO()
-            with (mock.patch("sayswhere.home.settings", return_value={"email": CONTACT, "openalex_key": "a-key"}), mock.patch("sayswhere.reader.ARXIV", self.site.base + "/html/"),
+            with (mock.patch.dict(sites.PREPRINTS, {"1706.03762": ("Attention is all you need", ["Ashish Vaswani"], 2017)}), mock.patch.object(sites, "BOOKS", [{"key": "/works/OL1W", "title": "Introduction to Algorithms", "author_name": ["Thomas H. Cormen"], "first_publish_year": 1990}]),
+                  mock.patch("sayswhere.home.settings", return_value={"email": CONTACT, "openalex_key": "a-key"}), mock.patch("sayswhere.reader.ARXIV", self.site.base + "/html/"),
                   mock.patch.object(command, "Works", lambda email, key: self.services.works(openalex_key=key)), mock.patch("sayswhere.reader.Web", lambda contact: near_web()),
                   contextlib.redirect_stdout(out)):
                 said.append((command.main(), [line.split(" (")[0] for line in out.getvalue().splitlines()]))
-        self.assertEqual((said[0][0], [line[:6] for line in said[0][1]]), (0, ["ok    "] * 9), said[0][1])
+        self.assertEqual((said[0][0], [line[:6] for line in said[0][1]]), (0, ["ok    "] * 12), said[0][1])
         self.assertEqual((said[1][0], [n for n, line in enumerate(said[1][1]) if line.startswith("FAILED")]), (1, [3, 4]), said[1][1])
         self.assertIn("doi.org answered with an error", said[1][1][4])
 
