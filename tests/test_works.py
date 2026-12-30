@@ -11,9 +11,10 @@ from unittest import mock
 from urllib.parse import unquote_plus
 
 from sayswhere.compare import differs, heavy
+from sayswhere.paper import paper_text
 from sayswhere.reader import cut
 from sayswhere.sentences import GAP, REF
-from sayswhere.works import Service, Works, identifiers, link_of, mended, paper_text, phrases, sent, without_tags
+from sayswhere.works import Service, Works, identifiers, link_of, mended, phrases, sent, without_tags
 from tests.sites import CONTACT, JATS, TEI, Services, record
 
 
