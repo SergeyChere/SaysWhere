@@ -64,7 +64,7 @@ PART = re.compile(r"^(?:chapter|section|part|kapitel|chapitre|\u0433\u043b\u0430
 ATOM = "{http://www.w3.org/2005/Atom}"
 GROUP = re.compile(r"\b(?:collaborat|consorti|investigators\b|group\b|team\b)", re.IGNORECASE)
 NO_PAPER = {"peer-review", "component", "grant", "journal-issue"}  # what Crossref has beside a paper, often with the same title and the same people
-ABOUT_IT = re.compile(r"\W*(?:(?:publisher|author|editorial)\W+)?(?:correction|corrigendum|corrigenda|erratum|errata|addendum|retraction|expression of concern|comments? on|commentary on|reply to|response to|response for|review of|faculty opinions)\b", re.I)
+ABOUT_IT = re.compile(r"\W*(?:(?:publisher|author|editorial)\W+)?(correction|corrigendum|corrigenda|erratum|errata|addendum|retraction|expression of concern|faculty opinions|comments?(?= on\b)|commentary(?= on\b)|reply(?= to\b)|response(?= to\b| for\b)|review(?= of\b| for\b))\b", re.I)
 SELECT = "DOI,type,title,subtitle,author,issued,container-title,short-container-title,volume,page,article-number"
 
 
@@ -380,7 +380,7 @@ def is_it(work: dict, entry: str, titled: bool) -> bool:
     have, want = words(entry), words(PART.sub("", work["title"]))
     if len(want) < 3:
         return bool(not titled and same_people(work, entry) and is_titled(work, entry))
-    if (about := ABOUT_IT.match(work["title"])) and plainly(about.group()).split()[-1] not in plainly(entry):
+    if (about := ABOUT_IT.match(work["title"])) and plainly(about[1]) not in plainly(entry):
         return False
     if len(want & have) < 0.85 * len(want) and not whole(work["title"], entry) and closest(work["title"], entry)[0] < SAME:  # a word may be torn in two there, or two be one
         return False
@@ -466,7 +466,7 @@ class Works:
         """Another try: a service that failed is asked again at once; and with `spent`, when the person wants it, also the one whose
         free allowance is used up."""
         self.spent = 0.0 if spent else self.spent
-        for one in (self.at_crossref, self.searches, self.at_doi, self.at_europepmc, self.at_arxiv, self.at_openalex, self.at_content):
+        for one in (self.at_crossref, self.searches, self.at_doi, self.at_europepmc, self.at_arxiv, self.at_openalex, self.at_openlibrary, self.at_content):
             one.failed = 0
 
     def resolve(self, ids: dict, entry: str = "", titled: bool = False) -> dict:

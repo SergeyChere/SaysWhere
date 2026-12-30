@@ -48,7 +48,7 @@ SETS = {  # a set: what it is, where it is, its fingerprint
                 RAW + "rpatrik96/hallmark/848b453eb37c5cabeaa5ed73c2865e0f95af52c6/data/v1.2/supplement_chatgpt_citations.jsonl", "eb17181ee0a4a2225b8a80a3192b88f0e49781069ad448d22be05600450e0c94"),
     "neurips": ("100 made-up references that GPTZero found in papers of NeurIPS 2025 (as AtomGPT has them, Apache 2.0)",
                 RAW + "atomgptlab/hallucination_detector/1e4140b123a622bd5bf0117d126aa6b30258da30/data/neurips2025_hallucinated.json", "becb494b7f469f7aff12f55aaa2363a0a27351b4ccff724500a43344d0fc9ca9"),
-    "citeaudit": ("references out of real papers, each checked by hand (CiteAudit, Yuan and others 2026)", *CITEAUDIT),
+    "citeaudit": ("references out of real papers, each checked by hand (CiteAudit, arXiv:2602.23452)", *CITEAUDIT),
     "changed": ("references of which a program has changed two in five a little: a word of the title, an author, the year (the other part of CiteAudit)", *CITEAUDIT)}
 # What others have published on these sets: made-up references told of and missed, real ones told of and let pass
 OTHERS = {

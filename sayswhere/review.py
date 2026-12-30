@@ -35,11 +35,12 @@ from pathlib import Path
 from urllib.parse import quote
 
 from . import citations, documents, home
+from .compare import title_in
 from .doubts import near, slips, unanswered, unfound, wrong_with
 from .fetch import Web
 from .reader import AGAIN, CUT, LIKELY, MOST, PLACES, TOMORROW, Reader, find, from_file, is_it, jump, pages_named, places
 from .sentences import GAP, keys, language, plainly, scores
-from .works import Works, identifiers, link_of, title_in, words
+from .works import Works, identifiers, link_of, words
 
 CONFIRMS, DENIES, NOWHERE = ANSWERS = ("confirms", "does not confirm", "place not found")
 MEASURED = 20  # checks in a measurement, half of them with the places shown

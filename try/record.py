@@ -1,5 +1,5 @@
 """What the services answer about the references of the benchmark's sets, kept so that each question is asked once. It goes away."""
-import hashlib, importlib.util, json, lzma, os, re, subprocess, sys, threading, time, traceback, urllib.request
+import hashlib, html, importlib.util, json, lzma, os, random, re, subprocess, sys, threading, time, traceback, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -77,7 +77,37 @@ wanted = set(json.loads((Path(__file__).parent / "again.json").read_text()))
 data = json.loads(invented.fetched("citeaudit", FOLDER))["data"]
 chosen = sorted({one["citation"] for one in data if invented.mark(one["citation"])[:16] in wanted}, key=lambda text: invented.mark(text)[4:])
 print(len(chosen), "of the tuning part", flush=True)
-for name, most in (("gesis", None), ("chatgpt", None), ("neurips", None), ("citeaudit", None), ("changed", 600)):
+
+
+def old_references(most: int, of_mathematics: int) -> list[dict]:
+    """References that people wrote before language models did, one of a paper, out of papers of every field, as their publishers
+    gave them to Crossref; those that give no number of the work, for these are the hard ones."""
+    out, journals = [], {}
+    base = "https://api.crossref.org/works?select=DOI,reference,container-title,issued&filter=has-references:true,type:journal-article,from-pub-date:1995,until-pub-date:2021&"
+    asked = [*(f"query.container-title={what}&rows=60&offset={n}" for n in (0, 60, 120, 180) for what in ("combinatorics", "mathematics", "algebra+geometry")), *["sample=100"] * 24]
+    for n, more in enumerate(asked):
+        maths = more.startswith("query")
+        if maths and sum(one["maths"] for one in out) >= of_mathematics or not maths and len(out) >= most:
+            continue
+        status, body = real(works.at_crossref, base + more)
+        items = json.loads(body)["message"]["items"] if status == 200 else []
+        for item in items:
+            journal = " ".join(item.get("container-title") or [])
+            said = [(k, " ".join(html.unescape(re.sub(r"<[^>]+>", " ", one["unstructured"])).split())) for k, one in enumerate(item.get("reference") or []) if one.get("unstructured")]
+            said = [(k, text) for k, text in said if 40 <= len(text) <= 600 and not identifiers(text) and re.search(r"\b(?:1[89]|20)\d\d\b", text) and sum(c < "\u0250" for c in text) > 0.9 * len(text)]
+            if said and journals.get(journal, 0) < 4 and (maths and sum(one["maths"] for one in out) < of_mathematics or not maths and len(out) < most):
+                journals[journal] = journals.get(journal, 0) + 1
+                k, text = random.Random(item["DOI"]).choice(said)
+                out.append({"doi": item["DOI"], "n": k, "said": text, "journal": journal, "year": (((item.get("issued") or {}).get("date-parts") or [[None]])[0] or [None])[0], "maths": maths})
+        print(n, more, status, len(items), "->", len(out), flush=True)
+    return out
+
+
+OUT.mkdir(parents=True, exist_ok=True)
+old = old_references(400, 100)
+(OUT / "old.json").write_text(json.dumps(old, ensure_ascii=False, indent=0))
+chosen += [one["said"] for one in old]
+for name, most in (("gesis", None), ("chatgpt", None), ("neurips", None), ("citeaudit", None), ("changed", 200)):
     try:
         rows = [text for text, _ in invented.references(name, FOLDER)[:most]]
     except (OSError, SystemExit) as error:
@@ -85,7 +115,6 @@ for name, most in (("gesis", None), ("chatgpt", None), ("neurips", None), ("cite
         continue
     print(len(rows), name, flush=True)
     chosen += rows
-OUT.mkdir(parents=True, exist_ok=True)
 for file in FOLDER.glob("*.csv"):
     (OUT / file.name).write_bytes(file.read_bytes())
 
