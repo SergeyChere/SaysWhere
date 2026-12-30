@@ -334,6 +334,16 @@ class PdfTests(unittest.TestCase):
                 self.assertNotRegex(documents.read("m.pdf", pdf).text, r"\b(?:%s)\b" % "|".join(map(str, numbers)), (at, start, step, own))
                 self.assertEqual([entries for _, entries in cited("m.pdf", pdf)], [["Ric"], ["J. "]], (at, start, step, own))
 
+    def test_a_number_that_ends_the_line_above(self):
+        """The page of a reference stands on a line of its own where the one above it was full: no number of a page, and none of the
+        margin, though it stands alone as they do."""
+        entries = ["Roe, A., Fox, B., & Lee, C. 2009, Ponds of the North and of the South, 704,", ">1387", "Smith, J., Doe, K., & Poe, E. 2010, Ponds of the North and of the South, 65,", ">9",
+                   "Taylor, V., & Quist, P. 2011, Ponds of the North and of the South, 81, 12-", ">17", "Xu, O. 2012, The boats of the lake (Oslo: Pond Press)"]
+        pdf = make_pdf([column(["The lake is deep (Roe et al. 2009; Smith et al. 2010; Xu 2012).", "", "References", "", *entries], 72, 700) + [(300, 640, 10, "1"), (300, 40, 10, "1")]])
+        text = documents.read("m.pdf", pdf).text
+        self.assertEqual([one for one in ("704, 1387", "65, 9", "12-17", "South, 81") if one not in text], [], text)
+        self.assertNotRegex(text, r"(?m)^1$")
+
     def test_footnotes(self):
         """At the foot of a page and of a column, smaller than the text: out of the sentence that they interrupt, each with
         its label; a table in small type in the middle of the page stays where it is."""

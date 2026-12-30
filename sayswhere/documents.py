@@ -560,8 +560,8 @@ def footnotes(lines: list[Line], body: float, last: int | None = None) -> tuple[
 
 def without_lone_numbers(lines: list[Line], height: float) -> list[Line]:
     """The lines of a page without the numbers that stand alone, those of pages and of a margin's lines. A number with words to
-    the left of it at its height stays, as the last cell of a table's row, unless it stands in a column that counts. The number of a
-    page may stand between dashes."""
+    the left of it at its height stays, as the last cell of a table's row, unless it stands in a column that counts; and so does one
+    that ends the line above it, "ApJ, 704," and "1387" below. The number of a page may stand between dashes."""
     lines = [l for l in lines if 0.1 < l.base < 0.9 or not PAGE.fullmatch(l.text)]
     lone = [l for l in lines if re.fullmatch(r"\d{1,5}", l.text)]
     cells = [l for l in lone if 0.1 < l.base < 0.9 and any(o.right < l.left and abs(o.base - l.base) * height < 0.3 * l.size for o in lines if o not in lone)] if lone else []
@@ -570,7 +570,9 @@ def without_lone_numbers(lines: list[Line], height: float) -> list[Line]:
         steps = {int(two.text) - int(one.text) for one, two in zip(column, column[1:])}
         if len(column) > 2 and len(steps) == 1 and min(steps) > 0:
             cells = [l for l in cells if l not in column]
-    return [l for l in lines if l not in lone or l in cells]
+    begun = [l for l in lines if l not in lone and re.search(r"[^\W\d_]{4}.*[,\-\u2010-\u2013]$", l.text)] if lone else []
+    ends = lambda l: 0.1 < l.base < 0.9 and any(0.9 < (o.base - l.base) * height / l.size < 1.6 and -1 < l.left - o.left < 2 * l.size for o in begun)  # noqa: E731
+    return [l for l in lines if l not in lone or l in cells or ends(l)]
 
 
 def without_running_lines(pages: list[list[Line]], numbers: list[str]) -> list[list[Line]]:
