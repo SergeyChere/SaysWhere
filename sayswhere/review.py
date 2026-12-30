@@ -49,6 +49,11 @@ APART, FEW, BEGINNING = (2 / 3, 0.9), 10, 2000  # fewer sources than ten tell no
 SAME = 0.75  # how alike two readings of one phrase are at least, or of one entry (difflib): less may be another phrase
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
 TOLD = ("state", "outcome", "note", "query", "title", "notices", "part", "where", "without", "pdf", "file", "doubt", "unreached", "sha256")  # of a source
+LABEL = re.compile(r"^\[[^\]\n]{2,80}\]\s+(?=\S)")  # of an entry, "[Roe 2001] ", which an older SaysWhere left in the entry's text
+# PubMed Central checks the browser in each new tab, loads the page once more, and the words by which the browser finds a place are
+# lost. These publishers' pages keep them (tried by hand on 29 December 2026): PLOS, Frontiers, The BMJ, eLife and Wiley. MDPI's
+# does not; Elsevier's and Oxford's may ask first whether one is a robot, and Springer Nature's about cookies.
+AT_PMC, KEEPS = "https://pmc.ncbi.nlm.nih.gov/", re.compile(r"https://doi\.org/10\.(?:1371|3389|1136/bmj\.|7554|1002|1111)\b", re.I)
 CONSENT = ("address", "unasked")  # what waits for the person's word: an address to open, words of the text to look up
 
 
@@ -73,11 +78,19 @@ def wrong_with(item: dict) -> list[str]:
 
 def closest(text: str, texts: dict[str, str]) -> str:
     """The key of the text that is most like this one; "" if none is like enough. What was torn apart before, or was two in one,
-    goes to the only text in which it stands whole, or with which it begins."""
+    goes to the only text in which it stands whole, or with which it begins, or which has all its words in their order, with others
+    between them."""
+    text = LABEL.sub("", text)
     said = text.rstrip("-\u2010\u00ad ")
     whole = [key for key, other in texts.items() if min(len(said), len(other)) > 25 and (said in other or said.startswith(other))]
     if len(whole) == 1:
         return whole[0]
+    said, among = re.findall(r"\w+", text), []
+    for key, other in texts.items() if len(said) > 5 else ():
+        rest = iter(re.findall(r"\w+", other))
+        among += [key] * all(word in rest for word in said)
+    if len(among) == 1:
+        return among[0]
     want, best = keys(text), (SAME, "")
     for key in sorted(texts, key=lambda key: -len(want & keys(texts[key])))[:5]:
         best = max(best, (difflib.SequenceMatcher(None, text[:2000], texts[key][:2000], autojunk=False).ratio(), key))
@@ -204,12 +217,13 @@ class Document:
         the files that they gave; the answers stay as they were written, and are read by this."""
         cells = lambda claim, head: claim.removeprefix(f"{head}{documents.CELLS}").replace(documents.CELLS, " ")  # noqa: E731 (an older SaysWhere knew no rows)
         now_, entries = {key: cells(claim, phrase.get("head", "")) for key, claim, phrase in zip(self.ids, self.claims, self.phrases)}, {key: one["text"] for key, one in self.sources.items()}
+        rows = {key: claim for key, claim, phrase in zip(self.ids, self.claims, self.phrases) if phrase.get("head")}  # and one that knew them kept a row with its head
         was, out = [dict(self.mine["texts"]), dict(self.mine["texts"])], {}
         for line in self.owner.answers.of(self.id).values():
             was[0][line["phrase_id"]], was[1][line["source_id"]] = line["phrase"], line["source"]
         for kept, here in zip(was, (now_, entries)):
             for key, text in kept.items():
-                if key not in now_ and key not in entries and (found := closest(text, here)):
+                if key not in now_ and key not in entries and (found := documents.CELLS in text and here is now_ and closest(text, rows) or closest(text, here)):
                     out.setdefault(key, found)
         if out:
             at = lambda key: out.get(key, key)  # noqa: E731
@@ -441,14 +455,16 @@ class Document:
 
     @staticmethod
     def _place(item: dict, place: dict, want: set[str], file: str) -> dict:
-        """A place with its neighbours, the number printed on its page, and the address that opens the source right there."""
+        """A place with its neighbours, the number printed on its page, and the address that opens the source right there: of a paper
+        read at PubMed Central, its publisher's page if that keeps the place."""
         n, sentences = place["n"], item["sentences"]
         around = [" ".join(one["text"].replace(GAP, "") for one in sentences[a:b]) for a, b in ((max(0, n - 2), n), (n + 1, n + 3))]
         words = jump(sentences, n, want)
         if file:  # a file that the person gave; a DOCX is opened by no browser
             opens = f"{file}#page={place['page'] + 1}&{words}".rstrip("&") if "page" in place else f"{file}#{words}" if item["kind"] in ("text", "html") else ""
         else:
-            opens = f"{item['url'].split('#')[0]}#{words}".rstrip("#")
+            at = item["link"] if item["url"].startswith(AT_PMC) and KEEPS.match(item.get("link") or "") else item["url"]
+            opens = f"{at.split('#')[0]}#{words}".rstrip("#")
         number = item["numbers"][place["page"]] if "page" in place and item.get("numbers") else ""
         return {**place, "around": around, "opens": opens, "number": number}
 

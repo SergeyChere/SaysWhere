@@ -6,6 +6,7 @@ paper's text, notices, made-up references, references without a title, and servi
 import re
 import unittest
 
+from sayswhere.reader import cut
 from sayswhere.sentences import GAP, REF
 from sayswhere.works import Works, identifiers, link_of, mended, paper_text, title_in, without_tags
 from tests.sites import CONTACT, JATS, TEI, Services, record
@@ -54,6 +55,18 @@ class TextTests(unittest.TestCase):
         self.assertEqual(without_tags("About 10<sup>5</sup> cells, the 5<jats:sup>th</jats:sup> time."), f"About 10{GAP}^5{GAP} cells, the 5th time.")
         self.assertEqual(without_tags("<h4>Aim</h4>  To help. <h4>Methods</h4>  We <i>asked</i>. "), "Aim\n\nTo help.\n\nMethods\n\nWe asked.")  # as Europe PMC writes
 
+
+    def test_a_box_inside_a_paragraph(self):
+        """PubMed Central puts a box, a list or a longer quotation inside the paragraph beside which it stands: its headings and its
+        paragraphs are none of that paragraph's sentences."""
+        box = ("<boxed-text><sec><title>Research in short</title><sec><title>What was known</title><p>A study<xref ref-type='bibr'>3</xref> has claimed it.</p></sec>"
+               "<sec><title>What this study adds</title><p>It is so in <italic>five</italic> towns.</p></sec></sec></boxed-text>")
+        points = "<list><list-item><p>Who walks lives longer.</p></list-item><list-item><p>Who sits does not.</p></list-item></list>"
+        for inside, said in ((f"<p>{box}</p>", []), (f"<p>We asked in five towns. {box} They told us.</p>", ["We asked in five towns.", "They told us."]), (box, [])):
+            want = [*said[:1], "Research in short", "What was known", f"A study{REF} has claimed it.", "What this study adds", "It is so in five towns.", *said[1:]]
+            self.assertEqual(paper_text(f"<article><body><sec>{inside}</sec></body></article>".encode())[1].split("\n\n"), want)
+        listed = paper_text(f"<article><body><sec><p>We found two things: {points}</p></sec></body></article>".encode())[1]
+        self.assertEqual([one["text"] for one in cut(listed)], ["We found two things:", "Who walks lives longer.", "Who sits does not."])
 
     def test_formulas(self):
         maths = lambda inside: f'<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow>{inside}</mrow></math>'  # noqa: E731

@@ -105,6 +105,10 @@ def main(pictures: str) -> None:
             server.key = "of a still later one"
             page.evaluate("ask('here', {})")  # the page goes on, and its next request brings the new key
             assert page.locator("#email").count() == 1
+            refused = []
+            page.route("**/api/state", lambda route: route.continue_() if refused else (refused.append(route.request.url), route.abort()))
+            assert page.evaluate("ask('state').then(() => 'answered', (wrong) => wrong.message)") == "answered" and refused  # one refusal does not mean that it has stopped
+            page.unroute("**/api/state")
         faults.clear()  # the browser reports the refusals
         page.fill("#email", "tests@example.org")
         page.fill("#key", "a-made-up-key-9Zk4")
@@ -135,6 +139,10 @@ def main(pictures: str) -> None:
             page.keyboard.press("n")
             until(f"at && view && checks.indexOf(at) !== {walked[-1] if walked else -1}")
             walked.append(page.evaluate("checks.indexOf(at)"))
+            if len(walked) == 1:
+                until("view.where === 'PubMed Central'")
+                assert "If PubMed Central opens at its top" in page.locator("#panel").inner_text(), page.locator("#panel").inner_text()
+                seen("read at PubMed Central")
         assert walked == page.evaluate("checks.map((one, n) => able(one) ? n : -1).filter((n) => n >= 0)"), walked
         seen("walked through")
 

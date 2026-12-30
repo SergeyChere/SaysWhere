@@ -25,6 +25,7 @@ SIGNS = {"leq": "\u2264", "le": "\u2264", "leqslant": "\u2264", "geq": "\u2265",
 # What a page marks as no text of its own: its list of references, by LaTeXML (arXiv) or in DPUB-ARIA, and a command of LaTeX
 # that the conversion did not know.
 APART = {"ltx_bibliography", "ltx_ERROR", "doc-bibliography"}
+BESIDE = {"complementary", "navigation", "banner", "contentinfo", "search"}  # the role of a part that is what the tags aside, nav, header and footer are: PubMed Central has its disclaimer so
 LINKED, FEW = 0.6, 25  # a block of fewer words, more of whose letters are links to other pages, is a menu (Kohlschuetter and others, 2010)
 # Content that is never part of a page's text.
 _SKIP = {"script", "style", "noscript", "template", "svg", "head", "nav", "header", "footer", "aside", "form", "button", "select",
@@ -69,7 +70,7 @@ class _Parser(HTMLParser):
         if self._away:
             self._away += tag == self._of
             return
-        if APART & {*a.get("class", "").split(), a.get("role", "")} and tag not in _EMPTY:
+        if APART & {*a.get("class", "").split(), a.get("role", "")} and tag not in _EMPTY or a.get("role") in BESIDE and tag in ("div", "section"):
             self._away, self._of = 1, tag
             self.parts.append(GAP)
             return

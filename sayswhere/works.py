@@ -55,6 +55,7 @@ TEI = {"head": "title", "ref": "xref", "listbibl": "ref-list", "figure": "fig", 
 PAPER_SKIP = {"xref", "table-wrap", "fig", "table", "ref-list", "supplementary-material", "disp-formula", "inline-formula", "tex-math", "label",
              "object-id", "journal-meta", "contrib-group", "aff", "author-notes", "history", "permissions", "funding-group", "back",
              "fn-group", "ack", "glossary", "app-group"}
+INSIDE = "\ue003"  # stands, until a paper is cut into paragraphs, where one that is inside another begins and where it ends
 WORD = re.compile(r"\w+")
 PART = re.compile(r"^(?:chapter|section|part|kapitel|chapitre|\u0433\u043b\u0430\u0432\u0430)\s+[\dIVXLC]+\W+(?=\w)", re.I)  # "Chapter 7. Proof complexity", as Crossref has the titles of chapters
 GROUP = re.compile(r"\b(?:collaborat|consorti|investigators\b|group\b|team\b)", re.IGNORECASE)
@@ -167,7 +168,8 @@ def formula(element) -> str:
 def paper_text(xml: bytes) -> tuple[str, str]:
     """The title and the paragraphs of a paper in JATS, the format of PubMed Central, or in TEI, which GROBID makes of a PDF: the
     abstract and the body, without the numbers of references, tables, figures and long formulas, a gap where each of them
-    stood, and without the reviews and the letters that are printed with it."""
+    stood, and without the reviews and the letters that are printed with it. Headings and paragraphs inside a paragraph, those of
+    a box or a list, stand apart from it."""
     root = parsed_xml(xml)
     tei = next((element for element in root.iter() if name_of(element) == "tei"), None)
     root = root if tei is None else tei
@@ -197,7 +199,8 @@ def paper_text(xml: bytes) -> tuple[str, str]:
             elif "formula" in local(child) or local(child) == "math":
                 parts.append(formula(child))
             elif local(child) not in PAPER_SKIP or re.search(r"[^\W\d_]{2}", inside) or tei is not None and inside and not cites(child):  # "Table 2", "Smith et al." are words
-                parts.append((inside or text_of(child)) + REF * cites(child))
+                said = (inside or text_of(child)) + REF * cites(child)
+                parts.append(INSIDE + said + INSIDE if local(child) in ("p", "title") else said)
             else:
                 parts.append(REF if cites(child) else GAP)
             parts.append(" " * (tei is not None and local(child) == "s") + (child.tail or ""))  # GROBID marks the sentences, and leaves out the space between them
@@ -208,10 +211,9 @@ def paper_text(xml: bytes) -> tuple[str, str]:
             name = local(child)
             if name in PAPER_SKIP | OTHERS:
                 continue
-            if name in ("p", "title"):
-                line = tidied(" ".join(text_of(child).split())).strip(" " + GAP).lstrip(REF + " ")
-                if line:
-                    out.append(line)
+            if name in ("p", "title"):  # a box or a list inside it has paragraphs of its own
+                lines = [tidied(" ".join(part.split())).strip(" " + GAP).lstrip(REF + " ") for part in text_of(child).split(INSIDE)]
+                out += filter(None, lines)
             else:
                 paragraphs(child, out)
 
@@ -396,9 +398,10 @@ class Works:
 
     # ---- what a work is ---------------------------------------------------------------------------------------------
 
-    def wake(self) -> None:
-        """The person wants another try: a service that failed is asked again at once."""
-        self.spent = 0.0
+    def wake(self, spent: bool = True) -> None:
+        """Another try: a service that failed is asked again at once; and with `spent`, when the person wants it, also the one whose
+        free allowance is used up."""
+        self.spent = 0.0 if spent else self.spent
         for one in (self.at_crossref, self.searches, self.at_doi, self.at_europepmc, self.at_arxiv, self.at_openalex, self.at_content):
             one.failed = 0
 

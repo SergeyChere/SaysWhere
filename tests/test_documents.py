@@ -305,6 +305,23 @@ class PdfTests(unittest.TestCase):
         self.assertEqual([(reading.text[a:b], n) for a, b, n in reading.marks], [("[1]", 0), ("[3]", 2)])
         self.assertIn("23 patients", reading.text[:reading.end])
 
+    def test_a_paragraph_in_small_type(self):
+        """An abstract is often set smaller than the text. A line of it that happens to begin with a number begins no footnote; a
+        footnote below others of its size does, after one that goes on from the page before as well."""
+        abstract = ["We count all of the birds of a town from a single roof. On a clear day in spring this takes 12 minutes, about",
+                    "6 seconds for every bird, against an hour and a half for the long walk that was the only way known before.",
+                    "All these counts agree with those that others have made in the same month and in the same town, in about",
+                    "7 of ten within one bird"]
+        text = ["The number of birds was known only for the spring, and the first counts took months."] * 6
+        reading = documents.read("m.pdf", make_pdf([[(72, 720, 16.0, "Counting birds"), *column(abstract, 72, 300, 9, 11)], column(text, 72, 720, 11, 14)]))
+        self.assertEqual([label for _, _, label, _ in reading.notes], [])
+        self.assertIn("this takes 12 minutes, about 6 seconds for every bird, against an hour", reading.text)
+        self.assertIn("in the same town, in about 7 of ten within one bird", reading.text)  # the last line of the page
+        for foot, want in ((["*Corresponding author", "^{1} https://x.org/birds", "^{2} Ibid., p. 15."], ["*", "1", "2"]), (["# Both have counted", "^{1} https://x.org/birds", "^{2} Ibid., p. 15."], ["1", "2"]),
+                           (["and of the towns nearby. Birds 2001;5:1-9.", "3 Doe J. Birds and the first year. Birds 2001;5:1-9.", "4 Ibid., p. 15."], ["3", "4"])):
+            reading = documents.read("m.pdf", make_pdf([column(text, 72, 720, 11, 14) + column(foot, 72, 100, 8, 10)]))
+            self.assertEqual([label for _, _, label, _ in reading.notes], want, foot)
+
     def test_links(self):
         """Where a link of the file stands in the text, and where it leads."""
         pages = [column(["Aspirin lowers the risk of stroke [1], and bleeding is", "described on this page."], 54, 700), TWO_ENTRIES]
@@ -433,6 +450,15 @@ class JoinedTests(unittest.TestCase):
                                        "in the long-term view and in the long-term plan. The nonlinear case, or nonlinear as some say, is the last.")
         self.assertEqual(len(reading.at), len(reading.text))
         self.assertEqual([len(reading.rectangles(reading.text.index(word), reading.text.index(word) + len(word))) for word in ("NP-complete", "example", "well-known")], [2, 2, 1])
+
+    def test_a_hyphen_in_a_longer_word(self):
+        """Beside another hyphen it is the word's own, unless the document writes the two parts as one elsewhere."""
+        lines = ["The method is an individual-", "participant-data analysis of trials, step-by-", "step, for a town whose evi-", "dence-based rules say so. There is evidence, and the popu-", "lation knows of it. Break-", "fast is at eight."]
+        reading = documents.read("a.pdf", make_pdf([column(lines, 54, 730)]))
+        self.assertEqual(reading.text, "The method is an individual-participant-data analysis of trials, step-by-step, for a town whose evidence-based rules say so. There is evidence, and the "
+                                       "population knows of it. Breakfast is at eight.")
+        self.assertEqual(len(reading.at), len(reading.text))
+        self.assertEqual(documents.settled(f"Break{documents.MAYBE}fast", [0] * 10, Counter(), Counter())[0], "Breakfast")  # at the beginning of a paragraph
 
 
 class OtherTests(unittest.TestCase):

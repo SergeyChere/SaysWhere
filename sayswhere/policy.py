@@ -11,17 +11,39 @@ from __future__ import annotations
 
 import json
 import re
-import urllib.robotparser
 from dataclasses import dataclass, field
+from urllib.parse import quote, urlsplit
 
 AGENT = "sayswhere"
+
+
+@dataclass
+class Robots:
+    """A robots.txt as RFC 9309 reads it: the groups that name a program are one, or those for everybody if none does; of the rules
+    that fit an address the longest decides, and the one that allows where two are as long. (Python's own reader does so in its
+    newest versions alone: before, it took the first rule that fits, and "*" inside one for a star.)"""
+
+    groups: list[tuple[set[str], list[tuple[str, bool]], list[float]]] = field(default_factory=list)  # (programs, (path, whether it is allowed), pauses)
+
+    def _of(self, agent: str) -> list[tuple]:
+        return [group for group in self.groups if agent.lower() in group[0]] or [group for group in self.groups if "*" in group[0]]
+
+    def can_fetch(self, agent: str, url: str) -> bool:
+        parts = urlsplit(url)
+        path = _spelt((parts.path or "/") + ("?" + parts.query if parts.query else ""))
+        fit = [(len(pattern), allowed) for _, rules, _ in self._of(agent) for pattern, allowed in rules if _location_matches(pattern, path)]
+        return path == "/robots.txt" or not fit or max(fit)[1]
+
+    def crawl_delay(self, agent: str) -> float:
+        """The seconds between two pages that the site asks for."""
+        return max((pause for _, _, pauses in self._of(agent) for pause in pauses), default=0.0)
 
 
 @dataclass
 class Rules:
     """What one site allows, learnt once in a session."""
 
-    robots: urllib.robotparser.RobotFileParser | None  # None: nothing may be fetched
+    robots: Robots | None  # None: nothing may be fetched
     crawl_delay: float = 0.0
     tdm: list[tuple[str, int]] = field(default_factory=list)  # (location pattern, reservation)
     robots_note: str = ""
@@ -35,18 +57,29 @@ class Rules:
         return max(fit)[2] if fit else None
 
 
-def robots_from(status: int | None, body: bytes) -> tuple[urllib.robotparser.RobotFileParser | None, float, str]:
+def robots_from(status: int | None, body: bytes) -> tuple[Robots | None, float, str]:
     """The rules, from the answer to /robots.txt: its HTTP status (None when it could not be reached) and body."""
     if status is None or status >= 500:
         return None, 0.0, "robots.txt unreachable: nothing may be fetched"
-    parser = urllib.robotparser.RobotFileParser()
     if status >= 400:  # there is none, and everything may be fetched; or it is forbidden, and so is everything
-        parser.disallow_all = status in (401, 403)
-        parser.allow_all = not parser.disallow_all
-        return parser, 0.0, f"robots.txt answered {status}"
-    parser.parse(body.decode("utf-8", "replace").splitlines())
-    delay = parser.crawl_delay(AGENT)
-    return parser, float(delay or 0.0), "robots.txt read"
+        return Robots([({"*"}, [("/", False)], [])] if status in (401, 403) else []), 0.0, f"robots.txt answered {status}"
+    robots, named = Robots(), False  # and whether the line before named a program: several may, before their rules
+    for line in body.decode("utf-8-sig", "replace").splitlines():
+        name, _, value = (part.strip() for part in line.split("#", 1)[0].partition(":"))
+        name = name.lower()
+        if name == "user-agent":
+            if not named:
+                robots.groups.append((set(), [], []))
+            robots.groups[-1][0].update(re.findall(r"^(?:\*|[a-z_-]+)", value.lower()))
+            named = True
+        elif name in ("allow", "disallow", "crawl-delay") and robots.groups:
+            _, rules, pauses = robots.groups[-1]
+            if name == "crawl-delay":
+                pauses += [float(value)] if re.fullmatch(r"\d{1,6}(?:\.\d+)?", value) else []
+            elif value:  # "Disallow:" forbids nothing
+                rules.append((_spelt(value), name == "allow"))
+            named = False
+    return robots, robots.crawl_delay(AGENT), "robots.txt read"
 
 
 def tdm_from(status: int | None, body: bytes) -> list[tuple[str, int]]:
@@ -60,7 +93,23 @@ def tdm_from(status: int | None, body: bytes) -> list[tuple[str, int]]:
             if isinstance(item, dict) and isinstance(item.get("location"), str) and item.get("tdm-reservation") in (0, 1, "0", "1")]
 
 
+def _spelt(path: str) -> str:
+    """A path in one spelling: a letter is itself, and what is no letter of ASCII is written with "%"."""
+    path = quote(path, safe="!#$%&'()*+,/:;=?@[]~")
+    return re.sub(r"%[0-9A-Fa-f]{2}", lambda m: said if re.fullmatch(r"[A-Za-z0-9._~-]", said := chr(int(m.group()[1:], 16))) else m.group().upper(), path)
+
+
 def _location_matches(pattern: str, path: str) -> bool:
     """"*" matches any characters, a final "$" ends the match; otherwise a location matches the start of a path."""
-    regex = re.escape(pattern.removesuffix("$")).replace(r"\*", ".*") + ("$" if pattern.endswith("$") else "")
-    return re.match(regex, path) is not None
+    first, *others = pattern.removesuffix("$").split("*")
+    if not path.startswith(first):
+        return False
+    at, last = len(first), others.pop() if pattern.endswith("$") and others else None
+    for piece in others:
+        at = path.find(piece, at)
+        if at < 0:
+            return False
+        at += len(piece)
+    if last is not None:
+        return path.endswith(last) and at + len(last) <= len(path)
+    return not pattern.endswith("$") or at == len(path)

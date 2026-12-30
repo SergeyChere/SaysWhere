@@ -50,6 +50,7 @@ POLICY = ("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inl
 class Server(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = os.name != "nt"  # on Windows it would let two windows share a port
+    request_queue_size = 128  # requests that wait while it is busy: Windows refuses what finds no room, and the page would take SaysWhere for stopped
 
     def __init__(self, address: tuple, handler: type):
         super().__init__(address, handler)
