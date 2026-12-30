@@ -105,7 +105,8 @@ def old_references(most: int, of_mathematics: int) -> list[dict]:
 
 OUT.mkdir(parents=True, exist_ok=True)
 old = json.loads((Path(__file__).parent / "old.json").read_text())  # drawn by old_references(400, 100)
-chosen += [one["said"] for one in old]
+first = lambda text: int(invented.mark(text)[:2], 16) < 128  # noqa: E731
+chosen = [one["said"] for one in old if first(one["said"])] + chosen + [one["said"] for one in old if not first(one["said"])]
 for name, most in (("gesis", None), ("chatgpt", None), ("neurips", None), ("citeaudit", None), ("changed", 200)):
     try:
         rows = [text for text, _ in invented.references(name, FOLDER)[:most]]
@@ -151,16 +152,19 @@ def saving() -> None:
         save()
 
 
-threading.Thread(target=saving, daemon=True).start()
+def once_more() -> None:
+    """What a service did not answer is asked again after five minutes, beside all the rest."""
+    while not over():
+        time.sleep(300)
+        again, later[:] = list(later), []
+        for text in again:
+            look(text)
+
+
+for work_of in (saving, once_more, once_more):
+    threading.Thread(target=work_of, daemon=True).start()
 with ThreadPoolExecutor(24) as pool:
     list(pool.map(look, chosen))
-for wait in (30, 60, 120, 300, *[600] * 30):
-    if not later or over():
-        break
-    print(len(later), "once more", flush=True)
-    time.sleep(wait)
-    works.wake()
-    again, later[:] = list(later), []
-    with ThreadPoolExecutor(6) as pool:
-        list(pool.map(look, again))
+while later and not over():
+    time.sleep(60)
 save(ended=True)

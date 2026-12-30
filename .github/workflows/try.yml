@@ -17,6 +17,7 @@ jobs:
       - run: | # what was answered before is not asked again
           git fetch origin refs/bench/dev && git show FETCH_HEAD:answers.jsonl.xz > /tmp/before.xz
           git fetch origin refs/bench/sets && git show FETCH_HEAD:answers.jsonl.xz >> /tmp/before.xz
-      - run: python try/record.py /tmp/answers refs/bench/rest /tmp/before.xz # kept beside the branches, where nobody's git pull fetches it
+          git fetch origin refs/bench/rest && git show FETCH_HEAD:answers.jsonl.xz >> /tmp/before.xz
+      - run: python try/record.py /tmp/answers refs/bench/more /tmp/before.xz # kept beside the branches, where nobody's git pull fetches it
         env:
           PUSH: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
