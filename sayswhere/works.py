@@ -35,7 +35,7 @@ import zlib
 from urllib.parse import quote, unquote, urlencode
 from xml.sax.saxutils import escape
 
-from .compare import SAME, closest, compare, differs, heavy, is_misspelt, same_hands, same_signers, same_year
+from .compare import SAME, closest, compare, differs, elsewhere, heavy, is_misspelt, same_hands, same_signers, same_year
 from .documents import raised
 from .entries import families, is_bare, is_paper, journal_in, never_listed, place_in, signer, signers, spelt_out, title_at, title_in, whole, year_in
 from .fetch import Gate, agent
@@ -316,7 +316,7 @@ def of_pmc(item: dict) -> dict:
     ids = {key: str(item[key]).lower() if key == "doi" else str(item[key]) for key in ("doi", "pmid", "pmcid") if item.get(key)}
     return {"title": " ".join(html.unescape(re.sub(r"<[^>]+>", "", str(item.get("title") or ""))).split()), "author": people[0].split(",")[0] if people else "", "people": people,
             "year": int(item["pubYear"]) if str(item.get("pubYear") or "").isdecimal() else None, "kind": "preprint" if item.get("source") == "PPR" else "", "ids": ids,
-            "volume": str(item.get("journalVolume") or ""), "pages": str(item.get("pageInfo") or "")}
+            "journal": str(item.get("journalTitle") or ""), "volume": str(item.get("journalVolume") or ""), "pages": str(item.get("pageInfo") or "")}
 
 
 def of_openlibrary(item: dict) -> dict:
@@ -571,11 +571,12 @@ class Works:
         title, best, near, asked = entry if titled else title_in(entry), None, [], []
 
         def weigh(one: dict, at: str, of_many: bool = False) -> None:
-            """Whether a record is the work, and the best of those that are, or only near it. `of_many`: one of a great number, so that one
+            """Whether a record is the work, and the best of those that are: the one that stands where the reference says, then one that was
+            printed elsewhere, for of a preprint nothing is known; or whether it is only near. `of_many`: one of a great number, so that one
             with a common name and with words that stand somewhere in the reference may be there by chance."""
             nonlocal best
             if is_it(one, entry, titled) and (not of_many or is_its_title(one["title"], entry)):
-                best = min(filter(None, (best, {**one, "by": "title"})), key=lambda one: (heavy(one["differs"]), differs(one["differs"])))
+                best = min(filter(None, (best, {**one, "by": "title"})), key=lambda one: (heavy(one["differs"]), 2 if (there := elsewhere(one, entry)) is None else bool(there), differs(one["differs"])))
             elif not titled:
                 near.append((nearness(one, entry), -len(near), {**one, "at": at}))
 

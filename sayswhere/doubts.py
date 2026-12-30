@@ -3,7 +3,8 @@
 """What the person is told of a reference itself, whatever phrase cites it:
 
     wrong_with(item, entry)    # what is wrong with it: it was retracted, its number leads to another work, nobody has such a paper
-    slips(item, entry)         # what it says a little otherwise than the work: a name, a word of the title, the year
+    slips(item, entry)         # what it says a little otherwise than the work: a name, a word of the title, the year, the journal
+    mixed_up(item, entry, ..)  # with which other reference of the list it may be mixed up
     unfound(item, entry)       # why it was not found, where that speaks against nothing
     unanswered(item)           # which service did not answer, so that not all of this is known yet
 
@@ -13,8 +14,8 @@ told of, and how often a real one."""
 
 from __future__ import annotations
 
-from .compare import heavy, same_hands
-from .entries import SITES, is_bare, is_paper, never_listed, seldom_listed, unfinished
+from .compare import HOW, fits, heavy, may_be_one, people_of, same_hands
+from .entries import SITES, is_bare, is_paper, journal_in, never_listed, place_in, seldom_listed, unfinished, whole
 
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
 CARE = "So the services say that know papers. Of 100 right references 4 or so stand here all the same: look before you write it."  # tests/invented.py measures them
@@ -144,7 +145,25 @@ def slips(item: dict, entry: str) -> list[str]:
         out.append(f"{told['missing']} of its authors are not named")
     if told.get("year"):
         out.append(f"it is of {told['year']}")
+    if told.get("place"):
+        out.append("the services have it in {}, not in {}".format(*told["place"]))  # a paper may have been printed twice
     return out
+
+
+def mixed_up(item: dict, entry: str, others: list[tuple[str, dict, str]]) -> str:
+    """Whether what a reference has otherwise than its work is that of another one in the same list: the people, two of them at least, the
+    journal, the volume and the page, or the work to which its number leads. `others`: what each is called, what is known of it, its words."""
+    told = item.get("differs") or twin(item)
+    strange = people_of({"people": strangers(told)})
+    for called, its, words in others:
+        people = people_of(its if its.get("people") else its.get("near") or {})  # of a work that is only near no more than three are known
+        if sum(any(fits(one, other) in HOW[2:] for other in people) for one in strange) >= max(2, min(len(strange), len(people))):
+            return f"it may be mixed up with {called}: the people whom it names are the authors of that one"
+        if told.get("place") and place_in(words) == place_in(entry) and may_be_one(journal_in(words)[0], told["place"][1]):
+            return f"it may be mixed up with {called}, which says the same of where it was printed"
+        if item.get("other") and item.get("title") and whole(item["title"], words):
+            return f"it may be mixed up with {called}, which has the title of that work"
+    return ""
 
 
 def unfound(item: dict, entry: str) -> str:

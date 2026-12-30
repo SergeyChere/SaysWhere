@@ -6,7 +6,7 @@ hand; each reference in one of these at most, and in words that say who was aske
 import unittest
 
 from sayswhere.compare import compare
-from sayswhere.doubts import near, offered, signed, slips, unfound, wrong_with
+from sayswhere.doubts import mixed_up, near, offered, signed, slips, unfound, wrong_with
 
 BOATS = {"title": "Paper boats that cross a lake by themselves", "people": ["Lindqvist, Mira", "Brandt, Yuki", "Fernsby, Otto", "Quist, Pilar", "Ostrom, Ravi"], "year": 2021}
 PEOPLE, SAID = "Lindqvist M, Brandt Y, Fernsby O, Quist P, Ostrom R.", "Paper boats that cross a lake by themselves."
@@ -44,6 +44,20 @@ class DoubtsTests(unittest.TestCase):
                              (f"{PEOPLE} {SAID.replace('Paper boats', 'Boats')} J Ponds 2021;3:4-9.", "its title has \u201cPaper\u201d as well"), (f"Lindqvist M, Brandt Y. {SAID} J Ponds 2021;3:4-9.", "3 of its authors are not named"),
                              (f"{PEOPLE} {SAID} J Ponds 2016;3:4-9.", "it is of 2021"), (f"Lindqvst M, Brand Y, Fernsby O, Quist P, Ostrom R. {SAID} J Ponds 2021;3:4-9.", "Lindqvst M, Brand Y are spelt otherwise there")):
             self.assertEqual(self.found(entry), ([], [small], ""), entry)
+        elsewhere = {**BOATS, "journal": "Annals of Kites | Ann Kites", "volume": "12", "pages": "120-31"}
+        self.assertEqual(self.found(f"{PEOPLE} {SAID} J Ponds 2021;3:4-9.", elsewhere), ([], ["the services have it in Annals of Kites 12:120-31, not in J Ponds"], ""))
+
+    def test_two_that_are_mixed_up(self):
+        """What one reference has otherwise than its work stands in another one of the list: the people, the place, or the title of the work
+        to which its number leads. One person proves nothing, for people write more than one paper, nor does another first name."""
+        kites = {"title": "How paper kites are steered by children", "people": ["Berg, Anton", "Zhou, Wei"], "year": 2021, "journal": "Annals of Kites | Ann Kites", "volume": "12", "pages": "120-31"}
+        boats, written = {**BOATS, "journal": "Journal of Ponds | J Ponds", "volume": "3", "pages": "4-9"}, "Berg A, Zhou W. How paper kites are steered by children. Ann Kites 2021;12:120-31."
+        others = [("[5]", {"people": ["Fox, Ida"]}, "Fox I. Moss. Oslo Press; 1961."), ("[6]", {"people": kites["people"], "title": kites["title"]}, written)]
+        found = lambda entry, **more: mixed_up({"title": BOATS["title"], "people": BOATS["people"], "differs": compare(boats, entry), **more}, entry, others)  # noqa: E731
+        for entry, said in ((f"Berg A, Zhou W. {SAID} J Ponds 2021;3:4-9.", "the people whom it names are the authors of that one"), (f"{PEOPLE} {SAID} Ann Kites 2021;12:120-31.", None),
+                            (f"{PEOPLE} {SAID} J Ponds 2021;3:4-9.", ""), (f"{PEOPLE[:-1]}, Berg A. {SAID} J Ponds 2021;3:4-9.", ""), (f"Berg H, Zhou W. {SAID} J Ponds 2021;3:4-9.", ""), (f"{PEOPLE} {SAID} Kites Today 2021;7:1-3.", "")):
+            self.assertEqual(found(entry), f"it may be mixed up with [6]: {said}" if said else "it may be mixed up with [6], which says the same of where it was printed" if said is None else "", entry)
+        self.assertEqual(found(f"{PEOPLE} {SAID} doi:10.1000/kites", title=kites["title"], other=True, differs={}), "it may be mixed up with [6], which has the title of that work")
 
     def test_what_nobody_has(self):
         """A paper that no service has is told; a book, a report or a page may well be nowhere. So may an old paper, or one of a

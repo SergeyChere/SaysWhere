@@ -83,14 +83,16 @@ DOI, an address, a title, or a file. "Report" is your own answers, ready to prin
   are none of the authors. Nobody has the paper: neither Crossref nor arXiv, Europe PMC, Open Library, or OpenAlex if you have a
   key. If they have the other papers of its journal and year, SaysWhere looks through them, and says how many there are and what
   stands on the page that the entry gives.
-- **A little otherwise than the work itself.** One name, a word of the title, the year.
+- **A little otherwise than the work itself.** One name, a word of the title, the year, or the journal: then it says in which
+  one the services have the work.
 - **Not found.** That says nothing against a book, a report, a web page, a paper in another language than English, or one of a
   journal and a year of which they have nothing: many are nowhere. Google Scholar is one click away.
 
 What nobody has as it is written is looked for a second time, with more patience: by the title alone, by the people and the year,
 and among all that the journal printed in that year. So a paper turns up whose title and names are misspelt, and often one whose
 title is told in other words. SaysWhere does not take it by itself, for a language model likes to mix several real papers into one
-that never was. It says "Perhaps this one is meant", shows up to three, and you take one of them or none.
+that never was. It says "Perhaps this one is meant", shows up to three, and you take one of them or none. And if the people, the
+journal and pages, or the DOI of an entry are those of another one in the list, it says with which one it may be mixed up.
 
 A reference that a language model has made up is mostly told in the first two of these. SaysWhere never says that one is made up: it
 says who was asked and what the answer was, and you look. When a service does not answer, it says so and asks again.

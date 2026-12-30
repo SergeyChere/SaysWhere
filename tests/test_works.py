@@ -285,6 +285,21 @@ class WorksTests(unittest.TestCase):
         self.assertEqual((near["found"], near["link"]), (True, "https://openlibrary.org/works/OL5W"))
         self.assertFalse(self.resolved("Quist P. The gardener's almanac of moss. Oslo: Moss; 1961.")["found"])
 
+    def test_a_paper_in_another_journal(self):
+        """The title, the people and the year are right, and the journal, the volume and the pages are those of another paper. Of two prints
+        of one work that is taken which stands where the reference says."""
+        by = [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}]
+        entry = "Lindqvist M, Brandt Y. Glass boats on a frozen pond in winter. {}.".format
+        self.services.known["10.1000/boats"] = {**record("Glass boats on a frozen pond in winter", "", 2021, "Journal of Ponds", "J Ponds", "5", "1-9"), "author": by}
+        for place, told in (("J Ponds 2021;5:1-9", None), ("Annals of Kites 2021;12:120-31", ["Journal of Ponds 5:1-9", "Annals of Kites"]), ("Annals of Kites 2021;5:120-31", None), ("Pond Studies 2021;12:120-31", None),
+                            ("Annals of Kites 2021", None), ("arXiv preprint, 2021", None)):  # it may be the short name, and what gives no volume may be no journal
+            work = self.resolved(entry(place))
+            self.assertEqual((work["ids"], work["differs"].get("place")), ({"doi": "10.1000/boats"}, told), place)
+        self.services.known["10.1000/again"] = {**record("Glass boats on a frozen pond in winter", "", 2021, "Annals of Kites", "Ann Kites", "12", "120-31"), "author": by}
+        self.services.known["10.1000/afirst"] = {**record("Glass boats on a frozen pond in winter", "", 2020, "", "", "", ""), "type": "posted-content", "author": by}  # and a preprint
+        for place, number in (("Ann Kites 2021;12:120-31", "10.1000/again"), ("J Ponds 2021;5:1-9", "10.1000/boats"), ("Reeds 2021;7:30-1", "10.1000/boats")):
+            self.assertEqual(self.resolved(entry(place))["ids"], {"doi": number})
+
     def test_a_title_in_other_words(self):
         """No word of it is right, but the people and the year are: what they have published then is offered, the likeliest first, and
         called what it is. Of one person, or of a few with their initials, other works say little, unless the journal is the same."""

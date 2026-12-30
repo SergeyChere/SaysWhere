@@ -35,11 +35,11 @@ from pathlib import Path
 from urllib.parse import quote
 
 from . import citations, documents, home
-from .doubts import CARE, near, offered, slips, unanswered, unfound, wrong_with
+from .doubts import CARE, mixed_up, near, offered, slips, unanswered, unfound, wrong_with
 from .entries import title_in
 from .fetch import Web
 from .reader import AGAIN, CUT, LIKELY, MOST, PLACES, TOMORROW, Reader, find, from_file, is_it, jump, pages_named, places
-from .sentences import GAP, keys, language, plainly, scores
+from .sentences import GAP, keys, language, plainly, scores, short
 from .works import Works, identifiers, link_of, words
 
 CONFIRMS, DENIES, NOWHERE = ANSWERS = ("confirms", "does not confirm", "place not found")
@@ -365,9 +365,9 @@ class Document:
             version = self.version
         sources = {}
         for key in self.sources:
-            item, entry = self.item(key), self.entry(key)
+            item, entry, (wrong, small) = self.item(key), self.entry(key), self.doubts(key)
             sources[key] = {"state": item["state"], **{name: item.get(name, "") for name in ("outcome", "part", "query")}, "called": self.called(key),
-                            "wrong": wrong_with(item, entry), "slips": slips(item, entry), "unfound": unfound(item, entry), "near": near(item), "unreached": unanswered(item)}
+                            "wrong": wrong, "slips": small, "unfound": unfound(item, entry), "near": near(item), "unreached": unanswered(item)}
         entries = [sources[key]["state"] for key in dict.fromkeys(self.entries)]
         texts = Counter(sources[key]["part"] or "no text" for key in dict.fromkeys(self.entries) if sources[key]["state"] == "done")
         run = self.measured()
@@ -378,6 +378,16 @@ class Document:
     def entry(self, key: str) -> str:
         """The words of a reference: what the person has said that it is, else what the manuscript has."""
         return self.mine["works"].get(key, self.sources[key]).get("text", "")
+
+    def doubts(self, key: str) -> tuple[list[str], list[str]]:
+        """What is wrong with a reference, and what it has a little otherwise; and with which other one of the list it may be mixed up."""
+        item, entry = self.item(key), self.entry(key)
+        wrong, small = wrong_with(item, entry), slips(item, entry)
+        if wrong or small:
+            others = [(f"[{one['label']}]" if one.get("label") else f"\u201c{short(one['text'], 80)}\u201d", self.item(other), self.entry(other)) for other, one in self.sources.items() if other != key]
+            said = mixed_up(item, entry, others)
+            (wrong or small).extend([said[0].upper() + said[1:] if wrong else said] if said else [])
+        return wrong, small
 
     def called(self, key: str) -> str:
         """The title of a work whose entry does not give it, or what the person has typed in its place, a DOI, say: it may be mistyped.
@@ -402,9 +412,9 @@ class Document:
             link = f"/api/documents/{self.id}/files/{key}/{quote(self.given[key]['file'], safe='')}"
         if self._alone(check):
             return {**out, "link": link, "state": item["state"], "alone": True}
-        entry = self.entry(key)
+        entry, (wrong, small) = self.entry(key), self.doubts(key)
         out.update({k: item[k] for k in TOLD if k in item}, link=link, called=self.called(key), unreached=unanswered(item),
-                   wrong=wrong_with(item, entry), slips=slips(item, entry), unfound=unfound(item, entry), words=title_in(entry) if item.get("outcome") == "not-found" else "",
+                   wrong=wrong, slips=small, unfound=unfound(item, entry), words=title_in(entry) if item.get("outcome") == "not-found" else "",
                    near=[{**one, "link": link_of(identifiers(one["take"]))} for one in offered(item)])
         if item.get("sentences") and not self.mute[i]:
             page = next((one["page"] for one in self.checks(i) if one["source"] == key), "")

@@ -85,7 +85,8 @@ places what comes of it:
 
 - something is wrong (`doubts.wrong_with`): the work was retracted; its number leads to another work or nowhere; the entry names
   people who are none of its authors, two or more, or a third of those named; or nobody has a work that the entry says is a paper;
-- a little is otherwise (`doubts.slips`): one name, a word of the title, the year, authors left out;
+- a little is otherwise (`doubts.slips`): one name, a word of the title, the year, authors left out, or the journal, if neither its
+  name nor the volume nor the first page is that of the work (`compare.elsewhere`);
 - it is to be looked up by hand (`doubts.unfound`): a book, a report, a page of the web or a paper in another language than English
   that nobody has, which is no reproach.
 
@@ -96,6 +97,9 @@ short names of the journals of medicine (`works.Works.has_journal`). The paper i
 have found its title, and if it is not there, what stands on the page that the entry gives is told.
 If the journal is known, and that year is not, the paper is to be looked up by hand. If the journal is not known, the year decides:
 before 2010 many a paper was not registered anywhere (`entries.seldom_listed`).
+
+Whoever writes a list by hand may mix up two of its entries. So what one has otherwise than its work, the people, the journal and
+the pages, or the work to which its number leads, is looked for in all the others (`doubts.mixed_up`): no service is asked for that.
 
 None of these says that a reference was made up. `tests/invented.py` measures how often one that was is told of, and how often a
 right one.

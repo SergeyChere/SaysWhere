@@ -17,7 +17,7 @@ from __future__ import annotations
 import difflib
 import re
 
-from .entries import NUMBERS, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, person, spelt_out, title_at, title_in, whole
+from .entries import NUMBERS, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, journal_in, person, place_in, spelt_out, title_at, title_in, whole
 from .sentences import plainly
 
 BEFORE = re.compile(r"[.?!;:,)\d\u201c\u201d\"\u00ab\u00bb]")  # what stands between two words of a reference where a title begins,
@@ -27,6 +27,8 @@ JOINING = frozenset("a an the and of for in on to with by from at via using thro
 LIKE = 0.8  # how alike two spellings of one word are at least, or two names (difflib)
 SAME, NEAR = 0.92, 0.6  # of the words of two titles, this share is common to them: the same title, and one like it
 SLIPS = 1 / 12  # of the letters of a title, so many at most are otherwise where it is misspelt: three of 36, and "lake" is no misspelt "river"
+GENERAL = frozenset("""journal j international int proceedings proc transactions trans annual conference conf review reviews rev letters lett research res science sciences sci advances
+adv annals ann bulletin bull american am european eur new""".split())  # words that say little of which journal it is
 WITHIN = re.compile(r"[,.;]\s*[Ii]n:?\s")
 NICKNAMES = {frozenset(pair.split("/")) for pair in """tom/thomas mike/michael jim/james bill/william will/william bob/robert rob/robert tony/anthony dick/richard
 rick/richard ted/edward ted/theodore jack/john hank/henry harry/henry larry/lawrence larry/laurence liz/elizabeth beth/elizabeth betty/elizabeth peggy/margaret
@@ -210,8 +212,9 @@ def fits(one: Person, other: Person) -> str:
 def compare(work: dict, entry: str) -> dict:
     """What a reference says otherwise than the record of a work: "title", the words that differ; "others", the people who are none of
     its authors, and "names", those with another first name; "spelt", the names that are spelt otherwise; "met", how many of those
-    named are its authors, and "of" how many; "missing", how many authors are not named, with nothing to say so; "year", the work's.
-    `work`: "title", "people" (its authors, "Family, First" or "First Family") and "year"."""
+    named are its authors, and "of" how many; "missing", how many authors are not named, with nothing to say so; "year", the work's;
+    "place", where it was printed, and where the reference says so.
+    `work`: "title", "people" (its authors, "Family, First" or "First Family") and "year"; "journal", "volume" and "pages" if they are known."""
     out: dict = {}
     at, place, differ, renamed = title_at(entry), whole(work["title"], entry), [], False
     if not place:
@@ -231,6 +234,8 @@ def compare(work: dict, entry: str) -> dict:
         out["title"] = differ
     if not same_year(work, entry):
         out["year"] = work["year"]
+    if other := elsewhere(work, entry):
+        out["place"] = other
     if WITHIN.search(entry, 0, place[0]):  # "B. Roe, in: A. Lee (Ed.), The book of boats": the book that holds the work
         return out
     people = people_of(work)
@@ -261,6 +266,32 @@ def compare(work: dict, entry: str) -> dict:
         if not more and len(people) > len(named) + 1 and len(people) <= 30:
             out["missing"] = len(people) - len(named)
     return {} if renamed and not (same_hands(out) and out["met"] > 1) else out  # of another title the people have to be the same
+
+
+def elsewhere(work: dict, entry: str) -> list[str] | None:
+    """Where a work was printed, and the journal that a reference names, if that is quite another place: another name, another volume and
+    another first page, unless that is 1; nothing if it is the same, and None if it cannot be told. A preprint is printed elsewhere later."""
+    (name, _), (volume, page) = journal_in(entry), place_in(entry)
+    names, its, pages = [one for one in (work.get("journal") or "").split(" | ") if one], work.get("volume") or "", work.get("pages") or ""
+    first, numbers = next(iter(re.findall(r"\d+", pages)), "").lstrip("0"), {one.lstrip("0") for one in re.findall(r"\d+", entry)}
+    if not (name and volume and page and names and (its or first)) or work.get("kind") == "preprint" or (name[0] < "\u0250") != (names[0][0] < "\u0250"):
+        return None
+    if its == volume or first == str(page) != "1" or {one for one in (its.lstrip("0"), first) if one} <= numbers or any(may_be_one(name, one) for one in names):
+        return []
+    return [f"{names[0]} {its}{':' if its and pages else ''}{pages}", name]
+
+
+def may_be_one(name: str, other: str) -> bool:
+    """Whether two names may be those of one journal: every word of the one begins a word of the other, "J Phys", or most of those that say
+    which it is; or the one is made of the first letters of the other, "PNAS"."""
+    short, long = sorted(([word for word in WORD.findall(plainly(one)) if word not in JOINING] for one in (name, other)), key=len)
+    begins = lambda one, another: one.startswith(another) or another.startswith(one)  # noqa: E731
+    at = 0
+    for word in long:
+        at += at < len(short) and begins(word, short[at])
+    telling = [[word for word in one if word not in GENERAL and len(word) > 2] for one in (short, long)]
+    met = sum(any(begins(one, another) for another in telling[1]) for one in telling[0])
+    return at == len(short) or "".join(word[0] for word in long) in short or met > 0.5 * min(map(len, telling))
 
 
 def same_signers(work: dict, named: list[Person]) -> float:
@@ -306,4 +337,4 @@ def same_hands(told: dict) -> bool:
 
 
 def differs(told: dict) -> bool:
-    return any(told.get(what) for what in ("title", "others", "names", "spelt", "missing", "year"))
+    return any(told.get(what) for what in ("title", "others", "names", "spelt", "missing", "year", "place"))
