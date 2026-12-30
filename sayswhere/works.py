@@ -57,7 +57,8 @@ MAX_ANSWER = 20_000_000  # bytes of one answer of a service
 WORD = re.compile(r"\w+")
 PRINT = re.compile(r"\s*[\[(][^()\[\]]*\b(?:editions?|ed|vol(?:ume)?|abstract|reprint|paperback|hardcover|revised|translated)\b[^()\[\]]*[\])]\s*$|\s+/\s+(?!\d)[^/]{3,80}$", re.I)  # "(Revised 2nd Edition)", "(Student Abstract)", "Boats / by Ann Roe"; not "of spin 1 / 2 particles"
 PART = re.compile(r"^(?:(?:chapter|section|part|kapitel|chapitre|\u0433\u043b\u0430\u0432\u0430)\s+[\dIVXLC]+\W+|\d{1,2}\.\s+)(?=\w)", re.I)  # "Chapter 7. Proof complexity", "7. Proof complexity", as Crossref has the titles of chapters
-LEFT_OVER = re.compile(r"\\(?:math(?:cal|bb|rm|bf|it|sf|frak|scr|tt)|text(?:it|bf|rm|sf|tt)?|emph|sqrt|frac|left|right|operatorname|overline|underline|bar|hat|tilde|wide(?:hat|tilde)|bf|it|rm|(?:thin|med|thick|neg)space|q?quad)(?![a-zA-Z])|\\[,;:! ]|[${}]|&[a-zA-Z]{2,10};")  # of LaTeX, and names of HTML that nobody knows, "&thinspace;"
+IN_LATEX = "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi pi rho sigma tau upsilon phi chi psi omega log ln exp sin cos tan max min sup inf lim dim ker det deg mod gcd"  # words that a title may have
+LEFT_OVER = re.compile(rf"\\(?!(?:{IN_LATEX.replace(' ', '|')})(?![a-z]))[a-zA-Z]+|\\[,;:! ]|[${{}}]|&[a-zA-Z]{{2,10}};", re.I)  # of LaTeX, and names of HTML that nobody knows, "&thinspace;"
 INVITED = re.compile(r"^\W*invited (?:paper|talk)\W+(?=\w)", re.I)  # "Invited Paper: ", as Crossref has the titles of a conference
 ATOM = "{http://www.w3.org/2005/Atom}"
 GROUP = re.compile(r"\b(?:collaborat|consorti|investigators\b|group\b|team\b)", re.IGNORECASE)
@@ -160,7 +161,8 @@ def in_words(title: str) -> str:
     "&lt;title&gt;Ponds&lt;/title&gt;", "$\\mathcal{O}$-boats"."""
     while (plain := html.unescape(title)) != title:
         title = plain
-    title = re.sub(r"</?(?:\w+:)?su[bp]\b[^<>]*>", "", title).replace("\\infty", "\u221e")
+    title = re.sub(r"</?(?:\w+:)?su[bp]\b[^<>]*>", "", title).replace("\\infty", "\u221e").replace("\\var", "\\")
+    title = re.sub(r"(?<=\w)[_^]\{?(?=[\w\\])", "", title) if "\\" in title or "$" in title else title  # "u_t"
     return " ".join(LEFT_OVER.sub(" ", re.sub(r"</?[a-zA-Z][^<>]*>", " ", title)).split())
 
 

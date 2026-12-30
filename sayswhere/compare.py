@@ -17,7 +17,7 @@ from __future__ import annotations
 import difflib
 import re
 
-from .entries import LOST, NUMBERS, PARTICLES, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, is_paper, journal_in, person, place_in, spelt_out, title_at, title_in, whole, years_in
+from .entries import LOST, NUMBERS, PARTICLES, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, is_paper, journal_in, person, place_in, spelt_out, spread, title_at, title_in, whole, years_in
 from .sentences import plainly
 
 BEFORE = re.compile(r"[.?!;:,)\d\u201c\u201d\"\u00ab\u00bb]")  # what stands between two words of a reference where a title begins,
@@ -29,6 +29,7 @@ SAME, NEAR = 0.92, 0.6  # of the words of two titles, this share is common to th
 SLIPS = 1 / 12  # of the letters of a title, so many at most are otherwise where it is misspelt: three of 36, and "lake" is no misspelt "river"
 GENERAL = frozenset("""journal j international int proceedings proc transactions trans annual conference conf review reviews rev letters lett research res science sciences sci advances
 adv annals ann bulletin bull american am european eur new""".split())  # words that say little of which journal it is
+ROMAN_NUMBERS = {roman: str(n) for n, roman in enumerate("I II III IV V VI VII VIII IX X XI XII".split(), 1)}
 WITHIN = re.compile(r"[,.;]\s*[Ii]n:?\s")
 NICKNAMES = {frozenset(pair.split("/")) for pair in """tom/thomas mike/michael jim/james bill/william will/william bob/robert rob/robert tony/anthony dick/richard
 rick/richard ted/edward ted/theodore jack/john hank/henry harry/henry larry/lawrence larry/laurence liz/elizabeth beth/elizabeth betty/elizabeth peggy/margaret
@@ -85,6 +86,31 @@ def closest(title: str, entry: str) -> tuple[float, int, int, list[list[str]]]:
                 pairs.append([" ".join(want[a + i:a + j]), " ".join(piece[k:m])])
         best = max(best, (2 * same / (b - a + len(piece)), pairs), key=lambda one: one[0])
     return best[0], have[first][1], have[last][2], best[1]
+
+
+def words_apart(title: str, given: str) -> list[list[str]]:
+    """The words of a misspelt title that differ from those of the work; the whole of both where many do, or where they are cut otherwise."""
+    ours, theirs, out = WORD.findall(title), WORD.findall(given), []
+    for kind, i, j, k, m in difflib.SequenceMatcher(None, [*map(spelt_out, ours)], [*map(spelt_out, theirs)], autojunk=False).get_opcodes():
+        if kind != "equal" and not JOINING.issuperset(map(spelt_out, [*ours[i:j], *theirs[k:m]])):
+            out += [[one, other] for one, other in zip(ours[i:j], theirs[k:m])] if j - i == m - k else [[" ".join(ours[i:j]), " ".join(theirs[k:m])]]
+    return out if len(out) < 4 and all(len(one.split()) < 4 for pair in out for one in pair) else [[title, given]]
+
+
+def is_trifle(theirs: str, ours: str, given: str) -> bool:
+    """Whether two words that differ say nothing: they are cut otherwise, "\u03b3 \u03b3", or spelt as in England; one is a Roman number; or
+    the record has a letter of a formula twice."""
+    one, other = ("".join(spelt_out(word) for word in WORD.findall(text)) for text in (theirs, ours))
+    if one == other or "".join(theirs.split()) == "".join(ours.split()) or ROMAN_NUMBERS.get(theirs) == ours or ROMAN_NUMBERS.get(ours) == theirs or in_america(one) == in_america(other):
+        return True
+    return not ours and all(len(word) < 3 and word in WORD.findall(given) for word in WORD.findall(theirs))
+
+
+def in_america(word: str) -> str:
+    """A word as it is spelt there: "modelling" is "modeling", and "behaviour" "behavior"."""
+    for britain, america in (("ll", "l"), ("our", "or"), ("is", "iz"), ("ys", "yz"), ("ae", "e"), ("oe", "e"), ("tre", "ter"), ("ogue", "og"), ("dgement", "dgment"), ("ence", "ense"), ("amme", "am")):
+        word = word.replace(britain, america)
+    return word
 
 
 def apart(one: str, other: str) -> int:
@@ -219,6 +245,12 @@ def fits(one: Person, other: Person) -> str:
 
 # ---- the whole reference ------------------------------------------------------------------------------------------------
 
+def restored(title: str, given: str) -> str:
+    """The title of a record; as the reference gives it, if nothing differs but letters that the record has lost: "M\ufffdwen"."""
+    letters = [re.escape(spread(part)[0]) for part in re.split(f"{LOST}+", title)]
+    return given if len(letters) > 1 and re.fullmatch(".".join(letters), spread(given)[0]) else title
+
+
 def compare(work: dict, entry: str) -> dict:
     """What a reference says otherwise than the record of a work: "title", the words that differ; "others", the people who are none of
     its authors, and "names", those with another first name; "spelt", the names that are spelt otherwise; "met", how many of those
@@ -226,21 +258,23 @@ def compare(work: dict, entry: str) -> dict:
     none is; "year", the work's; "place", where it was printed, and where the reference says so.
     `work`: "title", "people" (its authors, "Family, First" or "First Family") and "year"; "journal", "volume" and "pages" if they are known."""
     out: dict = {}
-    at, place, differ, renamed = title_at(entry), whole(work["title"], entry), [], False
+    at = title_at(entry)
+    title = restored(work["title"], entry[slice(*at)] if at else "")
+    place, differ, renamed = whole(title, entry), [], False
     if not place:
-        share, *place, differ = closest(work["title"], entry)
+        share, *place, differ = closest(title, entry)
         renamed = share < NEAR
         if renamed and not (place := at):
             return {}
-        want, have = ({spelt_out(word) for word in WORD.findall(one) if len(word) > 2} for one in (work["title"], entry))
-        if at and len(want & have) < 0.85 * len(want) and is_misspelt(work["title"], entry):
-            renamed, place, differ = False, at, [[work["title"], entry[slice(*at)]]]  # known by its letters alone: that is always told
+        want, have = ({spelt_out(word) for word in WORD.findall(one) if len(word) > 2} for one in (title, entry))
+        if at and len(want & have) < 0.85 * len(want) and is_misspelt(title, entry):
+            renamed, place, differ = False, at, words_apart(title, entry[slice(*at)])  # known by its letters alone: that is always told
         said = {plainly(word) for word in WORD.findall(entry[slice(*place)])}
         if renamed and (len(said) < 3 or said <= {plainly(word) for word in WORD.findall(work.get("journal") or "")}):  # a journal stands where others give the title
             renamed = False
         elif renamed:
-            differ = [[work["title"], entry[slice(*place)]]]
-    if differ:
+            differ = [[title, entry[slice(*place)]]]
+    if differ := [pair for pair in differ if not is_trifle(*pair, entry[slice(*place)])]:
         out["title"] = differ
     if not same_year(work, entry) and not work.get("anew"):
         out["year"] = work["year"]
