@@ -38,6 +38,14 @@ class CompareTests(unittest.TestCase):
             self.assertFalse(differs(self.told(people, work=work)), people)
         self.assertEqual(self.told("O. Van Der Quist, Juan De Brandt, Di Lindqvist, and Otto Wu.", work=work)["names"], ["O. Van Der Quist", "Juan De Brandt", "Otto Wu"])
 
+    def test_two_family_names(self):
+        """"Pilar Quist Brandt" signs as "P. Quist" as well, and "Yuki T. Brandt" is still nobody else."""
+        work = {**BOATS, "people": ["Pilar Quist Brandt", "Otto Fernsby Xu", "Mira Lindqvist"]}
+        for people in ("Pilar Quist, Otto Fernsby, and Mira Lindqvist.", "P. Quist, O. Fernsby Xu, and M. Lindqvist.", "Quist Brandt P, Xu O, Lindqvist M."):
+            self.assertFalse(differs(self.told(people, work=work)), people)
+        self.assertEqual(self.told("Y. Quist, O. Fernsby, and M. Lindqvist.", work=work)["names"], ["Y. Quist"])
+
+
     def test_other_people(self):
         """The title of a real paper with others beside its first author, as language models write it; with nobody of its own; and with one
         name too many in a long list, which may be a slip."""

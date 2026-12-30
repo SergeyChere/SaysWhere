@@ -205,8 +205,8 @@ def fits(one: Person, other: Person) -> str:
         return ""
     if forms("".join(ours)) & forms("".join(theirs)) or forms("".join(sorted(ours))) & forms("".join(sorted(theirs))):
         return "same"
-    best = ""
-    for family in (other.family,) if other.family else (theirs[-1:], theirs[:1]):  # "Nguyen Van An" may begin with the family
+    best, between = "", theirs[1:-1] if len(theirs) > 2 else []  # "Pilar Quist Brandt" has two family names, and signs with the first alone as well
+    for family in ((other.family,) if other.family else (theirs[-1:], theirs[:1])) + tuple([word] for word in between):  # "Nguyen Van An" may begin with the family
         whole_ = [n for n, word in enumerate(ours) if any(forms(word) & forms(name) for name in family)]
         held = whole_ or {n for n in (next((n for n, word in enumerate(ours) if alike_names(min(forms(word)), min(forms(name)))), None) for name in family) if n is not None}
         if held:
