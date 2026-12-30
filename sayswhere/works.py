@@ -5,9 +5,9 @@ text if it is open.
 
 A reference is brought to its identifiers (a DOI, a PubMed or PubMed Central number, an arXiv number); one without any is
 looked up at Crossref by its title, or, where it gives no title, by its first author, journal, year, volume and first page,
-all of them together. One that Crossref does not have is looked for by its title at OpenAlex, with the person's key: it knows
-what other agencies, repositories and libraries have. That neither has a work says little: many books, reports and web sites
-are nowhere there. Then:
+all of them together. One that Crossref does not have is looked for by its title at arXiv, at OpenAlex, with the person's key,
+at Europe PMC, which has what PubMed has, and at Open Library, which has books. That none of them has a work says little of a
+report or a web site; of a paper in a journal it says a lot. Then:
 
 - a DOI that Crossref does not know is asked for at doi.org, which knows the DOIs of every agency: one that is nowhere is
   "no such DOI"; one that leads to another work than the reference describes is said to;
@@ -34,6 +34,7 @@ import zlib
 from urllib.parse import quote, urlencode
 from xml.sax.saxutils import escape
 
+from .compare import signer, whole
 from .documents import raised
 from .fetch import Gate, agent
 from .page import in_a_line, tidied, typed
@@ -57,8 +58,9 @@ PAPER_SKIP = {"xref", "table-wrap", "fig", "table", "ref-list", "supplementary-m
              "fn-group", "ack", "glossary", "app-group"}
 WORD = re.compile(r"\w+")
 PART = re.compile(r"^(?:chapter|section|part|kapitel|chapitre|\u0433\u043b\u0430\u0432\u0430)\s+[\dIVXLC]+\W+(?=\w)", re.I)  # "Chapter 7. Proof complexity", as Crossref has the titles of chapters
+ATOM = "{http://www.w3.org/2005/Atom}"
 GROUP = re.compile(r"\b(?:collaborat|consorti|investigators\b|group\b|team\b)", re.IGNORECASE)
-SELECT = "DOI,title,author,issued,container-title,short-container-title,volume,page,article-number"
+SELECT = "DOI,type,title,author,issued,container-title,short-container-title,volume,page,article-number"
 
 
 def identifiers(text: str) -> dict:
@@ -112,8 +114,20 @@ def link_of(ids: dict) -> str:
 
 
 def sent(entry: str) -> str:
-    """The words of a reference that go out when it is looked up."""
-    return " ".join(entry.split())[:400]
+    """The words of a reference that go out when it is looked up: 400 characters; of one that begins with a long list of authors,
+    the first of them and what stands behind the list."""
+    said = " ".join(entry.split())
+    if len(said) > 400 and (place := whole(title_in(said), said)) and place[0] > 100:
+        said = said[:100].rsplit(" ", 1)[0] + " \u2026 " + said[place[0]:]
+    return said[:400]
+
+
+def phrases(title: str) -> list[str]:
+    """A title as the phrases by which it is searched for: its two halves, for a word of it may be wrong in the reference, and
+    then the other half is still right."""
+    said = WORD.findall(title)
+    half = (len(said) + 1) // 2
+    return [" ".join(said)] if len(said) < 8 else [" ".join(said[:half]), " ".join(said[half:])]
 
 
 def words(text: str) -> set[str]:
@@ -236,14 +250,51 @@ def without_tags(text: str) -> str:
 # ---- is it the work that the reference describes ---------------------------------------------------------------------
 
 def about(item: dict) -> dict:
-    """What Crossref says of a work, plainly: its title, its first author, its year, its journal, its volume and page."""
+    """What Crossref says of a work, plainly: its title, its authors, its year, its journal, its volume and page."""
+    people = [", ".join(filter(None, (a.get("family"), a.get("given")))) or a.get("name") or "" for a in item.get("author") or []]
     first, second = ([a.get("family") or a.get("name") or "" for a in item.get("author") or []] + ["", ""])[:2]
     year = (((item.get("issued") or {}).get("date-parts") or [[None]])[0] or [None])[0]
     names = [*(item.get("container-title") or []), *(item.get("short-container-title") or [])]
-    page = str(item.get("page") or item.get("article-number") or "")
+    page, kind = str(item.get("page") or item.get("article-number") or ""), str(item.get("type") or "")
     title = html.unescape(re.sub(r"<[^>]+>", " ", " ".join(item.get("title") or [])))
-    return {"title": " ".join(title.split()), "author": first, "second": second, "year": year, "journal": html.unescape(" | ".join(names)),
-            "volume": str(item.get("volume") or ""), "page": re.split(r"[-\u2013,]", page)[0].strip()}
+    return {"title": " ".join(title.split()), "author": first, "second": second, "people": people, "year": year, "journal": html.unescape(" | ".join(names)),
+            "volume": str(item.get("volume") or ""), "page": re.split(r"[-\u2013,]", page)[0].strip(), "ids": {"doi": str(item.get("DOI") or "").lower()},
+            "kind": "book" if "book" in kind and "chapter" not in kind or kind == "monograph" else "preprint" if kind == "posted-content" else ""}
+
+
+def of_arxiv(entry) -> dict:
+    """What arXiv says of a paper, in the same form."""
+    text = lambda name: " ".join((entry.findtext(f"{ATOM}{name}") or "").split())  # noqa: E731
+    people = [" ".join((one.findtext(f"{ATOM}name") or "").split()) for one in entry.iterfind(f"{ATOM}author")]
+    number = re.sub(r"v\d+$", "", text("id").rsplit("/abs/", 1)[-1])
+    return {"title": text("title"), "author": people[0].split()[-1] if people and people[0] else "", "people": people, "year": int(text("published")[:4]) if text("published")[:4].isdecimal() else None,
+            "kind": "preprint", "ids": {"arxiv": number}, "abstract": text("summary")}
+
+
+def of_openalex(item: dict) -> dict:
+    people = [" ".join(str((one.get("author") or {}).get("display_name") or "").split()) for one in item.get("authorships") or []]
+    page = str((item.get("primary_location") or {}).get("landing_page_url") or "")
+    ids = {**identifiers(page), **identifiers(str((item.get("ids") or {}).get("pmid") or ""))}
+    if not item.get("doi"):
+        ids.pop("doi", None)
+    return {"title": str(item.get("title") or ""), "author": people[0].split()[-1] if people and people[0] else "", "people": people, "year": item.get("publication_year"),
+            "kind": {"book": "book", "preprint": "preprint"}.get(str(item.get("type") or ""), ""), "ids": {**ids, **identifiers(str(item.get("doi") or ""))},
+            "openalex": str(item.get("id") or "").rsplit("/", 1)[-1], "link": page}
+
+
+def of_pmc(item: dict) -> dict:
+    """What Europe PMC says of a paper: it writes "Smith JA, Roe B."."""
+    people = [re.sub(r"\s+([A-Z]{1,4})$", r", \1", one.strip()) for one in str(item.get("authorString") or "").rstrip(". ").split(",") if one.strip()]
+    ids = {key: str(item[key]).lower() if key == "doi" else str(item[key]) for key in ("doi", "pmid", "pmcid") if item.get(key)}
+    return {"title": " ".join(html.unescape(re.sub(r"<[^>]+>", "", str(item.get("title") or ""))).split()), "author": people[0].split(",")[0] if people else "", "people": people,
+            "year": int(item["pubYear"]) if str(item.get("pubYear") or "").isdecimal() else None, "kind": "preprint" if item.get("source") == "PPR" else "", "ids": ids}
+
+
+def of_openlibrary(item: dict) -> dict:
+    """What Open Library says of a book: of all its editions at once, the first of them first."""
+    people = [str(one) for one in item.get("author_name") or []]
+    return {"title": str(item.get("title") or ""), "author": people[0].split()[-1] if people and people[0] else "", "people": people, "year": item.get("first_publish_year"),
+            "kind": "book", "ids": {}, "link": f"https://openlibrary.org{item.get('key') or ''}"}
 
 
 def names(entry: str, author: str) -> bool:
@@ -384,15 +435,16 @@ class Works:
     def __init__(self, contact: str, openalex_key: str = "", crossref: str = "https://api.crossref.org",
                  europepmc: str = "https://www.ebi.ac.uk/europepmc/webservices/rest", arxiv: str = "https://export.arxiv.org/api/query",
                  openalex: str = "https://api.openalex.org", handles: str = "https://doi.org/api/handles", content: str = "https://content.openalex.org",
-                 pause: float = 0.12, proxies: dict | None = None):
+                 openlibrary: str = "https://openlibrary.org", pause: float = 0.12, proxies: dict | None = None):
         self.crossref, self.europepmc, self.arxiv, self.openalex, self.handles, self.content = crossref, europepmc, arxiv, openalex, handles, content
+        self.openlibrary = openlibrary
         self.openalex_key, self.mail = openalex_key, contact if "@" in contact and "://" not in contact else ""
         # Crossref lets one who names an e-mail ask for ten works a second and three searches, three at once; arXiv asks for
         # three seconds between requests, one at a time.
         self.at_crossref, self.at_europepmc, self.at_openalex, self.at_doi, self.at_content = (
             Service(name, contact, pause, 3, proxies) for name in ("Crossref", "Europe PMC", "OpenAlex", "doi.org", "OpenAlex"))
         self.spent = 0.0  # until when the free allowance of texts is taken to be used up
-        self.searches, self.at_arxiv = Service("Crossref", contact, 3 * pause, 1, proxies), Service("arXiv", contact, 25 * pause, 1, proxies)
+        self.searches, self.at_arxiv, self.at_openlibrary = (Service(name, contact, times * pause, 1, proxies) for name, times in (("Crossref", 3), ("arXiv", 25), ("Open Library", 9)))
 
     # ---- what a work is ---------------------------------------------------------------------------------------------
 
@@ -430,49 +482,40 @@ class Works:
         work["link"] = work.get("link") or link_of(ids)
         return work
 
-    def _look_up(self, work: dict, entry: str, titled: bool) -> dict | None:
-        """The work of a reference that gives no identifier, if Crossref has one with nearly all the words of its title in
-        the reference, and its first author and year; or one with the same author, journal, year, volume and first page. One that
-        has the title and another author or year is none, and is told ("near")."""
-        if len(words(entry)) < 2:
-            self.searches.state.trouble = ""
-            return None
+    # ---- what each service has for a reference, in one form for all: title, people, year, ids ----------------------------
+
+    def has_crossref(self, entry: str) -> list[dict]:
         query = urlencode({"query.bibliographic": sent(entry), "rows": "5", "select": SELECT, **self._mail()})
         _, data = self.searches.json(f"{self.crossref}/works?{query}", "message")
-        items = [i for i in (data.get("message") or {}).get("items") or [] if i.get("DOI")]
-        for item in items:
-            if is_it(about(item), entry, titled):
-                return {**item, "by": "title"}
-        for item in items:
-            one = about(item)
-            if not titled and same_people(one, entry) and same_place(one, entry):
-                return {**item, "by": "place"}
-        for item in items if not titled else ():
-            if differs := slip(one := about(item), entry):
-                work["near"] = {"doi": item["DOI"].lower(), "author": one["author"], "year": one["year"], "differs": differs}
-                break
-        return None
+        return [about(item) for item in (data.get("message") or {}).get("items") or [] if item.get("DOI")]
 
-    def _at_openalex(self, work: dict, entry: str, titled: bool) -> bool:
-        """Whether OpenAlex has the work of a reference that Crossref does not have; then its numbers, if it has any, its name
-        there and where a person finds it go into `work`."""
-        title = entry if titled else title_in(entry)
-        if not self.openalex_key or len(words(title)) < 2:
-            return False
-        query = urlencode({"search.title": " ".join(WORD.findall(title.lower())[:25]), "per_page": "5", "select": "id,doi,ids,title,authorships,publication_year,primary_location", "api_key": self.openalex_key})
+    def has_arxiv(self, title: str) -> list[dict]:
+        query = urlencode({"search_query": " OR ".join(f'ti:"{one}"' for one in phrases(title)), "max_results": "5"})
+        return [one for entry in self._feed(f"{self.arxiv}?{query}").iterfind(f"{ATOM}entry") if (one := of_arxiv(entry))["title"] not in ("", "Error")]
+
+    def has_openalex(self, title: str) -> list[dict]:
+        query = urlencode({"search.title": " ".join(WORD.findall(title.lower())[:25]), "per_page": "5", "select": "id,doi,ids,type,title,authorships,publication_year,primary_location", "api_key": self.openalex_key})
         _, data = self.at_openalex.json(f"{self.openalex}/works?{query}", "results")
-        for item in data.get("results") or []:
-            people = [str((one.get("author") or {}).get("display_name") or "").split() for one in item.get("authorships") or []]
-            one = {"title": str(item.get("title") or ""), "author": people[0][-1] if people and people[0] else "", "year": item.get("publication_year")}
-            if not one["title"] or not is_it(one, entry, titled):
-                continue
-            place = item.get("primary_location") or {}
-            page = str(place.get("landing_page_url") or "")
-            numbers = {**identifiers(page), **identifiers(str(item.get("doi") or "")), **identifiers(str((item.get("ids") or {}).get("pmid") or ""))}
-            work["ids"].update({kind: number for kind, number in numbers.items() if kind != "doi" or item.get("doi")})
-            work.update(**one, by="title", openalex=str(item.get("id") or "").rsplit("/", 1)[-1], link=link_of(work["ids"]) or page)
-            return True
-        return False
+        return [one for item in data.get("results") or [] if (one := of_openalex(item))["title"]]
+
+    def has_pmc(self, title: str) -> list[dict]:
+        params = urlencode({"query": " OR ".join(f'TITLE:"{one}"' for one in phrases(title)), "resultType": "lite", "format": "json", "pageSize": "5", **({"email": self.mail} if self.mail else {})})
+        _, data = self.at_europepmc.json(f"{self.europepmc}/search?{params}", "resultList")
+        return [of_pmc(item) for item in (data.get("resultList") or {}).get("result") or []]
+
+    def has_openlibrary(self, title: str, author: str) -> list[dict]:
+        query = urlencode({"title": " ".join(WORD.findall(title.split(": ")[0])), **({"author": author} if author else {}), "limit": "5", "fields": "key,title,author_name,first_publish_year"})
+        _, data = self.at_openlibrary.json(f"{self.openlibrary}/search.json?{query}", "docs")
+        return [of_openlibrary(item) for item in data.get("docs") or []]
+
+    def _feed(self, url: str):
+        """An answer of arXiv, as XML; an empty one where there is none."""
+        status, body = self.at_arxiv.get(url, "application/atom+xml", none=(400, 404))
+        try:
+            return ElementTree.fromstring(body) if status == 200 else ElementTree.Element("none")
+        except ElementTree.ParseError:
+            self.at_arxiv.state.trouble = "arXiv gave an answer that cannot be read"
+            return ElementTree.Element("none")
 
     def _mail(self) -> dict:
         return {"mailto": self.mail} if self.mail else {}
