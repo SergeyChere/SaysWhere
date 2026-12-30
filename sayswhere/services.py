@@ -12,8 +12,9 @@ import time
 
 from . import home
 from .entries import journal_in, signer, title_in
+from .paper import paper_text
 from .reader import Reader
-from .works import Works, identifiers, of_datacite, paper_text
+from .works import Works, identifiers, of_datacite
 
 IOANNIDIS = "Ioannidis JPA. Why most published research findings are false. PLoS Med 2005;2:e124. doi:10.1371/journal.pmed.0020124"
 

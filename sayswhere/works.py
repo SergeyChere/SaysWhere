@@ -33,13 +33,12 @@ import urllib.request
 import xml.etree.ElementTree as ElementTree
 import zlib
 from urllib.parse import quote, unquote, urlencode
-from xml.sax.saxutils import escape
 
-from .compare import SAME, closest, compare, differs, elsewhere, heavy, is_misspelt, same_hands, same_signers, same_year
+from .compare import SAME, closest, compare, differs, elsewhere, heavy, is_misspelt, may_be_one, same_hands, same_signers, same_year
 from .documents import raised
-from .entries import families, is_bare, is_paper, journal_in, never_listed, place_in, signer, signers, spelt_out, title_at, title_in, whole, year_in
+from .entries import NO_DOI, families, is_bare, is_paper, journal_in, never_listed, place_in, signer, signers, spelt_out, title_at, title_in, whole, year_in
 from .fetch import Gate, agent
-from .page import in_a_line, tidied, typed
+from .paper import paper_text
 from .sentences import GAP, REF, plainly
 
 DOI = re.compile(r"\b(10\.\d{4,9}/(?:\(SICI\)\S+?;2-[\w#@+]|[^\s\"<>\u201d\u00bb]+))", re.I)  # the old ones of Wiley hold a "<857::AID-SIM777>"
@@ -55,14 +54,6 @@ ARXIV = re.compile(r"(?:\b(?:arXiv|CoRR)\b(?:\s+(?:preprint|e-?print))?\s*[:,]?\
 NAMES_ONLY = re.compile(r"https?://\S+|\b(?:doi:?\s*)?10\.\d{4,9}/\S+|\barXiv:\s*\S+|\bPMID:?\s*\d+|\bPMC\s?\d+|\b(?:available|accessed|retrieved|viewed|visited|online)\b[^.;()\[\]]*", re.I)
 RETRACTS = {"retraction", "withdrawal", "removal"}
 MAX_ANSWER = 20_000_000  # bytes of one answer of a service
-# What a paper's text is not: the numbers of references, tables, figures and long formulas; and what is printed with it, reviews,
-# say, and letters. The names are those of JATS; TEI has others for the same things.
-OTHERS = {"sub-article", "response"}
-TEI = {"head": "title", "ref": "xref", "listbibl": "ref-list", "figure": "fig", "note": "fn-group", "title": "article-title", "formula": "disp-formula"}
-PAPER_SKIP = {"xref", "table-wrap", "fig", "table", "ref-list", "supplementary-material", "disp-formula", "inline-formula", "tex-math", "label",
-             "object-id", "journal-meta", "contrib-group", "aff", "author-notes", "history", "permissions", "funding-group", "back",
-             "fn-group", "ack", "glossary", "app-group"}
-INSIDE = "\ue003"  # stands, until a paper is cut into paragraphs, where one that is inside another begins and where it ends
 WORD = re.compile(r"\w+")
 PRINT = re.compile(r"\s*[\[(][^()\[\]]*\b(?:editions?|ed|vol(?:ume)?|abstract|reprint|paperback|hardcover|revised|translated)\b[^()\[\]]*[\])]\s*$|\s+/\s+[^/]{3,80}$", re.I)  # "(Revised 2nd Edition)", "(Student Abstract)", "Boats / by Ann Roe"
 PART = re.compile(r"^(?:chapter|section|part|kapitel|chapitre|\u0433\u043b\u0430\u0432\u0430)\s+[\dIVXLC]+\W+(?=\w)", re.I)  # "Chapter 7. Proof complexity", as Crossref has the titles of chapters
@@ -149,112 +140,6 @@ def words(text: str) -> set[str]:
     return {w for w in WORD.findall(spelt_out(text)) if len(w) > 2}
 
 
-def parsed_xml(data: bytes):
-    try:
-        return ElementTree.fromstring(data)
-    except ElementTree.ParseError:  # a document type with named characters, such as &nbsp;, which XML alone does not know
-        text = re.sub(r"<!DOCTYPE[^>\[]*(?:\[[^\]]*\])?[^>]*>", "", data.decode("utf-8", "replace"), count=1)
-
-        def named(found) -> str:
-            if found[1] in ("amp", "lt", "gt", "quot", "apos"):
-                return found[0]
-            character = html.unescape(found[0])
-            return escape(character) if character != found[0] else " "
-
-        return ElementTree.fromstring(re.sub(r"&([A-Za-z][A-Za-z0-9]*);", named, text).encode("utf-8"))
-
-
-def name_of(element) -> str:
-    """The name of an element of XML without its namespace, in small letters; "" of a comment."""
-    return element.tag.rsplit("}", 1)[-1].lower() if isinstance(element.tag, str) else ""
-
-
-def mathml(element) -> str:
-    """A formula of MathML as a person would type it; "\\0" for a part of it that no line holds."""
-    name = name_of(element)
-    if name in ("mi", "mn", "mo", "mtext", "ms"):
-        said = " ".join("".join(element.itertext()).translate(dict.fromkeys((0x2061, 0x2062, 0x2063))).split())
-        return f" {said} " if len(said) > 1 and said.isalpha() else said
-    inside = [mathml(child) for child in element if name_of(child) not in ("annotation", "annotation-xml")]
-    if name in ("msup", "msub", "mfrac") and len(inside) == 2:
-        one, two = (part if re.fullmatch(r"[-\u2212]?\w+|\(.*\)|\S", part) else f"({part})" for part in map(str.strip, inside))
-        return one + {"msup": "^", "msub": "_", "mfrac": "/"}[name] + two
-    if name == "mspace":
-        return " "
-    return "".join(inside) if name in ("math", "mrow", "mstyle", "mpadded", "semantics") else f"\u221a({''.join(inside)})" if name == "msqrt" else "\0"
-
-
-def formula(element) -> str:
-    """A formula of a paper in XML, if it is short: as its author typed it, or as MathML has it, or in plain letters."""
-    inside = {name_of(child): child for child in reversed(list(element.iter()))}
-    if "tex-math" in inside:
-        said = "".join(inside["tex-math"].itertext())
-        return typed(re.sub(r"\\[()\[\]]", " ", said.split("\\begin{document}")[-1].split("\\end{document}")[0]))
-    return in_a_line(mathml(inside["math"]) if "math" in inside else "".join(element.itertext()))
-
-
-def paper_text(xml: bytes) -> tuple[str, str]:
-    """The title and the paragraphs of a paper in JATS, the format of PubMed Central, or in TEI, which GROBID makes of a PDF: the
-    abstract and the body, without the numbers of references, tables, figures and long formulas, a gap where each of them
-    stood, and without the reviews and the letters that are printed with it. Headings and paragraphs inside a paragraph, those of
-    a box or a list, stand apart from it."""
-    root = parsed_xml(xml)
-    tei = next((element for element in root.iter() if name_of(element) == "tei"), None)
-    root = root if tei is None else tei
-
-    def local(element) -> str:
-        name = name_of(element)
-        return name if tei is None else TEI.get(name, name)
-
-    def inside_it(element):
-        yield element
-        for child in element:
-            if local(child) not in OTHERS:
-                yield from inside_it(child)
-
-    def cites(element) -> bool:
-        return local(element) == "xref" and (element.get("ref-type") or element.get("type")) == "bibr"
-
-    marked = any(map(cites, root.iter()))
-
-    def text_of(element) -> str:
-        parts = [element.text or ""]
-        for child in element:
-            inside = text_of(child) if local(child) == "xref" else ""
-            above = text_of(child).strip() if local(child) == "sup" else ""
-            if above and (mark := raised("".join(parts)[-60:], above)) != above:  # 10^5; or the number of a reference or a note
-                parts.append(GAP + mark + GAP if mark.startswith("^") else GAP if marked else REF)
-            elif "formula" in local(child) or local(child) == "math":
-                parts.append(formula(child))
-            elif local(child) not in PAPER_SKIP or re.search(r"[^\W\d_]{2}", inside) or tei is not None and inside and not cites(child):  # "Table 2", "Smith et al." are words
-                said = (inside or text_of(child)) + REF * cites(child)
-                parts.append(INSIDE + said + INSIDE if local(child) in ("p", "title") else said)
-            else:
-                parts.append(REF if cites(child) else GAP)
-            parts.append(" " * (tei is not None and local(child) == "s") + (child.tail or ""))  # GROBID marks the sentences, and leaves out the space between them
-        return "".join(parts)
-
-    def paragraphs(element, out: list[str]) -> None:
-        for child in element:
-            name = local(child)
-            if name in PAPER_SKIP | OTHERS:
-                continue
-            if name in ("p", "title"):  # a box or a list inside it has paragraphs of its own
-                lines = [tidied(" ".join(part.split())).strip(" " + GAP).lstrip(REF + " ") for part in text_of(child).split(INSIDE)]
-                out += filter(None, lines)
-            else:
-                paragraphs(child, out)
-
-    title, out = "", []
-    for element in inside_it(root):
-        name = local(element)
-        if name == "article-title" and not title:
-            title = " ".join(re.sub(f"[{GAP}{REF}]", "", text_of(element)).split())
-        elif name in ("abstract", "body"):
-            paragraphs(element, out)
-    return title, "\n\n".join(out)
-
-
 def without_tags(text: str) -> str:
     """An abstract as a service gives it, with tags of HTML or JATS, as paragraphs."""
     text = re.sub(r"<(?:jats:)?(?:title|h\d)>\s*Abstract\s*</[^>]+>", "", text, flags=re.I)
@@ -277,7 +162,7 @@ def about(item: dict) -> dict:
     title = INVITED.sub("", PART.sub("", title) if "chapter" in kind else title)
     return {"title": " ".join(title.split()), "author": first, "second": second, "people": people, "year": year, "journal": html.unescape(" | ".join(names)),
             "volume": str(item.get("volume") or ""), "page": re.split(r"[-\u2013,]", page)[0].strip(), "pages": page, "ids": {"doi": str(item.get("DOI") or "").lower()},
-            "kind": "book" if "book" in kind and "chapter" not in kind or kind == "monograph" else "preprint" if kind == "posted-content" else ""}
+            "kind": "book" if "book" in kind and "chapter" not in kind or kind == "monograph" else "preprint" if kind == "posted-content" or "SSRN Electronic Journal" in names else "article" if kind == "journal-article" else ""}
 
 
 def of_arxiv(entry) -> dict:
@@ -347,6 +232,15 @@ def in_its_place(papers: list[dict], entry: str) -> dict:
         return {"volume": volume, "volumes": volumes} if volume and 0 < len(volumes) < 4 else {}
     there = [one for one in papers if one["volume"] == volume and 0 < (pages := pages_of(one["pages"]))[0] <= page <= pages[1]]
     one = max(there, key=lambda one: pages_of(one["pages"])[0], default=None)
+    return {"volume": volume, "page": page, "title": one["title"].rstrip("."), "people": one["people"][:3], "more": max(0, len(one["people"]) - 3)} if one else {}
+
+
+def that_stands_there(records: list[dict], entry: str) -> dict:
+    """The work that stands where a reference says that its own does, in that journal and volume and from that page on, and that is another
+    one: neither its title nor its first author is in the reference. On page 1 there are many."""
+    (name, _), (volume, page) = journal_in(entry), place_in(entry)
+    one = next((one for one in records if page > 1 and one["volume"] == volume and pages_of(one["pages"])[0] == page and any(may_be_one(name, other) for other in one["journal"].split(" | ") if other)
+                and is_other(one, entry)), None)
     return {"volume": volume, "page": page, "title": one["title"].rstrip("."), "people": one["people"][:3], "more": max(0, len(one["people"]) - 3)} if one else {}
 
 
@@ -429,8 +323,9 @@ def is_its_title(title: str, entry: str) -> bool:
 
 def is_it(work: dict, entry: str, titled: bool) -> bool:
     """Whether a work that a service has found is the one of a reference: nearly all the words of its title stand there, and
-    its first author, or half of those named, and its year; if the service names no author, the title stands there as the title.
-    A correction of a paper is another work, and so is a comment on it. `titled`: the reference is a title and no more."""
+    its first author, or half of those named, and its year, or else its volume and page; if the service names no author, or the
+    reference none, the title stands there as the title, and is a long one in the second case. A correction of a paper is another
+    work, and so is a comment on it. `titled`: the reference is a title and no more."""
     have, want = words(entry), words(PART.sub("", work["title"]))
     if len(want) < 3:
         return bool(not titled and same_people(work, entry) and is_titled(work, entry))
@@ -441,7 +336,9 @@ def is_it(work: dict, entry: str, titled: bool) -> bool:
         return False  # a word may be torn in two there, or two be one; and where no author is known, the words have to stand in their order
     if titled:
         return len(want & have) >= 0.9 * len(have)
-    return bool(signed) or same_year(work, entry) and is_its_title(work["title"], entry) and (signed is None or same_hands(work.get("differs") or {}))
+    known = same_hands(told := work.get("differs") or {})
+    return bool(signed) or same_year(work, entry) and is_its_title(work["title"], entry) and (signed is None or known or told.get("unsigned", False) and len(want) > 4) \
+        or known and bool(work.get("volume") and work.get("page")) and same_place(work, entry)
 
 
 class Service:
@@ -598,6 +495,8 @@ class Works:
             for one in records:
                 one["differs"] = {} if titled else compare(one, entry)
                 weigh(one, name)
+            if name == "Crossref" and not titled and (there := that_stands_there(records, entry)):
+                work["there"] = there
             if name == "Crossref" and not best and not titled:
                 best = next(({**one, "by": "place"} for one in records if same_people(one, entry) and same_place(one, entry)), None)
             if best and not heavy(best["differs"]):
@@ -612,8 +511,13 @@ class Works:
                 weigh(one, one["at"], of_many=True)
         if best and heavy(best["differs"]) and any(one["differs"].get("title") and not heavy(one["differs"]) and is_misspelt(one["title"], entry) for share, _, one in near if share):
             best = None  # another paper with a title like it, and other people; this one is meant, and has mistakes in it
+        if best and elsewhere(best, entry) is None and not NO_DOI.search(journal_in(entry)[0]):  # known as a preprint alone; but it was printed too, though not in the year that is given
+            told = lambda one: "place" in one and not {"title", "spelt"} & {*one} and same_hands(one)  # noqa: E731
+            best["differs"].update(next(({"place": one["differs"]["place"]} for *_, one in near if told(one["differs"])), {}))
         if best:
             work.pop("journal", None)
+            if elsewhere(best, entry) == []:
+                work.pop("there", None)  # two notes stand on that page
             work["ids"].update({kind: number for kind, number in best["ids"].items() if number})
             work.update({key: best[key] for key in ("title", "author", "people", "year", "by", "differs", "abstract", "openalex") if key in best}, link=link_of(work["ids"]) or best.get("link", ""))
             return
@@ -623,7 +527,7 @@ class Works:
             if share and len(told) < 3 and (letters := "".join(WORD.findall(plainly(one["title"] + one["author"])))) not in told:
                 number = one["ids"].get("doi") or one["ids"].get("arxiv") and f"arXiv:{one['ids']['arxiv']}" or one["ids"].get("pmid") and f"PMID: {one['ids']['pmid']}"
                 told[letters] = {**{key: one[key] for key in ("at", "title", "year", "differs")}, "kind": one.get("kind", ""), "take": number or "",
-                                 "people": one["people"][:3], "more": max(0, len(one["people"]) - 3), **({"signed": True} if one.get("signed") else {}), **({"misspelt": True} if one["differs"].get("title") and is_misspelt(one["title"], entry) else {})}
+                                 "people": one["people"][:3], "more": max(0, len(one["people"]) - 3), **({"signed": one["signed"]} if one.get("signed") else {}), **({"misspelt": True} if one["differs"].get("title") and is_misspelt(one["title"], entry) else {})}
         work.update({name: said for name, said in (("near", next(iter(told.values()), None)), ("also", [*told.values()][1:])) if said})
 
     def _look_closer(self, work: dict, entry: str, title: str) -> list[dict]:

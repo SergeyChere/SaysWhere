@@ -17,7 +17,7 @@ from __future__ import annotations
 import difflib
 import re
 
-from .entries import NUMBERS, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, journal_in, person, place_in, spelt_out, title_at, title_in, whole
+from .entries import NUMBERS, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, is_paper, journal_in, person, place_in, spelt_out, title_at, title_in, whole
 from .sentences import plainly
 
 BEFORE = re.compile(r"[.?!;:,)\d\u201c\u201d\"\u00ab\u00bb]")  # what stands between two words of a reference where a title begins,
@@ -212,8 +212,8 @@ def fits(one: Person, other: Person) -> str:
 def compare(work: dict, entry: str) -> dict:
     """What a reference says otherwise than the record of a work: "title", the words that differ; "others", the people who are none of
     its authors, and "names", those with another first name; "spelt", the names that are spelt otherwise; "met", how many of those
-    named are its authors, and "of" how many; "missing", how many authors are not named, with nothing to say so; "year", the work's;
-    "place", where it was printed, and where the reference says so.
+    named are its authors, and "of" how many; "missing", how many authors are not named, with nothing to say so, and "unsigned", that
+    none is; "year", the work's; "place", where it was printed, and where the reference says so.
     `work`: "title", "people" (its authors, "Family, First" or "First Family") and "year"; "journal", "volume" and "pages" if they are known."""
     out: dict = {}
     at, place, differ, renamed = title_at(entry), whole(work["title"], entry), [], False
@@ -248,6 +248,8 @@ def compare(work: dict, entry: str) -> dict:
     if at and at[0] < start and not {form for word in WORD.findall(entry[at[0]:start]) for form in forms(word)} & {form for one in people for name in one.words for form in forms(name)}:
         start = at[0]  # what stands between is no person, but a conference, say
     named, more = authors_of(entry, start, place[1])
+    if people and not named and not more and not re.search(r"[^\W\d_]", entry[:start]) and is_paper(entry):  # a page of the web is often signed by nobody
+        out["unsigned"] = True
     named = [one for one in named if not is_group(one, alone=not more)]  # "Smith et al." is a person
     if named and people and in_one_alphabet(named, people):
         more = more or any(is_crowd(one, people) for one in named)
@@ -270,15 +272,17 @@ def compare(work: dict, entry: str) -> dict:
 
 def elsewhere(work: dict, entry: str) -> list[str] | None:
     """Where a work was printed, and the journal that a reference names, if that is quite another place: another name, another volume and
-    another first page, unless that is 1; nothing if it is the same, and None if it cannot be told. A preprint is printed elsewhere later."""
+    another first page, unless that is 1, or the name alone of an article whose volume and pages were never registered; nothing if it is
+    the same, and None if it cannot be told. A preprint is printed elsewhere later."""
     (name, _), (volume, page) = journal_in(entry), place_in(entry)
     names, its, pages = [one for one in (work.get("journal") or "").split(" | ") if one], work.get("volume") or "", work.get("pages") or ""
     first, numbers = next(iter(re.findall(r"\d+", pages)), "").lstrip("0"), {one.lstrip("0") for one in re.findall(r"\d+", entry)}
-    if not (name and volume and page and names and (its or first)) or work.get("kind") == "preprint" or (name[0] < "\u0250") != (names[0][0] < "\u0250"):
+    if not (name and volume and page and names and (its or first or work.get("kind") == "article")) or work.get("kind") == "preprint" or (name[0] < "\u0250") != (names[0][0] < "\u0250"):
         return None
-    if its == volume or first == str(page) != "1" or {one for one in (its.lstrip("0"), first) if one} <= numbers or any(may_be_one(name, one) for one in names):
+    known = {one for one in (its.lstrip("0"), first) if one}
+    if its == volume or first == str(page) != "1" or known and known <= numbers or any(may_be_one(name, one) for one in names):
         return []
-    return [f"{names[0]} {its}{':' if its and pages else ''}{pages}", name]
+    return [f"{names[0]} {its}{':' if its and pages else ''}{pages}".rstrip(), name]
 
 
 def may_be_one(name: str, other: str) -> bool:
@@ -337,4 +341,4 @@ def same_hands(told: dict) -> bool:
 
 
 def differs(told: dict) -> bool:
-    return any(told.get(what) for what in ("title", "others", "names", "spelt", "missing", "year", "place"))
+    return any(told.get(what) for what in ("title", "others", "names", "unsigned", "spelt", "missing", "year", "place"))
