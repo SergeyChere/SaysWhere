@@ -483,6 +483,14 @@ class WorksTests(unittest.TestCase):
         self.assertEqual((work["found"], work["ids"]), (False, {}))
         self.assertTrue(self.resolved("Quist AH, Ostrom R (1993). Deficiency of boats. Oslo: Moss.")["found"])
 
+    def test_a_name_that_has_lost_a_letter(self):
+        """The files of one publisher have a space without a break where a letter with an accent was: "Mu oz"."""
+        people = [{"family": "Mu\u00a0oz", "given": "Octavio"}, {"family": "N\u00a0jera-Ca\u00a0ada", "given": "Ram\u00a0n"}, {"family": "van\u00a0der\u00a0Quist", "given": "Pilar"}, {"family": "Dem\u00a0yan", "given": "Bohdan I"}]
+        self.services.known["10.1000/spins"] = {**record("Kernels of the boats of ponds", "", 2003, "J Ponds", "J Ponds", "36", "4677"), "author": people}
+        for named, right in (("O. Mu\u00f1oz, R. N\u00e1jera-Ca\u00f1ada, P. van der Quist, and B. I. Dem\u2019yan", True), ("O. Moss, R. Lee, P. van der Berg, and B. I. Dent", False)):
+            work = self.resolved(f"{named}. Kernels of the boats of ponds. J Ponds, 36(16):4677, 2003. doi: 10.1000/spins.")
+            self.assertEqual(differs(work["differs"]), not right, named)
+
     def test_a_fraction_in_a_title(self):
         """What stands behind the stroke of "spin 1/2" is no author, neither in the record, which has spaces around it, nor in the reference."""
         self.services.known["10.1000/spin"] = {**record("Boats that cross a pond of spin <math> 1 / 2 </math> particles", "", 2003, "Pond Rev. Lett.", "PRL", "90", "037902"), "author": [{"family": "Quist", "given": "P."}, {"family": "Ostrom", "given": "R."}]}

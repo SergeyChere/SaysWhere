@@ -36,7 +36,7 @@ from urllib.parse import quote, unquote, urlencode
 
 from .compare import SAME, closest, compare, differs, elsewhere, heavy, is_misspelt, may_be_one, same_hands, same_signers, same_year
 from .documents import raised
-from .entries import NO_DOI, families, is_bare, is_paper, journal_in, never_listed, people_in, place_in, signer, signers, spelt_out, title_at, title_in, whole, year_in
+from .entries import LOST, NO_DOI, PARTICLES, families, is_bare, is_paper, journal_in, never_listed, people_in, place_in, signer, signers, spelt_out, title_at, title_in, whole, year_in
 from .fetch import Gate, agent
 from .paper import listed, paper_text
 from .sentences import GAP, REF, plainly
@@ -149,6 +149,12 @@ def without_tags(text: str) -> str:
     return "\n\n".join(" ".join(html.unescape(part).split()) for part in re.sub(r"<[^>]+>", "", text).split("\n\n") if part.strip())
 
 
+def with_lost_letters(name: str) -> str:
+    """A name in which a space that is none marks where the publisher's file has lost a letter, "Mu oz" for "Mu\u00f1oz"; such a space is
+    right in "van der Berg"."""
+    return re.sub(r"([^\W\d_]+)\u00a0(?=[a-z])", lambda m: m[0] if m[1].lower() in PARTICLES else m[1] + LOST, name)
+
+
 def in_words(title: str) -> str:
     """The title of a record without the marks of HTML, MathML or LaTeX that are left in it, also those that were escaped twice:
     "&lt;title&gt;Ponds&lt;/title&gt;", "$\\mathcal{O}$-boats"."""
@@ -162,7 +168,7 @@ def in_words(title: str) -> str:
 
 def about(item: dict) -> dict:
     """What Crossref says of a work, plainly: its title, its authors, its year, its journal, its volume and page."""
-    people = [html.unescape(f"{a['family']}, {a.get('given') or ''}".strip() if a.get("family") else a.get("name") or "") for a in item.get("author") or []]
+    people = [with_lost_letters(html.unescape(f"{a['family']}, {a.get('given') or ''}".strip() if a.get("family") else a.get("name") or "")) for a in item.get("author") or []]
     first, second = ([one.split(",")[0] for one in people] + ["", ""])[:2]
     year = (((item.get("issued") or {}).get("date-parts") or [[None]])[0] or [None])[0]
     names = [*(item.get("container-title") or []), *(item.get("short-container-title") or [])]

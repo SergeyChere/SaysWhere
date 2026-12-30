@@ -23,6 +23,7 @@ ET_AL = re.compile(r"(?:\band\s+|&\s*)?\b(?:et\.?\s+al(?:ii|ia)?\b\.?|others\b|u
 ASIDE = re.compile(r"\((?:[^()]*\b(?:1[5-9]|20)\d\d[^()]*|eds?\.?|editors?|hrsg\.?|\u0440\u0435\u0434\.?)\)|\b(?:1[5-9]|20)\d\d[a-z]?\b|\beds?\.|\beditors?\b|\bedited by\b|^\s*(?:\[[^\]]{1,20}\]|\(?\d{1,3}[.)])|[*\u2020\u2021\u00a7]", re.I)
 JOINS = re.compile(r"\s*(?:;|&|\b(?:and|AND|And|und|et|y|e|\u0438|\u0442\u0430)\b(?!\.))\s*")  # between two people; "Y." is an initial
 GLUED = re.compile(r"(?<=\.)(?=(?:and|und)[A-Z])|(?<=[a-z])(?=and[A-Z]\.)|(?<=[.a-z]and)(?=[A-Z])|(?<=\.und)(?=[A-Z])")  # "Roe S.andLee K.", out of a PDF
+LOST = "\ufffd"  # a letter of a name that a record has lost
 SUFFIX = frozenset("jr sr ii iii iv phd md dr prof".split())
 ROMAN = frozenset(("II", "III", "IV"))
 SHORTLY = re.compile(r"\s*[^\W\d_][\w'\u2019\u2010-]+(?:\s+[^\W\d_][\w'\u2019\u2010-]+)?\s+(?:(?![a-z])[^\W\d_]){1,3}\s*")  # "Smith JA", but not "John A."
@@ -253,7 +254,7 @@ def person(said: str, family: str = "", numbered: bool = False) -> Person | None
     """A name out of its words; None for what is none. `family` is known of what a record gives apart. Capitals behind a family name
     alone are initials, "Smith MD", "Smith JR", and "Ivanov II" as well, unless he is the second of his name (`numbered`)."""
     apart = re.sub(r"(?<![^\W\d_])([^\W\d_])\.(?=[^\W\d_]{2})", r"\1. ", said)  # "A.B.Smith"
-    every = re.findall(r"[^\W\d_](?:[^\W\d_]|['\u2019\u02bc`\u00b4.\-\u2010\u2011](?=[^\W\d_]))*\.?", apart)
+    every = re.findall(rf"[^\W\d_](?:[^\W\d_]|['\u2019\u02bc`\u00b4.\-\u2010\u2011{LOST}](?=[^\W\d_]))*\.?", apart)
     tokens = [one for one in every if one.strip(".").lower() not in SUFFIX]
     if len(every) == 2 and tokens == every[:1] and not is_initials(every[0]) and is_initials(every[1]) and not (numbered and every[1] in ROMAN):
         tokens = every

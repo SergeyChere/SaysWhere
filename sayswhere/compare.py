@@ -17,7 +17,7 @@ from __future__ import annotations
 import difflib
 import re
 
-from .entries import NUMBERS, PARTICLES, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, is_paper, journal_in, person, place_in, spelt_out, title_at, title_in, whole, years_in
+from .entries import LOST, NUMBERS, PARTICLES, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, is_paper, journal_in, person, place_in, spelt_out, title_at, title_in, whole, years_in
 from .sentences import plainly
 
 BEFORE = re.compile(r"[.?!;:,)\d\u201c\u201d\"\u00ab\u00bb]")  # what stands between two words of a reference where a title begins,
@@ -214,7 +214,7 @@ def fits(one: Person, other: Person) -> str:
             how = agree(given(ours, {*held}, one.initials), one.initials, given(theirs, known, other.initials), other.initials)
             if how or whole_:
                 best = max(best, "first name" if not how else "same" if how == "same" and whole_ else "spelling", key=HOW.index)
-    return best
+    return "same" if best == "spelling" and LOST in other.said else best
 
 
 # ---- the whole reference ------------------------------------------------------------------------------------------------
