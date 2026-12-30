@@ -77,7 +77,8 @@ places what comes of it:
 - it is to be looked up by hand (`doubts.unfound`): a book, a report, a page of the web or a paper in another language than English
   that nobody has, which is no reproach.
 
-None of these says that a reference was made up.
+None of these says that a reference was made up. `tests/invented.py` measures how often one that was is told of, and how often a
+right one.
 
 What a site does not let programs read (robots.txt, TDMRep) is not taken by another door either, unless its licence is open.
 

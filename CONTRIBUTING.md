@@ -12,7 +12,8 @@ here is public. Say what you saw, what you expected, your system, and what `pyth
 - Nothing of a manuscript goes out before the person has seen it and says so.
 - No AI, one library, Python's own for all the rest.
 - What is said to help is measured: `python -m sayswhere corpus` fails when the right places are found less often, `python
-  tests/joss.py` when fewer citations are tied to their sources.
+  tests/joss.py` when fewer citations are tied to their sources; `python tests/invented.py` says how many made-up references are
+  told of, and how many right ones.
 
 ## A change
 
@@ -25,6 +26,7 @@ here is public. Say what you saw, what you expected, your system, and what `pyth
        python tests/latex.py                       # reading PDFs: needs pdflatex
        python tests/joss.py FOLDER                 # citations of published papers: needs git, pandoc and the network
        python -m sayswhere corpus                  # the search for places: downloads 8 MB once
+       python tests/invented.py                    # made-up references: needs the network, and hours the first time
        python -m sayswhere services                # whether the real services answer as expected
        python packaging/build.py && python tests/built.py      # the single program: needs pyinstaller
 

@@ -8,7 +8,8 @@
     unanswered(item)           # which service did not answer, so that not all of this is known yet
 
 `item` is what reader.Reader knows of the source, `entry` the words of the reference. No sentence here says that a reference is
-made up: each says what was asked, of whom, and what the answer was."""
+made up: each says what was asked, of whom, and what the answer was. tests/invented.py measures how often a made-up reference is
+told of, and how often a real one."""
 
 from __future__ import annotations
 
@@ -16,7 +17,7 @@ from .compare import heavy, same_hands
 from .entries import is_bare, is_paper, never_listed, seldom_listed, unfinished
 
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
-CARE = "So the services say that know papers. Of 100 right references 3 or so stand here all the same: look before you write it."
+CARE = "So the services say that know papers. Of 100 right references 3 or so stand here all the same: look before you write it."  # tests/invented.py measures them
 
 
 def signed(people: list[str], more: int = 0) -> str:
