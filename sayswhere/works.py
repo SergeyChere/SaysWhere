@@ -37,7 +37,7 @@ from xml.sax.saxutils import escape
 
 from .compare import SAME, closest, compare, differs, heavy, same_hands, same_year
 from .documents import raised
-from .entries import families, signer, title_at, title_in, whole
+from .entries import families, signer, spelt_out, title_at, title_in, whole
 from .fetch import Gate, agent
 from .page import in_a_line, tidied, typed
 from .sentences import GAP, REF, plainly
@@ -138,7 +138,7 @@ def phrases(title: str) -> list[str]:
 
 
 def words(text: str) -> set[str]:
-    return {w for w in WORD.findall(plainly(text)) if len(w) > 2}
+    return {w for w in WORD.findall(spelt_out(text)) if len(w) > 2}
 
 
 def parsed_xml(data: bytes):
@@ -328,12 +328,12 @@ def same_people(work: dict, entry: str) -> bool | None:
 
 def nearness(work: dict, entry: str) -> float:
     """How near a work is that is not the one of a reference: the share of its title that the reference has, and more where the
-    reference names its authors as well; 0 for one that says nothing. A title of a few words is that of many works. A preprint may
-    have been given another title, if two of the authors at least are the same."""
+    reference names its authors as well; 0 for one that says nothing. A title of a few words is that of many works, unless two of
+    the authors at least are the same; and if they are, a preprint may have been given another title."""
     told = work["differs"]
     share, known = 1.0 if whole(work["title"], entry) else closest(work["title"], entry)[0], same_hands(told)
     least = 0.85 if not known else 0.4 if told["met"] > 1 and work.get("kind") == "preprint" else 0.6
-    if sum(len(w) > 3 for w in words(work["title"]) & words(title_in(entry) or entry)) < 4 or share < least or not known and not told.get("of"):
+    if share < least or not known and not told.get("of") or sum(len(w) > 3 for w in words(work["title"]) & words(title_in(entry) or entry)) < (2 if share >= SAME and known and told["met"] > 1 else 4):
         return 0.0
     return share + 0.3 * known
 
@@ -586,7 +586,7 @@ class Works:
         query = urlencode({"search_query": said, "max_results": "5"})
         found = [one for entry in self._feed(f"{self.arxiv}?{query}").iterfind(f"{ATOM}entry") if (one := of_arxiv(entry))["title"] not in ("", "Error")]
         if self.at_arxiv.trouble:
-            query = urlencode({"query": same, "client-id": "arxiv.content", "page[size]": "5", "fields[dois]": "doi,titles,creators,publicationYear,descriptions"})
+            query = urlencode({"query": same, "client-id": "arxiv.content", "sort": "relevance", "page[size]": "5", "fields[dois]": "doi,titles,creators,publicationYear,descriptions"})
             _, data = self.at_datacite.json(f"{self.datacite}/dois?{query}", "data")
             found = [one for item in data.get("data") or [] if (one := of_datacite(item))["title"]]
             self.at_arxiv.state.trouble = self.at_datacite.trouble and self.at_arxiv.trouble

@@ -115,7 +115,8 @@ def old_references(most: int, of_mathematics: int) -> list[dict]:
 OUT.mkdir(parents=True, exist_ok=True)
 old = json.loads((Path(__file__).parent / "old.json").read_text())  # drawn by old_references(400, 100)
 first = lambda text: int(invented.mark(text)[:2], 16) < 128  # noqa: E731
-chosen = [one["said"] for one in old if first(one["said"])] + chosen + [one["said"] for one in old if not first(one["said"])]
+tuned = [one["said"] for one in old if first(one["said"]) and invented.mark(one["said"])[:16] in wanted] + chosen
+chosen = [one["said"] for one in old if not first(one["said"])]
 for name, most in (("gesis", None), ("chatgpt", None), ("neurips", None), ("citeaudit", None), ("changed", 200)):
     try:
         rows = [text for text, _ in invented.references(name, FOLDER)[:most]]
@@ -124,6 +125,7 @@ for name, most in (("gesis", None), ("chatgpt", None), ("neurips", None), ("cite
         continue
     print(len(rows), name, flush=True)
     chosen += rows
+chosen = [text for pair in zip(tuned, chosen) for text in pair] + chosen[len(tuned):]  # the tuning part rests on DataCite, the others on Crossref as well: side by side
 for file in FOLDER.glob("*.csv"):
     (OUT / file.name).write_bytes(file.read_bytes())
 

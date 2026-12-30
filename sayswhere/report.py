@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from html import escape
 
-from .doubts import near, slips, unanswered, unfound, wrong_with
+from .doubts import CARE, near, slips, unanswered, unfound, wrong_with
 from .review import ANSWERS, CONFIRMS, DENIES, NOWHERE, Document
 from .sentences import short
 
@@ -53,10 +53,10 @@ def report(document: Document) -> str:
         out.append("<p><b>No list of references was found in this manuscript.</b></p>")
     wrong = [(one["text"], what, near(item)) for key, one in document.sources.items() if (what := wrong_with(item := document.item(key), document.entry(key)))]
     if wrong:
-        out += [f"<h2>Something is wrong with the reference itself: {len(wrong)}</h2>", "<p class=of>So the services say that know papers. One of ten or so is right all the same: look before you write it.</p><ol>",
+        out += [f"<h2>Something is wrong with the reference itself: {len(wrong)}</h2>", f"<p class=of>{CARE}</p><ol>",
                 *(f"<li>{escape(short(text, 400))}<br><b>{escape('; '.join(what))}.</b>{f' {escape(other)}.' if other and other not in what else ''}</li>" for text, what, other in wrong), "</ol>"]
     if by_hand := [(one["text"], near(item)) for key, one in document.sources.items() if unfound(item := document.item(key), document.entry(key))]:
-        out += [f"<h2>Not found: check by hand: {len(by_hand)}</h2>", "<p class=of>That says nothing against them: many books, reports and web sites are nowhere at the services that know papers.</p><ol>",
+        out += [f"<h2>Not found: check by hand: {len(by_hand)}</h2>", "<p class=of>That says nothing against them: many books, reports, web sites and papers in other languages are nowhere at the services that know papers.</p><ol>",
                 *(f"<li>{escape(short(text, 400))}{f'<br><b>{escape(other)}.</b>' if other else ''}</li>" for text, other in by_hand), "</ol>"]
     if small := [(one["text"], what) for key, one in document.sources.items() if (what := slips(document.item(key), document.entry(key)))]:
         out += [f"<h2>Small differences from the work itself: {len(small)}</h2><ol>", *(f"<li>{escape(short(text, 400))}<br><b>{escape('; '.join(what))}.</b></li>" for text, what in small), "</ol>"]

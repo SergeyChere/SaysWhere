@@ -14,9 +14,10 @@ told of, and how often a real one."""
 from __future__ import annotations
 
 from .compare import heavy, same_hands
-from .entries import is_bare, is_paper, seldom_listed, unfinished
+from .entries import is_bare, is_paper, never_listed, seldom_listed, unfinished
 
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
+CARE = "So the services say that know papers. Of 100 right references 3 or so stand here all the same: look before you write it."  # tests/invented.py measures them
 
 
 def signed(people: list[str], more: int = 0) -> str:
@@ -69,7 +70,7 @@ def renamed(item: dict) -> bool:
 def nowhere(item: dict, entry: str) -> bool:
     """Whether none of the services has what a reference says that it is, a paper, nor one like it by the same people. All the
     services have to have answered."""
-    if not (item.get("why") or "").startswith("not at ") or item.get("missed") or twin(item) or renamed(item):
+    if not (item.get("why") or "").startswith("not at ") or item.get("missed") or twin(item) or renamed(item) or never_listed(entry):
         return False
     asked = "OpenAlex" in item["why"]  # which has what the others seldom do: old conferences, and reports that everybody cites
     return is_paper(entry) and (asked or not seldom_listed(entry)) or asked and is_bare(entry)
@@ -113,10 +114,10 @@ def slips(item: dict, entry: str) -> list[str]:
 
 
 def unfound(item: dict, entry: str) -> str:
-    """What is to be looked up by hand: a book or a report that no service has, and that gives no address. That speaks against
-    nothing."""
+    """What is to be looked up by hand: a book or a report that no service has, and that gives no address, or a paper that is not
+    printed yet or is in another language than English. That speaks against nothing."""
     why = item.get("why") or ""
-    return f"Not found {why.removeprefix('not ')}: check it by hand. Many books, reports and web sites are not there" \
+    return f"Not found {why.removeprefix('not ')}: check it by hand. Many books, reports, web sites and papers in other languages are not there" \
         if item.get("outcome") == "not-found" and why.startswith("not at ") and not twin(item) and not renamed(item) and not nowhere(item, entry) else ""
 
 

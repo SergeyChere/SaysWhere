@@ -17,7 +17,7 @@ from __future__ import annotations
 import difflib
 import re
 
-from .entries import NUMBERS, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, person, title_at, whole
+from .entries import NUMBERS, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, person, spelt_out, title_at, whole
 from .sentences import plainly
 
 STOPS = ".?!;\u201c\u201d\"\u00ab\u00bb"  # what ends a title in a reference
@@ -47,9 +47,9 @@ def closest(title: str, entry: str) -> tuple[float, int, int, list[list[str]]]:
     differ, those of the title and those of the reference."""
     words = [*WORD.finditer(title)][:LONGEST]
     want = [m.group() for m in words]
-    have = [(plainly(m.group()), m.start(), m.end()) for m in WORD.finditer(entry)]
+    have = [(spelt_out(m.group()), m.start(), m.end()) for m in WORD.finditer(entry)]
     stops = [n for n in range(1, len(have)) if re.search(r"[.?!]\W*\s", entry[have[n - 1][2]:have[n][1]])] if not re.search(r"[.?!]\s+\w", title) else []
-    plain, best = [plainly(word) for word in want], (0.0, 0, 0)
+    plain, best = [spelt_out(word) for word in want], (0.0, 0, 0)
     for first in range(len(have)) if want else ():
         if have[first][0] in plain[:4]:
             window = [word for word, _, _ in have[first:min([first + len(want) + 1, *(n for n in stops if n > first)])]]
@@ -72,8 +72,8 @@ def closest(title: str, entry: str) -> tuple[float, int, int, list[list[str]]]:
     best = (0.0, [])
     for a, b in [(0, len(want)), *((0, n) for n in marks), *((n, len(want)) for n in marks)]:
         pairs, same = [], 0
-        for kind, i, j, k, m in difflib.SequenceMatcher(None, plain[a:b], [plainly(word) for word in piece], autojunk=False).get_opcodes():
-            left, right = plain[a + i:a + j], [plainly(word) for word in piece[k:m]]
+        for kind, i, j, k, m in difflib.SequenceMatcher(None, plain[a:b], [spelt_out(word) for word in piece], autojunk=False).get_opcodes():
+            left, right = plain[a + i:a + j], [spelt_out(word) for word in piece[k:m]]
             if kind == "equal" or "".join(left) == "".join(right) or left and len(left) == len(right) and all(map(alike, left, right)) or JOINING.issuperset([*left, *right]):
                 same += len(left)
             else:

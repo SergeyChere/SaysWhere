@@ -35,7 +35,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from . import citations, documents, home
-from .doubts import near, slips, unanswered, unfound, wrong_with
+from .doubts import CARE, near, slips, unanswered, unfound, wrong_with
 from .entries import title_in
 from .fetch import Web
 from .reader import AGAIN, CUT, LIKELY, MOST, PLACES, TOMORROW, Reader, find, from_file, is_it, jump, pages_named, places
@@ -324,7 +324,7 @@ class Document:
         sources = {key: {"text": one["text"], "label": one.get("label") or "", "listed": bool(one.get("listed")), **({"named": named(one["named"])} if "named" in one and starts else {})}
                    for key, one in self.sources.items()}
         out = {"id": self.id, "name": self.meta["name"], "layout": self.layout, "list": self.parsed["list"], "pages": self.reading.pages,
-               "sources": sources, "phrases": cited, "citations": [len(self.parsed["cites"]) - len(open_cites), len(open_cites)]}
+               "sources": sources, "care": CARE, "phrases": cited, "citations": [len(self.parsed["cites"]) - len(open_cites), len(open_cites)]}
         if self.reading.pages:
             for i, phrase in cited.items():
                 phrase["at"] = self.reading.rectangles(*self.phrases[i]["at"])
@@ -447,7 +447,8 @@ class Document:
             opens = f"{file}#page={place['page'] + 1}&{words}".rstrip("&") if "page" in place else f"{file}#{words}" if item["kind"] in ("text", "html") else ""
         else:
             at = item["link"] if item["url"].startswith(AT_PMC) and KEEPS.match(item.get("link") or "") else item["url"]
-            opens = f"{at.split('#')[0]}#{words}".rstrip("#")
+            page = f"page={place['page'] + 1}&" if "page" in place else ""
+            opens = f"{at.split('#')[0]}#{page}{words}".rstrip("#&")
         number = item["numbers"][place["page"]] if "page" in place and item.get("numbers") else ""
         return {**place, "around": around, "opens": opens, "number": number}
 

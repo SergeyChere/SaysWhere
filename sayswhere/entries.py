@@ -15,9 +15,10 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from .sentences import MONTH, plainly
+from .sentences import LITTLE, MONTH, plainly
 
 WORD = re.compile(r"\w+(?:['\u2019\u02bc]\w+)*")
+GREEK = re.compile(r"(?<![\u0370-\u03ff])[\u03b1-\u03c9](?![\u0370-\u03ff])")
 ET_AL = re.compile(r"(?:\band\s+|&\s*)?\b(?:et\.?\s+al(?:ii|ia)?\b\.?|others\b|u\.\s?a\.|\u0438\s+\u0434\u0440(?:\u0443\u0433\u0438\u0435)?\b\.?|\u0442\u0430\s+\u0456\u043d\b\.?)|\u2026|\.\.\.", re.I)
 ASIDE = re.compile(r"\((?:[^()]*\b(?:1[5-9]|20)\d\d[^()]*|eds?\.?|editors?|hrsg\.?|\u0440\u0435\u0434\.?)\)|\b(?:1[5-9]|20)\d\d[a-z]?\b|\beds?\.|\beditors?\b|\bedited by\b|^\s*(?:\[[^\]]{1,20}\]|\(?\d{1,3}[.)])|[*\u2020\u2021\u00a7]", re.I)
 JOINS = re.compile(r"\s*(?:;|&|\b(?:and|AND|And|und|et|y|e|\u0438|\u0442\u0430)\b(?!\.))\s*")  # between two people; "Y." is an initial
@@ -30,7 +31,7 @@ government administration bureau service services union nations world national i
 meta microsoft nvidia anthropic wikipedia github""".split())
 SIGNS = frozenset("""team group collaboration consortium institute institutes institution department ministry office agency commission committee council organization
 organisation association society foundation centre center panel investigators trialists network initiative authority bureau administration board federation""".split())  # words of the name of a group that signs a work
-LITTLE = frozenset("of for the on in to and at de la du des et und f\u00fcr der".split())
+BETWEEN = frozenset("of for the on in to and at de la du des et und f\u00fcr der".split())
 
 
 # ---- the title ----------------------------------------------------------------------------------------------------------
@@ -75,7 +76,7 @@ def is_names(piece: str, first: bool = True) -> bool:
     small = [word for word in said if word[0].islower() and re.split(r"[-'\u2019]", word)[0] not in PARTICLES | {"and", "und", "others"}]
     initials = len(re.findall(r"\b[^\W\d_]\.", piece))
     listed = len(re.findall(r"[,;&]|\band\b", piece)) + 0.5 * initials
-    if first and 1 < len(said) <= 20 and any(word.lower() in SIGNS for word in said) and not any(word[0].isdigit() for word in said) and {*small} <= LITTLE:
+    if first and 1 < len(said) <= 20 and any(word.lower() in SIGNS for word in said) and not any(word[0].isdigit() for word in said) and {*small} <= BETWEEN:
         return True  # "Panel on Prevention of Falls in Older Persons, Society of Geriatrics"
     if any(word[0].isdigit() for word in said) or len(small) > (0.1 * len(said) if listed >= 3 else 0) or not first and not initials:
         return False
@@ -179,6 +180,11 @@ def title_in(entry: str) -> str:
     entry = LATEX.sub(r"\1\2", entry)
     at = title_at(entry)
     return " ".join(WORD.findall(entry[slice(*at)])[:30]) if at else ""
+
+
+def spelt_out(text: str) -> str:
+    """A text plainly, and a Greek letter in it that is a sign by its name: "TNF-\u03b1" is "TNF-alpha" elsewhere."""
+    return GREEK.sub(lambda m: unicodedata.name(m.group()).split()[-1].lower().replace("lamda", "lambda"), plainly(text))
 
 
 def spread(text: str) -> tuple[str, list[int]]:
@@ -322,6 +328,12 @@ BLANK = re.compile(r"\b\d{0,4}\.?[xX]{3,}\b|\b(?:arXiv:|abs/)\s*(?:\d{4}\.0{4,5}
 
 # papers that Crossref does not have, and arXiv only of late: of a journal and of conferences that give no DOI
 NO_DOI = re.compile(r"\bproceedings\b|\bproc\.|\bconference\b|\bsymposium\b|\bworkshops?\b|\bjournal of machine learning research\b|\bjmlr\b|\bcomputational linguistics\b|\badvances in neural\b|\b(?:neurips|nips|iclr|icml|aistats|uai|colt|acl|naacl|eacl|emnlp|aaai|usenix)\b", re.I)
+ABROAD = re.compile(r"[\[(.,;]\s*(?:(?:article|paper|text|book|original|published|written)\s+)?in\s+(?:Arabic|Bulgarian|Chinese|Croatian|Czech|Danish|Dutch|Finnish|French|German|Greek|Hebrew|Hungarian|Italian|Japanese|Korean"
+                    r"|Norwegian|Persian|Farsi|Polish|Portuguese|Romanian|Russian|Serbian|Slovak|Slovene|Spanish|Swedish|Thai|Turkish|Ukrainian|Vietnamese)\s*(?:[\]).,;]|$|(?:with|and)\b)|\[[JCDMRN](?:/OL)?\]", re.I)  # "(in Russian)"; "[J]" stands in Chinese references
+ENGLISH = LITTLE["en"] | set("a can do does how into no or over than their through under using via what when why without".split())
+AWAITED = re.compile(r"\b(?:in press|forthcoming|to appear|submitted|under review|in prep(?:aration|\.)|accepted (?:for|in|at|by|manuscript)|unpublished|personal communication|poster|presented at|(?:oral|conference) presentation)\b"
+                     r"|[\[(](?:meeting |conference |congress )?abstracts?\b|\babstract\s+(?:no\b|#|[A-Z]{0,2}-?\d)", re.I)  # not printed yet, or said at a meeting
+UNNUMBERED = re.compile(r"\bCEUR\b|\bLaw (?:Rev|J|Q)(?:iew|ournal|uarterly)?\b|\bL\. ?(?:Rev|J|Q)\.")  # which give no DOI to this day: law reviews, and small workshops
 OF_LATE = 2010, 2015  # papers of small journals were seldom registered before the first year, those of such conferences before the second
 
 
@@ -347,10 +359,26 @@ def is_bare(entry: str) -> bool:
         and not any(one.search(entry[slice(*at)]) for one in (NUMBERS, PRESS, HOUSE, OTHER, LAST))
 
 
+def abroad(entry: str) -> bool:
+    """Whether a work is in another language than English, as its title shows, or as the reference says: the services have few of them."""
+    title = entry[slice(*at)] if (at := title_at(entry)) else entry
+    said, letters = [word.lower() for word in re.findall(r"[^\W\d_]+", title)], [c for c in title if c.isalpha()]
+    ours = sum(word in ENGLISH for word in said)
+    theirs = max(([word for word in said if word in little - ENGLISH] for name, little in LITTLE.items() if name != "en"), key=len)
+    marked = any("\u00c0" <= c < "\u0250" for c in letters)  # a letter with an accent
+    return bool(ABROAD.search(entry)) or 2 * sum(c > "\u03ff" for c in letters) > len(letters) or len(theirs) > ours and sum(len(word) > 1 for word in theirs) > 1 or marked and len(theirs) >= max(1, ours)
+
+
+def never_listed(entry: str) -> bool:
+    """Whether a paper is one that none of the services has as a rule: not printed yet, said at a meeting, or in another language."""
+    at = title_at(entry)
+    return bool(AWAITED.search(entry, at[1] if at else 0)) or abroad(entry)
+
+
 def seldom_listed(entry: str) -> bool:
     """Whether a paper is of a time, or of a place and a time, whose papers Crossref and arXiv often do not have; OpenAlex has them."""
     years = [int(year) for year in re.findall(r"(?<![\d./])(?:1[5-9]|20)\d\d(?!\d)", entry)]
-    return bool(years) and max(years) < OF_LATE[bool(NO_DOI.search(entry))] and not re.search(r"\bIEEE\b|\bACM\b|\bSpringer\b|\bLecture Notes\b", entry)
+    return bool(UNNUMBERED.search(entry)) or bool(years) and max(years) < OF_LATE[bool(NO_DOI.search(entry))] and not re.search(r"\bIEEE\b|\bACM\b|\bSpringer\b|\bLecture Notes\b", entry)
 
 
 def unfinished(entry: str) -> str:
