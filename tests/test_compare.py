@@ -38,6 +38,12 @@ class CompareTests(unittest.TestCase):
             self.assertFalse(differs(self.told(people, work=work)), people)
         self.assertEqual(self.told("O. Van Der Quist, Juan De Brandt, Di Lindqvist, and Otto Wu.", work=work)["names"], ["O. Van Der Quist", "Juan De Brandt", "Otto Wu"])
 
+    def test_a_stroke_in_a_title(self):
+        """What stands behind it is no author, "ice/Moss/Ice ponds", unless there is a space beside it, "Boats / A. Roe"."""
+        work = {"title": "Slow boats in layers of ice", "people": ["Quist, Pilar", "Ostrom, Ravi"], "year": 2003}
+        self.assertNotIn("others", compare(work, "P. Quist and R. Ostrom. Slow boats in layers of ice/Moss/Ice ponds. Pond Rev. 90, 37 (2003)."))
+        self.assertEqual(compare(work, "Slow boats in layers of ice / P. Quist, A. Berg // Pond Rev. 2003.")["others"], ["A. Berg"])
+
     def test_two_family_names(self):
         """"Pilar Quist Brandt" signs as "P. Quist" as well, and "Yuki T. Brandt" is still nobody else."""
         work = {**BOATS, "people": ["Pilar Quist Brandt", "Otto Fernsby Xu", "Mira Lindqvist"]}
