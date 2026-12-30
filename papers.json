@@ -1,0 +1,2631 @@
+{
+ "papers": [
+  {
+   "id": "2112.12327",
+   "created": "2022-06-19",
+   "title": "Making sense of electrical vehicle discussions using sentiment analysis on closely related news and user comments",
+   "categories": "cs.CL cs.AI",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Xuan Jiang",
+    "Josh Everts"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "cs.CL",
+   "file": "old-2112.12327.pdf",
+   "size": 1309738,
+   "pages": 5
+  },
+  {
+   "id": "2110.05699",
+   "created": "2021-10-12",
+   "title": "On Releasing Annotator-Level Labels and Information in Datasets",
+   "categories": "cs.CL cs.CY",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Vinodkumar Prabhakaran",
+    "Aida Mostafazadeh Davani",
+    "Mark Díaz"
+   ],
+   "day": "2021-10-13",
+   "age": "old",
+   "field": "cs.CL",
+   "file": "old-2110.05699.pdf",
+   "size": 317210,
+   "pages": 6
+  },
+  {
+   "id": "2103.05187",
+   "created": "2021-03-09",
+   "title": "Iterative Shrinking for Referring Expression Grounding Using Deep Reinforcement Learning",
+   "categories": "cs.CV",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Mingjie Sun",
+    "Jimin Xiao",
+    "Eng Gee Lim"
+   ],
+   "day": "2021-03-10",
+   "age": "old",
+   "field": "cs.CV",
+   "file": "old-2103.05187.pdf",
+   "size": 1315348,
+   "pages": 10
+  },
+  {
+   "id": "2009.10663",
+   "created": "2020-09-22",
+   "title": "A Generative Adversarial Approach with Residual Learning for Dust and Scratches Artifacts Removal",
+   "categories": "cs.CV",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "journal-ref": "",
+   "doi": "10.1145/3423323.3423411",
+   "authors": [
+    "Ionuţ Mironică"
+   ],
+   "day": "2020-09-23",
+   "age": "old",
+   "field": "cs.CV",
+   "file": "old-2009.10663.pdf",
+   "size": 3325491,
+   "pages": 8
+  },
+  {
+   "id": "2111.01356",
+   "created": "2022-06-19",
+   "title": "DeepParticle: learning invariant measure by a deep neural network minimizing Wasserstein distance on data generated from an interacting particle method",
+   "categories": "cs.LG physics.comp-ph",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Zhongjian Wang",
+    "Jack Xin",
+    "Zhiwen Zhang"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "cs.LG",
+   "file": "old-2111.01356.pdf",
+   "size": 1414095,
+   "pages": 24
+  },
+  {
+   "id": "2205.02976",
+   "created": "2022-06-20",
+   "title": "Variance Reduction based Partial Trajectory Reuse to Accelerate Policy Gradient Optimization",
+   "categories": "cs.LG",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Hua Zheng",
+    "Wei Xie"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "cs.LG",
+   "file": "old-2205.02976.pdf",
+   "size": 574120,
+   "pages": 12
+  },
+  {
+   "id": "2205.02450",
+   "created": "2022-06-21",
+   "title": "Pessimism meets VCG: Learning Dynamic Mechanism Design via Offline Reinforcement Learning",
+   "categories": "cs.LG cs.GT stat.ML",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Boxiang Lyu",
+    "Zhaoran Wang",
+    "Mladen Kolar",
+    "Zhuoran Yang"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "cs.LG",
+   "file": "old-2205.02450.pdf",
+   "size": 734884,
+   "pages": 52
+  },
+  {
+   "id": "2206.09760",
+   "created": "2022-06-20",
+   "title": "Towards Perspective-Based Specification of Machine Learning-Enabled Systems",
+   "categories": "cs.SE cs.LG",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Hugo Villamizar",
+    "Marcos Kalinowski",
+    "Helio Lopes"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "cs.SE",
+   "file": "old-2206.09760.pdf",
+   "size": 733350,
+   "pages": 4
+  },
+  {
+   "id": "2206.10413",
+   "created": "2022-06-21",
+   "title": "Multilayer Block Models for Exploratory Analysis of Computer Event Logs",
+   "categories": "cs.CR stat.AP",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Corentin Larroche"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "cs.CR",
+   "file": "old-2206.10413.pdf",
+   "size": 453554,
+   "pages": 12
+  },
+  {
+   "id": "2206.09765",
+   "created": "2022-06-20",
+   "title": "Bilingual by default: Voice Assistants and the role of code-switching in creating a bilingual user experience",
+   "categories": "cs.HC cs.CL",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "4th Conference on Conversational User Interfaces 4th Conference on Conversational User Interfaces (CUI 2022)",
+   "doi": "10.1145/3543829.3544511",
+   "authors": [
+    "Helin Cihan",
+    "Yunhan Wu",
+    "Paola Peña",
+    "Justin Edwards",
+    "Benjamin Cowan"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "cs.HC",
+   "file": "old-2206.09765.pdf",
+   "size": 125527,
+   "pages": 4
+  },
+  {
+   "id": "2206.09590",
+   "created": "2022-06-20",
+   "title": "From Multi-agent to Multi-robot: A Scalable Training and Evaluation Platform for Multi-robot Reinforcement Learning",
+   "categories": "cs.MA cs.AI cs.RO",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Zhiuxan Liang",
+    "Jiannong Cao",
+    "Shan Jiang",
+    "Divya Saxena",
+    "Jinlin Chen",
+    "Huafeng Xu"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "cs",
+   "file": "old-2206.09590.pdf",
+   "size": 2303490,
+   "pages": 13
+  },
+  {
+   "id": "2110.05702",
+   "created": "2021-10-12",
+   "title": "Auditing Robot Learning for Safety and Compliance during Deployment",
+   "categories": "cs.RO cs.AI cs.LG",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Homanga Bharadhwaj"
+   ],
+   "day": "2021-10-13",
+   "age": "old",
+   "field": "cs",
+   "file": "old-2110.05702.pdf",
+   "size": 312039,
+   "pages": 6
+  },
+  {
+   "id": "2110.05188",
+   "created": "2021-10-12",
+   "title": "A Theory of Tournament Representations",
+   "categories": "cs.GT cs.AI cs.LG",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Arun Rajkumar",
+    "Vishnu Veerathu",
+    "Abdul Bakey Mir"
+   ],
+   "day": "2021-10-13",
+   "age": "old",
+   "field": "cs",
+   "file": "old-2110.05188.pdf",
+   "size": 479043,
+   "pages": 13
+  },
+  {
+   "id": "2106.15658",
+   "created": "2021-06-29",
+   "title": "The Waring rank of binary binomial forms",
+   "categories": "math.AC",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "Pacific J. Math. 313 (2021) 327-342",
+   "doi": "10.2140/pjm.2021.313.327",
+   "authors": [
+    "Laura Brustenga i Moncusí",
+    "Shreedevi K. Masuti"
+   ],
+   "day": "2021-10-13",
+   "age": "old",
+   "field": "math",
+   "file": "old-2106.15658.pdf",
+   "size": 162547,
+   "pages": 15
+  },
+  {
+   "id": "2201.07062",
+   "created": "2022-01-18",
+   "title": "On Distinct Character Degrees",
+   "categories": "math.GR",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "Isr. J. Math, 159, 93-107, (2007)",
+   "doi": "",
+   "authors": [
+    "Maria Loukaki"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "math",
+   "file": "old-2201.07062.pdf",
+   "size": 172027,
+   "pages": 12
+  },
+  {
+   "id": "2010.03301",
+   "created": "2022-06-20",
+   "title": "On the cohomology of reciprocity sheaves",
+   "categories": "math.AG",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Federico Binda",
+    "Kay Rülling",
+    "Shuji Saito"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "math",
+   "file": "old-2010.03301.pdf",
+   "size": 1425110,
+   "pages": 111
+  },
+  {
+   "id": "2206.08993",
+   "created": "2022-06-17",
+   "title": "A bijection between $K$-Kohnert diagrams and reverse set-valued tableaux",
+   "categories": "math.CO",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Jianping Pan",
+    "Tianyi Yu"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "math",
+   "file": "old-2206.08993.pdf",
+   "size": 359052,
+   "pages": 28
+  },
+  {
+   "id": "2206.10346",
+   "created": "2022-06-21",
+   "title": "A new stable and avoiding inversion iteration for computing matrix square root",
+   "categories": "math.NA cs.NA",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Li Zhu",
+    "Keqi Ye",
+    "Yuelin Zhao",
+    "Feng Wu",
+    "Jiqiang Hu",
+    "Wanxie Zhong"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "math",
+   "file": "old-2206.10346.pdf",
+   "size": 553316,
+   "pages": 19
+  },
+  {
+   "id": "2105.06333",
+   "created": "2021-05-13",
+   "title": "Elliptic Flowers: simply connected billiard tables with chaotic or non-chaotic flows moving around chaotic or non-chaotic cores",
+   "categories": "math.DS",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "journal-ref": "",
+   "doi": "10.1088/1361-6544/ac6d3c",
+   "authors": [
+    "Leonid A. Bunimovich"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "math",
+   "file": "old-2105.06333.pdf",
+   "size": 288211,
+   "pages": 20
+  },
+  {
+   "id": "2101.04696",
+   "created": "2021-01-12",
+   "title": "OGLE-2019-BLG-0960Lb: The Smallest Microlensing Planet",
+   "categories": "astro-ph.EP astro-ph.GA astro-ph.SR",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "10.3847/1538-3881/ac1582",
+   "authors": [
+    "Jennifer C. Yee",
+    "Weicheng Zang",
+    "Andrzej Udalski",
+    "Yoon-Hyun Ryu",
+    "Jonathan Green",
+    "Steve Hennerley",
+    "Andrew Marmont",
+    "Takahiro Sumi",
+    "Shude Mao",
+    "Mariusz Gromadzki",
+    "Przemek Mróz",
+    "Jan Skowron",
+    "Radoslaw Poleski",
+    "Michał K. Szymański",
+    "Igor Soszyński",
+    "Paweł Pietrukowicz",
+    "Szymon Kozłowski",
+    "Krzysztof Ulaczyk",
+    "Krzysztof A. Rybicki",
+    "Patryk Iwanek",
+    "Marcin Wrona",
+    "Michael D. Albrow",
+    "Sun-Ju Chung",
+    "Andrew Gould",
+    "Cheongho Han",
+    "Kyu-Ha Hwang",
+    "Youn Kil Jung",
+    "Hyoun-Woo Kim",
+    "In-Gu Shin",
+    "Yossi Shvartzvald",
+    "Sang-Mok Cha",
+    "Dong-Jin Kim",
+    "Seung-Lee Kim",
+    "Chung-Uk Lee",
+    "Dong-Joo Lee",
+    "Yongseok Lee",
+    "Byeong-Gon Park",
+    "Richard W. Pogge",
+    "Etienne Bachelet",
+    "Grant Christie",
+    "Markus P. G. Hundertmark",
+    "Dan Maoz",
+    "Jennie McCormick",
+    "Tim Natusch",
+    "Matthew T. Penny",
+    "Rachel A. Street",
+    "Yiannis Tsapras",
+    "Charles A. Beichman",
+    "Geoffery Bryden",
+    "Sebastiano Calchi Novati",
+    "Sean Carey",
+    "B. Scott Gaudi",
+    "Calen B. Henderson",
+    "Samson Johnson",
+    "Wei Zhu",
+    "Ian A. Bond",
+    "Fumio Abe",
+    "Richard Barry",
+    "David P. Bennett",
+    "Aparna Bhattacharya",
+    "Martin Donachie",
+    "Hirosane Fujii",
+    "Akihiko Fukui",
+    "Yuki Hirao",
+    "Stela Ishitani Silva",
+    "Yoshitaka Itow",
+    "Rintaro Kirikawa",
+    "Iona Kondo",
+    "Naoki Koshimoto",
+    "Man Cheung Alex Li",
+    "Yutaka Matsubara",
+    "Yasushi Muraki",
+    "Shota Miyazaki",
+    "Greg Olmschenk",
+    "Clément Ranc",
+    "Nicholas J. Rattenbury",
+    "Yuki Satoh",
+    "Hikaru Shoji",
+    "Daisuke Suzuki",
+    "Yuzuru Tanaka",
+    "Paul J. Tristram",
+    "Tsubasa Yamawaki",
+    "Atsunori Yonehara"
+   ],
+   "day": "2021-10-13",
+   "age": "old",
+   "field": "astro-ph",
+   "file": "old-2101.04696.pdf",
+   "size": 2967440,
+   "pages": 32
+  },
+  {
+   "id": "2103.05085",
+   "created": "2021-03-08",
+   "title": "Global 21-cm Cosmology from the Farside of the Moon",
+   "categories": "astro-ph.CO",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Jack Burns",
+    "Stuart Bale",
+    "Richard Bradley",
+    "Z. Ahmed",
+    "S. W. Allen",
+    "J. Bowman",
+    "S. Furlanetto",
+    "R. MacDowall",
+    "J. Mirocha",
+    "B. Nhan",
+    "M. Pivovaroff",
+    "M. Pulupa",
+    "D. Rapetti",
+    "A. Slosar",
+    "K. Tauscher"
+   ],
+   "day": "2021-03-10",
+   "age": "old",
+   "field": "astro-ph",
+   "file": "old-2103.05085.pdf",
+   "size": 1378962,
+   "pages": 14
+  },
+  {
+   "id": "2107.04158",
+   "created": "2021-07-09",
+   "title": "FORCAST imaging of two small nearby Clusters: The Coronet and B59",
+   "categories": "astro-ph.SR astro-ph.GA",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "10.3847/1538-4357/ac133d",
+   "authors": [
+    "G. Sandell",
+    "B. Reipurth",
+    "W. D. Vacca",
+    "N. S. Bajaj"
+   ],
+   "day": "2021-10-13",
+   "age": "old",
+   "field": "astro-ph",
+   "file": "old-2107.04158.pdf",
+   "size": 956955,
+   "pages": 15
+  },
+  {
+   "id": "2110.05624",
+   "created": "2021-10-11",
+   "title": "Magnetoelastic Coupling in Hole-doped Two-dimensional \\b{eta}-PbO",
+   "categories": "cond-mat.mtrl-sci",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Yan Liang",
+    "Xingshuai Lv",
+    "Thomas Frauenheim"
+   ],
+   "day": "2021-10-13",
+   "age": "old",
+   "field": "cond-mat",
+   "file": "old-2110.05624.pdf",
+   "size": 822837,
+   "pages": 12
+  },
+  {
+   "id": "2201.05351",
+   "created": "2022-01-14",
+   "title": "Observation of the Rydberg resonance in surface electrons on superfluid helium confined in a 4-$μ$m deep channel",
+   "categories": "cond-mat.str-el",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "10.1007/s10909-022-02749-1",
+   "authors": [
+    "Shan Zou",
+    "Sebastian Grossenbach",
+    "Denis Konstantinov"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "cond-mat",
+   "file": "old-2201.05351.pdf",
+   "size": 537070,
+   "pages": 13
+  },
+  {
+   "id": "2106.05231",
+   "created": "2021-12-01",
+   "title": "Intrinsic local symmetry-breaking in nominally cubic paraelectric BaTiO3",
+   "categories": "cond-mat.mtrl-sci",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "10.1103/PhysRevB.105.224108",
+   "authors": [
+    "Xin-Gang Zhao",
+    "Oleksandr I. Malyi",
+    "Simon J. L. Billinge",
+    "Alex Zunger"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "cond-mat",
+   "file": "old-2106.05231.pdf",
+   "size": 602494,
+   "pages": 10
+  },
+  {
+   "id": "2206.09626",
+   "created": "2022-06-20",
+   "title": "Complete mapping of interacting charging states in single coupled colloidal quantum dot molecules",
+   "categories": "cond-mat.mes-hall",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "ACS Nano, 16(4) Pp. 5566 - 5576 (2022)",
+   "doi": "10.1021/acsnano.1c10329",
+   "authors": [
+    "Yossef E. Panfil",
+    "Jiabin Cui",
+    "Somnath Koley",
+    "Uri Banin"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "cond-mat",
+   "file": "old-2206.09626.pdf",
+   "size": 2623635,
+   "pages": 35
+  },
+  {
+   "id": "2202.07288",
+   "created": "2022-06-21",
+   "title": "Search for resonant pair production of Higgs bosons in the $b\\bar{b}b\\bar{b}$ final state using $pp$ collisions at $\\sqrt{s}$ = 13 TeV with the ATLAS detector",
+   "categories": "hep-ex",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "Phys. Rev. D 105 (2022) 092002",
+   "doi": "10.1103/PhysRevD.105.092002",
+   "authors": [
+    "ATLAS Collaboration"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "hep",
+   "file": "old-2202.07288.pdf",
+   "size": 2991731,
+   "pages": 56
+  },
+  {
+   "id": "2011.11229",
+   "created": "2021-10-04",
+   "title": "On Evolution of Coherent States as Quantum Counterpart of Classical Dynamics",
+   "categories": "hep-th quant-ph",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "Phys. Rev. D 104, 085007 (2021)",
+   "doi": "10.1103/PhysRevD.104.085007",
+   "authors": [
+    "Lasha Berezhiani",
+    "Michael Zantedeschi"
+   ],
+   "day": "2021-10-13",
+   "age": "old",
+   "field": "hep",
+   "file": "old-2011.11229.pdf",
+   "size": 745381,
+   "pages": 38
+  },
+  {
+   "id": "2101.02167",
+   "created": "2021-01-06",
+   "title": "Relic density of dark matter in the inert doublet model beyond leading order for the low mass region: 3. Annihilation in 3-body final state",
+   "categories": "hep-ph hep-ex",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "Phys. Rev. D 104, 075004 (2021)",
+   "doi": "10.1103/PhysRevD.104.075004",
+   "authors": [
+    "Shankha Banerjee",
+    "Fawzi Boudjema",
+    "Nabarun Chakrabarty",
+    "Hao Sun"
+   ],
+   "day": "2021-10-13",
+   "age": "old",
+   "field": "hep",
+   "file": "old-2101.02167.pdf",
+   "size": 2248838,
+   "pages": 18
+  },
+  {
+   "id": "2203.04388",
+   "created": "2022-06-15",
+   "title": "Inverse engineering of fast state transfer among coupled oscillators",
+   "categories": "quant-ph",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "Quantum 6, 740 (2022)",
+   "doi": "10.22331/q-2022-06-20-740",
+   "authors": [
+    "Xiao-Jing Lu",
+    "Ion Lizuain",
+    "J. G. Muga"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "quant-ph",
+   "file": "old-2203.04388.pdf",
+   "size": 1061162,
+   "pages": 13
+  },
+  {
+   "id": "2111.13678",
+   "created": "2022-06-19",
+   "title": "Approximate 3-designs and partial decomposition of the Clifford group representation using transvections",
+   "categories": "quant-ph math-ph math.MP",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Tanmay Singal",
+    "Min-Hsiu Hsieh"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "quant-ph",
+   "file": "old-2111.13678.pdf",
+   "size": 697813,
+   "pages": 98
+  },
+  {
+   "id": "2009.14226",
+   "created": "2021-03-08",
+   "title": "Union-Find Decoders For Homological Product Codes",
+   "categories": "quant-ph",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "Quantum 5, 406 (2021)",
+   "doi": "10.22331/q-2021-03-10-406",
+   "authors": [
+    "Nicolas Delfosse",
+    "Matthew B. Hastings"
+   ],
+   "day": "2021-03-10",
+   "age": "old",
+   "field": "quant-ph",
+   "file": "old-2009.14226.pdf",
+   "size": 1002674,
+   "pages": 17
+  },
+  {
+   "id": "2103.05447",
+   "created": "2021-03-06",
+   "title": "Machine Learning versus Mathematical Model to Estimate the Transverse Shear Stress Distribution in a Rectangular Channel",
+   "categories": "physics.flu-dyn cs.LG cs.NE",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Babak Lashkar-Ara",
+    "Niloofar Kalantari",
+    "Zohreh Sheikh Khozani",
+    "Amir Mosavi"
+   ],
+   "day": "2021-03-10",
+   "age": "old",
+   "field": "physics",
+   "file": "old-2103.05447.pdf",
+   "size": 1461768,
+   "pages": 16
+  },
+  {
+   "id": "2105.06555",
+   "created": "2021-05-07",
+   "title": "Two-dimensional time- and space-resolved diagnostic method for integrated implosion process",
+   "categories": "physics.ins-det physics.plasm-ph",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "10.1364/OE.439133",
+   "authors": [
+    "Shijian Li",
+    "Qiangqiang Wang",
+    "Xuri Yao",
+    "Zhurong Cao",
+    "Jie Liu",
+    "Qing Zhao"
+   ],
+   "day": "2021-10-13",
+   "age": "old",
+   "field": "physics",
+   "file": "old-2105.06555.pdf",
+   "size": 593646,
+   "pages": 8
+  },
+  {
+   "id": "2206.10182",
+   "created": "2022-06-21",
+   "title": "What Hides within the Photograph: the Analysis of a Light Curve in the Classroom",
+   "categories": "physics.ed-ph",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Hajnalka Ollé",
+    "Tamás Kovács"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "physics",
+   "file": "old-2206.10182.pdf",
+   "size": 665560,
+   "pages": 8
+  },
+  {
+   "id": "1802.10321",
+   "created": "2018-02-28",
+   "title": "High-resolution long-working-distance reference-free holographic microscopy exploiting speckle-correlation scattering matrix",
+   "categories": "physics.optics",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "Phys. Rev. Applied 10, 024053 (2018)",
+   "doi": "10.1103/PhysRevApplied.10.024053",
+   "authors": [
+    "YoonSeok Baek",
+    "KyeoReh Lee",
+    "YongKeun Park"
+   ],
+   "day": "2018-09-12",
+   "age": "old",
+   "field": "physics",
+   "file": "old-1802.10321.pdf",
+   "size": 862675,
+   "pages": 9
+  },
+  {
+   "id": "2108.03465",
+   "created": "2021-10-12",
+   "title": "A k-mer Based Approach for SARS-CoV-2 Variant Identification",
+   "categories": "q-bio.QM cs.LG",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Sarwan Ali",
+    "Bikram Sahoo",
+    "Naimat Ullah",
+    "Alexander Zelikovskiy",
+    "Murray Patterson",
+    "Imdadullah Khan"
+   ],
+   "day": "2021-10-13",
+   "age": "old",
+   "field": "q-bio",
+   "file": "old-2108.03465.pdf",
+   "size": 993665,
+   "pages": 12
+  },
+  {
+   "id": "2206.09516",
+   "created": "2022-06-20",
+   "title": "Open Problems in Mathematical Biology",
+   "categories": "q-bio.QM physics.bio-ph",
+   "license": "http://creativecommons.org/licenses/by-sa/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Sean T. Vittadello",
+    "Michael P. H. Stumpf"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "q-bio",
+   "file": "old-2206.09516.pdf",
+   "size": 1105961,
+   "pages": 31
+  },
+  {
+   "id": "2110.04871",
+   "created": "2021-10-12",
+   "title": "Propensity matrix method for age dependent stochastic infectious disease models",
+   "categories": "q-bio.QM math.PR q-bio.PE",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Péter Boldog",
+    "Norbert Bogya",
+    "Zsolt Vizi"
+   ],
+   "day": "2021-10-13",
+   "age": "old",
+   "field": "q-bio",
+   "file": "old-2110.04871.pdf",
+   "size": 2029354,
+   "pages": 17
+  },
+  {
+   "id": "2108.08143",
+   "created": "2021-10-12",
+   "title": "Effective and scalable clustering of SARS-CoV-2 sequences",
+   "categories": "q-bio.PE cs.LG",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Sarwan Ali",
+    "Tamkanat-E-Ali",
+    "Muhammad Asad Khan",
+    "Imdadullah Khan",
+    "Murray Patterson"
+   ],
+   "day": "2021-10-13",
+   "age": "old",
+   "field": "q-bio",
+   "file": "old-2108.08143.pdf",
+   "size": 2235424,
+   "pages": 11
+  },
+  {
+   "id": "2103.04417",
+   "created": "2021-03-09",
+   "title": "Estimating intervention effects on infectious disease control: the effect of community mobility reduction on Coronavirus spread",
+   "categories": "stat.ME",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Andrew Giffin",
+    "Wenlong Gong",
+    "Suman Majumder",
+    "Ana G. Rappold",
+    "Brian J. Reich",
+    "Shu Yang"
+   ],
+   "day": "2021-03-10",
+   "age": "old",
+   "field": "stat",
+   "file": "old-2103.04417.pdf",
+   "size": 491568,
+   "pages": 25
+  },
+  {
+   "id": "2110.05570",
+   "created": "2021-10-11",
+   "title": "Spatial Censored Regression Models in R: The CensSpatial package",
+   "categories": "stat.ME stat.CO",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Jose A. Ordonez",
+    "Christian E. Galarza",
+    "Victor H. Lachos"
+   ],
+   "day": "2021-10-13",
+   "age": "old",
+   "field": "stat",
+   "file": "old-2110.05570.pdf",
+   "size": 379739,
+   "pages": 15
+  },
+  {
+   "id": "2206.09076",
+   "created": "2022-06-18",
+   "title": "Fair Generalized Linear Models with a Convex Penalty",
+   "categories": "stat.ML cs.LG stat.ME",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Hyungrok Do",
+    "Preston Putzel",
+    "Axel Martin",
+    "Padhraic Smyth",
+    "Judy Zhong"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "stat",
+   "file": "old-2206.09076.pdf",
+   "size": 1472141,
+   "pages": 23
+  },
+  {
+   "id": "2206.09962",
+   "created": "2022-06-20",
+   "title": "Model-Free Optimal Control of Inverter for Dynamic Voltage Support",
+   "categories": "eess.SY cs.SY",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Yifei Guo",
+    "Bikash C. Pal",
+    "Rabih A. Jabr"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "eess",
+   "file": "old-2206.09962.pdf",
+   "size": 2711291,
+   "pages": 10
+  },
+  {
+   "id": "2110.05735",
+   "created": "2021-10-12",
+   "title": "Global games with Poisson observations: Bio-inspired distributed coordination of multi-agent systems",
+   "categories": "eess.SY cs.SY",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Marcos M. Vasconcelos"
+   ],
+   "day": "2021-10-13",
+   "age": "old",
+   "field": "eess",
+   "file": "old-2110.05735.pdf",
+   "size": 569817,
+   "pages": 7
+  },
+  {
+   "id": "2103.04989",
+   "created": "2021-03-07",
+   "title": "Deep learning-based super-resolution fluorescence microscopy on small datasets",
+   "categories": "eess.IV cs.CV",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "10.1117/12.2578519",
+   "authors": [
+    "Varun Mannam",
+    "Yide Zhang",
+    "Xiaotong Yuan",
+    "Scott Howard"
+   ],
+   "day": "2021-03-10",
+   "age": "old",
+   "field": "eess",
+   "file": "old-2103.04989.pdf",
+   "size": 2485430,
+   "pages": 9
+  },
+  {
+   "id": "2206.09813",
+   "created": "2022-06-20",
+   "title": "Evolutionary rationality of risk preference",
+   "categories": "econ.TH",
+   "license": "http://creativecommons.org/licenses/by-sa/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Songjia Fan",
+    "Yi Tao",
+    "Cong Li"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "econ",
+   "file": "old-2206.09813.pdf",
+   "size": 488983,
+   "pages": 19
+  },
+  {
+   "id": "2206.00509",
+   "created": "2022-06-17",
+   "title": "Religiosity and Innovation Attitudes: An Instrumental Variables Analysis",
+   "categories": "econ.GN q-fin.EC",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Duygu Buyukyazici",
+    "Francesco Serti"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "econ",
+   "file": "old-2206.00509.pdf",
+   "size": 555875,
+   "pages": 63
+  },
+  {
+   "id": "2012.04500",
+   "created": "2022-06-20",
+   "title": "Portfolio Optimisation within a Wasserstein Ball",
+   "categories": "q-fin.MF q-fin.PM q-fin.RM",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Silvana Pesenti",
+    "Sebastian Jaimungal"
+   ],
+   "day": "2022-06-22",
+   "age": "old",
+   "field": "q-fin",
+   "file": "old-2012.04500.pdf",
+   "size": 1073984,
+   "pages": 37
+  },
+  {
+   "id": "2103.05440",
+   "created": "2021-03-07",
+   "title": "Problems with Risk Matrices Using Ordinal Scales",
+   "categories": "q-fin.RM",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Michael Krisper"
+   ],
+   "day": "2021-03-10",
+   "age": "old",
+   "field": "q-fin",
+   "file": "old-2103.05440.pdf",
+   "size": 854930,
+   "pages": 11
+  },
+  {
+   "id": "2604.12312",
+   "created": "2026-12-15",
+   "title": "CompliBench: Benchmarking LLM Judges for Compliance Violation Detection in Dialogue Systems",
+   "categories": "cs.CL",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Jingbo Yang",
+    "Guanyu Yao",
+    "Bairu Hou",
+    "Xinghan Yang",
+    "Nikolai Glushnev",
+    "Iwona Bialynicka-Birula",
+    "Duo Ding",
+    "Shiyu Chang"
+   ],
+   "day": "2026-12-16",
+   "age": "new",
+   "field": "cs.CL",
+   "file": "new-2604.12312.pdf",
+   "size": 930896,
+   "pages": 20
+  },
+  {
+   "id": "2610.17189",
+   "created": "2026-10-12",
+   "title": "Soft Teacher Forcing",
+   "categories": "cs.CL cs.LG",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Mohammad Fahes",
+    "Cordelia Schmid",
+    "Anurag Arnab"
+   ],
+   "day": "2026-10-14",
+   "age": "new",
+   "field": "cs.CL",
+   "file": "new-2610.17189.pdf",
+   "size": 1302253,
+   "pages": 18
+  },
+  {
+   "id": "2611.22126",
+   "created": "2026-11-17",
+   "title": "Text-Guided Modality Correction for Open-Vocabulary Object Detection",
+   "categories": "cs.CV",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Yu Quan",
+    "Dong Zhang",
+    "Ping Gong",
+    "Peng Huang",
+    "JinHui Tang"
+   ],
+   "day": "2026-11-18",
+   "age": "new",
+   "field": "cs.CV",
+   "file": "new-2611.22126.pdf",
+   "size": 1312408,
+   "pages": 14
+  },
+  {
+   "id": "2610.16598",
+   "created": "2026-10-12",
+   "title": "Detecting Chain-of-Thought Hijacking in Backdoored Multimodal Large Reasoning Models",
+   "categories": "cs.CV",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Zhifang Zhang",
+    "Qi Wei",
+    "Weitong Chen",
+    "Olaf Maennel",
+    "Wei Emma Zhang",
+    "zuomin ren",
+    "Lei Feng",
+    "Miao Xu"
+   ],
+   "day": "2026-10-14",
+   "age": "new",
+   "field": "cs.CV",
+   "file": "new-2610.16598.pdf",
+   "size": 1190981,
+   "pages": 22
+  },
+  {
+   "id": "2610.11551",
+   "created": "2026-12-15",
+   "title": "New Lower Bound and Upper Bounds on the Regret for Online Sparse Linear Regression",
+   "categories": "cs.LG",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Xiaofeng Cao",
+    "Junfan Li",
+    "Langzhang Liang",
+    "Mingwei Xu",
+    "Xiao Zhang"
+   ],
+   "day": "2026-12-16",
+   "age": "new",
+   "field": "cs.LG",
+   "file": "new-2610.11551.pdf",
+   "size": 591122,
+   "pages": 23
+  },
+  {
+   "id": "2601.20868",
+   "created": "2026-12-22",
+   "title": "Rethinking LLM-Driven Heuristic Design: Generating Efficient and Specialized Solvers via Dynamics-Aware Optimization",
+   "categories": "cs.LG cs.AI cs.NE",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Rongzheng Wang",
+    "Yihong Huang",
+    "Muquan Li",
+    "Jiakai Li",
+    "Di Liang",
+    "Bob Simons",
+    "Pei Ke",
+    "Shuang Liang",
+    "Ke Qin"
+   ],
+   "day": "2026-12-23",
+   "age": "new",
+   "field": "cs.LG",
+   "file": "new-2601.20868.pdf",
+   "size": 1728659,
+   "pages": 18
+  },
+  {
+   "id": "2609.03180",
+   "created": "2026-12-01",
+   "title": "Portable Causal Fairness Across Synthetic Data Generator Families",
+   "categories": "cs.LG",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Steven Golob",
+    "Sikha Pentyala",
+    "Martine De Cock"
+   ],
+   "day": "2026-12-02",
+   "age": "new",
+   "field": "cs.LG",
+   "file": "new-2609.03180.pdf",
+   "size": 381982,
+   "pages": 10
+  },
+  {
+   "id": "2611.05013",
+   "created": "2026-11-03",
+   "title": "One Strategy Does Not Fit All: Rethinking Data Labeling for Just-in-Time Vulnerability Prediction",
+   "categories": "cs.SE",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Quan Tran",
+    "Duong Nguyen",
+    "Thanh Le-Cong",
+    "Triet Huynh Minh Le",
+    "M. Ali Babar",
+    "Hoang Dieu Vu",
+    "Quyet-Thang Huynh"
+   ],
+   "day": "2026-11-04",
+   "age": "new",
+   "field": "cs.SE",
+   "file": "new-2611.05013.pdf",
+   "size": 2085489,
+   "pages": 29
+  },
+  {
+   "id": "2609.15383",
+   "created": "2026-10-12",
+   "title": "Divide, Consult, Conquer: Capability Laundering Through Aligned LLMs",
+   "categories": "cs.CR cs.AI",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Mark Russinovich",
+    "Blake Bullwinkel",
+    "Giorgio Severi",
+    "Cristian Ovadiuc",
+    "Ahmed Salem"
+   ],
+   "day": "2026-10-14",
+   "age": "new",
+   "field": "cs.CR",
+   "file": "new-2609.15383.pdf",
+   "size": 821133,
+   "pages": 21
+  },
+  {
+   "id": "2609.16432",
+   "created": "2026-12-21",
+   "title": "Understanding and Protecting Against AI Persuasion of Consumers",
+   "categories": "cs.HC",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Reed Orchinik",
+    "Jimin Nam",
+    "David Rand"
+   ],
+   "day": "2026-12-23",
+   "age": "new",
+   "field": "cs.HC",
+   "file": "new-2609.16432.pdf",
+   "size": 777467,
+   "pages": 70
+  },
+  {
+   "id": "2609.09001",
+   "created": "2026-11-03",
+   "title": "Deposon: An Auditable, Conservation-Guaranteed, Game-Theoretically Tested Scattering Layer over LLM Reasoning Paths",
+   "categories": "cs.AI cs.LG",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Qihao Yuan"
+   ],
+   "day": "2026-11-04",
+   "age": "new",
+   "field": "cs",
+   "file": "new-2609.09001.pdf",
+   "size": 2022317,
+   "pages": 35
+  },
+  {
+   "id": "2610.17158",
+   "created": "2026-10-12",
+   "title": "The Format is the Filter: Scoring Format Fixes What an LLM Judge Can Express",
+   "categories": "cs.AI cs.CL cs.SE",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Lovedeep Gondara",
+    "Jekaterina Novikova",
+    "Sagarika Suresh",
+    "Jack Ji",
+    "Jithin Pradeep"
+   ],
+   "day": "2026-10-14",
+   "age": "new",
+   "field": "cs",
+   "file": "new-2610.17158.pdf",
+   "size": 305406,
+   "pages": 9
+  },
+  {
+   "id": "2611.04196",
+   "created": "2026-11-03",
+   "title": "DoGNAVY-Exploit: Harnessing Parallel Open-Weight Agents for Stage-Aware Vulnerability Exploitation",
+   "categories": "cs.AI",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Yuxuan Wang",
+    "Dadi Guo",
+    "Weijie Guo",
+    "Zikai Xu",
+    "Chen Lu",
+    "Yizhe Zhuang",
+    "Peng Huang",
+    "Yuejin Xie",
+    "Guopeng Lin",
+    "Xuangan Xiao",
+    "Shipei Qu",
+    "Dongrui Liu"
+   ],
+   "day": "2026-11-04",
+   "age": "new",
+   "field": "cs",
+   "file": "new-2611.04196.pdf",
+   "size": 3001392,
+   "pages": 14
+  },
+  {
+   "id": "2610.16157",
+   "created": "2026-10-12",
+   "title": "Cubic moments of eigenfunctions on surfaces",
+   "categories": "math.AP math.CA math.DG math.NT math.SP",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Xing Wang",
+    "Cheng Zhang"
+   ],
+   "day": "2026-10-14",
+   "age": "new",
+   "field": "math",
+   "file": "new-2610.16157.pdf",
+   "size": 568398,
+   "pages": 30
+  },
+  {
+   "id": "2612.00663",
+   "created": "2026-12-01",
+   "title": "Lipschitz-inner derivations and equivariant liftings",
+   "categories": "math.FA",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Samir Hamad"
+   ],
+   "day": "2026-12-02",
+   "age": "new",
+   "field": "math",
+   "file": "new-2612.00663.pdf",
+   "size": 442306,
+   "pages": 12
+  },
+  {
+   "id": "2609.34168",
+   "created": "2026-10-11",
+   "title": "Geometric and functional mixing by 2D stationary incompressible flows",
+   "categories": "math.DS",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Weiwei Hu",
+    "Ziqian Li",
+    "Yubiao Zhang"
+   ],
+   "day": "2026-10-14",
+   "age": "new",
+   "field": "math",
+   "file": "new-2609.34168.pdf",
+   "size": 1670717,
+   "pages": 53
+  },
+  {
+   "id": "2609.37508",
+   "created": "2026-10-12",
+   "title": "A Short Proof of a Theorem of Pan and Zhang",
+   "categories": "math.NT",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Xiangyu Wang"
+   ],
+   "day": "2026-10-14",
+   "age": "new",
+   "field": "math",
+   "file": "new-2609.37508.pdf",
+   "size": 276144,
+   "pages": 6
+  },
+  {
+   "id": "2605.07310",
+   "created": "2026-09-13",
+   "title": "Lifespan estimate for one dimensional wave equation with semilinear terms of spatial derivative",
+   "categories": "math.AP",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "10.1515/anona-2025-0200",
+   "doi": "",
+   "authors": [
+    "Ning-An Lai",
+    "Cui Ren",
+    "Takiko Sasaki",
+    "Hiroyuki Takamura"
+   ],
+   "day": "2026-11-04",
+   "age": "new",
+   "field": "math",
+   "file": "new-2605.07310.pdf",
+   "size": 390820,
+   "pages": 31
+  },
+  {
+   "id": "2611.05256",
+   "created": "2026-11-03",
+   "title": "Weak solutions to granular medium equations via stochastic particle approximations",
+   "categories": "math.PR",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Łukasz Wodnicki"
+   ],
+   "day": "2026-11-04",
+   "age": "new",
+   "field": "math",
+   "file": "new-2611.05256.pdf",
+   "size": 587624,
+   "pages": 56
+  },
+  {
+   "id": "2612.36751",
+   "created": "2026-12-22",
+   "title": "Pulsars in Globular Clusters",
+   "categories": "astro-ph.HE astro-ph.GA",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Grzegorz Wiktorowicz",
+    "Debatri Chattopadhyay",
+    "Mirek Giersz",
+    "Abbas Askar",
+    "Lucas Hellström",
+    "Renuka Pechetti",
+    "Arthur Silva Magalhães"
+   ],
+   "day": "2026-12-23",
+   "age": "new",
+   "field": "astro-ph",
+   "file": "new-2612.36751.pdf",
+   "size": 1948652,
+   "pages": 19
+  },
+  {
+   "id": "2610.17415",
+   "created": "2026-10-12",
+   "title": "Henrietta Leavitt's classical Cepheid relation",
+   "categories": "astro-ph.SR astro-ph.GA",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Daniel Majaess"
+   ],
+   "day": "2026-10-14",
+   "age": "new",
+   "field": "astro-ph",
+   "file": "new-2610.17415.pdf",
+   "size": 403937,
+   "pages": 6
+  },
+  {
+   "id": "2612.24664",
+   "created": "2026-12-15",
+   "title": "Searching for Population III stars: first constraints from a JWST/NIRSpec IFU survey around massive galaxies at reionization",
+   "categories": "astro-ph.GA",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "A. Calabrò",
+    "L. Pentericci",
+    "A. Venditti",
+    "E. Parlanti",
+    "S. Knabel",
+    "A. Fontana",
+    "T. Treu",
+    "L. Graziani",
+    "R. Valli",
+    "M. Castellano",
+    "M. Giavalisco",
+    "M. Dickinson",
+    "S. Finkelstein",
+    "A. Arroyo-Polonio",
+    "D. Bevacqua",
+    "S. Carniani",
+    "C. Di Cesare",
+    "G. Gandolfi",
+    "M. Llerena",
+    "S. Mascia",
+    "T. Morishita",
+    "L. Napolitano",
+    "B. Pérez-Díaz",
+    "P. Santini",
+    "R. Schneider",
+    "A. Trinca",
+    "R. Tripodi",
+    "E. Vanzella",
+    "G. Venturi"
+   ],
+   "day": "2026-12-16",
+   "age": "new",
+   "field": "astro-ph",
+   "file": "new-2612.24664.pdf",
+   "size": 1654433,
+   "pages": 23
+  },
+  {
+   "id": "2605.29597",
+   "created": "2026-11-03",
+   "title": "Disentangling Spin Pumping and Two-Magnon Scattering Contributions to Gilbert Damping in YIG/V Bilayers",
+   "categories": "cond-mat.mes-hall cond-mat.mtrl-sci",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "S. Elkady",
+    "A. Tlais",
+    "H. Reslan",
+    "S. Isber",
+    "M. Haidar"
+   ],
+   "day": "2026-11-04",
+   "age": "new",
+   "field": "cond-mat",
+   "file": "new-2605.29597.pdf",
+   "size": 1645178,
+   "pages": 18
+  },
+  {
+   "id": "2611.22013",
+   "created": "2026-11-17",
+   "title": "Weight-Space Programming for Materials Science",
+   "categories": "cond-mat.mtrl-sci",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Sk Md Ahnaf Akif Alvi",
+    "Raymundo Arróyave"
+   ],
+   "day": "2026-11-18",
+   "age": "new",
+   "field": "cond-mat",
+   "file": "new-2611.22013.pdf",
+   "size": 1385373,
+   "pages": 68
+  },
+  {
+   "id": "2605.17631",
+   "created": "2026-12-15",
+   "title": "Universal parabolic melting curves from solid-state lattice anharmonicity",
+   "categories": "cond-mat.stat-mech",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Anthony N. Papathanassiou"
+   ],
+   "day": "2026-12-16",
+   "age": "new",
+   "field": "cond-mat",
+   "file": "new-2605.17631.pdf",
+   "size": 1059846,
+   "pages": 23
+  },
+  {
+   "id": "2607.18594",
+   "created": "2026-11-30",
+   "title": "Data-driven Design of Metal-Organic Frameworks with Tunable Negative Thermal Expansion",
+   "categories": "cond-mat.mtrl-sci",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Prathami Divakar Kamath",
+    "Francesco Tavani",
+    "Alin Marin Elena",
+    "Théo Jaffrelot Inizan",
+    "Yen-hsu Lin",
+    "Jian Yin",
+    "Wenqian Xu",
+    "Omar M. Yaghi",
+    "Kristin A. Persson"
+   ],
+   "day": "2026-12-02",
+   "age": "new",
+   "field": "cond-mat",
+   "file": "new-2607.18594.pdf",
+   "size": 3112350,
+   "pages": 14
+  },
+  {
+   "id": "2607.21712",
+   "created": "2026-12-22",
+   "title": "ALP pair production at the LHC",
+   "categories": "hep-ph hep-ex",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Ilaria Brivio",
+    "Simone Meoni",
+    "Davide Pagani"
+   ],
+   "day": "2026-12-23",
+   "age": "new",
+   "field": "hep",
+   "file": "new-2607.21712.pdf",
+   "size": 2704068,
+   "pages": 66
+  },
+  {
+   "id": "2604.09126",
+   "created": "2026-10-30",
+   "title": "Lattice Realizations of Flat Gauging and T-duality Defects at Any Radius",
+   "categories": "hep-th cond-mat.str-el hep-lat",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "SciPost Phys. 21, 120 (2026)",
+   "doi": "10.21468/SciPostPhys.21.5.120",
+   "authors": [
+    "Riccardo Argurio",
+    "Giovanni Galati",
+    "Nathan Godechal"
+   ],
+   "day": "2026-11-18",
+   "age": "new",
+   "field": "hep",
+   "file": "new-2604.09126.pdf",
+   "size": 483517,
+   "pages": 32
+  },
+  {
+   "id": "2611.04636",
+   "created": "2026-11-03",
+   "title": "Modular properties of correlators in generalised Gibbs ensembles",
+   "categories": "hep-th",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Tanmoy Sengupta"
+   ],
+   "day": "2026-11-04",
+   "age": "new",
+   "field": "hep",
+   "file": "new-2611.04636.pdf",
+   "size": 445443,
+   "pages": 45
+  },
+  {
+   "id": "2612.25029",
+   "created": "2026-12-15",
+   "title": "The Power of PPT in Quantum de Finetti Theorems",
+   "categories": "quant-ph math-ph math.MP",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Julius A. Zeiss",
+    "Mario Berta"
+   ],
+   "day": "2026-12-16",
+   "age": "new",
+   "field": "quant-ph",
+   "file": "new-2612.25029.pdf",
+   "size": 359538,
+   "pages": 19
+  },
+  {
+   "id": "2609.40331",
+   "created": "2026-11-03",
+   "title": "Fast Quantum Algorithms for Learning Linear Threshold Functions",
+   "categories": "quant-ph",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Aleksandrs Krivcenko",
+    "Tuyen Nguyen",
+    "Ronald de Wolf"
+   ],
+   "day": "2026-11-04",
+   "age": "new",
+   "field": "quant-ph",
+   "file": "new-2609.40331.pdf",
+   "size": 1144376,
+   "pages": 103
+  },
+  {
+   "id": "2510.21476",
+   "created": "2026-10-12",
+   "title": "From Discrete to Continuous-Variable Systems via Jordan-Schwinger Tomographic Transformation",
+   "categories": "quant-ph",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "10.1016/j.aop.2026.170593",
+   "authors": [
+    "Liubov A. Markovich",
+    "Vladimir A. Orlov",
+    "Alexey N. Rubtsov",
+    "Vladimir I. Man'ko"
+   ],
+   "day": "2026-10-14",
+   "age": "new",
+   "field": "quant-ph",
+   "file": "new-2510.21476.pdf",
+   "size": 1377555,
+   "pages": 48
+  },
+  {
+   "id": "2611.21683",
+   "created": "2026-11-15",
+   "title": "When Do Tensor Product Paths Matter? A Group-Theoretic Analysis of Equivariant Interatomic Potentials",
+   "categories": "physics.chem-ph",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Jiawei Wang",
+    "Sai Gu",
+    "Laurence T. Yang",
+    "Junfu Tan",
+    "Yemin Yu",
+    "Ziheng Lu"
+   ],
+   "day": "2026-11-18",
+   "age": "new",
+   "field": "physics",
+   "file": "new-2611.21683.pdf",
+   "size": 461165,
+   "pages": 19
+  },
+  {
+   "id": "2612.23564",
+   "created": "2026-12-15",
+   "title": "Weighting Method of Ensemble Experiments in Forecasting Aviation Turbulence",
+   "categories": "physics.ao-ph",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Haoming Chen",
+    "Xiaoming Shi"
+   ],
+   "day": "2026-12-16",
+   "age": "new",
+   "field": "physics",
+   "file": "new-2612.23564.pdf",
+   "size": 1471025,
+   "pages": 11
+  },
+  {
+   "id": "2611.03687",
+   "created": "2026-10-26",
+   "title": "samQEq: universal charge equilibration for molecules and conductors",
+   "categories": "physics.chem-ph cond-mat.mtrl-sci physics.atm-clus physics.comp-ph",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Nicholas Solan",
+    "David Sun",
+    "Tod A. Pascal"
+   ],
+   "day": "2026-11-04",
+   "age": "new",
+   "field": "physics",
+   "file": "new-2611.03687.pdf",
+   "size": 1022923,
+   "pages": 34
+  },
+  {
+   "id": "2612.01500",
+   "created": "2026-12-01",
+   "title": "Synergistic Effects of Neoclassical Dynamics and Pitch-Angle Scattering on Runaway Electron Avalanche",
+   "categories": "physics.plasm-ph",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Qihang Li",
+    "Yiwei Deng",
+    "Zhaoke Yu",
+    "Rongbin Zhu",
+    "Ziheng Zhou",
+    "Chang Liu",
+    "Feng Wang"
+   ],
+   "day": "2026-12-02",
+   "age": "new",
+   "field": "physics",
+   "file": "new-2612.01500.pdf",
+   "size": 3195623,
+   "pages": 15
+  },
+  {
+   "id": "2505.15730",
+   "created": "2026-10-12",
+   "title": "iBitter-Stack: A Multi-Representation Ensemble Learning Model for Accurate Bitter Peptide Identification",
+   "categories": "q-bio.QM",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "Journal of Molecular Biology, Volume 437, Issue 24, 15 December 2025, 169448",
+   "doi": "10.1016/j.jmb.2025.169448",
+   "authors": [
+    "Sarfraz Ahmad",
+    "Momina Ahsan",
+    "Muhammad Nabeel Asim",
+    "Andreas Dengel",
+    "Muhammad Imran Malik"
+   ],
+   "day": "2026-10-14",
+   "age": "new",
+   "field": "q-bio",
+   "file": "new-2505.15730.pdf",
+   "size": 1455578,
+   "pages": 19
+  },
+  {
+   "id": "2612.37413",
+   "created": "2026-12-22",
+   "title": "The other side of plasticity: when change turns inside",
+   "categories": "q-bio.NC nlin.AO",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Igor Branchi"
+   ],
+   "day": "2026-12-23",
+   "age": "new",
+   "field": "q-bio",
+   "file": "new-2612.37413.pdf",
+   "size": 1328983,
+   "pages": 11
+  },
+  {
+   "id": "2506.04235",
+   "created": "2026-11-03",
+   "title": "A Comprehensive Benchmark of Computational Models for Antibody--Antigen Binding Affinity",
+   "categories": "q-bio.QM cs.AI cs.CE cs.LG q-bio.BM",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Xinyan Zhao",
+    "Yi-Ching Tang",
+    "Victor J Cantu",
+    "Junseok Lee",
+    "Adam E Stogsdill",
+    "Ibraheem M Hamdi",
+    "Ashwin Kumar Ramesh",
+    "Zhiqiang An",
+    "Xiaoqian Jiang",
+    "Yejin Kim"
+   ],
+   "day": "2026-11-04",
+   "age": "new",
+   "field": "q-bio",
+   "file": "new-2506.04235.pdf",
+   "size": 1254031,
+   "pages": 39
+  },
+  {
+   "id": "2612.01587",
+   "created": "2026-12-01",
+   "title": "Complexity as an evolutionary response to parasites",
+   "categories": "q-bio.PE",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Marco Tuccio",
+    "Luis Seoane",
+    "Ricard Solé"
+   ],
+   "day": "2026-12-02",
+   "age": "new",
+   "field": "q-bio",
+   "file": "new-2612.01587.pdf",
+   "size": 2141251,
+   "pages": 23
+  },
+  {
+   "id": "2410.13112",
+   "created": "2026-12-01",
+   "title": "Distributional Matrix Completion via Nearest Neighbors in the Wasserstein Space",
+   "categories": "stat.ML cs.LG stat.ME",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Jacob Feitelberg",
+    "Kyuseong Choi",
+    "Anish Agarwal",
+    "Raaz Dwivedi"
+   ],
+   "day": "2026-12-02",
+   "age": "new",
+   "field": "stat",
+   "file": "new-2410.13112.pdf",
+   "size": 1048045,
+   "pages": 54
+  },
+  {
+   "id": "2612.37012",
+   "created": "2026-11-19",
+   "title": "TriTaP-Bench: Loss Alignment and Cross-Country Generalisation in Effective Tax Rate ForecastingTriTaP-Bench: Loss Alignment and Cross-Country Generalisation in Effective Tax Rate Forecasting",
+   "categories": "stat.AP cs.AI",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Wonho Song",
+    "Sejin Myung",
+    "Hyungjoon Kim"
+   ],
+   "day": "2026-12-23",
+   "age": "new",
+   "field": "stat",
+   "file": "new-2612.37012.pdf",
+   "size": 240261,
+   "pages": 12
+  },
+  {
+   "id": "2508.05570",
+   "created": "2026-10-12",
+   "title": "High-Order Error Bounds for Markovian LSA with Richardson-Romberg Extrapolation",
+   "categories": "stat.ML cs.LG math.OC math.ST stat.TH",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Ilya Levin",
+    "Alexey Naumov",
+    "Sergey Samsonov"
+   ],
+   "day": "2026-10-14",
+   "age": "new",
+   "field": "stat",
+   "file": "new-2508.05570.pdf",
+   "size": 1177572,
+   "pages": 34
+  },
+  {
+   "id": "2612.37382",
+   "created": "2026-12-22",
+   "title": "Data-Driven Model-Free Robust Performance Refinement of Dual-Stage Hard Disk Drive Controllers",
+   "categories": "eess.SY cs.SY math.OC",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Erik A. Lehner",
+    "Ryan J. Caverly",
+    "Bin Huang",
+    "Raye Sosseh"
+   ],
+   "day": "2026-12-23",
+   "age": "new",
+   "field": "eess",
+   "file": "new-2612.37382.pdf",
+   "size": 3080055,
+   "pages": 7
+  },
+  {
+   "id": "2405.16760",
+   "created": "2026-10-10",
+   "title": "Graphon Particle Systems, Part I: Spatio-Temporal Approximation and Law of Large Numbers",
+   "categories": "eess.SY cs.SY math.PR",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Yan Chen",
+    "Tao Li",
+    "Xiaofeng Zong"
+   ],
+   "day": "2026-10-14",
+   "age": "new",
+   "field": "eess",
+   "file": "new-2405.16760.pdf",
+   "size": 312373,
+   "pages": 46
+  },
+  {
+   "id": "2611.22413",
+   "created": "2026-11-17",
+   "title": "Model Augmentation for thermo-mechanical hysteretic dynamics",
+   "categories": "eess.SY cs.SY",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Samarth Toolhally",
+    "Ozan Celik",
+    "Daniel Deenen",
+    "Maarten Schoukens",
+    "Siep Weiland"
+   ],
+   "day": "2026-11-18",
+   "age": "new",
+   "field": "eess",
+   "file": "new-2611.22413.pdf",
+   "size": 418518,
+   "pages": 7
+  },
+  {
+   "id": "2610.15672",
+   "created": "2026-10-11",
+   "title": "Uncertainty in Compound Decisions",
+   "categories": "econ.EM",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Andreas Petrou-Zeniou"
+   ],
+   "day": "2026-10-14",
+   "age": "new",
+   "field": "econ",
+   "file": "new-2610.15672.pdf",
+   "size": 3577238,
+   "pages": 74
+  },
+  {
+   "id": "2508.19676",
+   "created": "2026-10-10",
+   "title": "Endogenous Vindication: Reputation and Effort in Expert Advice",
+   "categories": "econ.TH",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Georgy Lukyanov",
+    "Anna Vlasova"
+   ],
+   "day": "2026-10-14",
+   "age": "new",
+   "field": "econ",
+   "file": "new-2508.19676.pdf",
+   "size": 434238,
+   "pages": 26
+  },
+  {
+   "id": "2503.16200",
+   "created": "2026-10-11",
+   "title": "Notes on Correlation Stress Tests",
+   "categories": "q-fin.RM math.DG math.PR q-fin.PR",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Piotr Chmielowski"
+   ],
+   "day": "2026-10-14",
+   "age": "new",
+   "field": "q-fin",
+   "file": "new-2503.16200.pdf",
+   "size": 373377,
+   "pages": 23
+  },
+  {
+   "id": "2610.14120",
+   "created": "2026-10-09",
+   "title": "Early Detection of Pension-Sponsor Distress from Public Filings: A Sponsor Vulnerability Index, Stress-Augmented VaR, and Dynamic Self-Investment Caps",
+   "categories": "q-fin.RM cs.LG",
+   "license": "http://creativecommons.org/licenses/by/4.0/",
+   "journal-ref": "",
+   "doi": "",
+   "authors": [
+    "Ravil Akhtyamov"
+   ],
+   "day": "2026-10-14",
+   "age": "new",
+   "field": "q-fin",
+   "file": "new-2610.14120.pdf",
+   "size": 668242,
+   "pages": 9
+  }
+ ],
+ "notes": [
+  [
+   "old",
+   "cs.CV",
+   "2110.05769",
+   "too large",
+   7299415
+  ],
+  [
+   "old",
+   "cs.LG",
+   "2103.03759",
+   "too large",
+   24406776
+  ],
+  [
+   "old",
+   "cond-mat",
+   "2107.10549",
+   "too large",
+   12111110
+  ],
+  [
+   "old",
+   "cond-mat",
+   "2206.09181",
+   "no list of references",
+   185546
+  ],
+  [
+   "old",
+   "cond-mat",
+   "2203.02598",
+   "no list of references",
+   370409
+  ],
+  [
+   "old",
+   "cond-mat",
+   "2109.13782",
+   "no list of references",
+   804083
+  ],
+  [
+   "old",
+   "cond-mat",
+   "2107.08980",
+   "no list of references",
+   769562
+  ],
+  [
+   "old",
+   "cond-mat",
+   "2204.01019",
+   "too large",
+   11924356
+  ],
+  [
+   "old",
+   "cond-mat",
+   "2201.05406",
+   "too large",
+   7562821
+  ],
+  [
+   "old",
+   "cond-mat",
+   "2110.15917",
+   "too large",
+   20069951
+  ],
+  [
+   "old",
+   "cond-mat",
+   "2009.10499",
+   "no list of references",
+   1396626
+  ],
+  [
+   "old",
+   "cond-mat",
+   "2202.07372",
+   "no list of references",
+   1013578
+  ],
+  [
+   "old",
+   "cond-mat",
+   "2103.09337",
+   "too large",
+   5373559
+  ],
+  [
+   "old",
+   "cond-mat",
+   "2104.14857",
+   "no list of references",
+   664679
+  ],
+  [
+   "old",
+   "cond-mat",
+   "2206.09610",
+   "no list of references",
+   884635
+  ],
+  [
+   "old",
+   "cond-mat",
+   "2203.03757",
+   "too large",
+   14870845
+  ],
+  [
+   "old",
+   "cond-mat",
+   "2109.10635",
+   "too large",
+   3876388
+  ],
+  [
+   "old",
+   "hep",
+   "2204.01639",
+   "no list of references",
+   491983
+  ],
+  [
+   "old",
+   "hep",
+   "2109.06277",
+   "no list of references",
+   914475
+  ],
+  [
+   "old",
+   "hep",
+   "2201.11277",
+   "no list of references",
+   2126280
+  ],
+  [
+   "old",
+   "hep",
+   "1701.04601",
+   "no list of references",
+   960723
+  ],
+  [
+   "old",
+   "hep",
+   "2106.14410",
+   "no list of references",
+   841717
+  ],
+  [
+   "old",
+   "hep",
+   "2204.07470",
+   "too large",
+   15808087
+  ],
+  [
+   "old",
+   "hep",
+   "2104.03201",
+   "too large",
+   11172416
+  ],
+  [
+   "old",
+   "hep",
+   "2111.03355",
+   "too large",
+   12451108
+  ],
+  [
+   "old",
+   "hep",
+   "2106.05271",
+   "no list of references",
+   1250087
+  ],
+  [
+   "old",
+   "physics",
+   "2106.05069",
+   "no list of references",
+   984853
+  ],
+  [
+   "old",
+   "physics",
+   "1902.05122",
+   "no list of references",
+   1330929
+  ],
+  [
+   "old",
+   "physics",
+   "2202.06296",
+   "too large",
+   10484968
+  ],
+  [
+   "old",
+   "q-bio",
+   "1912.13433",
+   "too large",
+   6954252
+  ],
+  [
+   "old",
+   "q-bio",
+   "1605.01381",
+   "no PDF",
+   0
+  ],
+  [
+   "old",
+   "eess",
+   "2203.05715",
+   "too large",
+   5453549
+  ],
+  [
+   "old",
+   "eess",
+   "2203.09690",
+   "too large",
+   5350537
+  ],
+  [
+   "old",
+   "eess",
+   "2206.10119",
+   "no list of references",
+   627417
+  ],
+  [
+   "new",
+   "cs.CV",
+   "2607.06173",
+   "too large",
+   9971993
+  ],
+  [
+   "new",
+   "cs.CV",
+   "2612.23617",
+   "too large",
+   29386210
+  ],
+  [
+   "new",
+   "cs.CV",
+   "2510.06512",
+   "too large",
+   6120772
+  ],
+  [
+   "new",
+   "cs.CV",
+   "2606.09772",
+   "too large",
+   4031036
+  ],
+  [
+   "new",
+   "cs.LG",
+   "2611.22218",
+   "too large",
+   13384177
+  ],
+  [
+   "new",
+   "cs.LG",
+   "2505.01736",
+   "too large",
+   3631714
+  ],
+  [
+   "new",
+   "cs.SE",
+   "2610.14552",
+   "too large",
+   4166561
+  ],
+  [
+   "new",
+   "cs",
+   "2606.05124",
+   "too large",
+   18008192
+  ],
+  [
+   "new",
+   "math",
+   "2206.01179",
+   "no list of references",
+   395564
+  ],
+  [
+   "new",
+   "cond-mat",
+   "2610.15835",
+   "too large",
+   12877170
+  ],
+  [
+   "new",
+   "cond-mat",
+   "2611.05699",
+   "too large",
+   7199655
+  ],
+  [
+   "new",
+   "cond-mat",
+   "2611.22765",
+   "no list of references",
+   718519
+  ],
+  [
+   "new",
+   "cond-mat",
+   "2610.14262",
+   "too large",
+   7928124
+  ],
+  [
+   "new",
+   "cond-mat",
+   "2611.04704",
+   "too large",
+   4409001
+  ],
+  [
+   "new",
+   "cond-mat",
+   "2608.27002",
+   "no list of references",
+   1048657
+  ],
+  [
+   "new",
+   "cond-mat",
+   "2612.18089",
+   "no list of references",
+   642985
+  ],
+  [
+   "new",
+   "hep",
+   "2612.01929",
+   "no list of references",
+   610390
+  ],
+  [
+   "new",
+   "hep",
+   "2612.23136",
+   "no list of references",
+   880337
+  ],
+  [
+   "new",
+   "hep",
+   "2610.15075",
+   "no list of references",
+   603425
+  ],
+  [
+   "new",
+   "hep",
+   "2611.23125",
+   "no list of references",
+   420345
+  ],
+  [
+   "new",
+   "hep",
+   "2605.29159",
+   "no list of references",
+   1030701
+  ],
+  [
+   "new",
+   "hep",
+   "2612.24330",
+   "no list of references",
+   1139424
+  ],
+  [
+   "new",
+   "hep",
+   "2612.37245",
+   "no list of references",
+   1755856
+  ],
+  [
+   "new",
+   "hep",
+   "2612.25133",
+   "too large",
+   5430526
+  ],
+  [
+   "new",
+   "quant-ph",
+   "2612.02104",
+   "no list of references",
+   486081
+  ],
+  [
+   "new",
+   "quant-ph",
+   "2603.04210",
+   "no list of references",
+   1972489
+  ],
+  [
+   "new",
+   "quant-ph",
+   "2612.00320",
+   "no list of references",
+   743545
+  ],
+  [
+   "new",
+   "physics",
+   "2602.24029",
+   "too large",
+   4601506
+  ],
+  [
+   "new",
+   "physics",
+   "2612.23600",
+   "no list of references",
+   2953376
+  ],
+  [
+   "new",
+   "eess",
+   "2204.09334",
+   "too large",
+   4157117
+  ],
+  [
+   "new",
+   "eess",
+   "2404.15352",
+   "too large",
+   5429388
+  ],
+  [
+   "new",
+   "q-fin",
+   "2612.37692",
+   "too large",
+   16040388
+  ]
+ ]
+}
