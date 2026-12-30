@@ -154,7 +154,7 @@ def in_words(title: str) -> str:
     "&lt;title&gt;Ponds&lt;/title&gt;", "$\\mathcal{O}$-boats"."""
     while (plain := html.unescape(title)) != title:
         title = plain
-    title = re.sub(r"</?(?:\w+:)?su[bp]\b[^<>]*>", "", title)
+    title = re.sub(r"</?(?:\w+:)?su[bp]\b[^<>]*>", "", title).replace("\\infty", "\u221e")
     return " ".join(LEFT_OVER.sub(" ", re.sub(r"</?[a-zA-Z][^<>]*>", " ", title)).split())
 
 
@@ -291,6 +291,12 @@ def same_hand(work: dict, entry: str, title: str, named: list) -> float:
     if share:
         share += any(len(name & have) >= 0.8 * len(name) > 0 for name in map(words, work.get("journal", "").split(" | "))) + min(4, len(begins(work["title"]) & begins(title))) / 2
     return share + (work["year"] == year_in(entry)) / 2 if share >= 3 else 0.0
+
+
+def on_that_page(work: dict, entry: str) -> bool:
+    """Whether a work begins on the page that a reference gives: two papers of one name in one volume are told apart by it."""
+    page = place_in(entry)[1]
+    return page > 0 and pages_of(work.get("pages") or "")[0] == page
 
 
 def same_place(work: dict, entry: str, known: bool = False) -> bool:
@@ -492,7 +498,7 @@ class Works:
             with a common name and with words that stand somewhere in the reference may be there by chance."""
             nonlocal best
             if is_it(one, entry, titled) and (not of_many or is_its_title(one["title"], entry)):
-                best = min(filter(None, (best, {**one, "by": "title"})), key=lambda one: (heavy(one["differs"]), 2 if (there := elsewhere(one, entry)) is None else bool(there), differs(one["differs"])))
+                best = min(filter(None, (best, {**one, "by": "title"})), key=lambda one: (heavy(one["differs"]), 2 if (there := elsewhere(one, entry)) is None else bool(there), not on_that_page(one, entry), differs(one["differs"])))
             elif not titled:
                 near.append((nearness(one, entry), -len(near), {**one, "at": at}))
 

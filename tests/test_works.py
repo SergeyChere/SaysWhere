@@ -476,6 +476,14 @@ class WorksTests(unittest.TestCase):
         work = self.resolved("Pilar Quist, Triangulated categories of ponds, Cycles of ponds, Ann. of Math. Stud., vol. 143, Oslo Univ. Press, 2000, pp. 188-238.")
         self.assertEqual((work["found"], work["title"], differs(work["differs"])), (True, "Triangulated Categories of Ponds", False))
 
+    def test_two_papers_of_one_name(self):
+        """In one volume, by the same author: the page tells which is meant."""
+        for doi, title, page in (("10.1000/second", "$L^2$-Approximation by paper boats", "184-209"), ("10.1000/first", "$L^\\infty  $-Approximation by paper boats", "161-183")):
+            self.services.known[doi] = record(title, "Quist", 1969, "Journal of Ponds", "J Ponds", "6", page)
+        for title, page, doi in (("L\u221e approximation by paper boats", "161-183", "10.1000/first"), ("L2 approximation by paper boats", "184-209", "10.1000/second")):
+            work = self.resolved(f"P. Quist, \u201c{title},\u201d J. Ponds, vol. 6, no. 2, pp. {page}, 1969.")
+            self.assertEqual((work["ids"].get("doi"), differs(work["differs"])), (doi, False), title)
+
     def test_a_short_title_at_its_place(self):
         """A paper with a title of two words is known by its journal, its volume and its page. That title stands in the reference, so the
         work is no other, however much there is beside it: whole first names, and a remark."""
