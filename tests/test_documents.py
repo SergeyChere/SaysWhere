@@ -195,6 +195,13 @@ class PdfTests(unittest.TestCase):
             y -= 32
         self.assertEqual(documents.read("a.pdf", make_pdf([lines])).text.split("References\n")[1].strip().split("\n"), [f"{first} {second}" for first, second in entries])
 
+    def test_the_list_of_a_supplement(self):
+        """It has a heading of its own, which says whose list it is."""
+        first, second = ["[1] Roe A. Barley. Agronomy 2001;1:1-9.", "[2] Poe B. Walking. Lancet 2003;8:20-31.", "[3] Lee C. Rye. Lancet 2004;3:1-9."], ["Fox E. Oats. Lancet 2005;4:1-9.", "Hill G. Moss. Reeds 2006;7:3-8.", "Jones I. Hay. Reeds 2007;8:1-2."]
+        for heading in ("References \u2013 Supplementary", "Supplementary References", "References for the Appendix"):
+            pages = [[(72, 740, 9, "Barley does not grow [1, 3]."), (72, 690, 12, "References"), *column(first, 72, 670, 9.0)], [(72, 740, 12, "Supplement"), (72, 720, 9, "Moss does (Hill, 2006)."), (72, 690, 12, heading), *column(second, 72, 670, 9.0)]]
+            self.assertEqual([one["text"][:4] for one in citations.parse(documents.read("a.pdf", make_pdf(pages)))["sources"]], ["Roe ", "Poe ", "Lee ", "Fox ", "Hill", "Jone"], heading)
+
     def test_a_pdf_in_two_columns(self):
         reading = documents.read("article.pdf", ARTICLE)
         self.assertEqual(reading.text.split("\n"), [
