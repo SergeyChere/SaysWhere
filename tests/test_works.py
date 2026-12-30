@@ -278,6 +278,9 @@ class WorksTests(unittest.TestCase):
         """At arXiv any words of the title will do, and at Open Library the title without its author."""
         near = self.resolved("Mria Lindqvst, Yuki Brnadt, Oto Fernsby, Pilar Quist, and Ravi Ostrm. Papr boats that corss a lake by thmselves. In ICLR, 2022.")["near"]
         self.assertEqual((near["take"], near["misspelt"], near["differs"]["met"]), ("arXiv:2201.00077", True, 5))
+        self.services.hits.clear()
+        self.assertFalse(self.resolved("O. Virtanen, Lancet 3, 44-50 (1999).")["found"])
+        self.assertEqual({path.split("?")[0] for path in self.services.paths()}, {"/crossref/works"})  # what gives no title is not looked for by its title
         near = self.resolved("Fernzby H. The gardener's almanac of moss. Oslo: Moss; 1961.")
         self.assertEqual((near["found"], near["link"]), (True, "https://openlibrary.org/works/OL5W"))
         self.assertFalse(self.resolved("Quist P. The gardener's almanac of moss. Oslo: Moss; 1961.")["found"])

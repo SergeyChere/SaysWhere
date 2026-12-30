@@ -15,7 +15,7 @@ from sayswhere import services as command
 from sayswhere.fetch import Web
 from sayswhere.page import parse_html
 from sayswhere.reader import ADDRESS, Reader, as_text, cut, find, from_file, is_it, jump, pages_named, places
-from sayswhere.sentences import GAP, REF, keys, language, relays
+from sayswhere.sentences import GAP, REF, keys, language, relays, scores
 from sayswhere.works import identifiers, paper_text
 from tests.made import column, make_pdf
 from tests import sites
@@ -40,6 +40,15 @@ class PlaceTests(unittest.TestCase):
         found = places("Every farm of n plots has at least 0.5n bare ones, a number that no count has beaten.", cut(page))
         self.assertIn("We prove a lower bound of 0.5n here.", [one["text"] for one in found])
         self.assertEqual([one["text"][a:b] for one in found if "bound" in one["text"] for a, b in one["words"]], ["0.5"])
+
+    def test_places_that_are_equally_close(self):
+        """Two sentences that share as much with the phrase are equal to the last digit, or their order would be a matter of chance: a set
+        gives its words in another order every time that Python is started."""
+        for n in range(40):
+            pairs = [(f"one{n}{kind}", f"two{n}{kind}") for kind in "abcdefgh"]
+            others = [set(pair) for often, pair in enumerate(pairs, 1) for _ in range(often)]
+            first, second = scores({word for pair in pairs for word in pair}, [{one for one, _ in pairs}, {two for _, two in pairs}, *others])[:2]
+            self.assertEqual(first, second)
 
     def test_the_closest_places_first(self):
         text = "We grew barley.\nAspirin lowered the risk of stroke by a fifth. Bleeding was rare in both groups of adults.\nThe stroke unit was in Lyon."

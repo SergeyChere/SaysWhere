@@ -607,7 +607,7 @@ class Works:
                 one["differs"] = compare(one, entry)
                 weigh(one, "arXiv")
         twin = not best and bool(near and max(near)[0]) and not max(near)[2]["differs"].get("title")
-        if not (best or titled or twin or work.get("missed") or never_listed(entry)):
+        if title and not (best or titled or twin or work.get("missed") or never_listed(entry)):
             for one in self._look_closer(work, entry, title):
                 weigh(one, one["at"], of_many=True)
         if best and heavy(best["differs"]) and any(one["differs"].get("title") and not heavy(one["differs"]) and is_misspelt(one["title"], entry) for share, _, one in near if share):

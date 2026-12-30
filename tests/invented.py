@@ -132,9 +132,9 @@ def references(name: str, folder: Path) -> list[tuple[str, bool]]:
 def misplaced(right: list[str]) -> list[str]:
     """Up to two hundred references as an author mixes up two of his own: the people and the title of one paper, and the journal, the volume,
     the pages and the year of another of the same year."""
-    parts = [(said[:at[1]], said[at[1]:], *journal_in(said)) for said in right if not identifiers(said) and all(place_in(said)) and (at := title_at(said))]
+    parts = [(said[:at[1]].rstrip(" .,"), said[at[1]:].lstrip(" .,"), *journal_in(said)) for said in right if not identifiers(said) and all(place_in(said)) and (at := title_at(said))]
     others = [next((one[1] for one in parts[n + 1:] + parts[:n] if one[3] == year and not may_be_one(one[2], name)), "") for n, (_, _, name, year) in enumerate(parts)]
-    return [begun + place for (begun, *_), place in zip(parts, others) if place][:200]
+    return [f"{begun}{'' if begun[-1] in '?!' else '.'} {place}" for (begun, *_), place in zip(parts, others) if place][:200]
 
 
 def mixed(right: list[str]) -> list[str]:
