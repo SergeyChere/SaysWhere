@@ -60,7 +60,7 @@ PAPER_SKIP = {"xref", "table-wrap", "fig", "table", "ref-list", "supplementary-m
              "fn-group", "ack", "glossary", "app-group"}
 INSIDE = "\ue003"  # stands, until a paper is cut into paragraphs, where one that is inside another begins and where it ends
 WORD = re.compile(r"\w+")
-PRINT = re.compile(r"\s*[\[(][^()\[\]]*\b(?:editions?|ed|vol(?:ume)?|abstract|reprint|paperback|hardcover|revised|translated)\b[^()\[\]]*[\])]\s*$", re.I)  # "(Revised 2nd Edition)", "(Student Abstract)"
+PRINT = re.compile(r"\s*[\[(][^()\[\]]*\b(?:editions?|ed|vol(?:ume)?|abstract|reprint|paperback|hardcover|revised|translated)\b[^()\[\]]*[\])]\s*$|\s+/\s+[^/]{3,80}$", re.I)  # "(Revised 2nd Edition)", "(Student Abstract)", "Boats / by Ann Roe"
 PART = re.compile(r"^(?:chapter|section|part|kapitel|chapitre|\u0433\u043b\u0430\u0432\u0430)\s+[\dIVXLC]+\W+(?=\w)", re.I)  # "Chapter 7. Proof complexity", as Crossref has the titles of chapters
 ATOM = "{http://www.w3.org/2005/Atom}"
 GROUP = re.compile(r"\b(?:collaborat|consorti|investigators\b|group\b|team\b)", re.IGNORECASE)

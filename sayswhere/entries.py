@@ -49,6 +49,7 @@ _BIG = r"[^\W\d_a-z\u00df-\u00f6\u00f8-\u00ff\u0430-\u045f]"
 _FAMILY = rf"(?:(?:de|da|do|dos|das|di|del|della|der|den|van|von|vom|zu|zur|la|le|el|al|bin|ibn|ben|ter|ten|af|av)\s+)*(?:[dlDLO]['\u2019])?{_BIG}[\w'\u2019\u02bc-]+(?:\s+(?:(?:de|da|van|von|der|la|di)\s+)*{_BIG}[\w'\u2019-]+){{0,2}}"
 _DOTTED = rf"{_BIG}[^\W\d_A-Z]?\.(?:\s?-\s?\w\.|\s?{_BIG}[^\W\d_A-Z]?\.){{0,4}}"
 NAMED = [re.compile(one) for one in (rf"{_FAMILY},?\s*{_DOTTED}", rf"{_FAMILY},?\s+{_BIG}{{1,3}}(?:-{_BIG}{{1,2}})?(?![\w-])", rf"{_DOTTED}\s*{_FAMILY}")]  # "Smith, J. A.", "Smith J.", "Smith JA", "J. A. Smith"
+FULL = re.compile(rf"(?:{_DOTTED}\s*)?{_BIG}[\w'\u2019-]+(?:\s+{_DOTTED})?\s+{_FAMILY}|{_DOTTED}\s*{_FAMILY}")  # "Ann B. Smith", "J. Ann Roe", "A. Smith"
 MIDDLE = re.compile(rf"\s*{_FAMILY}(?:[,;.:]|\s+(?:and|et|und|y|e)\s+{_BIG}|\s*&)")  # "Ann B." may be "Ann B. Smith, "
 UNCUT = re.compile(r"(?:[aeiouy]|ing|ion|ment|al|(?<!h)er|or|en|ct|(?<!phy)s)$")  # how a long word ends that is no abbreviation: "Clustering", not "Endocrinol"
 STOPPED = re.compile(rf"\s*(?:[.:]|\(?{YEAR}\b|\((?:eds?|editors?|hrsg|dir|red)\b)", re.I)
@@ -117,6 +118,20 @@ def people_end(entry: str, begin: int) -> int:
     return end
 
 
+def goes_on_with_names(entry: str, at: int) -> bool:
+    """Whether people with their first names stand here, up to the next stop: "Bo Lee, J. Ann Roe, and Cy Fox. A title of"."""
+    stop, count = STOP.search(entry, at), 0
+    while stop and at < stop.start():
+        more = NEXT.search(entry, at, stop.start())
+        if is_journal(entry, at) or not FULL.fullmatch(entry[at:more.start() if more else stop.start()].strip()):
+            return False
+        at, count = more.end() if more else stop.start(), count + 1
+    if not stop or "/" in stop.group():  # a title and its journal: "Boats // Ponds of the north"
+        return False
+    behind = entry[stop.end():]
+    return count > 1 or count == 1 and not PLACE.match(behind) and not is_journal(behind, 0) and sum(word.islower() for word in WORD.findall(STOP.split(behind)[0])) > 2
+
+
 def title_at(entry: str) -> tuple[int, int] | None:
     """Where the title of a reference stands, as far as its form tells: in quotation marks; or behind the authors, or the year
     behind them, up to the next stop, or the journal. None where there is none, as in "O. Virtanen, Agron. 3, 44-50 (1999)"."""
@@ -128,17 +143,18 @@ def title_at(entry: str) -> tuple[int, int] | None:
     begin = start = lead.end() if lead else 0
     people = people_end(entry, begin)
     colon, dated, behind = COLON.match(entry, begin), DATED.match(entry, begin), BEHIND.match(entry, people) if people else None
-    if behind and (entry[people - 1] == "." or behind.group().strip()) and not is_names(re.split(r"\.\s", entry[behind.end():], maxsplit=1)[0], first=False):
+    if behind and (entry[people - 1] == "." or behind.group().strip()) and not (behind.group().strip() in ("", ",") and goes_on_with_names(entry, behind.end())):
         start = behind.end()
     elif colon and is_names(colon[0].rstrip(": ")):
         start = colon.end()
     elif dated and is_names(dated[1] or dated[2]) and not re.search(r"\.\s+[^.]*\b(?!" + _LINK[3:-1] + r")[a-z]{3,}[^.]*$", dated[1] or dated[2]):
         start = dated.end()
     else:
-        for after, before in sorted({m.end(): m.start() for one in (STOP, INITIAL) for m in one.finditer(entry, begin)}.items()):
+        for after, before, stops in sorted({(m.end(), m.start(), one is STOP) for one in (STOP, INITIAL) for m in one.finditer(entry, begin)}):
             if not is_names(entry[start:before + 1], start == begin):
                 break
-            start = after
+            if stops or not goes_on_with_names(entry, after):  # "Ann F. Lee Roe and Bo Fox. A title"
+                start = after
     ends = sorted((m.start() + (m[0][0] in "?!"), m.end(), m[0][0] in "?!" and "." not in m[0]) for one in (STOP, INITIAL) for m in one.finditer(entry, start + 3)) + [(len(entry), len(entry), False)]
     end = next((a for n, (a, b, asks) in enumerate(ends) if not (asks and n + 1 < len(ends) and goes_on(entry[b:ends[n + 1][0]]))), len(entry))
     inside = BESIDE.search(entry, start, end)

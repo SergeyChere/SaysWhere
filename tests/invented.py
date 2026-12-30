@@ -34,7 +34,7 @@ import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -53,7 +53,7 @@ SETS = {  # a set: what it is, where it is, its fingerprint
     "citeaudit": ("references out of real papers, each checked by hand (CiteAudit, arXiv:2602.23452)", *CITEAUDIT),
     "changed": ("references of which a program has changed two in five a little: a word of the title, an author, the year (the other part of CiteAudit)", *CITEAUDIT),
     "before": ("references out of papers of every field that came out before 2022, when no language model wrote them, and that give no number of the work (Crossref)",
-               "https://api.crossref.org/works/", "")}
+               "https://api.crossref.org/works", "")}
 # What others have published on these sets: made-up references told of and missed, real ones told of and let pass
 OTHERS = {
     "gesis": {"RefChecker": (34, 2, 34, 34), "Hallucinator": (30, 6, 27, 41), "CheckIfExist": (31, 5, 34, 34), "HalluCiteChecker": (18, 18, 20, 48), "HalRef": (27, 9, 50, 18), "BibCheck": (15, 21, 17, 51)},
@@ -82,16 +82,20 @@ def fetched(name: str, folder: Path) -> bytes:
 
 def drawn(folder: Path) -> list[str]:
     """The references of the set "before", in the words that the publishers of these papers gave to Crossref."""
-    file, out = folder / "before.json", []
+    file, wanted = folder / "before.json", [line.split("\t") for line in BEFORE.read_text(encoding="utf-8").splitlines()]
     if not file.is_file():
-        for line in BEFORE.read_text(encoding="utf-8").splitlines():
-            doi, n, digest = line.split("\t")
-            with urllib.request.urlopen(urllib.request.Request(SETS["before"][1] + quote(doi), headers={"User-Agent": "SaysWhere benchmark"}), timeout=120) as answer:
-                said = plain(json.load(answer)["message"]["reference"][int(n)]["unstructured"])
-            out += [said] if mark(said)[:12] == digest else []
+        have = {}
+        for n in range(0, len(wanted), 40):
+            query = urlencode({"filter": ",".join(f"doi:{doi}" for doi, _, _ in wanted[n:n + 40]), "rows": 40, "select": "DOI,reference"})
+            with urllib.request.urlopen(urllib.request.Request(f"{SETS['before'][1]}?{query}", headers={"User-Agent": "SaysWhere benchmark"}), timeout=120) as answer:
+                have.update({work["DOI"].lower(): work.get("reference") or [] for work in json.load(answer)["message"]["items"]})
             time.sleep(1)
-        file.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
-    return json.loads(file.read_text(encoding="utf-8"))
+        said = [plain(have[doi.lower()][int(n)].get("unstructured", "")) for doi, n, _ in wanted if len(have.get(doi.lower(), ())) > int(n)]
+        file.write_text(json.dumps([one for one in said if mark(one)[:12] in {digest for _, _, digest in wanted}], ensure_ascii=False), encoding="utf-8")
+    out = json.loads(file.read_text(encoding="utf-8"))
+    if len(out) < len(wanted):
+        print(f"{len(wanted) - len(out)} of the {len(wanted)} references are no longer at Crossref as they were")
+    return out
 
 
 def plain(said: str) -> str:

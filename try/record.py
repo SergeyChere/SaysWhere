@@ -1,7 +1,9 @@
 """What the services answer about the references of the benchmark's sets, kept so that each question is asked once. It goes away."""
 import hashlib, html, importlib.util, json, lzma, os, random, re, subprocess, sys, threading, time, traceback, urllib.request
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from urllib.parse import urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sayswhere.entries import families, title_in  # noqa: E402
@@ -38,10 +40,16 @@ def slim(url: str, body: bytes) -> bytes:
     return body
 
 
+mine = threading.local()  # whether this thread may ask arXiv, which is slow to answer: nobody else waits for it
+
+
 def get(self, url, accept="application/json", none=(404,)):
     key = hashlib.sha256(url.encode()).hexdigest()[:32]
     if key in kept:
         return self._ended(kept[key][0], body=kept[key][1].encode())
+    if self.name == "arXiv" and not getattr(mine, "arxiv", False):
+        self.state.trouble = "arXiv is asked later"
+        return 0, b""
     status, body = real(self, url, accept, none)
     count = stats.setdefault(self.name, [0, 0])
     count[bool(self.trouble)] += 1
@@ -119,7 +127,7 @@ for file in FOLDER.glob("*.csv"):
     (OUT / file.name).write_bytes(file.read_bytes())
 
 
-later, troubles = [], {}
+later, troubles = deque(), {}
 
 
 def over() -> bool:
@@ -127,7 +135,7 @@ def over() -> bool:
 
 
 def look(text: str) -> None:
-    """Asks about a reference once; what a service did not answer is asked again at the end, so that nothing waits for it."""
+    """Asks about a reference once; what a service did not answer is asked again, so that nothing waits for it."""
     if over():
         return
     try:
@@ -146,24 +154,52 @@ def look(text: str) -> None:
     (later if missed else done).append(text)
 
 
+def numbers() -> None:
+    """The papers of arXiv that references give by their number, forty at a time."""
+    mine.arxiv = True
+    address = lambda number: f"{works.arxiv}?{urlencode({'id_list': number})}"  # noqa: E731
+    wanted = list(dict.fromkeys(number for text in chosen if (number := identifiers(text).get("arxiv")) and hashlib.sha256(address(number).encode()).hexdigest()[:32] not in kept))
+    print(len(wanted), "numbers of arXiv", flush=True)
+    while wanted and not over():
+        some, wanted = wanted[:40], wanted[40:]
+        status, body = real(works.at_arxiv, f"{works.arxiv}?{urlencode({'id_list': ','.join(some), 'max_results': '40'})}", "application/atom+xml", (400, 404))
+        if status != 200:
+            if status != 400:
+                wanted += some
+            time.sleep(60)
+            continue
+        head, tail = body.split(b"<entry>", 1)[0], b"</feed>"
+        for entry in re.findall(rb"<entry>.*?</entry>", body, re.S):
+            number = re.search(rb"<id>[^<]*/abs/([^<]+?)(?:v\d+)?</id>", entry)
+            if number and number[1].decode() in some:
+                key = hashlib.sha256(address(number[1].decode()).encode()).hexdigest()[:32]
+                with lock:
+                    kept[key] = fresh[key] = (200, slim("arxiv.org", head + entry + tail).decode("utf-8", "replace"))
+
+
 def saving() -> None:
     while True:
         time.sleep(900)
         save()
 
 
-def once_more() -> None:
-    """What a service did not answer is asked again after five minutes, beside all the rest."""
+def at_arxiv() -> None:
+    """What is left to ask of arXiv, and what did not come, is asked beside all the rest."""
+    mine.arxiv = True
     while not over():
-        time.sleep(300)
-        again, later[:] = list(later), []
-        for text in again:
-            look(text)
+        try:
+            text = later.popleft()
+        except IndexError:
+            time.sleep(10)
+            continue
+        look(text)
+        if works.at_arxiv.failed >= 3:
+            time.sleep(60)
 
 
-for work_of in (saving, once_more, once_more):
+for work_of in (saving, numbers, at_arxiv, at_arxiv):
     threading.Thread(target=work_of, daemon=True).start()
-with ThreadPoolExecutor(24) as pool:
+with ThreadPoolExecutor(6) as pool:
     list(pool.map(look, chosen))
 while later and not over():
     time.sleep(60)
