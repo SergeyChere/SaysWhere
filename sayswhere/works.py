@@ -35,7 +35,7 @@ import zlib
 from urllib.parse import quote, unquote, urlencode
 from xml.sax.saxutils import escape
 
-from .compare import SAME, closest, compare, differs, heavy, same_hands, same_year
+from .compare import SAME, closest, compare, differs, heavy, is_misspelt, same_hands, same_year
 from .documents import raised
 from .entries import families, journal_in, never_listed, place_in, signer, spelt_out, title_at, title_in, whole
 from .fetch import Gate, agent
@@ -66,6 +66,7 @@ INSIDE = "\ue003"  # stands, until a paper is cut into paragraphs, where one tha
 WORD = re.compile(r"\w+")
 PRINT = re.compile(r"\s*[\[(][^()\[\]]*\b(?:editions?|ed|vol(?:ume)?|abstract|reprint|paperback|hardcover|revised|translated)\b[^()\[\]]*[\])]\s*$|\s+/\s+[^/]{3,80}$", re.I)  # "(Revised 2nd Edition)", "(Student Abstract)", "Boats / by Ann Roe"
 PART = re.compile(r"^(?:chapter|section|part|kapitel|chapitre|\u0433\u043b\u0430\u0432\u0430)\s+[\dIVXLC]+\W+(?=\w)", re.I)  # "Chapter 7. Proof complexity", as Crossref has the titles of chapters
+INVITED = re.compile(r"^\W*invited (?:paper|talk)\W+(?=\w)", re.I)  # "Invited Paper: ", as Crossref has the titles of a conference
 ATOM = "{http://www.w3.org/2005/Atom}"
 GROUP = re.compile(r"\b(?:collaborat|consorti|investigators\b|group\b|team\b)", re.IGNORECASE)
 MANY, MOST = 10, 1000  # papers of a journal and a year: so many at least say that a service has all of them, and so many at most come in one answer
@@ -272,7 +273,7 @@ def about(item: dict) -> dict:
     page, kind = str(item.get("page") or item.get("article-number") or ""), str(item.get("type") or "")
     title, more = (PRINT.sub("", html.unescape(re.sub(r"<[^>]+>", " ", " ".join(item.get(name) or [])))) for name in ("title", "subtitle"))
     title += f": {more}" if words(more) - words(title) else ""  # "BLEU", "a method for ..."
-    title = PART.sub("", title) if "chapter" in kind else title
+    title = INVITED.sub("", PART.sub("", title) if "chapter" in kind else title)
     return {"title": " ".join(title.split()), "author": first, "second": second, "people": people, "year": year, "journal": html.unescape(" | ".join(names)),
             "volume": str(item.get("volume") or ""), "page": re.split(r"[-\u2013,]", page)[0].strip(), "pages": page, "ids": {"doi": str(item.get("DOI") or "").lower()},
             "kind": "book" if "book" in kind and "chapter" not in kind or kind == "monograph" else "preprint" if kind == "posted-content" else ""}
@@ -345,7 +346,7 @@ def in_its_place(papers: list[dict], entry: str) -> dict:
         return {"volume": volume, "volumes": volumes} if volume and 0 < len(volumes) < 4 else {}
     there = [one for one in papers if one["volume"] == volume and 0 < (pages := pages_of(one["pages"]))[0] <= page <= pages[1]]
     one = max(there, key=lambda one: pages_of(one["pages"])[0], default=None)
-    return {"volume": volume, "page": page, "title": one["title"], "people": one["people"][:3], "more": max(0, len(one["people"]) - 3)} if one else {}
+    return {"volume": volume, "page": page, "title": one["title"].rstrip("."), "people": one["people"][:3], "more": max(0, len(one["people"]) - 3)} if one else {}
 
 
 def same_people(work: dict, entry: str) -> bool | None:
@@ -410,7 +411,7 @@ def is_its_title(title: str, entry: str) -> bool:
     of the conference, whose proceedings are a work as well, nor that of the author."""
     at = title_at(entry)
     said = entry[slice(*at)] if at else ""
-    return not said or any(len(one & words(title)) >= 0.7 * len(one) for one in (words(said), words(said.split(": ")[0])) if len(one) > 2 or one == words(said))
+    return not said or any(len(one & words(title)) >= 0.7 * len(one) for one in (words(said), words(said.split(": ")[0])) if len(one) > 2 or one == words(said)) or is_misspelt(title, entry)
 
 
 def is_it(work: dict, entry: str, titled: bool) -> bool:
@@ -423,7 +424,7 @@ def is_it(work: dict, entry: str, titled: bool) -> bool:
     if (about := ABOUT_IT.match(work["title"])) and plainly(about[1]) not in plainly(entry):
         return False
     signed = same_people(work, entry)
-    if (len(want & have) < 0.85 * len(want) or signed is None and not titled) and not whole(work["title"], entry) and closest(work["title"], entry)[0] < SAME:
+    if (len(want & have) < 0.85 * len(want) or signed is None and not titled) and not whole(work["title"], entry) and closest(work["title"], entry)[0] < SAME and not is_misspelt(work["title"], entry):
         return False  # a word may be torn in two there, or two be one; and where no author is known, the words have to stand in their order
     if titled:
         return len(want & have) >= 0.9 * len(have)
@@ -551,8 +552,8 @@ class Works:
     def _look_up(self, work: dict, entry: str, titled: bool) -> None:
         """The work of a reference that gives no number: one with nearly all the words of its title in the reference, and its first
         author and year; or, at Crossref, one with the same author, journal, year, volume and first page. One service is asked
-        after another until one has it, and has it signed as the reference has it. What comes near and is not it is told ("near"); and
-        of a paper that nobody has, whether a service has the others of its "journal" and its year, among which it is looked for as well."""
+        after another until one has it, and has it signed as the reference has it. What comes near and is not it is told ("near"). If none
+        has it, it is looked for among all the papers of its journal and year (`_look_through`)."""
         title, best, near, asked = entry if titled else title_in(entry), None, [], []
         for name, service, ask in (("Crossref", self.searches, lambda: self.has_crossref(entry)), ("arXiv", self.at_arxiv, lambda: self.has_arxiv(title)),
                                    ("OpenAlex", self.at_openalex, lambda: self.has_openalex(title)), ("Europe PMC", self.at_europepmc, lambda: self.has_pmc(title)),
@@ -585,13 +586,11 @@ class Works:
                 near.append((nearness(one, entry), -len(near), {**one, "at": "arXiv"}))
         twin = bool(near and max(near)[0]) and not max(near)[2]["differs"].get("title")
         if not (best or titled or twin or work.get("missed") or never_listed(entry)):
-            journal, papers, silent = self.has_journal(*journal_in(entry))
-            for one in papers:
-                if len(words(one["title"]) & words(entry)) >= 0.5 * len(words(one["title"])) or same_people(one, entry):
-                    one["differs"] = compare(one, entry)
-                    best = best or is_it(one, entry, False) and {**one, "by": "title"} or None
-                    near.append((nearness(one, entry), -len(near), {**one, "at": journal["at"]}))
-            work.update({name: said for name, said in (("journal", journal and {**journal, **in_its_place(papers, entry)}), ("missed", silent)) if said and not best})
+            for one in self._look_through(work, entry):
+                if is_it(one, entry, False):
+                    best = min(filter(None, (best, {**one, "by": "title"})), key=lambda one: (heavy(one["differs"]), differs(one["differs"])))
+                else:
+                    near.append((nearness(one, entry), -len(near), one))
         if best:
             work["ids"].update({kind: number for kind, number in best["ids"].items() if number})
             work.update({key: best[key] for key in ("title", "author", "people", "year", "by", "differs", "abstract", "openalex") if key in best}, link=link_of(work["ids"]) or best.get("link", ""))
@@ -602,6 +601,15 @@ class Works:
             number = one["ids"].get("doi") or one["ids"].get("arxiv") and f"arXiv:{one['ids']['arxiv']}" or one["ids"].get("pmid") and f"PMID: {one['ids']['pmid']}"
             work["near"] = {**{key: one[key] for key in ("at", "title", "year", "differs")}, "kind": one.get("kind", ""), "take": number or "",
                             "people": one["people"][:3], "more": max(0, len(one["people"]) - 3)}
+
+    def _look_through(self, work: dict, entry: str) -> list[dict]:
+        """What its journal printed in that year and may be a paper that no search has found, for there are mistakes in its title or in its
+        names. The journal is told of the work, if it is known, and what it has in the place of the paper."""
+        (journal, papers, silent), have = self.has_journal(*journal_in(entry)), words(entry)
+        work.update({"journal": {**journal, **in_its_place(papers, entry)}} if journal else {})
+        work.update({"missed": silent} if silent else {})
+        hands = lambda one: sum(bool(words(name.split(",")[0] if "," in name else name.split()[-1]) & have) for name in one["people"] if name.split())  # noqa: E731
+        return [{**one, "at": journal["at"], "differs": compare(one, entry)} for one in papers if 2 * len(have & words(one["title"])) >= len(words(one["title"])) or hands(one) > 1 or is_misspelt(one["title"], entry)]
 
     # ---- what each service has for a reference, in one form for all: title, people, year, ids ----------------------------
 

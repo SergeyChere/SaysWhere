@@ -91,8 +91,8 @@ OPENALEX = {  # works that Crossref does not have
 PREPRINTS = {  # papers that only arXiv has: a number -> the title, the authors, the year
     "2201.00077": ("Paper boats that cross a lake by themselves", ["Mira Lindqvist", "Yuki Brandt", "Otto Fernsby", "Pilar Quist", "Ravi Ostrom"], 2022),
     "1912.00055": ("Counting the sleeping birds of a city with a microphone", ["Anton Berg", "Wei Zhou"], 2019)}
-JOURNALS = [{"title": title, "breakdowns": {"dois-by-issued-year": years}} for title, years in (  # how many papers of each year Crossref has
-    ("Journal of Ponds &amp; Lakes", [[1997, 70], [1998, 60]]), ("The Journal of Ponds", [[2003, 90], [2002, 88], [2001, 12], [1998, 61], [1997, 64], [1996, 5]]), ("Journal of Ponds", [[2021, 4]]))]
+JOURNALS = [{"title": title, "ISSN": [issn], "breakdowns": {"dois-by-issued-year": years}} for title, issn, years in (  # how many papers of each year Crossref has
+    ("Journal of Ponds &amp; Lakes", "1000-0001", [[1997, 70], [1998, 60]]), ("The Journal of Ponds", "1000-0002", [[2021, 80], [2003, 90], [2002, 88], [2001, 12], [1998, 61], [1997, 64], [1996, 5]]), ("Journal of Ponds", "1000-0003", [[2021, 4]]))]
 BOOKS = [{"key": "/works/OL5W", "title": "The gardener's almanac of moss", "author_name": ["Hilda Fernsby"], "first_publish_year": 1961}]
 JATS = """<?xml version="1.0"?><article><front><journal-meta><journal-title>A journal</journal-title></journal-meta><article-meta><title-group>
 <article-title>Aspirin and stroke: a trial</article-title></title-group><abstract><p>We tested aspirin in 1,200 adults.</p></abstract></article-meta></front>
@@ -133,6 +133,7 @@ class Services(Site):
         self.kept: dict[str, str] = {}
         self.medline: list[dict] = []  # what only Europe PMC has, as it gives it
         self.printed: dict[str, int] = {}  # "J Ponds 1998": how many papers of it Europe PMC has
+        self.issues: dict[str, list[dict]] = {}  # "1000-0002 1998": the papers of that journal and year at Crossref
         self.licence = ""
         self.open_page, self.known, self.full = open_page, {**CROSSREF, **(more or {})}, {"10.1000/good": JATS, **(full or {})}
         super().__init__({}, self.reply)
@@ -166,6 +167,8 @@ class Services(Site):
             return {"message": {"items": [{"DOI": doi.upper(), **self.known[doi]} for doi in sorted(self.known, key=lambda d: -score(d))[:5]]}}
         if path == "/crossref/journals":
             return {"message": {"items": [one for one in JOURNALS if set(re.findall(r"\w+", query["query"].lower())) <= set(re.findall(r"\w+", one["title"].lower()))]}}  # each word of it
+        if path.startswith("/crossref/journals/"):
+            return {"message": {"items": self.issues.get(f"{path.split('/')[3]} {query['filter'][-4:]}", [])}}
         if path.startswith("/crossref/works/"):
             doi = path[len("/crossref/works/"):]
             return {"message": {"DOI": doi, **self.known[doi]}} if doi in self.known else None
@@ -174,7 +177,7 @@ class Services(Site):
         if path == "/europepmc/search":
             asked = query["query"]
             if journal := re.fullmatch(r'JOURNAL:"([^"]+)" AND PUB_YEAR:(\d+)', asked):
-                return {"hitCount": self.printed.get(" ".join(journal.groups()), 0), "resultList": {"result": []}}
+                return {"hitCount": self.printed.get(" ".join(journal.groups()), 0), "resultList": {"result": [one for one in self.medline if one["pubYear"] == journal[2]]}}
             if phrases := re.findall(r'TITLE:"([^"]+)"', asked):  # the newest first
                 return {"resultList": {"result": sorted((one for one in self.medline if any(phrase.lower() in one["title"].lower() for phrase in phrases)), key=lambda one: one["pubYear"], reverse=True)[:5]}}
             n, doi = next(((n, doi) for n, doi in enumerate(self.known) if f'"{doi}"' in asked or f"PMC{n + 1}11" in asked or asked.startswith(f"EXT_ID:{n + 1}0000 ")), (0, ""))

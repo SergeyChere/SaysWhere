@@ -17,7 +17,7 @@ from __future__ import annotations
 import difflib
 import re
 
-from .entries import NUMBERS, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, person, spelt_out, title_at, whole
+from .entries import NUMBERS, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, person, spelt_out, spread, title_at, title_in, whole
 from .sentences import plainly
 
 BEFORE = re.compile(r"[.?!;:,)\d\u201c\u201d\"\u00ab\u00bb]")  # what stands between two words of a reference where a title begins,
@@ -26,6 +26,7 @@ LONGEST = 60  # words of a title that are compared
 JOINING = frozenset("a an the and of for in on to with by from at via using through towards toward".split())  # another one of these is no other title
 LIKE = 0.8  # how alike two spellings of one word are at least, or two names (difflib)
 SAME, NEAR = 0.92, 0.6  # of the words of two titles, this share is common to them: the same title, and one like it
+SLIPS = 1 / 12  # of the letters of a title, so many at most are otherwise where it is misspelt: three of 36, and "lake" is no misspelt "river"
 WITHIN = re.compile(r"[,.;]\s*[Ii]n:?\s")
 NICKNAMES = {frozenset(pair.split("/")) for pair in """tom/thomas mike/michael jim/james bill/william will/william bob/robert rob/robert tony/anthony dick/richard
 rick/richard ted/edward ted/theodore jack/john hank/henry harry/henry larry/lawrence larry/laurence liz/elizabeth beth/elizabeth betty/elizabeth peggy/margaret
@@ -82,6 +83,47 @@ def closest(title: str, entry: str) -> tuple[float, int, int, list[list[str]]]:
                 pairs.append([" ".join(want[a + i:a + j]), " ".join(piece[k:m])])
         best = max(best, (2 * same / (b - a + len(piece)), pairs), key=lambda one: one[0])
     return best[0], have[first][1], have[last][2], best[1]
+
+
+def apart(one: str, other: str) -> int:
+    """How many letters have to be changed, added or left out to make one text of another (Levenshtein), counted as Myers does (1999):
+    a column of the table is two numbers, whose bits say where the count goes up and where it goes down."""
+    places: dict[str, int] = {}
+    for n, letter in enumerate(one):
+        places[letter] = places.get(letter, 0) | 1 << n
+    every, last = (1 << len(one)) - 1, 1 << len(one) >> 1
+    up, down, count = every, 0, len(one)
+    for letter in other if one else ():
+        same = places.get(letter, 0) | down
+        level = ((same & up) + up ^ up) | same
+        right, left = down | ~(level | up) & every, up & level
+        count += bool(right & last) - bool(left & last)
+        right, left = (right << 1 | 1) & every, left << 1 & every
+        up, down = left | ~(same | right) & every, right & same
+    return count if one else len(other)
+
+
+def is_misspelt(title: str, entry: str) -> bool:
+    """Whether the title that a reference gives is this one with mistakes of the pen: a few letters are otherwise, however either is cut
+    into words, "purific ation"; or a letter or two of any of its words, "thye". Another word is no mistake of the pen, unless it is a
+    little one, or says once more what stands before it, "Structural intervention distance (SID)"."""
+    given = title_in(entry)
+    want, said = spread(title)[0], spread(given)[0]
+    most = max(len(want), len(said))
+    unlike = apart(want, said) if min(len(want), len(said)) > 0.6 * most else most
+    if most > 15 and unlike <= SLIPS * most or unlike > 0.4 * most:
+        return unlike <= SLIPS * most
+    ours, theirs = ([plainly(word) for word in WORD.findall(one)] for one in (title, given))
+    same = lambda one, other: apart(one, other) <= (len(one) > 2) + (len(one) > 4) or sorted(one) == sorted(other)  # noqa: E731
+    at, initials = 0, "".join(word[0] for word in ours)
+    for word in theirs:
+        while at < len(ours) and ours[at] in JOINING and not same(ours[at], word):
+            at += 1
+        if at < len(ours) and same(ours[at], word):
+            at += 1
+        elif word not in JOINING and not (len(word) > 1 and word in initials):
+            return False
+    return len(ours) > 2 and JOINING.issuperset(ours[at:])
 
 
 # ---- the authors --------------------------------------------------------------------------------------------------------
@@ -156,6 +198,8 @@ def compare(work: dict, entry: str) -> dict:
         renamed = share < NEAR
         if renamed and not (place := at):
             return {}
+        if renamed and is_misspelt(work["title"], entry):
+            renamed, differ = False, [[work["title"], entry[slice(*place)]]]
         said = {plainly(word) for word in WORD.findall(entry[slice(*place)])}
         if renamed and (len(said) < 3 or said <= {plainly(word) for word in WORD.findall(work.get("journal") or "")}):  # a journal stands where others give the title
             renamed = False

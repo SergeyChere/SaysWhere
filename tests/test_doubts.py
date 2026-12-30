@@ -62,12 +62,22 @@ class DoubtsTests(unittest.TestCase):
             self.assertEqual(self.told(f"{PEOPLE} {SAID} J Ponds 2021;3:4-9. {link}", outcome="address", found=True, link=link, why=ASKED)[0], wrong, link)
         for entry, wrong in ((old, 0), (small, 0), (law, 0), (bare, 1)):
             self.assertEqual(len(self.told(entry, outcome="not-found", found=False, why="not at Crossref, arXiv, OpenAlex, Europe PMC or Open Library")[0]), wrong, entry)
-        others = {"at": "Crossref", "name": "The Journal of Ponds", "year": 1999, "papers": 61}  # it has these of the same journal and year
-        for entry in (small, f"{PEOPLE} {SAID} Journal of Ponds, 1999."):
-            self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED, journal=others), ([f"{nowhere}, though Crossref has 61 papers that The Journal of Ponds printed in 1999"], [], ""), entry)
         for entry in (f"{PEOPLE} {SAID} J Ponds 2021;3:4-9. (in Finnish)", f"{PEOPLE} {SAID} J Ponds, in press, 2024.", f"{PEOPLE} Los barcos de papel que cruzan un lago. J Ponds 2021;3:4-9."):  # what is not printed yet nobody has, and of papers in other languages the services have few
             wrong, _, hand = self.told(entry, outcome="not-found", found=False, why="not at Crossref, arXiv, OpenAlex, Europe PMC or Open Library")
             self.assertEqual((wrong, hand[:12]), ([], "Not found at"), entry)
+
+    def test_what_the_journal_has(self):
+        """That nobody has a paper tells something if a service has the others of its journal and year, and nothing if it has not. What stands
+        in its place is told as well."""
+        others = {"at": "Crossref", "name": "The Journal of Ponds", "year": 1999, "papers": 61, "all": True}
+        there = {"volume": "3", "page": 4, "title": "Roads around a lake", "people": ["Quist, Pilar", "Ostrom, Ravi"], "more": 0}
+        said = "No work with this title was found at Crossref, arXiv, Europe PMC or Open Library, though Crossref has 61 papers that The Journal of Ponds printed in 1999"
+        for entry in (f"{PEOPLE} {SAID} J Ponds 1999;3:4-9.", f"{PEOPLE} {SAID} Journal of Ponds, 1999."):
+            for more, behind in (({}, ""), (there, "; page 4 of its volume 3 is in \u201cRoads around a lake\u201d by Pilar Quist and Ravi Ostrom"), ({**there, "people": []}, "; page 4 of its volume 3 is in \u201cRoads around a lake\u201d"),
+                                 ({"volume": "3", "volumes": ["11", "12"]}, ", in volume 11 and 12, not 3")):
+                self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED, journal={**others, **more}), ([said + behind], [], ""), entry)
+        wrong, _, hand = self.told(f"{PEOPLE} {SAID} J Ponds 2021;3:4-9.", outcome="not-found", found=False, why=ASKED, journal={**others, "year": 2021, "papers": 0, "all": False})
+        self.assertEqual((wrong, hand[:12]), ([], "Not found at"))
 
     def test_the_closest_work(self):
         """The very title with other people or of another year; or another title of the same people: a preprint may have been renamed since."""

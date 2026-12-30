@@ -225,7 +225,7 @@ class WorksTests(unittest.TestCase):
         old = "Mira Lindqvist, Yuki Brandt, and Otto Fernsby. Boats of paper that swim over the lake by themselves. In ICLR, 2023."
         work = self.resolved(old)
         self.assertEqual((work["found"], work["near"]["take"], work["near"]["at"], work["near"]["differs"]["met"]), (False, "arXiv:2201.00077", "arXiv", 3))
-        self.assertIn('(au:"lindqvist" AND au:"brandt")', unquote_plus(self.services.paths()[-1]))
+        self.assertTrue(any('(au:"lindqvist" AND au:"brandt")' in unquote_plus(path) for path in self.services.paths()))
         before = len(self.services.hits)
         self.assertNotIn("near", self.resolved(old.replace("Mira Lindqvist, Yuki Brandt, and Otto Fernsby", "Mira Zhou, Yuki Berg, and Otto Xu")))
         self.assertNotIn("near", self.resolved("Ponds Consortium. Boats of paper that swim over the lake by themselves. 2023."))
@@ -241,19 +241,29 @@ class WorksTests(unittest.TestCase):
         work = self.works.known({"arxiv": "2201.00077"}, "Lindqvist M, Zhou W, Berg H. Paper boats that cross a lake by themselves. arXiv:2201.00077")
         self.assertEqual((work["differs"]["others"], work.get("other")), (["Zhou W", "Berg H"], False))
 
+    def test_a_paper_with_mistakes_in_its_title_and_its_names(self):
+        """It is known by its letters, though hardly a word is as it should be, and what is otherwise is told; not another paper of theirs,
+        nor the same one with other people."""
+        self.services.known["10.1000/right"] = {**record("Paper boats and the ice that they cross in the night", "", 2021), "author": [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}]}
+        for said, unlike in (("Lindqist M, Brant Y. Papr boats and the ise that thye corss in the nihgt.", True), ("Lindqvist M, Brandt Y. Pa per bo ats and th e ice that they cr oss in the ni ght.", False)):
+            work = self.resolved(f"{said} J Ponds 2021;3:4-9.")
+            self.assertEqual((work["found"], work["ids"].get("doi"), differs(work["differs"])), (True, "10.1000/right", unlike), said)
+        for said in ("Lindqvist M, Brandt Y. Glass boats and the wind that they meet in the night.", "Zhou W, Berg H. Papr boats and the ise that thye corss in the nihgt."):
+            self.assertFalse(self.resolved(f"{said} J Ponds 2021;3:4-9.")["found"], said)
+
     def test_the_other_papers_of_its_journal(self):
-        """An old paper that nobody has may be one that nobody has registered; not if a service has all the others of its journal and year.
-        Crossref tells how many it has of each year, and Europe PMC, which knows the short names of journals, how many it finds."""
+        """That nobody has a paper tells something if a service has all the others of its journal and year, however old it is, and nothing if
+        it has few of them. Crossref tells how many it has of each year, and Europe PMC, which knows the short names of journals, how many it finds."""
         entry = "Lindqvist M, Brandt Y. The sleep of glass frogs beside a road. {} {};3:4-9."
         self.services.printed = {"J Ponds 1998": 120, "J Ponds 1997": 19}
-        for journal, year, told in (("Journal of Ponds", 1998, ("Crossref", "The Journal of Ponds", 1998, 61)), ("J. Ponds", 1998, ("Europe PMC", "J. Ponds", 1998, 120)), ("Journal of Ponds and Lakes", 1998, ("Crossref", "Journal of Ponds & Lakes", 1998, 60)),
-                                    ("Journal of Ponds", 1996, None), ("Journal of Ponds", 2001, None), ("Journal of Ponds", 1985, None), ("J Ponds", 1997, None), ("Journal of Frogs", 1998, None)):  # few of them, or a year that was registered in part
+        for journal, year, told in (("Journal of Ponds", 1998, ("Crossref", "The Journal of Ponds", 1998, 61, True)), ("J. Ponds", 1998, ("Europe PMC", "J. Ponds", 1998, 120, True)), ("Journal of Ponds and Lakes", 1998, ("Crossref", "Journal of Ponds & Lakes", 1998, 60, True)),
+                                    ("Journal of Ponds", 1985, ("Crossref", "Journal of Ponds", 1985, 0, False)), ("Journal of Ponds", 2001, ("Crossref", "Journal of Ponds", 2001, 0, False)), ("J Ponds", 1997, None), ("Journal of Frogs", 1998, None)):  # none of them, or a year that was registered in part
             work = self.resolved(entry.format(journal, year))
             self.assertEqual((work["found"], tuple(work.get("journal", {}).values()) or None), (False, told), (journal, year))
         plain = self.resolved("Lindqvist, M., & Brandt, Y. (2002). The sleep of glass frogs beside a road. Journal of Ponds.")  # it does not say that it is a paper: a journal is one
         self.assertEqual(plain["journal"]["papers"], 88)
         self.services.hits.clear()
-        for other in (entry.format("Journal of Ponds", 2021), entry.format("Journal of Ponds", 1998) + " (in Finnish)", "Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;3:44-50."):  # that nobody has it says enough, or little, or another one has its title
+        for other in (entry.format("Journal of Ponds", 1998) + " (in Finnish)", "Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;3:44-50."):  # that nobody has it says little, or another one has its title
             self.assertNotIn("journal", self.resolved(other))
         self.assertFalse([path for path in self.services.paths() if path.startswith("/crossref/journals")])
         for silent in ("Crossref", "Europe PMC"):
@@ -261,6 +271,22 @@ class WorksTests(unittest.TestCase):
             self.works.wake()
             work = self.resolved(entry.format("J Ponds", 1998))
             self.assertEqual((work["missed"], work.get("journal")), ([silent], None))
+
+    def test_what_stands_in_its_place(self):
+        """The papers of the journal and the year come in one answer: what is on the page that a reference gives, or that the journal had
+        another volume then. And the paper may be among them, under a title that no search has found."""
+        roads = {**record("Roads around a lake", "Quist", 1998, volume="12", page="40-55"), "author": [{"family": "Quist", "given": "Pilar"}, {"family": "Ostrom", "given": "Ravi"}]}
+        self.services.issues = {"1000-0002 1998": [roads, record("Author index", "", 1998, volume="12", page="55"), record("Letters", "Berg", 1998, volume="13", page="44-9"), {**record("Volume 12", "", 1998, volume="12", page="1-400"), "type": "journal-issue"}]}
+        told = lambda numbers: {key: said for key, said in self.resolved(f"Lindqvist M, Brandt Y. The sleep of glass frogs beside a road. Journal of Ponds 1998;{numbers}.")["journal"].items() if key not in ("at", "name", "year", "papers", "all")}  # noqa: E731
+        self.assertEqual(told("12(3):44-51"), {"volume": "12", "page": 44, "title": "Roads around a lake", "people": ["Quist, Pilar", "Ostrom, Ravi"], "more": 0})
+        self.assertEqual([told(numbers).get("title") for numbers in ("12:55-9", "13:48-9", "13:50-9", "12:60-9")], ["Author index", "Letters", None, None])
+        self.assertEqual(told("7(3):44-51"), {"volume": "7", "volumes": ["12", "13"]})
+        self.services.printed, self.services.medline = {"J Ponds 1998": 30}, [{"title": "Boats and their makers.", "authorString": "Fernsby O, Xu L.", "pubYear": "1998", "journalVolume": "12", "pageInfo": "40-8", "pmid": "12000002"}]
+        work = self.resolved("Lindqvist M, Brandt Y. The sleep of glass frogs beside a road. J Ponds 1998;12(3):44-51.")
+        self.assertEqual([work["journal"][key] for key in ("at", "title", "people")], ["Europe PMC", "Boats and their makers", ["Fernsby, O", "Xu, L"]])
+        self.services.issues["1000-0002 1998"].append({**record("On glass frogs that sleep beside the road", "Lindqvist", 1998, volume="12", page="61-70"), "DOI": "10.1000/frogs", "author": [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}]})
+        self.services.known["10.1000/frogs"] = self.services.issues["1000-0002 1998"][-1]
+        self.assertEqual(self.resolved("Lindqvist M, Brandt Y. Glass frogs that sleep beside the road. Journal of Ponds 1998;12:61-70.")["ids"], {"doi": "10.1000/frogs"})
 
     def test_a_book(self):
         """Open Library has it, with the year of its first print and one of its authors."""

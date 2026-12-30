@@ -4,10 +4,11 @@
 differs."""
 
 import itertools
+import random
 import time
 import unittest
 
-from sayswhere.compare import compare, differs, heavy, same_hands
+from sayswhere.compare import apart, compare, differs, heavy, is_misspelt, same_hands
 
 BOATS = {"title": "Paper boats that cross a lake by themselves", "people": ["Lindqvist, Mira", "Brandt, Yuki T.", "de la Quist, Pilar", "M\u00fcller, Otto", "Ostrom, Xiao-Ming"], "year": 2021}
 SAID = "Paper boats that cross a lake by themselves"
@@ -78,6 +79,21 @@ class CompareTests(unittest.TestCase):
         birds = "Counting the birds of a city with one microphone"
         self.assertEqual(self.told("Zhou W, Berg H, Xu L.", birds), {})  # another work of other people: nothing to compare
         self.assertEqual(self.told(who, birds)["title"], [[SAID, birds]])  # and another one of the same
+
+    def test_letters_that_are_otherwise(self):
+        """How many of them, counted as in the books, a row of the table after another."""
+        drawn = random.Random(7)
+        for _ in range(300):
+            one, other = ("".join(drawn.choices("abc", k=drawn.randint(0, 30))) for _ in range(2))
+            row = [*range(len(other) + 1)]
+            for i, a in enumerate(one, 1):
+                row = [i, *(0 for _ in other)] and [*itertools.accumulate(enumerate(other, 1), lambda left, now: min(left + 1, row[now[0]] + 1, row[now[0] - 1] + (a != now[1])), initial=i)]
+            self.assertEqual(apart(one, other), row[-1], (one, other))
+
+    def test_a_title_that_is_misspelt(self):
+        """A few letters of it are otherwise, or it is cut into words in other places. Another word is no mistake of the pen, in a short title."""
+        for said, so in (("Papr boats that cros a lake by themselfes", True), ("Pa per bo ats th at cr oss a la ke by them selves", True), ("Paper boats that cross a river by themselves", False), ("Glass boats that cross a lake by themselves", False), ("Boats", False)):
+            self.assertEqual(is_misspelt("Paper boats that cross a lake by themselves", f"Lindqvist M, Brandt Y. {said}. J Ponds 2021;3:4-9."), so, said)
 
     def test_the_year(self):
         self.assertEqual(self.told("Lindqvist M, et al.", more="J Ponds 2015;3:4-9.")["year"], 2021)
