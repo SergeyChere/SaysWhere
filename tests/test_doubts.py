@@ -85,6 +85,19 @@ class DoubtsTests(unittest.TestCase):
             wrong, _, hand = self.told(entry, outcome="not-found", found=False, why="not at Crossref, arXiv, OpenAlex, Europe PMC or Open Library")
             self.assertEqual((wrong, hand[:12]), ([], "Not found at"), entry)
 
+    def test_who_else_cites_it(self):
+        """A paper from before December 2022 cannot have it from a language model: nothing is held against the reference, and the person is
+        told where to look. A later one is a clue as well, and no more. Where it gives the work other authors, that is told."""
+        entry, nowhere = f"{PEOPLE} {SAID} J Ponds 2021;3:4-9.", "No work with this title was found at Crossref, arXiv, Europe PMC or Open Library"
+        one = {"at": "Europe PMC", "papers": 25, "since": "2021-12-01", "title": "A history of ponds", "people": ["Fox, Cy", "Hill, Gus"], "more": 0, "link": "https://doi.org/10.1000/ponds"}
+        said = "25 papers at Europe PMC cite it, the oldest of {}: \u201cA history of ponds\u201d by Cy Fox and Gus Hill".format
+        told = lambda **more: self.told(entry, outcome="not-found", found=False, why=ASKED, cited={**one, **more})  # noqa: E731
+        self.assertEqual(told(), ([], [], f"Not found {ASKED[4:]}: check it by hand. {said(2021)}"))
+        self.assertEqual(told(since="2024-02-01"), ([f"{nowhere}. {said(2024)}"], [], ""))
+        self.assertEqual(told(since="2024-02-01", papers=1)[0], [f"{nowhere}. 1 paper at Europe PMC cites it, of 2024: \u201cA history of ponds\u201d by Cy Fox and Gus Hill"])
+        self.assertEqual(told(differs={"others": ["Lindqvist M", "Brandt Y"], "met": 0, "of": 2}, signed=["Zhou, W.", "Berg, H."])[0],
+                         [f"{nowhere}. {said(2021)}", "Other papers cite a work with this title by W. Zhou and H. Berg. The reference names others: Lindqvist M, Brandt Y"])
+
     def test_the_place_of_another_work(self):
         """The journal, the volume and the page that a reference gives are those of another work: of a paper that was found it is a slip;
         of one that nobody has it speaks against it, also where it is no wonder that nobody has it."""

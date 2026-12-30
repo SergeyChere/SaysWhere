@@ -98,6 +98,11 @@ have found its title, and if it is not there, what stands on the page that the e
 If the journal is known, and that year is not, the paper is to be looked up by hand. If the journal is not known, the year decides:
 before 2010 many a paper was not registered anywhere (`entries.seldom_listed`).
 
+Europe PMC also searches the lists of references of its papers, so it is asked who else cites what nobody has
+(`works.Works.who_cites`). How many do, and the oldest of them, is told as a clue. If that one can be read, its list tells whether
+it gives the work the same authors (`paper.listed`). One from before December 2022 with the same authors speaks for the reference:
+then it is to be looked up by hand (`doubts.cited_before`).
+
 Whoever writes a list by hand may mix up two of its entries. So what one has otherwise than its work, the people, the journal and
 the pages, or the work to which its number leads, is looked for in all the others (`doubts.mixed_up`): no service is asked for that.
 

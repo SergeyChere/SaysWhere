@@ -94,6 +94,10 @@ title is told in other words. SaysWhere does not take it by itself, for a langua
 that never was. It says "Perhaps this one is meant", shows up to three, and you take one of them or none. And if the people, the
 journal and pages, or the DOI of an entry are those of another one in the list, it says with which one it may be mixed up.
 
+Of a paper that nobody has, SaysWhere also asks who else cites it, and names the oldest that does. That is a clue where to look
+on, and no proof, for a mistake is copied together with a reference. But a paper from before December 2022 has it from no
+language model, and then nothing is held against the entry.
+
 A reference that a language model has made up is mostly told in the first two of these. SaysWhere never says that one is made up: it
 says who was asked and what the answer was, and you look. When a service does not answer, it says so and asks again.
 

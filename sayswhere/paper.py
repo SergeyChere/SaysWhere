@@ -3,6 +3,7 @@
 """A paper in XML: in JATS, the format of PubMed Central, or in TEI, which GROBID makes of a PDF.
 
     paper_text(xml)     # its title and its paragraphs
+    listed(xml)         # its list of references, each entry as a record of the work
 
 Only the standard library parses it."""
 
@@ -131,3 +132,66 @@ def paper_text(xml: bytes) -> tuple[str, str]:
         elif name in ("abstract", "body"):
             paragraphs(element, out)
     return title, "\n\n".join(out)
+
+
+# ---- its list of references ----------------------------------------------------------------------------------------------
+
+def listed(xml: bytes) -> list[dict]:
+    """The list of references of a paper: each as a record of the work, "title", "people", "year", "journal", "volume", "pages" and "ids",
+    as far as they are marked there, and "said", its words. What is not marked has to be read out of the words."""
+    of = {"ref": of_jats, "biblstruct": of_tei}
+    lists = [place for place in parsed_xml(xml).iter() if name_of(place) in ("ref-list", "listbibl")]
+    return [record for place in lists for one in place if name_of(one) in of and (record := of[name_of(one)](one))["said"]]
+
+
+def of_jats(entry) -> dict:
+    said = lambda *names: next((text for name in names for one in inside(entry, name) if (text := plain(one))), "")  # noqa: E731
+    editors = {who for one in inside(entry, "person-group") if one.get("person-group-type") == "editor" for who in one.iter()}
+    people = [signed(who, "surname", "given-names") for who in entry.iter() if name_of(who) in ("name", "string-name") and who not in editors]
+    title, journal = said("article-title", "chapter-title"), said("source")
+    if not title:  # a book
+        title, journal = journal, ""
+    numbers = {one.get("pub-id-type", ""): plain(one) for one in inside(entry, "pub-id")}
+    pages = "-".join(filter(None, (said("fpage", "elocation-id"), said("lpage"))))
+    return record_of(title, people, said("year"), journal, said("volume"), pages, numbers, said("mixed-citation", "citation", "nlm-citation"))
+
+
+def of_tei(entry) -> dict:
+    titles = {one.get("level", ""): plain(one) for one in reversed(inside(entry, "title"))}  # of the article, the book ("m") or the journal
+    title = next((titles[level] for level in ("a", "m", "") if titles.get(level)), "")
+    journal = next((titles[level] for level in ("j", "m") if titles.get(level, title) != title), "")
+    scope = {one.get("unit", ""): one.get("from") or plain(one) for one in reversed(inside(entry, "biblscope"))}
+    people = [signed(who, "surname", "forename") for who in inside(entry, "persname")]
+    year = next((one.get("when", "") for one in inside(entry, "date") if one.get("when")), "")
+    numbers = {one.get("type", "").lower(): plain(one) for one in inside(entry, "idno")}
+    words = next((plain(one) for one in inside(entry, "note") if one.get("type") == "raw_reference"), "")
+    return record_of(title, people, year, journal, scope.get("volume", ""), scope.get("page", ""), numbers, words)
+
+
+def record_of(title: str, people: list[str], year: str, journal: str, volume: str, pages: str, numbers: dict, words: str) -> dict:
+    known = {"title": title.rstrip(" ."), "people": [*dict.fromkeys(filter(None, people))], "year": int(year[:4]) if year[:4].isdecimal() else None, "journal": journal.rstrip(" ."),
+             "volume": volume, "pages": pages, "ids": {kind: numbers[kind] for kind in ("doi", "pmid", "pmcid", "arxiv") if numbers.get(kind)}}
+    return {**known, "said": words or written(known)}
+
+
+def written(one: dict) -> str:
+    """A record as a reference is written: "Smith J, Lee B. Title. Journal. 2010;12:3-9"."""
+    people = []
+    for family, _, given in (who.partition(", ") for who in one["people"]):
+        initials = "".join(name[0] for name in re.findall(r"[^\W\d_]+", given))
+        people.append(f"{family} {initials}".strip())
+    place = str(one["year"] or "") + f";{one['volume']}" * bool(one["volume"]) + f":{one['pages']}" * bool(one["pages"])
+    return " ".join(f"{part}." for part in (", ".join(people), one["title"], one["journal"], place) if part)
+
+
+def inside(element, name: str) -> list:
+    return [one for one in element.iter() if name_of(one) == name]
+
+
+def plain(element) -> str:
+    return " ".join("".join(element.itertext()).split())
+
+
+def signed(who, family: str, given: str) -> str:
+    """A name as "Family, Given"."""
+    return ", ".join(filter(None, (" ".join(map(plain, inside(who, part))) for part in (family, given))))

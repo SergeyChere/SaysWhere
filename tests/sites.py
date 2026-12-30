@@ -132,6 +132,7 @@ class Services(Site):
         self.failing: dict[str, list[int]] = {}
         self.kept: dict[str, str] = {}
         self.medline: list[dict] = []  # what only Europe PMC has, as it gives it
+        self.citing: dict[str, list[dict]] = {}  # a title -> the papers in whose lists Europe PMC finds it, the oldest first
         self.printed: dict[str, int] = {}  # "J Ponds 1998": how many papers of it Europe PMC has
         self.issues: dict[str, list[dict]] = {}  # "1000-0002 1998": the papers of that journal and year at Crossref
         self.licence = ""
@@ -180,6 +181,9 @@ class Services(Site):
             return {"responseCode": 1} if path.startswith("/handles/10.5281/zenodo.") else None
         if path == "/europepmc/search":
             asked = query["query"]
+            if title := re.match(r'REF:"([^"]+)"', asked):
+                there = self.citing.get(title[1], [])
+                return {"hitCount": len(there), "resultList": {"result": there[:int(query["pageSize"])]}}
             if journal := re.fullmatch(r'JOURNAL:"([^"]+)" AND PUB_YEAR:(\d+)', asked):
                 return {"hitCount": self.printed.get(" ".join(journal.groups()), 0), "resultList": {"result": [one for one in self.medline if one["pubYear"] == journal[2]]}}
             if phrases := re.findall(r'TITLE:"([^"]+)"', asked):  # the newest first

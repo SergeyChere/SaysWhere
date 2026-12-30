@@ -111,7 +111,7 @@ class ReviewTests(ReviewCase):
         self.read(paper)
         asked = self.services.asked()[before:]
         self.assertEqual((asked[0], {re.split(r"[ :]", one)[0] for one in asked}), ("works Interview with A. Brown, 3 June 2023, Lviv.", {"works", "arxiv", "search", "search.json"}))
-        self.assertLessEqual(words(" ".join(asked)) - {"works", "arxiv", "search", "json", "title"}, words("Interview with A. Brown, 3 June 2023, Lviv."))
+        self.assertLessEqual(words(" ".join(asked)) - {"works", "arxiv", "search", "json", "title", "ref", "and", "first", "pdate", "asc"}, words("Interview with A. Brown, 3 June 2023, Lviv."))
         again = self.begun().document(paper.id)  # another day: it is not asked for again, and the others still wait
         self.read(again)
         self.assertEqual(([again.item(key)["outcome"] for key in waiting].count("unasked"), len(self.services.hits)), (2, before + len(asked)))

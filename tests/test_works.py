@@ -241,6 +241,29 @@ class WorksTests(unittest.TestCase):
         self.assertNotIn("near", self.resolved("Ponds Consortium. Boats of paper that swim over the lake by themselves. 2023."))
         self.assertEqual(sum("au%3A" in path for path in self.services.paths()[before:]), 1)
 
+    def test_who_else_cites_what_nobody_has(self):
+        """The papers in whose lists Europe PMC finds the title: how many, and the oldest. If it can be read, its list tells who signs the
+        work there. A title of a few words is a part of many, and of what is found nobody else is asked."""
+        said, title = "Mira Lindqvist and Yuki Brandt. The boats that nobody has written of. In Ponds of the North, 2019.", "The boats that nobody has written of"
+        listed_ = "<article><body><p>Boats [1].</p></body><back><ref-list>{}</ref-list></back></article>".format
+        marked = "<ref><element-citation><person-group person-group-type='author'><name><surname>{}</surname><given-names>M.</given-names></name><name><surname>{}</surname><given-names>Y.</given-names></name></person-group><article-title>The boats that nobody has written of</article-title><year>2019</year></element-citation></ref>".format
+        oldest = {"title": "A history of ponds.", "authorString": "Fox C, Hill G.", "pubYear": "2020", "firstPublicationDate": "2020-05-01", "doi": "10.1000/ponds"}
+        self.services.known["10.1000/ponds"] = record("A history of ponds", "Fox", 2020)
+        number = f"PMC{list(self.services.known).index('10.1000/ponds') + 1}11"
+        self.assertNotIn("cited", self.resolved(said))
+        self.services.citing[title] = [oldest, {**oldest, "title": "Another one.", "firstPublicationDate": "2024-01-01"}]
+        cited = self.resolved(said)["cited"]
+        self.assertEqual((cited["papers"], cited["since"], cited["title"], cited["people"], cited["link"], "said" in cited), (2, "2020-05-01", "A history of ponds", ["Fox, C", "Hill, G"], "https://doi.org/10.1000/ponds", False))
+        self.services.citing[title] = [{**oldest, "pmcid": number}]
+        for entry, signed, told in ((marked("Lindqvist", "Brandt"), None, "Lindqvist M, Brandt Y. The boats that nobody has written of. 2019."), (marked("Zhou", "Berg"), ["Zhou, M.", "Berg, Y."], "Zhou M, Berg Y. The boats that nobody has written of. 2019."),
+                                    (f"<ref><mixed-citation>Lindqvist, M. et al. {title}. Ponds of the North (2019).</mixed-citation></ref>", None, f"Lindqvist, M. et al. {title}. Ponds of the North (2019).")):
+            self.services.full["10.1000/ponds"] = listed_(entry)
+            cited = self.resolved(said)["cited"]
+            self.assertEqual((cited["said"], cited.get("signed")), (told, signed), entry)
+        self.services.citing["Boats of ice"] = [oldest]
+        self.assertNotIn("cited", self.resolved("Mira Lindqvist and Yuki Brandt. Boats of ice. In Ponds of the North, 2019."))
+        self.assertNotIn("cited", self.resolved("Mira Lindqvist, Yuki Brandt, Otto Fernsby, Pilar Quist, and Ravi Ostrom. Paper boats that cross a lake by themselves. In ICLR, 2023."))
+
     def test_other_authors(self):
         """The title of a real paper with other people beside its first author: it is the paper that is meant, however it is found, and
         what differs is told."""
