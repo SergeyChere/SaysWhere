@@ -37,7 +37,7 @@ from xml.sax.saxutils import escape
 
 from .compare import SAME, closest, compare, differs, heavy, is_misspelt, same_hands, same_signers, same_year
 from .documents import raised
-from .entries import families, is_bare, is_paper, journal_in, never_listed, place_in, signer, spelt_out, title_at, title_in, whole, year_in
+from .entries import families, is_bare, is_paper, journal_in, never_listed, place_in, signer, signers, spelt_out, title_at, title_in, whole, year_in
 from .fetch import Gate, agent
 from .page import in_a_line, tidied, typed
 from .sentences import GAP, REF, plainly
@@ -70,6 +70,7 @@ INVITED = re.compile(r"^\W*invited (?:paper|talk)\W+(?=\w)", re.I)  # "Invited P
 ATOM = "{http://www.w3.org/2005/Atom}"
 GROUP = re.compile(r"\b(?:collaborat|consorti|investigators\b|group\b|team\b)", re.IGNORECASE)
 MANY, MOST = 10, 1000  # papers of a journal and a year: so many at least say that a service has all of them, and so many at most come in one answer
+PRINTS = "type:journal-article,type:proceedings-article,type:book-chapter"  # what a journal prints, or a series
 NO_PAPER = {"peer-review", "component", "grant", "journal-issue"}  # what Crossref has beside a paper, often with the same title and the same people
 ABOUT_IT = re.compile(r"\W*(?:(?:publisher|author|editorial)\W+)?(correction|corrigendum|corrigenda|erratum|errata|addendum|retraction|expression of concern|faculty opinions|comments?(?= on\b)|commentary(?= on\b)|reply(?= to\b)|response(?= to\b| for\b)|review(?= of\b| for\b))\b", re.I)
 SELECT = "DOI,type,title,subtitle,author,issued,container-title,short-container-title,volume,page,article-number"
@@ -361,13 +362,22 @@ def nearness(work: dict, entry: str) -> float:
     the authors at least are the same; and if they are, a preprint may have been given another title. The least near is one of the
     same people, whatever its title: somebody may have written that in his own words."""
     if work.get("signed"):
-        return 0.1
+        return work["signed"] / 100
     told, misspelt = work["differs"], is_misspelt(work["title"], entry)
     share, known = 1.0 if whole(work["title"], entry) or misspelt else closest(work["title"], entry)[0], same_hands(told)
     least = 0.85 if not known else 0.4 if told["met"] > 1 and work.get("kind") == "preprint" else 0.6
     common = sum(len(w) > 3 for w in words(work["title"]) if misspelt or w in words(title_in(entry) or entry))
     enough = common >= (2 if share >= SAME and known and told["met"] > 1 else 4)
     return share + 0.3 * known if share >= least and enough and (known or told.get("of") or misspelt and not work["people"]) else 0.0
+
+
+def same_hand(work: dict, entry: str, title: str, named: list) -> float:
+    """How likely one of the works of the same people is that of a reference which gives it another title: by who has signed it, by the
+    name of its journal, by the words that both titles have, and by the very year; 0 where it may be any other work of theirs."""
+    share, have, begins = same_signers(work, named), words(entry), lambda text: {word[:5] for word in words(text) if len(word) > 3}
+    if share:
+        share += any(len(name & have) >= 0.8 * len(name) > 0 for name in map(words, work.get("journal", "").split(" | "))) + min(4, len(begins(work["title"]) & begins(title))) / 2
+    return share + (work["year"] == year_in(entry)) / 2 if share >= 3 else 0.0
 
 
 def same_place(work: dict, entry: str, known: bool = False) -> bool:
@@ -626,14 +636,16 @@ class Works:
             papers += [{**one, "at": name} for one in ask()]
             silent += [name] * bool(service.trouble)
         if not silent:
-            journal, printed, silent = self.has_journal(*journal_in(entry))
+            journal, printed, silent = self.has_journal(*journal_in(entry), " ".join([title, *families(entry, title)]))
             papers += [{**one, "at": journal["at"]} for one in printed]
-            work.update({"journal": {**journal, **in_its_place(printed, entry)}} if journal else {})
+            work.update({"journal": {**journal, **(in_its_place(printed, entry) if journal["papers"] <= MOST else {})}} if journal else {})
         work.update({"missed": silent} if silent else {})
         have = words(entry)
         hands = lambda one: sum(bool(words(name.split(",")[0] if "," in name else name.split()[-1]) & have) for name in one["people"] if name.split())  # noqa: E731
         out = [{**one, "differs": compare(one, entry)} for one in papers if 2 * len(have & words(one["title"])) >= len(words(one["title"])) or hands(one) > 1 or is_misspelt(one["title"], entry)]
-        return out + [{**one, "differs": {"title": [[one["title"], title]]}, "signed": True} for one in papers if one["title"] and same_year(one, entry) and same_signers(one, entry)]
+        named = signers(entry, title)
+        theirs = [{**one, "differs": {"title": [[one["title"], title]]}, "signed": share} for one in papers if one["title"] and same_year(one, entry) and (share := same_hand(one, entry, title, named))]
+        return out + [one for one in theirs if one["signed"] >= 0.7 * max(other["signed"] for other in theirs)]
 
     # ---- what each service has for a reference, in one form for all: title, people, year, ids ----------------------------
 
@@ -698,15 +710,15 @@ class Works:
         return [about(item) for item in (data.get("message") or {}).get("items") or [] if item.get("DOI") and item.get("type") not in NO_PAPER]
 
     def of_these_people(self, entry: str, title: str, year: int) -> list[dict]:
-        """What the people whom a reference names have published in its year, or in those beside it, at Crossref."""
-        query = urlencode({"query.author": " ".join(families(entry, title)), "filter": f"from-pub-date:{year - 1},until-pub-date:{year + 1}", "rows": "20", "select": SELECT, **self._mail()})
+        """What the people whom a reference names have published in its year, or in those beside it, at Crossref: by their whole names."""
+        query = urlencode({"query.author": " ".join(word for one in signers(entry, title)[:6] for word in one.words), "filter": f"from-pub-date:{year - 1},until-pub-date:{year + 1}", "rows": "20", "select": SELECT, **self._mail()})
         _, data = self.searches.json(f"{self.crossref}/works?{query}", "message")
         return [about(item) for item in (data.get("message") or {}).get("items") or [] if item.get("DOI") and item.get("type") not in NO_PAPER]
 
-    def has_journal(self, name: str, year: int) -> tuple[dict, list[dict], list[str]]:
+    def has_journal(self, name: str, year: int, like: str = "") -> tuple[dict, list[dict], list[str]]:
         """The journal that a reference names: how many papers of that year a service has, and whether it should have "all" of them; the
-        papers themselves, if one answer holds them; and which service did not answer. Crossref knows journals by their full names,
-        Europe PMC those of medicine by their short ones as well."""
+        papers themselves, or of a very great number those most `like` the reference; and which service did not answer. Crossref knows
+        journals by their full names, Europe PMC those of medicine by their short ones as well."""
         said = lambda text: [word for word in WORD.findall(plainly(html.unescape(text))) if word not in ("the", "and")]  # noqa: E731
         if not said(name):
             return {}, [], []
@@ -719,7 +731,8 @@ class Works:
             here, beside = printed.get(year, 0), [printed[near] for near in (year - 1, year + 1) if printed.get(near)]
             known = {"at": "Crossref", "name": " ".join(html.unescape(one["title"]).split()), "year": year, "papers": here, "all": here >= max(MANY, min(beside, default=0) / 2)}  # or the year was registered in part
             if known["all"]:
-                return known, self.printed(one["ISSN"][0], year) if one.get("ISSN") and here <= MOST else [], []
+                papers, known["papers"] = self.printed(one["ISSN"][0], year, like, here) if one.get("ISSN") else ([], here)
+                return known, papers, ["Crossref"] * bool(self.at_crossref.trouble)
         if self.at_crossref.trouble:
             return {}, [], ["Crossref"]
         query = urlencode({"query": f'JOURNAL:"{" ".join(WORD.findall(name))}" AND PUB_YEAR:{year}', "resultType": "lite", "format": "json", "pageSize": str(MOST), **({"email": self.mail} if self.mail else {})})
@@ -729,11 +742,18 @@ class Works:
             return {"at": "Europe PMC", "name": name, "year": year, "papers": here, "all": True}, [of_pmc(item) for item in papers] if here <= MOST else [], []
         return known, [], ["Europe PMC"] * bool(self.at_europepmc.trouble)
 
-    def printed(self, issn: str, year: int) -> list[dict]:
-        """The papers of a journal and a year at Crossref."""
-        query = urlencode({"filter": f"from-pub-date:{year},until-pub-date:{year}", "select": SELECT, "rows": str(MOST), **self._mail()})
-        _, data = self.at_crossref.json(f"{self.crossref}/journals/{issn}/works?{query}", "message")
-        return [about(item) for item in (data.get("message") or {}).get("items") or [] if item.get("type") not in NO_PAPER]
+    def printed(self, issn: str, year: int, like: str, many: int) -> tuple[list[dict], int]:
+        """The papers of a journal and a year at Crossref, and how many there are, if it counts `many` works: with some journals each
+        figure is one. Where they are too many for one answer, a hundred that are most `like` a reference."""
+        def ask(rows: int, **more) -> tuple[list[dict], int]:
+            query = urlencode({**more, "filter": f"from-pub-date:{year},until-pub-date:{year},{PRINTS}", "select": SELECT, "rows": str(rows), **self._mail()})
+            _, data = self.at_crossref.json(f"{self.crossref}/journals/{issn}/works?{query}", "message")
+            answer = data.get("message") or {}
+            return [about(item) for item in answer.get("items") or []], int(answer.get("total-results") or 0)
+        papers, count = ask(MOST if many <= MOST else 0)
+        if many > MOST and count:
+            papers, _ = ask(MOST) if count <= MOST else ask(100, **{"query.bibliographic": like}) if like else ([], 0)
+        return papers, count or many
 
     def _feed(self, url: str):
         """An answer of arXiv, as XML; an empty one where there is none."""
@@ -760,7 +780,7 @@ class Works:
         # and that is not the work's own. A title in brackets is a translation, "[On the soils of Finland]", and does not.
         left = words(entry) - words(one["title"]) - words(one["journal"]) - words(" ".join(a.get("family") or a.get("name") or "" for a in message.get("author") or []))
         titled = sum(w.isalpha() and len(w) > 3 for w in left) >= 5 and in_latin(entry) == in_latin(one["title"]) and not re.search(r"\[[^\[\]]{15,}\]", entry) and not is_misspelt(one["title"], entry)
-        work["other"] = titled if work.get("by") == "place" else work.get("by") != "title" and is_other(one, entry) and (titled or not same_place(one, entry, known=True))
+        work["other"] = titled and ("title" if same_signers(one, signers(entry, title_in(entry))) else True) if work.get("by") == "place" else work.get("by") != "title" and is_other(one, entry) and (titled or not same_place(one, entry, known=True))
         work["differs"] = {} if work["other"] or titled_only else compare(one, entry)
         for update in message.get("updated-by") or []:
             kind = str(update.get("type") or "").lower().replace("-", "_")

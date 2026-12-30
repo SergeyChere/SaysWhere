@@ -116,6 +116,7 @@ class DoubtsTests(unittest.TestCase):
     def test_numbers_and_notices(self):
         self.assertEqual(self.told(SAID, outcome="not-found", found=False, why="no such DOI"), (["It does not exist: no such DOI"], [], ""))
         self.assertEqual(self.told(SAID, outcome="read", found=True, title="The birds of a city", other=True), (["Its number leads to another work: \u201cThe birds of a city\u201d"], [], ""))
+        self.assertEqual(self.told(SAID, outcome="read", found=True, title="The birds of a city", other="title", by="place"), (["Its journal, volume and page lead to a work of the same people with another title: \u201cThe birds of a city\u201d"], [], ""))
         self.assertEqual(self.told(SAID, outcome="read", found=True, notices=[{"type": "retraction", "label": "Retraction", "date": "2019-07-26"}, {"type": "correction", "label": "Correction", "date": ""}])[0], ["Retraction, 2019-07-26"])
         self.assertEqual(self.told("Roe A. Boats. arXiv:2407.XXXX, 2024.", outcome="not-found", found=False, why="not at Crossref")[0][-1], "It is not finished: \u201c2407.XXXX\u201d stands in it")
 

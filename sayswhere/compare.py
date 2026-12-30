@@ -258,14 +258,12 @@ def compare(work: dict, entry: str) -> dict:
     return {} if renamed and not (same_hands(out) and out["met"] > 1) else out  # of another title the people have to be the same
 
 
-def same_signers(work: dict, entry: str) -> bool:
-    """Whether the people whom a reference names have all signed a work, whatever its title: two of them at least, or a single one who alone
-    has signed it, with the same first name."""
-    at = title_at(entry)
-    named = [one for one in authors_of(entry, *at)[0] if not is_group(one)] if at else []
+def same_signers(work: dict, named: list[Person]) -> float:
+    """How much says that the people whom a reference names have signed a work, whatever its title: 1 for each whose first name is written
+    out, a half for one with an initial, and 1 more if nobody else has signed it; 0 if one of them has not, or of many a quarter."""
     people = [one for name in work.get("people") or [] if (one := person(name.replace(",", " "), name.split(",")[0] if "," in name else ""))]
-    met = sum(any(fits(one, other) in HOW[2:] for other in people) for one in named)
-    return met == len(named) > 1 or met > 2 and 4 * met >= 3 * len(named) or met == len(named) == len(people) == 1 and len(named[0].words) > 1 < len(people[0].words)
+    met = [min(2, *(len(who.words) for who in (one, other))) / 2 for one in named if (other := next((other for other in people if fits(one, other) in HOW[2:]), None))]
+    return sum(met) + (len(people) == len(named)) if met and (len(met) == len(named) or len(met) > 2 and 4 * len(met) >= 3 * len(named)) else 0.0
 
 
 def is_crowd(one: Person, people: list[Person]) -> bool:

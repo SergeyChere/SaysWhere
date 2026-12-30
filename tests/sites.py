@@ -169,7 +169,10 @@ class Services(Site):
         if path == "/crossref/journals":
             return {"message": {"items": [one for one in JOURNALS if set(re.findall(r"\w+", query["query"].lower())) <= set(re.findall(r"\w+", one["title"].lower()))]}}  # each word of it
         if path.startswith("/crossref/journals/"):
-            return {"message": {"items": self.issues.get(f"{path.split('/')[3]} {query['filter'][-4:]}", [])}}
+            there = [one for one in self.issues.get(f"{path.split('/')[3]} {re.findall(r'date:([0-9]{4})', query['filter'])[0]}", []) if f"type:{one.get('type', 'journal-article')}" in query["filter"].split(",")]
+            asked = set(query.get("query.bibliographic", "").lower().split())
+            likest = sorted(there, key=lambda one: -len(asked & set(one["title"][0].lower().split())))
+            return {"message": {"total-results": len(there), "items": likest[:int(query["rows"])]}}
         if path.startswith("/crossref/works/"):
             doi = path[len("/crossref/works/"):]
             return {"message": {"DOI": doi, **self.known[doi]}} if doi in self.known else None
