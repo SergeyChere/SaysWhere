@@ -11,7 +11,7 @@ from __future__ import annotations
 import time
 
 from . import home
-from .compare import signer, title_in
+from .entries import signer, title_in
 from .reader import Reader
 from .works import Works, identifiers
 

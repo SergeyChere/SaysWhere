@@ -13,7 +13,8 @@ told of, and how often a real one."""
 
 from __future__ import annotations
 
-from .compare import heavy, is_bare, is_paper, same_hands, seldom_listed, unfinished
+from .compare import heavy, same_hands
+from .entries import is_bare, is_paper, seldom_listed, unfinished
 
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
 

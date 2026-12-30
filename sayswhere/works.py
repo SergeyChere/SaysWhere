@@ -35,8 +35,9 @@ import zlib
 from urllib.parse import quote, urlencode
 from xml.sax.saxutils import escape
 
-from .compare import SAME, closest, compare, differs, families, heavy, same_hands, same_year, signer, title_at, title_in, whole
+from .compare import SAME, closest, compare, differs, heavy, same_hands, same_year
 from .documents import raised
+from .entries import families, signer, title_at, title_in, whole
 from .fetch import Gate, agent
 from .page import in_a_line, tidied, typed
 from .sentences import GAP, REF, plainly

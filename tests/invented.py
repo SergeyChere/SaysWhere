@@ -4,7 +4,7 @@
 very same references. It needs a network, and hours the first time, for Crossref answers one reference after another, so it is not
 one of the unit tests:
 
-    python tests/invented.py                 every set: gesis, chatgpt, neurips, citeaudit, changed
+    python tests/invented.py                 every set: gesis, chatgpt, neurips, citeaudit, changed, before
     python tests/invented.py gesis chatgpt   these sets
     python tests/invented.py changed 600     so many references of each, drawn by lot, the same ones every time
     python tests/invented.py --wrong gesis   and each reference that was judged otherwise than its set does
@@ -21,9 +21,11 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import html
 import io
 import json
 import math
+import re
 import sqlite3
 import sys
 import threading
@@ -32,7 +34,7 @@ import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -49,7 +51,9 @@ SETS = {  # a set: what it is, where it is, its fingerprint
     "neurips": ("100 made-up references that GPTZero found in papers of NeurIPS 2025 (as AtomGPT has them, Apache 2.0)",
                 RAW + "atomgptlab/hallucination_detector/1e4140b123a622bd5bf0117d126aa6b30258da30/data/neurips2025_hallucinated.json", "becb494b7f469f7aff12f55aaa2363a0a27351b4ccff724500a43344d0fc9ca9"),
     "citeaudit": ("references out of real papers, each checked by hand (CiteAudit, arXiv:2602.23452)", *CITEAUDIT),
-    "changed": ("references of which a program has changed two in five a little: a word of the title, an author, the year (the other part of CiteAudit)", *CITEAUDIT)}
+    "changed": ("references of which a program has changed two in five a little: a word of the title, an author, the year (the other part of CiteAudit)", *CITEAUDIT),
+    "before": ("references out of papers of every field that came out before 2022, when no language model wrote them, and that give no number of the work (Crossref)",
+               "https://api.crossref.org/works/", "")}
 # What others have published on these sets: made-up references told of and missed, real ones told of and let pass
 OTHERS = {
     "gesis": {"RefChecker": (34, 2, 34, 34), "Hallucinator": (30, 6, 27, 41), "CheckIfExist": (31, 5, 34, 34), "HalluCiteChecker": (18, 18, 20, 48), "HalRef": (27, 9, 50, 18), "BibCheck": (15, 21, 17, 51)},
@@ -58,7 +62,8 @@ OTHERS = {
     "citeaudit": {"GPTZero": (338, 129, 1358, 1531), "GPT-5.2": (366, 101, 1379, 1510), "Claude Sonnet 4.5": (349, 118, 756, 2133), "Gemini 3 Pro": (351, 116, 412, 2477),
                   "CiteAudit, with Google and an LLM": (444, 23, 149, 2740), "CiteAnchor, with Google and an LLM": (378, 89, 54, 2835)},
     "changed": {"GPTZero": (1809, 691, 623, 2963), "GPT-5.2": (2284, 216, 0, 3586), "Claude Sonnet 4.5": (2475, 25, 3364, 222), "Gemini 3 Pro": (1879, 621, 511, 3075), "CiteAudit, with Google and an LLM": (2428, 72, 136, 3450)}}
-TUNED = 64  # of 256 references of CiteAudit, by the first byte of their fingerprint: the rules were written while looking at these, so they are left out
+TUNED = {"citeaudit": 64, "changed": 64, "before": 128}  # of 256 references, by the first byte of their fingerprint: the rules were written while looking at these, so they are left out
+BEFORE = Path(__file__).with_name("before.tsv")  # which paper, which of its references, and the beginning of its fingerprint
 
 
 # ---- the sets ------------------------------------------------------------------------------------------------------------
@@ -75,16 +80,36 @@ def fetched(name: str, folder: Path) -> bytes:
     return file.read_bytes()
 
 
+def drawn(folder: Path) -> list[str]:
+    """The references of the set "before", in the words that the publishers of these papers gave to Crossref."""
+    file, out = folder / "before.json", []
+    if not file.is_file():
+        for line in BEFORE.read_text(encoding="utf-8").splitlines():
+            doi, n, digest = line.split("\t")
+            with urllib.request.urlopen(urllib.request.Request(SETS["before"][1] + quote(doi), headers={"User-Agent": "SaysWhere benchmark"}), timeout=120) as answer:
+                said = plain(json.load(answer)["message"]["reference"][int(n)]["unstructured"])
+            out += [said] if mark(said)[:12] == digest else []
+            time.sleep(1)
+        file.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    return json.loads(file.read_text(encoding="utf-8"))
+
+
+def plain(said: str) -> str:
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", said)).split())
+
+
 def references(name: str, folder: Path) -> list[tuple[str, bool]]:
     """The references of a set, each with whether it is real, in the order of their fingerprints, which is that of a lot."""
-    data = fetched(name, folder)
-    if name == "gesis":
+    data = fetched(name, folder) if name != "before" else b""
+    if name == "before":
+        rows = [(said, True) for said in drawn(folder) if not tuned(name, said)]
+    elif name == "gesis":
         rows = [(row["reference"], row["manual_label"] == "verified") for row in csv.DictReader(io.StringIO(data.decode("utf-8-sig")))]
     elif name == "chatgpt":
         rows = [(written(row["fields"]), row["label"] == "VALID") for row in map(json.loads, data.decode("utf-8").splitlines())]
     else:
         kind = {"citeaudit": "realworld", "changed": "generated"}.get(name)
-        rows = [(row["citation"], bool(row["GT"])) for row in json.loads(data)["data"] if not kind or row["source_type"] == kind and not tuned(row["citation"])]
+        rows = [(row["citation"], bool(row["GT"])) for row in json.loads(data)["data"] if not kind or row["source_type"] == kind and not tuned(name, row["citation"])]
     return sorted(rows, key=lambda row: mark(row[0])[2:])
 
 
@@ -102,8 +127,8 @@ def written(fields: dict) -> str:
     return f"{said} ({fields['year']}). {fields['title']}. {fields['journal']}{', ' + numbers if numbers else ''}." + (f" https://doi.org/{fields['doi']}" if fields.get("doi") else "")
 
 
-def tuned(text: str) -> bool:
-    return int(mark(text)[:2], 16) < TUNED
+def tuned(name: str, text: str) -> bool:
+    return int(mark(text)[:2], 16) < TUNED[name]
 
 
 # ---- what the services answer, kept ----------------------------------------------------------------------------------------
@@ -182,7 +207,7 @@ def measure(name: str, works: Works, folder: Path, most: int, wrong: bool) -> No
     for label, kinds in (("SaysWhere", ("wrong",)), ("SaysWhere, with small things", ("wrong", "small"))):
         others = {"wrong", "small", "by hand", ""} - {*kinds}
         print(line(label, total(False, *kinds), total(False, *others), total(True, *kinds), total(True, *others)))
-    for other, numbers in OTHERS[name].items():
+    for other, numbers in OTHERS.get(name, {}).items():
         print(line(other, *numbers))
     every = Counter(real for _, real, _, _ in said)
     print(f"  to be looked up by hand: {total(False, 'by hand')} of the {every[False]} made up" + (f", {total(True, 'by hand')} of the {every[True]} real" if every[True] else ""))

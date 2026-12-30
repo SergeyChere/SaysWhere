@@ -16,26 +16,15 @@ from __future__ import annotations
 
 import difflib
 import re
-import unicodedata
 
-from .sentences import MONTH, plainly
+from .entries import NUMBERS, PRINTED, SHORT, WORD, Person, authors_of, is_group, person, title_at, whole
+from .sentences import plainly
 
-WORD = re.compile(r"\w+(?:['\u2019\u02bc]\w+)*")
 STOPS = ".?!;\u201c\u201d\"\u00ab\u00bb"  # what ends a title in a reference
 LONGEST = 60  # words of a title that are compared
 JOINING = frozenset("a an the and of for in on to with by from at via using through towards toward".split())  # another one of these is no other title
 LIKE = 0.8  # how alike two spellings of one word are at least, or two names (difflib)
 SAME, NEAR = 0.92, 0.6  # of the words of two titles, this share is common to them: the same title, and one like it
-ET_AL = re.compile(r"(?:\band\s+|&\s*)?\b(?:et\.?\s+al(?:ii|ia)?\b\.?|others\b|u\.\s?a\.|\u0438\s+\u0434\u0440(?:\u0443\u0433\u0438\u0435)?\b\.?|\u0442\u0430\s+\u0456\u043d\b\.?)|\u2026|\.\.\.", re.I)
-ASIDE = re.compile(r"\((?:[^()]*\b(?:1[5-9]|20)\d\d[^()]*|eds?\.?|editors?|hrsg\.?|\u0440\u0435\u0434\.?)\)|\b(?:1[5-9]|20)\d\d[a-z]?\b|\beds?\.|\beditors?\b|\bedited by\b|^\s*(?:\[[^\]]{1,20}\]|\(?\d{1,3}[.)])|[*\u2020\u2021\u00a7]", re.I)
-JOINS = re.compile(r"\s*(?:;|&|\b(?:and|AND|And|und|et|y|e|\u0438|\u0442\u0430)\b(?!\.))\s*")  # between two people; "Y." is an initial
-SUFFIX = frozenset("jr sr ii iii iv phd md dr prof".split())
-PARTICLES = frozenset("d de da do dos das di del della der den van von zu zur la le el al bin ibn ben ter ten af av y e und".split())
-GROUPS = frozenset("""team group groups collaboration collaborations consortium institute institution university college school department ministry
-office agency commission committee council organization organisation association society federation foundation bank center centre laboratory
-laboratories lab labs network project initiative inc ltd llc gmbh corp corporation company community contributors developers authors press
-government administration bureau service services union nations world national international european research ai openai google deepmind
-meta microsoft nvidia anthropic wikipedia github""".split())
 NICKNAMES = {frozenset(pair.split("/")) for pair in """tom/thomas mike/michael jim/james bill/william will/william bob/robert rob/robert tony/anthony dick/richard
 rick/richard ted/edward ted/theodore jack/john hank/henry harry/henry larry/lawrence larry/laurence liz/elizabeth beth/elizabeth betty/elizabeth peggy/margaret
 meg/margaret maggie/margaret sasha/alexander sasha/aleksandr misha/mikhail volodya/vladimir kolya/nikolai dima/dmitry dima/dmitri zhenya/evgeny gene/eugene
@@ -45,118 +34,7 @@ nacho/ignacio aleksandr/alexander aleksandr/alexandre aleksei/alexey aleksey/ale
 pavel/paul evgeny/eugene ilya/ilia vasily/basil""".split()}
 
 
-# ---- the parts of a reference -------------------------------------------------------------------------------------------
-
-YEAR = r"(?:1[5-9]|20)\d\d[a-z]?"
-QUOTED = re.compile(r"[\u201c\"\u00ab\u201e]([^\u201c\u201d\"\u00ab\u00bb]{8,400})[\u201d\"\u00bb\u201c]|(?<!\w)[\u2018']([^\u2018\u2019']{20,300})[,.?!]?[\u2019'](?!\w)")
-STOP = re.compile(r"(?<=[^\W\d_][^\W\d_])(?<!\b[Vv]s)(?<!\bNo)(?<!\bSt)(?<!\bDr)(?<!\bvol)(?<!\bJr)\.+\s+(?=\W*\w)|(?<=\bJr)\.\s+(?=[A-Z]\w*\s+[a-z])|[?!]\.?\s+|(?<=[\d)\]\u2019'])\.\s+|\s*//\s*|\s+/\s+")
-_WORD = r"\W?[^\W\d_][\w'\u2019-]*"
-_LINK = r"(?!(?:and|et|und|y|e|i|de|den|der|van|von|del|della|da|di|dos|la|le|ter|zu)\b|d['\u2019])"
-INITIAL = re.compile(r"(?<=\b[^\W\d_])\.\s+(?=" + _LINK + r"[a-z]|" + _WORD + r"(?:\s*:\s|\s+and\s+(?:[a-z]|" + _WORD + r"\s+" + _WORD + r"\s+" + _WORD + r"[\s:])|\s+" + _LINK
-                     + r"(?:[a-z\d(]|" + _WORD + r"(?:[:?!]|\s+" + _LINK + r"\w[\w'\u2019-]*(?!\.?,)))))")  # "Lee K. Videos and their", "Lee K. Deep Learning For Cats"; not "K. Lee, A. Roe"
-COLON = re.compile(r"[^:]{3,}?(?:\b[^\W\d_]\.|\bal\.?|\(\s*" + YEAR + r"\s*\))\s*:\s+")  # "Smith, J., Roe, B.: A title"
-DATED = re.compile(r"([^():]{3,}?)\(\s*" + YEAR + r"[^()]{0,20}\)\s*[.,:]?\s*|([^():\d]{3,}?)[.,;]\s*" + YEAR + r"[.:]\s+")  # "Smith, J. (2020). ", "Jane Smith. 2020. "
-COMMAS = re.compile(r"(?:(?:(?:[^\W\d_]\.[\s-]?){1,3}[\w'\u2019 -]{2,30}|[\w'\u2019-]{2,20}\s[A-Z]{1,3})(?:,\s+(?:and\s+)?|\s+and\s+|\s+et al\.?,?\s+))+")  # "A. Smith, B. Roe, A title, J. Neurol. 5"
-VANCOUVER = re.compile(r"(?:(?:[\w'\u2019-]+ ){1,3}[A-Z]{1,3}(?:, (?:and )?|; | and ))+(?:(?:(?:[\w'\u2019-]+ ){1,3}[A-Z]{1,3}|others)(?:,? et al)?|et al)\.\s+")  # "Lee K, Roe AB. Sleep"
-TAIL = re.compile(r"(?:[,.]?\s*(?:\(?\b" + YEAR + r"\b\)?|\b(?:vol(?:ume|\.)?|no\.|pp?\.)\s*\d+\S*|\[[^\]]*\]|\((?:\d+(?:st|nd|rd|th)|rev(?:ised)?|first|second|third)\s+ed[^)]*\)|\b" + MONTH + r"\b\.?(?:\s+\d{1,2})?))+\s*[.,]*$", re.I)
-NO_TITLE = re.compile(r"\s*(?:in:|arXiv|CoRR|bioRxiv|medRxiv|https?:|doi\b|URL\b|Available\b|Accessed\b|Retrieved\b|Proc\.|J\.\s|IEEE Trans|ACM Trans)")
-PLACE = re.compile(NO_TITLE.pattern + r"|\s*(?:In:?\s|(?:\w+ ){0,3}(?:Proceedings|Journal|Transactions|Annals|Bulletin|Letters|Archives|Quarterly|Magazine|Review|Reviews|Conference|Acta)\b|IEEE\b|ACM\b|Advances in\b)")
-LATEX = re.compile(r"\\[\"'`^~=.uvHcdbkr](?:\s*\{(\w)\}|(?<=[\"'`^~=.])(\w))")  # "Sch\\"olkopf", as BibTeX has it
-
-
-def is_names(piece: str, first: bool = True) -> bool:
-    """Whether a piece of a reference names people, or whoever signs it, and says nothing: the `first` one, or what comes after it,
-    where an initial has to show it."""
-    said = re.findall(r"\w[\w'\u2019-]*", ET_AL.sub(" ", ASIDE.sub(" ", piece)))
-    small = [word for word in said if word[0].islower() and re.split(r"[-'\u2019]", word)[0] not in PARTICLES | {"and", "und", "others"}]
-    initials = len(re.findall(r"\b[^\W\d_]\.", piece))
-    listed = len(re.findall(r"[,;&]|\band\b", piece)) + 0.5 * initials
-    if any(word[0].isdigit() for word in said) or len(small) > (0.1 * len(said) if listed >= 3 else 0) or not first and not initials:
-        return False
-    return listed >= 1 and len(said) <= 4.5 * (listed + 1) or first and len(said) <= 3
-
-
-def goes_on(piece: str) -> bool:
-    """Whether what stands behind a question mark is still the title: "Forgery? Investigating Replication in Models"."""
-    said = WORD.findall(piece)
-    return len(said) > 2 and not PLACE.match(piece) and not re.search(r"\d", piece) and (
-        sum(word.islower() and word not in ("of", "and", "the", "for", "in") for word in said) > 0 or len(said) > 4 or said[0] in ("A", "An", "On", "How", "What", "Why", "Towards", "Toward"))
-
-
-def title_at(entry: str) -> tuple[int, int] | None:
-    """Where the title of a reference stands, as far as its form tells: in quotation marks; or behind the authors, or the year in
-    brackets behind them, up to the next stop. None where there is none, as in "O. Virtanen, Agron. 3, 44-50 (1999)"."""
-    quoted = QUOTED.search(entry)
-    if quoted and len(WORD.findall(quoted[1] or quoted[2])) >= 2:
-        n = 1 if quoted[1] else 2
-        return quoted.start(n), quoted.start(n) + len(quoted[n].rstrip(" ,."))
-    lead = re.match(r"\s*(?:\[[^\]]{1,20}\]|\(?\d{1,3}[.)])\s+", entry)
-    begin = start = lead.end() if lead else 0
-    colon, dated, plain = COLON.match(entry, begin), DATED.match(entry, begin), VANCOUVER.match(entry, begin)
-    if plain:
-        start = plain.end()
-    elif colon and is_names(colon[0].rstrip(": ")):
-        start = colon.end()
-    elif dated and is_names(dated[1] or dated[2]) and not re.search(r"\.\s+[^.]*\b(?!" + _LINK[3:-1] + r")[a-z]{3,}[^.]*$", dated[1] or dated[2]):
-        start = dated.end()
-    else:
-        for after, before in sorted({m.end(): m.start() for one in (STOP, INITIAL) for m in one.finditer(entry, begin)}.items()):
-            if not is_names(entry[start:before + 1], start == begin):
-                break
-            start = after
-        commas = COMMAS.match(entry, begin) if start == begin else None
-        if commas:
-            start = commas.end()
-            rest = re.search(r",\s+(?=[^,]*\d)|,\s+in\b", entry[start:])
-            return (start, start + rest.start()) if rest and sum(word.islower() for word in WORD.findall(entry[start:start + rest.start()])) >= 2 else None
-    ends = sorted((m.start() + (m[0][0] in "?!"), m.end(), m[0][0] in "?!" and "." not in m[0]) for one in (STOP, INITIAL) for m in one.finditer(entry, start + 3)) + [(len(entry), len(entry), False)]
-    end = next((a for n, (a, b, asks) in enumerate(ends) if not (asks and n + 1 < len(ends) and goes_on(entry[b:ends[n + 1][0]]))), len(entry))
-    inside = re.search(r",\s+(?=[Ii]n\s+(?:Proc|[A-Z0-9]))|\s+(?=https?://|arXiv)|,\s+(?=(?:doi|DOI)\b)", entry[start:end])
-    said = TAIL.sub("", entry[start:start + inside.start() if inside else end]).rstrip(" .,;:")
-    if len(WORD.findall(said)) < 2 and not (len(said) > 6 and said[:1].isupper()) or NO_TITLE.match(said) or is_place(said):
-        return None
-    return start, start + len(said)
-
-
-def is_place(piece: str) -> bool:
-    """Whether a piece is a journal with its numbers: "Agron. 3, 44-50 (1999)"."""
-    said = WORD.findall(piece)
-    return sum(word.isdigit() for word in said) >= 2 and not any(word.islower() and len(word) > 3 for word in said)
-
-
-def title_in(entry: str) -> str:
-    """The words of the title that a reference gives; "" where there is none."""
-    entry = LATEX.sub(r"\1\2", entry)
-    at = title_at(entry)
-    return " ".join(WORD.findall(entry[slice(*at)])[:30]) if at else ""
-
-
-# ---- the title --------------------------------------------------------------------------------------------------------
-
-def spread(text: str) -> tuple[str, list[int]]:
-    """The letters and digits of a text, plainly and in a row, and where each of them stands in it."""
-    out, places = [], []
-    for i, character in enumerate(text):
-        for c in unicodedata.normalize("NFKD", character.lower()):
-            if c.isalnum():
-                out.append(c)
-                places.append(i)
-    return "".join(out), places
-
-
-def whole(title: str, entry: str) -> tuple[int, int] | None:
-    """Where a title stands in a reference letter for letter, however it is hyphenated or cut into lines; not as a part of
-    a longer one, unless a colon stands between them."""
-    want, (have, places) = spread(title)[0], spread(entry)
-    at = have.find(want) if len(want) > 5 else -1
-    while at >= 0:
-        start, end = places[at], places[at + len(want) - 1] + 1
-        before, after = entry[:start].rstrip(" ({[\u2018'"), entry[end:].lstrip(" )}]\u2019'*")
-        if (not before or not before[-1].isalnum()) and (not after or not after[0].isalnum() or after[:2] in ("In", "in", "//") or after[0].isdecimal()):
-            return start, end
-        at = have.find(want, at + 1)
-    return None
-
+# ---- the title ----------------------------------------------------------------------------------------------------------
 
 def alike(one: str, other: str) -> bool:
     """Whether two words are one word: spelled otherwise, or in the plural."""
@@ -201,68 +79,12 @@ def closest(title: str, entry: str) -> tuple[float, int, int, list[list[str]]]:
     return best[0], have[first][1], have[last][2], best[1]
 
 
-# ---- the authors ------------------------------------------------------------------------------------------------------
+# ---- the authors --------------------------------------------------------------------------------------------------------
 
 def forms(word: str) -> set[str]:
     """A name as it may be written elsewhere, without its accents: Muller and Mueller."""
     umlauts = word.lower().translate(str.maketrans({"\u00e4": "ae", "\u00f6": "oe", "\u00fc": "ue", "\u00f8": "oe", "\u00e5": "aa", "\u00df": "ss", "\u00e6": "ae", "\u0142": "l", "\u00f0": "d", "\u0131": "i"}))
     return {re.sub(r"\W", "", plainly(one).replace("\u0142", "l").replace("\u00f8", "o").replace("\u0131", "i").replace("\u00df", "ss")) for one in (word, umlauts)}
-
-
-def is_initials(word: str) -> bool:
-    letters = re.sub(r"[.\-\u2010\u2011]", "", word)
-    return 0 < len(letters) <= 3 and letters.isalpha() and letters.isupper()
-
-
-class Person:
-    """A name, as a reference or a record has it: its words, and the initials beside them."""
-
-    def __init__(self, said: str, words: list[str], initials: str, family: str = ""):
-        self.said, self.words, self.initials = said, words, initials
-        self.family = [part for word in family.split() for part in re.split(r"[-\u2010\u2011]", word) if part and part.lower() not in PARTICLES]
-
-
-def person(said: str, family: str = "") -> Person | None:
-    """A name out of its words; None for what is none. `family` is known of what a record gives apart."""
-    tokens = [one for one in re.findall(r"[^\W\d_](?:[^\W\d_]|['\u2019\u02bc`\u00b4.\-\u2010\u2011](?=[^\W\d_]))*\.?", said) if one.strip(".").lower() not in SUFFIX]
-    words, short = [one.strip(".") for one in tokens if not is_initials(one)], [one for one in tokens if is_initials(one)]
-    if not words and len(short) > 1 and (names := [one for one in short if len(one) > 1 and one.isalpha()]):  # "LI X", "NG A"
-        words, short = names[:1], [one for one in short if one is not names[0]]
-    words = [one for one in words if one not in PARTICLES]
-    return Person(" ".join(said.split()), words, "".join(re.findall(r"[^\W\d_]", "".join(short))), family) if words or short else None
-
-
-def people_in(said: str) -> tuple[list[Person], bool]:
-    """The people whom the beginning of a reference names, and whether it says that there are others."""
-    said, more = ET_AL.subn(" ; ", ASIDE.sub(" ", said))
-    chunks = []  # what stands between two commas, and whether it begins another person for sure
-    for group in JOINS.split(said):
-        for n, piece in enumerate(re.split(r"[,:]", group)):
-            one = person(piece.strip(" ."))
-            if one:
-                chunks.append((one, n == 0))
-    out: list[Person] = []
-    alone = lambda one: len(one.words) == 1 and not one.initials  # noqa: E731
-    n = 0
-    while n < len(chunks):
-        one = chunks[n][0]
-        after = chunks[n + 1] if n + 1 < len(chunks) else None
-        if after and not after[1] and one.words and not one.initials and not after[0].words:  # "Smith, J."
-            out.append(Person(f"{one.said}, {after[0].said}", one.words, after[0].initials))
-            n += 1
-        elif after and not after[1] and alone(one) and len(after[0].words) <= 2 and (not n or alone(after[0]) or after[0].initials):  # "Smith, John", "Smith, John A."
-            out.append(Person(f"{one.said}, {after[0].said}", [*one.words, *after[0].words], after[0].initials))
-            n += 1
-        elif one.words:
-            out.append(one)
-        n += 1
-    return out, more > 0
-
-
-def is_group(one: Person, alone: bool = True) -> bool:
-    """Whether a name is that of a group, or may be: a word that stands `alone`, "Nvidia", unless it is known for a family name."""
-    words = [word.lower() for word in one.words]
-    return any(part in GROUPS for word in words for part in re.split(r"[-\u2010]", word)) or alone and len(words) == 1 and not one.initials and not one.family or len(words) > 5
 
 
 def agree(given: list[str], short: str, others: list[str], their: str) -> str:
@@ -317,44 +139,6 @@ def fits(one: Person, other: Person) -> str:
 
 # ---- the whole reference ------------------------------------------------------------------------------------------------
 
-def authors_of(entry: str, start: int, end: int) -> tuple[list[Person], bool]:
-    """The people whom a reference names, its title standing from `start` to `end`: before the title, or, as in "Title / A. Smith,
-    B. Roe // Journal", behind a stroke after it."""
-    people, more = people_in(entry[:start])
-    behind = re.match(r"\s*(?:\[[^\]]*\]\s*)?/(?!/)\s*(.+?)(?:\s*//|\s*\[|\.\s+[-\u2013\u2014]|$)", entry[end:])
-    if behind:
-        named, others = people_in(behind[1])
-        return named or people, others or not named and more
-    return people, more
-
-
-def family(one: Person) -> str:
-    first = "," in one.said or one.initials and is_initials(one.said.split()[-1])  # "Smith, John", "Smith JA"; not "J. A. Smith"
-    return one.words[0 if first else -1]
-
-
-def signers(entry: str, title: str) -> list[Person]:
-    """The people whom a reference names before its title, without a group."""
-    place = whole(title, entry)
-    return [one for one in people_in(entry[:place[0]] if place else entry[:80])[0] if one.words and not is_group(one, alone=False)]
-
-
-def signer(entry: str, title: str) -> str:
-    """The family name of the first person whom a reference names; "" where there is none, or a group comes first."""
-    place, people = whole(title, entry), signers(entry, title)
-    first = next(iter(people_in(entry[:place[0]] if place else entry[:80])[0]), None)
-    return family(people[0]) if people and first and people[0].said == first.said else ""
-
-
-def families(entry: str, title: str) -> list[str]:
-    """The family names of the first three people of a reference, plainly; of one who stands alone the first name as well."""
-    people = signers(entry, title)[:3]
-    names = [family(one) for one in people]
-    if len(people) == 1 and len(people[0].words) == 2:
-        names = [" ".join([*(word for word in people[0].words if word != names[0]), names[0]])]
-    return [name for one in names if (name := re.sub(r"[^\w\s-]", "", plainly(one)).strip())]
-
-
 def compare(work: dict, entry: str) -> dict:
     """What a reference says otherwise than the record of a work: "title", the words that differ; "others", the people who are
     none of its authors, and "names", those with another first name; "met", how many of those named are its authors, "of" so many; "spelt", the names that are spelt otherwise; "missing", how many authors are not
@@ -408,59 +192,6 @@ def same_year(work: dict, entry: str) -> bool:
 def in_one_alphabet(named: list[Person], people: list[Person]) -> bool:
     latin = lambda some: sum(word[0] < "\u0250" for one in some for word in one.words) * 2 >= sum(len(one.words) for one in some)  # noqa: E731
     return latin(named) == latin(people)
-
-
-# ---- what a reference says of itself -------------------------------------------------------------------------------------
-
-# where papers stand: a journal with its volume and pages, a conference, an archive of preprints
-ARCHIVE = r"\barxiv\b|\bcorr\b,?\s*abs|\b(?:bio|med|chem|psy|soc)a?rxiv\b|\bpreprint\b"
-PRINTED = re.compile(r"\bproceedings\b|\bproc\.|\bconference\b|\bsymposium\b|\bworkshops?\b|\bjournal\b|\btransactions\b|\bletters\b|\bannals\b|\badvances in neural\b"
-                   r"|\b(?:neurips|nips|iclr|icml|cvpr|iccv|eccv|acl|naacl|eacl|emnlp|aaai|ijcai|kdd|sigir|sigmod|vldb|www|chi|uist|interspeech|icassp|icra|iros|corl|colt|aistats|uai|coling|lrec|miccai|siggraph|usenix|ndss|ccs)\b", re.I)
-PAPER = re.compile(f"{ARCHIVE}|{PRINTED.pattern}", re.I)
-SHORT = re.compile(r"\b(?:J|Ann|Proc|Trans|Rev|Lett|Nat|Sci|Phys|Chem|Biol|Med|Comput|Int|Am|Acad|Soc|Stat|Math|Bull|Arch|Appl|Eng|Environ|Clin)\.,?\s+(?:[A-Z]|\d)")  # "Ann. Stat.", "J. Neurol. 5"
-NUMBERS = re.compile(r"\d\s*\(\s*\w+(?:[-\u2013]\w+)?\s*\)\s*[:,]\s*\w?\d|\d{4}\s*;\s*\d|\b\d{1,4}\s*:\s*[eE]?\d{2,}|\bvol(?:ume|\.)?\s*\d+|\bpp?\.\s*\d+\s*[-\u2010-\u2014]\s*\d|\bpages\s+\d|\b\d{1,4}\s*,\s*[eE]?\d+\s*[-\u2010-\u2014]+\s*\d+|\b\d{1,4}\s*\(\d{4}\)\s*[eE]?\d+")
-# what is seldom at any of the services, and says nothing by being nowhere
-OTHER = re.compile(r"\bthes[ei]s\b|\bdissertation\b|\btech(?:nical|\.)? rep(?:ort|\.)|\breports?\b|\bworking papers?\b|\bwhite ?paper\b|\blecture notes\b(?! in)|\bmanual\b|\bstandard\b|\biso\b|\brfc\b|\bblog\b|\bnews\b|\bwikipedia\b|\bgithub\b|\bhugging ?face\b|\bkaggle\b"
-                   r"|\bsoftware\b|\bdocumentation\b|\bdata ?sets?\b(?=[^.]*$)|\bsystem card\b|\bmodel card\b|\baccessed\b|\bretrieved\b|\bavailable (?:at|from|online)\b|\bpersonal communication\b|\bin prep|\bunpublished\b|\bisbn\b|\b\d+(?:st|nd|rd|th) ed\b|\bedition\b|\bpatent\b|\bpress release\b", re.I)
-PRESS = re.compile(r"\b(?:press|publish(?:ers?|ing)|verlag|books|wiley|springer|elsevier|routledge|mcgraw|pearson|prentice|addison|o'?reilly|norton|penguin|harper|blackwell|sage|chapman|crc|academic)\b", re.I)
-HOUSE = re.compile(r"\b(?:institut\w*|universit\w*|laborator(?:y|ies)|department|ministry|agency)\b", re.I)  # which gives out reports, and numbers them
-BLANK = re.compile(r"\b\d{0,4}\.?[xX]{3,}\b|\b(?:arXiv:|abs/)\s*(?:\d{4}\.0{4,5}|0{4}\.\d{4,5}|1234\.5678\d?|\d{4}\.12345)\b|\b(?:First ?name|Last ?name|Author ?(?:One|Two|Name|[12AB])|A\. ?N\. ?Author)\b|\b(?:John|Jane) Doe\b|\bto be (?:updated|added|determined|confirmed)\b|\bplaceholder\b|\bTODO\b|\bcitation needed\b|\blorem ipsum\b", re.I)
-
-
-# papers that Crossref does not have, and arXiv only of late: of a journal and of conferences that give no DOI
-NO_DOI = re.compile(r"\bproceedings\b|\bproc\.|\bconference\b|\bsymposium\b|\bworkshops?\b|\bjournal of machine learning research\b|\bjmlr\b|\bcomputational linguistics\b|\badvances in neural\b|\b(?:neurips|nips|iclr|icml|aistats|uai|colt|acl|naacl|eacl|emnlp|aaai|usenix)\b", re.I)
-OF_LATE = 2015
-
-
-def is_paper(entry: str) -> bool:
-    """Whether a reference says that the work is a paper, in a journal, at a conference or in an archive of preprints: these are what
-    the services know; a book, a report, a thesis or a page of the web may well be nowhere."""
-    said = re.sub(r"\b(?:[A-Z] ){3,}[A-Z]?\b", lambda m: m.group().replace(" ", "") + " ", re.sub(r"https?://\S+", " ", entry))  # "I C L R"
-    at = title_at(said)
-    behind = said[at[1]:] if at else said
-    if NUMBERS.search(behind) and not PRESS.search(behind) and (PRINTED.search(behind) or not HOUSE.search(behind)):
-        return True
-    return bool(PAPER.search(behind) or SHORT.search(behind)) and not OTHER.search(behind)
-
-
-def is_bare(entry: str) -> bool:
-    """Whether a reference is people, a title and a year, and nothing that says where the work is: no book, no report, no page of
-    the web, of which one would say who gives it out, looks like that, but many a paper that a language model has made up does."""
-    at = title_at(entry)
-    named, more = people_in(entry[:at[0]]) if at else ([], False)
-    return len(named) + more > 1 and not re.search(r"[^\W_]", re.sub(rf"\b{YEAR}\b", " ", entry[at[1]:]))
-
-
-def seldom_listed(entry: str) -> bool:
-    """Whether a paper is of a place and a time whose papers Crossref and arXiv often do not have; OpenAlex has them."""
-    years = [int(year) for year in re.findall(r"(?<![\d./])(?:1[5-9]|20)\d\d(?!\d)", entry)]
-    return bool(years) and max(years) < OF_LATE and bool(NO_DOI.search(entry)) and not re.search(r"\bIEEE\b|\bACM\b|\bSpringer\b|\bLecture Notes\b", entry)
-
-
-def unfinished(entry: str) -> str:
-    """What stands in a reference in place of something that was to be filled in: "arXiv:2407.XXXX", "Firstname Lastname"."""
-    found = BLANK.search(entry)
-    return " ".join(found.group().split()) if found else ""
 
 
 def heavy(told: dict) -> bool:

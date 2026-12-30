@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from sayswhere.compare import families, title_in  # noqa: E402
+from sayswhere.entries import families, title_in  # noqa: E402
 from sayswhere.works import Service, Works, identifiers  # noqa: E402
 
 OUT, REF, BEFORE = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
@@ -57,7 +57,7 @@ def save(ended: bool = False) -> None:
         lines = [json.dumps([key, *value], ensure_ascii=False) for key, value in fresh.items()]
     with lzma.open(OUT / "answers.jsonl.xz", "wt", encoding="utf-8", preset=6) as out:
         out.write("\n".join(lines) + "\n")
-    (OUT / "stats.json").write_text(json.dumps({"stats": stats, "answers": len(lines), "minutes": round((time.monotonic() - started) / 60, 1), "done": ended, "references": len(done), "of": len(chosen)}))
+    (OUT / "stats.json").write_text(json.dumps({"stats": stats, "answers": len(lines), "minutes": round((time.monotonic() - started) / 60, 1), "done": ended, "references": len(done), "of": len(chosen), "later": len(later), "troubles": troubles}))
     print((OUT / "stats.json").read_text(), flush=True)
     if os.environ.get("PUSH"):
         subprocess.run(["sh", "-c", f"cd {OUT} && rm -rf .git && git init -q && git add -A && git -c user.name=try -c user.email=noreply@github.com commit -qm 'What the services answered' && git push -q -f \"$PUSH\" HEAD:{REF}"], check=False)
@@ -67,7 +67,7 @@ Service.get = get
 works = Works(CONTACT)
 works.searches, works.at_crossref = (Service("Crossref", CONTACT, 1.0, 1, timeout=90) for _ in range(2))
 works.at_crossref.gate = works.searches.gate  # the public pool: one request at a time
-works.at_arxiv, works.at_europepmc, works.at_openlibrary, works.at_doi = Service("arXiv", CONTACT, 3.1, 1, timeout=60), Service("Europe PMC", CONTACT, 0.5, 1, timeout=60), Service("Open Library", CONTACT, 1.0, 1, timeout=60), Service("doi.org", CONTACT, 0.5, 1)
+works.at_arxiv, works.at_europepmc, works.at_openlibrary, works.at_doi = Service("arXiv", CONTACT, 3.1, 1, timeout=25), Service("Europe PMC", CONTACT, 0.5, 1, timeout=30), Service("Open Library", CONTACT, 1.0, 1, timeout=30), Service("doi.org", CONTACT, 0.5, 1)
 spec = importlib.util.spec_from_file_location("invented", Path(__file__).resolve().parents[1] / "tests" / "invented.py")
 invented = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(invented)
@@ -104,8 +104,7 @@ def old_references(most: int, of_mathematics: int) -> list[dict]:
 
 
 OUT.mkdir(parents=True, exist_ok=True)
-old = old_references(400, 100)
-(OUT / "old.json").write_text(json.dumps(old, ensure_ascii=False, indent=0))
+old = json.loads((Path(__file__).parent / "old.json").read_text())  # drawn by old_references(400, 100)
 chosen += [one["said"] for one in old]
 for name, most in (("gesis", None), ("chatgpt", None), ("neurips", None), ("citeaudit", None), ("changed", 200)):
     try:
@@ -119,22 +118,31 @@ for file in FOLDER.glob("*.csv"):
     (OUT / file.name).write_bytes(file.read_bytes())
 
 
+later, troubles = [], {}
+
+
+def over() -> bool:
+    return time.monotonic() - started > LIMIT
+
+
 def look(text: str) -> None:
-    if time.monotonic() - started > LIMIT:
+    """Asks about a reference once; what a service did not answer is asked again at the end, so that nothing waits for it."""
+    if over():
         return
-    for again in range(3):
-        try:
-            work = works.known(identifiers(text), text)
-            title = title_in(text)
-            if not work["found"] and title and (people := families(text, title)):
-                works.has_arxiv_of(people, title)
-            if not work["unreached"] and not work.get("missed"):
-                break
-        except Exception:
-            traceback.print_exc()
-        time.sleep(30)
-        works.wake()
-    done.append(text)
+    try:
+        work = works.known(identifiers(text), text)
+        title = title_in(text)
+        missed = [work["unreached"], *work.get("missed", ())]
+        if not work["found"] and title and (people := families(text, title)):
+            works.has_arxiv_of(people, title)
+            missed.append(works.at_arxiv.trouble)
+        missed = [one for one in missed if one]
+    except Exception as error:
+        traceback.print_exc()
+        missed = [repr(error)]
+    for one in missed:
+        troubles[one] = troubles.get(one, 0) + 1
+    (later if missed else done).append(text)
 
 
 def saving() -> None:
@@ -144,6 +152,15 @@ def saving() -> None:
 
 
 threading.Thread(target=saving, daemon=True).start()
-with ThreadPoolExecutor(12) as pool:
+with ThreadPoolExecutor(24) as pool:
     list(pool.map(look, chosen))
+for wait in (30, 60, 120, 300, *[600] * 30):
+    if not later or over():
+        break
+    print(len(later), "once more", flush=True)
+    time.sleep(wait)
+    works.wake()
+    again, later[:] = list(later), []
+    with ThreadPoolExecutor(6) as pool:
+        list(pool.map(look, again))
 save(ended=True)
