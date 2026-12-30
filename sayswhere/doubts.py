@@ -146,7 +146,7 @@ def slips(item: dict, entry: str) -> list[str]:
     if told.get("year"):
         out.append(f"it is of {told['year']}")
     if told.get("place"):
-        out.append("it was printed in {}, not in {}".format(*told["place"]))
+        out.append("the services have it in {}, not in {}".format(*told["place"]))  # a paper may have been printed twice
     return out
 
 
@@ -168,10 +168,11 @@ def mixed_up(item: dict, entry: str, others: list[tuple[str, dict, str]]) -> str
 
 def unfound(item: dict, entry: str) -> str:
     """What is to be looked up by hand: a book or a report that no service has, and that gives no address, or a paper that is not
-    printed yet or is in another language than English. That speaks against nothing."""
-    why = item.get("why") or ""
+    printed yet, is in another language than English, or stands in a journal that none of them knows; whether it gives an address or not,
+    for a page says nothing of a journal. That speaks against nothing."""
+    why, sought = item.get("why") or "", item.get("outcome") == "not-found" or item.get("outcome") == "address" and is_paper(entry)
     return f"Not found {why.removeprefix('not ')}: check it by hand. Many books, reports, web sites and papers in other languages are not there" \
-        if item.get("outcome") == "not-found" and why.startswith("not at ") and not wrong_with(item, entry) and not slips(item, entry) else ""
+        if sought and why.startswith("not at ") and not wrong_with(item, entry) and not slips(item, entry) else ""
 
 
 def unanswered(item: dict) -> str:
