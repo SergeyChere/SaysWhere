@@ -534,7 +534,7 @@ function looking() {  // what there is to do before "not among these": further p
     onkeydown: (e) => { if (e.key === "Enter") search(field.value); if (e.key === "Escape") field.blur(); }});
   return [h("p", {class: "note"}, view.said ? [`${view.places.length === 50 ? "The first 50" : view.places.length} of its ${view.size} sentences have these words. `, h("button", {class: "link", onclick: () => search("")}, "Back to the closest places")] :
       view.places.length < count && view.size > view.places.length ? `Of its ${view.size} sentences no other shares a word with the phrase.` :
-      [`The ${view.places.length} closest of its ${view.size} sentences. ${view.size > view.places.length ? `The right one is among the first ten about ${view.likely[10]} times of 100, but ${view.likely.wrong} where the manuscript has its source wrong; among the first twenty ${view.likely[20]}.` : ""} `,
+      [`The ${view.places.length} closest of its ${view.size} sentences. ${view.size > view.places.length ? `In English papers of medicine and biology the right one is among the first ten about ${view.likely[10]} times of 100, but ${view.likely.wrong} where the manuscript has its source wrong; among the first twenty ${view.likely[20]}.` : ""} `,
         view.more && h("button", {onclick: further}, h("kbd", {}, "M"), " Show ten more")]),
     h("div", {class: "find"}, h("kbd", {}, "F"), field)];
 }
