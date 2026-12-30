@@ -27,7 +27,7 @@ from __future__ import annotations
 import re
 from itertools import takewhile
 
-from .documents import AUTHOR, BARE, CELLS, ENTRY, HEADING, LABELLED, LEGEND, SAME, Reading, bare
+from .documents import AUTHOR, BARE, CELLS, DRAWN, ENTRY, HEADING, LABELLED, LEGEND, SAME, Reading, bare
 from .entries import is_paper, people_in, title_at
 from .sentences import CITED, MONTH, STARTERS, plainly, sentence_spans
 from .works import identifiers
@@ -244,7 +244,10 @@ class Source:
 
 def with_names(entry: str, before: str) -> str:
     """An entry with the names for which a long dash at its beginning stands: those of the entry before, or the first of them
-    alone where other names follow it, or where they do not end at a year or a title in quotes."""
+    alone where other names follow it, or where they do not end at a year or a title in quotes. The dash may be a line that is drawn,
+    and then the entry begins with the comma behind it, or with "and"."""
+    if drawn := DRAWN.match(entry):
+        return drawn_names(entry, before, drawn)
     dash = SAME.match(entry)
     end = re.search(YEAR.pattern + r"|(?<![" + UP + r"])\.\s|\(|[\"\u201c]", before[:400]) if dash else None
     if not dash or not end:
@@ -253,6 +256,24 @@ def with_names(entry: str, before: str) -> str:
     if re.match(r"\s*(?:[,;]\s*(?!\(?\d)|and\b|&)", rest) or set(re.findall(r"(?<![\w'\u2019-])[a-z]\w*", names)) - AND - SMALL - {"others", "al", "ed", "eds", "editor", "editors"}:
         names = next(iter(Source(before).called()), "")
     return (names.removesuffix(".") if rest[:1] == "." else names) + rest if names else entry
+
+
+def drawn_names(entry: str, before: str, drawn: re.Match) -> str:
+    """The same for a dash that is no letter: where nobody else is named behind it, it stands for all the authors of the entry before,
+    and else each of them for one, "<line>, <line>, and Rachel Goldman"."""
+    at = title_at(before)
+    people = [one.said for one in people_in(before[:at[0]])[0]] if at else []
+    if not people:
+        return entry
+    alone = f"{people[0]}, {entry[drawn.end():].lstrip()}"
+    behind = title_at(alone)
+    if drawn.group()[0] == "," and behind and behind[0] <= len(people[0]) + 2:
+        return f"{before[:at[0]].rstrip(' ,;:.')}, {entry[drawn.end():].lstrip()}"
+    said, rest = [], entry
+    while len(said) < len(people) and (found := re.match(r"\s*(,(?:\s*and\b)?|and\b)\s*", rest)):
+        said.append(people[len(said)] + ("," if found[1][0] == "," else "") + " and" * found[1].endswith("and"))
+        rest = rest[found.end():]
+    return " ".join([*said, rest])
 
 
 # ---- the manuscript ------------------------------------------------------------------------------------------------
