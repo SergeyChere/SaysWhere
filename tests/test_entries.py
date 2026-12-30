@@ -120,6 +120,8 @@ class EntriesTests(unittest.TestCase):
         for title in ("Los barcos de papel que cruzan un lago", "Die Boote aus Papier auf dem See", "Bateaux de papier sur les lacs gel\u00e9s", "Barcos de papel: notas para a travessia", "Papierowe \u0142odzie na jeziorze", "\u0411\u0443\u043c\u0430\u0436\u043d\u044b\u0435 \u043b\u043e\u0434\u043a\u0438 \u043d\u0430 \u043e\u0437\u0435\u0440\u0435",
                       "Paper boats of the north (in Russian)", "Paper boats of the north [Article in Chinese]", "Paper boats[J]"):
             self.assertTrue(abroad(f"Roe A, Lee B. {title}. J Ponds 2021;3:4-9."), title)
+        self.assertTrue(abroad("Ann Roe and Bo Lee, Boats of ice, no. 363-364, 2014, Travaux de Roe sur la glace et les lacs des pays froids, pp. 167-212."))
+        self.assertFalse(abroad("Ann Roe and Bo Lee. Boats of ice. Annales de la glace et des lacs du pays 2014;3:4-9."))
         for title in ("Paper boats of the north", "De novo boats", "Van der Waals boats", "El Ni\u00f1o and the boats of Peru", "TNF-\u03b1 and \u03b2 cells", "Boats in Chinese ponds", "E-boats: an e-book", "R\u00f6ntgen pictures of boats"):
             self.assertFalse(abroad(f"Roe A, Lee B. {title}. J Ponds 2021;3:4-9."), title)
 

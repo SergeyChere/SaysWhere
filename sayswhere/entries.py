@@ -370,7 +370,7 @@ AWAITED = re.compile(r"\b(?:in press|forthcoming|to appear|submitted|under revie
 ARCHIVES = re.compile(r"\b(?!(?:ar|bior|medr|chemr|psyar|socar|earthar|engr|techr|edar|africar|ecoevor|metaar|lawar|agri|paleor|sportr|nutri|mindr|mar)xiv\b)[a-z]{2,12}xiv\b|\bvixra\b", re.I)  # of preprints, which none of the services knows
 SITES = re.compile(r"\b(?:doi|arxiv|usenix|acm|ieee|jstor|plos|science|cambridge|jmlr|pnas|royalsocietypublishing|biorxiv|medrxiv|aaai|ijcai|isca-(?:speech|archive)|semanticscholar|frontiersin)\.org\b|\bacl(?:anthology|web)\.org\b|\bopenreview\.net\b"
                    r"|\b(?:neurips|nips)\.cc\b|\bmlr\.press\b|\b(?:thecvf|springer(?:link)?|sciencedirect|elsevier|wiley|nature|cell|tandfonline|sagepub|oup|mdpi|biomedcentral|ssrn|researchgate|bmj|thelancet|nejm|jamanetwork)\.com\b|\b(?:nih|nlm)\.gov\b", re.I)  # where papers stand that the services know
-UNNUMBERED = re.compile(r"\bCEUR\b|\bLaw (?:Rev|J|Q)(?:iew|ournal|uarterly)?\b|\bL\. ?(?:Rev|J|Q)\.")  # which give no DOI to this day: law reviews, and small workshops
+UNNUMBERED = re.compile(r"\bCEUR\b|\bBMVC\b|\bBritish Machine Vision Conference\b|\bUSENIX\b|\bOSDI\b|\bNSDI\b|\bLaw (?:Rev|J|Q)(?:iew|ournal|uarterly)?\b|\bL\. ?(?:Rev|J|Q)\.")  # which give no DOI to this day: law reviews, small workshops, and some large conferences
 OF_LATE = 2010, 2015  # papers of small journals were seldom registered before the first year, those of such conferences before the second
 
 
@@ -434,14 +434,21 @@ def is_bare(entry: str) -> bool:
 
 
 def abroad(entry: str) -> bool:
-    """Whether a work is in another language than English, as its title shows, or as the reference says: the services have few of them."""
-    title = entry[slice(*at)] if (at := title_at(entry)) else entry
-    said, letters = [word.lower() for word in re.findall(r"[^\W\d_]+", title)], [c for c in title if c.isalpha()]
-    ours = sum(word in ENGLISH for word in said)
-    theirs = max(([word for word in said if word in little - ENGLISH] for name, little in LITTLE.items() if name != "en"), key=len)
+    """Whether a work is in another language than English, as its title shows, or that of the book around it, or as the reference says:
+    the services have few of them."""
+    title, behind = (entry[slice(*at)], entry[at[1]:]) if (at := title_at(entry)) else (entry, "")
+    letters, (ours, theirs) = [c for c in title if c.isalpha()], little_words(title)
     marked = any("\u00c0" <= c < "\u0250" for c in letters)  # a letter with an accent
+    english, others = little_words(behind.replace(journal_in(entry)[0] or "\0", " "))
     return bool(ABROAD.search(entry)) or 2 * sum(c > "\u03ff" for c in letters) > len(letters) \
-        or len(theirs) > ours and sum(len(word) > 1 for word in theirs) > 1 or marked and len(theirs) >= max(1, ours)
+        or len(theirs) > ours and sum(len(word) > 1 for word in theirs) > 1 or marked and len(theirs) >= max(1, ours) \
+        or len(others) > max(2, english)  # "Travaux de Roe sur la glace et les lacs"; the name of a journal says nothing of the paper
+
+
+def little_words(text: str) -> tuple[int, list[str]]:
+    """How many of the little words that join the others are English, and those of the other language that has the most of them."""
+    said = [word.lower() for word in re.findall(r"[^\W\d_]+", text)]
+    return sum(word in ENGLISH for word in said), max(([word for word in said if word in little - ENGLISH] for name, little in LITTLE.items() if name != "en"), key=len)
 
 
 def never_listed(entry: str) -> bool:

@@ -68,7 +68,7 @@ class DoubtsTests(unittest.TestCase):
             self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED), ([nowhere], [], ""), entry)
             self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED, missed=["arXiv"])[0], [], entry)
         old, small, bare, law = f"Mira Lindqvist and Yuki Brandt. {SAID} In NIPS, 2014.", f"{PEOPLE} {SAID} J Ponds 1999;3:4-9.", f"Mira Lindqvist and Yuki Brandt. {SAID} 2023.", f"{PEOPLE} {SAID} Oslo Law Rev 2021;3:4-9."
-        for entry in (old, small, bare, law, f"Mira Lindqvist and Yuki Brandt. {SAID} Oslo Press, 2021.", f"Mira Lindqvist. {SAID} PhD thesis, 2021.", f"Mira Lindqvist. {SAID} https://ponds.example/boats, 2021."):
+        for entry in (old, small, bare, law, f"Mira Lindqvist and Yuki Brandt. {SAID} In British Machine Vision Conference, 2018.", f"Mira Lindqvist and Yuki Brandt. {SAID} In 30th USENIX Security Symposium, 2021.", f"Mira Lindqvist and Yuki Brandt. {SAID} Oslo Press, 2021.", f"Mira Lindqvist. {SAID} PhD thesis, 2021.", f"Mira Lindqvist. {SAID} https://ponds.example/boats, 2021."):
             self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED), ([], [], f"Not found {ASKED[4:]}: check it by hand. Many books, reports, web sites and papers in other languages are not there"), entry)
         for entry in (f"{PEOPLE} {SAID} certXiv:2612.00063, 2026.", f"{PEOPLE} {SAID} viXra:2612.0063, 2026."):  # archives that none of them knows
             self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED)[0], [], entry)
