@@ -5,7 +5,7 @@
 import time
 import unittest
 
-from sayswhere.entries import abroad, families, is_bare, is_paper, journal_in, never_listed, signer, title_in, unfinished
+from sayswhere.entries import abroad, families, is_bare, is_paper, journal_in, never_listed, place_in, signer, title_in, unfinished
 
 
 class EntriesTests(unittest.TestCase):
@@ -83,8 +83,16 @@ class EntriesTests(unittest.TestCase):
                                ("Lindqvist M, Brandt Y. Boats of the north. J. Pond. Mater., 230 (1998) 78-83.", "J. Pond. Mater"), ("Lindqvist M. Boats of the north. Oslo: Moss; 1998.", "Oslo: Moss")):
             self.assertEqual(journal_in(entry), (journal, 1998), entry)
         for entry in ("Lindqvist M. Boats of the north. In: Brandt Y, ed. Ponds. Oslo: Moss; 1998.", "Lindqvist M. Boats of the north. Oslo University Press, 1998.", "Lindqvist M. Boats of the north. PhD thesis, Oslo, 1998.", "Lindqvist M. Boats of the north. May 1998.",
-                      "Lindqvist M. Boats of the north. Available at https://ponds.example/1998", "Lindqvist M. Boats of the north. J Ponds.", "Lindqvist M. Boats of the north. J Ponds 1998;3:4, reprinted 2004.", "Boats", ""):
+                      "Lindqvist M. Boats of the north. Available at https://ponds.example/1998", "Lindqvist M. Boats of the north. J Ponds.", "Lindqvist M. Boats of the north. J Ponds 1998;3:4, reprinted 2004.", "Lindqvist M. Boats of the north. bioRxiv, 2021.", "Boats", ""):
             self.assertEqual(journal_in(entry), ("", 0), entry)
+
+    def test_the_volume_and_the_page(self):
+        for behind, place in (("J Ponds 2004;44(3):123-30.", ("44", 123)), ("J Ponds 2004;44(1-2):123-30.", ("44", 123)), ("J Ponds 2004;44:119.", ("44", 119)), ("J. Ponds, vol. 44, no. 3, pp. 123\u2013130, May 2004.", ("44", 123)),
+                              ("Journal of Ponds 44, no. 3 (2004): 123\u201330.", ("44", 123)), ("Journal of Ponds 44.3 (2004): 123-130.", ("44", 123)), ("Ponds 44, 686-689 (2004).", ("44", 686)), ("J. Ponds 44 (2004) 1-9.", ("44", 1)), ("J. Pond. Chem. 276, 4063 (2004).", ("276", 4063)),
+                              ("J Ponds. 2004 May 4;44(3):2004-2015.", ("44", 2004)), ("J Ponds 2004;44(Suppl 1):S12-S19.", ("44", 12)), ("Ponds. \u2013 2004. \u2013 Vol. 44, \u2116 3. \u2013 P. 123-130.", ("44", 123)), ("ACM Trans. Ponds 40, 4, Article 12 (July 2004), 14 pages.", ("40", 0)),
+                              ("J Ponds 2004;14(5):e0217. doi:10.1000/pond-2004-14", ("14", 0)), ("Journal of Ponds, 2004.", ("", 0)), ("Oslo University Press, 2004.", ("", 0))):
+            self.assertEqual(place_in(f"Lindqvist M, Brandt Y. Boats of the north. {behind}"), place, behind)
+        self.assertEqual(place_in("Lindqvist, M., & Brandt, Y. (2004). Boats of the north. Journal of Ponds, 44(3), 123\u2013130."), ("44", 123))
 
     def test_what_is_in_another_language(self):
         """A title shows it by its little words or its letters, or the reference says so."""

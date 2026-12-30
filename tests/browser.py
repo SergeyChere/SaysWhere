@@ -275,7 +275,10 @@ def main(pictures: str) -> None:
         seen("the words that would go out")
         page.click("text=Look up all 3")
         until("!waiting().length")
-        assert sum(path.startswith("/crossref/works?") for path in services.paths()[before:]) == 3, services.paths()[before:]
+        asked = lambda: sum(path.startswith("/crossref/works?") for path in services.paths()[before:])  # noqa: E731
+        for _ in range(200):  # one after another
+            time.sleep(0.05 * (asked() < 3))
+        assert asked() == 3, services.paths()[before:]
         page.click("[title='All manuscripts']")
         (folder / "slip.txt").write_text("Barley grows in acid soils [1].\n\nReferences\n\n1. Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;3:44-50.\n", encoding="utf-8")
         with page.expect_file_chooser() as chooser:

@@ -425,14 +425,15 @@ class ReaderTests(unittest.TestCase):
         said = []
         for silent in ({}, {"/handles/": [403] * 9}):
             self.services.failing, out = silent, io.StringIO()
-            with (mock.patch.dict(sites.PREPRINTS, {"1706.03762": ("Attention is all you need", ["Ashish Vaswani"], 2017)}), mock.patch.object(sites, "BOOKS", [{"key": "/works/OL1W", "title": "Introduction to Algorithms", "author_name": ["Thomas H. Cormen"], "first_publish_year": 1990}]),
+            self.services.issues = {"1549-1676 2005": [self.services.known[why]]}
+            with (mock.patch.object(sites, "JOURNALS", [{"title": "PLoS Medicine", "ISSN": ["1549-1676"], "breakdowns": {"dois-by-issued-year": [[2005, 400]]}}]), mock.patch.dict(sites.PREPRINTS, {"1706.03762": ("Attention is all you need", ["Ashish Vaswani"], 2017)}), mock.patch.object(sites, "BOOKS", [{"key": "/works/OL1W", "title": "Introduction to Algorithms", "author_name": ["Thomas H. Cormen"], "first_publish_year": 1990}]),
                   mock.patch("sayswhere.home.settings", return_value={"email": CONTACT, "openalex_key": "a-key"}), mock.patch("sayswhere.reader.ARXIV", self.site.base),
                   mock.patch.object(command, "Works", lambda email, key: self.services.works(openalex_key=key)), mock.patch("sayswhere.reader.Web", lambda contact: near_web()),
                   contextlib.redirect_stdout(out)):
                 said.append((command.main(), [line.split(" (")[0] for line in out.getvalue().splitlines()]))
-        self.assertEqual((said[0][0], [line[:6] for line in said[0][1]]), (0, ["ok    "] * 13), said[0][1])
-        self.assertEqual((said[1][0], [n for n, line in enumerate(said[1][1]) if line.startswith("FAILED")]), (1, [3, 4]), said[1][1])
-        self.assertIn("doi.org answered with an error", said[1][1][4])
+        self.assertEqual((said[0][0], [line[:6] for line in said[0][1]]), (0, ["ok    "] * 14), said[0][1])
+        self.assertEqual((said[1][0], [n for n, line in enumerate(said[1][1]) if line.startswith("FAILED")]), (1, [4, 5]), said[1][1])
+        self.assertIn("doi.org answered with an error", said[1][1][5])
 
     def test_read_ahead_in_order_and_out_of_turn(self):
         """The sources are read in the order of the manuscript; the one that the person has clicked on goes first."""

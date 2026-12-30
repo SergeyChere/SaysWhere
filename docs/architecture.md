@@ -74,13 +74,18 @@ writing one as there are journals. `compare.compare` puts it beside the record o
 places what comes of it:
 
 - something is wrong (`doubts.wrong_with`): the work was retracted; its number leads to another work or nowhere; the entry names
-  people who are none of its authors, two or more, or a third of those named; or nobody has a work that the entry says is a paper.
-  Before 2010 many a paper was not registered anywhere, and an entry may not say that it is a paper: then Crossref and Europe PMC
-  are asked how many papers they have of the journal and the year that the entry names (`works.Works.has_journal`), and only if they
-  have the others is it told that they lack this one;
+  people who are none of its authors, two or more, or a third of those named; or nobody has a work that the entry says is a paper;
 - a little is otherwise (`doubts.slips`): one name, a word of the title, the year, authors left out;
 - it is to be looked up by hand (`doubts.unfound`): a book, a report, a page of the web or a paper in another language than English
   that nobody has, which is no reproach.
+
+That nobody has a paper tells something only if a service has the others of its journal and year. So Crossref is asked for the
+journal that the entry names, and how many works of it each year has; and if it has them, for all the papers of that year, in one
+answer, or, where they are more than a thousand, for the hundred that are most like the entry; Europe PMC the same, for it knows the
+short names of the journals of medicine (`works.Works.has_journal`). The paper is looked for among them as well, for no search may
+have found its title, and if it is not there, what stands on the page that the entry gives is told.
+If the journal is known, and that year is not, the paper is to be looked up by hand. If the journal is not known, the year decides:
+before 2010 many a paper was not registered anywhere (`entries.seldom_listed`).
 
 None of these says that a reference was made up. `tests/invented.py` measures how often one that was is told of, and how often a
 right one.

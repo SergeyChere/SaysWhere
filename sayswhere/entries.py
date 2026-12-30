@@ -344,14 +344,31 @@ UNNUMBERED = re.compile(r"\bCEUR\b|\bLaw (?:Rev|J|Q)(?:iew|ournal|uarterly)?\b|\
 OF_LATE = 2010, 2015  # papers of small journals were seldom registered before the first year, those of such conferences before the second
 
 
+def year_in(entry: str) -> int:
+    """The year of a reference that has a title and gives one year, neither in the title nor as a page; else 0."""
+    at = title_at(entry)
+    said = re.sub(r"\w?\d+\s*[-\u2010-\u2014]+\s*\w?\d+", " ", entry[:at[0]] + " " + entry[at[1]:]) if at else ""
+    years = {int(year) for year in re.findall(r"(?<![\w./-])(?:19|20)\d\d(?!\w)", said)}
+    return years.pop() if len(years) == 1 else 0
+
+
 def journal_in(entry: str) -> tuple[str, int]:
     """What stands behind the title of a reference, up to a number: its journal, if it has one, or a publisher, or a place; and its year. A
-    service that knows journals tells which it is (works.Works.prints)."""
-    at = title_at(entry)
+    service that knows journals tells which it is (works.Works.has_journal)."""
+    at, year = title_at(entry), year_in(entry)
     behind = re.sub(r"^(?:[\W_]|\(?" + YEAR + r"\b)+", "", entry[at[1]:]) if at else ""
     name = VOLUMED.split(behind)[0].strip(" .,:;-\u2013\u2014\"\u201d\u2019")
-    years = {int(year) for year in re.findall(r"(?<![\w./-])(?:19|20)\d\d(?!\w)", re.sub(r"\w?\d+\s*[-\u2010-\u2014]+\s*\w?\d+", " ", entry[:at[0]] + " " + entry[at[1]:]))} if at else set()
-    return (name, years.pop()) if 2 < len(name) <= 120 and len(years) == 1 and not NO_JOURNAL.match(behind[:len(name) + 4]) else ("", 0)
+    return (name, year) if year and 2 < len(name) <= 120 and not NO_JOURNAL.match(behind[:len(name) + 4]) and not re.search(ARCHIVE, name, re.I) else ("", 0)
+
+
+def place_in(entry: str) -> tuple[str, int]:
+    """The volume and the first page that a reference gives behind the name of its journal; "" and 0 for what it does not say."""
+    name, year = journal_in(entry)
+    behind = re.split(r"\b(?:doi|https?|PMID|arXiv)\b", entry[title_at(entry)[1]:].partition(name)[2], maxsplit=1, flags=re.I)[0] if name else ""
+    said = re.sub(rf"\(?\b{year}\b\)?(?!\s*[-\u2010-\u2014]+\s*\d)(?:\s*{MONTH}\b\.?(?:\s*\d{{1,2}}\b)?)?|\b{MONTH}\b\.?\s*\d{{0,2}}(?=\W+{year}\b)", " ", behind)
+    pages = ([*re.finditer(r"(?<![\w.(])[A-Za-z]?([1-9]\d{0,5})\s*[-\u2010-\u2014]+\s*[A-Za-z]?\d{1,6}\b(?!\s*\))", said)] or [*re.finditer(r"(?::|,|\bpp?\.?)\s*[A-Za-z]?([1-9]\d{0,5})\b(?!\s*(?:\(|pages\b|,\s*[Aa]rt))", said)] or [None])[-1]
+    volume = re.search(r"\b[1-9]\d{0,3}\b", said[:pages.start()] if pages else said)
+    return (volume[0], int(pages[1]) if pages else 0) if volume else ("", 0)
 
 
 def is_paper(entry: str) -> bool:

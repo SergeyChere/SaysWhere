@@ -20,9 +20,9 @@ their robots.txt was read
 rectangle services $out [
 **Services**
 |= |= give |= get |
-| **Crossref** | what a work is, its notices | a DOI, or the words of an entry |
+| **Crossref** | what a work is, its notices, the papers of a journal | a DOI, the words of an entry, or its journal |
 | **doi.org** | the DOIs of other agencies | a DOI |
-| **Europe PMC** | full texts, abstracts | a DOI, a PubMed or a PMC number, or the title in an entry |
+| **Europe PMC** | full texts, abstracts, the papers of a journal | a DOI, a PubMed or a PMC number, the title in an entry, or its journal |
 | **PubMed Central** | the same texts, when Europe PMC gives none | a PMC number |
 | **arXiv** | titles, authors, abstracts | an arXiv number, or the title and three names in an entry |
 | **DataCite** | the same, when arXiv does not answer | an arXiv number, or the title in an entry |
