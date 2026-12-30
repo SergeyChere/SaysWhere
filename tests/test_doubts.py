@@ -74,6 +74,11 @@ class DoubtsTests(unittest.TestCase):
             self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED)[0], [], entry)
         for link, wrong in (("https://ponds.example/j/39.htm", []), ("https://openreview.net/forum?id=S1", [nowhere])):  # what stands at an address of its own is to be looked at there
             self.assertEqual(self.told(f"{PEOPLE} {SAID} J Ponds 2021;3:4-9. {link}", outcome="address", found=True, link=link, why=ASKED)[0], wrong, link)
+        link = "http://jmlr.org/papers/v23/1.html"  # a journal of which the services have only some papers: this does not pass in silence
+        some = {"at": "Crossref", "name": "Journal of Ponds", "year": 2021, "papers": 3, "all": False}
+        for entry, hand in ((f"{PEOPLE} {SAID} J Ponds 2021;3:4-9. {link}", "Not found at"), (f"Lindqvist M. {SAID} {link}, 2021.", "")):  # and a page of the web is there to be opened
+            wrong, _, by_hand = self.told(entry, outcome="address", found=True, link=link, why=ASKED, journal=some)
+            self.assertEqual((wrong, by_hand[:12]), ([], hand), entry)
         for entry, wrong in ((old, 0), (small, 0), (law, 0), (bare, 1)):
             self.assertEqual(len(self.told(entry, outcome="not-found", found=False, why="not at Crossref, arXiv, OpenAlex, Europe PMC or Open Library")[0]), wrong, entry)
         for entry in (f"{PEOPLE} {SAID} J Ponds 2021;3:4-9. (in Finnish)", f"{PEOPLE} {SAID} J Ponds, in press, 2024.", f"{PEOPLE} Los barcos de papel que cruzan un lago. J Ponds 2021;3:4-9."):  # what is not printed yet nobody has, and of papers in other languages the services have few
