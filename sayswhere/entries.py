@@ -158,7 +158,8 @@ def title_at(entry: str) -> tuple[int, int] | None:
     quoted = QUOTED.search(entry)
     if quoted and len(WORD.findall(quoted[1] or quoted[2])) >= 2:
         n = 1 if quoted[1] else 2
-        return quoted.start(n), quoted.start(n) + len(quoted[n].rstrip(" ,."))
+        end = quotes_end(entry, quoted.start(n)) if n == 1 else quoted.end(n)
+        return quoted.start(n), quoted.start(n) + len(entry[quoted.start(n):end].rstrip(" ,."))
     lead = re.match(r"\s*(?:\[[^\]]{1,20}\]|\(?\d{1,3}[.)])\s+", entry)
     begin = start = listed = lead.end() if lead else 0
     people = people_end(entry, begin)
@@ -190,6 +191,21 @@ def title_at(entry: str) -> tuple[int, int] | None:
     if sum(len(word) > 1 for word in WORD.findall(said)) < 2 and not (len(said) > 6 and said[:1].isupper()) or NO_TITLE.match(said) or is_journal(entry, start) or is_place(said):
         return None
     return start, start + len(said)
+
+
+def quotes_end(entry: str, begin: int) -> int:
+    """Where the quotation marks close that have opened before `begin`, those of a word inside left out: "The meaning of "likely" in talk"."""
+    marks = [m.start() for m in re.finditer("[\u201c\u201d\"\u00ab\u00bb]", entry[begin:begin + 400])]
+    opens = lambda at: entry[begin + at - 1].isspace() and at + 1 < len(entry) - begin and not entry[begin + at + 1].isspace()  # noqa: E731
+    inside = 0
+    for at in marks:
+        if at and opens(at):
+            inside += 1
+        elif not inside:
+            return begin + at
+        else:
+            inside -= 1
+    return begin + next((at for at in marks if at > 7), 0)
 
 
 def is_place(piece: str) -> bool:
