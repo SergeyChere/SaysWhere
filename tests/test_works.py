@@ -241,6 +241,27 @@ class WorksTests(unittest.TestCase):
         work = self.works.known({"arxiv": "2201.00077"}, "Lindqvist M, Zhou W, Berg H. Paper boats that cross a lake by themselves. arXiv:2201.00077")
         self.assertEqual((work["differs"]["others"], work.get("other")), (["Zhou W", "Berg H"], False))
 
+    def test_the_other_papers_of_its_journal(self):
+        """An old paper that nobody has may be one that nobody has registered; not if a service has all the others of its journal and year.
+        Crossref tells how many it has of each year, and Europe PMC, which knows the short names of journals, how many it finds."""
+        entry = "Lindqvist M, Brandt Y. The sleep of glass frogs beside a road. {} {};3:4-9."
+        self.services.printed = {"J Ponds 1998": 120, "J Ponds 1997": 19}
+        for journal, year, told in (("Journal of Ponds", 1998, ("Crossref", "The Journal of Ponds", 1998, 61)), ("J. Ponds", 1998, ("Europe PMC", "J. Ponds", 1998, 120)), ("Journal of Ponds and Lakes", 1998, ("Crossref", "Journal of Ponds & Lakes", 1998, 60)),
+                                    ("Journal of Ponds", 1996, None), ("Journal of Ponds", 2001, None), ("Journal of Ponds", 1985, None), ("J Ponds", 1997, None), ("Journal of Frogs", 1998, None)):  # few of them, or a year that was registered in part
+            work = self.resolved(entry.format(journal, year))
+            self.assertEqual((work["found"], tuple(work.get("journal", {}).values()) or None), (False, told), (journal, year))
+        plain = self.resolved("Lindqvist, M., & Brandt, Y. (2002). The sleep of glass frogs beside a road. Journal of Ponds.")  # it does not say that it is a paper: a journal is one
+        self.assertEqual(plain["journal"]["papers"], 88)
+        self.services.hits.clear()
+        for other in (entry.format("Journal of Ponds", 2021), entry.format("Journal of Ponds", 1998) + " (in Finnish)", "Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;3:44-50."):  # that nobody has it says enough, or little, or another one has its title
+            self.assertNotIn("journal", self.resolved(other))
+        self.assertFalse([path for path in self.services.paths() if path.startswith("/crossref/journals")])
+        for silent in ("Crossref", "Europe PMC"):
+            self.services.failing = {"/crossref/journals" if silent == "Crossref" else "/europepmc/search": [403] * 9}
+            self.works.wake()
+            work = self.resolved(entry.format("J Ponds", 1998))
+            self.assertEqual((work["missed"], work.get("journal")), ([silent], None))
+
     def test_a_book(self):
         """Open Library has it, with the year of its first print and one of its authors."""
         work = self.resolved("Fernsby H, Roe A. The gardener's almanac of moss. 3rd ed. Oslo Press; 1998.")

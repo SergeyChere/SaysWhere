@@ -81,7 +81,7 @@ DOI, an address, a title, or a file. "Report" is your own answers, ready to prin
 
 - **Something is wrong.** The work was retracted. Its DOI does not exist, or it leads to another work. The entry names people who
   are none of the authors. Nobody has the paper: neither Crossref nor arXiv, Europe PMC, Open Library, or OpenAlex if you have a
-  key.
+  key. Of an old paper that is said only if they have the others of the same journal and year.
 - **A little otherwise than the work itself.** One name, a word of the title, the year.
 - **Not found.** That says nothing against a book, a report, a web page or a paper in another language than English: many are
   nowhere. Google Scholar is one click away.

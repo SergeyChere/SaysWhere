@@ -324,6 +324,8 @@ OTHER = re.compile(r"\bthes[ei]s\b|\bdissertation\b|\btech(?:nical|\.)? rep(?:or
                    r"|\bsoftware\b|\bdocumentation\b|\bdata ?sets?\b(?=[^.]*$)|\bsystem card\b|\bmodel card\b|\baccessed\b|\bretrieved\b|\bavailable (?:at|from|online)\b|\bpersonal communication\b|\bin prep\b|\bpat\.|\bunpublished\b|\bisbn\b|\b\d+(?:st|nd|rd|th) ed\b|\bedition\b|\bpatent\b|\bpress release\b", re.I)
 PRESS = re.compile(r"\b(?:press|publish(?:ers?|ing)|verlag|books|wiley|springer|elsevier|routledge|mcgraw|pearson|prentice|addison|o'?reilly|norton|penguin|harper|blackwell|sage|chapman|crc|academic)\b", re.I)
 EDITED = re.compile(r"\b(?:[Ii]n|[Dd]ans|[Ee]n|\u0412):?\s.*?\b(?:eds?|editors?|dir|hrsg|\u0440\u0435\u0434)\b", re.S)  # a chapter in a book that somebody has edited
+NO_JOURNAL = re.compile(rf"(?:[Ii]n|[Dd]ans|[Ee]n|\u0412)\b:?\s|{MONTH}\b|.*\b(?:[Pp]ress|[Pp]ublish\w*|[Vv]erlag|[Tt]hes[ei]s|[Dd]issertation|[Aa]ccessed|[Rr]etrieved|[Aa]vailable|https?|www|URL|[Oo]nline)\b")
+VOLUMED = re.compile(r"[\d;(\[]|(?:^|[,.\s])(?:[Vv]ol(?:ume|s)?|[Bb]d|[Nn]o|[Ii]ssue|[Pp]p?|[Aa]rt(?:icle)?|[Dd][Oo][Ii]|https?|arXiv)\b[.:]?\s*(?=[\d:]|$)|\s//?\s|\s[-\u2013\u2014]\s")  # what stands behind the name of a journal
 HOUSE = re.compile(r"\b(?:institut\w*|universit\w*|laborator(?:y|ies)|department|ministry|agency)\b", re.I)  # which gives out reports, and numbers them
 BLANK = re.compile(r"\b\d{0,4}\.?[xX]{3,}\b|\b(?:arXiv:|abs/)\s*(?:\d{4}\.0{4,5}|0{4}\.\d{4,5}|1234\.5678\d?|\d{4}\.12345)\b|\b(?:First ?name|Last ?name|Author ?(?:One|Two|Name|[12AB])|A\. ?N\. ?Author)\b|\b(?:John|Jane) Doe\b|\bto be (?:updated|added|determined|confirmed)\b|\bplaceholder\b|\bTODO\b|\bcitation needed\b|\blorem ipsum\b", re.I)
 
@@ -334,12 +336,22 @@ ABROAD = re.compile(r"[\[(.,;]\s*(?:(?:article|paper|text|book|original|publishe
                     r"|Norwegian|Persian|Farsi|Polish|Portuguese|Romanian|Russian|Serbian|Slovak|Slovene|Spanish|Swedish|Thai|Turkish|Ukrainian|Vietnamese)\s*(?:[\]).,;]|$|(?:with|and)\b)|\[[JCDMRN](?:/OL)?\]", re.I)  # "(in Russian)"; "[J]" stands in Chinese references
 ENGLISH = LITTLE["en"] | set("a can do does how into no or over than their through under using via what when why without".split())
 AWAITED = re.compile(r"\b(?:in press|forthcoming|to appear|submitted|under review|in prep(?:aration|\.)|accepted (?:for|in|at|by|manuscript)|unpublished|personal communication|poster|presented at|(?:oral|conference) presentation)\b"
-                     r"|[\[(](?:meeting |conference |congress )?abstracts?\b|\babstract\s+(?:no\b|#|[A-Z]{0,2}-?\d)", re.I)  # not printed yet, or said at a meeting
+                     r"|[\[(](?:manuscript|(?:meeting |conference |congress )?abstracts?)\b|\babstract\s+(?:no\b|#|[A-Z]{0,2}-?\d)", re.I)  # not printed yet, or said at a meeting
 ARCHIVES = re.compile(r"\b(?!(?:ar|bior|medr|chemr|psyar|socar|earthar|engr|techr|edar|africar|ecoevor|metaar|lawar|agri|paleor|sportr|nutri|mindr|mar)xiv\b)[a-z]{2,12}xiv\b|\bvixra\b", re.I)  # of preprints, which none of the services knows
 SITES = re.compile(r"\b(?:doi|arxiv|usenix|acm|ieee|jstor|plos|science|cambridge|jmlr|pnas|royalsocietypublishing|biorxiv|medrxiv|aaai|ijcai|isca-(?:speech|archive)|semanticscholar|frontiersin)\.org\b|\bacl(?:anthology|web)\.org\b|\bopenreview\.net\b"
                    r"|\b(?:neurips|nips)\.cc\b|\bmlr\.press\b|\b(?:thecvf|springer(?:link)?|sciencedirect|elsevier|wiley|nature|cell|tandfonline|sagepub|oup|mdpi|biomedcentral|ssrn|researchgate|bmj|thelancet|nejm|jamanetwork)\.com\b|\b(?:nih|nlm)\.gov\b", re.I)  # where papers stand that the services know
 UNNUMBERED = re.compile(r"\bCEUR\b|\bLaw (?:Rev|J|Q)(?:iew|ournal|uarterly)?\b|\bL\. ?(?:Rev|J|Q)\.")  # which give no DOI to this day: law reviews, and small workshops
 OF_LATE = 2010, 2015  # papers of small journals were seldom registered before the first year, those of such conferences before the second
+
+
+def journal_in(entry: str) -> tuple[str, int]:
+    """What stands behind the title of a reference, up to a number: its journal, if it has one, or a publisher, or a place; and its year. A
+    service that knows journals tells which it is (works.Works.prints)."""
+    at = title_at(entry)
+    behind = re.sub(r"^(?:[\W_]|\(?" + YEAR + r"\b)+", "", entry[at[1]:]) if at else ""
+    name = VOLUMED.split(behind)[0].strip(" .,:;-\u2013\u2014\"\u201d\u2019")
+    years = {int(year) for year in re.findall(r"(?<![\w./-])(?:19|20)\d\d(?!\w)", re.sub(r"\w?\d+\s*[-\u2010-\u2014]+\s*\w?\d+", " ", entry[:at[0]] + " " + entry[at[1]:]))} if at else set()
+    return (name, years.pop()) if 2 < len(name) <= 120 and len(years) == 1 and not NO_JOURNAL.match(behind[:len(name) + 4]) else ("", 0)
 
 
 def is_paper(entry: str) -> bool:

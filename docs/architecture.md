@@ -74,7 +74,10 @@ writing one as there are journals. `compare.compare` puts it beside the record o
 places what comes of it:
 
 - something is wrong (`doubts.wrong_with`): the work was retracted; its number leads to another work or nowhere; the entry names
-  people who are none of its authors, two or more, or a third of those named; or nobody has a work that the entry says is a paper;
+  people who are none of its authors, two or more, or a third of those named; or nobody has a work that the entry says is a paper.
+  Before 2010 many a paper was not registered anywhere, and an entry may not say that it is a paper: then Crossref and Europe PMC
+  are asked how many papers they have of the journal and the year that the entry names (`works.Works.has_journal`), and only if they
+  have the others is it told that they lack this one;
 - a little is otherwise (`doubts.slips`): one name, a word of the title, the year, authors left out;
 - it is to be looked up by hand (`doubts.unfound`): a book, a report, a page of the web or a paper in another language than English
   that nobody has, which is no reproach.

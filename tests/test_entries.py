@@ -5,7 +5,7 @@
 import time
 import unittest
 
-from sayswhere.entries import abroad, families, is_bare, is_paper, never_listed, signer, title_in, unfinished
+from sayswhere.entries import abroad, families, is_bare, is_paper, journal_in, never_listed, signer, title_in, unfinished
 
 
 class EntriesTests(unittest.TestCase):
@@ -73,6 +73,18 @@ class EntriesTests(unittest.TestCase):
                       "Roe A. Paper boats of the north. In: Lee B, ed. A book of boats. Oslo: Moss; 2009:470-505."):
             self.assertFalse(is_paper(entry), entry)
 
+    def test_the_journal(self):
+        """Its name as it is written, with the year of the reference: neither a page nor a volume is one. A publisher or a place may stand
+        there as well, which no service has among its journals; what is none for sure is not asked for."""
+        ponds = "Journal of Ponds, Lakes, and Rivers"
+        for entry, journal in ((f"Lindqvist, M., & Brandt, Y. (1998). Boats of the north. {ponds}, 3(2), 40\u201355.", ponds), (f"Lindqvist M, Brandt Y. Boats of the north. {ponds} 1998;3(Pt 2):1997-2005.", ponds), (f"Lindqvist, M. (1998). Boats of the north. {ponds}.", ponds),
+                               (f"M. Lindqvist, \u201cBoats of the north,\u201d {ponds}, vol. 3, no. 2, pp. 1997\u20132005, May 1998.", ponds), (f"Lindqvist, Mira. \u201cBoats of the North.\u201d {ponds} 3, no. 2 (1998): 40\u201355.", ponds), (f"Lindqvist M. Boats of the north // {ponds}. \u2013 1998. \u2013 Vol. 3.", ponds),
+                               ("Lindqvist M, Brandt Y. Boats of the north. J. Pond. Mater., 230 (1998) 78-83.", "J. Pond. Mater"), ("Lindqvist M. Boats of the north. Oslo: Moss; 1998.", "Oslo: Moss")):
+            self.assertEqual(journal_in(entry), (journal, 1998), entry)
+        for entry in ("Lindqvist M. Boats of the north. In: Brandt Y, ed. Ponds. Oslo: Moss; 1998.", "Lindqvist M. Boats of the north. Oslo University Press, 1998.", "Lindqvist M. Boats of the north. PhD thesis, Oslo, 1998.", "Lindqvist M. Boats of the north. May 1998.",
+                      "Lindqvist M. Boats of the north. Available at https://ponds.example/1998", "Lindqvist M. Boats of the north. J Ponds.", "Lindqvist M. Boats of the north. J Ponds 1998;3:4, reprinted 2004.", "Boats", ""):
+            self.assertEqual(journal_in(entry), ("", 0), entry)
+
     def test_what_is_in_another_language(self):
         """A title shows it by its little words or its letters, or the reference says so."""
         for title in ("Los barcos de papel que cruzan un lago", "Die Boote aus Papier auf dem See", "Bateaux de papier sur les lacs gel\u00e9s", "Barcos de papel: notas para a travessia", "Papierowe \u0142odzie na jeziorze", "\u0411\u0443\u043c\u0430\u0436\u043d\u044b\u0435 \u043b\u043e\u0434\u043a\u0438 \u043d\u0430 \u043e\u0437\u0435\u0440\u0435",
@@ -82,9 +94,9 @@ class EntriesTests(unittest.TestCase):
             self.assertFalse(abroad(f"Roe A, Lee B. {title}. J Ponds 2021;3:4-9."), title)
 
     def test_what_is_not_printed_yet(self):
-        for more in ("J Ponds, in press, 2024.", "Accepted for publication in J Ponds, 2024.", "To appear in Proc. of the ACM on Ponds, 2024.", "J Ponds 2021;3(suppl):4 [abstract].", "J Ponds 2021;3:4. Abstract P2-07.", "Poster, Congress of Ponds, 2021.", "Submitted to ICLR 2025, under review."):
+        for more in ("J Ponds, in press, 2024.", "Accepted for publication in J Ponds, 2024.", "To appear in Proc. of the ACM on Ponds, 2024.", "J Ponds 2021;3(suppl):4 [abstract].", "J Ponds 2021;3:4. Abstract P2-07.", "Poster, Congress of Ponds, 2021.", "Submitted to ICLR 2025, under review.", "J. Ponds (2021) (manuscript P1234567)."):
             self.assertTrue(never_listed(f"Roe A, Lee B. Paper boats of the north. {more}"), more)
-        for entry in ("Roe A, Lee B. Paper boats of the north. J Ponds 2021;3:4-9.", "Roe A, Lee B. The poster in press and abstracts presented at meetings. J Ponds 2021;3:4-9."):
+        for entry in ("Roe A, Lee B. Paper boats of the north. J Ponds 2021;3:4-9.", "Roe A, Lee B. The poster in press and abstracts presented at meetings. J Ponds 2021;3:4-9.", "Roe A, Lee B. Paper boats of the north. Manuscript Studies 2021;3:4-9."):
             self.assertFalse(never_listed(entry), entry)
 
     def test_what_was_never_filled_in(self):

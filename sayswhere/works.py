@@ -37,7 +37,7 @@ from xml.sax.saxutils import escape
 
 from .compare import SAME, closest, compare, differs, heavy, same_hands, same_year
 from .documents import raised
-from .entries import families, signer, spelt_out, title_at, title_in, whole
+from .entries import families, is_paper, journal_in, never_listed, seldom_listed, signer, spelt_out, title_at, title_in, whole
 from .fetch import Gate, agent
 from .page import in_a_line, tidied, typed
 from .sentences import GAP, REF, plainly
@@ -68,6 +68,7 @@ PRINT = re.compile(r"\s*[\[(][^()\[\]]*\b(?:editions?|ed|vol(?:ume)?|abstract|re
 PART = re.compile(r"^(?:chapter|section|part|kapitel|chapitre|\u0433\u043b\u0430\u0432\u0430)\s+[\dIVXLC]+\W+(?=\w)", re.I)  # "Chapter 7. Proof complexity", as Crossref has the titles of chapters
 ATOM = "{http://www.w3.org/2005/Atom}"
 GROUP = re.compile(r"\b(?:collaborat|consorti|investigators\b|group\b|team\b)", re.IGNORECASE)
+MANY = 10  # papers of a journal and a year at least, that say that a service has all of them
 NO_PAPER = {"peer-review", "component", "grant", "journal-issue"}  # what Crossref has beside a paper, often with the same title and the same people
 ABOUT_IT = re.compile(r"\W*(?:(?:publisher|author|editorial)\W+)?(correction|corrigendum|corrigenda|erratum|errata|addendum|retraction|expression of concern|faculty opinions|comments?(?= on\b)|commentary(?= on\b)|reply(?= to\b)|response(?= to\b| for\b)|review(?= of\b| for\b))\b", re.I)
 SELECT = "DOI,type,title,subtitle,author,issued,container-title,short-container-title,volume,page,article-number"
@@ -529,7 +530,8 @@ class Works:
     def _look_up(self, work: dict, entry: str, titled: bool) -> None:
         """The work of a reference that gives no number: one with nearly all the words of its title in the reference, and its first
         author and year; or, at Crossref, one with the same author, journal, year, volume and first page. One service is asked
-        after another until one has it, and has it signed as the reference has it. What comes near and is not it is told ("near")."""
+        after another until one has it, and has it signed as the reference has it. What comes near and is not it is told ("near"); and
+        of an old paper that nobody has, or one that does not say so clearly that it is one, who has the others of its "journal"."""
         title, best, near, asked = entry if titled else title_in(entry), None, [], []
         for name, service, ask in (("Crossref", self.searches, lambda: self.has_crossref(entry)), ("arXiv", self.at_arxiv, lambda: self.has_arxiv(title)),
                                    ("OpenAlex", self.at_openalex, lambda: self.has_openalex(title)), ("Europe PMC", self.at_europepmc, lambda: self.has_pmc(title)),
@@ -570,6 +572,10 @@ class Works:
             number = one["ids"].get("doi") or one["ids"].get("arxiv") and f"arXiv:{one['ids']['arxiv']}" or one["ids"].get("pmid") and f"PMID: {one['ids']['pmid']}"
             work["near"] = {**{key: one[key] for key in ("at", "title", "year", "differs")}, "kind": one.get("kind", ""), "take": number or "",
                             "people": one["people"][:3], "more": max(0, len(one["people"]) - 3)}
+        twin = "near" in work and not work["near"]["differs"].get("title")
+        if (seldom_listed(entry) or not is_paper(entry)) and not (titled or twin or work.get("missed") or never_listed(entry)):  # else it says enough that nobody has it, or nothing
+            journal, silent = self.has_journal(*journal_in(entry))
+            work.update({name: said for name, said in (("journal", journal), ("missed", silent)) if said})
 
     # ---- what each service has for a reference, in one form for all: title, people, year, ids ----------------------------
 
@@ -621,6 +627,26 @@ class Works:
         query = urlencode({"title": " ".join(WORD.findall(title.split(": ")[0])), **({"author": author} if author else {}), "limit": "5", "fields": "key,title,author_name,first_publish_year"})
         _, data = self.at_openlibrary.json(f"{self.openlibrary}/search.json?{query}", "docs")
         return [of_openlibrary(item) for item in data.get("docs") or []]
+
+    def has_journal(self, name: str, year: int) -> tuple[dict, list[str]]:
+        """How many papers of a journal and a year a service has, if so many that it should have each of them; and which service did not
+        answer. Crossref knows journals by their full names, Europe PMC those of medicine by their short ones as well."""
+        said = lambda text: [word for word in WORD.findall(plainly(html.unescape(text))) if word not in ("the", "and")]  # noqa: E731
+        if not said(name):
+            return {}, []
+        query = " ".join(word for word in name.replace("&", " ").split() if word.lower() not in ("the", "and"))  # each of its words has to stand in the title there
+        _, data = self.at_crossref.json(f"{self.crossref}/journals?{urlencode({'query': query, 'rows': '20', **self._mail()})}", "message")
+        for one in (data.get("message") or {}).get("items") or []:
+            papers = dict((one.get("breakdowns") or {}).get("dois-by-issued-year") or [])
+            here, beside = papers.get(year, 0), [papers[near] for near in (year - 1, year + 1) if papers.get(near)]
+            if said(str(one.get("title") or "")) == said(name) and here >= max(MANY, min(beside, default=0) / 2):  # or the year was registered in part
+                return {"at": "Crossref", "name": " ".join(html.unescape(one["title"]).split()), "year": year, "papers": here}, []
+        if self.at_crossref.trouble:
+            return {}, ["Crossref"]
+        params = urlencode({"query": f'JOURNAL:"{" ".join(WORD.findall(name))}" AND PUB_YEAR:{year}', "resultType": "lite", "format": "json", "pageSize": "1", **({"email": self.mail} if self.mail else {})})
+        _, data = self.at_europepmc.json(f"{self.europepmc}/search?{params}", "resultList")
+        here = int(data.get("hitCount") or 0)
+        return {"at": "Europe PMC", "name": name, "year": year, "papers": here} if here >= 2 * MANY else {}, ["Europe PMC"] * bool(self.at_europepmc.trouble)
 
     def _feed(self, url: str):
         """An answer of arXiv, as XML; an empty one where there is none."""

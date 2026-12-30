@@ -74,12 +74,13 @@ def renamed(item: dict) -> bool:
 
 def nowhere(item: dict, entry: str) -> bool:
     """Whether none of the services has what a reference says that it is, a paper, nor one like it by the same people. All the
-    services have to have answered. What stands at an address of its own, not at a publisher's, is to be looked at there."""
+    services have to have answered. What stands at an address of its own, not at a publisher's, is to be looked at there. That they lack an old
+    paper, or one that does not say so clearly that it is a paper, tells nothing, unless they have the others of its journal and year."""
     apart = item.get("outcome") == "address" and not SITES.search(item.get("link") or "")
     if not (item.get("why") or "").startswith("not at ") or item.get("missed") or twin(item) or renamed(item) or apart or never_listed(entry):
         return False
     asked = "OpenAlex" in item["why"]  # which has what the others seldom do: what everybody cites without saying where it is
-    return not seldom_listed(entry) and (is_paper(entry) or asked and is_bare(entry))
+    return bool(item.get("journal")) or not seldom_listed(entry) and (is_paper(entry) or asked and is_bare(entry))
 
 
 def wrong_with(item: dict, entry: str) -> list[str]:
@@ -95,7 +96,8 @@ def wrong_with(item: dict, entry: str) -> list[str]:
     if signed_by_others(item, entry) and not is_gathered(item):
         out.append(near(item))
     if nowhere(item, entry):
-        out.append(f"No work with this title was found {item['why'].removeprefix('not ')}")
+        one = item.get("journal")
+        out.append(f"No work with this title was found {item['why'].removeprefix('not ')}" + (f", though {one['at']} has {one['papers']} papers that {one['name']} printed in {one['year']}" if one else ""))
     if blank := unfinished(entry):
         out.append(f"It is not finished: \u201c{blank}\u201d stands in it")
     return out
