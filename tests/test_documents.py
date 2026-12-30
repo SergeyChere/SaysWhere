@@ -183,6 +183,31 @@ class PdfTests(unittest.TestCase):
         parsed = citations.parse(documents.read("apart.pdf", make_pdf([[*lines, (72, 690, 12, "References"), *entries], appendix])))
         self.assertEqual([one["text"][:12] for one in parsed["sources"] if one["listed"]], [f"Roe{n}, Anna, "[:12] for n in range(9)])
 
+    def test_a_list_is_judged_by_its_own_lines(self):
+        """What follows it, an appendix in the same letters whose lines stand closer, tells nothing of where its entries begin."""
+        entries = [line for n in range(9) for line in (f"Anna Roe and Bob Poe. Barley number {n} grows badly on the acid soils of the north,", ">where the winter is long and the summer is short. Agronomy, 1:1-9, 2001.")]
+        listed = [(x, 670 - 30 * (n // 2) - 13 * (n % 2), 9.0, line) for n, (x, _, _, line) in enumerate(column(entries, 72, 670, 9.0))]
+        appendix = column(["Appendix", *(f"In the town number {n} we asked everybody what they eat, and wrote it down." for n in range(60))], 72, 740, 9.0, 10.0)
+        parsed = citations.parse(documents.read("a.pdf", make_pdf([[(72, 740, 9, "Barley does not grow (Roe and Poe, 2001)."), (72, 690, 12, "References"), *listed], appendix])))
+        self.assertEqual([one["text"] for one in parsed["sources"] if one["listed"]], [f"{one} {other[1:]}" for one, other in zip(entries[::2], entries[1::2])])
+
+    def test_a_list_of_numbers(self):
+        """Only the next number begins an entry: not the journal at the beginning of a line, nor the number of a series, "(3) 13", though
+        it is the next one. A title may be set in larger letters than the names."""
+        listed = ["[1] Roe A, Poe B. Barley and oats on the acid soils of the north, a study of twelve towns.", ">Econometrica 68, 1281-1292 (2000).", "[2] Poe B. Walking after a stroke, in the towns and in the villages. Arch. Math.", ">(3) 13 (1908), 305-312.",
+                  "[3] Lee C. Rye and its enemies in the north, seen from the town where it is sold. Phys. Rev.", ">Lett. 105, 040503 (2010).", "[4] Kim D. Oats. Lancet 2005;4:1-9."]
+        for sizes in ([9.0] * 7, [9.0, 9.0, 10.0, 9.0, 9.0, 10.0, 9.0]):
+            lines = [(x, y, size, line) for (x, y, _, line), size in zip(column(listed, 72, 670, 9.0), sizes)]
+            parsed = citations.parse(documents.read("a.pdf", make_pdf([[(72, 740, 9, "Barley does not grow [1, 3]."), (72, 690, 12, "References"), *lines]])))
+            self.assertEqual([one["text"] for one in parsed["sources"]], [*(f"{one[4:]} {other[1:]}" for one, other in zip(listed[:6:2], listed[1::2])), listed[6][4:]])
+
+    def test_what_ends_a_list(self):
+        """The heading of an appendix in small capitals, or an address far below the last entry."""
+        listed = ["[1] Roe A. Barley. Agronomy 2001;1:1-9.", "[2] Poe B. Walking. Lancet 2003;8:20-31.", "[3] Lee C. Rye. Lancet 2004;3:1-9.", "[4] Kim D. Oats. Lancet 2005;4:1-9."]
+        for more in ([(72, 610, 9.0, "A PROOFS"), (72, 598, 9.0, "We have proved that barley grows.")], [(72, 600, 9.0, "Department of Barley, University of the North"), (72, 588, 9.0, "roe@barley.example")]):
+            parsed = citations.parse(documents.read("a.pdf", make_pdf([[(72, 740, 9, "Barley does not grow [1, 3]."), (72, 690, 12, "References"), *column(listed, 72, 670, 9.0), *more]])))
+            self.assertEqual([one["text"] for one in parsed["sources"]][-1], "Kim D. Oats. Lancet 2005;4:1-9.")
+
     def test_entries_parted_by_nothing_but_space(self):
         """No line moved, every line full: the space between them alone tells."""
         entries = [("Smith and Roe. Aspirin after a stroke, seen from the town where the first trial of all was held, a", "longer view of what the families said and ate in all the years, the Lancet and its supplement, 2010"),
