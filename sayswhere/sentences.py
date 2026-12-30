@@ -17,7 +17,8 @@ OPENING = "\"'\u00ab\u201c\u201e(["
 SENTENCE_END = re.compile(r"[.!?\u2026][\"'\u00bb\u201d)\]]*(?:[\s" + GAP + REF + "]*" + CITED + r"++[.]?)*[\s" + GAP + REF + r"]+")
 POINT = re.compile(r"(?<=\s)[\u2022\u25e6\u25aa\u2023\u25cf\u25a0](?=\s)")
 WORD = re.compile(r"\w+")
-TOKEN = re.compile(r"\d{1,3}(?:,\d{3})+(?!\d)|\d+(?:[.,]\d+)?|\w+")  # a number is one word: 0.5, 0,5, 1,200
+MIDDLE = "\u00b7\u2219\u22c5"  # the point of a number that stands in the middle of the line, as in The Lancet
+TOKEN = re.compile(r"\d{1,3}(?:,\d{3})+(?!\d)|\d+(?:(?:[.,]|[" + MIDDLE + "](?!10" + GAP + r"?\^))\d+)?|\w+")  # a number is one word: 0.5, 0,5, 0\u00b75, 1,200; 2\u00b710^6 is more
 # After these a full stop ends no sentence, whatever follows: a name does, a number, or what the word speaks of.
 NEVER_ENDS = frozenset("""mr mrs ms dr prof st mt ft gen col lt sgt capt sen rep gov rev hon fig figs eq eqs ref refs p pp cf
 vs viz approx ca resp e.g i.e op suppl \u0441\u043c \u0441\u0442\u0440 \u0440\u0438\u0441 \u0442\u0430\u0431\u043b \u0441\u0440 \u043d\u0430\u043f\u0440 \u0446\u0438\u0442 \u0443\u043a \u0434\u0438\u0432""".split())
@@ -175,10 +176,10 @@ ENDING = re.compile(r"(?:at(?:ions?|ing|e[ds]?)|ings?|ions?|ments?|ness|[eo]rs?|
 def key_of(word: str) -> str:
     """A word as it is compared, "" for one that says nothing: an English one without its ending, so that "lowers" and
     "lowered" are one, one of Russian or Ukrainian by its first four letters; a number stays whole, however it is written:
-    1,200 and 1200, 0,5 and 0.50."""
+    1,200 and 1200, 0,5 and 0.50 and 0\u00b75."""
     word = word.lower()
     if word[:1].isdecimal():
-        word = word.replace(",", "" if re.fullmatch(r"\d{1,3}(?:,\d{3})+", word) else ".")
+        word = on_the_line(word.replace(",", "" if re.fullmatch(r"\d{1,3}(?:,\d{3})+", word) else "."))
         return (word.rstrip("0").rstrip(".") if "." in word else word) if word.replace(".", "").isdecimal() else word
     if len(word) < 3 or (word if word[0] < "\u0400" else word[:4]) in STOP:
         return ""
@@ -188,6 +189,11 @@ def key_of(word: str) -> str:
         return word[:3]
     ending = ENDING.search(word, 4)
     return (word[:ending.start()] if ending else word)[:7]
+
+
+def on_the_line(text: str) -> str:
+    """A text whose numbers have their points on the line, 0.5 for 0\u00b75, each character in its place."""
+    return re.sub(f"[{MIDDLE}]", ".", text)
 
 
 def keys(text: str) -> set[str]:

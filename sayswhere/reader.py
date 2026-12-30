@@ -25,7 +25,7 @@ from urllib.parse import quote, urlsplit
 from . import citations, documents
 from .fetch import RANK, Web, clean
 from .page import decoded, is_html, parse_html
-from .sentences import GAP, QUOTED, REF, TOKEN, in_parts, key_of, keys, marks, plainly, relays, scores, sentence_spans
+from .sentences import GAP, QUOTED, REF, TOKEN, in_parts, key_of, keys, marks, on_the_line, plainly, relays, scores, sentence_spans
 from .works import Works, sent, words
 
 PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
@@ -97,11 +97,12 @@ def shown(sentences: list[dict], i: int, want: set[str]) -> dict:
 def find(said: str, sentences: list[dict], count: int = MOST) -> list[dict]:
     """The sentences of a source that hold every one of the words that the person typed, each the beginning of a word there,
     in the order of the source, as `places` gives them."""
-    want, out = [plainly(word) for word in re.findall(r"[\w.]*\w", said)], []
+    want, out = [plainly(word) for word in re.findall(r"[\w.]*\w", on_the_line(said))], []
     for i in range(len(sentences)) if want else ():
         one = shown(sentences, i, set())
-        spans = [[m.start(), m.end()] for m in re.finditer(r"\w+(?:\.\w+)*", one["text"]) if plainly(m.group()).startswith(tuple(want))]
-        if all(any(plainly(one["text"][a:b]).startswith(word) for a, b in spans) for word in want):
+        text = on_the_line(one["text"])
+        spans = [[m.start(), m.end()] for m in re.finditer(r"\w+(?:\.\w+)*", text) if plainly(m.group()).startswith(tuple(want))]
+        if all(any(plainly(text[a:b]).startswith(word) for a, b in spans) for word in want):
             out.append({**one, "words": spans})
     return out[:count]
 

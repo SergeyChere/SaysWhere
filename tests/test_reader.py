@@ -25,12 +25,15 @@ LONG = "".join(f"<p>In town number {n} the nurses of the trial wrote down what e
 
 class PlaceTests(unittest.TestCase):
     def test_a_number_is_one_word(self):
-        """0.5 is neither 0 nor 5; and it is the same number however it is written, with a formula around it or none."""
-        for one, other in (("0.5", "0,50"), ("1,200", "1200"), ("12.40", "12.4"), ("5.0", "5")):
+        """0.5 is neither 0 nor 5; and it is the same number however it is written, with a formula around it or none, and with its
+        point in the middle of the line, as The Lancet prints it; a power of ten beside a point is a product."""
+        for one, other in (("0.5", "0,50"), ("1,200", "1200"), ("12.40", "12.4"), ("5.0", "5"), ("1.39", "1\u00b739"), ("1.1", "1\u00b710"), ("2 10 6", "2\u00b710^6")):
             self.assertEqual(keys(one), keys(other), (one, other))
         self.assertEqual((keys("0.5"), keys("5 of 0"), keys("10mg")), ({"0.5"}, {"5", "0"}, {"10"}))
         sentences = cut("The yield was 5 tonnes in 0 of 4 years. The farms of the plain keep a book of their plots. The yield was 0.5 tonnes. Every farm was counted twice.")
         self.assertEqual(places("They found a yield of 0.5 tonnes.", sentences)[0]["text"], "The yield was 0.5 tonnes.")
+        first = places("The hazard ratio was 1.39 for five more apples a day.", cut("The hazard ratio was 1\u00b702 for pears. The hazard ratio was 1\u00b739 for apples. The hazard ratio was 1\u00b711 for plums. The hazard ratio was 1\u00b75 for five more plums a day."))[0]
+        self.assertEqual((first["text"], [first["text"][a:b] for a, b in first["words"]]), ("The hazard ratio was 1\u00b739 for apples.", ["hazard", "ratio", "1\u00b739", "apples"]))
         others = "".join(f"<p>The number of plots grows with every year of the count, as farm {n} says.</p>" for n in range(30))
         page = parse_html(others + r'<p>We prove a lower bound of <math alttext="0.5n"><mn>0.5</mn><mi>n</mi></math> here.</p>' + others).text
         found = places("Every farm of n plots has at least 0.5n bare ones, a number that no count has beaten.", cut(page))
@@ -56,11 +59,12 @@ class PlaceTests(unittest.TestCase):
         self.assertEqual(keys("\u042d\u0442\u043e \u044f\u0432\u043b\u044f\u0435\u0442\u0441\u044f \u0438 \u043e\u043d\u0438 \u044f\u0432\u043b\u044f\u044e\u0442\u0441\u044f, \u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u0442\u0430\u043a\u0436\u0435"), set())
 
     def test_every_place_with_the_words_that_the_person_types(self):
-        sentences = cut("Aspirin lowered the risk by 0.5 a year. Caf\u00e9s were open. The risk of bleeding rose.\nNobody took aspirin at risk of a bleed. It was 5 or 0.")
+        sentences = cut("Aspirin lowered the risk by 0.5 a year. Caf\u00e9s were open. The risk of bleeding rose.\nNobody took aspirin at risk of a bleed. It was 5 or 0. It was 1\u00b739 then.")
         said = lambda words: [(one["n"], [one["text"][a:b] for a, b in one["words"]]) for one in find(words, sentences)]  # noqa: E731
         self.assertEqual(said("risk"), [(0, ["risk"]), (2, ["risk"]), (3, ["risk"])])
         self.assertEqual(said("Bleed RISK"), [(2, ["risk", "bleeding"]), (3, ["risk", "bleed"])])
         self.assertEqual((said("cafe"), said("0.5"), said("horse"), said(" ,"), said("isk")), ([(1, ["Caf\u00e9s"])], [(0, ["0.5"])], [], [], []))
+        self.assertEqual((said("1.39"), said("1\u00b739"), said("39")), ([(5, ["1\u00b739"])], [(5, ["1\u00b739"])], []))
         self.assertEqual(len(find("risk", sentences, 2)), 2)
 
     def test_addresses(self):
