@@ -6,7 +6,7 @@ hand; each reference in one of these at most, and in words that say who was aske
 import unittest
 
 from sayswhere.compare import compare
-from sayswhere.doubts import near, signed, slips, unfound, wrong_with
+from sayswhere.doubts import near, offered, signed, slips, unfound, wrong_with
 
 BOATS = {"title": "Paper boats that cross a lake by themselves", "people": ["Lindqvist, Mira", "Brandt, Yuki", "Fernsby, Otto", "Quist, Pilar", "Ostrom, Ravi"], "year": 2021}
 PEOPLE, SAID = "Lindqvist M, Brandt Y, Fernsby O, Quist P, Ostrom R.", "Paper boats that cross a lake by themselves."
@@ -89,6 +89,18 @@ class DoubtsTests(unittest.TestCase):
         self.assertEqual(self.closest(other, {**BOATS, "kind": "preprint"}), ([], [said], ""))
         self.assertEqual(self.closest(other), (["No work with this title was found at Crossref, arXiv, Europe PMC or Open Library"], [], ""))  # one that was printed keeps its title
         self.assertEqual(near({}), "")
+
+    def test_mistakes_of_the_pen(self):
+        """In the title: the work is told, and that the reference has it with mistakes; with other people it is none of theirs. The others that
+        may be meant are told as well."""
+        said = "arXiv has \u201cPaper boats that cross a lake by themselves\u201d by Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others, 2021; the reference gives this title with mistakes"
+        entry, near_ = "{} Papr boats that corss a lake by thmselves. J Ponds 2021;3:4-9.", {"at": "arXiv", "title": BOATS["title"], "people": BOATS["people"][:3], "more": 2, "year": 2021, "kind": "", "take": "arXiv:2101.00077", "misspelt": True}
+        for people, told in ((PEOPLE, ([], [said], "")), ("Zhou W, Berg H.", ([f"{said}, other authors"], [], ""))):
+            one = {**near_, "differs": compare(BOATS, entry.format(people))}
+            self.assertEqual(self.told(entry.format(people), outcome="not-found", found=False, why=ASKED, near=one), told, people)
+        self.assertEqual(offered({"near": one, "also": [{"at": "Crossref", "title": "Glass boats", "people": ["Fox, Cy"], "more": 0, "year": 2020, "take": "10.1000/glass"}]}),
+                         [{"says": f"{said}, other authors", "take": "arXiv:2101.00077"}, {"says": "Crossref has \u201cGlass boats\u201d by Cy Fox, 2020 as well", "take": "10.1000/glass"}])
+        self.assertEqual(offered({}), [])
 
     def test_a_record_without_a_number(self):
         """OpenAlex has gathered it from a page, and its authors with it: that another one stands there proves little."""

@@ -275,7 +275,7 @@ def main(pictures: str) -> None:
         seen("the words that would go out")
         page.click("text=Look up all 3")
         until("!waiting().length")
-        asked = lambda: sum(path.startswith("/crossref/works?") for path in services.paths()[before:])  # noqa: E731
+        asked = lambda: sum(path.startswith("/crossref/works?") and "filter=" not in path for path in services.paths()[before:])  # noqa: E731
         for _ in range(200):  # one after another
             time.sleep(0.05 * (asked() < 3))
         assert asked() == 3, services.paths()[before:]
@@ -286,13 +286,13 @@ def main(pictures: str) -> None:
         chooser.value.set_files(str(folder / "slip.txt"))
         until("now && now.read === now.of && checks.length === 1")
         page.keyboard.press("n")
-        until("view && view.near")
+        until("view && (view.near || []).length")
         seen("a slip in the year")
         page.click("text=References")
         assert page.locator("#panel").inner_text().count("Virtanen, 1999; the reference gives another year") == 1, page.locator("#panel").inner_text()
         page.click("text=Back to the phrase")
         page.click("text=Take it as the source")
-        until("view && view.title && !view.near && !view.wrong.length && view.outcome !== 'not-found'")
+        until("view && view.title && !(view.near || []).length && !view.wrong.length && view.outcome !== 'not-found'")
         assert "The work: \u201cSoil acidity and the growth of barley in northern Finland\u201d" in page.locator("#panel").inner_text(), page.locator("#panel").inner_text()
         seen("the work taken")
         page.click("[title='All manuscripts']")

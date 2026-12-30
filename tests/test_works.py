@@ -250,6 +250,48 @@ class WorksTests(unittest.TestCase):
         work = self.works.known({"arxiv": "2201.00077"}, "Lindqvist M, Zhou W, Berg H. Paper boats that cross a lake by themselves. arXiv:2201.00077")
         self.assertEqual((work["differs"]["others"], work.get("other")), (["Zhou W", "Berg H"], False))
 
+    def test_mistakes_in_a_title_and_in_names(self):
+        """The paper is known by its letters, though hardly a word is as it should be, and is offered; it is not taken before the person says
+        so. Words that a PDF has torn are no mistakes. If the five likest works of all years are others, it is among the fifty of its own."""
+        self.services.known["10.1000/right"] = {**record("Paper boats and the ice that they cross in the night", "", 2021, "Journal of Ponds", "J Ponds", "3", "4-9"), "author": [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}]}
+        for more in ({}, {f"10.1000/{n}": record(f"Of those that cross the pond, and the boats in it, part {n}", "Fox", 2001 + n) for n in range(9)}):
+            self.services.known.update(more)
+            work = self.resolved("Lindqist M, Brant Y. Papr boats and the ise that thye corss in the nihgt. J Ponds 2021;3:4-9.")
+            near = work["near"]
+            self.assertEqual((work["found"], near["take"], near["misspelt"], near["differs"]), (False, "10.1000/right", True, {"title": [["Paper boats and the ice that they cross in the night", "Papr boats and the ise that thye corss in the nihgt"]], "spelt": ["Lindqist M", "Brant Y"], "met": 2, "of": 2}))
+            torn = self.resolved("Lindqvist M, Brandt Y. Pa per bo ats and th e ice that they cr oss in the ni ght. J Ponds 2021;3:4-9.")
+            self.assertEqual((torn["ids"], differs(torn["differs"])), ({"doi": "10.1000/right"}, False))
+            self.assertEqual(self.resolved("Zhou W, Berg H. Papr boats and the ise that thye corss in the nihgt. J Ponds 2021;3:4-9.")["near"]["differs"]["met"], 0)  # and other people
+            self.assertFalse(self.resolved("Lindqvist M, Brandt Y. Glass boats and the wind that they meet in the night. J Ponds 2021;3:4-9.").get("near", {}).get("misspelt"))  # another paper of theirs
+        self.services.known["10.1000/short"] = record("The sleep of glass frogs", "Ostrom", 1971, "Frogs", "Frogs", "65", "682-93")  # a few words, and one person, who has signed it alone
+        self.assertEqual(self.resolved("Ostrm R. The slep of galss frgos. Frogs 1971;65:682-93.")["near"]["take"], "10.1000/short")
+        self.assertNotIn("near", self.resolved("Berg A. The slep of galss frgos. Frogs 1971;65:682-93."))
+
+    def test_a_paper_that_is_there_by_chance(self):
+        """Among fifty papers one by another Lindqvist, all the words of whose title stand somewhere in the reference, is not the one."""
+        self.services.known.update({f"10.1000/{n}": record(f"What steering the paper boat fleet through its whole life is worth for a workshop {n}", "Fox", 2001) for n in range(9)})
+        self.services.known["10.1000/chance"] = record("The paper boat management platform", "Lindqvist", 2021)
+        entry = "Mira Lindqvist and Yuki Brandt. Boatflow: A platform for steering the paper boat fleet through its whole life. In Proceedings of the Workshop on Boat Management, 2021."
+        self.assertEqual((self.resolved(entry)["found"], sum("filter=" in path for path in self.services.paths()) > 0), (False, True))
+
+    def test_mistakes_in_what_crossref_does_not_have(self):
+        """At arXiv any words of the title will do, and at Open Library the title without its author."""
+        near = self.resolved("Mria Lindqvst, Yuki Brnadt, Oto Fernsby, Pilar Quist, and Ravi Ostrm. Papr boats that corss a lake by thmselves. In ICLR, 2022.")["near"]
+        self.assertEqual((near["take"], near["misspelt"], near["differs"]["met"]), ("arXiv:2201.00077", True, 5))
+        self.services.hits.clear()
+        self.assertFalse(self.resolved("O. Virtanen, Lancet 3, 44-50 (1999).")["found"])
+        self.assertEqual({path.split("?")[0] for path in self.services.paths()}, {"/crossref/works"})  # what gives no title is not looked for by its title
+        near = self.resolved("Fernzby H. The gardener's almanac of moss. Oslo: Moss; 1961.")
+        self.assertEqual((near["found"], near["link"]), (True, "https://openlibrary.org/works/OL5W"))
+        self.assertFalse(self.resolved("Quist P. The gardener's almanac of moss. Oslo: Moss; 1961.")["found"])
+
+    def test_more_than_one_that_may_be_meant(self):
+        """The two next ones are told as well, each once, though several services have it."""
+        for n, title in enumerate(("Glass boats on a frozen pond in winter", "Glass boats on a frozen lake in winter", "Glass boats on a frozen sea in winter", "Glass boats on a frozen bay in winter")):
+            self.services.known[f"10.1000/{n}"] = {**record(title, "Lindqvist", 2021), "author": [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}]}
+        work = self.resolved("Lindqvist M, Brandt Y. Glass boats on a frozen river in winter. J Ponds 2021;3:4-9.")
+        self.assertEqual((work["found"], len({one["title"] for one in [work["near"], *work["also"]]}), len(work["also"])), (False, 3, 2))
+
     def test_the_other_papers_of_its_journal(self):
         """That nobody has a paper tells something if a service has all the others of its journal and year, however old it is, and nothing if
         it has few of them. Crossref tells how many it has of each year, and Europe PMC, which knows the short names of journals, how many it finds."""

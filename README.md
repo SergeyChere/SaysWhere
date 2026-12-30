@@ -87,6 +87,11 @@ DOI, an address, a title, or a file. "Report" is your own answers, ready to prin
 - **Not found.** That says nothing against a book, a report, a web page, a paper in another language than English, or one of a
   journal and a year of which they have nothing: many are nowhere. Google Scholar is one click away.
 
+What nobody has as it is written is looked for a second time, with more patience: by the title alone, and among all that the
+journal printed in that year. So a paper turns up whose title and names are misspelt. SaysWhere does not take it by itself, for a
+language model likes to mix several real papers into one that never was. It says "Perhaps this one is meant", shows up to three, and
+you take one of them or none.
+
 A reference that a language model has made up is mostly told in the first two of these. SaysWhere never says that one is made up: it
 says who was asked and what the answer was, and you look. When a service does not answer, it says so and asks again.
 

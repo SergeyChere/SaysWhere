@@ -196,7 +196,7 @@ class Services(Site):
                 return ATOM.encode()
             plain, said = lambda text: " ".join(re.findall(r"\w+", text.lower())), query.get("search_query", "")  # noqa: E731
             phrases, people, single = [plain(one) for one in re.findall(r'ti:"([^"]+)"', said)], set(re.findall(r'au:"([^"]+)"', said)), re.findall(r"ti:(\w+)", said)
-            has = lambda number, title, signed: number == query.get("id_list") or any(one in plain(title) for one in phrases) or people and any(one in plain(title) for one in single) \
+            has = lambda number, title, signed: number == query.get("id_list") or any(one in plain(title) for one in phrases) or (people or query.get("max_results") == "50") and any(one in plain(title) for one in single) \
                 and sum(one in plain(" ".join(signed)) for one in people) >= min(2, len(people))  # noqa: E731
             return ATOM_FEED.format("".join(ATOM_ENTRY.format(number, title, year, "".join(f"<author><name>{name}</name></author>" for name in signed)) for number, (title, signed, year) in PREPRINTS.items()
                                             if has(number, title, signed))).encode()

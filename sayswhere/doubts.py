@@ -41,17 +41,29 @@ def near(item: dict) -> str:
     one = item.get("near")
     if not one:
         return ""
-    by, told = f"{signed(one['people'], one['more']) or 'nobody named'}, {one['year'] or 'without a year'}", one["differs"]
-    if told.get("title"):
-        return f"The closest that {one['at']} has is \u201c{one['title']}\u201d by {by}"
-    unlike = " and ".join(what for what, so in (("other authors", strangers(told)), ("another year", told.get("year"))) if so) or "it otherwise"
-    return f"{one['at']} has a work with this title by {by}; the reference gives {unlike}"
+    told, what = one["differs"], by_whom(one)
+    if told.get("title") and not one.get("misspelt"):
+        return f"The closest that {one['at']} has is {what}"
+    unlike = " and ".join(what for what, so in (("other authors", strangers(told)), ("another year", told.get("year"))) if so)
+    if one.get("misspelt"):
+        return f"{one['at']} has {what}; the reference gives this title with mistakes" + (f", {unlike}" if unlike else "")
+    return f"{one['at']} has a work with this title {what.rpartition(chr(0x201d))[2].strip()}; the reference gives {unlike or 'it otherwise'}"
+
+
+def by_whom(one: dict) -> str:
+    return f"\u201c{one['title']}\u201d by {signed(one['people'], one['more']) or 'nobody named'}, {one['year'] or 'without a year'}"
+
+
+def offered(item: dict) -> list[dict]:
+    """The works that may be meant by a reference that was not found: what is told of each, and the number by which the person may take it."""
+    return [{"says": near(item), "take": item["near"]["take"]}, *({"says": f"{one['at']} has {by_whom(one)} as well", "take": one["take"]} for one in item.get("also") or [])] if near(item) else []
 
 
 def twin(item: dict) -> dict:
-    """What a reference has otherwise than the work with its very title, which is not taken for it: other authors, another year."""
+    """What a reference has otherwise than the work with its very title, or with that title but for mistakes of the pen, which is not taken
+    for it: other authors, another year."""
     one = item.get("near")
-    return one["differs"] if one and not one["differs"].get("title") else {}
+    return one["differs"] if one and (one.get("misspelt") or not one["differs"].get("title")) else {}
 
 
 def signed_by_others(item: dict, entry: str) -> bool:
