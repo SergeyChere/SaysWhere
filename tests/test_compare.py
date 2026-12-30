@@ -31,6 +31,13 @@ class CompareTests(unittest.TestCase):
         self.assertFalse(differs(self.told("Tom Lindqvist, Dave Brandt, Xu Li, and Alexander Petrov.", work=work)))
         self.assertEqual(self.told("Tim Lindqvist, Dave Brandt, Li Xu, and Alexander Petrov.", work=work)["names"], ["Tim Lindqvist"])
 
+    def test_a_particle_with_a_capital(self):
+        """"C. Van Der Ven" is "Cornelly van der Ven", and "Van" is not the first name; "Di Wu" has one."""
+        work = {**BOATS, "people": ["van der Quist, Pilar", "de Brandt, Yuki", "Di Lindqvist", "Wu, Da Xiang"]}
+        for people in ("P. Van Der Quist, Y. T. De Brandt, D. Lindqvist, D. Wu.", "Van Der Quist P, De Brandt YT, Lindqvist D, Wu D.", "Pilar Van Der Quist, Yuki De Brandt, Di Lindqvist, and Da Xiang Wu.", "Pilar van der Quist, Yuki de Brandt, Di Lindqvist, and D. X. Wu."):
+            self.assertFalse(differs(self.told(people, work=work)), people)
+        self.assertEqual(self.told("O. Van Der Quist, Juan De Brandt, Di Lindqvist, and Otto Wu.", work=work)["names"], ["O. Van Der Quist", "Juan De Brandt", "Otto Wu"])
+
     def test_other_people(self):
         """The title of a real paper with others beside its first author, as language models write it; with nobody of its own; and with one
         name too many in a long list, which may be a slip."""

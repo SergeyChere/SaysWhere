@@ -17,7 +17,7 @@ from __future__ import annotations
 import difflib
 import re
 
-from .entries import NUMBERS, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, is_paper, journal_in, person, place_in, spelt_out, title_at, title_in, whole, years_in
+from .entries import NUMBERS, PARTICLES, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, is_paper, journal_in, person, place_in, spelt_out, title_at, title_in, whole, years_in
 from .sentences import plainly
 
 BEFORE = re.compile(r"[.?!;:,)\d\u201c\u201d\"\u00ab\u00bb]")  # what stands between two words of a reference where a title begins,
@@ -186,6 +186,16 @@ def people_of(work: dict) -> list[Person]:
 HOW = ("", "first name", "spelling", "same")  # how a person of a reference fits one of a record, the best last
 
 
+def given(words: list[str], family: set[int], initials: str) -> list[str]:
+    """The first names among the words of a name, without the particles that stand before the family name: "C. Van Der Ven" has none
+    but the initial. "Di Wu" is called Di."""
+    rest, begin = [n for n in range(len(words)) if n not in family], min(family, default=0)
+    while begin and begin - 1 not in family and words[begin - 1].lower() in PARTICLES:
+        begin -= 1
+    apart = [words[n] for n in rest if not begin <= n < min(family, default=0)]
+    return apart if apart or initials or len(rest) > 1 else [words[n] for n in rest]
+
+
 def fits(one: Person, other: Person) -> str:
     """How a person of a reference fits one of a record: "same"; "spelling" where the name is alike and not the same; "first name"
     where the family name is the same and the first is another; "" for somebody else."""
@@ -200,8 +210,8 @@ def fits(one: Person, other: Person) -> str:
         whole_ = [n for n, word in enumerate(ours) if any(forms(word) & forms(name) for name in family)]
         held = whole_ or {n for n in (next((n for n, word in enumerate(ours) if alike_names(min(forms(word)), min(forms(name)))), None) for name in family) if n is not None}
         if held:
-            given, others = [word for n, word in enumerate(ours) if n not in held], [word for word in theirs if not any(forms(word) & forms(name) for name in family)]
-            how = agree(given, one.initials, others, other.initials)
+            known = {n for n, word in enumerate(theirs) if any(forms(word) & forms(name) for name in family)}
+            how = agree(given(ours, {*held}, one.initials), one.initials, given(theirs, known, other.initials), other.initials)
             if how or whole_:
                 best = max(best, "first name" if not how else "same" if how == "same" and whole_ else "spelling", key=HOW.index)
     return best
