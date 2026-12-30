@@ -14,10 +14,10 @@ told of, and how often a real one."""
 from __future__ import annotations
 
 from .compare import heavy, same_hands
-from .entries import is_bare, is_paper, never_listed, seldom_listed, unfinished
+from .entries import SITES, is_bare, is_paper, never_listed, seldom_listed, unfinished
 
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
-CARE = "So the services say that know papers. Of 100 right references 3 or so stand here all the same: look before you write it."  # tests/invented.py measures them
+CARE = "So the services say that know papers. Of 100 right references 4 or so stand here all the same: look before you write it."  # tests/invented.py measures them
 
 
 def signed(people: list[str], more: int = 0) -> str:
@@ -44,7 +44,7 @@ def near(item: dict) -> str:
     by, told = f"{signed(one['people'], one['more']) or 'nobody named'}, {one['year'] or 'without a year'}", one["differs"]
     if told.get("title"):
         return f"The closest that {one['at']} has is \u201c{one['title']}\u201d by {by}"
-    unlike = " and ".join(what for what, so in (("other authors", strangers(told)), ("another year", told.get("year"))) if so) or "another first author"
+    unlike = " and ".join(what for what, so in (("other authors", strangers(told)), ("another year", told.get("year"))) if so) or "it otherwise"
     return f"{one['at']} has a work with this title by {by}; the reference gives {unlike}"
 
 
@@ -60,6 +60,11 @@ def signed_by_others(item: dict, entry: str) -> bool:
     return heavy(twin(item)) and (is_paper(entry) or is_bare(entry))
 
 
+def is_gathered(item: dict) -> bool:
+    """Whether the closest record has no number of its own: OpenAlex gathers such ones from pages, and may take a street for an author."""
+    return not (item.get("near") or {}).get("take")
+
+
 def renamed(item: dict) -> bool:
     """Whether the closest that a service has is a preprint of the same people with another title: it may have been given a new one.
     A paper that was printed is not."""
@@ -69,11 +74,13 @@ def renamed(item: dict) -> bool:
 
 def nowhere(item: dict, entry: str) -> bool:
     """Whether none of the services has what a reference says that it is, a paper, nor one like it by the same people. All the
-    services have to have answered."""
-    if not (item.get("why") or "").startswith("not at ") or item.get("missed") or twin(item) or renamed(item) or never_listed(entry):
+    services have to have answered. What stands at an address of its own, not at a publisher's, is to be looked at there. That they lack an old
+    paper, or one that does not say so clearly that it is a paper, tells nothing, unless they have the others of its journal and year."""
+    apart = item.get("outcome") == "address" and not SITES.search(item.get("link") or "")
+    if not (item.get("why") or "").startswith("not at ") or item.get("missed") or twin(item) or renamed(item) or apart or never_listed(entry):
         return False
-    asked = "OpenAlex" in item["why"]  # which has what the others seldom do: old conferences, and reports that everybody cites
-    return is_paper(entry) and (asked or not seldom_listed(entry)) or asked and is_bare(entry)
+    asked = "OpenAlex" in item["why"]  # which has what the others seldom do: what everybody cites without saying where it is
+    return bool(item.get("journal")) or not seldom_listed(entry) and (is_paper(entry) or asked and is_bare(entry))
 
 
 def wrong_with(item: dict, entry: str) -> list[str]:
@@ -86,10 +93,11 @@ def wrong_with(item: dict, entry: str) -> list[str]:
         out.append(f"It does not exist: {why}")
     if heavy(told := item.get("differs") or {}):
         out.append(f"The work with this title is by {signed(item.get('people') or [])}. The reference names others: {listed(strangers(told))}")
-    if signed_by_others(item, entry):
+    if signed_by_others(item, entry) and not is_gathered(item):
         out.append(near(item))
     if nowhere(item, entry):
-        out.append(f"No work with this title was found {item['why'].removeprefix('not ')}")
+        one = item.get("journal")
+        out.append(f"No work with this title was found {item['why'].removeprefix('not ')}" + (f", though {one['at']} has {one['papers']} papers of {one['name']} of {one['year']}" if one else ""))
     if blank := unfinished(entry):
         out.append(f"It is not finished: \u201c{blank}\u201d stands in it")
     return out
@@ -98,14 +106,14 @@ def wrong_with(item: dict, entry: str) -> list[str]:
 def slips(item: dict, entry: str) -> list[str]:
     """What a reference has a little otherwise than its work."""
     told, out = item.get("differs") or {}, []
-    if twin(item) and not signed_by_others(item, entry) or renamed(item):
+    if twin(item) and not heavy(twin(item)) or renamed(item) or signed_by_others(item, entry) and is_gathered(item):
         return [near(item)]
     if strangers(told) and not heavy(told):
         out.append(f"{listed(strangers(told))} is none of its authors, who are {signed(item.get('people') or [])}")
     if told.get("spelt"):
         out.append(f"{listed(told['spelt'])} are spelt otherwise there")
     for theirs, ours in told.get("title", ())[:2]:
-        out.append(f"its title has \u201c{theirs}\u201d, not \u201c{ours}\u201d" if theirs and ours else f"its title has \u201c{theirs}\u201d as well" if theirs else f"its title does not have \u201c{ours}\u201d")
+        out.append(f"its title does not have \u201c{ours}\u201d" if not theirs else f"its title has \u201c{theirs}\u201d" + (f", not \u201c{ours}\u201d" if ours else " as well"))
     if told.get("missing"):
         out.append(f"{told['missing']} of its authors are not named")
     if told.get("year"):
@@ -118,7 +126,7 @@ def unfound(item: dict, entry: str) -> str:
     printed yet or is in another language than English. That speaks against nothing."""
     why = item.get("why") or ""
     return f"Not found {why.removeprefix('not ')}: check it by hand. Many books, reports, web sites and papers in other languages are not there" \
-        if item.get("outcome") == "not-found" and why.startswith("not at ") and not twin(item) and not renamed(item) and not nowhere(item, entry) else ""
+        if item.get("outcome") == "not-found" and why.startswith("not at ") and not wrong_with(item, entry) and not slips(item, entry) else ""
 
 
 def unanswered(item: dict) -> str:

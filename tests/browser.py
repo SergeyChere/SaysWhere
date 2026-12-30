@@ -37,6 +37,8 @@ LIST = ["References", "", "1. Peto R. Aspirin and stroke: a trial. J Neurol 2018
 POE = [["A study behind a paywall", "", "We asked how people recover after a stroke."], ["In this group, walking for half an hour every day helped many", "people to recover their speech and their balance."], ["We thank everybody."]]
 NOTES = ("Supplement to the preprint \u201cA made-up title of a paper that nobody has seen\u201d\n\nThe patients were asked twice.\u00b9 The answer was known "
          "(interview with J. Smith, Kyiv, 12 May 2019).\n\nNotes\n1. Interview with A. Brown, 3 June 2023, Lviv.\n")
+MADE_UP = "\n".join(("1. Peto R, Zhou W, Berg H. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good", "2. Lindqvist M, Brandt Y, Fernsby O, Quist P, Ostrom R. Paper boats that cross a river by themselves. arXiv:2201.00077, 2022.",
+                     "3. Berg A, Zhou W. Counting the sleeping birds of a city with a microphone. arXiv:1912.00055, 2019.", "4. Ghost D, Phantom E. The dreams of fish in the second half of a night. J Ponds 2021;3:4-9.")) + "\n"
 TOWNS = "".join(f"<p>In town number {n} the nurses of the trial wrote down what every family ate and how far it walked.</p>" for n in range(120))
 
 
@@ -105,6 +107,10 @@ def main(pictures: str) -> None:
             server.key = "of a still later one"
             page.evaluate("ask('here', {})")  # the page goes on, and its next request brings the new key
             assert page.locator("#email").count() == 1
+            refused = []
+            page.route("**/api/state", lambda route: route.continue_() if refused else (refused.append(route.request.url), route.abort()))
+            assert page.evaluate("ask('state').then(() => 'answered', (wrong) => wrong.message)") == "answered" and refused  # one refusal does not mean that it has stopped
+            page.unroute("**/api/state")
         faults.clear()  # the browser reports the refusals
         page.fill("#email", "tests@example.org")
         page.fill("#key", "a-made-up-key-9Zk4")
@@ -135,6 +141,10 @@ def main(pictures: str) -> None:
             page.keyboard.press("n")
             until(f"at && view && checks.indexOf(at) !== {walked[-1] if walked else -1}")
             walked.append(page.evaluate("checks.indexOf(at)"))
+            if len(walked) == 1:
+                until("view.where === 'PubMed Central'")
+                assert "If PubMed Central opens at its top" in page.locator("#panel").inner_text(), page.locator("#panel").inner_text()
+                seen("read at PubMed Central")
         assert walked == page.evaluate("checks.map((one, n) => able(one) ? n : -1).filter((n) => n >= 0)"), walked
         seen("walked through")
 
@@ -265,7 +275,7 @@ def main(pictures: str) -> None:
         seen("the words that would go out")
         page.click("text=Look up all 3")
         until("!waiting().length")
-        assert len(services.hits) == before + 3, services.paths()[before:]
+        assert sum(path.startswith("/crossref/works?") for path in services.paths()[before:]) == 3, services.paths()[before:]
         page.click("[title='All manuscripts']")
         (folder / "slip.txt").write_text("Barley grows in acid soils [1].\n\nReferences\n\n1. Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;3:44-50.\n", encoding="utf-8")
         with page.expect_file_chooser() as chooser:
@@ -276,12 +286,27 @@ def main(pictures: str) -> None:
         until("view && view.near")
         seen("a slip in the year")
         page.click("text=References")
-        assert "Virtanen, 1999; the entry gives another year" in page.locator("#panel").inner_text(), page.locator("#panel").inner_text()
+        assert page.locator("#panel").inner_text().count("Virtanen, 1999; the reference gives another year") == 1, page.locator("#panel").inner_text()
         page.click("text=Back to the phrase")
         page.click("text=Take it as the source")
         until("view && view.title && !view.near && !view.wrong.length && view.outcome !== 'not-found'")
         assert "The work: \u201cSoil acidity and the growth of barley in northern Finland\u201d" in page.locator("#panel").inner_text(), page.locator("#panel").inner_text()
         seen("the work taken")
+        page.click("[title='All manuscripts']")
+        (folder / "made-up.txt").write_text(f"Daily aspirin lowers the risk of stroke [1]. Boats of paper cross a lake [2]. Birds sleep [3]. Fish do not [4].\n\nReferences\n\n{MADE_UP}", encoding="utf-8")
+        with page.expect_file_chooser() as chooser:
+            page.click("text=Choose a file")
+        chooser.value.set_files(str(folder / "made-up.txt"))
+        until("now && now.read === now.of && checks.length === 4")
+        page.keyboard.press("n")
+        until("view && view.wrong && view.wrong.length === 1")
+        assert "The reference names others: Zhou W, Berg H" in page.locator("#panel").inner_text(), page.locator("#panel").inner_text()
+        seen("other authors")
+        page.click("text=References")
+        said = page.locator("#panel").inner_text()
+        for words in ("The reference names others: Zhou W, Berg H", "No work with this title was found at Crossref, arXiv, Europe PMC or Open Library", "right references", "A little otherwise than the work itself: 1", "its title has \u201clake\u201d, not \u201criver\u201d"):
+            assert words in said, said
+        seen("made up references")
         page.click("text=Quit")
         until("document.body.innerText.includes('SaysWhere is closed')")
         running.join(5)

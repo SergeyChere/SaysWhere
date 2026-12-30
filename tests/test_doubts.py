@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""What the person is told of a reference itself: what is wrong with it, what is a little otherwise, what is to be looked up by
+hand; each reference in one of these at most, and in words that say who was asked and what the answer was."""
+
+import unittest
+
+from sayswhere.compare import compare
+from sayswhere.doubts import near, signed, slips, unfound, wrong_with
+
+BOATS = {"title": "Paper boats that cross a lake by themselves", "people": ["Lindqvist, Mira", "Brandt, Yuki", "Fernsby, Otto", "Quist, Pilar", "Ostrom, Ravi"], "year": 2021}
+PEOPLE, SAID = "Lindqvist M, Brandt Y, Fernsby O, Quist P, Ostrom R.", "Paper boats that cross a lake by themselves."
+ASKED = "not at Crossref, arXiv, Europe PMC or Open Library"
+
+
+class DoubtsTests(unittest.TestCase):
+    def told(self, entry: str, **more) -> tuple[list[str], list[str], str]:
+        """Of a reference and what is known of it: what is wrong, what is a little otherwise, what is to be looked up by hand."""
+        return wrong_with(more, entry), slips(more, entry), unfound(more, entry)
+
+    def found(self, entry: str, work: dict = BOATS) -> tuple:
+        return self.told(entry, outcome="read", found=True, title=work["title"], people=work["people"], differs=compare(work, entry))
+
+    def closest(self, entry: str, work: dict = BOATS, take: str = "arXiv:2101.00077") -> tuple:
+        one = {"at": "arXiv" if take else "OpenAlex", "title": work["title"], "people": work["people"][:3], "more": max(0, len(work["people"]) - 3), "year": work["year"], "kind": work.get("kind", ""), "take": take, "differs": compare(work, entry)}
+        return self.told(entry, outcome="not-found", found=False, why=ASKED, near=one)
+
+    def test_who_signs(self):
+        for people, more, said in ((["Lindqvist, Mira"], 0, "Mira Lindqvist"), (["Lindqvist,", "Y. Brandt"], 0, "Lindqvist and Y. Brandt"), (BOATS["people"][:4], 0, "Mira Lindqvist, Yuki Brandt, Otto Fernsby and Pilar Quist"),
+                                   (BOATS["people"], 0, "Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others"), (BOATS["people"][:3], 1, "Mira Lindqvist, Yuki Brandt, Otto Fernsby and 1 other"), ([], 0, "")):
+            self.assertEqual(signed(people, more), said)
+
+    def test_a_right_reference(self):
+        self.assertEqual(self.found(f"{PEOPLE} {SAID} J Ponds 2021;3:4-9."), ([], [], ""))
+
+    def test_other_authors(self):
+        """Two of them, or a third, are more than a slip; one in a long list, a word of the title, a year are told apart from that."""
+        wrong, small, hand = self.found(f"Lindqvist M, Zhou W, Berg H. {SAID} J Ponds 2021;3:4-9.")
+        self.assertEqual((wrong, small, hand), (["The work with this title is by Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others. The reference names others: Zhou W, Berg H"], ["2 of its authors are not named"], ""))
+        self.assertEqual(self.found(f"{PEOPLE[:-1]}, Zhou W. {SAID} J Ponds 2021;3:4-9."), ([], ["Zhou W is none of its authors, who are Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others"], ""))
+
+    def test_small_differences(self):
+        for entry, small in ((f"{PEOPLE} {SAID.replace('lake', 'river')} J Ponds 2021;3:4-9.", "its title has \u201clake\u201d, not \u201criver\u201d"), (f"{PEOPLE} {SAID.replace('Paper ', 'Small paper ')} J Ponds 2021;3:4-9.", "its title does not have \u201cSmall\u201d"),
+                             (f"{PEOPLE} {SAID.replace('Paper boats', 'Boats')} J Ponds 2021;3:4-9.", "its title has \u201cPaper\u201d as well"), (f"Lindqvist M, Brandt Y. {SAID} J Ponds 2021;3:4-9.", "3 of its authors are not named"),
+                             (f"{PEOPLE} {SAID} J Ponds 2016;3:4-9.", "it is of 2021"), (f"Lindqvst M, Brand Y, Fernsby O, Quist P, Ostrom R. {SAID} J Ponds 2021;3:4-9.", "Lindqvst M, Brand Y are spelt otherwise there")):
+            self.assertEqual(self.found(entry), ([], [small], ""), entry)
+
+    def test_what_nobody_has(self):
+        """A paper that no service has is told; a book, a report or a page may well be nowhere. So may an old paper, or one of a
+        conference whose papers are seldom registered, and what says not even where it stands, unless OpenAlex was asked too. Nothing
+        is told where a service did not answer."""
+        nowhere = "No work with this title was found at Crossref, arXiv, Europe PMC or Open Library"
+        for entry in (f"{PEOPLE} {SAID} J Ponds 2021;3:4-9.", f"Mira Lindqvist and Yuki Brandt. {SAID} In ICLR, 2023."):
+            self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED), ([nowhere], [], ""), entry)
+            self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED, missed=["arXiv"])[0], [], entry)
+        old, small, bare, law = f"Mira Lindqvist and Yuki Brandt. {SAID} In NIPS, 2014.", f"{PEOPLE} {SAID} J Ponds 1999;3:4-9.", f"Mira Lindqvist and Yuki Brandt. {SAID} 2023.", f"{PEOPLE} {SAID} Oslo Law Rev 2021;3:4-9."
+        for entry in (old, small, bare, law, f"Mira Lindqvist and Yuki Brandt. {SAID} Oslo Press, 2021.", f"Mira Lindqvist. {SAID} PhD thesis, 2021.", f"Mira Lindqvist. {SAID} https://ponds.example/boats, 2021."):
+            self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED), ([], [], f"Not found {ASKED[4:]}: check it by hand. Many books, reports, web sites and papers in other languages are not there"), entry)
+        for entry in (f"{PEOPLE} {SAID} certXiv:2612.00063, 2026.", f"{PEOPLE} {SAID} viXra:2612.0063, 2026."):  # archives that none of them knows
+            self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED)[0], [], entry)
+        for link, wrong in (("https://ponds.example/j/39.htm", []), ("https://openreview.net/forum?id=S1", [nowhere])):  # what stands at an address of its own is to be looked at there
+            self.assertEqual(self.told(f"{PEOPLE} {SAID} J Ponds 2021;3:4-9. {link}", outcome="address", found=True, link=link, why=ASKED)[0], wrong, link)
+        for entry, wrong in ((old, 0), (small, 0), (law, 0), (bare, 1)):
+            self.assertEqual(len(self.told(entry, outcome="not-found", found=False, why="not at Crossref, arXiv, OpenAlex, Europe PMC or Open Library")[0]), wrong, entry)
+        for entry in (f"{PEOPLE} {SAID} J Ponds 2021;3:4-9. (in Finnish)", f"{PEOPLE} {SAID} J Ponds, in press, 2024.", f"{PEOPLE} Los barcos de papel que cruzan un lago. J Ponds 2021;3:4-9."):  # what is not printed yet nobody has, and of papers in other languages the services have few
+            wrong, _, hand = self.told(entry, outcome="not-found", found=False, why="not at Crossref, arXiv, OpenAlex, Europe PMC or Open Library")
+            self.assertEqual((wrong, hand[:12]), ([], "Not found at"), entry)
+
+    def test_the_closest_work(self):
+        """The very title with other people or of another year; or another title of the same people: a preprint may have been renamed since."""
+        other = self.closest(f"Zhou W, Berg H. {SAID} J Ponds 2021;3:4-9.")
+        self.assertEqual(other, (["arXiv has a work with this title by Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others, 2021; the reference gives other authors"], [], ""))
+        self.assertEqual(self.closest(f"{PEOPLE} {SAID} J Ponds 2001;3:4-9."), ([], ["arXiv has a work with this title by Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others, 2021; the reference gives another year"], ""))
+        other = f"{PEOPLE} Boats of paper that swim over a lake by themselves. In ICLR, 2023."
+        said = "The closest that arXiv has is \u201cPaper boats that cross a lake by themselves\u201d by Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others, 2021"
+        self.assertEqual(self.closest(other, {**BOATS, "kind": "preprint"}), ([], [said], ""))
+        self.assertEqual(self.closest(other), (["No work with this title was found at Crossref, arXiv, Europe PMC or Open Library"], [], ""))  # one that was printed keeps its title
+        self.assertEqual(near({}), "")
+
+    def test_a_record_without_a_number(self):
+        """OpenAlex has gathered it from a page, and its authors with it: that another one stands there proves little."""
+        wrong, small, _ = self.closest(f"{PEOPLE} {SAID} 5th International Conference on Ponds, Oslo, 2021.", {**BOATS, "people": ["Avenue, K. Harbour"]}, take="")
+        self.assertEqual((wrong, small), ([], ["OpenAlex has a work with this title by K. Harbour Avenue, 2021; the reference gives other authors"]))
+
+    def test_a_book_with_the_title_of_another(self):
+        """That is told, and no reproach: many books are called the same."""
+        wrong, small, hand = self.closest(f"Zhou W. {SAID} Oslo: Moss; 2005.")
+        self.assertEqual((wrong, small, hand[:12]), ([], [], "Not found at"))
+
+    def test_numbers_and_notices(self):
+        self.assertEqual(self.told(SAID, outcome="not-found", found=False, why="no such DOI"), (["It does not exist: no such DOI"], [], ""))
+        self.assertEqual(self.told(SAID, outcome="read", found=True, title="The birds of a city", other=True), (["Its number leads to another work: \u201cThe birds of a city\u201d"], [], ""))
+        self.assertEqual(self.told(SAID, outcome="read", found=True, notices=[{"type": "retraction", "label": "Retraction", "date": "2019-07-26"}, {"type": "correction", "label": "Correction", "date": ""}])[0], ["Retraction, 2019-07-26"])
+        self.assertEqual(self.told("Roe A. Boats. arXiv:2407.XXXX, 2024.", outcome="not-found", found=False, why="not at Crossref")[0][-1], "It is not finished: \u201c2407.XXXX\u201d stands in it")
+
+
+if __name__ == "__main__":
+    unittest.main()

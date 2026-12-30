@@ -18,6 +18,7 @@ from sayswhere.reader import ADDRESS, Reader, as_text, cut, find, from_file, is_
 from sayswhere.sentences import GAP, REF, keys, language, relays
 from sayswhere.works import identifiers, paper_text
 from tests.made import column, make_pdf
+from tests import sites
 from tests.sites import CONTACT, FILLER, HTML, JATS, TEI, Services, Site, html, near_web, notice, record
 
 LONG = "".join(f"<p>In town number {n} the nurses of the trial wrote down what every family ate and how far it walked.</p>" for n in range(120))
@@ -25,12 +26,15 @@ LONG = "".join(f"<p>In town number {n} the nurses of the trial wrote down what e
 
 class PlaceTests(unittest.TestCase):
     def test_a_number_is_one_word(self):
-        """0.5 is neither 0 nor 5; and it is the same number however it is written, with a formula around it or none."""
-        for one, other in (("0.5", "0,50"), ("1,200", "1200"), ("12.40", "12.4"), ("5.0", "5")):
+        """0.5 is neither 0 nor 5; and it is the same number however it is written, with a formula around it or none, and with its
+        point in the middle of the line, as The Lancet prints it; a power of ten beside a point is a product."""
+        for one, other in (("0.5", "0,50"), ("1,200", "1200"), ("12.40", "12.4"), ("5.0", "5"), ("1.39", "1\u00b739"), ("1.1", "1\u00b710"), ("2 10 6", "2\u00b710^6")):
             self.assertEqual(keys(one), keys(other), (one, other))
         self.assertEqual((keys("0.5"), keys("5 of 0"), keys("10mg")), ({"0.5"}, {"5", "0"}, {"10"}))
         sentences = cut("The yield was 5 tonnes in 0 of 4 years. The farms of the plain keep a book of their plots. The yield was 0.5 tonnes. Every farm was counted twice.")
         self.assertEqual(places("They found a yield of 0.5 tonnes.", sentences)[0]["text"], "The yield was 0.5 tonnes.")
+        first = places("The hazard ratio was 1.39 for five more apples a day.", cut("The hazard ratio was 1\u00b702 for pears. The hazard ratio was 1\u00b739 for apples. The hazard ratio was 1\u00b711 for plums. The hazard ratio was 1\u00b75 for five more plums a day."))[0]
+        self.assertEqual((first["text"], [first["text"][a:b] for a, b in first["words"]]), ("The hazard ratio was 1\u00b739 for apples.", ["hazard", "ratio", "1\u00b739", "apples"]))
         others = "".join(f"<p>The number of plots grows with every year of the count, as farm {n} says.</p>" for n in range(30))
         page = parse_html(others + r'<p>We prove a lower bound of <math alttext="0.5n"><mn>0.5</mn><mi>n</mi></math> here.</p>' + others).text
         found = places("Every farm of n plots has at least 0.5n bare ones, a number that no count has beaten.", cut(page))
@@ -47,12 +51,32 @@ class PlaceTests(unittest.TestCase):
         many = cut("\n".join(f"Aspirin and stroke, sentence number {n}." for n in range(30)))
         self.assertEqual((len(places("aspirin and stroke", many)), len(places("barley", many))), (10, 0))
 
+    def test_a_board_drawn_with_letters(self):
+        """The text of a PDF holds the squares of a chess board as letters: its rows are numbered, and it is no place. The person
+        finds it by its words all the same."""
+        board = " ".join(f"{8 - n} {'0Z0Z0Z0Z' if n % 2 == 0 else 'Z0ZKZ0Z0'}" for n in range(8)) + " a b c d e f g h, the first row"
+        sentences = cut("\n".join([f"The judges of town number {n} came by train." for n in range(20, 50)] + ["The judges sat in the first row of the hall, and saw every move.", board]))
+        found = places("Within 4 hours the 8 judges in the first row had seen 7 of the 20 moves", sentences)
+        self.assertEqual((found[0]["text"], board in [one["text"] for one in found]), ("The judges sat in the first row of the hall, and saw every move.", False))
+        self.assertEqual([one["text"] for one in find("first row", sentences)], [sentences[-2]["text"], board])
+        for said in ("The marks H3K4me3, H3K27ac, H3K9me3 and H3K36me3 were seen.", "H3K4me3 H3K27ac H3K9me3 H3K36me3 row", "8 4 7 2 1 0 0 12", "It is 0Z0Z0Z0Z here."):
+            self.assertEqual(places("The mark H3K4me3 was seen in row 8, it is here", [{"text": said}, *sentences])[0]["text"], said)
+
+    def test_words_that_begin_as_little_ones_do(self):
+        """"Therapy" begins as "there" does, and "withdrawal" as "with": only the little words themselves say nothing."""
+        bridges = [{"text": f"The town has {n} bridges and a river."} for n in range(2, 32)]
+        found = places("Therapy withdrawal leads to overdose", [*bridges[:9], {"text": "Therapy withdrawal was linked to overdose."}, *bridges[9:]])
+        self.assertEqual([one["n"] for one in found], [9])
+        self.assertEqual(keys("There they were with others, over there, within and without them, whereas those which would, could; therefore the other is mostly moreover"), set())
+        self.assertEqual(keys("\u042d\u0442\u043e \u044f\u0432\u043b\u044f\u0435\u0442\u0441\u044f \u0438 \u043e\u043d\u0438 \u044f\u0432\u043b\u044f\u044e\u0442\u0441\u044f, \u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u0442\u0430\u043a\u0436\u0435"), set())
+
     def test_every_place_with_the_words_that_the_person_types(self):
-        sentences = cut("Aspirin lowered the risk by 0.5 a year. Caf\u00e9s were open. The risk of bleeding rose.\nNobody took aspirin at risk of a bleed. It was 5 or 0.")
+        sentences = cut("Aspirin lowered the risk by 0.5 a year. Caf\u00e9s were open. The risk of bleeding rose.\nNobody took aspirin at risk of a bleed. It was 5 or 0. It was 1\u00b739 then.")
         said = lambda words: [(one["n"], [one["text"][a:b] for a, b in one["words"]]) for one in find(words, sentences)]  # noqa: E731
         self.assertEqual(said("risk"), [(0, ["risk"]), (2, ["risk"]), (3, ["risk"])])
         self.assertEqual(said("Bleed RISK"), [(2, ["risk", "bleeding"]), (3, ["risk", "bleed"])])
         self.assertEqual((said("cafe"), said("0.5"), said("horse"), said(" ,"), said("isk")), ([(1, ["Caf\u00e9s"])], [(0, ["0.5"])], [], [], []))
+        self.assertEqual((said("1.39"), said("1\u00b739"), said("39")), ([(5, ["1\u00b739"])], [(5, ["1\u00b739"])], []))
         self.assertEqual(len(find("risk", sentences, 2)), 2)
 
     def test_addresses(self):
@@ -227,7 +251,7 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(self.look("In 2019 we took fifty adults who had had a stroke, and we asked them what they ate and how far they walked.")["outcome"], "not-asked")
         self.assertEqual(len(self.services.hits), asked)  # a paragraph taken for an entry is not sent anywhere
         nothing = self.look("Nobody N. A book that no one registered anywhere at all. 1950.")
-        self.assertEqual((nothing["outcome"], nothing["why"]), ("not-found", "not at Crossref"))
+        self.assertEqual((nothing["outcome"], nothing["why"]), ("not-found", "not at Crossref, arXiv, Europe PMC or Open Library"))
 
     def test_what_has_no_stops(self):
         """A table or a list that a file gives as one line of text: too long to be shown as a sentence, it is shown in parts, each on
@@ -268,6 +292,33 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(self.look(entry)["outcome"], "refused-robots")
         self.services.licence = "cc-by"
         self.assertEqual(self.look(entry)["where"], "OpenAlex, out of its PDF")
+
+    def test_an_open_copy_that_is_only_a_pdf(self):
+        """It is read as a file that the person gives is, each sentence with its page, if it is the paper, and has a text, and its site
+        lets programs read it; otherwise it says why not. So is a paper of arXiv that is not there as a page."""
+        entry = "Kim. A study whose open copy is a file. doi:10.1000/pdf"
+        page = lambda *lines: column([*lines, *["Nobody was asked twice, and nobody was paid for it."] * 20], 72, 720)  # noqa: E731
+        paper = make_pdf([page("A study whose open copy is a file", "We asked fifty adults who walk every day."), page("Those who walked for half an hour slept better.")])
+        self.site.routes["/open.pdf"] = (200, {"Content-Type": "application/pdf"}, paper)
+        read = self.look(entry)
+        self.assertEqual([read.get(k) for k in ("outcome", "part", "where", "url", "kind", "file")], ["read", "full text", f"a PDF at {self.site.base[7:]}", f"{self.site.base}/open.pdf", "pdf", None])
+        self.assertEqual([one["page"] for one in read["sentences"] if one["text"].startswith(("We asked", "Those who"))], [0, 1])
+        self.look(entry)
+        self.assertEqual(self.site.paths().count("/open.pdf"), 1)  # it is not asked for again
+        for body, barred in ((make_pdf([page("The annual report of the hospital of Lyon")]), "read"), (make_pdf([[]]), "pdf"), (paper[:200], "pdf"), (b"%PDF-1.4 and no more", "pdf")):  # another file, a scan, one that is torn
+            self.site.routes["/open.pdf"], self.reader.web = (200, {"Content-Type": "application/pdf"}, body), near_web(interval=0.0)
+            shut = self.look(entry)
+            self.assertEqual((shut["outcome"], shut["barred"]), ("only-pdf", barred))
+        self.site.routes["/open.pdf"], self.reader.web = (403, {}, b""), near_web(interval=0.0)
+        self.assertEqual([self.look(entry)[k] for k in ("outcome", "barred", "note")], ["only-pdf", "http-error", "the site answered 403"])
+        self.site.routes.update({"/open.pdf": (200, {}, paper), "/robots.txt": (200, {}, b"User-agent: *\nDisallow: /open.pdf\n")})
+        self.reader.web = near_web(interval=0.0)
+        self.assertEqual(([self.look(entry)[k] for k in ("outcome", "barred")], self.site.paths().count("/open.pdf")), (["only-pdf", "refused-robots"], 6))
+        boats = make_pdf([page("Paper boats that cross a lake by themselves", "They sank in the end, all but one.")])
+        self.site.routes["/pdf/2201.00077"] = (200, {"Content-Type": "application/pdf"}, boats)
+        with mock.patch("sayswhere.reader.ARXIV", self.site.base):
+            read = self.look("Lindqvist M, Brandt Y. Paper boats that cross a lake by themselves. arXiv:2201.00077, 2022.")
+        self.assertEqual((read["part"], read["url"]), ("full text", f"{self.site.base}/pdf/2201.00077"))
 
     def test_only_the_list_is_looked_up_unasked(self):
         """An entry of the list, or of a reference manager. Of anything else that reads like a reference the person sees the
@@ -324,6 +375,35 @@ class ReaderTests(unittest.TestCase):
         time.sleep(0.3)
         self.assertEqual((len(seen), reader.known("mine")["outcome"]), (8, "read"))
 
+    def test_a_text_that_did_not_come_is_asked_for_again(self):
+        """The site of an open copy asks to come later, or does not answer: that says nothing of the copy, and may go better soon. What
+        is known until then, the abstract, is there meanwhile."""
+        seen, entry = [], "Kim. A study whose open copy is a file. doi:10.1000/pdf"
+        page = column(["A study whose open copy is a file", "We asked fifty adults who walk every day.", *["Nobody was asked twice, and nobody was paid for it."] * 20], 72, 720)
+        self.services.known = {**self.services.known, "10.1000/pdf": {**self.services.known["10.1000/pdf"], "abstract": "<jats:p>Fifty adults were asked how they walk.</jats:p>"}}
+        self.site.routes["/open.pdf"] = (503, {}, b"")
+        reader = Reader(CONTACT, works=self.services.works(), web=near_web(interval=0.0), keep=lambda key, item: seen.append(item), patience=0.1)
+        with mock.patch.object(reader, "web", near_web(interval=0.0)):
+            reader.want("k", {"text": entry, "ids": identifiers(entry), "listed": True}, 0.0)
+            until(lambda: len(seen) == 1)
+            self.assertEqual([seen[0].get(k) for k in ("outcome", "part", "without", "barred")], ["read", "abstract", "site-busy", None])
+            self.site.routes["/open.pdf"], reader.web = (200, {"Content-Type": "application/pdf"}, make_pdf([page])), near_web(interval=0.0)
+            until(lambda: len(seen) == 2)
+        self.assertEqual([seen[1].get(k) for k in ("outcome", "part", "without")], ["read", "full text", None])
+
+    def test_a_service_that_was_left_alone(self):
+        """One that failed three times in a row is left alone for a minute; the second try asks it all the same, as the button does."""
+        self.services.failing = {"/europepmc/": [403] * 99}
+        reader = Reader(CONTACT, works=self.services.works(pause=0.001), web=near_web(), patience=1.0)
+        good, many = "Peto R. Aspirin and stroke: a trial. J Neurol 2018. doi:10.1000/good", "abcd"
+        for key in many:
+            reader.want(key, {"text": good, "ids": identifiers(good)}, 0.0)
+        until(lambda: all(reader.known(key)["state"] == "done" for key in many))
+        self.assertEqual([reader.known(key)["unreached"][:10] for key in many], ["Europe PMC"] * 4)
+        self.services.failing = {}
+        until(lambda: all(not reader.known(key).get("unreached") or reader.tries[key] > 1 for key in many))
+        self.assertEqual([(reader.known(key).get("unreached"), reader.known(key).get("part")) for key in many], [(None, "full text")] * 4)
+
     def test_the_check_of_the_real_services(self):
         """The command that asks the real ones, here on stand-ins that know its works: when all is well, and when one is silent."""
         why, deep, withdrawn = "10.1371/journal.pmed.0020124", "10.1038/nature14539", "10.1016/s0140-6736(97)11096-0"
@@ -336,11 +416,12 @@ class ReaderTests(unittest.TestCase):
         said = []
         for silent in ({}, {"/handles/": [403] * 9}):
             self.services.failing, out = silent, io.StringIO()
-            with (mock.patch("sayswhere.home.settings", return_value={"email": CONTACT, "openalex_key": "a-key"}), mock.patch("sayswhere.reader.ARXIV", self.site.base + "/html/"),
+            with (mock.patch.dict(sites.PREPRINTS, {"1706.03762": ("Attention is all you need", ["Ashish Vaswani"], 2017)}), mock.patch.object(sites, "BOOKS", [{"key": "/works/OL1W", "title": "Introduction to Algorithms", "author_name": ["Thomas H. Cormen"], "first_publish_year": 1990}]),
+                  mock.patch("sayswhere.home.settings", return_value={"email": CONTACT, "openalex_key": "a-key"}), mock.patch("sayswhere.reader.ARXIV", self.site.base),
                   mock.patch.object(command, "Works", lambda email, key: self.services.works(openalex_key=key)), mock.patch("sayswhere.reader.Web", lambda contact: near_web()),
                   contextlib.redirect_stdout(out)):
                 said.append((command.main(), [line.split(" (")[0] for line in out.getvalue().splitlines()]))
-        self.assertEqual((said[0][0], [line[:6] for line in said[0][1]]), (0, ["ok    "] * 9), said[0][1])
+        self.assertEqual((said[0][0], [line[:6] for line in said[0][1]]), (0, ["ok    "] * 13), said[0][1])
         self.assertEqual((said[1][0], [n for n, line in enumerate(said[1][1]) if line.startswith("FAILED")]), (1, [3, 4]), said[1][1])
         self.assertIn("doi.org answered with an error", said[1][1][4])
 

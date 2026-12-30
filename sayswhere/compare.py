@@ -20,7 +20,8 @@ import re
 from .entries import NUMBERS, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, person, spelt_out, title_at, whole
 from .sentences import plainly
 
-STOPS = ".?!;\u201c\u201d\"\u00ab\u00bb"  # what ends a title in a reference
+BEFORE = re.compile(r"[.?!;:,)\d\u201c\u201d\"\u00ab\u00bb]")  # what stands between two words of a reference where a title begins,
+AFTER = re.compile(r"[.?!;,(\[\u201c\u201d\"\u00ab\u00bb]|//|\s[-\u2013\u2014]\s")  # and where it ends
 LONGEST = 60  # words of a title that are compared
 JOINING = frozenset("a an the and of for in on to with by from at via using through towards toward".split())  # another one of these is no other title
 LIKE = 0.8  # how alike two spellings of one word are at least, or two names (difflib)
@@ -62,10 +63,11 @@ def closest(title: str, entry: str) -> tuple[float, int, int, list[list[str]]]:
     _, first, last = best
     # The piece goes on to the stops around it, or to where the title of the reference ends by its form: a word may have been
     # changed at its beginning or its end.
-    at = title_at(entry) or (0, len(entry))
-    while first and have[first][1] > at[0] and not re.search(r"[" + re.escape(STOPS) + r":,)\d]", entry[have[first - 1][2]:have[first][1]]) and not re.fullmatch(r"\w", have[first - 1][0]):
+    at, between = title_at(entry) or (0, len(entry)), lambda n: entry[have[n][2]:have[n + 1][1]]
+    while first and have[first][1] > at[0] and not BEFORE.search(between(first - 1)) and len(have[first - 1][0]) > 1:
         first -= 1
-    while last + 1 < len(have) and have[last][2] < at[1] and not is_journal(entry, have[last + 1][1]) and not re.search(r"[" + re.escape(STOPS) + r",(\[]|//|\s[-\u2013\u2014]\s", entry[have[last][2]:have[last + 1][1]]) and have[last + 1][0] != "in" and not have[last + 1][0].isdecimal():
+    while last + 1 < len(have) and have[last][2] < at[1] and not AFTER.search(between(last)) and have[last + 1][0] != "in" \
+            and not have[last + 1][0].isdecimal() and not is_journal(entry, have[last + 1][1]):
         last += 1
     piece = [entry[a:b] for _, a, b in have[first:last + 1]]
     marks = [n for n in range(1, len(want)) if re.search(r":|\s[-\u2013\u2014]\s", title[words[n - 1].end():words[n].start()])]  # "A name: what it is", as a whole, and either half alone
@@ -143,10 +145,10 @@ def fits(one: Person, other: Person) -> str:
 # ---- the whole reference ------------------------------------------------------------------------------------------------
 
 def compare(work: dict, entry: str) -> dict:
-    """What a reference says otherwise than the record of a work: "title", the words that differ; "others", the people who are
-    none of its authors, and "names", those with another first name; "met", how many of those named are its authors, "of" so many; "spelt", the names that are spelt otherwise; "missing", how many authors are not
-    named, with nothing to say so; "year", the work's. `work`: "title", "people" (its authors, "Family, First" or "First Family")
-    and "year"."""
+    """What a reference says otherwise than the record of a work: "title", the words that differ; "others", the people who are none of
+    its authors, and "names", those with another first name; "spelt", the names that are spelt otherwise; "met", how many of those
+    named are its authors, and "of" how many; "missing", how many authors are not named, with nothing to say so; "year", the work's.
+    `work`: "title", "people" (its authors, "Family, First" or "First Family") and "year"."""
     out: dict = {}
     at, place, differ, renamed = title_at(entry), whole(work["title"], entry), [], False
     if not place:
@@ -171,15 +173,17 @@ def compare(work: dict, entry: str) -> dict:
         known = {plainly(word) for one in people for word in one.words}
         out["title"] = [[theirs, ours] for theirs, ours in out["title"] if theirs or not known.issuperset(map(plainly, WORD.findall(ours)))]
         out = {key: value for key, value in out.items() if value}
-    start = at[0] if at and at[0] < place[0] and not any(forms(word) & forms(name) for word in WORD.findall(entry[at[0]:place[0]]) for one in people for name in one.words) else place[0]  # what stands between may be a conference
+    start = place[0]
+    if at and at[0] < start and not {form for word in WORD.findall(entry[at[0]:start]) for form in forms(word)} & {form for one in people for name in one.words for form in forms(name)}:
+        start = at[0]  # what stands between is no person, but a conference, say
     named, more = authors_of(entry, start, place[1])
     named = [one for one in named if not is_group(one, alone=not more)]  # "Smith et al." is a person
     if named and people and in_one_alphabet(named, people):
-        crowd = lambda one: len(one.words) > 2 and sum(any(forms(word) & forms(name) for word in one.words for name in other.family or other.words[-1:]) for other in people) > 1  # noqa: E731  "Roe R. Lee S. Fox G", with no comma
-        more = more or any(map(crowd, named))
-        found = ["same" if crowd(one) else max((fits(one, other) for other in people), key=HOW.index) for one in named]
+        more = more or any(is_crowd(one, people) for one in named)
+        found = ["same" if is_crowd(one, people) else max((fits(one, other) for other in people), key=HOW.index) for one in named]
         others, names, spelt = ([one.said for one, how in zip(named, found) if how == what] for what in HOW[:3])
-        if (work.get("kind") == "book" or len(people) == 1 and (work.get("year") or 0) < 2010) and any(found):  # of a book the services seldom name all the authors, and of some old papers the first alone
+        if any(found) and (work.get("kind") == "book" or len(people) == 1 and (work.get("year") or 0) < 2010):
+            # of a book the services seldom name all the authors, and of some old papers the first alone
             others, names, spelt, people = [], [], [], named
         if others and len(people) < 100:  # OpenAlex tells no more than a hundred
             out["others"] = others
@@ -193,15 +197,21 @@ def compare(work: dict, entry: str) -> dict:
     return {} if renamed and not (same_hands(out) and out["met"] > 1) else out  # of another title the people have to be the same
 
 
+def is_crowd(one: Person, people: list[Person]) -> bool:
+    """Whether what was read as one person is several of the authors, with no comma between them: "Roe R. Lee S. Fox G"."""
+    return len(one.words) > 2 and sum(any(forms(word) & forms(name) for word in one.words for name in other.family or other.words[-1:]) for other in people) > 1
+
+
 def same_year(work: dict, entry: str) -> bool:
     """Whether a reference may give the year of a work, give or take one: a preprint is printed up to five years later, and a book
     anew at any time; a year before that of arXiv, which knows the day, is that of the conference or the journal which the
-    reference names. True where either has none."""
+    reference names, or the paper has one of the first numbers of January. True where either has none."""
     years = [int(year) for year in re.findall(r"(?<![\d./])(?:1[4-9]|20)\d\d(?!\d)", entry)]
     if not work.get("year") or not years:
         return True
     last = {"preprint": work["year"] + 5, "book": 2100}.get(work.get("kind", ""), work["year"] + 1)
-    first = work["year"] - ("arxiv" not in (work.get("ids") or {}) or any(one.search(entry) for one in (PRINTED, SHORT, NUMBERS)))
+    number = (work.get("ids") or {}).get("arxiv") or ""
+    first = work["year"] - (not number or bool(re.match(r"\d\d01\.0[01]", number)) or any(one.search(entry) for one in (PRINTED, SHORT, NUMBERS)))
     return any(first <= year <= last for year in years)
 
 

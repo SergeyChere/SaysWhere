@@ -1,22 +1,25 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 The Minga contributors
-"""Web sites made up for the tests, on this computer: small pages, and stand-ins of Crossref, doi.org, Europe PMC, arXiv and
-OpenAlex, which know a few works."""
+"""Web sites made up for the tests, on this computer: small pages, and stand-ins of Crossref, doi.org, Europe PMC, arXiv,
+OpenAlex and Open Library, which know a few works."""
 
 from __future__ import annotations
 
 import gzip
 import json
+import re
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from sayswhere import reader
 from sayswhere.fetch import Web
 from sayswhere.window import Server
 from sayswhere.works import Works
 
 CONTACT = "tests@example.org"
+reader.ARXIV = "http://127.0.0.1:9"  # nothing listens there: no test reads at arXiv itself
 HTML = {"Content-Type": "text/html; charset=utf-8"}
 FILLER = "<p>" + "The Sun is the star at the centre of the Solar System. " * 12 + "</p>"
 
@@ -85,6 +88,10 @@ OPENALEX = {  # works that Crossref does not have
             "authorships": [{"author": {"display_name": "Maria Bridge"}}], "primary_location": {"landing_page_url": "https://library.example.org/rivers"}},
     "W78": {"id": "https://openalex.org/W78", "doi": "https://doi.org/10.5281/zenodo.77", "ids": {}, "title": "Counts of the rivers of the north", "publication_year": 2021,
             "authorships": [{"author": {"display_name": "Olga River"}}], "primary_location": {"landing_page_url": "https://zenodo.org/records/77"}}}
+PREPRINTS = {  # papers that only arXiv has: a number -> the title, the authors, the year
+    "2201.00077": ("Paper boats that cross a lake by themselves", ["Mira Lindqvist", "Yuki Brandt", "Otto Fernsby", "Pilar Quist", "Ravi Ostrom"], 2022),
+    "1912.00055": ("Counting the sleeping birds of a city with a microphone", ["Anton Berg", "Wei Zhou"], 2019)}
+BOOKS = [{"key": "/works/OL5W", "title": "The gardener's almanac of moss", "author_name": ["Hilda Fernsby"], "first_publish_year": 1961}]
 JATS = """<?xml version="1.0"?><article><front><journal-meta><journal-title>A journal</journal-title></journal-meta><article-meta><title-group>
 <article-title>Aspirin and stroke: a trial</article-title></title-group><abstract><p>We tested aspirin in 1,200 adults.</p></abstract></article-meta></front>
 <body><sec><title>Results</title><p>Daily aspirin lowered the risk of stroke by a fifth over five years <xref ref-type="bibr" rid="b1">1</xref>. Bleeding was
@@ -103,8 +110,18 @@ ATOM = """<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2
 <summary>  We introduce scientific claim verification, a new task. Models trained on Wikipedia do worse on scientific claims.</summary></entry></feed>"""
 
 
+ATOM_FEED = '<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom">{}</feed>'
+ATOM_ENTRY = "<entry><id>http://arxiv.org/abs/{}v1</id><title>{}</title><published>{}-01-03T00:00:00Z</published>{}<summary>We made them and we watched them.</summary></entry>"
+
+
+def at_datacite(number: str) -> dict:
+    title, signed, year = PREPRINTS[number]
+    return {"id": f"10.48550/arxiv.{number}", "attributes": {"doi": f"10.48550/arxiv.{number}", "titles": [{"title": title}], "publicationYear": year, "creators": [{"name": f"{one.split()[-1]}, {one.split()[0]}", "givenName": one.split()[0], "familyName": one.split()[-1]} for one in signed],
+                                                               "descriptions": [{"descriptionType": "Other", "description": "5 pages"}, {"descriptionType": "Abstract", "description": "We made them and we watched them."}]}}
+
+
 class Services(Site):
-    """Crossref, doi.org, Europe PMC, arXiv and OpenAlex on one port, each under its own path; `more` works by their DOI, and
+    """Crossref, doi.org, Europe PMC, PubMed Central, arXiv, DataCite, OpenAlex and Open Library on one port, each under its own path; `more` works by their DOI, and
     `full`: a DOI -> the paper in JATS, which Europe PMC then has. `kept`: a DOI -> the paper in TEI, which OpenAlex then keeps,
     and `licence`, under which. `failing`: the beginning of a path -> the statuses, each of
     an answer that is none, which the next requests there get."""
@@ -112,6 +129,7 @@ class Services(Site):
     def __init__(self, open_page: str = "", more: dict | None = None, full: dict | None = None):
         self.failing: dict[str, list[int]] = {}
         self.kept: dict[str, str] = {}
+        self.medline: list[dict] = []  # what only Europe PMC has, as it gives it
         self.licence = ""
         self.open_page, self.known, self.full = open_page, {**CROSSREF, **(more or {})}, {"10.1000/good": JATS, **(full or {})}
         super().__init__({}, self.reply)
@@ -121,12 +139,12 @@ class Services(Site):
         out = []
         for path in self.paths():
             parts = urlsplit(path)
-            out.append(" ".join([unquote(parts.path).split("/", 2)[-1], *(v[0] for k, v in parse_qs(parts.query).items() if k not in ("select", "rows", "mailto", "email", "resultType", "format", "pageSize"))]))
+            out.append(" ".join([unquote(parts.path).split("/", 2)[-1], *(v[0] for k, v in parse_qs(parts.query).items() if k not in ("select", "rows", "mailto", "email", "resultType", "format", "pageSize", "max_results", "limit", "fields"))]))
         return out
 
     def works(self, **more) -> Works:
         """The program's own client, asking these stand-ins, without pauses."""
-        base = {name: f"{self.base}/{name}" for name in ("crossref", "europepmc", "arxiv", "openalex", "handles", "content")}
+        base = {name: f"{self.base}/{name}" for name in ("crossref", "europepmc", "ncbi", "arxiv", "datacite", "openalex", "handles", "content", "openlibrary")}
         return Works(CONTACT, **{"pause": 0.0, "proxies": {}, **base, **more})
 
     def reply(self, path: str, query: dict) -> tuple:
@@ -141,7 +159,7 @@ class Services(Site):
     def found(self, path: str, query: dict):
         if path == "/crossref/works":
             asked = set(query["query.bibliographic"].lower().replace(".", " ").replace(",", " ").split())
-            score = lambda doi: len(asked & set(" ".join([*self.known[doi]["title"], self.known[doi]["author"][0]["family"], self.known[doi]["volume"]]).lower().split()))  # noqa: E731
+            score = lambda doi: len(asked & set(" ".join([*self.known[doi]["title"], *(one["family"] for one in self.known[doi]["author"][:1]), self.known[doi]["volume"]]).lower().split()))  # noqa: E731
             return {"message": {"items": [{"DOI": doi.upper(), **self.known[doi]} for doi in sorted(self.known, key=lambda d: -score(d))[:5]]}}
         if path.startswith("/crossref/works/"):
             doi = path[len("/crossref/works/"):]
@@ -150,14 +168,34 @@ class Services(Site):
             return {"responseCode": 1} if path.startswith("/handles/10.5281/zenodo.") else None
         if path == "/europepmc/search":
             asked = query["query"]
+            if phrases := re.findall(r'TITLE:"([^"]+)"', asked):  # the newest first
+                return {"resultList": {"result": sorted((one for one in self.medline if any(phrase.lower() in one["title"].lower() for phrase in phrases)), key=lambda one: one["pubYear"], reverse=True)[:5]}}
             n, doi = next(((n, doi) for n, doi in enumerate(self.known) if f'"{doi}"' in asked or f"PMC{n + 1}11" in asked or asked.startswith(f"EXT_ID:{n + 1}0000 ")), (0, ""))
             one = {"id": f"{n + 1}0000", "pmid": f"{n + 1}0000", "doi": doi, "title": self.known[doi]["title"][0], "authorString": self.known[doi]["author"][0]["family"] + " J.",
                    "pubYear": str(self.known[doi]["issued"]["date-parts"][0][0]), **({"pmcid": f"PMC{n + 1}11", "isOpenAccess": "Y"} if doi in self.full else {})} if doi else None
             return {"resultList": {"result": [one] if one else []}}
-        if path.startswith("/europepmc/PMC"):
-            return self.full[list(self.known)[int(path.split("/")[2][3:-2]) - 1]].encode()
+        if path.startswith("/europepmc/PMC") or path == "/ncbi/efetch.fcgi" and query["db"] == "pmc":  # the same file, and another element around it
+            file = self.full[list(self.known)[int((query.get("id") or path.split("/")[2][3:])[:-2]) - 1]]
+            return (file if path != "/ncbi/efetch.fcgi" else f"<pmc-articleset>{file.partition('?>')[2] or file}</pmc-articleset>").encode()
         if path == "/arxiv":
-            return ATOM.encode() if query.get("id_list") in ("2104.12345", "1706.03762") else b"<feed/>"
+            if query.get("id_list") in ("2104.12345", "1706.03762"):
+                return ATOM.encode()
+            plain, said = lambda text: " ".join(re.findall(r"\w+", text.lower())), query.get("search_query", "")  # noqa: E731
+            phrases, people, single = [plain(one) for one in re.findall(r'ti:"([^"]+)"', said)], set(re.findall(r'au:"([^"]+)"', said)), re.findall(r"ti:(\w+)", said)
+            has = lambda number, title, signed: number == query.get("id_list") or any(one in plain(title) for one in phrases) or people and any(one in plain(title) for one in single) \
+                and sum(one in plain(" ".join(signed)) for one in people) >= min(2, len(people))  # noqa: E731
+            return ATOM_FEED.format("".join(ATOM_ENTRY.format(number, title, year, "".join(f"<author><name>{name}</name></author>" for name in signed)) for number, (title, signed, year) in PREPRINTS.items()
+                                            if has(number, title, signed))).encode()
+        if path == "/datacite/dois":
+            if query.get("sort") != "relevance":  # the newest come first, not the likest
+                return {"data": [at_datacite("1912.00055")]}
+            plain, said = lambda text: " ".join(re.findall(r"\w+", text.lower())), query["query"]  # noqa: E731
+            phrases, people = [plain(one) for one in re.findall(r'titles\.title:"([^"]+)"', said)], set(re.findall(r"creators\.name:\(([^)]+)\)", said))
+            return {"data": [at_datacite(number) for number, (title, signed, _) in PREPRINTS.items() if any(one in plain(title) for one in phrases) or len(people) > 1 and sum(one in plain(" ".join(signed)) for one in people) > 1]}
+        if path.startswith("/datacite/dois/10.48550/arXiv."):
+            return {"data": at_datacite(number)} if (number := path[len("/datacite/dois/10.48550/arXiv."):]) in PREPRINTS else None
+        if path == "/openlibrary/search.json":
+            return {"docs": [book for book in BOOKS if query["title"].lower() in book["title"].lower().replace("'", " ") and query.get("author", "").lower() in book["author_name"][0].lower()]}
         if path == "/openalex/works":
             asked = query["search.title"].split()
             return {"results": [work for work in OPENALEX.values() if all(word in work["title"].lower().split() for word in asked)]}

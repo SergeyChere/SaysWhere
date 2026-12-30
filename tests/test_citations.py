@@ -164,6 +164,18 @@ class NumberTests(unittest.TestCase):
         self.assertEqual(names("It holds [Smi20]. So it is [Smi20, LR+19a, p. 5]. Others [Doe et al., 2001] agree. Lost [Abc21]." + listed),
                          ["Smith", "Smith", "Lee", "Doe", "unknown: "])
 
+    def test_labels_behind_a_bullet(self):
+        """An entry may be a point of a list as well, and give no year. In a PDF a line of it may begin like a numbered entry."""
+        entries = ["[Roe 2001] A. Roe. Title one of a work. J Test 1, 1-9, 2001.", "[Tarn] E. Tarn. Counting things. Source code, github.com/x/y", "[LIST A17] Number of ways. The Long List of Numbers. list.example/A17"]
+        for mark in ("\u2022 ", "* ", "\u2013 ", "- ", ""):
+            text = "It holds [Roe 2001]. A program does it [Tarn]. The numbers are known [LIST A17].\n\nReferences\n\n" + "\n".join(mark + entry for entry in entries)
+            _, parsed = read(text)
+            self.assertEqual([(one["label"], one["text"]) for one in parsed["sources"]], [tuple(entry[1:].split("] ", 1)) for entry in entries], mark)
+            self.assertEqual([cite["found"] for cite in parsed["cites"]], [[0], [1], [2]], mark)
+        listed = ["\u2022 [Roe 2001] A. Roe, B. Tarn. Counting things in many ways, No.", ">27. Journal of Things 12(3), 2001.", "\u2022 [Tarn] E. Tarn. Counting things. Source code, github.com/x/y", "\u2022 [Berg 1997] M. Berg. Ways to count. Technical Report 433, 1997."]
+        _, parsed = read("", "a.pdf", make_pdf([[*column(["It holds [Roe 2001] for f(27) as well [Tarn]. So does [Berg 1997]."], 72, 720), *column(["References"], 72, 690, 12), *column(listed, 72, 670)]]))
+        self.assertEqual(([one["label"] for one in parsed["sources"]], [cite["found"] for cite in parsed["cites"]]), (["Roe 2001", "Tarn", "Berg 1997"], [[0], [1], [2]]))
+
     def test_words_beside_the_numbers(self):
         """What a source is cited for, "[1, Theorem 2.1]", is no source; words that lead to more of them hide none; and where
         SaysWhere does not know the words, it asks."""
@@ -386,6 +398,15 @@ class HereTests(unittest.TestCase):
                       "Hen, L., & Fox, J. A. (2023). Coordinates of a farmyard with lattices. In E. W. Goose & J. Owl (Eds.), 39th Symposium on Farms (FaCG 2023) (Vol. 258, pp. 57:1\u201357:20).",
                       "\u0421\u043e\u0432\u0430 \u0418. \u0418. \u041a\u0430\u043a \u043d\u0435 \u043d\u0430\u0434\u043e \u0441\u0447\u0438\u0442\u0430\u0442\u044c \u044f\u0439\u0446\u0430. \u0424\u0435\u0440\u043c\u0430. 2015. \u0422. 5, \u2116 2. \u0421. 3\u20139."):
             self.assertTrue(citations.is_reference(entry), entry)
+        for entry in ("Olaf Goose, Andy Hen, Susanne Fox, and Kai Mole. Building a list of the arguments of hens. In Proceedings of the Eleventh Conference on Farms (FARM 2018), Oslo, Norway, May 2018.",
+                      "Olaf Goose and Andy Hen. Clucking is not explanation. In Proceedings of the 2019 Conference of the Society of Barns, 2019.", "Olaf Goose, Andy Hen, and Kai Mole. HenNet: Counting eggs with a net. Available at Barn 48.",
+                      "O. Goose, A. Hen, K. Mole. Counting the 24 hens on a cluster of farms. Technical Report FARM-IS-2004-6, University of Farms.", "Olaf Goose. This hen is the best, and she's not happy about it, 2022. URL",
+                      "Olaf H Goose. On trying to count hens in the barns in which they live. In Farms From the Outside, pages 159\u2013177. Barnhouse, 2013."):  # signed with the whole names
+            self.assertTrue(citations.is_reference(entry), entry)
+        for prose in ("Henhouse (Hen et al. 2016) is a package for building barns without wood, nails or paint. As barns grow, so do they.", "In Hen et al. (2020), we have shown that this was so, and that it is not so in 12 of the barns that we have seen.",
+                      "I thank Olaf H. Goose, Andy M. Hen, and Susanne T. Fox for their input on the decisions that were made in 2018.", "Olaf Goose gratefully acknowledges the support of the Farm Foundation, which has paid for this work since 2018.",
+                      "Olaf Goose, Andy Hen, and Kai Mole. The authors have no conflict of interest that they know of."):
+            self.assertFalse(citations.is_reference(prose), prose)
         for prose in ("We thank the farmers, who were asked in 2019, and it is not clear that they had been told of this.", "The hens were kept in the dark for 12 days, and this was not known to the staff until 2018.",
                       "J. Owl was supported by the grant 12(3) of 2019, which had no part in this work; A. Hen was not paid, and they have both seen the text.",
                       "Owl J. and Hen K. were the first who saw in 2018 that this may be so, and we have shown here that it is.",

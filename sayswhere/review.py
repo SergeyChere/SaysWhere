@@ -49,7 +49,7 @@ PACE = 600  # seconds of work that the counter looks back
 # texts and by the whole; for an abstract, nine tenths by the beginnings. corpus.py measures how often that is right.
 APART, FEW, BEGINNING = (2 / 3, 0.9), 10, 2000  # fewer sources than ten tell nothing
 SAME = 0.75  # how alike two readings of one phrase are at least, or of one entry (difflib): less may be another phrase
-TOLD = ("state", "outcome", "note", "query", "title", "notices", "part", "where", "without", "pdf", "file", "doubt", "sha256")  # of a source
+TOLD = ("state", "outcome", "note", "query", "title", "notices", "part", "where", "without", "barred", "pdf", "file", "doubt", "sha256")  # of a source
 LABEL = re.compile(r"^\[[^\]\n]{2,80}\]\s+(?=\S)")  # of an entry, "[Roe 2001] ", which an older SaysWhere left in the entry's text
 # PubMed Central checks the browser in each new tab, loads the page once more, and the words by which the browser finds a place are
 # lost. These publishers' pages keep them (tried by hand on 29 December 2026): PLOS, Frontiers, The BMJ, eLife and Wiley. MDPI's
@@ -366,8 +366,8 @@ class Document:
         sources = {}
         for key in self.sources:
             item, entry = self.item(key), self.entry(key)
-            sources[key] = {"state": item["state"], "outcome": item.get("outcome", ""), "part": item.get("part", ""), "wrong": wrong_with(item, entry), "slips": slips(item, entry), "unfound": unfound(item, entry), "near": near(item), "called": self.called(key),
-                            "unreached": unanswered(item), "query": item.get("query", "")}
+            sources[key] = {"state": item["state"], **{name: item.get(name, "") for name in ("outcome", "part", "query")}, "called": self.called(key),
+                            "wrong": wrong_with(item, entry), "slips": slips(item, entry), "unfound": unfound(item, entry), "near": near(item), "unreached": unanswered(item)}
         entries = [sources[key]["state"] for key in dict.fromkeys(self.entries)]
         texts = Counter(sources[key]["part"] or "no text" for key in dict.fromkeys(self.entries) if sources[key]["state"] == "done")
         run = self.measured()
@@ -402,8 +402,10 @@ class Document:
             link = f"/api/documents/{self.id}/files/{key}/{quote(self.given[key]['file'], safe='')}"
         if self._alone(check):
             return {**out, "link": link, "state": item["state"], "alone": True}
-        out.update({k: item[k] for k in TOLD if k in item}, link=link, unreached=unanswered(item), called=self.called(key), wrong=wrong_with(item, self.entry(key)), slips=slips(item, self.entry(key)), unfound=unfound(item, self.entry(key)),
-                   near={"take": item["near"]["take"], "link": link_of(identifiers(item["near"]["take"])), "says": near(item)} if near(item) else None, words=title_in(self.entry(key)) if item.get("outcome") == "not-found" else "")
+        entry = self.entry(key)
+        out.update({k: item[k] for k in TOLD if k in item}, link=link, called=self.called(key), unreached=unanswered(item),
+                   wrong=wrong_with(item, entry), slips=slips(item, entry), unfound=unfound(item, entry), words=title_in(entry) if item.get("outcome") == "not-found" else "",
+                   near={"take": item["near"]["take"], "link": link_of(identifiers(item["near"]["take"])), "says": near(item)} if near(item) else None)
         if item.get("sentences") and not self.mute[i]:
             page = next((one["page"] for one in self.checks(i) if one["source"] == key), "")
             on = pages_named(item.get("numbers") or [], page)
