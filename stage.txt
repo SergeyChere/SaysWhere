@@ -1,0 +1,1 @@
+all: 1198 of 1198 after 40.0 min
