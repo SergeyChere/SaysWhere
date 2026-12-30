@@ -280,7 +280,7 @@ def nearness(work: dict, entry: str) -> float:
     share, known = 1.0 if whole(work["title"], entry) or misspelt else closest(work["title"], entry)[0], same_hands(told)
     least = 0.85 if not known else 0.4 if told["met"] > 1 and work.get("kind") == "preprint" else 0.6
     common = sum(len(w) > 3 for w in words(work["title"]) if misspelt or w in words(title_in(entry) or entry))
-    enough = common >= (2 if share >= SAME and known and (told["met"] > 1 or misspelt and told["met"] == len(work["people"])) else 4)
+    enough = common >= (2 if known and (share >= SAME and (told["met"] > 1 or misspelt and told["met"] == len(work["people"])) or told["met"] == told["of"] > 2) else 4)
     return share + 0.3 * known if share >= least and enough and (known or told.get("of") or misspelt and not work["people"]) else 0.0
 
 

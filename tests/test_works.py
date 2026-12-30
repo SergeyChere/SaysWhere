@@ -15,7 +15,7 @@ from sayswhere.paper import paper_text
 from sayswhere.reader import cut
 from sayswhere.sentences import GAP, REF
 from sayswhere.works import Service, Works, identifiers, in_words, link_of, mended, phrases, sent, without_tags
-from tests.sites import CONTACT, JATS, TEI, Services, record
+from tests.sites import CONTACT, JATS, PREPRINTS, TEI, Services, record
 
 
 class TextTests(unittest.TestCase):
@@ -483,6 +483,14 @@ class WorksTests(unittest.TestCase):
         for title, page, doi in (("L\u221e approximation by paper boats", "161-183", "10.1000/first"), ("L2 approximation by paper boats", "184-209", "10.1000/second")):
             work = self.resolved(f"P. Quist, \u201c{title},\u201d J. Ponds, vol. 6, no. 2, pp. {page}, 1969.")
             self.assertEqual((work["ids"].get("doi"), differs(work["differs"])), (doi, False), title)
+
+    def test_a_short_title_that_was_changed(self):
+        """All who are named have signed a preprint with a title of three words, of which the reference has two: it is told, and not taken."""
+        self.services.known.clear()
+        with mock.patch.dict(PREPRINTS, {"1406.00066": ("Generative floating networks", ["Mira Lindqvist", "Yuki Brandt", "Otto Fernsby"], 2014)}):
+            work = self.resolved("Mira Lindqvist, Yuki Brandt, and Otto Fernsby. Generative floating nets. In Advances in ponds, 2014.")
+            self.assertEqual((work["found"], work["near"]["title"]), (False, "Generative floating networks"))
+            self.assertIsNone(self.resolved("Mira Lindqvist, Yuki Brandt, and Pilar Quist. Generative floating nets. In Advances in ponds, 2014.").get("near"))
 
     def test_a_short_title_at_its_place(self):
         """A paper with a title of two words is known by its journal, its volume and its page. That title stands in the reference, so the
