@@ -198,6 +198,13 @@ class WorksTests(unittest.TestCase):
         self.assertEqual(self.resolved(right.replace("2023", "2027"))["found"], True)  # a preprint is printed up to five years later
         self.assertEqual(self.resolved(right.replace("2023", "2029"))["found"], False)
 
+    def test_a_number_of_arxiv_is_no_year(self):
+        """"arXiv:1912.00055" is of 2019. A reference that gives the people and the number alone was said to lead to another work."""
+        for entry in ("A. Berg and W. Zhou, [arXiv:1912.00055 [cs.SD]].", "Berg A, Zhou W. arXiv:1912.00055."):
+            work = self.works.known(identifiers(entry), entry)
+            self.assertEqual((work["title"], work["other"]), ("Counting the sleeping birds of a city with a microphone", False), entry)
+        self.assertTrue(self.works.known({"arxiv": "1912.00055"}, "P. Quist and O. Fernsby, [arXiv:1912.00055 [cs.SD]].")["other"])
+
     def test_when_arxiv_does_not_answer(self):
         """DataCite keeps the DOIs of all its papers, and is asked in its place: for a title, for people, for a number. What it does not
         have says nothing, and where it does not answer either, the reference is not fully checked."""

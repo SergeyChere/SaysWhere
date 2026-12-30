@@ -17,7 +17,7 @@ from __future__ import annotations
 import difflib
 import re
 
-from .entries import NUMBERS, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, is_paper, journal_in, person, place_in, spelt_out, title_at, title_in, whole
+from .entries import NUMBERS, PRINTED, SHORT, WORD, Person, authors_of, is_group, is_journal, is_paper, journal_in, person, place_in, spelt_out, title_at, title_in, whole, years_in
 from .sentences import plainly
 
 BEFORE = re.compile(r"[.?!;:,)\d\u201c\u201d\"\u00ab\u00bb]")  # what stands between two words of a reference where a title begins,
@@ -315,7 +315,7 @@ def same_year(work: dict, entry: str) -> bool:
     """Whether a reference may give the year of a work, give or take one: a preprint is printed up to five years later, and a book
     anew at any time; a year before that of arXiv, which knows the day, is that of the conference or the journal which the
     reference names, or the paper has one of the first numbers of January. True where either has none."""
-    years = [int(year) for year in re.findall(r"(?<![\d./])(?:1[4-9]|20)\d\d(?!\d)", entry)]
+    years = years_in(entry)
     if not work.get("year") or not years:
         return True
     last = {"preprint": work["year"] + 5, "book": 2100}.get(work.get("kind", ""), work["year"] + 1)

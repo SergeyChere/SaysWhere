@@ -374,11 +374,16 @@ UNNUMBERED = re.compile(r"\bCEUR\b|\bLaw (?:Rev|J|Q)(?:iew|ournal|uarterly)?\b|\
 OF_LATE = 2010, 2015  # papers of small journals were seldom registered before the first year, those of such conferences before the second
 
 
+def years_in(text: str) -> list[int]:
+    """The years that stand in a text, and may be pages; the beginning of a number of arXiv, "2008.02187", is none."""
+    return [int(year) for year in re.findall(r"(?<![\d./])(?:1[4-9]|20)\d\d(?!\d|\.\d{4})", text)]
+
+
 def year_in(entry: str) -> int:
     """The year of a reference that has a title and gives one year, neither in the title nor as a page; else 0."""
     at = title_at(entry)
     said = re.sub(r"\w?\d+\s*[-\u2010-\u2014]+\s*\w?\d+", " ", entry[:at[0]] + " " + entry[at[1]:]) if at else ""
-    years = {int(year) for year in re.findall(r"(?<![\w./-])(?:19|20)\d\d(?!\w)", said)}
+    years = {int(year) for year in re.findall(r"(?<![\w./-])(?:19|20)\d\d(?!\w|\.\d{4})", said)}
     return years.pop() if len(years) == 1 else 0
 
 
@@ -449,7 +454,7 @@ def never_listed(entry: str) -> bool:
 
 def seldom_listed(entry: str) -> bool:
     """Whether a paper is of a time, or of a place and a time, whose papers Crossref and arXiv often do not have; OpenAlex has them."""
-    years = [int(year) for year in re.findall(r"(?<![\d./])(?:1[5-9]|20)\d\d(?!\d)", entry)]
+    years = years_in(entry)
     return bool(UNNUMBERED.search(entry)) or bool(years) and max(years) < OF_LATE[bool(NO_DOI.search(entry))] and not re.search(r"\bIEEE\b|\bACM\b|\bSpringer\b|\bLecture Notes\b", entry)
 
 
