@@ -533,6 +533,15 @@ class Works:
         after another until one has it, and has it signed as the reference has it. What comes near and is not it is told ("near"); and
         of an old paper that nobody has, or one that does not say so clearly that it is one, who has the others of its "journal"."""
         title, best, near, asked = entry if titled else title_in(entry), None, [], []
+
+        def weigh(one: dict, at: str) -> None:
+            """Whether a record is the work, and the best of those that are, or only near it."""
+            nonlocal best
+            if is_it(one, entry, titled):
+                best = min(filter(None, (best, {**one, "by": "title"})), key=lambda one: (heavy(one["differs"]), differs(one["differs"])))
+            elif not titled:
+                near.append((nearness(one, entry), -len(near), {**one, "at": at}))
+
         for name, service, ask in (("Crossref", self.searches, lambda: self.has_crossref(entry)), ("arXiv", self.at_arxiv, lambda: self.has_arxiv(title)),
                                    ("OpenAlex", self.at_openalex, lambda: self.has_openalex(title)), ("Europe PMC", self.at_europepmc, lambda: self.has_pmc(title)),
                                    ("Open Library", self.at_openlibrary, lambda: self.has_openlibrary(title, "" if titled else signer(entry, title)))):
@@ -550,18 +559,15 @@ class Works:
             asked.append(name)
             for one in records:
                 one["differs"] = {} if titled else compare(one, entry)
-                if is_it(one, entry, titled):
-                    best = min(filter(None, (best, {**one, "by": "title"})), key=lambda one: (heavy(one["differs"]), differs(one["differs"])))
-                elif not titled:
-                    near.append((nearness(one, entry), -len(near), {**one, "at": name}))
+                weigh(one, name)
             if name == "Crossref" and not best and not titled:
                 best = next(({**one, "by": "place"} for one in records if same_people(one, entry) and same_place(one, entry)), None)
             if best and not heavy(best["differs"]):
                 break
         if not best and not titled and not (near and max(near)[0]) and (people := families(entry, title)) and "arXiv" in asked:
-            for one in self.has_arxiv_of(people, title):  # another title of the same people
+            for one in self.has_arxiv_of(people, title):  # another title of the same people, or this one, which the search has cut in another way: "133-Billion"
                 one["differs"] = compare(one, entry)
-                near.append((nearness(one, entry), -len(near), {**one, "at": "arXiv"}))
+                weigh(one, "arXiv")
         if best:
             work["ids"].update({kind: number for kind, number in best["ids"].items() if number})
             work.update({key: best[key] for key in ("title", "author", "people", "year", "by", "differs", "abstract", "openalex") if key in best}, link=link_of(work["ids"]) or best.get("link", ""))

@@ -222,6 +222,12 @@ class WorksTests(unittest.TestCase):
         near = self.resolved("Lindqvist M, Brandt Y. The role of glass boats in the life of ponds. J Ponds 2012;31:184-95.")  # no whole title, and a word of its first half is wrong
         self.assertEqual((near["found"], near.get("near")), (False, None))
 
+    def test_a_paper_that_only_its_people_find(self):
+        """No phrase of its title is found, for a word is cut there in another way; that the same people have signed it does find it, and
+        then it is the work itself, not one that is like it."""
+        work = self.resolved("Mira Lindqvist, Yuki Brandt, Otto Fernsby, Pilar Quist, and Ravi Ostrom. Paperboats that cross a lake by them-selves. 2022.")
+        self.assertEqual((work["found"], work["ids"], work.get("near"), differs(work["differs"])), (True, {"arxiv": "2201.00077"}, None, False))
+
     def test_a_paper_that_was_renamed(self):
         """Its title has hardly a word of the old one in its place, so no phrase finds it: the people who signed it do, two of them at
         least, or the only one with both his names. Nobody is asked for whom a reference does not name."""
