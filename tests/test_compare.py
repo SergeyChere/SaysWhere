@@ -44,6 +44,9 @@ class CompareTests(unittest.TestCase):
         for people in ("Pilar Quist, Otto Fernsby, and Mira Lindqvist.", "P. Quist, O. Fernsby Xu, and M. Lindqvist.", "Quist Brandt P, Xu O, Lindqvist M."):
             self.assertFalse(differs(self.told(people, work=work)), people)
         self.assertEqual(self.told("Y. Quist, O. Fernsby, and M. Lindqvist.", work=work)["names"], ["Y. Quist"])
+        work = {**BOATS, "people": ["Lindqvist, Mira", "Pilar, Quist J."]}  # and here the first name stands for the family
+        self.assertFalse(differs(self.told("M. Lindqvist and P. Quist.", work=work)))
+        self.assertTrue(heavy(self.told("M. Lindqvist and O. Quist.", work=work)) or self.told("M. Lindqvist and O. Quist.", work=work)["names"])
 
     def test_the_author_in_the_title(self):
         """An old book has him there: "Memoir on boats, by M. Roe"; the record may name him nowhere else."""
