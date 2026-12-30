@@ -87,6 +87,12 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(self.told("Zhou W, Berg H, Xu L.", birds), {})  # another work of other people: nothing to compare
         self.assertEqual(self.told(who, birds)["title"], [[SAID, birds]])  # and another one of the same
 
+    def test_letters_of_formulas(self):
+        """A record may have the K of a formula, U+1D43E, where the reference has a plain one."""
+        for title in ("Milnor \U0001d43e-boats of the ponds", "Milnor K-boats of the ponds", "MILNOR K-BOATS OF THE PONDS"):
+            self.assertFalse(differs(self.told("Lindqvist M, Brandt Y, et al.", "Milnor K-boats of the ponds", work={**BOATS, "title": title})), title)
+        self.assertFalse(differs(self.told("Lindqvist M, Brandt Y, et al.", "Boats over C((t)) and ponds", work={**BOATS, "title": "Boats over \u2102((t)) and ponds"})))
+
     def test_letters_that_are_otherwise(self):
         """How many of them, counted as in the books, a row of the table after another."""
         drawn = random.Random(7)

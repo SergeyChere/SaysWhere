@@ -213,7 +213,7 @@ def spread(text: str) -> tuple[str, list[int]]:
     """The letters and digits of a text, plainly and in a row, and where each of them stands in it."""
     out, places = [], []
     for i, character in enumerate(text):
-        for c in unicodedata.normalize("NFKD", character.lower()):
+        for c in unicodedata.normalize("NFKD", character).lower():
             if c.isalnum():
                 out.append(c)
                 places.append(i)

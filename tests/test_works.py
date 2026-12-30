@@ -14,7 +14,7 @@ from sayswhere.compare import differs, heavy
 from sayswhere.paper import paper_text
 from sayswhere.reader import cut
 from sayswhere.sentences import GAP, REF
-from sayswhere.works import Service, Works, identifiers, link_of, mended, phrases, sent, without_tags
+from sayswhere.works import Service, Works, identifiers, in_words, link_of, mended, phrases, sent, without_tags
 from tests.sites import CONTACT, JATS, TEI, Services, record
 
 
@@ -108,6 +108,14 @@ class TextTests(unittest.TestCase):
         self.assertEqual(paper_text(TEI.encode()), ("A study whose open copy is a file", said))
         older = re.sub(r"</?\w+", lambda m: m.group().lower(), TEI.split("?>", 1)[1])
         self.assertEqual(paper_text(f"<html><body>{older}</body></html>".encode())[1], said)
+
+
+    def test_the_title_of_a_record(self):
+        """What is left in it of HTML and of LaTeX says nothing: "its title has \u201cmathcal\u201d as well"."""
+        for given, title in (("&lt;title&gt;Boats of paper&lt;/title&gt;", "Boats of paper"), ("Boats &amp;amp; Ponds", "Boats & Ponds"), ("The boats of<i>E. coli</i>in ponds", "The boats of E. coli in ponds"),
+                             ("Boats of n&lt;sup&gt;&amp;#x00BD;&lt;/sup&gt; metres", "Boats of n\u00bd metres"), ("Boats on H<sub>2</sub>O<sup>1</sup>", "Boats on H2O1"), ("An $\\mathcal{O}$-boat of $\\sqrt{n}$ metres", "An O -boat of n metres"),
+                             ("de Rham-&thinspace;Witt", "de Rham- Witt"), ("Boats with p < 0.05 and n > 7", "Boats with p < 0.05 and n > 7"), ("TNF-$\\alpha$ boats", "TNF- \\alpha boats")):
+            self.assertEqual(in_words(given), title, given)
 
 
 class WorksTests(unittest.TestCase):

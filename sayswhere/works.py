@@ -57,6 +57,7 @@ MAX_ANSWER = 20_000_000  # bytes of one answer of a service
 WORD = re.compile(r"\w+")
 PRINT = re.compile(r"\s*[\[(][^()\[\]]*\b(?:editions?|ed|vol(?:ume)?|abstract|reprint|paperback|hardcover|revised|translated)\b[^()\[\]]*[\])]\s*$|\s+/\s+[^/]{3,80}$", re.I)  # "(Revised 2nd Edition)", "(Student Abstract)", "Boats / by Ann Roe"
 PART = re.compile(r"^(?:chapter|section|part|kapitel|chapitre|\u0433\u043b\u0430\u0432\u0430)\s+[\dIVXLC]+\W+(?=\w)", re.I)  # "Chapter 7. Proof complexity", as Crossref has the titles of chapters
+LEFT_OVER = re.compile(r"\\(?:math(?:cal|bb|rm|bf|it|sf|frak|scr|tt)|text(?:it|bf|rm|sf|tt)?|emph|sqrt|frac|left|right|operatorname|overline|underline|bar|hat|tilde|wide(?:hat|tilde)|bf|it|rm)(?![a-zA-Z])|\\[,;:! ]|[${}]|&[a-zA-Z]{2,10};")  # of LaTeX, and names of HTML that nobody knows, "&thinspace;"
 INVITED = re.compile(r"^\W*invited (?:paper|talk)\W+(?=\w)", re.I)  # "Invited Paper: ", as Crossref has the titles of a conference
 ATOM = "{http://www.w3.org/2005/Atom}"
 GROUP = re.compile(r"\b(?:collaborat|consorti|investigators\b|group\b|team\b)", re.IGNORECASE)
@@ -148,6 +149,15 @@ def without_tags(text: str) -> str:
     return "\n\n".join(" ".join(html.unescape(part).split()) for part in re.sub(r"<[^>]+>", "", text).split("\n\n") if part.strip())
 
 
+def in_words(title: str) -> str:
+    """The title of a record without the marks of HTML, MathML or LaTeX that are left in it, also those that were escaped twice:
+    "&lt;title&gt;Ponds&lt;/title&gt;", "$\\mathcal{O}$-boats"."""
+    while (plain := html.unescape(title)) != title:
+        title = plain
+    title = re.sub(r"</?(?:\w+:)?su[bp]\b[^<>]*>", "", title)
+    return " ".join(LEFT_OVER.sub(" ", re.sub(r"</?[a-zA-Z][^<>]*>", " ", title)).split())
+
+
 # ---- is it the work that the reference describes ---------------------------------------------------------------------
 
 def about(item: dict) -> dict:
@@ -157,10 +167,10 @@ def about(item: dict) -> dict:
     year = (((item.get("issued") or {}).get("date-parts") or [[None]])[0] or [None])[0]
     names = [*(item.get("container-title") or []), *(item.get("short-container-title") or [])]
     page, kind = str(item.get("page") or item.get("article-number") or ""), str(item.get("type") or "")
-    title, more = (PRINT.sub("", html.unescape(re.sub(r"<[^>]+>", " ", " ".join(item.get(name) or [])))) for name in ("title", "subtitle"))
+    title, more = (PRINT.sub("", in_words(" ".join(item.get(name) or []))) for name in ("title", "subtitle"))
     title += f": {more}" if words(more) - words(title) else ""  # "BLEU", "a method for ..."
     title = INVITED.sub("", PART.sub("", title) if "chapter" in kind else title)
-    return {"title": " ".join(title.split()), "author": first, "second": second, "people": people, "year": year, "journal": html.unescape(" | ".join(names)),
+    return {"title": title, "author": first, "second": second, "people": people, "year": year, "journal": html.unescape(" | ".join(names)),
             "volume": str(item.get("volume") or ""), "page": re.split(r"[-\u2013,]", page)[0].strip(), "pages": page, "ids": {"doi": str(item.get("DOI") or "").lower()},
             "kind": "book" if "book" in kind and "chapter" not in kind or kind == "monograph" else "preprint" if kind == "posted-content" or "SSRN Electronic Journal" in names else "article" if kind == "journal-article" else ""}
 
@@ -170,14 +180,14 @@ def of_arxiv(entry) -> dict:
     text = lambda name: " ".join((entry.findtext(f"{ATOM}{name}") or "").split())  # noqa: E731
     people = [" ".join((one.findtext(f"{ATOM}name") or "").split()) for one in entry.iterfind(f"{ATOM}author")]
     number = re.sub(r"v\d+$", "", text("id").rsplit("/abs/", 1)[-1])
-    return {"title": text("title"), "author": people[0].split()[-1] if people and people[0] else "", "people": people, "year": int(text("published")[:4]) if text("published")[:4].isdecimal() else None,
+    return {"title": in_words(text("title")), "author": people[0].split()[-1] if people and people[0] else "", "people": people, "year": int(text("published")[:4]) if text("published")[:4].isdecimal() else None,
             "kind": "preprint", "ids": {"arxiv": number}, "abstract": text("summary")}
 
 
 def of_datacite(item: dict) -> dict:
     """What DataCite says of a paper of arXiv."""
     said = item.get("attributes") or {}
-    title = " ".join(str((said.get("titles") or [{}])[0].get("title") or "").split())
+    title = in_words(str((said.get("titles") or [{}])[0].get("title") or ""))
     abstract = next((" ".join(str(one.get("description") or "").split()) for one in said.get("descriptions") or [] if one.get("descriptionType") == "Abstract"), "")
     people = [f"{one['familyName']}, {one.get('givenName') or ''}".strip() if one.get("familyName") else str(one.get("name") or "") for one in said.get("creators") or []]
     return {"title": title, "author": people[0].split(",")[0] if people else "", "people": people, "year": int(said["publicationYear"]) if str(said.get("publicationYear") or "").isdecimal() else None,
@@ -190,7 +200,7 @@ def of_openalex(item: dict) -> dict:
     ids = {**identifiers(page), **identifiers(str((item.get("ids") or {}).get("pmid") or ""))}
     if not item.get("doi"):
         ids.pop("doi", None)
-    return {"title": str(item.get("title") or ""), "author": people[0].split()[-1] if people and people[0] else "", "people": people, "year": item.get("publication_year"),
+    return {"title": in_words(str(item.get("title") or "")), "author": people[0].split()[-1] if people and people[0] else "", "people": people, "year": item.get("publication_year"),
             "kind": {"book": "book", "preprint": "preprint"}.get(str(item.get("type") or ""), ""), "ids": {**ids, **identifiers(str(item.get("doi") or ""))},
             "openalex": str(item.get("id") or "").rsplit("/", 1)[-1], "link": page}
 
@@ -199,7 +209,7 @@ def of_pmc(item: dict) -> dict:
     """What Europe PMC says of a paper: it writes "Smith JA, Roe B."."""
     people = [re.sub(r"\s+([A-Z]{1,4})$", r", \1", one.strip()) for one in str(item.get("authorString") or "").rstrip(". ").split(",") if one.strip()]
     ids = {key: str(item[key]).lower() if key == "doi" else str(item[key]) for key in ("doi", "pmid", "pmcid") if item.get(key)}
-    return {"title": " ".join(html.unescape(re.sub(r"<[^>]+>", "", str(item.get("title") or ""))).split()), "author": people[0].split(",")[0] if people else "", "people": people,
+    return {"title": in_words(str(item.get("title") or "")), "author": people[0].split(",")[0] if people else "", "people": people,
             "year": int(item["pubYear"]) if str(item.get("pubYear") or "").isdecimal() else None, "kind": "preprint" if item.get("source") == "PPR" else "", "ids": ids,
             "journal": str(item.get("journalTitle") or ""), "volume": str(item.get("journalVolume") or ""), "pages": str(item.get("pageInfo") or "")}
 
