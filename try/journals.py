@@ -12,22 +12,32 @@ def get(self, url, accept="application/json", none=(404,)):
     status, body = real(self, url, accept, none)
     count = stats.setdefault(self.name, [0, 0]); count[bool(self.trouble)] += 1
     if not self.trouble:
-        if "/journals?" in url:  # what is asked of it
+        if "/journals?" in url or "/works?" in url and "crossref" in url:  # what is asked of it
             data = json.loads(body)
-            items = [{"title": one.get("title"), "breakdowns": {"dois-by-issued-year": (one.get("breakdowns") or {}).get("dois-by-issued-year")}} for one in (data.get("message") or {}).get("items") or []]
+            items = (data.get("message") or {}).get("items") or []
+            if "/journals?" in url:
+                items = [{"title": one.get("title"), "ISSN": one.get("ISSN"), "breakdowns": {"dois-by-issued-year": (one.get("breakdowns") or {}).get("dois-by-issued-year")}} for one in items]
+            for one in items:
+                for person in one.get("author") or []:
+                    for name in [name for name in person if name not in ("family", "given", "name")]:
+                        del person[name]
             body = json.dumps({"message": {"items": items}}, ensure_ascii=False).encode()
+        elif "europepmc" in url:
+            data = json.loads(body); said = (data.get("resultList") or {}).get("result") or []
+            keep = ("id", "source", "pmid", "pmcid", "doi", "title", "authorString", "journalVolume", "pageInfo", "pubYear")
+            body = json.dumps({"hitCount": data.get("hitCount"), "resultList": {"result": [{k: v for k, v in one.items() if k in keep} for one in said] if (data.get("hitCount") or 0) <= 1000 else []}}, ensure_ascii=False).encode()
         with lock:
             kept[hashlib.sha256(url.encode()).hexdigest()[:32]] = status, body.decode("utf-8", "replace")
     return status, body
 Service.get = get
 works = Works(CONTACT)
-works.searches, works.at_crossref = (Service("Crossref", CONTACT, 1.0, 1, timeout=90) for _ in range(2))
+works.searches, works.at_crossref = (Service("Crossref", CONTACT, 0.25, 1, timeout=120) for _ in range(2))
 works.at_europepmc = Service("Europe PMC", CONTACT, 0.5, 1, timeout=60)
 troubles = []
 wanted, missed = json.loads((Path(__file__).parent / "wanted.json").read_text()), []
 def ask(one):
     for _ in range(4):
-        said, silent = works.has_journal(one[0], one[1])
+        *_, silent = works.has_journal(one[0], one[1])
         if not silent:
             return
         troubles.append([one, silent, works.at_crossref.trouble, works.at_europepmc.trouble]); time.sleep(10); works.wake()
@@ -38,7 +48,7 @@ def save(done):
     with lzma.open(OUT / "answers.jsonl.xz", "wt", encoding="utf-8") as out:
         out.write("\n".join(lines) + "\n")
     (OUT / "stats.json").write_text(json.dumps({"stats": stats, "answers": len(lines), "of": len(wanted), "missed": missed, "troubles": troubles[-40:], "minutes": round((time.monotonic() - started) / 60, 1), "done": done}))
-    subprocess.run(["sh", "-c", f"cd {OUT} && rm -rf .git && git init -q && git add -A && git -c user.name=try -c user.email=noreply@github.com commit -qm 'What the services answered' && git push -q -f \"$PUSH\" HEAD:refs/bench/journals2"], check=False)
+    subprocess.run(["sh", "-c", f"cd {OUT} && rm -rf .git && git init -q && git add -A && git -c user.name=try -c user.email=noreply@github.com commit -qm 'What the services answered' && git push -q -f \"$PUSH\" HEAD:refs/bench/journals3"], check=False)
 with ThreadPoolExecutor(6) as pool:
     for n, _ in enumerate(pool.map(ask, wanted), 1):
         if n % 25 == 0:
