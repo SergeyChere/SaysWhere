@@ -50,7 +50,7 @@ BEHIND_DOI = re.compile(r"\?[a-z]\w*=.*$|(?<!;2-)#\w+$|/(?:abstract|summary|full
 PMID = re.compile(r"(?:\bPMID:?\s*|pubmed\.ncbi\.nlm\.nih\.gov/|ncbi\.nlm\.nih\.gov/pubmed/)(\d{4,9})\b", re.I)
 PMCID = re.compile(r"\bPMC\s?(\d{4,9})\b", re.I)
 # a line's end may leave a space inside a number
-ARXIV = re.compile(r"(?:\barXiv:\s*|arxiv\.org/\s?(?:abs|pdf|html)/\s?|10\.48550/arXiv\.\s?)(\d{4}\.\s?\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\s?\d{7})", re.I)
+ARXIV = re.compile(r"(?:\b(?:arXiv|CoRR)\b(?:\s+(?:preprint|e-?print))?\s*[:,]?\s*(?:abs/\s?)?|arxiv\.org/\s?(?:abs|pdf|html)/\s?|10\.48550/arXiv\.\s?)(\d{4}\.\s?\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\s?\d{7})", re.I)
 # what names a work and says nothing of it: an address, a number, and the day when somebody looked
 NAMES_ONLY = re.compile(r"https?://\S+|\b(?:doi:?\s*)?10\.\d{4,9}/\S+|\barXiv:\s*\S+|\bPMID:?\s*\d+|\bPMC\s?\d+|\b(?:available|accessed|retrieved|viewed|visited|online)\b[^.;()\[\]]*", re.I)
 RETRACTS = {"retraction", "withdrawal", "removal"}

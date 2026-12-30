@@ -37,6 +37,9 @@ class TextTests(unittest.TestCase):
             self.assertEqual(identifiers(said).get("doi"), doi, said)
 
     def test_numbers_that_a_line_has_cut(self):
+        for said in ("ArXiv, abs/2405.02345, 2024.", "CoRR, abs/2405.02345, 2024.", "CoRR abs/2405.02345 (2024)", "arXiv, 2405.02345, 2024.", "arXiv preprint 2405.02345, 2024.", "arXiv preprint arXiv:2405.02345, 2024."):
+            self.assertEqual(identifiers(f"Roe A. Sleep. {said}"), {"arxiv": "2405.02345"}, said)
+        self.assertEqual(identifiers("Roe A. Sleep. arXiv, 2024. J Ponds 2023.1234:5"), {})
         for entry, ids in (("Tarr R. A long walk. arXiv:math/ 0211159, 2002.", {"arxiv": "math/0211159"}), ("Roe A. Sleep. arXiv:2104. 12345 [cs]", {"arxiv": "2104.12345"}),
                            ("Roe A. Sleep. doi: 10.48550/arXiv. 2104. 12345 .", {"arxiv": "2104.12345"}), ("Roe A. Sleep. URL https://arxiv.org/ abs/2104.12345", {"arxiv": "2104.12345"}), ("doi:10.48550/arXiv", {})):
             self.assertEqual(identifiers(entry), ids)
