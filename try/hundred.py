@@ -19,6 +19,8 @@ kept.db.commit(); Service.get = kept.over(Service.get)
 reader, said, rows = Reader("", works=works), {}, []
 for paper, sources in json.loads(lzma.open(ROOT / "try" / "sources100.xz", "rt", encoding="utf-8").read()):
     rows += [(paper, n, source) for n, (_, source) in enumerate(sources)]
+from sayswhere.entries import title_in  # noqa: E402
+rows.sort(key=lambda row: bool(title_in(row[2]["text"])))
 
 def one(row):
     paper, n, source = row
@@ -46,6 +48,6 @@ for turn in range(3):
     with ThreadPoolExecutor(16) as pool:
         for row, what in pool.map(one, todo):
             said[row[:2]] = what
-            if time.monotonic() - last > 600:
+            if time.monotonic() - last > 240:
                 last = time.monotonic(); push(f"round {turn + 1}")
     push(f"round {turn + 1} done")

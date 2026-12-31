@@ -658,8 +658,8 @@ class Works:
             there = {} if best else another([one for one in records if title or stands_there(one, entry)], entry, is_unlike)
             silent = ["Crossref"] * bool(self.at_crossref.trouble or self.searches.trouble)
             name, year, volume, page = ("", 0, "", 0) if title or best or there or silent else place_alone(entry)
-            if name and page > 1:  # of the papers of that journal and year, those that are most like the place
-                _, records, silent = self.has_journal(name, year, f"{volume} {page}")
+            if name and page > 1:  # of the papers of that journal and year, those of the volume: Crossref finds no page by where it begins, "1073-89"
+                _, records, silent = self.has_journal(name, year, f"{volume} {page}", MOST)
                 best = in_that_place(records, entry, title)
                 there = {} if best else another([one for one in records if stands_there(one, entry)], entry, is_unlike)
             work.update({"missed": silent} if silent else {"there": there} if there else {})
@@ -834,10 +834,10 @@ class Works:
         records = [about(item) for item in (data.get("message") or {}).get("items") or [] if item.get("DOI") and item.get("type") not in NO_PAPER]
         return [one for one in records if not title or stands_there(one, entry)]
 
-    def has_journal(self, name: str, year: int, like: str = "") -> tuple[dict, list[dict], list[str]]:
+    def has_journal(self, name: str, year: int, like: str = "", rows: int = 100) -> tuple[dict, list[dict], list[str]]:
         """The journal that a reference names: how many papers of that year a service has, and whether it should have "all" of them; the
-        papers themselves, or of a very great number those most `like` the reference; and which service did not answer. Crossref knows
-        journals by their full names, Europe PMC those of medicine by their short ones as well."""
+        papers themselves, or of a very great number so many (`rows`) that are most `like` the reference; and which service did not
+        answer. Crossref knows journals by their full names, Europe PMC those of medicine by their short ones as well."""
         said = lambda text: [word for word in WORD.findall(plainly(html.unescape(text))) if word not in ("the", "and")]  # noqa: E731
         if not said(name):
             return {}, [], []
@@ -850,7 +850,7 @@ class Works:
             here, beside = printed.get(year, 0), [printed[near] for near in (year - 1, year + 1) if printed.get(near)]
             known = {"at": "Crossref", "name": " ".join(html.unescape(one["title"]).split()), "year": year, "papers": here, "all": here >= max(MANY, min(beside, default=0) / 2)}  # or the year was registered in part
             if known["all"]:
-                papers, known["papers"] = self.printed(one.get("ISSN") or [], year, like, here)
+                papers, known["papers"] = self.printed(one.get("ISSN") or [], year, like, here, rows)
                 return known, papers, ["Crossref"] * bool(self.at_crossref.trouble)
         if self.at_crossref.trouble:
             return {}, [], ["Crossref"]
@@ -861,10 +861,10 @@ class Works:
             return {"at": "Europe PMC", "name": name, "year": year, "papers": here, "all": True}, [of_pmc(item) for item in papers] if here <= MOST else [], []
         return known, [], ["Europe PMC"] * bool(self.at_europepmc.trouble)
 
-    def printed(self, issns: list[str], year: int, like: str, many: int) -> tuple[list[dict], int]:
+    def printed(self, issns: list[str], year: int, like: str, many: int, most: int) -> tuple[list[dict], int]:
         """The papers of a journal and a year at Crossref, and how many there are, if it counts `many` works: with some journals each
-        figure is one. Where they are too many for one answer, a hundred that are most `like` a reference. A journal has a number for
-        what is printed and one for what is not, and its papers may know but one of them."""
+        figure is one. Where they are too many for one answer, so many (`most`) that are most `like` a reference. A journal has a number
+        for what is printed and one for what is not, and its papers may know but one of them."""
         def ask(issn: str, rows: int, **more) -> tuple[list[dict], int]:
             query = urlencode({**more, "filter": f"from-pub-date:{year},until-pub-date:{year},{PRINTS}", "select": SELECT, "rows": str(rows), **self._mail()})
             _, data = self.at_crossref.json(f"{self.crossref}/journals/{issn}/works?{query}", "message")
@@ -873,7 +873,7 @@ class Works:
         for issn in issns:
             papers, count = ask(issn, MOST if many <= MOST else 0)
             if many > MOST and count:
-                papers, _ = ask(issn, MOST) if count <= MOST else ask(issn, 100, **{"query.bibliographic": like}) if like else ([], 0)
+                papers, _ = ask(issn, MOST) if count <= MOST else ask(issn, most, **{"query.bibliographic": like}) if like else ([], 0)
             if count or self.at_crossref.trouble:
                 return papers, count or many
         return [], many
