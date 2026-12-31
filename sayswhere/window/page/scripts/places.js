@@ -58,9 +58,10 @@ function opening(one, n) {
 }
 
 function pageOf({ page, number, named }) {
-  if (page == null) return "";
+  if (page == null && !number) return "";
   const printed = number && Number(number) !== page + 1 ? ` (printed ${number})` : "";
-  return `page ${page + 1}${printed}${named ? ", which the author names" : ""}`;
+  const said = page == null ? number : `${page + 1}${printed}`; // an EPUB has none but those of the printed book
+  return `page ${said}${named ? ", which the author names" : ""}`;
 }
 
 function tools(one, n, isNear, isTurned) {

@@ -74,8 +74,8 @@ Measured on open data, English papers for the most part, and anybody can measure
 - It compares words, not meanings. A source in another language than the manuscript shares no words with it.
 - It reads only what is open: PubMed Central, arXiv, the pages and the PDFs of open papers, and the texts that OpenAlex keeps. A
   closed paper you open yourself, or you give its file.
-- A scanned page is a picture to it, and an old Word file (.doc) it does not open. A table whose cells the file holds column by
-  column falls apart into paragraphs.
+- A scanned page is a picture to it, and it opens neither an old Word file (.doc) nor a protected e-book. A table whose cells the
+  file holds column by column falls apart into paragraphs.
 - It takes some citations for something else, and something else for citations. The number at the top says how many it could not
   tie to a source, and "References" which entries no citation was tied to.
 

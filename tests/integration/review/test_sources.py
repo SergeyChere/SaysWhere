@@ -8,7 +8,7 @@ from sayswhere.review.answers import CONFIRMS, DENIES
 from sayswhere.review.report import report
 from sayswhere.sources.cutting import cut
 from tests.support.cases import ReviewCase, manuscript
-from tests.support.files import column, make_pdf
+from tests.support.files import column, epub, make_pdf
 
 
 class SourceTests(ReviewCase):
@@ -58,6 +58,30 @@ class SourceTests(ReviewCase):
         with self.assertRaises(ValueError):
             document.give(walk, "", None, "scan.pdf", make_pdf([[]]))
         self.assertEqual(document.checks.of(walk), [])
+
+    def test_a_book_as_an_epub(self):
+        """It has no pages, but it says where those of the printed book begin: the author names one, and it is told."""
+        document = self.home.add(
+            "short.txt",
+            b"The rook runs far [1, p. 8]. The king stands still [1].\n\nReferences\n\n"
+            b"1. Mole K. Pieces on a farm. 6th ed. Farm Press; 2013.\n",
+        )
+        self.read(document)
+        i, one = self.check(document, "The rook")
+        chapter = (
+            '<h1 id="p7">Pieces on a farm</h1><p>The rook runs far and nobody runs farther.</p>'
+            '<p id="p8">On a farm the rook is slow.</p>'
+        )
+        pages = "".join(f'<li><a href="text/1%20one.xhtml#p{n}">{n}</a></li>' for n in (7, 8))
+        book = epub([chapter], f'<nav epub:type="page-list"><ol>{pages}</ol></nav>')
+        document.give(i, one["source"], one["cite"], "pieces.epub", book)
+        view = document.view(i, one["source"])
+        self.assertEqual((view["outcome"], "doubt" in view, view["page"], view["on"]), ("read", False, "8", True))
+        told = [(place["text"][:20], place["page"], place["number"], place["opens"]) for place in view["places"][:2]]
+        self.assertEqual(told, [("On a farm the rook i", None, "8", ""), ("The rook runs far an", None, "7", "")])
+        said = {"phrase": i, "source": one["source"], "answer": CONFIRMS, "place": view["places"][1]["n"]}
+        document.answer({**said, "sha256": document.library.item(one["source"])["sha256"]})
+        self.assertIn("nobody runs farther.</q> (p. 7)<br>", report(document))
 
     def test_a_source_about_something_else(self):
         """Told when two thirds of the other sources share more words with the phrase, by the beginnings of the texts

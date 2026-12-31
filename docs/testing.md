@@ -39,7 +39,7 @@ What the tests run of the program, line by line:
 
 `tests/support` holds what several tests need.
 
-- `files.py` writes PDFs and Word files by hand, line by line, so that a test says exactly what stands where.
+- `files.py` writes PDFs, Word files and EPUBs by hand, line by line, so that a test says exactly what stands where.
 - `sites.py` is a small web site on this computer, and `stand_ins` has one module for each service. They know a few works, and a test may
   fill their shelves: `self.services.known["10.1000/x"] = record("A title", "Roe", 2020)`.
 - `cases.py` has what stands ready before a test: a reader, a manuscript under review, a window.

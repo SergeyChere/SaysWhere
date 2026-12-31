@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from urllib.parse import quote
 
 from ..references import identifiers, link_of, offered, title_in, unanswered, unfound
-from ..sources import LIKELY, MOST, PLACES, find, jump, pages_named, places
+from ..sources import LIKELY, MOST, PLACES, find, jump, page_of, pages_named, places
 from ..text import GAP, keys, language
 from .opening import opens, opens_file
 
@@ -119,17 +119,18 @@ class CheckView:
 
     def _place(self, place: dict, want: set[str]) -> dict:
         """A place with its neighbours, the number printed on its page, and the address that opens the source there."""
-        n, page, sentences = place["n"], place.get("page"), self.item["sentences"]
-        words, numbers = jump(sentences, n, want), self.item.get("numbers")
+        n, sentences = place["n"], self.item["sentences"]
+        words, (page, number) = jump(sentences, n, want), page_of(self.item, place)
         if self.is_given:
             address = opens_file(self._link(), self.item["kind"], page, words)
         else:
             address = opens(self.item, page, words)
         return {
             **place,
+            "page": page,
             "around": [_text_of(sentences[max(0, n - 2) : n]), _text_of(sentences[n + 1 : n + 3])],
             "opens": address,
-            "number": numbers[page] if numbers and page is not None else "",
+            "number": number,
         }
 
 

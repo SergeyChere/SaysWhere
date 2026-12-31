@@ -184,8 +184,9 @@ def _of_check(row: dict) -> str:
 def _quoted(line: dict) -> str:
     if not line.get("quote"):
         return ""
-    page = f" (p. {line['page']} of the file)" if line.get("page") else ""
-    return f"<br><q>{escape(short(line['quote'], QUOTE))}</q>{page}"
+    page, printed = line.get("page"), escape(line.get("printed") or "")
+    where = f" (p. {page} of the file)" if page else f" (p. {printed})" if printed else ""
+    return f"<br><q>{escape(short(line['quote'], QUOTE))}</q>{where}"
 
 
 def _how_it_was_read(group: str, line: dict) -> str:

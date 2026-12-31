@@ -119,6 +119,39 @@ def docx(body: str, rels: str = "", **others: str) -> bytes:
     return data.getvalue()
 
 
+def epub(chapters: list[str], lists: str = "", about: str = "", locked: str = "") -> bytes:
+    """A book, a page of the web for each chapter, "text/1 one.xhtml" the first. `lists`: where the pages of the printed
+    book begin, a <nav> or a <pageList>; `about`: what it says of itself; `locked`: the part that is encrypted."""
+    is_new = "<nav" in lists
+    kind, name = ("application/xhtml+xml", "nav.xhtml") if is_new else ("application/x-dtbncx+xml", "toc.ncx")
+    names = [f"{n} one.xhtml" for n in range(1, len(chapters) + 1)]
+    items = "".join(
+        f'<item id="c{n}" href="text/{one.replace(" ", "%20")}" media-type="application/xhtml+xml"/>'
+        for n, one in enumerate(names)
+    )
+    items += f'<item id="pages" href="{name}" media-type="{kind}" properties="{"nav" * is_new}"/>' * bool(lists)
+    order = "".join(f'<itemref idref="c{n}"/>' for n in range(len(names)))
+    parts = {
+        "mimetype": "application/epub+zip",
+        "META-INF/container.xml": '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles>'
+        '<rootfile full-path="OPS/book.opf"/></rootfiles></container>',
+        "OPS/book.opf": '<package xmlns="http://www.idpf.org/2007/opf" xmlns:dc="http://purl.org/dc/elements/1.1/">'
+        f"<metadata>{about}</metadata><manifest>{items}</manifest><spine>{order}</spine></package>",
+        **{f"OPS/text/{one}": f"<html><body>{said}</body></html>" for one, said in zip(names, chapters, strict=True)},
+        f"OPS/{name}": f'<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">{lists}</html>',
+    }
+    if locked:
+        parts["META-INF/encryption.xml"] = (
+            '<encryption xmlns:enc="http://www.w3.org/2001/04/xmlenc#"><enc:EncryptedData><enc:CipherData>'
+            f'<enc:CipherReference URI="{locked}"/></enc:CipherData></enc:EncryptedData></encryption>'
+        )
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as archive:
+        for part, inside in parts.items():
+            archive.writestr(part, inside)
+    return data.getvalue()
+
+
 def run(text: str, above: bool = False) -> str:
     text = text.replace("&", "&amp;").replace("<", "&lt;")
     return (

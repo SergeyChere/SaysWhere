@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from .. import files, home
 from ..references import identifiers
-from ..sources import PLACES, from_file
+from ..sources import PLACES, from_file, page_of
 from ..text import GAP
 from . import page
 from .answers import ANSWERS, NOWHERE, fingerprint, now
@@ -307,9 +307,11 @@ def _described(said: str) -> dict:
 
 
 def _what_it_rests_on(item: dict, quoted: dict) -> dict:
+    page, printed = page_of(item, quoted)
     return {
         "quote": quoted.get("text", "").replace(GAP, ""),
-        "page": quoted["page"] + 1 if "page" in quoted else None,
+        "page": None if page is None else page + 1,
+        "printed": printed,
         "read": item.get("part", ""),
         "sha256": item.get("sha256", ""),
         "relays": bool(quoted.get("relays")),
