@@ -355,7 +355,7 @@ def is_group(one: Person, alone: bool = True) -> bool:
 def authors_of(entry: str, start: int, end: int) -> tuple[list[Person], bool]:
     """The people whom a reference names, its title standing from `start` to `end`: before the title, or, as in "Title / A. Smith,
     B. Roe // Journal", behind a stroke after it."""
-    people, more = people_in(entry[:start])
+    people, more = people_in(entry[:start].rstrip(" \"\u201c\u00ab"))
     behind = re.match(r"\s*(?:\[[^\]]*\]\s*)?(?:(?<=\s)/|/(?=\s))(?!/)\s*(.+?)(?:\s*//|\s*\[|\.\s+[-\u2013\u2014]|$)", entry[end:])
     if behind:
         named, others = people_in(behind[1])

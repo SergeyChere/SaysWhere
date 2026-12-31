@@ -5,7 +5,7 @@
 import time
 import unittest
 
-from sayswhere.entries import abroad, families, in_full, is_bare, is_paper, journal_in, never_listed, people_in, place_alone, place_in, signer, title_at, title_in, unfinished
+from sayswhere.entries import abroad, authors_of, families, in_full, is_bare, is_paper, journal_in, never_listed, people_in, place_alone, place_in, signer, title_at, title_in, unfinished
 
 
 class EntriesTests(unittest.TestCase):
@@ -145,6 +145,10 @@ class EntriesTests(unittest.TestCase):
         people, more = people_in("M. Lindqvist, Y. Brandt, J. Quistet al., ")
         self.assertEqual(([one.said for one in people], more), (["M. Lindqvist", "Y. Brandt", "J. Quist"], True))
         self.assertEqual([one.said for one in people_in("Janet Al-Roe and M. Brandt.")[0]], ["Janet Al-Roe", "M. Brandt"])
+
+    def test_the_people_before_a_title_in_quotation_marks(self):
+        for entry in ("Lindqvist, Mira and Quist, Ian (1987). \u201cBoats of the north and their makers\u201d. In: Ponds and Lakes 5, pp. 1\u20139.", "Lindqvist, Mira and Quist, Ian, \"Boats of the north and their makers,\" Ponds and Lakes 5, 1-9 (1987)."):
+            self.assertEqual([one.said for one in authors_of(entry, *title_at(entry))[0]], ["Lindqvist, Mira", "Quist, Ian"], entry)
 
     def test_short_family_names_in_capitals(self):
         """"XU, P. H." is Xu, though three capitals look like initials; "Smith, JR, Roe, A." is still Smith."""
