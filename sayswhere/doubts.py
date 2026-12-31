@@ -207,8 +207,8 @@ def slips(item: dict, entry: str) -> list[str]:
         out.append(f"it is of {told['year']}")
     if told.get("place"):
         out.append("the services have it in {}, not in {}".format(*told["place"]))  # a paper may have been printed twice
-    if told.get("page"):
-        out.append(f"the services have it on page {told['page']}")
+    if there := [f"{said} {told[key]}" for key, said in (("volume", "in volume"), ("page", "on page")) if told.get(key)]:
+        out.append(f"the services have it {' and '.join(there)}")
     if item.get("there") and item.get("found"):
         out.append(f"i{taken_by_another(item)[1:]}")
     return out

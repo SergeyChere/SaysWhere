@@ -31,6 +31,8 @@ GENERAL = frozenset("""journal j international int proceedings proc transactions
 adv annals ann bulletin bull american am european eur new""".split())  # words that say little of which journal it is
 ROMAN_NUMBERS = {roman: str(n) for n, roman in enumerate("I II III IV V VI VII VIII IX X XI XII".split(), 1)}
 WITHIN = re.compile(r"[,.;]\s*[Ii]n:?\s")
+NUMBERED = 100000  # so large are no pages, but the numbers that journals give their papers
+COUNTED_ANEW = re.compile(r"\bannalen der physik\b", re.I)  # "Ann. Phys. 17, 891 (1905)" stands in volume 322 for the services
 NICKNAMES = {frozenset(pair.split("/")) for pair in """tom/thomas mike/michael jim/james bill/william will/william bob/robert rob/robert tony/anthony dick/richard
 rick/richard ted/edward ted/theodore jack/john hank/henry harry/henry larry/lawrence larry/laurence liz/elizabeth beth/elizabeth betty/elizabeth peggy/margaret
 meg/margaret maggie/margaret sasha/alexander sasha/aleksandr misha/mikhail volodya/vladimir kolya/nikolai dima/dmitry dima/dmitri zhenya/evgeny gene/eugene
@@ -270,7 +272,8 @@ def compare(work: dict, entry: str) -> dict:
     its authors, and "names", those with another first name, with what the record "called" them, if they are the same people; "spelt",
     the names that are spelt otherwise; "met", how many of those
     named are its authors, and "of" how many; "missing", how many authors are not named, with nothing to say so, and "unsigned", that
-    none is; "year", the work's; "place", where it was printed, and where the reference says so.
+    none is; "year", the work's; "place", where it was printed, and where the reference says so, or "volume" and "page", those of the
+    same journal in which it stands.
     `work`: "title", "people" (its authors, "Family, First" or "First Family") and "year"; "journal", "volume" and "pages" if they are known."""
     out: dict = {}
     at = title_at(entry)
@@ -295,6 +298,8 @@ def compare(work: dict, entry: str) -> dict:
         out["year"] = work["year"]
     if other := elsewhere(work, entry):
         out["place"] = other
+    elif at:
+        out.update(misplaced(work, entry))
     if WITHIN.search(entry, 0, place[0]):  # "B. Roe, in: A. Lee (Ed.), The book of boats": the book that holds the work
         return out
     people = people_of(work)
@@ -360,6 +365,30 @@ def elsewhere(work: dict, entry: str) -> list[str] | None:
     if its == volume or first == str(page) != "1" or known and known <= numbers or any(may_be_one(name, one) for one in names):
         return []
     return [f"{names[0]} {its}{':' if its and pages else ''}{pages}".rstrip(), name]
+
+
+def pages_of(said: str) -> tuple[int, int]:
+    """The first page and the last of "345-67", "S12-S19" or "1186"; 0 of what is none."""
+    found = re.match(r"\s*[A-Za-z]{0,2}(\d+)(?:\s*[-\u2010-\u2014]+\s*[A-Za-z]{0,2}(\d+))?", said)
+    if not found:
+        return 0, 0
+    first, last = found[1], found[2] or found[1]
+    return int(first), max(int(first), int(first[:max(0, len(first) - len(last))] + last))
+
+
+def misplaced(work: dict, entry: str) -> dict:
+    """The volume and the pages that the services have for a paper, "volume" and "page", where a reference that names its journal has others.
+    Nothing where the reference may be right as well: with a page inside the paper, with page 1, which is that of a copy, with the number of
+    a paper where the other gives a page, and with a volume that is called by its year or was counted anew."""
+    (name, _), (volume, page), (first, last) = journal_in(entry), place_in(entry), pages_of(work.get("pages") or "")
+    names, volumes = [one for one in (work.get("journal") or "").split(" | ") if one], re.findall(r"\d+", work.get("volume") or "")
+    if work.get("kind") != "article" or not (name and volume and page and volumes and first) or any(len(one) > 3 for one in volumes) or any(map(COUNTED_ANEW.search, names)):
+        return {}
+    numbers = {int(one) for one in re.findall(r"\d+", entry)}
+    other = {**({} if numbers & {*map(int, volumes)} else {"volume": work["volume"]}), **({} if first <= page <= last or first in numbers else {"page": work["pages"]})}
+    if "page" in other and (min(page, first) < 2 or (page < NUMBERED) != (first < NUMBERED)):
+        return {}
+    return other if any(may_be_one(name, one, sure="page" in other) for one in names) else {}
 
 
 def may_be_one(name: str, other: str, sure: bool = False) -> bool:
@@ -430,4 +459,4 @@ def same_hands(told: dict) -> bool:
 
 
 def differs(told: dict) -> bool:
-    return any(told.get(what) for what in ("title", "others", "names", "unsigned", "spelt", "missing", "year", "place", "page"))
+    return any(told.get(what) for what in ("title", "others", "names", "unsigned", "spelt", "missing", "year", "place", "volume", "page"))

@@ -223,6 +223,19 @@ class CompareTests(unittest.TestCase):
         for name, other, sure in (("Phys. Rev. B", "Physical Review B", True), ("Phys. Rev. B", "Phys. Rev. D", False), ("Nature", "Nature Communications", False), ("J Ponds", "The Journal of Ponds", True), ("MNRAS", "Monthly Notices of the Royal Astronomical Society", True)):
             self.assertEqual((may_be_one(name, other), may_be_one(name, other, sure=True)), (True, sure), name)
 
+    def test_another_volume_or_page(self):
+        """Of the journal that has the paper: that is told, unless both may be right. A page may stand inside the paper, a copy of it begins
+        with page 1, a journal that has turned to numbers has them beside its pages, a volume may be called by its year, and that journal
+        of the physicists has counted its volumes twice."""
+        work = {**BOATS, "kind": "article", "journal": "Annals of Boats and Ponds | Ann Boats Ponds", "volume": "42", "pages": "6106-6109"}
+        both = {"volume": "42", "page": "6106-6109"}
+        for more, one, told in (("Ann Boats Ponds 2021;43:5527-5530.", {}, both), ("Ann Boats Ponds 2021;42:5527-5530.", {}, {"page": "6106-6109"}), ("Ann Boats Ponds 2021;43:6106-6109.", {}, {"volume": "42"}), ("Ann Boats Ponds 2021;42:6106.", {}, {}),
+                                ("Ann Boats Ponds 2021;42:6108.", {}, {}), ("Ann Boats Ponds 2021;42:1-4.", {}, {}), ("Ann Boats Ponds 2021;42:107250.", {}, {}), ("Ann Boats Ponds 2021;43:5527-5530.", {"kind": "book"}, {}), ("Ann Boats Ponds 2021;43:5527-5530.", {"pages": ""}, {}),
+                                ("Ann Boats Ponds 2021;5:70-79.", {"volume": "2021", "pages": "70"}, {}), ("Ann. Phys. 2021;17:891-921.", {"journal": "Annalen der Physik", "volume": "322", "pages": "891-921"}, {}), ("Ann Boats Ponds 2021;52:6106-6109.", {"volume": "52-53"}, {})):
+            said = self.told("Lindqvist M, Brandt Y, de la Quist P, M\u00fcller O, Ostrom X.", more=more, work={**work, **one})
+            self.assertEqual(({key: said[key] for key in ("volume", "page") if key in said}, differs(said)), (told, bool(told)), (more, one))
+        self.assertNotIn("volume", self.told("Lindqvist M, et al.", more="Ponds and Lakes 2021;43:5527-5530.", work=work))  # another journal is told as such
+
     def test_a_title_without_an_end(self):
         """Some records hold a whole abstract where the title should be."""
         started = time.monotonic()

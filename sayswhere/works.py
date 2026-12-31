@@ -34,7 +34,7 @@ import xml.etree.ElementTree as ElementTree
 import zlib
 from urllib.parse import quote, unquote, urlencode
 
-from .compare import HOW, JOINING, NEAR, SAME, closest, compare, differs, elsewhere, fits, heavy, is_misspelt, may_be_one, people_of, same_hands, same_signers, same_year
+from .compare import HOW, JOINING, NEAR, NUMBERED, SAME, closest, compare, differs, elsewhere, fits, heavy, is_misspelt, may_be_one, pages_of, people_of, same_hands, same_signers, same_year
 from .documents import raised
 from .entries import ABBREVIATED, LOST, NO_DOI, PARTICLES, families, in_full, is_bare, is_paper, journal_in, never_listed, people_end, people_in, place_alone, place_in, signer, signers, spelt_out, title_at, title_in, unspoilt, whole, year_in, years_in
 from .fetch import Gate, agent
@@ -71,7 +71,6 @@ LEFT_OVER = re.compile(rf"\\(?=(?:{IN_LATEX.replace(' ', '|')})(?![a-z]))|\\[a-z
 INVITED = re.compile(r"^\W*invited (?:paper|talk)\W+(?=\w)", re.I)  # "Invited Paper: ", as Crossref has the titles of a conference
 ATOM = "{http://www.w3.org/2005/Atom}"
 GROUP = re.compile(r"\b(?:collaborat|consorti|investigators\b|group\b|team\b)", re.IGNORECASE)
-NUMBERED = 100000  # so large are no pages, but the numbers that journals give their papers
 MANY, MOST = 10, 1000  # papers of a journal and a year: so many at least say that a service has all of them, and so many at most come in one answer
 PRINTS = "type:journal-article,type:proceedings-article,type:book-chapter"  # what a journal prints, or a series
 NO_PAPER = {"peer-review", "component", "grant", "journal-issue"}  # what Crossref has beside a paper, often with the same title and the same people
@@ -281,15 +280,6 @@ def as_work(record: dict) -> dict:
 
 def names(entry: str, author: str) -> bool:
     return bool(re.search(r"(?<!\w)" + re.escape(plainly(author)) + r"(?!\w)", plainly(entry)))
-
-
-def pages_of(said: str) -> tuple[int, int]:
-    """The first page and the last of "345-67", "S12-S19" or "1186"; 0 of what is none."""
-    found = re.match(r"\s*[A-Za-z]{0,2}(\d+)(?:\s*[-\u2010-\u2014]+\s*[A-Za-z]{0,2}(\d+))?", said)
-    if not found:
-        return 0, 0
-    first, last = found[1], found[2] or found[1]
-    return int(first), max(int(first), int(first[:max(0, len(first) - len(last))] + last))
 
 
 def in_its_place(papers: list[dict], entry: str) -> dict:

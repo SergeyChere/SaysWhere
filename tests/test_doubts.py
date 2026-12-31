@@ -52,6 +52,9 @@ class DoubtsTests(unittest.TestCase):
             self.assertEqual(self.found(entry), ([], [small], ""), entry)
         elsewhere = {**BOATS, "journal": "Annals of Kites | Ann Kites", "volume": "12", "pages": "120-31"}
         self.assertEqual(self.found(f"{PEOPLE} {SAID} J Ponds 2021;3:4-9.", elsewhere), ([], ["the services have it in Annals of Kites 12:120-31, not in J Ponds"], ""))
+        here = {**BOATS, "kind": "article", "journal": "Journal of Ponds", "volume": "12", "pages": "120-31"}
+        for place, small in (("3:44-9", ["the services have it in volume 12 and on page 120-31"]), ("3:120-31", ["the services have it in volume 12"]), ("12:44-9", ["the services have it on page 120-31"]), ("12:120-31", [])):
+            self.assertEqual(self.found(f"{PEOPLE} {SAID} J Ponds 2021;{place}.", here), ([], small, ""), place)
 
     def test_two_that_are_mixed_up(self):
         """What one reference has otherwise than its work stands in another one of the list: the people, the place, or the title of the work

@@ -85,8 +85,9 @@ places what comes of it:
 
 - something is wrong (`doubts.wrong_with`): the work was retracted; its number leads to another work or nowhere; the entry names
   people who are none of its authors, two or more, or over a third of those named; or nobody has a work that the entry says is a paper;
-- a little is otherwise (`doubts.slips`): one name, a word of the title, the year, authors left out, or the journal, if neither its
-  name nor the volume nor the first page is that of the work (`compare.elsewhere`);
+- a little is otherwise (`doubts.slips`): one name, a word of the title, the year, authors left out, the journal, if neither its name
+  nor the volume nor the first page is that of the work (`compare.elsewhere`), or the volume and the page in the same journal, unless
+  both may be right (`compare.misplaced`);
 - it is to be looked up by hand (`doubts.unfound`): a book, a report, a page of the web or a paper in another language than English
   that nobody has, which is no reproach.
 

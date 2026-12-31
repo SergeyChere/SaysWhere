@@ -84,8 +84,8 @@ DOI, an address, a title, or a file. "Report" is your own answers, ready to prin
   title, "Quist et al. 2023, ApJ, 947, 84". Nobody has the paper: neither Crossref nor arXiv, Europe PMC, Open Library, or OpenAlex
   if you have a key. If they have the other papers of its journal and year, SaysWhere looks through them, and says how many there
   are and what stands on the page that the entry gives.
-- **A little otherwise than the work itself.** One name, a word of the title, the year, the page, or the journal: then it says in
-  which one the services have the work.
+- **A little otherwise than the work itself.** One name, a word of the title, the year, the volume or the page, or the journal: then
+  it says where the services have the work.
 - **Not found.** That says nothing against a book, a report, a web page, a paper in another language than English, or one of a
   journal and a year of which they have nothing: many are nowhere. Google Scholar is one click away.
 
