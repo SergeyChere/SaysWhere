@@ -11,11 +11,11 @@ from unittest import mock
 from urllib.parse import unquote_plus
 
 from sayswhere.compare import differs, heavy
-from sayswhere.doubts import slips
+from sayswhere.doubts import slips, wrong_with
 from sayswhere.paper import paper_text
 from sayswhere.reader import cut
 from sayswhere.sentences import GAP, REF
-from sayswhere.works import Service, Works, identifiers, in_words, link_of, mended, phrases, sent, without_tags
+from sayswhere.works import Service, Works, identifiers, in_words, link_of, mended, of_physics, phrases, sent, without_tags
 from tests.sites import CONTACT, JATS, PREPRINTS, TEI, Services, record
 
 
@@ -364,6 +364,29 @@ class WorksTests(unittest.TestCase):
             for place, name in (("Annals of Kites 2021;12:120-31", "Annals of Kites"), ("J Ponds 2021;5:1-9", None), ("Annals of Kites 2021", None)):
                 work = self.resolved(f"Lindqvist M. Glass boats on a frozen pond in winter. {place}.")
                 self.assertEqual((work["found"], work["differs"].get("place")), (True, [told, name] if told and name else None), (journal, place))
+
+    def test_the_place_alone(self):
+        """Nobody has the title, and Crossref has not found the place among the words of the reference: it is asked for the place alone."""
+        self.services.known["10.1000/scaling"] = record("Scaling between the heat of ponds and their ice", "Brandt", 2021, "Journal of Ponds", "J Ponds", "38", "026501")
+        entry = "Lindqvist M, et al. Relationship between paper boats and the thaw. J. Ponds 38, 026501 (2021)."
+        work, there = self.resolved(entry), {"volume": "38", "page": 26501, "title": "Scaling between the heat of ponds and their ice", "people": ["Brandt,"], "more": 0}
+        self.assertEqual((work["found"], work["there"]), (False, there))
+        self.assertIn("Its journal, volume and page are those of \u201cScaling between the heat of ponds and their ice\u201d by Brandt", wrong_with({"outcome": "not-found", **work}, entry)[0])
+        self.assertNotIn("there", self.resolved(entry.replace("38, 026501", "38, 026502")))
+
+    def test_the_place_of_a_physicist(self):
+        """Crossref does not find a paper of the American Physical Society by its page, but its DOI is made of the place. Of a reference
+        without a title nothing is told if somebody whom it names may have signed that work."""
+        self.services.known["10.1103/physrevb.97.035107"] = {**record("Slow boats in layers of ice", "Br\u00f8ndt", 2018, "Physical Review B", "Phys. Rev. B", "97", ""), "article-number": "035107"}
+        for people, told in (("M. Lindqvist and P. Quist", True), ("P. Quist and A. Broendt", None)):
+            work = self.resolved(f"{people}, Phys. Rev. B 97, 035107 (2018).")
+            self.assertEqual((work["found"], work.get("there") and work["there"]["title"]), (False, told and "Slow boats in layers of ice"), people)
+        work = self.resolved("A. Br\u00f8ndt, Phys. Rev. B 97, 035107 (2018).")
+        self.assertEqual((work["found"], work["by"], work["ids"], work["other"]), (True, "place", {"doi": "10.1103/physrevb.97.035107"}, False))
+        for said, doi in (("Phys. Rev. Mater. 6, 063403 (2022).", "materials.6.063403"), ("Phys. Rev. Lett., 96(5):050403, 2006.", "lett.96.050403"), ("Phys. Rev. D18 (1978) 2574.", "d.18.2574"), ("Phys. Rev. X 9 (2019) no.4, 041017", "x.9.041017"), ("PRL 71, 2272-2275 (1993).", "lett.71.2272"),
+                          ("Phys. Rev. 140, A1133 (1965)", ".140.a1133"), ("Physical Review Letters 106 (2) (2011) 026803", "lett.106.026803"), ("Phys. Rev. B: Condens. Matter Mater. Phys. 2008, 78, 054114.", "b.78.054114"), ("Phys. Rev. B 83, 140501(R) (2011)", "b.83.140501")):
+            self.assertEqual(of_physics(f"M. Lindqvist, {said}"), f"10.1103/physrev{doi}", said)
+        self.assertEqual([of_physics(f"M. Lindqvist, {said}") for said in ("Rev. Mod. Phys. 52, 393 (1980)", "PRX Quantum 2, 030339 (2021)", "J. Ponds 41, 033101 (2012)", "Phys. Rev. Lett. 95(5), July 2005.")], ["10.1103/revmodphys.52.393", "10.1103/prxquantum.2.030339", "", ""])
 
     def test_a_reference_that_names_nobody(self):
         """Its long title is that of one work, whoever has signed that, and it is told that none of them is named; a title of a few words is

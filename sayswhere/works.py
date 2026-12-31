@@ -34,7 +34,7 @@ import xml.etree.ElementTree as ElementTree
 import zlib
 from urllib.parse import quote, unquote, urlencode
 
-from .compare import SAME, closest, compare, differs, elsewhere, heavy, is_misspelt, may_be_one, same_hands, same_signers, same_year
+from .compare import NEAR, SAME, closest, compare, differs, elsewhere, fits, heavy, is_misspelt, may_be_one, people_of, same_hands, same_signers, same_year
 from .documents import raised
 from .entries import LOST, NO_DOI, PARTICLES, families, is_bare, is_paper, journal_in, never_listed, people_in, place_in, signer, signers, spelt_out, title_at, title_in, unspoilt, whole, year_in
 from .fetch import Gate, agent
@@ -53,6 +53,8 @@ PMCID = re.compile(r"\bPMC\s?(\d{4,9})\b", re.I)
 ARXIV = re.compile(r"(?:\b(?:arXiv|CoRR)\b(?:\s+(?:preprint|e-?print))?\s*[:,]?\s*(?:abs/\s?)?|arxiv\.org/\s?(?:abs|pdf|html)/\s?|10\.48550/arXiv\.\s?)(\d{4}\.\s?\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\s?\d{7})", re.I)
 # what names a work and says nothing of it: an address, a number, and the day when somebody looked
 NAMES_ONLY = re.compile(r"https?://\S+|\b(?:doi:?\s*)?10\.\d{4,9}/\S+|\barXiv:\s*\S+|\bPMID:?\s*\d+|\bPMC\s?\d+|\b(?:available|accessed|retrieved|viewed|visited|online)\b[^.;()\[\]]*", re.I)
+PHYSICAL = re.compile(r"\b(?:(?:Phys(?:\.|ical\b)?\s*Rev(?:\.|iew\b)?,?\s*(?P<letter>Lett|[A-EX](?![a-z])|Res|Appl|Mater|Fluids)?[a-z]*|PR(?P<short>[A-EXL]))|(?P<modern>Rev(?:\.|iews\b)\s*(?:of\s*)?Mod(?:\.|ern\b)\s*Phys(?:ics)?)|(?P<quantum>PRX\s*Quantum))"
+                      r"(?::?\s*Condens\. Matter Mater\. Phys)?[.,]*\s*(?:\(?(?:19|20)\d\d\)?[,;]?\s+)?(?:vol(?:ume|\.)?\s*)?(?P<volume>\d{1,3})(?!\d)\s*(?:\([^()]{1,8}\)\s*){0,2}[,:]?\s*(?:no\.\s*\d{1,2}\s*[,:]?\s*)?(?:pp?\.\s*)?(?P<page>[ABLR]?\d{1,6})\b(?!\s*\))")
 RETRACTS = {"retraction", "withdrawal", "removal"}
 MAX_ANSWER = 20_000_000  # bytes of one answer of a service
 WORD = re.compile(r"\w+")
@@ -116,6 +118,17 @@ def else_meant(doi: str) -> list[str]:
     what an address may have behind it, the longer first: "10.1000/1.35/1397/file" is "10.1000/1.35" and a file."""
     parts = doi.split("/")
     return [re.sub("--+", "-", doi)] * ("--" in doi) + ["/".join(parts[:n]) for n in range(len(parts) - 1, 1, -1)]
+
+
+def of_physics(entry: str) -> str:
+    """The DOI of a paper of the American Physical Society by its journal, volume and page, of which it is made: "Phys. Rev. Mater. 6, 063403";
+    Crossref does not find such a paper by them. "" where a reference names none."""
+    found = next(iter([*PHYSICAL.finditer(entry)][-1:]), None)
+    if not found:
+        return ""
+    letter = found["letter"] or ("Lett" if found["short"] == "L" else found["short"] or "")
+    name = "RevModPhys" if found["modern"] else "PRXQuantum" if found["quantum"] else "PhysRev" + next((whole for whole in ("Lett", "Research", "Applied", "Materials", "Fluids") if len(letter) > 1 and whole.startswith(letter[:3])), letter)
+    return f"10.1103/{name}.{found['volume']}.{found['page']}".lower()
 
 
 def link_of(ids: dict) -> str:
@@ -278,13 +291,25 @@ def in_its_place(papers: list[dict], entry: str) -> dict:
     return {"volume": volume, "page": page, "title": one["title"].rstrip("."), "people": one["people"][:3], "more": max(0, len(one["people"]) - 3)} if one else {}
 
 
-def that_stands_there(records: list[dict], entry: str) -> dict:
-    """The work that stands where a reference says that its own does, in that journal and volume and from that page on, and that is another
-    one: neither its title nor its first author is in the reference. On page 1 there are many."""
+def stands_there(work: dict, entry: str) -> bool:
+    """Whether a work stands where a reference says that its own does: in that journal and volume, and from that page on. On page 1 there
+    are many."""
     (name, _), (volume, page) = journal_in(entry), place_in(entry)
-    one = next((one for one in records if page > 1 and one["volume"] == volume and pages_of(one["pages"])[0] == page and any(may_be_one(name, other) for other in one["journal"].split(" | ") if other)
-                and is_other(one, entry)), None)
-    return {"volume": volume, "page": page, "title": one["title"].rstrip("."), "people": one["people"][:3], "more": max(0, len(one["people"]) - 3)} if one else {}
+    return page > 1 and work["volume"] == volume and pages_of(work["pages"])[0] == page and any(may_be_one(name, other) for other in work["journal"].split(" | ") if other)
+
+
+def another(records: list[dict], entry: str, other) -> dict:
+    """What is told of the first of the works that stand in the place of a reference, and are `other` ones (`is_other`, `is_unlike`); and if
+    the reference gives no title, nobody whom it names has signed that work, however he is spelt."""
+    named = [] if title_in(entry) else signers(entry, "")
+    one = next((one for one in records if other(one, entry) and not any(fits(who, author) for who in named for author in people_of(one))), None)
+    return {"volume": one["volume"], "page": pages_of(one["pages"])[0], "title": one["title"].rstrip("."), "people": one["people"][:3], "more": max(0, len(one["people"]) - 3)} if one else {}
+
+
+def is_unlike(work: dict, entry: str) -> bool:
+    """Whether a work that stands in the place of a reference which nobody has is another one: another title, though of the same thing, and
+    another first author."""
+    return is_other(work, entry) or same_people(work, entry) is False and not whole(work["title"], entry) and closest(work["title"], entry)[0] < NEAR
 
 
 def same_people(work: dict, entry: str) -> bool | None:
@@ -556,7 +581,7 @@ class Works:
             for one in records:
                 one["differs"] = {} if titled else compare(one, entry)
                 weigh(one, name)
-            if name == "Crossref" and not titled and (there := that_stands_there(records, entry)):
+            if name == "Crossref" and not titled and (there := another([one for one in records if stands_there(one, entry)], entry, is_other)):
                 work["there"] = there
             if name == "Crossref" and not best and not titled:
                 best = next(({**one, "by": "place"} for one in records if same_people(one, entry) and same_place(one, entry)), None)
@@ -567,6 +592,11 @@ class Works:
                 one["differs"] = compare(one, entry)
                 weigh(one, "arXiv")
         twin = not best and bool(near and max(near)[0]) and not max(near)[2]["differs"].get("title")
+        if not (best or titled or twin or work.get("missed") or work.get("there")):
+            self.at_crossref.state.trouble = self.searches.state.trouble = ""
+            records = self.of_its_place(entry, title)
+            best = next(({**one, "by": "place"} for one in records if same_people(one, entry)), None)
+            work.update({"missed": ["Crossref"]} if self.at_crossref.trouble or self.searches.trouble else {"there": there} if not best and (there := another(records, entry, is_unlike)) else {})
         if title and not (best or titled or twin or work.get("missed") or never_listed(entry)):
             for one in self._look_closer(work, entry, title):
                 weigh(one, one["at"], of_many=True)
@@ -720,6 +750,19 @@ class Works:
         query = urlencode({"query.author": " ".join(word for one in signers(entry, title)[:6] for word in one.words), "filter": f"from-pub-date:{year - 1},until-pub-date:{year + 1}", "rows": "20", "select": SELECT, **self._mail()})
         _, data = self.searches.json(f"{self.crossref}/works?{query}", "message")
         return [about(item) for item in (data.get("message") or {}).get("items") or [] if item.get("DOI") and item.get("type") not in NO_PAPER]
+
+    def of_its_place(self, entry: str, title: str) -> list[dict]:
+        """What stands in the place that a reference gives, whatever its title: asked for by the DOI, if the journal makes one of the place,
+        else by the journal, the volume and the page alone, with the names of the people."""
+        if doi := of_physics(entry):
+            _, data = self.at_crossref.json(f"{self.crossref}/works/{quote(doi, safe='/')}" + (f"?{urlencode(self._mail())}" if self.mail else ""), "message")
+            return [about(data["message"])] if isinstance(data.get("message"), dict) else []
+        if not title or place_in(entry)[1] < 2:
+            return []
+        behind = re.split(r"\b(?:doi|https?|PMID|arXiv)\b", entry[title_at(entry)[1]:], maxsplit=1, flags=re.I)[0].strip(" .,;")
+        query = urlencode({"query.bibliographic": " ".join([*families(entry, title), behind[:150]]), "rows": "20", "select": SELECT, **self._mail()})
+        _, data = self.searches.json(f"{self.crossref}/works?{query}", "message")
+        return [one for item in (data.get("message") or {}).get("items") or [] if item.get("DOI") and item.get("type") not in NO_PAPER and stands_there(one := about(item), entry)]
 
     def has_journal(self, name: str, year: int, like: str = "") -> tuple[dict, list[dict], list[str]]:
         """The journal that a reference names: how many papers of that year a service has, and whether it should have "all" of them; the
