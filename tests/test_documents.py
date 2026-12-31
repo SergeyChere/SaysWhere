@@ -185,6 +185,15 @@ class PdfTests(unittest.TestCase):
         table = make_pdf([[(134, 692, 9, "Boat and harbour" if n in (2, 3, 5) else f"Page {'abcdefgh'[n]} of the book")] + body(n) for n in range(1, 8)])
         self.assertEqual(documents.read("table.pdf", table).text.count("Boat and harbour"), 3)
 
+    def test_addresses_behind_a_list(self):
+        """Mathematicians print where they work behind the references, in letters as large and lines as far apart: that is no part of the last one."""
+        listed = [(72, 300, 12, "References"), *column(["[1] A. Roe, On boats, J. Ponds 5 (2010), 1-9.", "[2] B. Quist, On the lakes of the north and the people who", ">live on them, J. Ponds 7 (2012), 10-19."], 72, 280)]
+        towns = [(84, 238, 10, "School of Ponds, University of the North, Harbour Road 5, 12345"), (72, 226, 10, "Lakeside, Northland"), (84, 214, 10, "Email address: roe@ponds.example")]
+        body = column(["Boats stay in the harbour in winter [1], and so do the", "people who live on them, as everybody knows there [2]."], 72, 700)
+        for pages in ([[*body, *listed, *towns]], [[*body, *listed], [(x, y + 480, size, said) for x, y, size, said in towns]]):
+            parsed = citations.parse(documents.read("towns.pdf", make_pdf(pages)))
+            self.assertEqual([one["text"] for one in parsed["sources"]], ["A. Roe, On boats, J. Ponds 5 (2010), 1-9.", "B. Quist, On the lakes of the north and the people who live on them, J. Ponds 7 (2012), 10-19."])
+
     def test_what_stands_close_to_a_list(self):
         """The first entry right under a large heading; a footnote below the list, in smaller letters; an appendix set closer
         than the list; and a digit that is a character of its own, which is no number of a line."""

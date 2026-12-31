@@ -85,6 +85,7 @@ LEGEND = re.compile(r"^\s*(?:(?:supplementary |extended data )?(?:figures?|fig\.
 PAGE = re.compile(r"([\u2013\u2014-]?)\s?(\d{1,5})\s?\1")  # the number of a page, on a line of its own, or between dashes
 APPENDED = re.compile(r"[A-Z](?:\.\d{1,2})*\.?\s+[A-Z][A-Z\s&:-]{5,}$")  # "A PROOFS": so small capitals are written, in the heading of an appendix
 NOTE = re.compile(r"^\s*(?:\[(\d{1,3})\]|(\d{1,3})[.)]?(?=\s|[^\W\d_])|([*\u2020\u2021\u00a7\u00b6]{1,3}))\s*")
+MAILED = re.compile(r"\W*(?:e-?mail|electronic mail)\b[^:@]{0,20}:", re.I)
 CAPTION = re.compile(r"(?:Figure|Fig\.|Table|Scheme|Box|\u0420\u0438\u0441\u0443\u043d\u043e\u043a|\u0420\u0438\u0441\.|\u0422\u0430\u0431\u043b\u0438\u0446\u0430|Appendix)\s*[A-Z]?\d+\s*[.:|]")
 # an address or a DOI at a line's end, and what goes on with it on the next line
 CUT_ADDRESS = re.compile(r"(?:https?://|www\.|\b10\.\d{4,9}/)[^\s<>\"\u201c\u201d]*$", re.I)
@@ -869,6 +870,12 @@ def list_without_heading(pages: list[list[Line]]) -> tuple[int, int] | None:
     return best
 
 
+def addresses(lines: list[Line]) -> set[int]:
+    """The lines of a page with which the addresses of the authors begin, as mathematicians print them behind the list of references: the
+    last one that stands as far to the right as "Email address: ..." below it, or this one itself."""
+    return {next((k for k in range(i - 1, max(-1, i - 7), -1) if abs(lines[k].left - l.left) < 3), i) for i, l in enumerate(lines) if MAILED.match(l.text)}
+
+
 def goes_on(lines: list[Line], i: int, number: int, following: int, how: Setting) -> bool:
     """Whether a list of references that a figure or a table has interrupted goes on with a line: with the next number or,
     where its entries have none, with several years and entries set as before, in the letters of the list."""
@@ -1069,7 +1076,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
         lines = kept + listed
         notes += [(label, text, n) for label, text in found + later]
         linked = led_to(lines, [(x, y) for _, _, (to, x, y) in (k for k in links if isinstance(k[2], tuple)) if to == n and y is not None], reading.pages[n])
-        above = None  # the height of the line before, if it is on this page
+        above, signed = None, addresses(lines)  # the height of the line before, if it is on this page
         for i, l in enumerate(lines):
             # this line's column, by the lines of its size that begin near it; a title may run across columns
             column = [(o.left, o.right) for o in lines if abs(o.left - l.left) < 40 and abs(o.size - l.size) < 0.1 * l.size and ("row" not in o.apart or o is l)]
@@ -1087,7 +1094,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
                 continue  # "74 References", at the top of the list's second page
             top = i == 0 or l.base > lines[i - 1].base + 0.1  # of a page, or of a column
             gap = above - l.base if above is not None and near else 0.0
-            if references and out[-1][0] and ((l.size > 1.08 * how.sizes[1] or LEGEND.match(l.text) or APPENDED.match(l.text) and l.left - margin < 5 or how.far and gap > how.far) and (
+            if references and out[-1][0] and (i in signed or (l.size > 1.08 * how.sizes[1] or LEGEND.match(l.text) or APPENDED.match(l.text) and l.left - margin < 5 or how.far and gap > how.far) and (
                     before is None or not before[1] or top) and not number < number_of(l, how.numbered) <= number + 3 or top and l.size < 0.8 * how.sizes[0]) and not (
                     how.sizes[0] <= l.size <= how.sizes[1] and not LEGEND.match(l.text) and goes_on(lines, i, number, following, how)):
                 held, out, references, before, unfinished, on = out, [], False, None, None, None  # a figure, or the text again
