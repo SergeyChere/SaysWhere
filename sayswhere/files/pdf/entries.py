@@ -58,60 +58,82 @@ def how_written(line: Line) -> str:
 
 
 def setting_of(pages: list[list[Line]], n: int, i: int) -> Setting:
-    """How the list is set that begins on a page under this line: what follows the list, an appendix, say, tells nothing
-    of it. A title may be set in slightly larger letters than the names before it."""
-    listed: list[tuple[Line, list[Line]]] = []
-    number, last, sizes, heads, labels, written, large = 0, 0, [], [], [], "", []
-    for lines in (pages[n][i + 1 :], *pages[n + 1 :]):
-        for l in lines:
-            this = number_of(l, written)
-            # the first of them stands at the beginning
-            if number < this <= (number + 3 if number else len(listed) < 3):
-                number, written, sizes, large = this, how_written(l), [*sizes, *large, l.size], []
-                heads.append(len(listed))
-            elif not sizes:
-                sizes.append(l.size)
-            elif (
-                HEADING.match(l.text)
-                and l.size > 0.9 * pages[n][max(i, 0)].size
-                or LEGEND.match(l.text)
-                or l.size > 1.2 * max(sizes)
-                or len(large) > 3
-            ):
-                break
-            elif l.size > 1.08 * max(sizes):
-                large.append(l.size)  # of the list, if a number comes soon
-            labels += [len(listed)] * bool(LABELLED.match(l.text) and (labels or not listed))
-            if (
-                this
-                and heads[-1:] == [len(listed)]
-                or any(begins.match(l.text) for begins in (LABELLED, NAMED, SAME, AUTHOR))
-            ):
-                last = len(listed)
-            elif len(listed) - last > 15:
-                break  # so long is no entry
-            listed.append((l, lines))
-        else:
-            continue
-        break
-    listed = listed[: min(last + 6, len(listed) - len(large))]
-    gaps = {
-        k + 1: one.base - other.base
-        for k, ((one, lines), (other, others)) in enumerate(zip(listed, listed[1:]))
+    """How the list is set that begins on a page under this line."""
+    lines = ListLines(pages[n][max(i, 0)].size)
+    lines.read((pages[n][i + 1 :], *pages[n + 1 :]))
+    return lines.setting()
+
+
+class ListLines:
+    """The lines of a list of references, read to see how it is set. What follows the list, an appendix, say, tells
+    nothing of it."""
+
+    def __init__(self, size: float):
+        self.size = size  # of the letters of its heading
+        self.lines: list[tuple[Line, list[Line]]] = []  # each with those of its page
+        self.number, self.written = 0, ""  # of the last entry, and how it is written
+        self.last = 0  # the last line that begins an entry, as far as can be told
+        self.heads: list[int] = []  # the lines that begin with a number, and those with a label
+        self.labels: list[int] = []
+        self.sizes: list[float] = []
+        self.large: list[float] = []  # of lines that are of the list only if a number comes soon
+
+    def read(self, pages) -> None:
+        for lines in pages:
+            for line in lines:
+                if not self._take(line, lines):
+                    return
+
+    def setting(self) -> Setting:
+        listed = self.lines[: min(self.last + 6, len(self.lines) - len(self.large))]
+        gaps = _gaps(listed)
+        parted = entries_parted([(gap, listed[k][0].text) for k, gap in gaps.items()])
+        numbered = self.written * (len(self.heads) >= 3) or "a" * (len(self.labels) >= 3)
+        begin = self.heads or self.labels
+        between = sorted(gap for k, gap in gaps.items() if (k in begin if numbered else gap > parted))
+        far = 1.6 * between[len(between) // 2] if between else 0.0
+        sizes = min(self.sizes, default=0.0), max(self.sizes, default=0.0)
+        return Setting(numbered, *entries_begin(listed), parted, far, sizes)
+
+    def _take(self, line: Line, lines: list[Line]) -> bool:
+        """One more line; gives whether the list goes on behind it."""
+        k, this = len(self.lines), number_of(line, self.written)
+        if self._is_next(this):
+            self.number, self.written = this, how_written(line)
+            self.sizes, self.large = [*self.sizes, *self.large, line.size], []
+            self.heads.append(k)
+        elif not self.sizes:
+            self.sizes.append(line.size)
+        elif self._is_the_end(line):
+            return False
+        elif line.size > 1.08 * max(self.sizes):  # a title may be set in slightly larger letters than the names
+            self.large.append(line.size)
+        if LABELLED.match(line.text) and (self.labels or not self.lines):
+            self.labels.append(k)
+        if this and self.heads[-1:] == [k] or any(one.match(line.text) for one in (LABELLED, NAMED, SAME, AUTHOR)):
+            self.last = k
+        elif k - self.last > 15:  # so long is no entry
+            return False
+        self.lines.append((line, lines))
+        return True
+
+    def _is_next(self, this: int) -> bool:
+        """Whether a number is that of the next entry; the first one stands at the beginning."""
+        return self.number < this <= self.number + 3 if self.number else this == 1 and len(self.lines) < 3
+
+    def _is_the_end(self, line: Line) -> bool:
+        heading = HEADING.match(line.text) and line.size > 0.9 * self.size
+        return bool(heading or LEGEND.match(line.text)) or line.size > 1.2 * max(self.sizes) or len(self.large) > 3
+
+
+def _gaps(listed: list[tuple[Line, list[Line]]]) -> dict[int, float]:
+    """The space above each line of a list, where it stands under another one of its column."""
+    pairs = enumerate(zip(listed, listed[1:]), 1)
+    return {
+        k: one.base - other.base
+        for k, ((one, lines), (other, others)) in pairs
         if lines is others and abs(one.left - other.left) < 60 and 0 < one.base - other.base < 0.1
     }
-    parted, numbered = (
-        entries_parted([(gap, listed[k][0].text) for k, gap in gaps.items()]),
-        written * (len(heads) >= 3) or "a" * (len(labels) >= 3),
-    )
-    between = sorted(gap for k, gap in gaps.items() if (k in (heads or labels) if numbered else gap > parted))
-    return Setting(
-        numbered,
-        *entries_begin(listed),
-        parted,
-        1.6 * between[len(between) // 2] if between else 0.0,
-        (min(sizes, default=0.0), max(sizes, default=0.0)),
-    )
 
 
 def entries_begin(listed: list[tuple[Line, list[Line]]]) -> tuple[bool | None, bool]:
