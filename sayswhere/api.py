@@ -234,8 +234,9 @@ class Source:
         return " ".join(one["text"].replace(GAP, "") for one in self._read["sentences"][:count])
 
     def shows(self, title: str) -> bool:
-        """Whether its beginning has the words of a title; True where that cannot be said."""
-        return is_it(self._read, title)
+        """Whether its beginning has the words of a title, or what an EPUB says of itself; True where that cannot be
+        said."""
+        return is_it({"sentences": [{"text": self.says}, *self._read["sentences"][:FIRST]]}, title)
 
     def places(self, phrase: str, count: int = PLACES) -> list[Place]:
         """The sentences that are closest to a phrase by their words, the closest first."""

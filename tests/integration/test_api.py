@@ -145,9 +145,10 @@ class ApiTests(WorksCase):
     def test_where_a_book_has_its_isbn(self):
         """An EPUB says it, or a page at the beginning; a paper has only that of the book in which it was printed."""
         page, number = "Boats of glass sink in the first night.", "ISBN 978-0-306-40615-7 hardback"
-        about = "<dc:title>Boats</dc:title><dc:creator>Mira Lindqvist</dc:creator><dc:date>2009-05-01</dc:date>"
+        about = "<dc:title>Ponds of ice</dc:title><dc:creator>Mira Lindqvist</dc:creator><dc:date>2009-05-01</dc:date>"
         book = api.Source("boats.epub", epub([f"<p>{number}</p><p>{page}</p>"], about=about))
-        self.assertEqual((book.isbn, book.says), ("9780306406157", "Mira Lindqvist. Boats. 2009"))
+        self.assertEqual((book.isbn, book.says), ("9780306406157", "Mira Lindqvist. Ponds of ice. 2009"))
+        self.assertEqual([book.shows(title) for title in ("Ponds of Ice", "Ponds and lakes")], [True, False])
         for times, isbn in ((700, "9780306406157"), (100, "")):
             source = api.Source("boats.txt", "\n".join([number, *[page] * times]).encode())
             self.assertEqual((source.isbn, source.says), (isbn, ""), times)
