@@ -17,7 +17,7 @@ component "**references**\nwhat a reference says, and what is wrong with it\n---
 component "**net**\npages, asked for politely\n----\nfetch, gate, policy" as net $own
 component "**files**\nPDF, Word, web and XML as text\n----\nopening, formats, reading,\npdf, word, web, xml, plain,\npowers, listing" as files $own
 package "Used by nearly all of them: no arrows" {
-  component "**text**\nwords and sentences\n----\nwords, sentences, citing, languages,\nranking, marks" as text $own
+  component "**text**\nwords and sentences\n----\nwords, forms, sentences, citing,\nlanguages, ranking, marks" as text $own
   component "**home**\nthe folder <U+007E>/.sayswhere" as home $own
 }
 

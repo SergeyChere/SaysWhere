@@ -3,11 +3,12 @@
 """Words and sentences."""
 
 from .citing import MONTH, marks, relays
+from .forms import on_the_line
 from .languages import LITTLE, language
 from .marks import CITED, GAP, REF
 from .ranking import nearness, scores, shares
 from .sentences import QUOTED, STARTERS, in_parts, sentence_spans
-from .words import TOKEN, key_of, keys, on_the_line, plainly, short
+from .words import TOKEN, key_of, keys, plainly, short
 
 __all__ = [
     "CITED",

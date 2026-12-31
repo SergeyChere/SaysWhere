@@ -24,6 +24,7 @@ COUNTED = frozenset(
     """no nos n\u00b0 wt vol vols ch chap sec art tab jan feb mar apr jun jul aug sep sept oct nov dec
 с т гл изд вып том""".split()
 )
+CYRILLIC = re.compile("[Ѐ-ӿ]")
 LETTERS_WITH_DOTS = re.compile(r"(?:[^\W\d_]\.)+|Ph\.D\.")  # J. or U.S. or a.m.
 # The words that often begin an English sentence: after letters with dots, one of them says that the sentence has ended
 # ("in the U.S. The Senate"), and a name says that it goes on ("the U.S. Senate").
@@ -42,69 +43,68 @@ PART = 500  # and of a part of what is longer
 
 def ends_sentence(text: str, stop: int, nxt: int) -> bool:
     """Whether the mark that ends at `stop` ends a sentence, when the word after it begins at `nxt` with a capital or a
-    digit. A full stop does not end one after an initial ("George W. Bush"), after letters with dots ("the U.S. Senate",
-    "5 a.m. Monday"), unless a word that often begins a sentence follows, after a shortened word ("Dr. Smith", "Fig. 2",
-    "et al. (2020)"), and between a shortened word and its number ("vol. 55", "Dec. 5")."""
+    digit."""
     if text[stop - 1] != ".":
         return True
     words = text[max(0, stop - 60) : stop].split()
     word = words[-1].lstrip(OPENING) if words else ""
-    bare, before = word.rstrip(".").lower(), words[-2].strip(OPENING + ")],;:") if len(words) > 1 else ""
+    before = words[-2].strip(OPENING + ")],;:") if len(words) > 1 else ""
     after = WORD.match(text, nxt)
     follows = after.group().lower() if after else ""
-    if bare in NEVER_ENDS or (bare in ("al", "др", "ін") and before.lower() in ("et", "и", "та")):
-        return False
-    if bare in COUNTED and re.search(r"\d", follows):
+    if _is_shortened(word.rstrip(".").lower(), before.lower(), follows):
         return False
     if not LETTERS_WITH_DOTS.fullmatch(word):
         return True
-    if len(word) == 2 and word[0].isupper() and "Ѐ" <= word[0] <= "ӿ":
-        return False  # an initial of a Russian or a Ukrainian name
-    if words[-1][0] in OPENING and len(word) == 2 and word[0].isupper():
-        return False  # "(T. Schirmer, private communication)"
-    if len(word) == 2 and (
-        not word[0].isupper()
-        or before.lower() in ("war", "part", "chapter", "act", "type", "phase")
-        or (before[:1].islower() and before.lower() not in STARTERS)
-    ):
-        return True  # "World War I. Germany", "vitamin C. Oranges": a letter that is no initial
-    return follows in STARTERS
+    if len(word) == 2 and (word[0].isupper() and (CYRILLIC.match(word) or words[-1][0] in OPENING)):
+        return False  # an initial of a Russian or a Ukrainian name, or "(T. Schirmer, private communication)"
+    return len(word) == 2 and _is_no_initial(word[0], before) or follows in STARTERS
+
+
+def _is_shortened(word: str, before: str, follows: str) -> bool:
+    """ "Dr. Smith", "et al. (2020)", and a word before its number, "vol. 55"."""
+    if word in NEVER_ENDS or word in ("al", "др", "ін") and before in ("et", "и", "та"):
+        return True
+    return word in COUNTED and bool(re.search(r"\d", follows))
+
+
+def _is_no_initial(letter: str, before: str) -> bool:
+    """ "World War I. Germany", "vitamin C. Oranges"."""
+    if not letter.isupper() or before.lower() in ("war", "part", "chapter", "act", "type", "phase"):
+        return True
+    return before[:1].islower() and before.lower() not in STARTERS
 
 
 def sentence_spans(text: str) -> list[tuple[int, int]]:
-    """Where the sentences of a paragraph begin and end: a full stop, a question or an exclamation mark, with the
-    citations that stand right after it, then a capital letter or a digit, in any alphabet. A point of a list is a
-    sentence of its own, whatever stands before its mark."""
+    """Where the sentences of a paragraph begin and end. A point of a list is a sentence of its own, whatever stands
+    before its mark."""
     points = [m.start() for m in POINT.finditer(text) if text[: m.start()].strip()]
     if points:
-        return [
-            (a + s, a + e) for a, b in zip([0, *points], [*points, len(text)]) for s, e in sentence_spans(text[a:b])
-        ]
+        parts = zip([0, *points], [*points, len(text)])
+        return [(a + start, a + end) for a, b in parts for start, end in sentence_spans(text[a:b])]
+    return [span for start, end in _cut(text) if (span := _without_spaces(text, start, end))[0] < span[1]]
+
+
+def _cut(text: str) -> list[tuple[int, int]]:
+    """A paragraph cut behind each mark that ends a sentence, and behind the citations that stand right after it."""
     spans, start = [], 0
     for end in SENTENCE_END.finditer(text):
         nxt = end.end()
         while nxt < len(text) and text[nxt] in OPENING:
             nxt += 1
-        if (
-            nxt < len(text)
-            and (text[nxt].isupper() or text[nxt].isdecimal() or text[nxt] == CITED)
-            and ends_sentence(text, end.start() + 1, nxt)
-        ):
+        follows = text[nxt : nxt + 1]
+        begins = follows.isupper() or follows.isdecimal() or follows == CITED
+        if begins and ends_sentence(text, end.start() + 1, nxt):
             spans.append((start, end.end()))
             start = end.end()
-        elif CITED in end.group() and nxt < len(text) and text[nxt].islower():  # "... state. [1] showed that ..."
+        elif CITED in end.group() and follows.islower():  # "... state. [1] showed that ..."
             spans.append((start, text.index(CITED, end.start())))
             start = spans[-1][1]
-    spans.append((start, len(text)))
-    out = []
-    for s, e in spans:
-        while s < e and text[s].isspace():
-            s += 1
-        while e > s and text[e - 1].isspace():
-            e -= 1
-        if e > s:
-            out.append((s, e))
-    return out
+    return [*spans, (start, len(text))]
+
+
+def _without_spaces(text: str, start: int, end: int) -> tuple[int, int]:
+    said = text[start:end]
+    return start + len(said) - len(said.lstrip()), end - len(said) + len(said.rstrip())
 
 
 def in_parts(text: str, start: int, end: int) -> list[tuple[int, int]]:
