@@ -41,8 +41,9 @@ from .fetch import Gate, agent
 from .paper import listed, paper_text
 from .sentences import GAP, REF, plainly
 
-DOI = re.compile(r"\b(10\.\d{4,9}/(?:\(SICI\)\S+?;2-[\w#@+]|[^\s\"<>\u201d\u00bb]+))", re.I)  # the old ones of Wiley hold a "<857::AID-SIM777>"
+DOI = re.compile(r"\b(10\.\d{4,9}/(?:\(SICI\)\S+?;2-[\w#@+]|\d{4}-\d{3}[\dx]\([^\s()]*\)[\w:-]{1,20}[<\[]\S+?[>\]]\d\.\d\.[a-z]{2};2(?:-[\w#@+])?|[^\s\"<>\u201d\u00bb]+))", re.I)  # the old ones of Wiley hold a "<857::AID-SIM777>", others "129<0569:CAALSH>"
 DASHES = dict.fromkeys([*range(0x2010, 0x2016), 0x2212], "-")  # which a DOI has none of but the plain one, and a file may
+ANGLES = {code: mark for mark, codes in (("<", (0x27e8, 0x2329, 0x3008)), (">", (0x27e9, 0x232a, 0x3009))) for code in codes}  # as LaTeX prints them
 # what stands behind a DOI without a space, or in the address of a page: "/abstract", "?download=true", ".Epub", "PMID:33782057", "v1.full.pdf"
 BEHIND_DOI = re.compile(r"\?[a-z]\w*=.*$|(?<!;2-)#\w+$|/(?:abstract|summary|full|full-?text|pdf|epdf|pdfdirect|meta|references|html|epub)$|[.,;:\[(]+(?:epub|accessed|retrieved|available|e?-?issn|isbn)\b.*$"
                         r"|[.,;:\[(]*pmc?id(?:\W.*)?$|(?<=\d)v\d+(?:\.(?:full|abstract|article-info))?(?:\.pdf|\.full-text)?$", re.I)
@@ -78,7 +79,7 @@ def identifiers(text: str) -> dict:
     found = ARXIV.search(text)
     if found:
         ids["arxiv"] = re.sub(r"\s", "", found[1])
-    found = DOI.search(re.sub(r"(\b10\.\d{4,9})%2F", r"\1/", html.unescape(text), flags=re.I))
+    found = DOI.search(re.sub(r"(\b10\.\d{4,9})%2F", r"\1/", html.unescape(text).translate(ANGLES), flags=re.I))
     if found:
         doi = re.sub(r"[\u00ad\u200b-\u200f\u2060\ufeff]", "", unquote(found[1])).translate(DASHES)
         while True:
