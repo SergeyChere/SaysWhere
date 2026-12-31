@@ -28,8 +28,7 @@ class Paper:
         self.phrases, self.cites = self.parsed["phrases"], self.parsed["cites"]
         self.claims = [manuscript.claim_of(reading.text, self.parsed, phrase) for phrase in self.phrases]
         self.ids = [fingerprint(claim) for claim in self.claims]
-        # numbers alone, as in a table without a head: nothing to check
-        self.mute = [not re.search(r"[^\W\d_]{2}", claim) for claim in self.claims]
+        self.mute = [manuscript.says_nothing(reading.text, self.parsed, phrase) for phrase in self.phrases]
         self.entries = [fingerprint(one["text"]) for one in self.parsed["sources"]]
         self.language = language(reading.text[:BEGINNING])
 

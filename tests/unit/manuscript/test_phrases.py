@@ -61,20 +61,24 @@ class PhraseTests(unittest.TestCase):
         said = [
             "The jobs of pondmq (Roe, 2019) ran fast; for more see https://ponds.example/",
             "jobs/all of last year.",
+            "",
+            "Repository",
         ]
         listed = column(["Roe, R. (2019). Jobs in a pond. J Test, 1, 2-3."], 54, 600)
         page = [(54, 740, 14, "How ponds are kept"), *column(said, 54, 700), (54, 630, 12, "References"), *listed]
         plain, links = files.read("m.pdf", make_pdf([page])), []
-        for words in ("pondmq", "jobs/all"):
+        for words in ("pondmq", "jobs/all", "Repository"):
             at = plain.text.index(words)
             _, left, top, right, bottom = plain.rectangles(at, at + len(words))[0]
             box = (left * 612, (1 - bottom) * 792, right * 612, (1 - top) * 792)
             links.append((0, box, f"https://ponds.example/{words}"))
         reading, parsed = read("", "m.pdf", make_pdf([page], links=links))
         written = [one["written"] for one in parsed["cites"]]
-        self.assertEqual(written, ["pondmq", "(Roe, 2019)", "https://ponds.example/jobs/all"])
+        self.assertEqual(written, ["pondmq", "(Roe, 2019)", "https://ponds.example/jobs/all", "Repository"])
         claim = manuscript.claim_of(reading.text, parsed, parsed["phrases"][1])
         self.assertEqual(claim, "The jobs of pondmq ran fast; for more see of last year.")
+        silent = [manuscript.says_nothing(reading.text, parsed, phrase) for phrase in parsed["phrases"]]
+        self.assertEqual(silent, [False, False, True])
 
     def test_a_highlight_covers_the_phrase_and_nothing_else(self):
         pdf = make_pdf(
