@@ -30,6 +30,7 @@ INITIAL = re.compile(
 COLON = re.compile(rf"[^:]{{3,}}?(?:\b[^\W\d_]\.|\bal\.?|\(\s*{YEAR}\s*\))\s*:\s+")  # "Smith, J., Roe, B.: A title"
 # "Jane Smith. 2020. ", "Smith, J. (2020). "
 DATED = re.compile(rf"([^():\d]{{3,}}?)[.,;]\s*{YEAR}[.:]\s+|([^():]{{3,}}?)\(\s*{YEAR}[^()]{{0,20}}\)\s*[.,:]?\s*")
+LEFT_OUT = re.compile(r"\.\s?\.\s?\.|\u2026")  # "Roe, A., ... Lee, B.", for the people who are not named
 # what stands between the people and the title: a stop, a year
 BEHIND = re.compile(
     r"(?:\s*,?\s*\(?\b(?:eds?|editors?|hrsg|dir|red|ред)\b\.?\)?)?"
@@ -151,6 +152,8 @@ class _Unquoted:
             return None
         if mark in ("", ",") and goes_on_with_names(self.entry, behind.end()):
             return None
+        if mark == "," and self._go_on_to_the_year(behind.end()):
+            return None
         after = whole_names_end(self.entry, behind.end()) if mark == "," else 0  # "J. Roe, Bo Lee, A title"
         return max(after, behind.end()), after > behind.end()
 
@@ -158,11 +161,17 @@ class _Unquoted:
         colon = COLON.match(self.entry, self.begin)
         return (colon.end(), False) if colon and is_names(colon[0].rstrip(": ")) else None
 
+    def _go_on_to_the_year(self, at: int) -> bool:
+        """Whether more people stand here: ", ... Roe, A. (2020)", or behind one who gives no more than a nickname."""
+        dated = DATED.match(self.entry, at)
+        return bool(dated) and (bool(LEFT_OUT.match(self.entry, at)) or is_names(dated[1] or dated[2], first=False))
+
     def _behind_year(self) -> tuple[int, bool] | None:
         dated = DATED.match(self.entry, self.begin)
-        if not dated or not is_names(named := dated[1] or dated[2]) or SENTENCE.search(named):
+        if not dated:
             return None
-        return dated.end(), False
+        named = LEFT_OUT.split(dated[1] or dated[2])[0]
+        return (dated.end(), False) if is_names(named) and not SENTENCE.search(named) else None
 
     def _behind_pieces(self) -> tuple[int, bool] | None:
         """Behind the last of the pieces between stops that hold nothing but names."""

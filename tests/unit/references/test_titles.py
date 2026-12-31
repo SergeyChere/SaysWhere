@@ -76,6 +76,20 @@ class TitleTests(unittest.TestCase):
         ):
             self.assertEqual(title_in(entry), title, entry)
 
+    def test_a_title_behind_names_of_many_kinds(self):
+        """The particle of a name behind its initials, people who are left out, and one who has only a nickname."""
+        for names in (
+            "Berg, S. J. van der, Roe, J. de, & Quist, G.",
+            "Roe, J., & Berg, S. van der.",
+            "Roe, J., Quist, S. C., ... Berg, G.",
+            "Roe, J., Quist, S. C., \u2026 Boats 1.0 Contributors.",
+            "Roe, J., Lee, K., boatman, Quist, S. C., Berg, G., Holm, E. F., & Xu, O.",
+        ):
+            entry = f"{names} (2011). Paper boats that cross a lake. J Ponds, 3, 40-55."
+            self.assertEqual(title_in(entry), "Paper boats that cross a lake", names)
+        for title in ("Paper Boats", "Paper Boats of the North"):  # no names, though the year is behind it
+            self.assertEqual(title_in(f"Roe, J., Lee, B., {title} (2020)."), title)
+
     def test_a_title_in_the_ways_of_many_journals(self):
         """People with initials before or behind, and what stands between them and the title: a stop, a colon, a comma,
         a year or nothing."""
