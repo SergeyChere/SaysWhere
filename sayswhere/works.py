@@ -298,7 +298,9 @@ def nearness(work: dict, entry: str) -> float:
     if work.get("signed"):
         return work["signed"] / 100
     told, misspelt = work["differs"], is_misspelt(work["title"], entry)
-    share, known = 1.0 if whole(work["title"], entry) or misspelt else closest(work["title"], entry)[0], same_hands(told)
+    share, known = 1.0 if (very := whole(work["title"], entry)) or misspelt else closest(work["title"], entry)[0], same_hands(told)
+    if misspelt and not very and told.get("of") and not known and told.get("year"):
+        return 0.0  # of another year, by others, and with another title: "t-SNE", and "GTSNE"
     least = 0.85 if not known else 0.4 if told["met"] > 1 and work.get("kind") == "preprint" else 0.6
     common = sum(len(w) > 3 for w in words(work["title"]) if misspelt or w in words(title_in(entry) or entry))
     enough = common >= (2 if known and (share >= SAME and (told["met"] > 1 or misspelt and told["met"] == len(work["people"])) or told["met"] == told["of"] > 2) else 4)

@@ -161,6 +161,15 @@ class DoubtsTests(unittest.TestCase):
         wrong, small, hand = self.closest(f"Zhou W. {SAID} Oslo: Moss; 2005.")
         self.assertEqual((wrong, small, hand[:12]), ([], [], "Not found at"))
 
+    def test_a_title_with_a_word_told_otherwise(self):
+        """"in yig" is "in yttrium iron garnet", if all the people and the year are right: the paper is not missing. If a third of the title
+        is another, or one of the people, it is."""
+        work = {**BOATS, "title": "Paper boats that cross a lake of the north by themselves in yttrium iron garnet", "kind": "article"}
+        for people, title, nowhere in ((PEOPLE, "Paper boats that cross a lake of the north by themselves in yig.", False), (PEOPLE.replace("Brandt Y", "Xu O"), "Paper boats that cross a lake of the north by themselves in yig.", True),
+                                       (PEOPLE, "Paper boats that cross a lake in yig, and what it means for the core of the pond.", True)):
+            wrong, small, _ = self.closest(f"{people} {title} J Ponds 2021;3:4-9.", work)
+            self.assertEqual((any("No work with this title" in one for one in wrong), bool(small)), (nowhere, not nowhere), title)
+
     def test_a_notice_that_is_registered_twice(self):
         one = {"type": "expression_of_concern", "label": "Expression of concern", "date": "2026-06-11"}
         self.assertEqual(self.told(SAID, outcome="read", found=True, notices=[one, one, {**one, "date": "2026-07-01"}])[0], ["Expression of concern, 2026-06-11", "Expression of concern, 2026-07-01"])

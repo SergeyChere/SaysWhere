@@ -522,6 +522,12 @@ class WorksTests(unittest.TestCase):
             self.assertEqual(self.resolved(entry)["ids"], {"doi": "10.1000/swell"}, entry)
         self.assertEqual(self.resolved("Berg, A. & Xu, O. Properties of Matter Vol. 12: Thermal Swelling\u2014Boats of Metal (Plenum, 1975).")["ids"], {})
 
+    def test_a_title_that_is_nearly_the_same(self):
+        """A paper of another year, by others, and with another title is not the one that is meant, though only two letters are otherwise."""
+        self.services.known["10.1000/gtsne"] = record("Visualizing Ponds using GTSNE", "Berg", 2021)
+        self.assertNotIn("near", self.resolved("Lindqvist M, Brandt Y. Visualizing ponds using t-SNE. Journal of Ponds, 9(Nov):2579-2605, 2008."))
+        self.assertIn("near", self.resolved("Berg A. Visualizing ponds using t-SNE. Journal of Ponds, 9(Nov):2579-2605, 2008."))
+
     def test_a_short_title_that_was_changed(self):
         """All who are named have signed a preprint with a title of three words, of which the reference has two: it is told, and not taken."""
         self.services.known.clear()

@@ -83,12 +83,16 @@ def is_gathered(item: dict) -> bool:
 
 def renamed(item: dict, entry: str) -> bool:
     """Whether the closest that a service has is a preprint of the same people with another title: it may have been given a new one.
-    A paper that was printed is not. If the two titles have nothing in common, the reference has to say that it is a preprint, and
-    five people at least have to be the same."""
+    A paper that was printed is not, but somebody may have cited it with a word or two told otherwise, "yig/pt", if he has all the
+    people, the year and the rest of the title right. If the two titles have nothing in common, the reference has to say that it is a
+    preprint, and five people at least have to be the same."""
     one = item.get("near")
-    if not (one and one["differs"].get("title") and one.get("kind") == "preprint"):
+    if not (one and (told := one["differs"]).get("title")):
         return False
-    return same_hands(one["differs"]) or one.get("signed", 0) >= 5 and is_preprint(entry)
+    if one.get("kind") != "preprint":
+        other, all_ = sum(len(theirs.split()) for theirs, _ in told["title"]), len(one["title"].split())
+        return told.get("met") == told.get("of", 0) > 2 and not {"year", "place", "missing"} & {*told} and other <= 0.3 * all_
+    return same_hands(told) or one.get("signed", 0) >= 5 and is_preprint(entry)
 
 
 def nowhere(item: dict, entry: str) -> bool:
