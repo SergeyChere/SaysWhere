@@ -13,6 +13,7 @@ CODE = ROOT / "sayswhere"
 # from the top down: a package uses only those that stand below it
 LAYERS = (
     "__main__",
+    "api",
     "window",
     "commands",
     "review",
