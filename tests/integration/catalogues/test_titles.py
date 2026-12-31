@@ -294,6 +294,20 @@ class TitleTests(WorksCase):
             work = self.resolved(f"Lindqvist M. {said}. J Ponds 2021;5:1-9.")
             self.assertEqual((work["ids"].get("doi"), differs(work["differs"])), (doi, False), said)
 
+    def test_half_a_title_that_nobody_has_signed(self):
+        """Many works may be called "Glass boats on a pond", and no author tells that this is the one: it is only where the
+        whole title is there, or where it was printed in that very place."""
+        record_of_nobody = {**record("Glass boats on a pond", "", 2016), "author": [], "volume": "7", "page": "41-49"}
+        self.services.known["10.1000/part"] = record_of_nobody
+        half = "Lindqvist M. Glass boats on a pond: what the ducks have seen in winter. Journal of Lakes, 2016."
+        for entry, found in (
+            (half, False),
+            ("Lindqvist M. Glass boats on a pond. Journal of Lakes, 2016.", True),
+            (half.replace("Journal of Lakes, 2016.", "J Neurol 2016;7:41-9."), True),
+        ):
+            work = self.resolved(entry)
+            self.assertEqual((work["found"], work["ids"].get("doi")), (found, "10.1000/part" if found else None), entry)
+
     def test_a_title_of_two_words(self):
         """It is told from words of another title by its form, behind a comma as well."""
         self.services.known["10.1000/algebra"] = {

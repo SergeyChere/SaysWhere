@@ -7,6 +7,8 @@ import time
 import unittest
 from unittest import mock
 
+from sayswhere.catalogues.loose_search import LooseSearch
+from sayswhere.catalogues.questions import Question
 from sayswhere.catalogues.services.addresses import Addresses, Manners
 from sayswhere.catalogues.services.service import Service
 from sayswhere.catalogues.works import Works
@@ -250,6 +252,14 @@ class ServiceTests(WorksCase):
         work = self.resolved("Someone. arXiv:2099.99999")
         self.works.at_arxiv(work)
         self.assertEqual((work["unreached"], work["why"]), ("", "no such number at arXiv"))
+
+    def test_a_service_that_is_asked_twice_and_silent_twice(self):
+        """Crossref is asked in loose words for the works of a year, and for those of the people: its silence is told
+        once."""
+        self.services.failing, work = {"/crossref/": [403] * 9}, {}
+        question = Question("Lindqvist M, Brandt Y. Glass boats that sink in a pond at once. J Ponds 1988;2:5-9.")
+        LooseSearch(self.works.services, work, question).records()
+        self.assertEqual(work["missed"], ["Crossref"])
 
     def test_a_service_that_fails_is_left_alone(self):
         """For a minute, after three failures in a row, unless the person wants another try."""
