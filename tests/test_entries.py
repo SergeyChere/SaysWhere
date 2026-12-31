@@ -139,6 +139,12 @@ class EntriesTests(unittest.TestCase):
         for said in ("Van den Quist, P. and Roe, A.", "P. van den Quist and A. Roe"):
             self.assertEqual([one.words for one in people_in(said)[0]], [["Quist"], ["Roe"]], said)
 
+    def test_others_that_are_glued_to_a_name(self):
+        """"J. Quistet al.", where a file has no space before slanted letters; "Janet Al-Roe" has a name of her own."""
+        people, more = people_in("M. Lindqvist, Y. Brandt, J. Quistet al., ")
+        self.assertEqual(([one.said for one in people], more), (["M. Lindqvist", "Y. Brandt", "J. Quist"], True))
+        self.assertEqual([one.said for one in people_in("Janet Al-Roe and M. Brandt.")[0]], ["Janet Al-Roe", "M. Brandt"])
+
     def test_short_family_names_in_capitals(self):
         """"XU, P. H." is Xu, though three capitals look like initials; "Smith, JR, Roe, A." is still Smith."""
         for said, people in (("XU, P. H., FOX, J. T., LINDQVIST, M. and ROE, Z. ", ["XU, P. H", "FOX, J. T", "LINDQVIST, M", "ROE, Z"]), ("Smith, JR, Roe, A., Lee, AB, C. Fox", ["Smith, JR", "Roe, A", "Lee, AB", "C. Fox"])):
