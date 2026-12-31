@@ -9,7 +9,8 @@
 ## In short
 
 - One process on the reviewer's computer: a small web server at 127.0.0.1, whose one page is the window.
-- Twelve packages in layers. Each uses only those below it, and only what they show in their `__init__`; tests keep it so.
+- Ten packages in layers, and two modules beside them. Each uses only those below it, and only what they show in their `__init__`; tests
+  keep it so.
 - One library, pypdfium2, which reads PDFs. All the rest is Python's own.
 
 In the diagrams blue is SaysWhere itself, red is the world outside the computer, yellow is what the reviewer sees or has to say, green
