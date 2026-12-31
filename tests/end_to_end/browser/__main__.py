@@ -22,7 +22,7 @@ from sayswhere.window.server import Server, make_server
 from tests.support.sites import near_web
 from tests.support.stand_ins import Services
 
-from . import references, review, start
+from . import languages, references, review, start
 from .manuscripts import pages
 from .person import Person
 
@@ -77,6 +77,7 @@ def walk(person: Person, server: Server, services: Services, news: str, firefox:
     references.is_told_what_is_not_cited(person, services)
     references.reads_a_source_in_another_language(person)
     references.reads_from_right_to_left(person)
+    languages.speaks_another(person)
     references.removes_a_manuscript(person)
     references.asks_nobody_without_an_e_mail(person, services)
 

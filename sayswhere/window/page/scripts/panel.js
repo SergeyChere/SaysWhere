@@ -7,6 +7,7 @@ import { check } from "./check.js";
 import { quitButton } from "./closing.js";
 import { isSelecting } from "./copying.js";
 import { button, byId, h, key, LOGO, link } from "./elements.js";
+import { spoken, t } from "./language.js";
 import { banner, measureButton } from "./measuring.js";
 import { paint } from "./pages.js";
 import { reach } from "./reach.js";
@@ -40,10 +41,10 @@ function drawHead() {
   const ofThem = checks.filter((one) => !one.mute || now.answers[one.id]).length;
   byId("top").replaceChildren(
     h("b", {}, h("button", { class: "link", title: "All manuscripts", onclick: start }, LOGO)),
-    h("span", { class: "name", title: paper.name }, paper.name),
+    h("span", { class: "name", title: paper.name, translate: "no" }, paper.name),
     citations(),
     link(showReach, texts()),
-    h("span", {}, `answered: ${answered()} of ${ofThem}`),
+    h("span", {}, t`answered: ${answered()} of ${ofThem}`),
     putOff(),
     pace(),
     h("div", { class: "rest" }, turnSide(), measureButton(), reportButton(), quitButton()),
@@ -52,8 +53,8 @@ function drawHead() {
 
 function citations() {
   const [good, open] = state.paper.citations;
-  const words = `${open} not resolved`;
-  return h("span", {}, `citations: ${good} resolved, `, open && !busy() ? link(unresolved, words) : words);
+  const words = t`${open} not resolved`;
+  return h("span", {}, t`citations: ${good} resolved, `, open && !busy() ? link(unresolved, words) : words);
 }
 
 function showReach() {
@@ -64,13 +65,13 @@ function showReach() {
 /** What was looked for and what was found are two things. */
 function texts() {
   const { texts: found, read, of, asks } = state.now;
-  const kinds = TEXTS.filter((kind) => found[kind]).map((kind) => `${kind} ${found[kind]}`);
-  if (read < of) kinds.push(`${asks ? "being read" : "not looked up"} ${of - read}`);
-  return `sources: ${kinds.join(", ")}`;
+  const kinds = TEXTS.filter((kind) => found[kind]).map((kind) => `${spoken(kind)} ${found[kind]}`);
+  if (read < of) kinds.push(`${spoken(asks ? "being read" : "not looked up")} ${of - read}`);
+  return t`sources: ${kinds.join(", ")}`;
 }
 
 function putOff() {
-  const words = `put off: ${state.now.later.length}`;
+  const words = t`put off: ${state.now.later.length}`;
   if (!state.now.later.length) return "";
   return busy() ? h("span", {}, words) : link(later, words);
 }
@@ -80,7 +81,7 @@ function pace() {
   if (!answers) return "";
   const minutes = seconds >= 600 ? 10 : Math.max(1, Math.round(seconds / 60));
   const title = "Checks answered in the last ten minutes of work; pauses of more than three minutes are left out";
-  return h("span", { class: "pace", title }, `${answers} checked in ${minutes} min`);
+  return h("span", { class: "pace", title }, t`${answers} checked in ${minutes} min`);
 }
 
 function turnSide() {
@@ -125,7 +126,7 @@ function noList() {
   const described = waiting().length;
   const more =
     described && state.side !== "words"
-      ? ["Its text and its notes describe ", allWords(`${described} sources`), "."]
+      ? ["Its text and its notes describe ", allWords(t`${described} sources`), "."]
       : "Click a phrase and name its source yourself.";
   return h("div", { class: "banner alarm bad" }, "No list of references was found in this manuscript. ", more);
 }

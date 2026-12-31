@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from ..references import else_meant, link_of, mended
-from ..text import unspoilt
+from ..text import Worded, unspoilt
 from .lookup import Lookup
 from .missing import Missing
 from .questions import Question
@@ -83,7 +83,7 @@ class Works:
         unknown = self.services.handles.is_unknown(work["ids"]["doi"])
         work["unreached"] = self.services.handles.trouble
         if unknown:
-            work["found"], work["why"] = False, "no such DOI"
+            work["found"], work["why"] = False, Worded("no such DOI")
 
     def _meant(self, work: dict, entry: str) -> dict | None:
         """The work that is meant by a DOI with a mistake in it, before anything is said against it."""
@@ -107,7 +107,7 @@ class Works:
             return
         if not found["abstract"] or found["title"] == "Error":
             if not ids.get("doi"):
-                work.update(found=False, why="no such number at arXiv")
+                work.update(found=False, why=Worded("no such number at arXiv"))
             return
         if not work["title"]:
             identify(work, found, entry)

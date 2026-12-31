@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from ..review import Home
+from ..text import Worded, in_pieces
 from . import routes
 from .guard import Guard, Refusal
 
@@ -22,7 +23,12 @@ if TYPE_CHECKING:
     from .server import Server
 
 PAGE = Path(__file__).with_name("page")
-KINDS = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".png": "image/png"}
+KINDS = {
+    ".json": "application/json; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".png": "image/png",
+}
 PARTS = {path.relative_to(PAGE).as_posix(): path for path in PAGE.rglob("*") if path.suffix in KINDS}
 MOST = 200_000_000  # bytes of a file
 A_MONTH = 2592000  # seconds that the browser keeps the key
@@ -91,9 +97,11 @@ class Handler(BaseHTTPRequestHandler):
         given = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
         refused = self._refused()
         if not refused and given != kind:
-            refused = Refusal(f"send {kind}", HTTPStatus.UNSUPPORTED_MEDIA_TYPE)
+            refused = Refusal(Worded("send {0}", kind), HTTPStatus.UNSUPPORTED_MEDIA_TYPE)
         if not refused and (not length.isdecimal() or not 0 < int(length) <= MOST):
-            refused = Refusal(f"a file of 1 to {MOST:,} bytes, please", HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
+            refused = Refusal(
+                Worded("a file of 1 to {0} bytes, please", f"{MOST:,}"), HTTPStatus.REQUEST_ENTITY_TOO_LARGE
+            )
         if not refused:
             return self.rfile.read(int(length))
         self._json({"error": refused.why}, refused.status)
@@ -118,7 +126,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             found = find()
         except (ValueError, KeyError, IndexError, TypeError) as error:
-            why = str(error) if isinstance(error, ValueError) else "no such thing"
+            why = error.args[0] if isinstance(error, ValueError) and error.args else Worded("no such thing")
             return self._json({"error": why}, HTTPStatus.BAD_REQUEST)
         except Exception as error:  # a fault of the program: the page and the console say so, and the window goes on
             self.server.handle_error(self.request, self.client_address)
@@ -126,11 +134,13 @@ class Handler(BaseHTTPRequestHandler):
         if isinstance(found, routes.Content):
             return self._send(200, found.body, found.kind, *found.headers)
         if found is None:
-            return self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
+            return self._json({"error": Worded("not found")}, HTTPStatus.NOT_FOUND)
         return self._json(found)
 
     def _json(self, value: Any, status: int = 200) -> None:
-        self._send(status, json.dumps(value, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+        self._send(
+            status, json.dumps(in_pieces(value), ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8"
+        )
 
     def _send(self, status: int, body: bytes, kind: str, *more: tuple[str, str]) -> None:
         self.send_response(status)

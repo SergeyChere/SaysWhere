@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 from .. import manuscript
 from ..catalogues import Works, sent
 from ..net import AGAIN, Web, clean
+from ..text import Worded
 from .cutting import as_text, is_it, of_pdf
 
 ARXIV = "https://arxiv.org"
@@ -204,7 +205,7 @@ class _TextSearch:
         text = as_text(self.tried, "full text")
         if _length(text) <= self._known or not is_it(text, self.work["title"]):
             return None
-        return self._read(text, where=f"a PDF at {_site(text['url'])}", pdf=address)
+        return self._read(text, where=Worded("a PDF at {0}", _site(text["url"])), pdf=address)
 
     # no text
 

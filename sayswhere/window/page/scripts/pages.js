@@ -3,6 +3,7 @@
 // The manuscript: its pages as pictures, or its text, and the phrases on them in the colours of the answers.
 
 import { byId, h } from "./elements.js";
+import { t } from "./language.js";
 import { able, DENIES, glyph, LOOKS, mine, NOWHERE, state } from "./state.js";
 
 const AHEAD = "1500px 0px"; // so far around the window pages are drawn
@@ -33,9 +34,13 @@ export function layout() {
 function asText(paper) {
   const piece = ([words, i, unsure]) => {
     if (i < 0) return words;
-    return h("span", { "data-phrase": i, class: `${paper.phrases[i] ? "cites " : ""}${unsure ? "open" : ""}` }, words);
+    return h(
+      "span",
+      { translate: "no", "data-phrase": i, class: `${paper.phrases[i] ? "cites " : ""}${unsure ? "open" : ""}` },
+      words,
+    );
   };
-  const blocks = paper.text.map((block) => h("p", {}, block.map(piece)));
+  const blocks = paper.text.map((block) => h("p", { translate: "no" }, block.map(piece)));
   return h("div", { class: "text" }, blocks);
 }
 
@@ -75,7 +80,7 @@ function turned(entries) {
 function pictureOf(page) {
   const n = page.dataset.n;
   const width = Math.ceil((page.clientWidth * (window.devicePixelRatio || 1)) / STEP) * STEP;
-  return h("img", { alt: `Page ${+n + 1}`, src: `/api/${mine(`/pages/${n}?width=${width}`)}`, draggable: "false" });
+  return h("img", { alt: t`Page ${+n + 1}`, src: `/api/${mine(`/pages/${n}?width=${width}`)}`, draggable: "false" });
 }
 
 function mark(page) {

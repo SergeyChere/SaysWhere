@@ -4,6 +4,7 @@
 
 import { clock, tick } from "./clock.js";
 import { byId } from "./elements.js";
+import { t } from "./language.js";
 import { look, news } from "./loading.js";
 import { say, tried } from "./messages.js";
 import { bring } from "./pages.js";
@@ -150,8 +151,8 @@ const wasBreak = () => {
   const { measure } = state.now;
   if (!clock.idle || !busy() || measure.done >= measure.checks.length) return false;
   return !confirm(
-    `Nothing moved in this window for ${Math.round(clock.idle / 60000)} minutes. Were you looking for the place all ` +
-      "that time? Press Cancel if it was a break: then it is left out.",
+    t`Nothing moved in this window for ${Math.round(clock.idle / 60000)} minutes. Were you looking for the place all
+      that time? Press Cancel if it was a break: then it is left out.`,
   );
 };
 

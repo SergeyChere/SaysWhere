@@ -10,6 +10,7 @@ import unicodedata
 import xml.etree.ElementTree as ElementTree
 import zipfile
 
+from ...text import Worded
 from ..listing import HEADING
 from ..powers import RAISED, raised
 from ..reading import CELLS, MAX_TEXT, DocumentError, Reading
@@ -31,7 +32,7 @@ def docx_reading(data: bytes) -> Reading:
                 raise DocumentError("the DOCX unpacks into more than a document can be")
             return WordReader(archive).read()
     except (KeyError, zipfile.BadZipFile, ElementTree.ParseError) as error:
-        raise DocumentError(f"not a DOCX that can be read: {error}") from None
+        raise DocumentError(Worded("not a DOCX that can be read: {0}", error)) from None
 
 
 class WordReader:

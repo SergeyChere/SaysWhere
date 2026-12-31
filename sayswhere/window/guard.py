@@ -9,6 +9,7 @@ import secrets
 from http import HTTPStatus
 from typing import NamedTuple
 
+from ..text import Worded
 from .callers import own, whose
 
 HERE = ("127.0.0.1", "localhost")
@@ -50,10 +51,10 @@ class Guard:
     def refusal(self) -> Refusal | None:
         """Why a request is not answered; None for one of this page that brings the key."""
         if not self.is_from_page():
-            why = "only the window itself may ask this; open it as http://127.0.0.1:PORT"
+            why = Worded("only the window itself may ask this; open it as http://127.0.0.1:PORT")
             return Refusal(why, HTTPStatus.FORBIDDEN)
         if self._is_of_another() or not self.has_the_key():
-            why = "this window is locked: start SaysWhere once more, without stopping it"
+            why = Worded("this window is locked: start SaysWhere once more, without stopping it")
             return Refusal(why, HTTPStatus.UNAUTHORIZED)
         # a newer SaysWhere may read a manuscript otherwise, and number its phrases so
         if self.headers.get("X-Start") not in (None, self.server.start):

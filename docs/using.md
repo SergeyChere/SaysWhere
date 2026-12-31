@@ -63,6 +63,10 @@ They compare words, and the answer is yours.
 
 ## In your own language
 
+**The window** speaks the first language of your browser that it knows, or English. Another one is chosen at the top right of the first
+page, and kept in the browser. Manuscripts, sources and references stay as they are written, and the report is always in English, for
+it goes to an editor.
+
 Beside every "copy" stands "translate": the phrase and each place are translated by themselves, into the language that you choose once.
 `T` does the phrase and the place that is picked, and hides both again. If the sentences around a place are shown, they are translated
 as well.
@@ -73,8 +77,8 @@ languages; nothing of the text goes out. Other browsers have no translator that 
 A translation is for reading. Answer by the words themselves, for a "not" is easily lost.
 
 **A manuscript in another language** than English is read in the same way: its list of references is known by its heading in fifty
-languages, and where a sentence ends and a word begins, also where there are no capitals or no spaces. The window itself speaks
-English. The services know fewer works in other languages, so more references are left to be looked up by hand.
+languages, and where a sentence ends and a word begins, also where there are no capitals or no spaces. The services know fewer works in
+other languages, so more references are left to be looked up by hand.
 
 **A source in another language** than the manuscript shares no words with it. So the browser translates the phrase first, by itself, and
 the places are those closest to the translation, which stands above them. If the browser cannot do that, the panel says why; then words

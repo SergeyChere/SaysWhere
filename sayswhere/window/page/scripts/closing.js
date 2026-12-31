@@ -3,14 +3,14 @@
 // "Quit": SaysWhere stops.
 
 import { h } from "./elements.js";
-import { over, tried } from "./messages.js";
+import { over, sure, tried } from "./messages.js";
 import { ask } from "./server.js";
 import { busy, state } from "./state.js";
 
 const IN_THE_MIDDLE = "Close SaysWhere in the middle of a measurement? It goes on when you open the manuscript again.";
 
 const quit = tried(async () => {
-  if (state.now && busy() && !confirm(IN_THE_MIDDLE)) return;
+  if (state.now && busy() && !sure(IN_THE_MIDDLE)) return;
   await ask("quit", { sure: true });
   over(
     "SaysWhere is closed",

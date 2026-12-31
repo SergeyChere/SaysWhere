@@ -10,7 +10,7 @@ import re
 from .. import files, manuscript
 from ..catalogues import words
 from ..files import decoded, is_html, parse_html
-from ..text import GAP, REF, digest, in_parts, is_worth_showing, marks, relays, sentence_spans
+from ..text import GAP, REF, Worded, digest, in_parts, is_worth_showing, marks, relays, sentence_spans
 
 # the way a source is looked for and cut into sentences: what an older SaysWhere has kept of it, a text or none, is
 # asked for anew
@@ -79,7 +79,7 @@ def from_file(name: str, data: bytes) -> dict:
 def _from_page(name: str, data: bytes) -> dict:
     text = parse_html(decoded(data)).text
     if not text.strip():
-        raise files.DocumentError(f"{name}: no text in it")
+        raise files.DocumentError(Worded("{0}: no text in it", name))
     read = as_text({"outcome": "read", "text": text, "url": ""}, "full text")
     return {**{key: one for key, one in read.items() if key != "url"}, "kind": "html", "numbers": []}
 
@@ -88,7 +88,7 @@ def _from_book(name: str, data: bytes) -> dict:
     """An EPUB, a page of the web for each chapter; many a one says where the pages of the printed book begin."""
     book = files.read_book(data)
     if not book.text.strip():
-        raise files.DocumentError(f"{name}: no text in it")
+        raise files.DocumentError(Worded("{0}: no text in it", name))
     read = {"outcome": "read", "cut": CUT, "part": "full text", "kind": "epub", "numbers": book.numbers}
     return {**read, "sentences": cut(book.text, book.pages), "sha256": digest(book.text)}
 

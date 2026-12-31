@@ -9,6 +9,7 @@ import re
 import xml.etree.ElementTree as ElementTree
 from urllib.parse import quote, urlencode
 
+from ...text import Worded
 from ..questions import Question, long_words, phrases
 from .addresses import Manners
 from .catalogue import Record
@@ -84,7 +85,7 @@ class Arxiv(Client):
         try:
             return ElementTree.fromstring(body) if status == 200 else ElementTree.Element("none")
         except ElementTree.ParseError:
-            self.service.trouble = "arXiv gave an answer that cannot be read"
+            self.service.trouble = Worded("{0} gave an answer that cannot be read", self.service.name)
             return ElementTree.Element("none")
 
 

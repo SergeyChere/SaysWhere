@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ElementTree
 
 from ..files import paper_text
 from ..references import compare, link_of
-from ..text import REF
+from ..text import REF, Worded
 from .judging import is_other
 from .services import IDENTITY, Copies, Record, Services, numbers_of, without_tags
 from .services.europepmc import record_of
@@ -44,7 +44,7 @@ def at_pmc(services: Services, work: dict, entry: str = "") -> dict | None:
     work["unreached"] = work.get("unreached") or europepmc.trouble
     if not found:
         if not europepmc.trouble and not ids.get("doi") and not ids.get("arxiv"):
-            work.update(found=False, why="no such number at PubMed")
+            work.update(found=False, why=Worded("no such number at PubMed"))
         return None
     _learn(work, found, entry)
     if not ids.get("pmcid") or found.get("isOpenAccess") != "Y":

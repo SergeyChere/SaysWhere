@@ -15,6 +15,8 @@ import threading
 import urllib.request
 from pathlib import Path
 
+from .text import in_pieces, put_together
+
 BUILT = bool(getattr(sys, "frozen", False))  # one program with Python inside (packaging/): it has its library
 NEEDS = "pypdfium2"
 VERSION = 5  # its major version
@@ -70,14 +72,14 @@ def running(port: int, key: str, name: str = "sayswhere") -> str:
 def load(path: Path, default):
     """What a file of JSON holds; the default if there is none or it cannot be read."""
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8"), object_hook=put_together)
     except (OSError, ValueError):
         return default
 
 
 def save(path: Path, value) -> None:
     """A file of JSON."""
-    write(path, json.dumps(value, ensure_ascii=False))
+    write(path, json.dumps(in_pieces(value), ensure_ascii=False))
 
 
 def write(path: Path, text: str) -> None:

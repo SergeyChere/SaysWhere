@@ -8,6 +8,7 @@ import random
 import statistics
 from collections.abc import Callable
 
+from ..text import Worded
 from .answers import NOWHERE, Answers, fingerprint, now
 from .choices import Choices
 
@@ -35,8 +36,12 @@ class Measurement:
         count = min(CHECKS, len(able)) // 2 * 2
         if count < FEWEST:
             raise ValueError(
-                f"a measurement takes at least {FEWEST} checks that you have not answered and whose source was opened; "
-                f"there are {len(able)}"
+                Worded(
+                    "a measurement takes at least {0} checks that you have not answered and whose source was opened; "
+                    "there are {1}",
+                    FEWEST,
+                    len(able),
+                )
             )
         first, picked = random.random() < 0.5, random.sample(able, count)
         checks = {check: (n % 2 == 0) == first for n, check in enumerate(picked)}

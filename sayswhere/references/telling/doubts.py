@@ -6,10 +6,13 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 
+from ...text import Worded, joined
 from ..comparing import heavy
 from ..reading import is_paper, unfinished
 from .verdicts import is_gathered, nowhere, renamed, signed_by_others, twin
 from .wording import (
+    all_of,
+    asked,
     beside,
     called,
     clue,
@@ -25,7 +28,7 @@ from .wording import (
 
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
 # tests/measurements/invented.py measures them
-CARE = (
+CARE = Worded(
     "So the services say that know papers. Of 100 right references 3 or so stand here all the same: look before you "
     "write it."
 )
@@ -46,30 +49,34 @@ def wrong_with(item: dict, entry: str) -> list[str]:
 def _notices(item: dict) -> Iterator[str]:
     """That it was retracted, say; a notice may be registered twice."""
     notices = (notice for notice in item.get("notices") or [] if notice["type"] in SERIOUS)
-    yield from dict.fromkeys(f"{notice['label']}, {notice['date']}".rstrip(", ") for notice in notices)
+    yield from dict.fromkeys(joined([*filter(None, (notice["label"], notice["date"]))]) for notice in notices)
 
 
 def _leads_elsewhere(item: dict) -> Iterator[str]:
     if item.get("other"):
-        leads = "Its journal, volume and page lead" if item.get("by") == "place" else "Its number leads"
-        what = "a work of the same people with another title" if item["other"] == "title" else "another work"
-        yield f"{leads} to {what}: \u201c{item.get('title', '')}\u201d"
+        same = Worded("a work of the same people with another title")
+        what, title = same if item["other"] == "title" else Worded("another work"), item.get("title", "")
+        if item.get("by") == "place":
+            yield Worded("Its journal, volume and page lead to {0}: \u201c{1}\u201d", what, title)
+        else:
+            yield Worded("Its number leads to {0}: \u201c{1}\u201d", what, title)
     if (why := item.get("why")) and not why.startswith("not at "):
-        yield f"It does not exist: {why}"
+        yield Worded("It does not exist: {0}", why)
 
 
 def _has_other_authors(item: dict, entry: str) -> Iterator[str]:
     if heavy(told := item.get("differs") or {}):
         by = signed(item.get("people") or [])
-        yield f"The work with this title is by {by}. The reference names others: {those_named(told)}"
+        yield Worded("The work with this title is by {0}. The reference names others: {1}", by, those_named(told))
     if signed_by_others(item, entry) and not is_gathered(item):
         yield near(item)
 
 
 def _is_nowhere(item: dict, entry: str) -> Iterator[str]:
     if nowhere(item, entry):
-        cited = "".join(f". {one}" for one in (beside(item), who_cites(item)) if one)
-        yield f"No work with this title was found {item['why'].removeprefix('not ')}{in_its_place(item)}{cited}"
+        first = Worded("No work with this title was found at {0}", asked(item["why"]))
+        clues = [one for one in (beside(item), who_cites(item)) if one]
+        yield joined([joined([first, in_its_place(item)], ""), *clues], ". ")
     elif item.get("there") and not item.get("found"):
         yield taken_by_another(item)
 
@@ -77,12 +84,13 @@ def _is_nowhere(item: dict, entry: str) -> Iterator[str]:
 def _is_cited_otherwise(item: dict) -> Iterator[str]:
     if told := (item.get("cited") or {}).get("differs"):
         by = signed(item["cited"]["signed"])
-        yield f"Other papers cite a work with this title by {by}. The reference names others: {those_named(told)}"
+        others = those_named(told)
+        yield Worded("Other papers cite a work with this title by {0}. The reference names others: {1}", by, others)
 
 
 def _is_unfinished(entry: str) -> Iterator[str]:
     if blank := unfinished(entry):
-        yield f"It is not finished: \u201c{blank}\u201d stands in it"
+        yield Worded("It is not finished: \u201c{0}\u201d stands in it", blank)
 
 
 def slips(item: dict, entry: str) -> list[str]:
@@ -100,45 +108,56 @@ def _people(item: dict, told: dict) -> Iterator[str]:
     there = called(told)
     if others := [one for one in strangers(told) if one not in there]:
         by = signed(item.get("people") or [])
-        yield f"{listed(others)} {'are' if len(others) > 1 else 'is'} none of its authors, who are {by}"
-    yield from (f"{ours} is called {theirs} there" for ours, theirs in there.items())
+        if len(others) > 1:
+            yield Worded("{0} are none of its authors, who are {1}", listed(others), by)
+        else:
+            yield Worded("{0} is none of its authors, who are {1}", *others, by)
+    yield from (Worded("{0} is called {1} there", ours, theirs) for ours, theirs in there.items())
 
 
 def _spelling(told: dict) -> Iterator[str]:
     if len(told.get("spelt", ())) > 2:
-        yield f"{listed(told['spelt'])} are spelt otherwise there"
+        yield Worded("{0} are spelt otherwise there", listed(told["spelt"]))
         return
     for ours, theirs in zip(told.get("spelt", ()), told.get("written", ())):
-        yield f"{ours} is spelt {signed([theirs])} there"
+        yield Worded("{0} is spelt {1} there", ours, signed([theirs]))
 
 
 def _title(told: dict) -> Iterator[str]:
     for theirs, ours in told.get("title", ())[:2]:
-        if theirs:
-            yield f"its title has \u201c{theirs}\u201d" + (f", not \u201c{ours}\u201d" if ours else " as well")
+        if theirs and ours:
+            yield Worded("its title has \u201c{0}\u201d, not \u201c{1}\u201d", theirs, ours)
+        elif theirs:
+            yield Worded("its title has \u201c{0}\u201d as well", theirs)
         else:
-            yield f"its title does not have \u201c{ours}\u201d"
+            yield Worded("its title does not have \u201c{0}\u201d", ours)
     if printed := told.get("printed"):
-        yield f"it was printed with another title than that of arXiv, which the reference gives: \u201c{printed}\u201d"
+        yield Worded(
+            "it was printed with another title than that of arXiv, which the reference gives: \u201c{0}\u201d", printed
+        )
 
 
 def _unnamed(told: dict) -> Iterator[str]:
     if told.get("unsigned"):
-        yield "none of its authors is named"
+        yield Worded("none of its authors is named")
     if told.get("missing"):
-        yield f"{told['missing']} of its authors are not named"
+        yield Worded("{0} of its authors are not named", told["missing"])
 
 
 def _when_and_where(item: dict, told: dict) -> Iterator[str]:
     if told.get("year"):
-        yield f"it is of {told['year']}"
+        yield Worded("it is of {0}", told["year"])
     if told.get("place"):  # a paper may have been printed twice
-        yield "the services have it in {}, not in {}".format(*told["place"])
-    numbers = (("volume", "in volume"), ("page", "on page"))
-    if there := [f"{said} {told[key]}" for key, said in numbers if told.get(key)]:
-        yield f"the services have it {' and '.join(there)}"
+        yield Worded("the services have it in {0}, not in {1}", *told["place"])
+    volume, page = told.get("volume"), told.get("page")
+    if volume and page:
+        yield Worded("the services have it in volume {0} and on page {1}", volume, page)
+    elif volume:
+        yield Worded("the services have it in volume {0}", volume)
+    elif page:
+        yield Worded("the services have it on page {0}", page)
     if item.get("there") and item.get("found"):
-        yield f"i{taken_by_another(item)[1:]}"
+        yield Worded("its journal, volume and page are those of {0}", *taken_by_another(item).parts)
 
 
 def unfound(item: dict, entry: str) -> str:
@@ -149,11 +168,11 @@ def unfound(item: dict, entry: str) -> str:
     sought = outcome == "not-found" or outcome == "address" and is_paper(entry)
     if not sought or not why.startswith("not at ") or wrong_with(item, entry) or slips(item, entry):
         return ""
-    help_ = clue(item) or "Many books, reports, web sites and papers in other languages are not there"
-    return f"Not found {why.removeprefix('not ')}: check it by hand. {help_}"
+    help_ = clue(item) or Worded("Many books, reports, web sites and papers in other languages are not there")
+    return Worded("Not found at {0}: check it by hand. {1}", asked(why), help_)
 
 
 def unanswered(item: dict) -> str:
     """What is not known of a reference yet, for a service did not answer; it is asked again."""
     missed = item.get("missed") or []
-    return item.get("unreached") or (f"{' and '.join(missed)} did not answer" if missed else "")
+    return item.get("unreached") or (Worded("{0} did not answer", all_of(missed)) if missed else "")

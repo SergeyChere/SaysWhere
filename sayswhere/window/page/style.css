@@ -40,6 +40,12 @@ select {
   font: inherit;
   color: inherit;
 }
+.rest select {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 6px;
+  padding: 4px 6px;
+}
 button {
   border: 1px solid var(--line);
   background: var(--card);

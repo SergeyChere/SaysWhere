@@ -3,7 +3,8 @@
 // The first page: the manuscripts, the e-mail and the key.
 
 import { quitButton } from "./closing.js";
-import { AWAY, byId, h, LOGO, link } from "./elements.js";
+import { AWAY, byId, h, LOGO, link, own } from "./elements.js";
+import { choose, LANGUAGES, language, t } from "./language.js";
 import { droppable, open } from "./manuscript.js";
 import { say, tried } from "./messages.js";
 import { ask } from "./server.js";
@@ -23,19 +24,30 @@ export const start = tried(async () => {
   byId("top").replaceChildren(
     h("b", {}, LOGO),
     h("span", { class: "name" }, "Where's the quote?"),
-    h("div", { class: "rest" }, quitButton()),
+    h("div", { class: "rest" }, choiceOfLanguage(), quitButton()),
   );
   byId("main").className = "start";
   byId("main").replaceChildren(...(isFirst ? [settings, shelf] : [shelf, settings]), program(known));
 });
 
+function choiceOfLanguage() {
+  const options = Object.entries(LANGUAGES).map(([one, name]) =>
+    h("option", { value: one, selected: one === language(), translate: "no" }, name),
+  );
+  const onchange = tried(async (event) => {
+    await choose(event.target.value);
+    await start();
+  });
+  return h("select", { title: "The language of this window", onchange }, options);
+}
+
 const program = ({ version, folder }) =>
   h(
     "p",
     { class: "note about" },
-    `SaysWhere ${version}, free software under AGPL-3.0: `,
+    t`SaysWhere ${version}, free software under AGPL-3.0: `,
     h("a", { href: CODE, ...AWAY }, CODE.replace("https://", "")),
-    `. Your manuscripts and answers are in ${folder}. Something does not work? `,
+    t`. Your manuscripts and answers are in ${folder}. Something does not work? `,
     h("a", { href: `${CODE}/issues/new/choose`, ...AWAY }, "Tell of it"),
     ", without a word of a manuscript that is under review: what stands there is public.",
   );
@@ -69,8 +81,8 @@ function dropping() {
 
 const remove = tried(async ({ id, name }) => {
   const sure = confirm(
-    `Remove \u201c${name}\u201d? It is deleted here for good, with your answers in it and the files that you gave. ` +
-      "The report, printed or copied, is yours to keep.",
+    t`Remove \u201c${name}\u201d? It is deleted here for good, with your answers in it and the files that you gave. The
+      report, printed or copied, is yours to keep.`,
   );
   if (!sure) return;
   await ask(`documents/${id}/remove`, { sure });
@@ -84,8 +96,8 @@ function manuscripts(all) {
     h(
       "div",
       {},
-      link(() => open(one.id), one.name),
-      h("span", { class: "note" }, `${one.answers} answered`),
+      link(() => open(one.id), own(one.name)),
+      h("span", { class: "note" }, t`${one.answers} answered`),
       h("button", { title, onclick: () => remove(one) }, "Remove"),
     );
   return h("div", { class: "papers" }, h("h3", {}, "Manuscripts on this computer"), all.map(row));
@@ -106,7 +118,7 @@ const WHY_A_KEY =
 function summaryOf({ email, key }, isFirst) {
   if (isFirst) return "Before the first manuscript";
   if (!email) return "Without an e-mail: nobody is asked for anything";
-  return `Requests are signed ${email}; OpenAlex key: ${key ? "saved" : "none"}`;
+  return t`Requests are signed ${email}; OpenAlex key: ${key ? "saved" : "none"}`;
 }
 
 function settingsOf(known, isFirst) {

@@ -3,6 +3,7 @@
 // What is known of the source of a check: whether there is such a work, and what was read of it.
 
 import { AWAY, button, h, link, note } from "./elements.js";
+import { spoken, t } from "./language.js";
 import { again, askForFile, choose } from "./naming.js";
 import { PARTS } from "./parts.js";
 import { draw, state, waiting } from "./state.js";
@@ -45,7 +46,7 @@ export function doubts() {
     words && byHand(words),
     small(),
     doubt && bad(doubt),
-    page && note(`The author names page ${page}. ${on ? "The places on it come first." : ""}`),
+    page && note(t`The author names page ${page}. ${on ? "The places on it come first." : ""}`),
   ];
 }
 
@@ -76,7 +77,7 @@ function byHand(words) {
 function small() {
   const { slips = [], near = [] } = state.view;
   const others = slips.filter((one) => !near.some(({ says }) => says === one));
-  return others.length > 0 && note(`A little otherwise than the work itself: ${others.join("; ")}.`);
+  return others.length > 0 && note(t`A little otherwise than the work itself: ${others.join("; ")}.`);
 }
 
 // its text
@@ -94,13 +95,17 @@ export function reading() {
 function whyNot() {
   const { view } = state;
   if (view.state === "none") {
-    const nobody = "Without an e-mail nobody is asked for this source. Give it as a file; or click SaysWhere at the ";
-    return [note(nobody, "top left and give an e-mail.")];
+    return [
+      note(
+        "Without an e-mail nobody is asked for this source. Give it as a file; or click SaysWhere at the top left and " +
+          "give an e-mail.",
+      ),
+    ];
   }
   if (view.outcome === "unasked") return unasked();
   const words = view.outcome === "address" ? "Read it now" : "Try again";
   const isAbleTo = /error|busy|address/.test(view.outcome);
-  return [h("p", {}, `${view.unread} `, isAbleTo && button(again, words))];
+  return [h("p", {}, view.unread, " ", isAbleTo && button(again, words))];
 }
 
 function unasked() {
@@ -111,8 +116,8 @@ function unasked() {
     "Library, signed with your e-mail:";
   return [
     h("p", {}, what),
-    h("p", { class: "query" }, state.view.query),
-    h("p", {}, button(again, "Look it up"), others > 1 && [" ", allWords(`all ${others} such sources`)]),
+    h("p", { class: "query", translate: "no" }, state.view.query),
+    h("p", {}, button(again, "Look it up"), others > 1 && [" ", allWords(t`all ${others} such sources`)]),
   ];
 }
 
@@ -122,8 +127,8 @@ function whatWasRead() {
   const mayLosePlace = places.some(({ opens }) => opens.startsWith(FROM_PMC));
   return note(
     "Read: ",
-    given ? `your file, ${file}. ` : `${PARTS[part] || part}${where ? `, ${where}` : ""}. `,
-    unread && `${unread} `,
+    given ? t`your file, ${file}. ` : `${spoken(PARTS[part] || part)}${where ? `, ${where}` : ""}. `,
+    unread && [unread, " "],
     MAY_DO_BETTER.test(without) && [button(again, "Try again"), " "],
     openings(),
     mayLosePlace &&
@@ -136,7 +141,7 @@ function whatWasRead() {
 export function unreached() {
   const { unreached: who, outcome } = state.view;
   if (!who || outcome === "error") return "";
-  return note(`${who}, so the reference is not fully checked. `, button(again, "Try again"));
+  return note(t`${who}, so the reference is not fully checked. `, button(again, "Try again"));
 }
 
 /** The hint that the source may be another one than it should. */
@@ -145,12 +150,12 @@ export function apart() {
   if (!hint?.length) return "";
   const [nearer, all] = hint;
   const [confirmed, of] = hinted;
-  const soFar = of > FEW && ` Under it you have confirmed ${confirmed} of ${of} sources so far.`;
+  const soFar = of > FEW && t` Under it you have confirmed ${confirmed} of ${of} sources so far.`;
   const odds = "This hint finds one wrong source in eight or so, and may stand at a right one.";
   return h(
     "p",
     { class: "hint" },
-    `The source may be about something else: ${nearer} of the ${all} others read share more words with the phrase. `,
+    t`The source may be about something else: ${nearer} of the ${all} others read share more words with the phrase. `,
     h("small", {}, odds, soFar),
   );
 }

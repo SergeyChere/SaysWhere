@@ -10,7 +10,7 @@ from collections.abc import Callable
 from urllib.parse import urljoin, urlsplit
 
 from ..files import decoded, parse_html, parse_text
-from ..text import digest
+from ..text import Worded, digest
 from .addresses import clean, host_of
 from .request import HOPS, PDF, Answer, Client, Limits
 from .site import Site
@@ -50,7 +50,7 @@ class Web:
             if record["outcome"] != "redirected":
                 return dict(record)
             url = record["location"]
-        return {"url": address, "outcome": "error", "note": "too many redirects"}
+        return {"url": address, "outcome": "error", "note": Worded("too many redirects")}
 
     def _known(self, url: str, reads_pdf: bool) -> dict | None:
         """What was read before; a file in PDF that was only seen is asked for again by one who can read it."""
@@ -72,7 +72,7 @@ class Web:
             if not self.client.is_public(parts.hostname or ""):
                 return {"outcome": "refused-private-address"}
         except OSError:
-            return {"outcome": "error", "note": f"{host} was not found"}
+            return {"outcome": "error", "note": Worded("{0} was not found", host)}
         with self.lock:
             site = self.sites.setdefault(host, Site(self.client, parts.scheme, host))
         refused = self._refused(site, address)
@@ -85,7 +85,7 @@ class Web:
         """Why the rules of a site let nobody read a page; None if they do."""
         rules = site.rules()
         if rules.robots is None:
-            return {"outcome": "error", "note": f"{site.host} did not answer for its rules (robots.txt)"}
+            return {"outcome": "error", "note": Worded("{0} did not answer for its rules (robots.txt)", site.host)}
         if rules.crawl_delay > self.limits.patience:
             return {"outcome": "skipped-site-slow", "note": rules.robots_note}
         if not rules.allows(address):
@@ -117,7 +117,7 @@ def _outcome(address: str, answer: Answer, pdf: ReadPdf | None) -> dict:
         target = clean(urljoin(address, answer.location))
         return {"outcome": "redirected", "location": target} if target else {"outcome": "redirect-refused"}
     if answer.status != 200:
-        return {"outcome": "http-error", "note": f"the site answered {answer.status}"}
+        return {"outcome": "http-error", "note": Worded("the site answered {0}", answer.status)}
     if answer.kind == "application/pdf" or answer.body.startswith(PDF):
         return _of_pdf(answer, pdf)
     if answer.kind not in TEXT_TYPES:

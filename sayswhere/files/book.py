@@ -16,12 +16,13 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from urllib.parse import unquote
 
+from ..text import Worded
 from .plain import decoded
 from .reading import MAX_TEXT, DocumentError
 from .web import parse_html
 
 CONTAINER, LOCKS = "META-INF/container.xml", "META-INF/encryption.xml"
-LOCKED = "the book is protected, so only the program of the shop that sold it can open it"
+LOCKED = Worded("the book is protected, so only the program of the shop that sold it can open it")
 KIND = "{http://www.idpf.org/2007/ops}type"
 TURN, TURNED = "\ue010", "\ue011"  # around the number of a printed page, where it begins
 AT_TURN = re.compile(f"{TURN}([^{TURNED}]*){TURNED}")
@@ -57,7 +58,7 @@ def _opened(data: bytes) -> Iterator[Package]:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             yield Package(archive)
     except (AttributeError, KeyError, zipfile.BadZipFile, ElementTree.ParseError) as error:
-        raise DocumentError(f"not an EPUB that can be read: {error}") from None
+        raise DocumentError(Worded("not an EPUB that can be read: {0}", error)) from None
 
 
 class Package:
