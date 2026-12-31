@@ -80,11 +80,12 @@ DOI, an address, a title, or a file. "Report" is your own answers, ready to prin
 "References" shows what the services that know papers say of the entries themselves, and so does the report:
 
 - **Something is wrong.** The work was retracted. Its DOI does not exist, or it leads to another work. The entry names people who
-  are none of the authors. Nobody has the paper: neither Crossref nor arXiv, Europe PMC, Open Library, or OpenAlex if you have a
-  key. If they have the other papers of its journal and year, SaysWhere looks through them, and says how many there are and what
-  stands on the page that the entry gives.
-- **A little otherwise than the work itself.** One name, a word of the title, the year, or the journal: then it says in which
-  one the services have the work.
+  are none of the authors. Its journal has printed a paper of other people on that page, which it says also of an entry without a
+  title, "Quist et al. 2023, ApJ, 947, 84". Nobody has the paper: neither Crossref nor arXiv, Europe PMC, Open Library, or OpenAlex
+  if you have a key. If they have the other papers of its journal and year, SaysWhere looks through them, and says how many there
+  are and what stands on the page that the entry gives.
+- **A little otherwise than the work itself.** One name, a word of the title, the year, the page, or the journal: then it says in
+  which one the services have the work.
 - **Not found.** That says nothing against a book, a report, a web page, a paper in another language than English, or one of a
   journal and a year of which they have nothing: many are nowhere. Google Scholar is one click away.
 

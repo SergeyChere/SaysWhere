@@ -99,6 +99,16 @@ If the journal is known, and that year is not, the paper is to be looked up by h
 the journal, which is told. A short name says nothing, for they may know the journal by its long one. Then the year decides: before
 2010 many a paper was not registered anywhere (`entries.seldom_listed`).
 
+Whatever the title, a journal, a volume, a year and a first page lead to one paper, and if that is by others and has another title,
+it is told, whether the work itself was found or not (`works.stands_there`, `works.another`). Crossref does not find the papers of
+the American Physical Society by their pages, but their DOIs are made of the place (`works.of_physics`).
+
+An entry without a title, "Quist, P., et al. 2023, ApJ, 947, 84", is all place (`entries.place_alone`). The letters by which
+astronomers call their journals go out as the names of these (`entries.in_full`), and if no search finds the work, its journal
+is asked for all that it has printed in that volume. The work is the one whose place the entry gives and whose first author it names;
+or, if it names two people or more, the only one of the volume that all of them have signed, and then the page is told. One in
+another journal with the same author, year, volume and page is offered.
+
 Europe PMC also searches the lists of references of its papers, so it is asked who else cites what nobody has
 (`works.Works.who_cites`). How many do, and the oldest of them, is told as a clue. If that one can be read, its list tells whether
 it gives the work the same authors (`paper.listed`). One from before December 2022 with the same authors speaks for the reference:
