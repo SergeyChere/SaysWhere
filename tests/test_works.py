@@ -569,7 +569,7 @@ class WorksTests(unittest.TestCase):
 
     def test_a_journal_that_nobody_has_heard_of(self):
         """It is told by its full name alone: a short one may be that of a journal which the services know by its long one."""
-        for journal, unheard in (("Oslo Factory Review", "Oslo Factory Review"), ("Oslo Fact. Rev.", None), ("Journal of Ponds", None)):
+        for journal, unheard in (("Oslo Factory Review", "Oslo Factory Review"), ("Oslo Fact. Rev.", None), ("J Oslo Fact", None), ("Journal of Ponds", None)):
             self.assertEqual(self.resolved(f"Lindqvist M, Brandt Y. The sleep of glass frogs beside a road. {journal} 2021;12(3):44-51.").get("unheard"), unheard, journal)
 
     def test_a_short_title_that_was_changed(self):

@@ -36,7 +36,7 @@ from urllib.parse import quote, unquote, urlencode
 
 from .compare import NEAR, SAME, closest, compare, differs, elsewhere, fits, heavy, is_misspelt, may_be_one, people_of, same_hands, same_signers, same_year
 from .documents import raised
-from .entries import LOST, NO_DOI, PARTICLES, families, is_bare, is_paper, journal_in, never_listed, people_in, place_in, signer, signers, spelt_out, title_at, title_in, unspoilt, whole, year_in
+from .entries import ABBREVIATED, LOST, NO_DOI, PARTICLES, families, is_bare, is_paper, journal_in, never_listed, people_in, place_in, signer, signers, spelt_out, title_at, title_in, unspoilt, whole, year_in
 from .fetch import Gate, agent
 from .paper import listed, paper_text
 from .sentences import GAP, REF, plainly
@@ -641,7 +641,7 @@ class Works:
         if not silent:
             name, dated = journal_in(entry)
             journal, printed, silent = self.has_journal(name, dated, " ".join([title, *families(entry, title)]))
-            if name and "." not in name and place_in(entry)[0] and not journal and not silent:  # a short name may be that of a journal which has a long one there
+            if name and not re.search(rf"\.|\b(?:{ABBREVIATED})\b", name) and place_in(entry)[0] and not journal and not silent:  # a short name may be that of a journal which has a long one there
                 work["unheard"] = name
             papers += [{**one, "at": journal["at"]} for one in printed]
             work.update({"journal": {**journal, **(in_its_place(printed, entry) if journal["papers"] <= MOST else {})}} if journal else {})
