@@ -215,7 +215,7 @@ def about(item: dict) -> dict:
     first, second = ([one.split(",")[0] for one in people] + ["", ""])[:2]
     year = (((item.get("issued") or {}).get("date-parts") or [[None]])[0] or [None])[0]
     names = [*(item.get("container-title") or []), *(item.get("short-container-title") or [])]
-    page, kind = str(item.get("page") or item.get("article-number") or ""), str(item.get("type") or "")
+    page, kind = str(item.get("page") or item.get("article-number") or "").removeprefix(f"{item.get('volume')}_"), str(item.get("type") or "")  # "127_45001"
     title, more = (PRINT.sub("", in_words(" ".join(item.get(name) or []))) for name in ("title", "subtitle"))
     title += f": {more}" if words(more) - words(title) else ""  # "BLEU", "a method for ..."
     title = INVITED.sub("", PART.sub("", title) if "chapter" in kind else title)

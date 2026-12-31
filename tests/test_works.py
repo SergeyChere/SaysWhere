@@ -726,7 +726,7 @@ class WorksTests(unittest.TestCase):
         work = self.resolved("V. Quist, Proceedings of the Pond Society 118, 558 (1926).")
         self.assertEqual((work["found"], near(work)), (False, "Crossref has a work of this author with the same year, volume and page in another journal, Harbour 118:558-560: \u201cChanges in the number of boats\u201d by Quist, 1926"))
         self.assertEqual(self.resolved("V. Quist, Proceedings of the Pond Society 118, 559 (1926).").get("near"), None)
-        for page, said in (("107250", "345"), ("1-9", "345"), ("354-358", "107250")):  # the number of a paper is no page, and page 1 is that of a copy
+        for page, said in (("107250", "345"), ("1-9", "345"), ("354-358", "107250"), ("12_345", "345")):  # the number of a paper is no page, page 1 is that of a copy, and a service has the volume before the number
             self.services.known["10.1000/waves"]["page"] = page
             work = self.resolved(f"M. Lindqvist, Y. Brandt, and R. Ostrom, Pond Phys. Lett. 12, {said} (2001).")
             self.assertEqual((work["found"], work["differs"]), (True, {}), page)
