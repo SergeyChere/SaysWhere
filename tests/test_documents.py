@@ -124,6 +124,12 @@ class PdfTests(unittest.TestCase):
         page = [lines[0], (72 + 58.6, 700, 10, "\u02dc"), *lines[1:]]
         self.assertEqual(documents.read("a.pdf", make_pdf([page])).text, "We thank Nu\u00f1ez and Addison-Wesley for the dx^2 = 4 and the ds^2 /2, and wellknown others.[3] It is big.")
 
+    def test_an_accent_before_its_letter(self):
+        """An i without its dot waits for the accent that stands before it, "Quist\u00b4\u0131"; an apostrophe that somebody has typed so stays."""
+        for said, read in (("Quist\u00b4\u0131", "Quist\u00ed"), ("Roe\u00b4s", "Roe\u00b4s"), ("k\u0131rm\u0131z\u0131", "k\u0131rm\u0131z\u0131")):
+            line = [documents.Char(letter, 10.0, 300.0, 72.0 + 6 * n, 77.0 + 6 * n, n) for n, letter in enumerate(said)]
+            self.assertEqual("".join(c.text for c in documents.accented(line)), read)
+
     def test_entries_that_stand_apart(self):
         """A list without numbers, initials before the names, the year at the end: an entry begins after a wider space."""
         entries = [("A. B. Smith, C. Roe, and D. E. Poe. Aspirin after a stroke, seen from the town where the", "trial of the first year was held. Lancet, 5:1-9, 2010."), ("C. Roe. Walking.", "NIPS, 2011."),

@@ -357,14 +357,15 @@ def written(line: list, main: float, base: float) -> tuple[str, list[int]]:
 
 def accented(line: list) -> list:
     """The line with an accent that the file sets beside its letter put on it: LaTeX's older fonts have no letter with
-    an accent, and "Muller" with its two dots comes as the dots and the u under them, near one another or not."""
+    an accent, and "Muller" with its two dots comes as the dots and the u under them, near one another or not. An i without
+    its dot waits for the accent that stands before it."""
     out = list(line)
     for k, mark in enumerate(line):
         if mark is None or mark.text not in ACCENTS:
             continue
         middle = (mark.left + mark.right) / 2
         under = [n for n, c in enumerate(out) if c is not None and len(c.text) == 1 and c.text.isalpha() and c.text not in ACCENTS
-                 and c.left < mark.right and mark.left < c.right]
+                 and (c.left < mark.right and mark.left < c.right or c.text == "\u0131" and n == k + 1 and c.left - mark.right < 0.3 * c.size)]
         for n in sorted(under, key=lambda n: abs((out[n].left + out[n].right) / 2 - middle))[:1]:
             whole = unicodedata.normalize("NFC", ("i" if out[n].text == "\u0131" else out[n].text) + ACCENTS[mark.text])
             if len(whole) == 1:
