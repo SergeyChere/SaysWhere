@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-from ..references import differs, elsewhere, heavy, is_misspelt, same_hands
+from ..references import differs, elsewhere, heavy, is_misspelt, is_nearly_title, is_same_title, same_hands
 from ..text import plainly
 from .judging import is_it, is_its_title, nearness, on_that_page
 from .questions import WORD, Question
@@ -54,6 +54,8 @@ class Weighing:
             self.best = min(filter(None, (self.best, {**record, "by": "title"})), key=self._rank)
         elif not titled:
             self.near.append(Near(nearness(record, entry), -len(self.near), record))
+        elif is_nearly_title(record["title"], entry):
+            self.offer({**record, "differs": {"title": [[record["title"], entry]]}})
 
     def offer(self, record: Record) -> None:
         """One that the person may mean, whatever its title."""
@@ -61,9 +63,10 @@ class Weighing:
 
     def _rank(self, record: Record) -> tuple:
         """The one that stands where the reference says goes before one that was printed elsewhere, for of a preprint
-        nothing is known."""
+        nothing is known. If there is a title and no more, the one with this very title goes before all others."""
         there = elsewhere(record, self.question.entry)
         return (
+            self.question.titled and not is_same_title(record["title"], self.question.entry),
             heavy(record["differs"]),
             2 if there is None else bool(there),
             not on_that_page(record, self.question.entry),

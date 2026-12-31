@@ -30,6 +30,7 @@ from .references import (
     Neighbour,
     doubted,
     identifiers,
+    is_same_title,
     isbn_in,
     link_of,
     offered,
@@ -131,9 +132,13 @@ class References:
         return [_told(*known[n][1:], work, known[:n] + known[n + 1 :]) for n, (_, work) in enumerate(found)]
 
     def find(self, title: str) -> Told:
-        """The work with a title, which may be misspelt."""
+        """The work with a title. If the title is misspelt, the works that may be meant; if the work is called a little
+        otherwise, that is told."""
         item, work = self._look_up(title, titled=True)
-        return _told(item, title, work, [])
+        told = _told(item, title, work, [])
+        if told["verdict"] == CONFIRMED and not is_same_title(work["title"], title):
+            return {**told, "verdict": DIFFERS, "why": [f"It is called \u201c{work['title']}\u201d"]}
+        return told
 
     def book(self, isbn: str) -> Told:
         """The book with an ISBN."""

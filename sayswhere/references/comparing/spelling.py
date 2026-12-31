@@ -31,6 +31,20 @@ PART = re.compile(r"[IVXLC]+|\d{1,3}")  # the number of a part before its title
 OF_PRINCETON = re.compile(r"AM \d+(?: Volume \d+)?")  # what a record has behind the title of a book of Princeton
 
 
+def is_same_title(one: str, other: str) -> bool:
+    """Whether two titles have the same letters, whatever the capitals and the marks."""
+    return _letters(one) == _letters(other)
+
+
+def is_nearly_title(title: str, said: str) -> bool:
+    """Whether somebody who has written a title, and no more, may mean this one, and has made mistakes of the pen."""
+    return is_same_text(*([plainly(word) for word in WORD.findall(one)] for one in (title, said)))
+
+
+def _letters(title: str) -> str:
+    return "".join(WORD.findall(plainly(title)))
+
+
 def is_misspelt(title: str, entry: str) -> bool:
     """Whether the title that a reference gives is this one with mistakes of the pen: a few letters are otherwise,
     however either is cut into words, "purific ation"; or a letter or two of any of its words, "thye". Another word is
