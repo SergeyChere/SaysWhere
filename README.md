@@ -144,7 +144,8 @@ numbers of works (DOI, PubMed, arXiv, OpenAlex). They go to the services named a
 knows the work. Of the rest of the manuscript nothing goes out unasked. A source that the text or a footnote describes in words, an
 interview, say, or the title of another paper, is shown to you first in exactly the words that would go there, and goes only if you
 say so. The manuscript, its phrases, your answers and the files that you give stay in `~/.sayswhere`. A translation is made by your
-browser on this computer; only if you press "Google Translate" do the words beside it go to Google.
+browser on this computer; only if you press "Google Translate" do the words beside it go to Google. A browser that is set to
+translate every English page is told to leave this window alone, for it would send the page to its maker.
 
 The window is served to this computer alone, and it opens with a key made anew at every start, so that nobody else with an
 account on the computer can look into it. Your own browsers get the key by themselves. If the window says that it is locked, the
