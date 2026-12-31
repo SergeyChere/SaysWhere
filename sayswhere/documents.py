@@ -53,7 +53,8 @@ NO_BASE = re.compile(r"[^\W\d_]{2}|(?:^|[^\d.])(?!2048)(?:1[6-9]|20)\d\ds?$|^v?\
 HYPHENS = "-\u2010\u00ad\x02"  # how a word broken at a line's end is marked; PDFium writes the last
 RAISED = "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079\u207a\u207b\u2071\u207f"
 ACCENTS = {"\u00a8": "\u0308", "\u00b4": "\u0301", "`": "\u0300", "\u02c6": "\u0302", "^": "\u0302", "\u02dc": "\u0303", "~": "\u0303",
-           "\u00b8": "\u0327", "\u02c7": "\u030c", "\u02d8": "\u0306", "\u02da": "\u030a", "\u00af": "\u0304", "\u02d9": "\u0307", "\u02dd": "\u030b"}
+           "\u00b8": "\u0327", "\u02c7": "\u030c", "\u02d8": "\u0306", "\u02da": "\u030a", "\u00af": "\u0304", "\u02d9": "\u0307", "\u02dd": "\u030b", "\u02db": "\u0328",
+           **{chr(n): chr(n) for n in (*range(0x300, 0x30D), 0x327, 0x328)}}  # some files write an accent as the one that belongs to a letter, and set it beside it none the less
 # Where LaTeX's fonts are pictures of letters, the file does not say what they are: the ligatures, dashes and quotes that
 # its encodings keep where other files have no letter.
 LATEX = dict(zip([*range(0x0B, 0x10), *range(0x1B, 0x20), *range(0x10, 0x17)],

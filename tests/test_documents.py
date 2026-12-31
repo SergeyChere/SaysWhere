@@ -129,6 +129,9 @@ class PdfTests(unittest.TestCase):
         for said, read in (("Quist\u00b4\u0131", "Quist\u00ed"), ("Roe\u00b4s", "Roe\u00b4s"), ("k\u0131rm\u0131z\u0131", "k\u0131rm\u0131z\u0131")):
             line = [documents.Char(letter, 10.0, 300.0, 72.0 + 6 * n, 77.0 + 6 * n, n) for n, letter in enumerate(said)]
             self.assertEqual("".join(c.text for c in documents.accented(line)), read)
+        for mark in ("\u0328", "\u02db"):  # a hook under the letter behind it, written as the one that belongs to a letter or as a sign of its own
+            line = [documents.Char(letter, 10.0, 300.0, left, left + 5, place) for letter, left, place in (("Z", 72.0, 0), (" ", 78.0, documents.NOWHERE), (mark, 78.0, 1), ("a", 78.0, 2), ("b", 84.0, 3))]
+            self.assertEqual("".join(c.text for c in documents.accented(line)), "Z\u0105b", ascii(mark))
 
     def test_entries_that_stand_apart(self):
         """A list without numbers, initials before the names, the year at the end: an entry begins after a wider space."""
