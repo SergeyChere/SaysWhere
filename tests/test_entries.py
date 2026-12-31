@@ -48,7 +48,8 @@ class EntriesTests(unittest.TestCase):
     def test_a_volume_of_a_series(self):
         """As BibTeX prints a book: that is no journal with its volume, and no part of the title; nor is a press behind a semicolon, as chemists put it."""
         for entry in ("Lindqvist, M. (2002). Real Boats and Ponds, vol. 74 of Oslo Studies in Advanced Ponds. Oslo University Press, Oslo.", "Mira Lindqvist. Real Boats and Ponds, volume 74 of Oslo Studies in Advanced Ponds. Oslo University Press, 2002.",
-                      "Lindqvist, M. and Brandt, Y., 1990, Real Boats and Ponds, Vol. 138 of Lecture Notes in Ponds, Moss, Oslo.", "Lindqvist, M. Real Boats and Ponds; Oslo University Press, 2001; Vol. 540."):
+                      "Lindqvist, M. and Brandt, Y., 1990, Real Boats and Ponds, Vol. 138 of Lecture Notes in Ponds, Moss, Oslo.", "Lindqvist, M. Real Boats and Ponds; Oslo University Press, 2001; Vol. 540.",
+                      "M. Lindqvist and Y. Brandt, Real Boats and Ponds (Oslo University Press, 2001).", "Lindqvist M, Brandt Y (2012) Real Boats and Ponds, 2nd Edition. Oslo: Oslo University Press."):
             self.assertEqual(title_in(entry), "Real Boats and Ponds", entry)
 
     def test_a_reference_without_a_title(self):
