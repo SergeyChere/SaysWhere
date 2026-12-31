@@ -25,7 +25,7 @@ from .wording import (
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
 # tests/invented.py measures them
 CARE = (
-    "So the services say that know papers. Of 100 right references 4 or so stand here all the same: look before you "
+    "So the services say that know papers. Of 100 right references 3 or so stand here all the same: look before you "
     "write it."
 )
 
