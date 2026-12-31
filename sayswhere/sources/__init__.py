@@ -6,6 +6,7 @@ from .cutting import CUT, from_file, is_it
 from .jumping import jump
 from .places import LIKELY, MOST, PLACES, find, page_of, pages_named, places, places_of_all
 from .reader import TOMORROW, Reader
+from .unread import unread
 
 __all__ = [
     "CUT",
@@ -22,4 +23,5 @@ __all__ = [
     "pages_named",
     "places",
     "places_of_all",
+    "unread",
 ]

@@ -4,7 +4,7 @@
 
 import { AWAY, button, h, link, note } from "./elements.js";
 import { again, askForFile, choose } from "./naming.js";
-import { PARTS, why } from "./reasons.js";
+import { PARTS } from "./parts.js";
 import { draw, state, waiting } from "./state.js";
 
 const MAY_DO_BETTER = /^(error|site-busy)$/; // asked once more
@@ -100,7 +100,7 @@ function whyNot() {
   if (view.outcome === "unasked") return unasked();
   const words = view.outcome === "address" ? "Read it now" : "Try again";
   const isAbleTo = /error|busy|address/.test(view.outcome);
-  return [h("p", {}, why(view.outcome, view), isAbleTo && button(again, words))];
+  return [h("p", {}, `${view.unread} `, isAbleTo && button(again, words))];
 }
 
 function unasked() {
@@ -118,12 +118,12 @@ function unasked() {
 
 function whatWasRead() {
   const { view } = state;
-  const { given, file, part, where, without, places = [] } = view;
+  const { given, file, part, where, without, unread, places = [] } = view;
   const mayLosePlace = places.some(({ opens }) => opens.startsWith(FROM_PMC));
   return note(
     "Read: ",
     given ? `your file, ${file}. ` : `${PARTS[part] || part}${where ? `, ${where}` : ""}. `,
-    without && why(without, view),
+    unread && `${unread} `,
     MAY_DO_BETTER.test(without) && [button(again, "Try again"), " "],
     openings(),
     mayLosePlace &&
