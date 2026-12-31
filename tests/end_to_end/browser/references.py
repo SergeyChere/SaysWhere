@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""Other manuscripts: one whose sources are not looked up unasked, one with a slip, one with made-up references."""
+
+from __future__ import annotations
+
+import time
+
+from tests.support.stand_ins import Services
+
+from .manuscripts import MADE_UP, NOTES, text
+from .person import Person
+
+SLIP = """Barley grows in acid soils [1].
+
+References
+
+1. Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;7:30-1.
+"""
+FOUR = "Daily aspirin lowers the risk of stroke [1]. Boats of paper cross a lake [2]. Birds sleep [3]. Fish do not [4]."
+
+
+def opens_another(person: Person, name: str, said: str, until: str) -> None:
+    person.click("[title='All manuscripts']")
+    person.give(text(person.folder, name, said))
+    person.wait(f"now && now.read === now.of && {until}")
+    person.press("n")
+
+
+def asks_before_it_sends(person: Person, services: Services) -> None:
+    """A manuscript without a list: what may be a source goes out only when the person says so."""
+    before = len(services.hits)
+    opens_another(person, "notes.txt", NOTES, "document.querySelector('.banner.alarm')")
+    person.wait("view && view.outcome === 'unasked'")
+    assert person.text(".query") == "A made-up title of a paper that nobody has seen"
+    person.sees("not looked up unasked")
+    person.click("text=all 3 such sources")
+    assert person.page.locator(".query").count() == 3 and len(services.hits) == before, services.paths()[before:]
+    person.sees("the words that would go out")
+    person.click("text=Look up all 3")
+    person.wait("!waiting().length")
+
+    def asked() -> int:
+        return sum(path.startswith("/crossref/works?") and "filter=" not in path for path in services.paths()[before:])
+
+    for _ in range(200):  # one after another
+        time.sleep(0.05 * (asked() < 3))
+    assert asked() == 3, services.paths()[before:]
+
+
+def takes_the_work(person: Person) -> None:
+    """Of an entry with a slip in its year."""
+    opens_another(person, "slip.txt", SLIP, "checks.length === 1")
+    person.wait("view && (view.near || []).length")
+    person.sees("a slip in the year")
+    person.click("text=References")
+    assert person.panel.count("Virtanen, 1999; the reference gives another year") == 1, person.panel
+    person.click("text=Back to the phrase")
+    person.click("text=Take it as the source")
+    person.wait("view && view.title && !(view.near || []).length && !view.wrong.length && view.outcome !== 'not-found'")
+    said = "The work: \u201cSoil acidity and the growth of barley in northern Finland\u201d"
+    assert said in person.panel, person.panel
+    person.sees("the work taken")
+
+
+def is_told_of_made_up_ones(person: Person) -> None:
+    opens_another(person, "made-up.txt", f"{FOUR}\n\nReferences\n\n{MADE_UP}", "checks.length === 4")
+    person.wait("view && view.wrong && view.wrong.length === 1")
+    assert "The reference names others: Zhou W, Berg H" in person.panel, person.panel
+    person.sees("other authors")
+    person.click("text=References")
+    for words in (
+        "The reference names others: Zhou W, Berg H",
+        "No work with this title was found at Crossref, arXiv, Europe PMC or Open Library",
+        "right references",
+        "A little otherwise than the work itself: 1",
+        "its title has \u201clake\u201d, not \u201criver\u201d",
+    ):
+        assert words in person.panel, person.panel
+    person.sees("made up references")

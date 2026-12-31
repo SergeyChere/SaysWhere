@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""Words and numbers: what is one word, and which of them say nothing."""
+
+import unittest
+
+from sayswhere.files.web import parse_html
+from sayswhere.sources.cutting import cut
+from sayswhere.sources.places import places
+from sayswhere.text.languages import language
+from sayswhere.text.words import keys
+
+
+class WordTests(unittest.TestCase):
+    def test_a_number_is_one_word(self):
+        """0.5 is neither 0 nor 5; and it is the same number however it is written, with a formula around it or none,
+        and with its point in the middle of the line, as The Lancet prints it; a power of ten beside a point is a
+        product."""
+        for one, other in (
+            ("0.5", "0,50"),
+            ("1,200", "1200"),
+            ("12.40", "12.4"),
+            ("5.0", "5"),
+            ("1.39", "1\u00b739"),
+            ("1.1", "1\u00b710"),
+            ("2 10 6", "2\u00b710^6"),
+        ):
+            self.assertEqual(keys(one), keys(other), (one, other))
+        self.assertEqual((keys("0.5"), keys("5 of 0"), keys("10mg")), ({"0.5"}, {"5", "0"}, {"10"}))
+        sentences = cut(
+            "The yield was 5 tonnes in 0 of 4 years. The farms of the plain keep a book of their plots. The "
+            "yield was 0.5 tonnes. Every farm was counted twice."
+        )
+        self.assertEqual(places("They found a yield of 0.5 tonnes.", sentences)[0]["text"], "The yield was 0.5 tonnes.")
+        first = places(
+            "The hazard ratio was 1.39 for five more apples a day.",
+            cut(
+                "The hazard ratio was 1\u00b702 for pears. The hazard ratio was 1\u00b739 for apples. The hazard "
+                "ratio was 1\u00b711 for plums. The hazard ratio was 1\u00b75 for five more plums a day."
+            ),
+        )[0]
+        self.assertEqual(
+            (first["text"], [first["text"][a:b] for a, b in first["words"]]),
+            ("The hazard ratio was 1\u00b739 for apples.", ["hazard", "ratio", "1\u00b739", "apples"]),
+        )
+        others = "".join(
+            f"<p>The number of plots grows with every year of the count, as farm {n} says.</p>" for n in range(30)
+        )
+        page = parse_html(
+            others
+            + r'<p>We prove a lower bound of <math alttext="0.5n"><mn>0.5</mn><mi>n</mi></math> here.</p>'
+            + others
+        ).text
+        found = places(
+            "Every farm of n plots has at least 0.5n bare ones, a number that no count has beaten.", cut(page)
+        )
+        self.assertIn("We prove a lower bound of 0.5n here.", [one["text"] for one in found])
+        self.assertEqual(
+            [one["text"][a:b] for one in found if "bound" in one["text"] for a, b in one["words"]], ["0.5"]
+        )
+
+    def test_words_that_begin_as_little_ones_do(self):
+        """ "Therapy" begins as "there" does, and "withdrawal" as "with": only the little words themselves say
+        nothing."""
+        bridges = [{"text": f"The town has {n} bridges and a river."} for n in range(2, 32)]
+        found = places(
+            "Therapy withdrawal leads to overdose",
+            [*bridges[:9], {"text": "Therapy withdrawal was linked to overdose."}, *bridges[9:]],
+        )
+        self.assertEqual([one["n"] for one in found], [9])
+        self.assertEqual(
+            keys(
+                "There they were with others, over there, within and without them, whereas those which would, "
+                "could; therefore the other is mostly moreover"
+            ),
+            set(),
+        )
+        self.assertEqual(keys("Это является и они являются, которые также"), set())
+
+    def test_the_language(self):
+        for said, name in (
+            ("Aspirin lowers the risk of stroke in adults, and it is safe.", "en"),
+            ("Aspirin senkt die Sterblichkeit nach dem Herzinfarkt, und es ist sicher.", "de"),
+            ("Аспирин снижает риск инсульта у взрослых, и это не так опасно, как кажется.", "ru"),
+            ("L\u2019aspirine réduit le risque chez les adultes, et elle est sûre pour la plupart.", "fr"),
+            ("Aspirin: 12 mg, 40 mg", ""),
+            ("", ""),
+        ):
+            self.assertEqual(language(said), name, said)
+
+
+if __name__ == "__main__":
+    unittest.main()

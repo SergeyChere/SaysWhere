@@ -34,6 +34,13 @@ ignore = [
     "UP036",  # the first lines of the program tell an older Python what it needs
 ]
 
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "B023",  # a function that is written in a loop is called there
+    "E501",  # the texts of made-up manuscripts
+    "PLR0913",  # a made-up record has as many fields as a real one
+]
+
 [tool.ruff.lint.mccabe]
 max-complexity = 10
 
