@@ -2,6 +2,7 @@
 # Copyright (C) 2026 The Minga contributors
 """The title of a reference, in the ways that people write it."""
 
+import re
 import time
 import unittest
 
@@ -329,6 +330,20 @@ class TitleTests(unittest.TestCase):
         ):
             entry = f"{names}, Search for the NORTH boats on a lake, J. Ponds 5 (2010) 12, arXiv: 1001.00077 [ice-ph]."
             self.assertEqual(title_in(entry), "Search for the NORTH boats on a lake", names)
+
+    def test_numbers_in_a_title(self):
+        """Those of a virus, a version, a model, a volume and a span of years are none of a journal."""
+        for title, more in (
+            ("BOAT-19 and ICE-CoV-2", "Ponds of the present. Pond Reports, 869, 1"),
+            ("Introducing BOAT-5.4", "Technical report, Moss"),
+            ("Boatmaker (Version 1.28)", "Moss"),
+            ("The Boating of Norway 1776\u20131990: Winners and Losers in Our Ponds", "Moss Press"),
+            ("POND-Net 2.0: Learning boats from data", "J. Ponds, 399:108925, 2019"),
+        ):
+            entry = f"Roe, J., & Lee, B. (2020). {title}. {more}."
+            self.assertEqual(title_in(entry), " ".join(re.findall(r"\w+", title)), entry)
+        entry = "Roe, J. (2004). Cosmic Boats in the Ponds and Underground (Vol. 303). https://ponds.example"
+        self.assertEqual(title_in(entry), "Cosmic Boats in the Ponds and Underground")
 
     def test_long_and_odd_texts_take_no_time(self):
         """Nor does a title in capitals with a comma in it, which could be cut into words in a million ways: SaysWhere
