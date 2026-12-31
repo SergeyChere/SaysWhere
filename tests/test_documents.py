@@ -375,10 +375,10 @@ class PdfTests(unittest.TestCase):
         """The page of a reference stands on a line of its own where the one above it was full: no number of a page, and none of the
         margin, though it stands alone as they do."""
         entries = ["Roe, A., Fox, B., & Lee, C. 2009, Ponds of the North and of the South, 704,", ">1387", "Smith, J., Doe, K., & Poe, E. 2010, Ponds of the North and of the South, 65,", ">9",
-                   "Taylor, V., & Quist, P. 2011, Ponds of the North and of the South, 81, 12-", ">17", "Xu, O. 2012, The boats of the lake (Oslo: Pond Press)"]
+                   "Taylor, V., & Quist, P. 2011, Ponds of the North and of the South, 81, 12-", ">17", "Vogel, T., & Brandt, Y. 2011, Ponds of the North, doi:10.1000/pond-", ">51557", "Xu, O. 2012, The boats of the lake (Oslo: Pond Press)"]
         pdf = make_pdf([column(["The lake is deep (Roe et al. 2009; Smith et al. 2010; Xu 2012).", "", "References", "", *entries], 72, 700) + [(300, 640, 10, "1"), (300, 40, 10, "1")]])
         text = documents.read("m.pdf", pdf).text
-        self.assertEqual([one for one in ("704, 1387", "65, 9", "12-17", "South, 81") if one not in text], [], text)
+        self.assertEqual([one for one in ("704, 1387", "65, 9", "12-17", "South, 81", "10.1000/pond-51557\n") if one not in text], [], text)
         self.assertNotRegex(text, r"(?m)^1$")
 
     def test_footnotes(self):
