@@ -55,9 +55,12 @@ class EntriesTests(unittest.TestCase):
         for entry in ("M. Lindqvist and Y. Brandt: International Journal of Ponds, Vol. 53 (2009), pp. 131-143.", "Lindqvist, M.; Brandt, Y. Pond. Res. 2000, 112, 2654.", "M. Lindqvist et al., in: Proc. 19th Int. Conf. on Ponds, Oslo, 2010.",
                       "Lindqvist L. F., Brandt M., Acta Pond.-Boat. Sin., 2010, 26(3), 535", "Lindqvist, M. & Brandt, Y. Nature 381, 686-689 (1996).", "Lindqvist, M. (1995) Ph.D. Thesis, University of Oslo.",
                       "M. Lindqvist and Y. Brandt, Biology of ponds 15, 493 (2000).", "M. Lindqvist, ePonds 9, e56038 (2020).", "Lindqvist, M., Brandt, Y., et al. 2026, PONDS, 548, stag639",
-                      "Lindqvist T C et al. 2007 Pond. Boats 47 S128", "Lindqvist L, Brandt O, Quist G J et al. 2018 Pond Phys. Controlled Boats 60 074010"):
+                      "Lindqvist T C et al. 2007 Pond. Boats 47 S128", "Lindqvist L, Brandt O, Quist G J et al. 2018 Pond Phys. Controlled Boats 60 074010",
+                      "M. Lindqvist and Y. Brandt, npj 2D Boats. Pond. 5, 1 (2021).", "M. Lindqvist and Y. Brandt, 2D Boats. 4, 025107 (2017)."):
             self.assertEqual(title_in(entry), "", entry)
             self.assertFalse(is_paper(entry), entry)
+        entry = "M. Lindqvist, A boat of thin paper on a long pond, npj Boats. Pond. 11 (2025) 80."
+        self.assertEqual((title_in(entry), journal_in(entry)), ("A boat of thin paper on a long pond", ("npj Boats. Pond", 2025)))
 
     def test_a_stop_and_a_word_in_the_wrong_place(self):
         """A stop before the "and" of the last of the people, and "(forthcoming)" where others have the year."""
