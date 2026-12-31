@@ -36,6 +36,20 @@ times of 100, and among the first twenty 85 times. The report says how far you l
 A row of a table is one phrase, shown with the head of its table. Numbers that stand there without a word are no check. At the top
 stands how many checks you answered in the last ten minutes of work.
 
+## How far it can be checked
+
+Before you click a phrase, the panel says for how many of them SaysWhere has read a source whole, for how many an abstract or a page of
+the web alone, and for how many nothing: those are the papers to open yourself. It also counts the phrases that rest on nothing but a
+reference with something wrong, a paper that was retracted, say, or on works that were not found. Click a number, and `N` walks through
+these phrases. A click on "sources" at the top brings it back, and the report has it as well.
+
+## What the manuscript does not cite
+
+In "References" stand up to ten works that at least three of the cited papers cite, and the manuscript does not: who wrote them, and
+which of the cited papers lean on them. That is a clue. Whether a work belongs there you know, and the authors may have had a reason to
+leave it out. "copy" takes the list along for your review; the report does not have it. That no work stands there
+[proves nothing](accuracy.md#works-that-the-manuscript-does-not-cite).
+
 ## Two hints
 
 They compare words, and the answer is yours.

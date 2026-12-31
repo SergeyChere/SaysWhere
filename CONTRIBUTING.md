@@ -49,6 +49,7 @@ through it, do not open an issue: see [Reporting a hole](SECURITY.md).
        python -m tests.end_to_end.latex                    # reading PDFs
        python -m tests.measurements.joss FOLDER            # which citations are tied to their sources
        python -m tests.measurements.behind FOLDER          # whether a list ends where the text goes on
+       python -m tests.measurements.missing FOLDER         # whether a work that is not cited is named
        python -m tests.measurements.invented               # which references are told of
        python -m sayswhere corpus                          # which places are shown
        python -m sayswhere services                        # whether the real services answer as expected

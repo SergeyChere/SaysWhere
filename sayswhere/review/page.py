@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from ..references import CARE, clue, near, unanswered, unfound
 from .paper import Paper
+from .reach import reach
 
 if TYPE_CHECKING:
     from .document import Document
@@ -86,7 +87,7 @@ def _marks(paper: Paper, unresolved: set[int]) -> dict[int, tuple[int, int]]:
 
 def state(document: Document) -> dict:
     """What changes while the person works."""
-    sources = {key: _state_of(document, key) for key in document.library.sources}
+    sources = of_sources(document)
     entries = [sources[key] for key in dict.fromkeys(document.paper.entries)]
     read, run = [one for one in entries if one["state"] == "done"], document.measurement.result()
     answers = {"-".join(pair): line["answer"] for pair, line in document.answers_that_stand().items()}
@@ -97,11 +98,17 @@ def state(document: Document) -> dict:
         "of": len(entries),
         "texts": Counter(one["part"] or "no text" for one in read),
         "sources": sources,
+        "reach": reach(document, sources),
         "answers": {check: one for check, one in answers.items() if not run or check not in run["hidden"]},
         "later": document.choices.later,
         "pace": document.answers.pace(),
         "measure": run,
     }
+
+
+def of_sources(document: Document) -> dict[str, dict]:
+    """What is told of each source."""
+    return {key: _state_of(document, key) for key in document.library.sources}
 
 
 def _state_of(document: Document, key: str) -> dict:

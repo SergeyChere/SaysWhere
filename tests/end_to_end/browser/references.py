@@ -7,6 +7,7 @@ from __future__ import annotations
 import time
 
 from sayswhere import home
+from tests.support.manuscripts import on_ponds
 from tests.support.stand_ins import Services
 
 from .manuscripts import MADE_UP, NOTES, text
@@ -79,6 +80,29 @@ def is_told_of_made_up_ones(person: Person) -> None:
     ):
         assert words in person.panel, person.panel
     person.sees("made up references")
+
+
+def sees_how_far_it_can_be_checked(person: Person) -> None:
+    """And walks through the phrases that rest on nothing sure."""
+    person.click("header button:has-text('sources:')")
+    for words in ("4 phrases cite something", "the whole text of a source: 1", "a reference with something wrong: 2"):
+        assert words in person.panel, person.panel
+    person.sees("how far it can be checked")
+    person.click("p.bad button")
+    for phrase in person.ask("now.reach.wrong"):
+        person.wait(f"at && view && at.phrase === {phrase}")
+        person.press("n")
+    person.wait("walk === 'new'")
+
+
+def is_told_what_is_not_cited(person: Person, services: Services) -> None:
+    opens_another(person, "ponds.txt", on_ponds(services.known), "checks.length === 6")
+    person.click("text=References")
+    person.wait("document.querySelector('ol.missing')")
+    said = person.text("ol.missing")
+    assert "Glass boats on a frozen pond" in said and "cited by 4 of its sources: [1], [2], [3], [4]" in said, said
+    person.page.locator("ol.missing").scroll_into_view_if_needed()
+    person.sees("what is not cited")
 
 
 def asks_nobody_without_an_e_mail(person: Person, services: Services) -> None:

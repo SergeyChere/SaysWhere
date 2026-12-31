@@ -52,7 +52,8 @@ Chrome and Edge translate a phrase and its places on your computer.
 1. Drop a manuscript into the window. The cited works are looked up and read while you read.
 2. Click a phrase, or press `N`. `Enter` opens the paper at the place that is picked.
 3. `1` this place confirms the phrase, `2` the source does not, `3` the place is not among these.
-4. "References" says what is wrong with the references themselves, and "Report" is your own answers, ready to print or to copy:
+4. "References" says what is wrong with the references themselves, and which works the cited papers lean on, though the manuscript does
+   not cite them. "Report" is your own answers, ready to print or to copy:
 
 ![The report: what is wrong with the references, what the source does not confirm, what was not looked at](docs/report.png)
 

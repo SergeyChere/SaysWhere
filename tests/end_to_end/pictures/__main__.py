@@ -54,9 +54,9 @@ def reviews(person: Person, address: str, manuscript: Path) -> None:
         person.wait("view && view.places")
         person.press(answer)
         person.wait(f"Object.values(now.answers).length === {n}")
-    person.ask("() => { go(checks[0]); }")
+    person.goes_to(0)
     person.wait("at === checks[0] && view && view.places")
-    person.ask("() => { $('say').hidden = true; $('paper').scrollTop = 60; }")
+    person.ask("document.querySelector('#say').hidden = true, document.querySelector('#paper').scrollTop = 60")
     time.sleep(1)
 
 

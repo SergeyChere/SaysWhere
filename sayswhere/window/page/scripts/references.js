@@ -4,6 +4,7 @@
 
 import { button, h, note } from "./elements.js";
 import { say } from "./messages.js";
+import { missing } from "./missing.js";
 import { agree } from "./naming.js";
 import { PARTS } from "./reasons.js";
 import { allWords } from "./source.js";
@@ -34,6 +35,7 @@ export function references() {
   const others = rows.filter((one) => ![bad, hand, small].some((some) => some.includes(one)));
   const silent = rows.filter(({ its }) => its.unreached).length;
   const inText = waiting().length;
+  const notCited = missing();
   return [
     h("h3", {}, bad.length ? `Something is wrong with these: ${bad.length} of ${rows.length}` : allOf(rows, silent)),
     !now.asks && note(NOBODY_ASKED),
@@ -45,7 +47,8 @@ export function references() {
     listOf(hand),
     small.length > 0 && h("h3", {}, `A little otherwise than the work itself: ${small.length}`),
     listOf(small),
-    others.length < rows.length && h("h3", {}, "The others"),
+    notCited,
+    others.length < rows.length ? h("h3", {}, "The others") : notCited.length > 0 && h("h3", {}, "The sources"),
     listOf(others),
   ].flat();
 }

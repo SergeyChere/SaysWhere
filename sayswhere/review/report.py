@@ -4,13 +4,15 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from html import escape
 
 from ..references import CARE, clue, near, unanswered, unfound
 from ..text import short
 from .answers import ANSWERS, CONFIRMS, DENIES, NOWHERE
 from .document import Document
+from .page import of_sources
+from .reach import PART, READ, UNFOUND, WHOLE, WRONG, reach
 
 UNTIED, CLOSED, OPEN = "untied", "closed", "open"
 GROUPS = {
@@ -32,14 +34,18 @@ ENTRY, PHRASE, QUOTE, HEADING, SOURCE = 400, 600, 500, 200, 300  # characters th
 def report(document: Document) -> str:
     """The report as a page of HTML that stands alone, to print or to copy into a review."""
     rows, name = _rows(document), escape(document.meta["name"])
+    found, rest = reach(document, of_sources(document)), "Phrases that rest on nothing but"
     parts = (
         [
             f"{HEAD}<title>SaysWhere: report</title><style>{STYLE}</style>",  # it stays in the browser's history
             f"<h1>Citations of {name}</h1>",
         ],
         _summary(document, rows),
+        _how_far(found),
         _wrong(document),
+        _section(f"{rest} a reference with something wrong", _phrases(document, found[WRONG])),
         _by_hand(document),
+        _section(f"{rest} works that were not found", _phrases(document, found[UNFOUND])),
         _small(document),
         _not_looked_up(document),
         _not_answered(document),
@@ -101,6 +107,27 @@ def _summary(document: Document, rows: list[dict]) -> list[str]:
     if not document.shelf.reader:
         out.append("<p>SaysWhere worked without an e-mail, so whether the cited works exist was not looked up.</p>")
     return out
+
+
+def _how_far(found: dict[str, list[int]]) -> list[str]:
+    """How far the manuscript could be checked."""
+    citing, whole, part = sum(len(found[kind]) for kind in READ), len(found[WHOLE]), len(found[PART])
+    said = (
+        f"{citing} phrases cite something. SaysWhere read a source whole for {whole} of them, an abstract or a page of "
+        f"the web alone for {part}, and nothing for {citing - whole - part}."
+    )
+    return [f"<p>{said}</p>"] if citing else []
+
+
+def _phrases(document: Document, numbers: list[int]) -> Iterator[str]:
+    for i in numbers:
+        page = document.paper.reading.page_of(document.paper.phrases[i]["at"][0]) + 1
+        words = escape(short(document.paper.wording(i)["text"], PHRASE))
+        yield f"<li>{_at_page(page)}{words}</li>"
+
+
+def _at_page(page: int) -> str:
+    return f"p. {page}: " if page else ""
 
 
 def _section(title: str, items: Iterable[str], note: str = "") -> list[str]:
@@ -174,11 +201,10 @@ def _homeless(document: Document) -> list[str]:
 
 def _of_check(row: dict) -> str:
     line = row["line"]
-    page = f"p. {row['page']}: " if row["page"] else ""
     head = f"<span class=of>{escape(short(row['head'], HEADING))}</span><br>" if row["head"] else ""
     phrase, entry = escape(short(row["phrase"], PHRASE)), escape(short(row["entry"], SOURCE))
     notes = _how_it_was_read(row["group"], line) + escape(_how_far_it_was_sought(row["group"], line))
-    return f"<li>{page}{head}{phrase}{_quoted(line)}<br><span class=of>{entry}{notes}</span></li>"
+    return f"<li>{_at_page(row['page'])}{head}{phrase}{_quoted(line)}<br><span class=of>{entry}{notes}</span></li>"
 
 
 def _quoted(line: dict) -> str:

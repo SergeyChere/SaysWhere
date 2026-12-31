@@ -88,6 +88,15 @@ What stands behind a list is the text of the manuscript, and [may not go out](pr
 each with six paragraphs of another paper right behind it, as plain text, so that only the words tell where it ends: in 7,915 of 7,920
 trials the list was read as it is without them. In the other 5 a line or two were taken for more of the last entry, or for one more.
 
+## Works that the manuscript does not cite
+
+"References" names up to ten works that at least three of the cited papers cite, and the manuscript does not. Measured on 71 papers of
+arXiv from all its fields: each of their 2,700 references that are at Crossref was taken out in its turn, and 15 of 100 came back among
+the ten. Of those that three others of the cited papers cite, 50 of 100 did.
+
+So a work that stands there is one that the cited papers lean on. That none stands there proves nothing: of the cited works that Crossref
+knows it has the lists of 83 of 100, and on these the numbers of 79 of 100 references.
+
 ## How much faster one is with it
 
 There is no such number yet, for it takes reviewers with manuscripts of their own. Whoever wants to know it starts SaysWhere with `python -m sayswhere --measure`. Then a button "Measure" stands at the top: it picks twenty checks at random; in every
@@ -102,6 +111,7 @@ more than three minutes, it asks whether that was a break. The numbers stay on t
     python -m sayswhere corpus                  # places: downloads 8 MB once, then takes seconds
     python -m tests.measurements.joss FOLDER    # citations: needs git, pandoc and the network
     python -m tests.measurements.behind FOLDER  # where a list ends: needs git and the network
+    python -m tests.measurements.missing FOLDER # what is not cited: needs a hundred PDFs, the network, and an hour or two
     python -m tests.measurements.invented       # references: needs the network, and hours the first time
 
 ## Next

@@ -4,6 +4,7 @@
 
 from sayswhere import files, manuscript
 from tests.support.files import column, make_pdf
+from tests.support.stand_ins.records import record
 
 NUMBERED = "\n\nReferences\n" + "\n".join(
     f"{i}. Author{i} A. Title number {i} of a work. J Test {2000 + i};{i}:1-9." for i in range(1, 21)
@@ -134,3 +135,26 @@ def cited(name: str, data: bytes) -> list[tuple[str, list[str]]]:
         for p in parsed["phrases"]
         if p["cites"]
     ]
+
+
+def on_ponds(known: dict[str, dict]) -> str:
+    """A text and the works that it cites, which go to those that are `known` at Crossref: four on boats and ponds, whose
+    own lists have a work that the text does not cite, "Glass boats on a frozen pond"; and a DOI that leads to another
+    work, whose list has it as well."""
+    names, both = ("Quist", "Roe", "Holm", "Zoega", "Poe"), ("glass", "ducks")
+    entries = [
+        f"{n}. {name} A. Boats on pond number {n} in winter. J Ponds 200{n};{n}:1-9. doi:10.1000/pond{n}"
+        for n, name in enumerate(names, 1)
+    ]
+    lists = ((*both, "pond2"), (*both, "frost"), ("GLASS", "ducks", "frost"), ("glass",), ("glass", "glass"))
+    for n, (name, cites) in enumerate(zip(names, lists, strict=True), 1):
+        reference = [{"DOI": f"10.1000/{one}"} for one in cites] + [{"unstructured": "A book without a DOI"}]
+        title, volume = f"Boats on pond number {n} in winter", str(n)
+        if n == 5:
+            title, name, volume = "What nurses say of their patients", "Fernsby", "77"
+        known[f"10.1000/pond{n}"] = record(title, name, 2000 + n, volume=volume, reference=reference)
+    known["10.1000/glass"] = record("Glass boats on a frozen pond", "Lindqvist", 1998, "Journal of Ponds")
+    known["10.1000/ducks"] = record("What the ducks have seen in winter", "Fernsby", 1990)
+    known["10.1000/frost"] = record("Frost and its flowers", "Berg", 1991)
+    text = "Boats sink [1, 2]. Ducks sleep [3, 4]. Ponds freeze [5]. Ducks see much [6].\n\nReferences\n\n"
+    return text + "\n".join([*entries, "6. Brandt Y. What the ducks have seen in winter. Duck Lett 1987;2:4-5."]) + "\n"

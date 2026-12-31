@@ -14,7 +14,7 @@ from ..text import GAP, QUOTED, REF, digest, in_parts, marks, relays, sentence_s
 
 # the way a source is looked for and cut into sentences: what an older SaysWhere has kept of it, a text or none, is
 # asked for anew
-CUT = 9
+CUT = 10
 # what a paper says of its licence, and not of its subject
 LEGAL = re.compile(
     r"\bdistributed under the terms\b|\bunder the terms (?:and conditions )?of the creative commons\b"

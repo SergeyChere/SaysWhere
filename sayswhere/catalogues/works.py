@@ -7,6 +7,7 @@ from __future__ import annotations
 from ..references import else_meant, link_of, mended
 from ..text import unspoilt
 from .lookup import Lookup
+from .missing import Missing
 from .questions import Question
 from .registered import look_up_doi
 from .services import Addresses, Copies, Manners, Services
@@ -26,6 +27,7 @@ class Works:
         proxies: dict | None = None,
     ):
         self.services = Services(Manners(contact, pause, proxies), openalex_key, addresses)
+        self.missing = Missing(self.services)
 
     def wake(self, spent: bool = True) -> None:
         """Another try: a service that failed is asked again at once; and with `spent`, when the person wants it, also

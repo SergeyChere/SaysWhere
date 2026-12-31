@@ -38,6 +38,7 @@ ABOUT = (
     "link",
     "unreached",
     "openalex",
+    "cites",
 )
 # an address, also one that leaves out how it begins: "oeis.org/A000045"; small letters only, so that "J.Org.Chem." is
 # none
