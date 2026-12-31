@@ -78,6 +78,26 @@ class WordTests(unittest.TestCase):
         )
         self.assertEqual(keys("Это является и они являются, которые также"), set())
 
+    def test_letters_that_no_space_parts(self):
+        """In Chinese, Japanese, Korean and Thai two that stand side by side are a word, but for those of Japanese that
+        only join the others."""
+        for said, words in (
+            ("纸船漂浮", {"纸船", "船漂", "漂浮"}),
+            ("DNA分子, 12 cm", {"dna", "分子", "12"}),
+            ("紙の船がうかぶ", {"紙の", "の船", "船が"}),
+            ("종이배는 뜬다", {"종이", "이배", "배는", "뜬다"}),
+            ("船", set()),
+        ):
+            self.assertEqual(keys(said), words, said)
+        text = "木头很轻。纸船在冷水中漂浮一小时。鸭子也漂浮。"
+        found = places("纸船漂浮在冷水中", cut(text))
+        self.assertEqual(found[0]["text"], "纸船在冷水中漂浮一小时。")
+        self.assertEqual([found[0]["text"][a:b] for a, b in found[0]["words"]], ["纸船", "在冷水中", "漂浮"])
+
+    def test_a_word_with_signs_that_are_no_letters(self):
+        self.assertEqual(keys("काग़ज़ की नाव"), keys("नाव और काग़ज़") - keys("और"))
+        self.assertEqual(keys(unicodedata.normalize("NFD", "Zürich über")), keys("Zürich über"))
+
     def test_the_language(self):
         for said, name in (
             ("Aspirin lowers the risk of stroke in adults, and it is safe.", "en"),

@@ -12,7 +12,7 @@ from .naming import AND_OTHERS, ET_AL, PARTICLES, spellings
 from .ranking import earlier, nearness, scores, shares
 from .sentences import QUOTED, STARTERS, in_parts, sentence_spans
 from .trimming import STOPS, trimmed
-from .words import TOKEN, key_of, keys, plainly, short
+from .words import key_of, keys, plainly, short, words_in
 
 __all__ = [
     "AND_OTHERS",
@@ -26,7 +26,6 @@ __all__ = [
     "REF",
     "STARTERS",
     "STOPS",
-    "TOKEN",
     "apart",
     "digest",
     "earlier",
@@ -51,4 +50,5 @@ __all__ = [
     "trimmed",
     "unspoilt",
     "whole",
+    "words_in",
 ]
