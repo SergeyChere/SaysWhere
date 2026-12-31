@@ -483,7 +483,8 @@ def never_listed(entry: str) -> bool:
 def seldom_listed(entry: str) -> bool:
     """Whether a paper is of a time, or of a place and a time, whose papers Crossref and arXiv often do not have; OpenAlex has them."""
     years = years_in(entry)
-    return bool(UNNUMBERED.search(entry)) or bool(years) and max(years) < OF_LATE[bool(NO_DOI.search(entry))] and not re.search(r"\bIEEE\b|\bACM\b|\bSpringer\b|\bLecture Notes\b", entry)
+    return bool(UNNUMBERED.search(entry)) or bool(years) and max(years) < OF_LATE[bool(NO_DOI.search(entry))] \
+        and not re.search(r"\bIEEE\b|\bACM\b|\bLecture Notes\b" + r"|\bSpringer\b" * (max(years) >= 2000), entry)  # whose papers are there from the first; of the other books of Springer the later ones
 
 
 def unfinished(entry: str) -> str:
