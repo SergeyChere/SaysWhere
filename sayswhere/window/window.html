@@ -493,8 +493,8 @@ function banner() {
   const run = now.measure;
   if (!run) return "";
   const half = (one) => one.seconds == null ? "no answers yet" : `${one.seconds} s an answer (${one.answers} answers, ${one.not_found} not found)${one.again ? `; at a second look ${one.same} of ${one.again} stayed the same` : ""}`;
-  if (run.next && run.done === run.checks.length) return h("div", {class: "banner"}, `A second look: ${run.looked + 1} of ${run.second.length}. You have answered this one before. What do you say now, with the places and the whole text at hand?`);
-  if (run.next) return h("div", {class: "banner"}, `Measurement: ${run.done + 1} of ${run.checks.length}. `, `${view && view.alone ? "Search the source yourself, as you always do." : "The places are shown."} `,
+  if (run.next && run.done === run.checks.length) return h("div", {class: "banner"}, `A second look: ${run.looked + 1} of ${run.second.length}. You have answered this one before. With the places and the whole text at hand, would you say the same?`);
+  if (run.next) return h("div", {class: "banner"}, `Measurement: ${run.done + 1} of ${run.checks.length}. `, `${view && view.alone ? "For comparison, this one without the places: open the paper and find it in your usual way." : "This one with the places."} `,
     h("button", {onclick: pause}, pausedAt ? "Go on" : "Pause"));
   return h("div", {class: "banner"}, h("b", {}, run.times ? `${run.times} times faster with the places` : "The measurement is over"), h("br"),
     `With the places: ${half(run.shown)}.`, h("br"), `Alone: ${half(run.alone)}.`, h("br"), "The aim is at least 2 times. ",

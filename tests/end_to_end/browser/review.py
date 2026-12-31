@@ -191,6 +191,8 @@ def _measured(person: Person, n: int) -> None:
         person.ask("() => { moved -= 400000; shownAt -= 400000; }")
     alone = person.ask("Boolean(view.alone)")
     assert (person.page.locator("ol.places").count() == 0) == alone
+    said = "For comparison, this one without the places" if alone else "This one with the places"
+    assert said in person.text(".banner"), person.text(".banner")
     time.sleep(0.6 if alone else 0.1)
     person.press("1")
 
