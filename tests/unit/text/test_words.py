@@ -2,6 +2,7 @@
 # Copyright (C) 2026 The Minga contributors
 """Words and numbers: what is one word, and which of them say nothing."""
 
+import unicodedata
 import unittest
 
 from sayswhere.files.web import parse_html
@@ -87,6 +88,34 @@ class WordTests(unittest.TestCase):
             ("", ""),
         ):
             self.assertEqual(language(said), name, said)
+
+    def test_near_languages(self):
+        """By the little words that only one of them has."""
+        for said, name in (
+            ("Bådene af papir er ikke så tunge som dem af træ, og efter en time på søen blev de våde.", "da"),
+            ("Båtene av papir er ikke så tunge som de av tre, og etter en time på sjøen ble de våte.", "no"),
+            ("Lodě z papíru jsou lehké a plavou jen hodinu, ale ve vodě, která je studená, i déle.", "cs"),
+            ("Lode z papiera sú ľahké a plávajú len hodinu, ale vo vode, ktorá je studená, aj dlhšie.", "sk"),
+            ("Bådene er ikke så tunge som de var, og det er en god ting for os.", ""),  # nor "da" nor "no"
+        ):
+            self.assertEqual(language(said), name, said)
+
+    def test_languages_with_letters_of_their_own(self):
+        for said, name in (
+            ("纸船在冷水中漂浮的时间更长。", "zh"),
+            ("紙の船は冷たい水の上でより長く浮かぶ。", "ja"),
+            ("종이배는 찬물에서 더 오래 뜬다 (12 cm).", "ko"),
+            ("Τα χάρτινα καράβια επιπλέουν.", "el"),
+            ("סירות הנייר צפות", "he"),
+            ("Boats of paper, 纸船, float for an hour, and they are not as heavy as those of wood.", "en"),
+        ):
+            self.assertEqual(language(said), name, said)
+
+    def test_letters_with_signs_of_their_own(self):
+        """The vowels of Hindi are no letters, and a PDF may give an accent apart from its letter."""
+        self.assertEqual(language("काग़ज़ की नाव ठंडे पानी में देर तक तैरती है और वह झील के पार भी जाती है।"), "hi")
+        said = "Thuyền giấy nổi lâu hơn trong nước lạnh và không chìm khi có gió, vì các cạnh của nó được gấp lại."
+        self.assertEqual(language(unicodedata.normalize("NFD", said)), "vi")
 
 
 if __name__ == "__main__":
