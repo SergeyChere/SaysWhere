@@ -133,10 +133,11 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(self.told(who, birds)["title"], [[SAID, birds]])  # and another one of the same
 
     def test_trifles_of_a_title(self):
-        """Words that are cut otherwise or spelt as in England, a Roman number, a letter that the record has lost, and a formula that it has twice."""
+        """Words that are cut otherwise or spelt as in England, a Roman number, a letter that the record has lost, a formula that it has twice, and
+        the number of a book in the Annals of Mathematics Studies."""
         for theirs, ours in (("Boats of \u03b3 \u03b3 light in ponds", "Boats of \u03b3\u03b3 light in ponds"), ("The behavior of boats: a judgment", "The behaviour of boats: a judgement"), ("Boats of the ponds. II. The ice", "Boats of the ponds. 2. The ice"),
                              ("Boats of N N = 2 ponds of ice", "Boats of N = 2 ponds of ice"), ("Die M\ufffdwen und die gro\ufffden Boote", "Die M\u00f6wen und die gro\u00dfen Boote"), ("The boats of paper and ice", "Boats of paper and ice"),
-                             ("Boats of b b \u2113\u03bd\u2113\u03bd ponds", "Boats of bbl\u03bdl\u03bd ponds")):
+                             ("Boats of b b \u2113\u03bd\u2113\u03bd ponds", "Boats of bbl\u03bdl\u03bd ponds"), ("Boats of the ponds and the ice. (AM-109)", "Boats of the ponds and the ice"), ("Boats of the ponds and the ice. (AM-109), Volume 109", "Boats of the ponds and the ice")):
             self.assertFalse(differs(self.told("Lindqvist M, Brandt Y, et al.", ours, work={**BOATS, "title": theirs})), (theirs, ours))
         for theirs, ours, told in (("Boats of the ponds. II. The ice", "Boats of the ponds. 3. The ice", [["II", "3"]]), ("Boats of the characteristic weights in ponds", "Boats of the characterictic wights in ponds", [["characteristic", "characterictic"], ["weights", "wights"]])):
             self.assertEqual(self.told("Lindqvist M, Brandt Y, et al.", ours, work={**BOATS, "title": theirs})["title"], told, ours)

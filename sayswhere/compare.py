@@ -101,8 +101,8 @@ def words_apart(title: str, given: str) -> list[list[str]]:
 
 def is_trifle(theirs: str, ours: str, title: str, entry: str, place: tuple[int, int], journal: str) -> bool:
     """Whether words that differ say nothing: they are cut otherwise, "\u03b3 \u03b3", or spelt as in England; one is a Roman number; the record
-    has a letter of a formula twice, or not at all, or the number of the paper before its title; or they belong to
-    what stands behind the title in the reference, the name of the journal, say."""
+    has a letter of a formula twice, or not at all, or the number of the paper before its title, or that of a book of Princeton behind
+    it; or they belong to what stands behind the title in the reference, the name of the journal, say."""
     one, other = ("".join(spelt_out(word) for word in WORD.findall(text)) for text in (theirs, ours))
     if one == other or spread(theirs)[0] == spread(ours)[0] != "" or ROMAN_NUMBERS.get(theirs) == ours or ROMAN_NUMBERS.get(ours) == theirs or in_america(one) == in_america(other):
         return True
@@ -110,7 +110,7 @@ def is_trifle(theirs: str, ours: str, title: str, entry: str, place: tuple[int, 
         return False
     if ours:
         return all(len(word) < 2 or word.isdecimal() or plainly(word) in map(plainly, WORD.findall(journal)) for word in WORD.findall(ours))
-    return all(len(word) < 3 and word in WORD.findall(entry[slice(*place)]) for word in WORD.findall(theirs)) or bool(re.fullmatch(r"[IVXLC]+|\d{1,3}", theirs)) and title.startswith(theirs) \
+    return all(len(word) < 3 and word in WORD.findall(entry[slice(*place)]) for word in WORD.findall(theirs)) or bool(re.fullmatch(r"[IVXLC]+|\d{1,3}", theirs)) and title.startswith(theirs) or bool(re.fullmatch(r"AM \d+(?: Volume \d+)?", theirs)) \
         or spread(entry[place[1]:place[1] + 3 * len(theirs)])[0].startswith(spread(theirs)[0])
 
 
