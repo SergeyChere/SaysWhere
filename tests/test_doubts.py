@@ -39,6 +39,12 @@ class DoubtsTests(unittest.TestCase):
         self.assertEqual((wrong, small, hand), (["The work with this title is by Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others. The reference names others: Zhou W, Berg H"], ["2 of its authors are not named"], ""))
         self.assertEqual(self.found(f"{PEOPLE[:-1]}, Zhou W. {SAID} J Ponds 2021;3:4-9."), ([], ["Zhou W is none of its authors, who are Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others"], ""))
 
+    def test_another_first_name(self):
+        """It is told how the record calls the author who has that place in the list."""
+        self.assertEqual(self.found(f"Mira Lindqvist, Yuki Brandt, Anton Fernsby, Pilar Quist, and Ravi Ostrom. {SAID} J Ponds 2021;3:4-9."), ([], ["Anton Fernsby is called Otto Fernsby there"], ""))
+        wrong, small, _ = self.found(f"Mira Lindqvist, Jun Brandt, Anton Fernsby, Pilar Quist, and Ravi Ostrom. {SAID} J Ponds 2021;3:4-9.")
+        self.assertEqual((wrong, small), (["The work with this title is by Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others. The reference names others: Jun Brandt (Yuki Brandt there), Anton Fernsby (Otto Fernsby there)"], []))
+
     def test_small_differences(self):
         for entry, small in ((f"{PEOPLE} {SAID.replace('lake', 'river')} J Ponds 2021;3:4-9.", "its title has \u201clake\u201d, not \u201criver\u201d"), (f"{PEOPLE} {SAID.replace('Paper ', 'Small paper ')} J Ponds 2021;3:4-9.", "its title does not have \u201cSmall\u201d"),
                              (f"{PEOPLE} {SAID.replace('Paper boats', 'Boats')} J Ponds 2021;3:4-9.", "its title has \u201cPaper\u201d as well"), (f"Lindqvist M, Brandt Y. {SAID} J Ponds 2021;3:4-9.", "3 of its authors are not named"),
@@ -68,7 +74,7 @@ class DoubtsTests(unittest.TestCase):
             self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED), ([nowhere], [], ""), entry)
             self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED, missed=["arXiv"])[0], [], entry)
         old, small, bare, law = f"Mira Lindqvist and Yuki Brandt. {SAID} In NIPS, 2014.", f"{PEOPLE} {SAID} J Ponds 1999;3:4-9.", f"Mira Lindqvist and Yuki Brandt. {SAID} 2023.", f"{PEOPLE} {SAID} Oslo Law Rev 2021;3:4-9."
-        for entry in (old, small, bare, law, f"Mira Lindqvist and Yuki Brandt. {SAID} Oslo Press, 2021.", f"Mira Lindqvist. {SAID} PhD thesis, 2021.", f"Mira Lindqvist. {SAID} https://ponds.example/boats, 2021."):
+        for entry in (old, small, bare, law, f"{PEOPLE} {SAID} Boats and tableaux (Oslo, 1988), Vol. Math. Boats, vol. 19, Springer, New York, 1990, pp. 46-58.", f"Mira Lindqvist and Yuki Brandt. {SAID} In British Machine Vision Conference, 2018.", f"Mira Lindqvist and Yuki Brandt. {SAID} In 30th USENIX Security Symposium, 2021.", f"Mira Lindqvist and Yuki Brandt. {SAID} Oslo Press, 2021.", f"Mira Lindqvist. {SAID} PhD thesis, 2021.", f"Mira Lindqvist. {SAID} https://ponds.example/boats, 2021."):
             self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED), ([], [], f"Not found {ASKED[4:]}: check it by hand. Many books, reports, web sites and papers in other languages are not there"), entry)
         for entry in (f"{PEOPLE} {SAID} certXiv:2612.00063, 2026.", f"{PEOPLE} {SAID} viXra:2612.0063, 2026."):  # archives that none of them knows
             self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED)[0], [], entry)
@@ -160,6 +166,25 @@ class DoubtsTests(unittest.TestCase):
         """That is told, and no reproach: many books are called the same."""
         wrong, small, hand = self.closest(f"Zhou W. {SAID} Oslo: Moss; 2005.")
         self.assertEqual((wrong, small, hand[:12]), ([], [], "Not found at"))
+
+    def test_a_title_with_a_word_told_otherwise(self):
+        """"in yig" is "in yttrium iron garnet", if all the people and the year are right: the paper is not missing. If a third of the title
+        is another, or one of the people, it is."""
+        work = {**BOATS, "title": "Paper boats that cross a lake of the north by themselves in yttrium iron garnet", "kind": "article"}
+        for people, title, nowhere in ((PEOPLE, "Paper boats that cross a lake of the north by themselves in yig.", False), (PEOPLE.replace("Brandt Y", "Xu O"), "Paper boats that cross a lake of the north by themselves in yig.", True),
+                                       (PEOPLE, "Paper boats that cross a lake in yig, and what it means for the core of the pond.", True)):
+            wrong, small, _ = self.closest(f"{people} {title} J Ponds 2021;3:4-9.", work)
+            self.assertEqual((any("No work with this title" in one for one in wrong), bool(small)), (nowhere, not nowhere), title)
+
+    def test_a_journal_that_nobody_has_heard_of(self):
+        """None of its papers can be there, so that this one is not there says nothing; that the journal is unknown is told."""
+        entry = f"{PEOPLE} {SAID} Oslo Factory Review 2021;3:4-9."
+        self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED, unheard="Oslo Factory Review"),
+                         ([], [], f"Not found {ASKED[4:]}: check it by hand. None of them knows a journal called \u201cOslo Factory Review\u201d"))
+
+    def test_a_notice_that_is_registered_twice(self):
+        one = {"type": "expression_of_concern", "label": "Expression of concern", "date": "2026-06-11"}
+        self.assertEqual(self.told(SAID, outcome="read", found=True, notices=[one, one, {**one, "date": "2026-07-01"}])[0], ["Expression of concern, 2026-06-11", "Expression of concern, 2026-07-01"])
 
     def test_numbers_and_notices(self):
         self.assertEqual(self.told(SAID, outcome="not-found", found=False, why="no such DOI"), (["It does not exist: no such DOI"], [], ""))

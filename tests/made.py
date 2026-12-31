@@ -12,7 +12,7 @@ W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 def make_pdf(pages: list[list[tuple]], size=(612, 792), links=(), rotate=0) -> bytes:
     """A PDF of pages of lines (x, y, font size, text) in Helvetica, written by hand. In a line, "^{3,4}" is set as a
     superscript and "_{2}" as a subscript; "~{NP}" is set in a font of mathematical letters, which a PDF holds as
-    characters beyond Unicode's first plane (its P is U+1D443). `links`: (page, (left, bottom, right, top), where), where
+    characters beyond Unicode's first plane (its P is U+1D443), and "~{2}" is the 2 of Word's formulas, U+0B36. `links`: (page, (left, bottom, right, top), where), where
     a link leads being an address or (page, x, y)."""
     objects: list[bytes] = []
 
@@ -25,9 +25,9 @@ def make_pdf(pages: list[list[tuple]], size=(612, 792), links=(), rotate=0) -> b
 
     font = add(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>")
     letters = b"".join(b"<%02X> <%s>\n" % (ord(plain), chr(code).encode("utf-16-be", "surrogatepass").hex().upper().encode())
-                       for plain, code in (("N", 0x1D441), ("P", 0x1D443), ("n", 0x1D45B), ("!", 0x1F600), ("?", 0xD835)))
+                       for plain, code in (("N", 0x1D441), ("P", 0x1D443), ("n", 0x1D45B), ("!", 0x1F600), ("?", 0xD835), ("2", 0x0B36), ("a", 0x0B05)))
     cmap = (b"/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CMapName /Adobe-Identity-UCS def\n"
-            b"/CMapType 2 def\n1 begincodespacerange\n<00> <FF>\nendcodespacerange\n5 beginbfchar\n" + letters
+            b"/CMapType 2 def\n1 begincodespacerange\n<00> <FF>\nendcodespacerange\n7 beginbfchar\n" + letters
             + b"endbfchar\nendcmap\nCMapName currentdict /CMap defineresource pop\nend\nend")
     mapped = add(b"<< /Length %d >>\nstream\n" % len(cmap) + cmap + b"\nendstream")
     maths = add(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding "

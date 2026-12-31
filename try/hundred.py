@@ -11,8 +11,10 @@ CONTACT, OUT, started = "https://github.com/SergeyChere/SaysWhere", Path("/tmp/s
 works = Works(CONTACT); works.mail = ""
 works.searches, works.at_crossref = (Service("Crossref", CONTACT, 0.3, 1, timeout=90) for _ in range(2)); works.at_crossref.gate = works.searches.gate
 kept = inv.Kept(Path("/tmp/answers.sqlite"))
-for line in lzma.open(ROOT / "try" / "warm100.xz", "rt", encoding="utf-8"):
-    url, status, body = json.loads(line); kept.db.execute("insert or replace into answers values (?, ?, ?)", (url, status, body.encode()))
+subprocess.run(["sh", "-c", f"cd {ROOT} && git fetch -q \"$PUSH\" refs/bench/hundred && git show FETCH_HEAD:answers.jsonl.xz > /tmp/warm.xz"], check=True)
+for warm in (ROOT / "try" / "warm100.xz", Path("/tmp/warm.xz")):
+    for line in lzma.open(warm, "rt", encoding="utf-8"):
+        url, status, body = json.loads(line); kept.db.execute("insert or replace into answers values (?, ?, ?)", (url, status, body.encode()))
 kept.db.commit(); Service.get = kept.over(Service.get)
 reader, said, rows = Reader("", works=works), {}, []
 for paper, sources in json.loads(lzma.open(ROOT / "try" / "sources100.xz", "rt", encoding="utf-8").read()):

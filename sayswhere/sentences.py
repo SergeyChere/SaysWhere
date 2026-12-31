@@ -211,8 +211,8 @@ def scores(want: set[str], sentences: list[set[str]]) -> list[float]:
 
 
 def plainly(text: str) -> str:
-    """A text in lower case without accents, so that "M\u00fcller" is found where "Muller" is written."""
-    return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c))
+    """A text in lower case without accents, so that "M\u00fcller" is found where "Muller" is written; the letters of formulas are letters."""
+    return "".join(c for c in unicodedata.normalize("NFKD", text).lower() if not unicodedata.combining(c))
 
 
 def short(text: str, limit: int = 300) -> str:

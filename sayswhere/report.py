@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from html import escape
 
-from .doubts import CARE, near, unanswered, unfound, who_cites
+from .doubts import CARE, clue, near, unanswered, unfound
 from .review import ANSWERS, CONFIRMS, DENIES, NOWHERE, Document
 from .sentences import short
 
@@ -55,7 +55,7 @@ def report(document: Document) -> str:
     if wrong:
         out += [f"<h2>Something is wrong with the reference itself: {len(wrong)}</h2>", f"<p class=of>{CARE}</p><ol>",
                 *(f"<li>{escape(short(text, 400))}<br><b>{escape('; '.join(what))}.</b>{f' {escape(other)}.' if other and other not in what else ''}</li>" for text, what, other in wrong), "</ol>"]
-    if by_hand := [(one["text"], near(item) or who_cites(item)) for key, one in document.sources.items() if unfound(item := document.item(key), document.entry(key))]:
+    if by_hand := [(one["text"], near(item) or clue(item)) for key, one in document.sources.items() if unfound(item := document.item(key), document.entry(key))]:
         out += [f"<h2>Not found: check by hand: {len(by_hand)}</h2>", "<p class=of>That says nothing against them: many books, reports, web sites and papers in other languages are nowhere at the services that know papers.</p><ol>",
                 *(f"<li>{escape(short(text, 400))}{f'<br><b>{escape(other)}.</b>' if other else ''}</li>" for text, other in by_hand), "</ol>"]
     if small := [(one["text"], what) for key, one in document.sources.items() if (what := document.doubts(key)[1])]:

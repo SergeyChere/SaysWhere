@@ -124,6 +124,12 @@ class PdfTests(unittest.TestCase):
         page = [lines[0], (72 + 58.6, 700, 10, "\u02dc"), *lines[1:]]
         self.assertEqual(documents.read("a.pdf", make_pdf([page])).text, "We thank Nu\u00f1ez and Addison-Wesley for the dx^2 = 4 and the ds^2 /2, and wellknown others.[3] It is big.")
 
+    def test_an_accent_before_its_letter(self):
+        """An i without its dot waits for the accent that stands before it, "Quist\u00b4\u0131"; an apostrophe that somebody has typed so stays."""
+        for said, read in (("Quist\u00b4\u0131", "Quist\u00ed"), ("Roe\u00b4s", "Roe\u00b4s"), ("k\u0131rm\u0131z\u0131", "k\u0131rm\u0131z\u0131")):
+            line = [documents.Char(letter, 10.0, 300.0, 72.0 + 6 * n, 77.0 + 6 * n, n) for n, letter in enumerate(said)]
+            self.assertEqual("".join(c.text for c in documents.accented(line)), read)
+
     def test_entries_that_stand_apart(self):
         """A list without numbers, initials before the names, the year at the end: an entry begins after a wider space."""
         entries = [("A. B. Smith, C. Roe, and D. E. Poe. Aspirin after a stroke, seen from the town where the", "trial of the first year was held. Lancet, 5:1-9, 2010."), ("C. Roe. Walking.", "NIPS, 2011."),
@@ -169,6 +175,30 @@ class PdfTests(unittest.TestCase):
         about = [line for name in ("MMLU", "ASDiv", "AQuA", "CSQA") for line in (f"{name} (Roe et al., 2020) is a set of questions, which", ">we have asked in Lyon (Poe, 2001).")]
         parsed = citations.parse(documents.read("appendix.pdf", make_pdf([[*one, *column(more, 72, 622, 9.0)], [(72, 740, 12, "A  Data sets"), *column(about, 72, 700, 9.0)]])))
         self.assertEqual([one["text"][:9] for one in parsed["sources"] if one["listed"]][1:], ["Carl Lee ", "Eve Fox a", "Gus Hill ", "Ida Jones", "Ken Long "])  # an appendix that cites is no list
+
+    def test_running_lines_far_from_the_edge(self):
+        """The names on the left pages and the title on the right ones, with the number of the page, stand well below the edge in many series:
+        they are no part of the reference that goes on over the page. The head of a table that comes again on some pages is."""
+        body = lambda n: column([f"The boats of the year {n} lay in the harbour all winter, as", "everybody says who has seen them there [1], and nobody"], 134, 640)  # noqa: E731
+        heads = [[(134, 692, 9, f"{n}  A. Roe and B. Quist") if n % 2 == 0 else (250, 692, 9, f"On the Boats of the North  {n}")] if n > 1 else [] for n in range(1, 8)]
+        first = [(134, 300, 12, "References"), *column(["1. Roe A. Barley. Agronomy 2001;1:1-9.", "2. Poe B. Walking after a stroke, in the towns and in"], 134, 280, 9.0)]
+        last = column([">the villages of the north. Lancet 2003;8:20-31.", "3. Lee C. Oats. Lancet 2004;3:1-9."], 134, 640, 9.0)
+        pages = [[*head, *body(n + 1)] for n, head in enumerate(heads[:5])] + [[*heads[5], *body(6), *first], [*heads[6], *last]]
+        reading = documents.read("heads.pdf", make_pdf(pages))
+        self.assertEqual([one["text"] for one in citations.parse(reading)["sources"]][1], "Poe B. Walking after a stroke, in the towns and in the villages of the north. Lancet 2003;8:20-31.")
+        self.assertNotIn("Quist", reading.text)
+        self.assertNotIn("On the Boats", reading.text)
+        table = make_pdf([[(134, 692, 9, "Boat and harbour" if n in (2, 3, 5) else f"Page {'abcdefgh'[n]} of the book")] + body(n) for n in range(1, 8)])
+        self.assertEqual(documents.read("table.pdf", table).text.count("Boat and harbour"), 3)
+
+    def test_addresses_behind_a_list(self):
+        """Mathematicians print where they work behind the references, in letters as large and lines as far apart: that is no part of the last one."""
+        listed = [(72, 300, 12, "References"), *column(["[1] A. Roe, On boats, J. Ponds 5 (2010), 1-9.", "[2] B. Quist, On the lakes of the north and the people who", ">live on them, J. Ponds 7 (2012), 10-19."], 72, 280)]
+        towns = [(84, 238, 10, "School of Ponds, University of the North, Harbour Road 5, 12345"), (72, 226, 10, "Lakeside, Northland"), (84, 214, 10, "Email address: roe@ponds.example")]
+        body = column(["Boats stay in the harbour in winter [1], and so do the", "people who live on them, as everybody knows there [2]."], 72, 700)
+        for pages in ([[*body, *listed, *towns]], [[*body, *listed], [(x, y + 480, size, said) for x, y, size, said in towns]]):
+            parsed = citations.parse(documents.read("towns.pdf", make_pdf(pages)))
+            self.assertEqual([one["text"] for one in parsed["sources"]], ["A. Roe, On boats, J. Ponds 5 (2010), 1-9.", "B. Quist, On the lakes of the north and the people who live on them, J. Ponds 7 (2012), 10-19."])
 
     def test_what_stands_close_to_a_list(self):
         """The first entry right under a large heading; a footnote below the list, in smaller letters; an appendix set closer
@@ -333,6 +363,13 @@ class PdfTests(unittest.TestCase):
                 pdf = make_pdf([pieces])
                 self.assertNotRegex(documents.read("m.pdf", pdf).text, r"\b(?:%s)\b" % "|".join(map(str, numbers)), (at, start, step, own))
                 self.assertEqual([entries for _, entries in cited("m.pdf", pdf)], [["Ric"], ["J. "]], (at, start, step, own))
+
+    def test_the_small_digits_of_formulas(self):
+        """Word's font of formulas has raised and lowered digits, which its files call letters of Oriya: "H2O" had one of them in its middle.
+        Where somebody writes Oriya they are letters."""
+        page = lambda text: documents.read("m.pdf", make_pdf([column([text, "The boats of the ponds are made of it."], 72, 700)])).text  # noqa: E731
+        self.assertIn("ice of H2O in ponds", page("ice of H~{2}O in ponds"))
+        self.assertIn("ice \u0b05 of H\u0b36O in ponds", page("ice ~{a} of H~{2}O in ponds"))
 
     def test_a_number_that_ends_the_line_above(self):
         """The page of a reference stands on a line of its own where the one above it was full: no number of a page, and none of the

@@ -45,11 +45,64 @@ class EntriesTests(unittest.TestCase):
         for entry in ("Attention to boats is all you need, arXiv:2201.00077, 2022.", "Deep Boats, Moss Press, 2016."):
             self.assertEqual(title_at(entry)[0], 0, entry)
 
+    def test_a_volume_of_a_series(self):
+        """As BibTeX prints a book: that is no journal with its volume, and no part of the title; nor is a press behind a semicolon, as chemists put it."""
+        for entry in ("Lindqvist, M. (2002). Real Boats and Ponds, vol. 74 of Oslo Studies in Advanced Ponds. Oslo University Press, Oslo.", "Mira Lindqvist. Real Boats and Ponds, volume 74 of Oslo Studies in Advanced Ponds. Oslo University Press, 2002.",
+                      "Lindqvist, M. and Brandt, Y., 1990, Real Boats and Ponds, Vol. 138 of Lecture Notes in Ponds, Moss, Oslo.", "Lindqvist, M. Real Boats and Ponds; Oslo University Press, 2001; Vol. 540."):
+            self.assertEqual(title_in(entry), "Real Boats and Ponds", entry)
+
     def test_a_reference_without_a_title(self):
         for entry in ("M. Lindqvist and Y. Brandt: International Journal of Ponds, Vol. 53 (2009), pp. 131-143.", "Lindqvist, M.; Brandt, Y. Pond. Res. 2000, 112, 2654.", "M. Lindqvist et al., in: Proc. 19th Int. Conf. on Ponds, Oslo, 2010.",
-                      "Lindqvist L. F., Brandt M., Acta Pond.-Boat. Sin., 2010, 26(3), 535", "Lindqvist, M. & Brandt, Y. Nature 381, 686-689 (1996).", "Lindqvist, M. (1995) Ph.D. Thesis, University of Oslo."):
+                      "Lindqvist L. F., Brandt M., Acta Pond.-Boat. Sin., 2010, 26(3), 535", "Lindqvist, M. & Brandt, Y. Nature 381, 686-689 (1996).", "Lindqvist, M. (1995) Ph.D. Thesis, University of Oslo.",
+                      "M. Lindqvist and Y. Brandt, Biology of ponds 15, 493 (2000).", "M. Lindqvist, ePonds 9, e56038 (2020).", "Lindqvist, M., Brandt, Y., et al. 2026, PONDS, 548, stag639",
+                      "Lindqvist T C et al. 2007 Pond. Boats 47 S128", "Lindqvist L, Brandt O, Quist G J et al. 2018 Pond Phys. Controlled Boats 60 074010"):
             self.assertEqual(title_in(entry), "", entry)
             self.assertFalse(is_paper(entry), entry)
+
+    def test_a_stop_and_a_word_in_the_wrong_place(self):
+        """A stop before the "and" of the last of the people, and "(forthcoming)" where others have the year."""
+        for entry, title, people in (("M. Lindqvist, Y. Brandt, P. Quist. and O. Berg, Ponds. 12 (2020)", "", ["M. Lindqvist", "Y. Brandt", "P. Quist", "O. Berg"]),
+                                     ("Lindqvist, M. and Brandt, Y. (forthcoming). Paper boats for the reluctant sailor. Journal of Ponds, 0.", "Paper boats for the reluctant sailor", ["Lindqvist, M", "Brandt, Y"])):
+            at = title_at(entry)
+            self.assertEqual((title_in(entry), [one.said for one in people_in(entry[:at[0]] if at else entry.split(", Ponds")[0])[0]]), (title, people), entry)
+
+    def test_a_reference_without_marks(self):
+        """In the style of some physicists nothing stands between the people, the year, the title, the journal and its numbers but spaces."""
+        for entry, title, place in (("Lindqvist M A 1974 On Boats of Paper Commun. Pond Phys. 65 295-312", "On Boats of Paper", ("Commun. Pond Phys", "65", 295)), ("Lindqvist M A and Brandt Y 1995 On boats of paper J. Pond. Phys. A: Boats and General 37 (9), 313", "On boats of paper", ("J. Pond. Phys. A: Boats and General", "37", 313)),
+                                    ("Lindqvist M and Brandt Y 1995 On boats of paper Phys. Pond Lett. 74 518-521", "On boats of paper", ("Phys. Pond Lett", "74", 518)), ("Lindqvist M A 1974 On boats of paper,\u201d Analysis of Ponds and its Uses 8 254-255", "On boats of paper", ("Analysis of Ponds and its Uses", "8", 254)),
+                                    ("Lindqvist, H.; Brandt, P. A.; Zhu, H.; others Negative swelling of boats of paper. Pond Adv. 2026, 12, 9.", "Negative swelling of boats of paper", ("Pond Adv", "12", 9)), ("Lindqvist, E., Brandt, R., Quist, et al. 2019, A&A, 630, 132", "", ("A&A", "630", 132))):
+            self.assertEqual(title_in(entry), title, entry)
+            self.assertEqual((journal_in(entry)[0], *place_in(entry)) if title else place, place, entry)
+
+    def test_a_title_with_a_quotation_in_it(self):
+        """The marks around a word of the title do not close those around the title, whichever way they are turned."""
+        title = "The meaning of likely depends on ponds but 70 is 70 Right What people say"
+        for open_, close in (("\u201c", "\u201d"), ("\u201d", "\u201d"), ('"', '"')):
+            said = f"The meaning of {open_}likely{close} depends on ponds, but {open_}70%{close} is 70%\u2014Right? What people say"
+            for entry in (f"M. Lindqvist and Y. Brandt, \u201c{said},\u201d Journal of Ponds, vol. 20, no. 6, p. 20, 1999.", f"M. Lindqvist, \"{said}\", Journal of Ponds, vol. 20, 1999."):
+                self.assertEqual((title_in(entry), journal_in(entry)[0]), (title, "Journal of Ponds"), entry)
+        self.assertEqual(title_in("M. Lindqvist, \u201cThe meaning of likely\u201d Journal of Ponds 20 (1999), \u201cspecial issue,\u201d 1-9."), "The meaning of likely")
+        self.assertEqual(title_in("M. Lindqvist, \u201eWas hei\u00dft wohl?\u201c Ponds 20 (1999)."), "Was hei\u00dft wohl")
+
+    def test_a_name_in_small_letters(self):
+        """One of many in a list of people, and a particle that stands inside a name, as in Catalonia."""
+        for entry, title in (("Edward J Quist, yelena brandt, Phillip Roe, Zeyuan Allen-Xu, Yuanzhi Li, Shean Wang, Lu Wang, and Weizhu Fox. BoAT: Low-rank adaptation of large boats. In International Conference on Ponds, 2022.", "BoAT Low rank adaptation of large boats"),
+                             ("Quist i Lindqvist, M., Dai, S., Berg, F., et al. 2026, P&A, 715, A312", "")):
+            self.assertEqual(title_in(entry), title, entry)
+
+    def test_family_names_alone(self):
+        """The last of them has no first name behind it, so the others have none."""
+        for said, people in (("Lindqvist, Brandt, Quist, Berg, and Fox", ["Lindqvist", "Brandt", "Quist", "Berg", "Fox"]), ("Lindqvist-Roe, Brandt, and Quist (2019)", ["Lindqvist-Roe", "Brandt", "Quist"]),
+                             ("Lindqvist, Mira, Brandt, Yuki, and Quist, Pilar", ["Lindqvist, Mira", "Brandt, Yuki", "Quist, Pilar"]), ("Lindqvist, Mira, and Yuki Brandt", ["Lindqvist, Mira", "Yuki Brandt"])):
+            self.assertEqual([one.said for one in people_in(said)[0]], people, said)
+
+    def test_what_is_no_title(self):
+        """An archive with its number, however its name is written, and an office that signs with its name, the plural of "center" in it."""
+        for entry, title in (("Lindqvist, M., Brandt, Y., et al. 2013, ArXiv e-prints, arXiv:1303.00077", ""), ("Lindqvist, M. et al. 2013, arXiv e-print (arXiv:1303.00077)", ""), ("Lindqvist M. ArXiv: a new way to print. J Ponds 2001;5:1-9.", "ArXiv a new way to print"),
+                             ("Lindqvist, M., & Brandt, Y. 1985, in IAU Colloquium 82: Boats: Theory and Observation, ed. P. Quist, 215", ""), ("Lindqvist, M. 1993 in the Ponds and Lakes III, Eds. P. Quist, Oslo Press, p. 4", ""),
+                             ("Lindqvist M. in situ boats of the ponds. J Ponds 2001;5:1-9.", "in situ boats of the ponds"),
+                             ("Centers for the Study and Care of Ponds (2020). Signs of ice. https://ponds.example/ice.html.", "Signs of ice"), ("Center for Ponds (2020). Signs of ice. https://ponds.example/ice.html.", "Signs of ice")):
+            self.assertEqual(title_in(entry), title, entry)
 
     def test_long_and_odd_texts_take_no_time(self):
         """Nor does a title in capitals with a comma in it, which could be cut into words in a million ways: SaysWhere stood still for good."""
@@ -111,27 +164,34 @@ class EntriesTests(unittest.TestCase):
         for behind, place in (("J Ponds 2004;44(3):123-30.", ("44", 123)), ("J Ponds 2004;44(1-2):123-30.", ("44", 123)), ("J Ponds 2004;44:119.", ("44", 119)), ("J. Ponds, vol. 44, no. 3, pp. 123\u2013130, May 2004.", ("44", 123)),
                               ("Journal of Ponds 44, no. 3 (2004): 123\u201330.", ("44", 123)), ("Journal of Ponds 44.3 (2004): 123-130.", ("44", 123)), ("Ponds 44, 686-689 (2004).", ("44", 686)), ("J. Ponds 44 (2004) 1-9.", ("44", 1)), ("J. Pond. Chem. 276, 4063 (2004).", ("276", 4063)),
                               ("J Ponds. 2004 May 4;44(3):2004-2015.", ("44", 2004)), ("J Ponds 2004;44(Suppl 1):S12-S19.", ("44", 12)), ("Ponds. \u2013 2004. \u2013 Vol. 44, \u2116 3. \u2013 P. 123-130.", ("44", 123)), ("ACM Trans. Ponds 40, 4, Article 12 (July 2004), 14 pages.", ("40", 0)),
-                              ("J Ponds 2004;14(5):e0217. doi:10.1000/pond-2004-14", ("14", 0)), ("Journal of Ponds, 2004.", ("", 0)), ("Oslo University Press, 2004.", ("", 0))):
+                              ("J Ponds 2004;14(5):e0217. doi:10.1000/pond-2004-14", ("14", 0)), ("Journal of Ponds, 2004.", ("", 0)), ("Oslo University Press, 2004.", ("", 0)),
+                              ("Ponds. Rev. Lett. 38, 026501 (2004).", ("38", 26501)), ("Ponds Rev. A, 75:013406, Jan 2004.", ("75", 13406)), ("J. Ponds 17, 1 (2004), 013010.", ("17", 13010)), ("Biol Ponds, 14(5), 05 2004.", ("14", 0))):
             self.assertEqual(place_in(f"Lindqvist M, Brandt Y. Boats of the north. {behind}"), place, behind)
         self.assertEqual(place_in("Lindqvist, M., & Brandt, Y. (2004). Boats of the north. Journal of Ponds, 44(3), 123\u2013130."), ("44", 123))
+        self.assertEqual(place_in("Lindqvist M A, Brandt Y and Quist R 2016 Compiling boats for the ponds of the north New J. Phys. 18 063029"), ("18", 63029))
 
     def test_what_is_in_another_language(self):
         """A title shows it by its little words or its letters, or the reference says so."""
         for title in ("Los barcos de papel que cruzan un lago", "Die Boote aus Papier auf dem See", "Bateaux de papier sur les lacs gel\u00e9s", "Barcos de papel: notas para a travessia", "Papierowe \u0142odzie na jeziorze", "\u0411\u0443\u043c\u0430\u0436\u043d\u044b\u0435 \u043b\u043e\u0434\u043a\u0438 \u043d\u0430 \u043e\u0437\u0435\u0440\u0435",
                       "Paper boats of the north (in Russian)", "Paper boats of the north [Article in Chinese]", "Paper boats[J]"):
             self.assertTrue(abroad(f"Roe A, Lee B. {title}. J Ponds 2021;3:4-9."), title)
+        self.assertTrue(abroad("Ann Roe and Bo Lee, Boats of ice, no. 363-364, 2014, Travaux de Roe sur la glace et les lacs des pays froids, pp. 167-212."))
+        self.assertFalse(abroad("Ann Roe and Bo Lee. Boats of ice. Annales de la glace et des lacs du pays 2014;3:4-9."))
         for title in ("Paper boats of the north", "De novo boats", "Van der Waals boats", "El Ni\u00f1o and the boats of Peru", "TNF-\u03b1 and \u03b2 cells", "Boats in Chinese ponds", "E-boats: an e-book", "R\u00f6ntgen pictures of boats"):
             self.assertFalse(abroad(f"Roe A, Lee B. {title}. J Ponds 2021;3:4-9."), title)
 
     def test_what_is_not_printed_yet(self):
         for more in ("J Ponds, in press, 2024.", "Accepted for publication in J Ponds, 2024.", "To appear in Proc. of the ACM on Ponds, 2024.", "J Ponds 2021;3(suppl):4 [abstract].", "J Ponds 2021;3:4. Abstract P2-07.", "Poster, Congress of Ponds, 2021.", "Submitted to ICLR 2025, under review.", "J. Ponds (2021) (manuscript P1234567)."):
             self.assertTrue(never_listed(f"Roe A, Lee B. Paper boats of the north. {more}"), more)
+        self.assertTrue(never_listed("Roe A, Lee B, Pilar Quist, Yuki Brandt, Fox C and PONDS contributors 2021 accepted by J. Ponds Lett."))  # and no title
         for entry in ("Roe A, Lee B. Paper boats of the north. J Ponds 2021;3:4-9.", "Roe A, Lee B. The poster in press and abstracts presented at meetings. J Ponds 2021;3:4-9.", "Roe A, Lee B. Paper boats of the north. Manuscript Studies 2021;3:4-9."):
             self.assertFalse(never_listed(entry), entry)
 
     def test_what_was_never_filled_in(self):
         for entry, blank in (("Roe A. Boats. arXiv preprint arXiv:2407.XXXX, 2024.", "2407.XXXX"), ("Firstname Lastname and others. Boats, 2023.", "Firstname"), ("A. Roe and John Doe. Boats. 2025.", "John Doe"), ("Roe A. Boats. arXiv:2301.00000, 2023.", "arXiv:2301.00000"),
-                             ("Roe A. Boats. J Ponds, 9:2314. Placeholder; replace with a source.", "Placeholder"), ("Roe A. Boats of class XXX. arXiv:2201.00077.", "XXX"), ("Doe J. Boats for John. J Ponds 2021;3:4.", "")):
+                             ("Roe A. Boats. J Ponds, 9:2314. Placeholder; replace with a source.", "Placeholder"), ("Roe A. Boats of class XXX. arXiv:2201.00077.", "XXX"), ("Doe J. Boats for John. J Ponds 2021;3:4.", ""),
+                             ("[Duplicate of Ref. 3 \u2014 remove and merge the citations in the text]", "[Duplicate of Ref. 3 \u2014 remove and merge the citations in the text]"), ("Roe A. Boats. J Ponds 2021;3:4 [check the pages].", "[check the pages]"),
+                             ("Roe A. Boats [Review of the book Ponds that merge]. J Ponds 2021;3:4 [in Russian].", "")):
             self.assertEqual(unfinished(entry), blank, entry)
 
 

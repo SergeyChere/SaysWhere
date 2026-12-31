@@ -59,6 +59,7 @@ ACCENTS = {"\u00a8": "\u0308", "\u00b4": "\u0301", "`": "\u0300", "\u02c6": "\u0
 LATEX = dict(zip([*range(0x0B, 0x10), *range(0x1B, 0x20), *range(0x10, 0x17)],
                  "\ufb00\ufb01\ufb02\ufb03\ufb04" * 2 + "\u201c\u201d\u201e\u00ab\u00bb\u2013\u2014"))
 SYMBOLS = {0xF000 + code: chr(code) for code in range(0x21, 0x7F) if not chr(code).isalpha()}  # of Word's font of symbols
+SMALL = {0x0B34 + n: sign for n, sign in enumerate("0123456789+\u2212=()")}  # the raised and lowered digits of Cambria Math, which Word calls letters of Oriya
 PDFIUM = threading.RLock()  # PDFium is not made for several threads at once
 # How an entry by author and year begins: "Smith, J.", "Smith JP,", "J. P. Smith," or whatever stands before "(2020)"
 AUTHOR = re.compile(r"[^\W\d_][\w'\u2019-]+,?\s+(?:[^\W\d_a-z]\.|[A-Z]{1,3}[,.\s]|\()|(?:[^\W\d_a-z]\.[ -]?){1,4}\s*[^\W\d_][\w'\u2019-]+(?:[,.]|\s+and\b|\s+[^\W\d_a-z])|"
@@ -84,6 +85,7 @@ LEGEND = re.compile(r"^\s*(?:(?:supplementary |extended data )?(?:figures?|fig\.
 PAGE = re.compile(r"([\u2013\u2014-]?)\s?(\d{1,5})\s?\1")  # the number of a page, on a line of its own, or between dashes
 APPENDED = re.compile(r"[A-Z](?:\.\d{1,2})*\.?\s+[A-Z][A-Z\s&:-]{5,}$")  # "A PROOFS": so small capitals are written, in the heading of an appendix
 NOTE = re.compile(r"^\s*(?:\[(\d{1,3})\]|(\d{1,3})[.)]?(?=\s|[^\W\d_])|([*\u2020\u2021\u00a7\u00b6]{1,3}))\s*")
+MAILED = re.compile(r"\W*(?:e-?mail|electronic mail)\b[^:@]{0,20}:", re.I)
 CAPTION = re.compile(r"(?:Figure|Fig\.|Table|Scheme|Box|\u0420\u0438\u0441\u0443\u043d\u043e\u043a|\u0420\u0438\u0441\.|\u0422\u0430\u0431\u043b\u0438\u0446\u0430|Appendix)\s*[A-Z]?\d+\s*[.:|]")
 # an address or a DOI at a line's end, and what goes on with it on the next line
 CUT_ADDRESS = re.compile(r"(?:https?://|www\.|\b10\.\d{4,9}/)[^\s<>\"\u201c\u201d]*$", re.I)
@@ -355,14 +357,15 @@ def written(line: list, main: float, base: float) -> tuple[str, list[int]]:
 
 def accented(line: list) -> list:
     """The line with an accent that the file sets beside its letter put on it: LaTeX's older fonts have no letter with
-    an accent, and "Muller" with its two dots comes as the dots and the u under them, near one another or not."""
+    an accent, and "Muller" with its two dots comes as the dots and the u under them, near one another or not. An i without
+    its dot waits for the accent that stands before it."""
     out = list(line)
     for k, mark in enumerate(line):
         if mark is None or mark.text not in ACCENTS:
             continue
         middle = (mark.left + mark.right) / 2
         under = [n for n, c in enumerate(out) if c is not None and len(c.text) == 1 and c.text.isalpha() and c.text not in ACCENTS
-                 and c.left < mark.right and mark.left < c.right]
+                 and (c.left < mark.right and mark.left < c.right or c.text == "\u0131" and n == k + 1 and c.left - mark.right < 0.3 * c.size)]
         for n in sorted(under, key=lambda n: abs((out[n].left + out[n].right) / 2 - middle))[:1]:
             whole = unicodedata.normalize("NFC", ("i" if out[n].text == "\u0131" else out[n].text) + ACCENTS[mark.text])
             if len(whole) == 1:
@@ -418,6 +421,8 @@ def page_lines(textpage, raw, number: int, frame, height: float, places: list) -
             continue
         if code != 2 and unicodedata.category(character) in ("Cc", "Co"):  # a letter that the file does not name
             character = LATEX.get(code) or SYMBOLS.get(code) or " "
+        elif code in SMALL and not any(0x0B05 <= raw.FPDFText_GetUnicode(textpage, n) < 0x0B34 for n in range(count)):  # nobody writes Oriya there
+            character = SMALL[code]
         size = raw.FPDFText_GetFontSize(textpage, i)
         if raw.FPDFText_GetMatrix(textpage, i, ctypes.byref(matrix)):
             across, up = math.hypot(matrix.a, matrix.b), math.hypot(matrix.c, matrix.d)
@@ -582,7 +587,29 @@ def without_running_lines(pages: list[list[Line]], numbers: list[str]) -> list[l
     said = Counter(where for lines in pages for where in {re.sub(r"\d+", "#", l.text) for l in lines if edge(l)})
     running = {where for where, count in said.items() if count >= 3 and (count > len(pages) / 2 or len(re.findall(r"[^\W\d_]", where)) > 5 and count > 0.05 * len(pages))}
     capitals = lambda l, number: bool(number) and l.text.upper() == l.text and bool(re.fullmatch(rf"{number}\s+(?:[^\W\d_].{{5,}})|[^\W\d_].{{5,}}\s{number}", l.text))  # noqa: E731
-    return [[l for l in lines if not (edge(l) and (re.sub(r"\d+", "#", l.text) in running or capitals(l, number)))] for lines, number in zip(pages, numbers)]
+    return without_heads([[l for l in lines if not (edge(l) and (re.sub(r"\d+", "#", l.text) in running or capitals(l, number)))] for lines, number in zip(pages, numbers)])
+
+
+def without_heads(pages: list[list[Line]]) -> list[list[Line]]:
+    """The pages without the first line, or the last one, where it stands further from the edge than most running lines do, and comes again
+    in the same place, its numbers aside: on three pages at least, each with its own number in it, or on most of the left pages, of the
+    right ones, or of all. A line below such a one may be another."""
+    while True:
+        gone = set()
+        for end in (max, min):
+            ends: dict[str, list[tuple[int, Line]]] = {}
+            for n, lines in enumerate(pages):
+                line = end(lines, key=lambda l: l.base, default=None)
+                if line and not 0.2 < line.base < 0.8 and len(re.findall(r"[^\W\d_]", line.text)) > 2 and not CAPTION.match(line.text):
+                    ends.setdefault(re.sub(r"\d+", "#", line.text), []).append((n, line))
+            for alike in ends.values():
+                sides = {n % 2 for n, _ in alike}
+                among = sum(bool(lines) and n % 2 in sides for n, lines in enumerate(pages))
+                if len(alike) > 2 and (2 * len(alike) > among or set.intersection(*({int(number) - n for number in re.findall(r"\d+", line.text)} for n, line in alike))):
+                    gone |= {id(line) for _, line in alike}
+        if not gone:
+            return pages
+        pages = [[line for line in lines if id(line) not in gone] for lines in pages]
 
 
 def printed_numbers(pdf, raw, pages: list[list[Line]], alone: list[set[int]]) -> list[str]:
@@ -844,6 +871,12 @@ def list_without_heading(pages: list[list[Line]]) -> tuple[int, int] | None:
     return best
 
 
+def addresses(lines: list[Line]) -> set[int]:
+    """The lines of a page with which the addresses of the authors begin, as mathematicians print them behind the list of references: the
+    last one that stands as far to the right as "Email address: ..." below it, or this one itself."""
+    return {next((k for k in range(i - 1, max(-1, i - 7), -1) if abs(lines[k].left - l.left) < 3), i) for i, l in enumerate(lines) if MAILED.match(l.text)}
+
+
 def goes_on(lines: list[Line], i: int, number: int, following: int, how: Setting) -> bool:
     """Whether a list of references that a figure or a table has interrupted goes on with a line: with the next number or,
     where its entries have none, with several years and entries set as before, in the letters of the list."""
@@ -1044,7 +1077,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
         lines = kept + listed
         notes += [(label, text, n) for label, text in found + later]
         linked = led_to(lines, [(x, y) for _, _, (to, x, y) in (k for k in links if isinstance(k[2], tuple)) if to == n and y is not None], reading.pages[n])
-        above = None  # the height of the line before, if it is on this page
+        above, signed = None, addresses(lines)  # the height of the line before, if it is on this page
         for i, l in enumerate(lines):
             # this line's column, by the lines of its size that begin near it; a title may run across columns
             column = [(o.left, o.right) for o in lines if abs(o.left - l.left) < 40 and abs(o.size - l.size) < 0.1 * l.size and ("row" not in o.apart or o is l)]
@@ -1062,7 +1095,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
                 continue  # "74 References", at the top of the list's second page
             top = i == 0 or l.base > lines[i - 1].base + 0.1  # of a page, or of a column
             gap = above - l.base if above is not None and near else 0.0
-            if references and out[-1][0] and ((l.size > 1.08 * how.sizes[1] or LEGEND.match(l.text) or APPENDED.match(l.text) and l.left - margin < 5 or how.far and gap > how.far) and (
+            if references and out[-1][0] and (i in signed or (l.size > 1.08 * how.sizes[1] or LEGEND.match(l.text) or APPENDED.match(l.text) and l.left - margin < 5 or how.far and gap > how.far) and (
                     before is None or not before[1] or top) and not number < number_of(l, how.numbered) <= number + 3 or top and l.size < 0.8 * how.sizes[0]) and not (
                     how.sizes[0] <= l.size <= how.sizes[1] and not LEGEND.match(l.text) and goes_on(lines, i, number, following, how)):
                 held, out, references, before, unfinished, on = out, [], False, None, None, None  # a figure, or the text again

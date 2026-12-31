@@ -11,11 +11,12 @@ from unittest import mock
 from urllib.parse import unquote_plus
 
 from sayswhere.compare import differs, heavy
+from sayswhere.doubts import near, slips, wrong_with
 from sayswhere.paper import paper_text
 from sayswhere.reader import cut
 from sayswhere.sentences import GAP, REF
-from sayswhere.works import Service, Works, identifiers, link_of, mended, phrases, sent, without_tags
-from tests.sites import CONTACT, JATS, TEI, Services, record
+from sayswhere.works import Service, Works, identifiers, in_words, link_of, mended, of_physics, phrases, sent, without_tags
+from tests.sites import CONTACT, JATS, PREPRINTS, TEI, Services, record
 
 
 class TextTests(unittest.TestCase):
@@ -34,8 +35,15 @@ class TextTests(unittest.TestCase):
             self.assertEqual(identifiers(said).get("doi"), "10.1000/pond.777", said)
         for said, doi in (("https://doi.org/10.1016/S0140-6736%2820%2930183-5", "10.1016/s0140-6736(20)30183-5"), ("doi:10.1007/978\u20133\u2013540\u20101234_5", "10.1007/978-3-540-1234_5"),
                           ("doi:10.1002/(SICI)1097-0258(19980430)17:8<857::AID-SIM777>3.0.CO;2-E.", "10.1002/(sici)1097-0258(19980430)17:8<857::aid-sim777>3.0.co;2-e"), ("10.1002/(SICI)1097(1998)17:8&lt;857::AID-SIM777&gt;3.0.CO;2-#", "10.1002/(sici)1097(1998)17:8<857::aid-sim777>3.0.co;2-#"),
+                          ("doi: 10.1000/1520-0493(2001)129\u27e80569:BTAL\u27e92.0.CO;2", "10.1000/1520-0493(2001)129<0569:btal>2.0.co;2"), ("10.1000/0012-9658(2001)082[0290:BOTP]2.0.CO;2, 2001.", "10.1000/0012-9658(2001)082[0290:botp]2.0.co;2"),
                           ("https://www.biorxiv.org/content/10.1101/2020.01.02.123456v1.full.pdf", "10.1101/2020.01.02.123456"), ("doi:10.26434/chemrxiv-2021-abcde-v2", "10.26434/chemrxiv-2021-abcde-v2"), ("doi:10.21203/rs.3.rs-123456/v1", "10.21203/rs.3.rs-123456/v1")):
             self.assertEqual(identifiers(said).get("doi"), doi, said)
+
+    def test_a_number_of_arxiv_that_stands_alone(self):
+        """As particle physicists write it: in brackets, or at the end, with nothing to say what it is. A DOI may end so as well."""
+        for said, number in (("JHEP 10 (2021) 190, [2104.12345].", "2104.12345"), ("Phys. Lett. B 81 (2021) 13, [2104.12345v2]. [Erratum: Phys.Lett.B 81, 333 (2021)].", "2104.12345"), ("J. Ponds D74 (2006) 015007, [hep-ph/0603188].", "hep-ph/0603188"),
+                             ("2104.12345.", "2104.12345"), ("2104.12345 [hep-ph]", "2104.12345"), ("astro-ph/9903123", "astro-ph/9903123"), ("J. Ponds 5 (2010) 1999.12345.", None), ("J. Ponds 5, 2104.123 (2021).", None), ("doi:10.1000/film. 2104.12345.", None)):
+            self.assertEqual(identifiers(f"M. Lindqvist and Y. Brandt, Boats of the ponds, {said}").get("arxiv"), number, said)
 
     def test_numbers_that_a_line_has_cut(self):
         for said in ("ArXiv, abs/2405.02345, 2024.", "CoRR, abs/2405.02345, 2024.", "CoRR abs/2405.02345 (2024)", "arXiv, 2405.02345, 2024.", "arXiv preprint 2405.02345, 2024.", "arXiv preprint arXiv:2405.02345, 2024."):
@@ -110,6 +118,15 @@ class TextTests(unittest.TestCase):
         self.assertEqual(paper_text(f"<html><body>{older}</body></html>".encode())[1], said)
 
 
+    def test_the_title_of_a_record(self):
+        """What is left in it of HTML and of LaTeX says nothing: "its title has \u201cmathcal\u201d as well"."""
+        for given, title in (("&lt;title&gt;Boats of paper&lt;/title&gt;", "Boats of paper"), ("Boats &amp;amp; Ponds", "Boats & Ponds"), ("The boats of<i>E. coli</i>in ponds", "The boats of E. coli in ponds"),
+                             ("Boats of n&lt;sup&gt;&amp;#x00BD;&lt;/sup&gt; metres", "Boats of n\u00bd metres"), ("Boats on H<sub>2</sub>O<sup>1</sup>", "Boats on H2O1"), ("An $\\mathcal{O}$-boat of $\\sqrt{n}$ metres", "An O -boat of n metres"), ("$\\log n$ boats", "log n boats"),
+                             ("de Rham-&thinspace;Witt", "de Rham- Witt"), ("\\square u+u_t=|u|^{1+\\varepsilon} on $H^2$", "u+ut=|u|^ 1+\u03b5 on H2"), ("a file_name", "a file_name"), ("Boats of $$\\upgamma \\upgamma b\\overline{b}$$ and \\(\\Lambda_b\\)", "Boats of \u03b3 \u03b3 b b and \u039bb"),
+                             ("Boats in\n$$\\gamma WW^*$$\n\u03b3\n<mi>W</mi>\nW\n\u2217 and\n$$pp$$\npp ponds at $$\\sqrt{s}$$ s $$=13$$ = 13 TeV", "Boats in \u03b3 W W \u2217 and pp ponds at s = 13 TeV"), ("The $s$ ships", "The s ships"), ("Boats with p < 0.05 and n > 7", "Boats with p < 0.05 and n > 7"), ("TNF-$\\alpha$ boats", "TNF- \u03b1 boats")):
+            self.assertEqual(in_words(given), title, given)
+
+
 class WorksTests(unittest.TestCase):
     def setUp(self):
         self.services = Services()
@@ -151,6 +168,20 @@ class WorksTests(unittest.TestCase):
         self.assertEqual((cut["found"], cut["ids"], cut["title"]), (True, {"doi": "10.1000/film.2007.12.043"}, "Families on the screen of a small town"))
         self.services.known["10.1000/film"] = record("Something else that is about horses", "Roe", 1990)  # what is left of it may be another work's
         self.assertFalse(self.resolved("Lee A. Families on the screen of a small town. J Neurol 2007. doi:10.1000/film. 2007.12.043.").get("other"))
+
+    def test_a_number_in_the_address_of_a_file(self):
+        """The address goes on behind the DOI, with numbers of its own. The DOI alone is asked for before it is said that there is none."""
+        entry = "Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. https://pubs.example.org/j/article-pdf/doi/10.1000/good/13972503/132503_1_online.pdf"
+        work = self.resolved(entry)
+        self.assertEqual((work["found"], work["ids"], work["link"]), (True, {"doi": "10.1000/good"}, "https://doi.org/10.1000/good"))
+        work = self.resolved(entry.replace("Peto R. Aspirin and stroke: a trial", "Roe A. The weather of the ponds in the north"))
+        self.assertEqual((work["found"], work["why"]), (False, "no such DOI"))
+
+    def test_two_dashes_in_a_number(self):
+        """Somebody has written them for LaTeX, which makes one longer dash of them."""
+        self.services.known["10.1000/2307-0919.1014"] = record("Boats of the ponds: a model in its context", "Lindqvist", 2011)
+        work = self.resolved("Lindqvist M. Boats of the ponds: a model in its context. J Ponds 2011;2:1. https://doi.org/10.1000/2307--0919.1014.")
+        self.assertEqual((work["found"], work["ids"]), (True, {"doi": "10.1000/2307-0919.1014"}))
 
     def test_a_number_alone_describes_no_work(self):
         """An address or a number, with the day when it was seen at most, says nothing that could speak against the work; a name with
@@ -197,6 +228,13 @@ class WorksTests(unittest.TestCase):
         self.assertEqual(self.resolved(right.replace("Mira Lindqvist", "Mira Lindqvst"))["ids"], {"arxiv": "2201.00077"})  # half of the names are enough
         self.assertEqual(self.resolved(right.replace("2023", "2027"))["found"], True)  # a preprint is printed up to five years later
         self.assertEqual(self.resolved(right.replace("2023", "2029"))["found"], False)
+
+    def test_a_number_of_arxiv_is_no_year(self):
+        """"arXiv:1912.00055" is of 2019. A reference that gives the people and the number alone was said to lead to another work."""
+        for entry in ("A. Berg and W. Zhou, [arXiv:1912.00055 [cs.SD]].", "Berg A, Zhou W. arXiv:1912.00055."):
+            work = self.works.known(identifiers(entry), entry)
+            self.assertEqual((work["title"], work["other"]), ("Counting the sleeping birds of a city with a microphone", False), entry)
+        self.assertTrue(self.works.known({"arxiv": "1912.00055"}, "P. Quist and O. Fernsby, [arXiv:1912.00055 [cs.SD]].")["other"])
 
     def test_when_arxiv_does_not_answer(self):
         """DataCite keeps the DOIs of all its papers, and is asked in its place: for a title, for people, for a number. What it does not
@@ -333,6 +371,37 @@ class WorksTests(unittest.TestCase):
                 work = self.resolved(f"Lindqvist M. Glass boats on a frozen pond in winter. {place}.")
                 self.assertEqual((work["found"], work["differs"].get("place")), (True, [told, name] if told and name else None), (journal, place))
 
+    def test_the_place_alone(self):
+        """Nobody has the title, and Crossref has not found the place among the words of the reference: it is asked for the place alone."""
+        self.services.known["10.1000/scaling"] = record("Scaling between the heat of ponds and their ice", "Brandt", 2021, "Journal of Ponds", "J Ponds", "38", "026501")
+        entry = "Lindqvist M, et al. Relationship between paper boats and the thaw. J. Ponds 38, 026501 (2021)."
+        work, there = self.resolved(entry), {"volume": "38", "page": 26501, "title": "Scaling between the heat of ponds and their ice", "people": ["Brandt,"], "more": 0}
+        self.assertEqual((work["found"], work["there"]), (False, there))
+        self.assertIn("Its journal, volume and page are those of \u201cScaling between the heat of ponds and their ice\u201d by Brandt", wrong_with({"outcome": "not-found", **work}, entry)[0])
+        self.assertNotIn("there", self.resolved(entry.replace("38, 026501", "38, 026502")))
+
+    def test_the_place_of_a_physicist(self):
+        """Crossref does not find a paper of the American Physical Society by its page, but its DOI is made of the place. Of a reference
+        without a title nothing is told if somebody whom it names may have signed that work."""
+        self.services.known["10.1103/physrevb.97.035107"] = {**record("Slow boats in layers of ice", "Br\u00f8ndt", 2018, "Physical Review B", "Phys. Rev. B", "97", ""), "article-number": "035107"}
+        for people, told in (("M. Lindqvist and P. Quist", True), ("P. Quist and A. Broendt", None)):
+            work = self.resolved(f"{people}, Phys. Rev. B 97, 035107 (2018).")
+            self.assertEqual((work["found"], work.get("there") and work["there"]["title"]), (False, told and "Slow boats in layers of ice"), people)
+        work = self.resolved("A. Br\u00f8ndt, Phys. Rev. B 97, 035107 (2018).")
+        self.assertEqual((work["found"], work["by"], work["ids"], work["other"]), (True, "place", {"doi": "10.1103/physrevb.97.035107"}, False))
+        for said, doi in (("Phys. Rev. Mater. 6, 063403 (2022).", "materials.6.063403"), ("Phys. Rev. Lett., 96(5):050403, 2006.", "lett.96.050403"), ("Phys. Rev. D18 (1978) 2574.", "d.18.2574"), ("Phys. Rev. X 9 (2019) no.4, 041017", "x.9.041017"), ("PRL 71, 2272-2275 (1993).", "lett.71.2272"),
+                          ("Phys. Rev. 140, A1133 (1965)", ".140.a1133"), ("Physical Review Letters 106 (2) (2011) 026803", "lett.106.026803"), ("Phys. Rev. B: Condens. Matter Mater. Phys. 2008, 78, 054114.", "b.78.054114"), ("Phys. Rev. B 83, 140501(R) (2011)", "b.83.140501")):
+            self.assertEqual(of_physics(f"M. Lindqvist, {said}"), f"10.1103/physrev{doi}", said)
+        self.assertEqual([of_physics(f"M. Lindqvist, {said}") for said in ("Rev. Mod. Phys. 52, 393 (1980)", "PRX Quantum 2, 030339 (2021)", "J. Ponds 41, 033101 (2012)", "Phys. Rev. Lett. 95(5), July 2005.")], ["10.1103/revmodphys.52.393", "10.1103/prxquantum.2.030339", "", ""])
+
+    def test_the_place_of_other_people(self):
+        """One of four whom a reference without a title names has signed the paper that stands in its place: that is a paper of others, and is
+        told. Two of four may be read badly."""
+        self.services.known["10.1000/waves"] = {**record("Waves on a frozen pond", "", 2020, "Pond Letters", "Pond Lett.", "9", "e56038"), "author": [{"family": "Fox", "given": "Ravi"}, {"family": "Berg", "given": "Anton"}, {"family": "Quist", "given": "Pilar"}]}
+        for people, told in (("M. Lindqvist, Y. Brandt, O. Fernsby, and P. Quist", "Waves on a frozen pond"), ("M. Lindqvist, A. Berg, O. Fernsby, and P. Quist", None)):
+            work = self.resolved(f"{people}, Pond Letters 9, e56038 (2020).")
+            self.assertEqual((work["found"], work.get("there") and work["there"]["title"]), (False, told), people)
+
     def test_a_reference_that_names_nobody(self):
         """Its long title is that of one work, whoever has signed that, and it is told that none of them is named; a title of a few words is
         that of many works, and so is that of a page of the web. An office that stands before the title is somebody."""
@@ -455,11 +524,91 @@ class WorksTests(unittest.TestCase):
         work = self.resolved("Lindqvist M, Brandt Y. Glass frogs that sleep beside the road. Journal of Ponds 1998;12:61-70.")
         self.assertEqual((work["found"], work["ids"], work.get("journal")), (True, {"doi": "10.1000/frogs"}, None))
 
+    def test_a_chapter_of_an_older_book(self):
+        """Crossref has the number of the chapter before its title, and the year in which the file was made. Neither is a mistake of the reference."""
+        self.services.known["10.1000/motives"] = {**record("5. Triangulated Categories of Ponds", "Quist", 2011, "Cycles of Ponds", "", "", "188-238"), "type": "book-chapter"}
+        work = self.resolved("Pilar Quist, Triangulated categories of ponds, Cycles of ponds, Ann. of Math. Stud., vol. 143, Oslo Univ. Press, 2000, pp. 188-238.")
+        self.assertEqual((work["found"], work["title"], differs(work["differs"])), (True, "Triangulated Categories of Ponds", False))
+
+    def test_a_book_of_the_same_name_by_somebody_else(self):
+        """The year of a book says nothing, but who has written it does. "H." is the last word of "Quist, Adam H.", and not his family name."""
+        self.services.known["10.1000/citrin"] = {**record("Deficiency of boats", "", 2017, "", "", "", ""), "type": "monograph", "author": [{"family": "Quist", "given": "Adam H."}, {"family": "Ostrom", "given": "Ravi"}]}
+        work = self.resolved("Adam, M.P., Berg, H.H., Fernsby, R.A., and Roe, B. (1993). Deficiency of boats. University of Oslo.")
+        self.assertEqual((work["found"], work["ids"]), (False, {}))
+        self.assertTrue(self.resolved("Quist AH, Ostrom R (1993). Deficiency of boats. Oslo: Moss.")["found"])
+
+    def test_letters_that_were_spoilt(self):
+        """A program that takes UTF-8 for the letters of Windows makes "MÃ¼ller" of a name, and nobody has written the paper."""
+        self.services.known["10.1000/ice"] = {**record("Kernels of the ice of ponds", "", 2003), "author": [{"family": "M\u00fcller", "given": "Otto"}, {"family": "\u0160ime\u010dek", "given": "Ivan"}]}
+        for named in ("O. M\u00c3\u00bcller and I. \u00c5\u00a0ime\u00c4\u008dek", "O. M\u00fcller and I. \u0160ime\u010dek"):
+            entry = f"{named}. Kernels of the ice of ponds. J Neurol 2003;5:1-9. doi:10.1000/ice"
+            self.assertFalse(differs(self.works.known(identifiers(entry), entry)["differs"]), named)
+
+    def test_a_name_that_has_lost_a_letter(self):
+        """The files of one publisher have a space without a break where a letter with an accent was: "Mu oz"."""
+        people = [{"family": "Mu\u00a0oz", "given": "Octavio"}, {"family": "N\u00a0jera-Ca\u00a0ada", "given": "Ram\u00a0n"}, {"family": "van\u00a0der\u00a0Quist", "given": "Pilar"}, {"family": "Dem\u00a0yan", "given": "Bohdan I"}]
+        self.services.known["10.1000/spins"] = {**record("Kernels of the boats of ponds", "", 2003, "J Ponds", "J Ponds", "36", "4677"), "author": people}
+        for named, right in (("O. Mu\u00f1oz, R. N\u00e1jera-Ca\u00f1ada, P. van der Quist, and B. I. Dem\u2019yan", True), ("O. Moss, R. Lee, P. van der Berg, and B. I. Dent", False)):
+            work = self.resolved(f"{named}. Kernels of the boats of ponds. J Ponds, 36(16):4677, 2003. doi: 10.1000/spins.")
+            self.assertEqual(differs(work["differs"]), not right, named)
+
+    def test_a_fraction_in_a_title(self):
+        """What stands behind the stroke of "spin 1/2" is no author, neither in the record, which has spaces around it, nor in the reference."""
+        self.services.known["10.1000/spin"] = {**record("Boats that cross a pond of spin <math> 1 / 2 </math> particles", "", 2003, "Pond Rev. Lett.", "PRL", "90", "037902"), "author": [{"family": "Quist", "given": "P."}, {"family": "Ostrom", "given": "R."}]}
+        for title in ("Boats that cross a pond of spin 1/2 particles", "Boats that cross a pond of spin-1/2 particles"):
+            work = self.resolved(f"P. Quist and R. Ostrom. {title}. Pond Rev. Lett., 90(3):037902, 2003. doi: 10.1000/spin.")
+            self.assertEqual((work["title"], work["differs"]), ("Boats that cross a pond of spin 1 / 2 particles", {"met": 2, "of": 2}), title)
+
+    def test_two_papers_of_one_name(self):
+        """In one volume, by the same author: the page tells which is meant."""
+        for doi, title, page in (("10.1000/second", "$L^2$-Approximation by paper boats", "184-209"), ("10.1000/first", "$L^\\infty  $-Approximation by paper boats", "161-183")):
+            self.services.known[doi] = record(title, "Quist", 1969, "Journal of Ponds", "J Ponds", "6", page)
+        for title, page, doi in (("L\u221e approximation by paper boats", "161-183", "10.1000/first"), ("L2 approximation by paper boats", "184-209", "10.1000/second")):
+            work = self.resolved(f"P. Quist, \u201c{title},\u201d J. Ponds, vol. 6, no. 2, pp. {page}, 1969.")
+            self.assertEqual((work["ids"].get("doi"), differs(work["differs"])), (doi, False), title)
+
+    def test_a_title_of_two_words_among_others(self):
+        """It is one behind a comma without a space, and between a colon and a dash, if the people and the year are right."""
+        people = [{"family": "Quist", "given": "Pilar"}, {"family": "Ostrom", "given": "Ravi"}]
+        self.services.known["10.1000/swell"] = {**record("Thermal swelling", "", 1975, "", "", "", ""), "type": "monograph", "author": people}
+        for entry in ("Quist, P. & Ostrom, R. Properties of Matter Vol. 12: Thermal Swelling\u2014Boats of Metal (Plenum, 1975).", "P. Quist and R. Ostrom,Thermal swelling: in ponds and in the space of ice. Oslo: Moss, 1975."):
+            self.assertEqual(self.resolved(entry)["ids"], {"doi": "10.1000/swell"}, entry)
+        self.assertEqual(self.resolved("Berg, A. & Xu, O. Properties of Matter Vol. 12: Thermal Swelling\u2014Boats of Metal (Plenum, 1975).")["ids"], {})
+
+    def test_a_title_that_is_nearly_the_same(self):
+        """A paper of another year, by others, and with another title is not the one that is meant, though only two letters are otherwise."""
+        self.services.known["10.1000/gtsne"] = record("Visualizing Ponds using GTSNE", "Berg", 2021)
+        self.assertNotIn("near", self.resolved("Lindqvist M, Brandt Y. Visualizing ponds using t-SNE. Journal of Ponds, 9(Nov):2579-2605, 2008."))
+        self.assertIn("near", self.resolved("Berg A. Visualizing ponds using t-SNE. Journal of Ponds, 9(Nov):2579-2605, 2008."))
+
+    def test_a_journal_that_nobody_has_heard_of(self):
+        """It is told by its full name alone: a short one may be that of a journal which the services know by its long one."""
+        for journal, unheard in (("Oslo Factory Review", "Oslo Factory Review"), ("Oslo Fact. Rev.", None), ("J Oslo Fact", None), ("Journal of Ponds", None)):
+            self.assertEqual(self.resolved(f"Lindqvist M, Brandt Y. The sleep of glass frogs beside a road. {journal} 2021;12(3):44-51.").get("unheard"), unheard, journal)
+
+    def test_a_short_title_that_was_changed(self):
+        """All who are named have signed a preprint with a title of three words, of which the reference has two: it is told, and not taken."""
+        self.services.known.clear()
+        with mock.patch.dict(PREPRINTS, {"1406.00066": ("Generative floating networks", ["Mira Lindqvist", "Yuki Brandt", "Otto Fernsby"], 2014)}):
+            work = self.resolved("Mira Lindqvist, Yuki Brandt, and Otto Fernsby. Generative floating nets. In Advances in ponds, 2014.")
+            self.assertEqual((work["found"], work["near"]["title"]), (False, "Generative floating networks"))
+            self.assertIsNone(self.resolved("Mira Lindqvist, Yuki Brandt, and Pilar Quist. Generative floating nets. In Advances in ponds, 2014.").get("near"))
+
+    def test_a_short_title_at_its_place(self):
+        """A paper with a title of two words is known by its journal, its volume and its page. That title stands in the reference, so the
+        work is no other, however much there is beside it: whole first names, and a remark."""
+        people = [{"family": "Quist", "given": "Pilar"}, {"family": "Ostrom", "given": "Ravi"}, {"family": "Yamada", "given": "Takao"}]
+        self.services.known["10.1000/sheaves"] = {**record("Paper sheaves", "", 2016, "Compositions of Ponds", "Compos Ponds", "152", "1851-1898"), "author": people}
+        for title, other in (("Paper sheaves", False), ("(Paper sheaves)", False), ("Whispering bridges across northern rivers", True)):
+            work = self.resolved(f"Pilar Quist, Ravi Ostrom, and Takao Yamada, {title}, Compos. Ponds 152 (2016), no. 9, 1851\u20131898, With two appendices by Bo Lee.")
+            self.assertEqual((work["ids"].get("doi"), bool(work.get("other"))), ("10.1000/sheaves", other), title)
+
     def test_a_book(self):
-        """Open Library has it, with the year of its first print and one of its authors."""
+        """Open Library has it, with one of its authors, and the year of the first print that it knows, which seldom is the first."""
         work = self.resolved("Fernsby H, Roe A. The gardener's almanac of moss. 3rd ed. Oslo Press; 1998.")
         self.assertEqual((work["found"], work["by"], work["ids"], work["link"], differs(work["differs"])), (True, "title", {}, "https://openlibrary.org/works/OL5W", False))
-        self.assertFalse(self.resolved("Fernsby H. The gardener's almanac of moss. Oslo Press; 1912.")["found"])
+        self.assertTrue(self.resolved("Fernsby H. The gardener's almanac of moss. Oslo Press; 1952.")["found"])
+        self.assertFalse(self.resolved("Quist P. The gardener's almanac of moss. Oslo Press; 1952.")["found"])
 
     def test_a_work_with_the_same_title(self):
         """A reference with a slip in its year is not found as it is written, nor is one that somebody else signs. The work that has its
@@ -541,6 +690,47 @@ class WorksTests(unittest.TestCase):
         stretched = self.resolved("Virtanen O. Barley cures every known disease of horses, cows and people. Agronomy 1999;3:44-50.")
         self.assertEqual(stretched.get("other"), "title")  # the place is right and he who has signed it, and the title is another
         self.assertIs(self.resolved("Virtanen O, Roe A. Barley cures every known disease of horses, cows and people. Agronomy 1999;3:44-50.").get("other"), True)
+
+    def test_a_source_without_a_title_and_with_a_mistake(self):
+        """The work is known though its page is another one, or missing, if two or more are named and all of them have signed it; the page is
+        told. A work in another journal is only offered, though the author, the year, the volume and the page are those of the reference."""
+        self.services.known["10.1000/waves"] = {**record("Waves on a frozen pond", "", 2001, "Pond Physics Letters", "Pond Phys. Lett.", "12", "354-358"), "author": [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}, {"family": "Ostrom", "given": "Ravi"}]}
+        self.services.known["10.1000/number"] = record("Changes in the number of boats", "Quist", 1926, "Harbour", "Harb.", "118", "558-560")
+        for people, place, told in (("M. Lindqvist, Y. Brandt, and R. Ostrom", "12, 345 (2001)", {"page": "354-358"}), ("M. Lindqvist and Y. Brandt", "12, 356 (2001)", {}), ("M. Lindqvist, Y. Brandt, and R. Ostrom", "12 (2001)", {}),
+                                    ("M. Lindqvist and O. Fernsby", "12, 345 (2001)", None), ("M. Lindqvist", "12, 345 (2001)", None), ("M. Lindqvist and Y. Brandt", "13, 345 (2001)", None)):
+            work = self.resolved(entry := f"{people}, Pond Phys. Lett. {place}.")
+            self.assertEqual((work["found"], work.get("differs")), (told is not None, told), entry)
+            self.assertEqual(slips(work, entry), ["the services have it on page 354-358"] if told else [], entry)
+        work = self.resolved("V. Quist, Proceedings of the Pond Society 118, 558 (1926).")
+        self.assertEqual((work["found"], near(work)), (False, "Crossref has a work of this author with the same year, volume and page in another journal, Harbour 118:558-560: \u201cChanges in the number of boats\u201d by Quist, 1926"))
+        self.assertEqual(self.resolved("V. Quist, Proceedings of the Pond Society 118, 559 (1926).").get("near"), None)
+
+    def test_another_title_in_print(self):
+        """arXiv has the paper under the title that the reference gives: that it has another one in the journal is a small thing. Before arXiv has
+        answered it is not known."""
+        self.services.known["10.1000/print"] = {**record("Boats of paper and the study of thin ice", "Lindqvist", 2009, "Journal of Ponds", "J Ponds", "80", "204-10"), "author": [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}]}
+        entry = "Lindqvist M, Brandt Y. Boats of paper: constructions, sails and many other applications. J Ponds 2009;80:204-10."
+        work = self.resolved(entry)
+        self.assertEqual((work["other"], work.get("missed")), ("title", None))
+        with mock.patch.dict(PREPRINTS, {"0806.00161": ("Boats of paper: constructions, sails and many other applications", ["Mira Lindqvist", "Yuki Brandt"], 2008)}):
+            work = self.resolved(entry)
+            self.assertEqual((work["other"], work["ids"], work["differs"]), (False, {"doi": "10.1000/print"}, {"printed": "Boats of paper and the study of thin ice"}))
+            self.assertEqual(slips({"found": True, **work}, entry), ["it was printed with another title than that of arXiv, which the reference gives: \u201cBoats of paper and the study of thin ice\u201d"])
+        self.services.failing.update({"/arxiv": [503] * 9, "/datacite": [503] * 9})
+        self.assertEqual(self.resolved(entry)["missed"], ["arXiv"])
+
+    def test_a_journal_by_its_first_letters(self):
+        """As astronomers write: "MNRAS", "ARA&A", and "ApJL" for the letters that stand in the journal itself."""
+        for title, journal, short, volume, page, place in (("The first ponds", "Monthly Notices of the Royal Astronomical Society", "Mon. Not. R. Astron. Soc.", "457", "3356-3371", "MNRAS, 457, 3356"),
+                                                           ("The first lakes", "Annual Review of Astronomy and Astrophysics", "Annu. Rev. Astron. Astrophys.", "42", "79-118", "ARA&A, 42, 79"), ("The first seas", "The Astrophysical Journal", "ApJ", "527", "L5-L8", "ApJL, 527, L5")):
+            self.services.known["10.1000/first"] = record(title, "Lindqvist", 2016, journal, short, volume, page)
+            self.assertEqual(self.resolved(f"Lindqvist, M., & Brandt, Y. 2016, {place}")["ids"], {"doi": "10.1000/first"}, place)
+
+    def test_a_name_in_two_scripts(self):
+        """A publisher gives it in Latin letters and in Chinese ones at once."""
+        self.services.known["10.1000/script"] = {**record("Boats in the plasma of a pond", "", 2024, "Pond Science and Technology", "Pond Sci. Technol.", "26", "104001"), "author": [{"family": "LU \u8def", "given": "Mira \u5174\u5f3a"}, {"family": "GAO \u9ad8", "given": "Yuki"}]}
+        work = self.resolved("Lu M, Gao Y 2024 Pond Science and Technology 26 104001")
+        self.assertEqual((work["ids"], work["people"]), ({"doi": "10.1000/script"}, ["LU, Mira", "GAO, Yuki"]))
 
     def test_what_does_not_speak_against_a_work(self):
         """A DOI whose work has the journal, the volume and the page of the reference is that work, though a name is spelled
