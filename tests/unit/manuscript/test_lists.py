@@ -168,6 +168,12 @@ class ListTests(unittest.TestCase):
         self.assertEqual((len(parsed["sources"]), len(parsed["cites"])), (20, 3))
         self.assertEqual([p["cites"] for p in parsed["phrases"]][-1], [1, 2])
 
+    def test_every_form_of_a_legend(self):
+        """Right behind the last entry they are the text again, and no more of it."""
+        for legend in ("Figure 1.", "Fig. 1.", "Fig 1.", "Figs 1 and 2.", "Table 1.", "S1 Fig.", "S2 Table."):
+            _, parsed = read("It holds [1]." + NUMBERED.rstrip() + f"\n{legend} The risk by year.")
+            self.assertNotIn("risk", parsed["sources"][-1]["text"], legend)
+
     def test_a_section_called_notes(self):
         """Right before the list it is a part of the text, unless notes with numbers stand in it."""
         self.assertEqual(

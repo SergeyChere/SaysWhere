@@ -48,8 +48,8 @@ LABELLED = re.compile(
 BARE = re.compile(r"^\s{0,3}(\d{1,3})\s+((?:[^\W\d_]|[\"'\u2018\u201c]).*)$")
 # what comes after a list of references: figures, tables, appendices
 LEGEND = re.compile(
-    r"^\s*(?:(?:supplementary |extended data )?(?:figures?|fig\.|tables?|appendix|supplement\w*|legends?)\b"
-    r"|рисунок|рис\.|таблица|приложение)",
+    r"^\s*(?:(?:supplementary |extended data )?(?:fig(?:ure)?s?|tables?|appendix|supplement\w*|legends?)\b"
+    r"|S\d{1,2} (?:fig|table|file|text)\b|рисунок|рис\.|таблица|приложение)",
     re.I,
 )
 
