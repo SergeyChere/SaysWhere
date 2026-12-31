@@ -130,6 +130,11 @@ class EntriesTests(unittest.TestCase):
             self.assertEqual([one.said for one in people_in(said)[0]], people, said)
         self.assertEqual([one.initials for one in people_in("Smith DR, Ivanov II, Lee K.")[0]], ["DR", "II", "K"])
 
+    def test_short_family_names_in_capitals(self):
+        """"XU, P. H." is Xu, though three capitals look like initials; "Smith, JR, Roe, A." is still Smith."""
+        for said, people in (("XU, P. H., FOX, J. T., LINDQVIST, M. and ROE, Z. ", ["XU, P. H", "FOX, J. T", "LINDQVIST, M", "ROE, Z"]), ("Smith, JR, Roe, A., Lee, AB, C. Fox", ["Smith, JR", "Roe, A", "Lee, AB", "C. Fox"])):
+            self.assertEqual([one.said for one in people_in(said)[0]], people, said)
+
     def test_the_names_to_ask_for(self):
         for entry, names in (("Lindqvist M, Brandt YT, M\u00fcller O, Xu L. Paper boats. J Ponds 2021.", ["lindqvist", "brandt", "muller"]), ("Mira Lindqvist. Paper boats of the north. 2021.", ["mira lindqvist"]), ("Lindqvist, M. (2021). Paper boats of the north. Ponds.", ["lindqvist"]),
                              ("Ponds Team, Mira Lindqvist, and Yuki van der Brandt. Paper boats of the north. 2021.", ["lindqvist", "brandt"]), ("World Pond Organization. Paper boats of the north. 2021.", [])):
