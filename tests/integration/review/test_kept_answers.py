@@ -15,6 +15,18 @@ from tests.support.files import column, make_pdf
 
 
 class KeptAnswersTests(ReviewCase):
+    def test_a_line_that_was_cut_off(self):
+        """When the computer was switched off, in the middle of a letter even: the next answer begins a line of its own,
+        and is there at the next start."""
+        whole = [
+            json.dumps({"id": str(n), "document": "boats", "phrase": "Boote\u2028Bootsf\u00e4hren"}, ensure_ascii=False)
+            for n in range(3)
+        ]
+        path = home.folder() / "answers.jsonl"
+        path.write_bytes(f"{whole[0]}\n{whole[1]}".encode()[: -len('hren"}') - 1])
+        Answers(path).add(json.loads(whole[2]))
+        self.assertEqual([line.get("id") for line in Answers(path).lines], ["0", None, "2"])
+
     def test_what_an_older_version_has_kept(self):
         """It is cut into sentences anew, so that it has all its marks: a source of the web is read again, a file is
         there. A source whose site shuts out the crawlers that train AI was not read then, and is now."""
