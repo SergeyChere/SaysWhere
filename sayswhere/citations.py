@@ -1068,9 +1068,23 @@ def is_worded(cite: dict) -> bool:
 def claim_of(text: str, parsed: dict, phrase: dict) -> str:
     """A phrase without its citations: the words that are looked for in the source. What the second look found is no more
     than a question, and may hold words of the phrase."""
-    (a, b), cites = phrase["at"], (parsed["cites"][c] for c in phrase["cites"])
-    out, at = [], a
-    for start, end in sorted({tuple(one["span"]) for one in cites if one["how"] != "second look" and not is_worded(one)}):
+    return _without(text, phrase, [one for one in _cites(parsed, phrase) if one["how"] != "second look" and not is_worded(one)])
+
+
+def says_nothing(text: str, parsed: dict, phrase: dict) -> bool:
+    """Whether a phrase has no words beside what it cites, so that there is nothing to check: numbers alone, as in a table without
+    a head, or "Repository" with an address behind it."""
+    return not re.search(r"[^\W\d_]{2}", _without(text, phrase, [one for one in _cites(parsed, phrase) if one["how"] != "second look"]))
+
+
+def _cites(parsed: dict, phrase: dict) -> list[dict]:
+    return [parsed["cites"][c] for c in phrase["cites"]]
+
+
+def _without(text: str, phrase: dict, cites: list[dict]) -> str:
+    (a, b), out = phrase["at"], []
+    at = a
+    for start, end in sorted({tuple(one["span"]) for one in cites}):
         out.append(text[at:max(at, start)])
         at = max(at, min(end, b))
     said = re.sub(r"\s+([.,;:!?])", r"\1", " ".join("".join([*out, text[at:b]]).split()))

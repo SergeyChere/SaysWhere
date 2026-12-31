@@ -173,7 +173,7 @@ class Document:
         self.phrases = self.parsed["phrases"]
         self.claims = [citations.claim_of(self.reading.text, self.parsed, phrase) for phrase in self.phrases]
         self.ids = [fingerprint(claim) for claim in self.claims]
-        self.mute = [not re.search(r"[^\W\d_]{2}", claim) for claim in self.claims]  # numbers alone, as in a table without a head: nothing to check
+        self.mute = [citations.says_nothing(self.reading.text, self.parsed, phrase) for phrase in self.phrases]  # there is nothing to check
         self.entries = [fingerprint(one["text"]) for one in self.parsed["sources"]]
         self.sources = {**self.mine["sources"], **dict(zip(self.entries, self.parsed["sources"]))}
         self.given: dict[str, dict] = {}

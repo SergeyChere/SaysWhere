@@ -610,16 +610,17 @@ class PhraseTests(unittest.TestCase):
     def test_words_with_an_address_behind_them(self):
         """A name that leads to its site, as papers on software write it, is a word of the sentence, and the best one to look for. An
         address that stands in the text itself is none, nor is a piece of one that a line has cut."""
-        said = column(["The jobs of pondmq (Roe, 2019) ran fast; for more see https://ponds.example/", "jobs/all of last year."], 54, 700)
+        said = column(["The jobs of pondmq (Roe, 2019) ran fast; for more see https://ponds.example/", "jobs/all of last year.", "", "Repository"], 54, 700)
         page = [(54, 740, 14, "How ponds are kept"), *said, (54, 630, 12, "References"), *column(["Roe, R. (2019). Jobs in a pond. J Test, 1, 2-3."], 54, 600)]
         plain, links = documents.read("m.pdf", make_pdf([page])), []
-        for words, leads in (("pondmq", "https://ponds.example/pondmq"), ("jobs/all", "https://ponds.example/jobs/all")):
+        for words, leads in (("pondmq", "https://ponds.example/pondmq"), ("jobs/all", "https://ponds.example/jobs/all"), ("Repository", "https://ponds.example/code")):
             at = plain.text.index(words)
             (_, left, top, right, bottom), = plain.rectangles(at, at + len(words))
             links.append((0, (left * 612, (1 - bottom) * 792, right * 612, (1 - top) * 792), leads))
         reading, parsed = read("", "m.pdf", make_pdf([page], links=links))
-        self.assertEqual([one["written"] for one in parsed["cites"]], ["pondmq", "(Roe, 2019)", "https://ponds.example/jobs/all"])
+        self.assertEqual([one["written"] for one in parsed["cites"]], ["pondmq", "(Roe, 2019)", "https://ponds.example/jobs/all", "Repository"])
         self.assertEqual(citations.claim_of(reading.text, parsed, parsed["phrases"][1]), "The jobs of pondmq ran fast; for more see of last year.")
+        self.assertEqual([citations.says_nothing(reading.text, parsed, phrase) for phrase in parsed["phrases"]], [False, False, True])  # "Repository"
 
     def test_a_highlight_covers_the_phrase_and_nothing_else(self):
         pdf = make_pdf([column(["Aspirin lowers the risk of stroke [1]. Bleeding is more com-", "mon with it [2]. We followed adults."], 54, 700)])
