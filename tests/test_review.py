@@ -386,6 +386,16 @@ class ReviewTests(ReviewCase):
         self.assertEqual({word: round(share, 2) for word, share in paper.common(i, one["source"]).items()}, {"result": 1, "aspirin": 0, "lower": 0, "risk": 0.67, "strok": 0})
         self.assertEqual(paper.view(i, one["source"])["places"][0]["text"], meant)
 
+    def test_the_languages_to_translate_from(self):
+        """The browser translates, if the person asks for it, and has to be told which language a phrase and a place are in."""
+        paper = self.home.add("short.txt", TEXT.encode())
+        self.read(paper)
+        i, one = self.check(paper, "Aspirin lowers the risk")
+        self.assertEqual((paper.shown()["language"], paper.view(i, one["source"])["language"]), ("en", "en"))
+        paper.give(i, one["source"], one["cite"], "studie.txt", ("Aspirin senkt das Risiko f\u00fcr einen Schlaganfall bei den Erwachsenen. "
+                                                                "Es ist nicht bekannt, ob die Wirkung bei den Kindern auch so gro\u00df ist.").encode())
+        self.assertEqual(paper.view(i, one["source"], said="Schlaganfall")["language"], "de")
+
     def test_what_an_older_version_has_kept(self):
         """It is cut into sentences anew, so that it has all its marks: a source of the web is read again, a file is there. A source
         whose site shuts out the crawlers that train AI was not read then, and is now."""
@@ -751,6 +761,15 @@ class WindowTests(ReviewCase):
         self.assertEqual(self.ask("/api/documents", b"\x00\x01\x02 no text", name="a.bin")[0], 400)
         self.assertEqual(self.ask(at + "/remove", {"sure": True})[0], 200)
         self.assertEqual(self.ask(at)[0], 404)
+
+    def test_no_browser_translates_the_page_by_itself(self):
+        """One that translates every English page would send the words of the manuscript to its maker, unasked. "T" does it here."""
+        paper = self.home.add("short.txt", TEXT.encode())
+        self.read(paper)
+        for path in ("/", f"/api/documents/{paper.id}/report"):
+            page = self.ask(path)[1].decode().replace('"', "").lower()
+            self.assertIn("<html lang=en translate=no>", page, path)
+            self.assertIn("<meta name=google content=notranslate>", page, path)
 
     def test_the_command(self):
         """It says where the window is; started again, it finds the one that is open."""

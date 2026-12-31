@@ -39,6 +39,9 @@ NOTES = ("Supplement to the preprint \u201cA made-up title of a paper that nobod
          "(interview with J. Smith, Kyiv, 12 May 2019).\n\nNotes\n1. Interview with A. Brown, 3 June 2023, Lviv.\n")
 MADE_UP = "\n".join(("1. Peto R, Zhou W, Berg H. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good", "2. Lindqvist M, Brandt Y, Fernsby O, Quist P, Ostrom R. Paper boats that cross a river by themselves. arXiv:2201.00077, 2022.",
                      "3. Berg A, Zhou W. Counting the sleeping birds of a city with a microphone. arXiv:1912.00055, 2019.", "4. Ghost D, Phantom E. The dreams of fish in the second half of a night. J Ponds 2021;3:4-9.")) + "\n"
+TRANSLATOR = """self.made = []; self.Translator = {
+  availability: async (one) => one.targetLanguage === "nl" ? "unavailable" : "downloadable",
+  create: async (one) => { const pair = `${one.sourceLanguage}-${one.targetLanguage}`; self.made.push(pair); return {translate: async (text) => `[${pair}] ${text}`}; }}"""  # that of Chrome, made up
 TOWNS = "".join(f"<p>In town number {n} the nurses of the trial wrote down what every family ate and how far it walked.</p>" for n in range(120))
 
 
@@ -55,6 +58,8 @@ def main(pictures: str) -> None:
     running.start()
     with sync_playwright() as play:
         chrome = play.chromium.launch_persistent_context(str(folder / "profile"), channel="chrome", headless=False, args=["--no-sandbox"], viewport={"width": 1366, "height": 768})
+        chrome.grant_permissions(["clipboard-read", "clipboard-write"])
+        chrome.add_init_script(TRANSLATOR)
         page, faults = chrome.new_page(), []
         page.on("console", lambda m: m.type == "error" and faults.append(m.text))
         page.on("pageerror", lambda e: faults.append(str(e)))
@@ -156,6 +161,54 @@ def main(pictures: str) -> None:
         assert "cites another work" in page.locator("li.on").inner_text()  # it carries a reference
         assert page.locator("ol.places .hint").count() == 1
         seen("phrase")
+        pages = len(chrome.pages)
+        words = page.locator("li.on mark").first.bounding_box()  # words of a place are drawn over with the mouse: they are selected, and nothing opens
+        page.mouse.move(words["x"] + 1, words["y"] + words["height"] / 2)
+        page.mouse.down()
+        page.mouse.move(words["x"] + words["width"] + 60, words["y"] + words["height"] / 2, steps=8)
+        page.mouse.up()
+        said = page.evaluate("getSelection().toString()")
+        assert len(said) > 5 and said in page.locator("li.on").inner_text() and len(chrome.pages) == pages, said
+        page.evaluate("draw(true)")  # a source was read meanwhile: the words stay selected
+        assert page.evaluate("getSelection().toString()") == said
+        page.keyboard.press("Control+c")
+        assert page.evaluate("navigator.clipboard.readText()") == said
+        page.evaluate("getSelection().removeAllRanges()")
+        page.keyboard.press("Control+c")  # with nothing selected: the phrase, the place, the source
+        page.wait_for_function("document.querySelector('#say').textContent.includes('are copied')")
+        whole = page.evaluate("navigator.clipboard.readText()").split("\n\n")
+        assert whole[0] == claim() and "in older adults by a sixth" in whole[1] and "A study with a copy" in whole[2], whole
+        page.locator(".tools button", has_text="copy").click()
+        until("document.querySelector('#say').textContent === 'The phrase is copied'")
+        assert page.evaluate("navigator.clipboard.readText()") == claim()
+        page.locator("li.on small button", has_text="copy").click()
+        until("document.querySelector('#say').textContent === 'The place is copied'")
+        assert "in older adults by a sixth" in page.evaluate("navigator.clipboard.readText()")
+        seen("copied")
+        turned, buttons = page.locator(".turned"), page.locator("#panel button", has_text="translat")
+        assert (turned.count(), buttons.count(), page.locator("#panel button", has_text="copy").count()) == (0, 11, 11)  # beside every "copy"
+        buttons.nth(2).click()  # Chrome translates by itself, on this computer; here a stand-in does, for its dictionaries come from the network
+        page.select_option(".tools select", "ru")
+        until("document.querySelectorAll('.turned').length === 1 && document.querySelector('.turned').innerText !== '\u2026'")
+        assert page.locator('li[data-place="1"] .turned').inner_text() == "[en-ru] The risk of frost in town number 0 is low.", turned.inner_text()
+        buttons.nth(2).click()
+        until("!document.querySelector('.turned') && !document.querySelector('.tools select')")
+        page.keyboard.press("ArrowUp")
+        page.keyboard.press("t")  # the phrase and the place that is picked
+        until("document.querySelectorAll('.turned').length === 2 && ![...document.querySelectorAll('.turned')].some((one) => one.innerText === '\u2026')")
+        assert turned.first.inner_text() == f"[en-ru] {claim()}", turned.first.inner_text()
+        assert page.locator("li.on .turned").inner_text().startswith("[en-ru] In the copy, aspirin lowered")
+        seen("translated")
+        page.keyboard.press("c")  # the sentences around it as well
+        until("document.querySelectorAll('li.on .turned').length === 3")
+        page.keyboard.press("c")
+        assert page.evaluate("made") == ["en-ru"]  # one translator for all of them
+        page.select_option(".tools select", "nl")
+        until("document.querySelector('.tools + .note').innerText === 'This browser does not translate from English into Nederlands.'")
+        page.select_option(".tools select", "ru")
+        page.keyboard.press("t")
+        until("!document.querySelector('.turned') && !document.querySelector('.tools select')")
+        assert "google" not in page.locator("#panel").inner_html().lower()
         assert opened(lambda: page.locator("li.on a").click()) > 1000  # far down the page, at the words
         page.keyboard.press("m")
         until("view.places.length === 20")
@@ -236,6 +289,8 @@ def main(pictures: str) -> None:
             if n == 1:
                 page.evaluate("() => { moved -= 400000; shownAt -= 400000; }")  # six minutes at the coffee machine, and it says so
             assert (page.locator("ol.places").count() == 0) == page.evaluate("Boolean(view.alone)")
+            said = "For comparison, this one without the places" if page.evaluate("Boolean(view.alone)") else "This one with the places"
+            assert said in page.locator(".banner").inner_text(), page.locator(".banner").inner_text()
             time.sleep(0.6 if page.evaluate("Boolean(view.alone)") else 0.1)
             page.keyboard.press("1")
         until("now.measure.times")

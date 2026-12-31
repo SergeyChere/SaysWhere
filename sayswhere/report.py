@@ -44,7 +44,7 @@ def report(document: Document) -> str:
     found, name = rows(document), escape(document.meta["name"])
     count = {group: sum(row["group"] == group for row in found) for group in GROUPS}
     unseen, silent = count[OPEN] + count[CLOSED] + count[UNTIED], sum(len(document.checks(i)) for i, mute in enumerate(document.mute) if mute)
-    out = [f"<!DOCTYPE html><html lang=en><meta charset=utf-8><title>Citations of {name}</title><style>{STYLE}</style>",
+    out = [f"<!DOCTYPE html><html lang=en translate=no><meta charset=utf-8><meta name=google content=notranslate><title>Citations of {name}</title><style>{STYLE}</style>",
            f"<h1>Citations of {name}</h1>",
            f"<p>{len(found)} checks, each of a phrase and one source of it: {count[CONFIRMS]} confirmed, {count[DENIES]} not confirmed, "
            f"{count[NOWHERE]} not found among the places shown, {unseen} not looked at." + (f" {silent} more citations stand beside numbers alone, as in a table without a head: there is nothing to check." if silent else "") + "</p>",

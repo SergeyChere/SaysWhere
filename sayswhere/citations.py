@@ -78,6 +78,7 @@ PROSE = re.compile(r"\b(?:refs?\b\.?|references?|citations?|\u0438\u0441\u0442\u
 LABEL = re.compile(r"[" + UP + r"][A-Za-z+]{1,12}\d{2,4}[a-z]?")
 NO_SOURCE = re.compile(r"\borcid\.org/|\bror\.org/|\bcreativecommons\.org/|\bdoi\.org/(?:10\.)?(?:X{3,}|n{4,})|^mailto:", re.I)  # "https://doi.org/XXXXXXX.XXXXXXX", as a form of ACM has it
 OWN = re.compile(r"\u00a9|\bpublished in\b|\bcopyright\b|\bISBN\b|\bISSN\b|\breference format\b|\bpermission to make\b|\b(?:to|please|how to) cite\b", re.I)
+PIECE = re.compile(r"\S*/\S*|https?:|www\.\S+|10\.\S*", re.I)  # of an address
 URL = re.compile(r"https?://[^\s<>\"\u201c\u201d\u00ab\u00bb]+", re.I)
 NUMBERED = re.compile(r"\b(?:doi:?\s*)?10\.\d{4,9}/[^\s\"<>\u201d\u00bb;]+|\bPMID:?\s*\d{4,9}|\bPMC\s?\d{4,9}|\b[a-z]{0,8}xiv:\s*(?=[\w./-]*\d)[\w.-]+(?:/\d+)?", re.I)  # arXiv:, bioRxiv: and what is called like them
 QUOTED = re.compile(r"[\u201c\"\u00ab]([^\u201c\u201d\"\u00ab\u00bb\n]{15,250})[\u201d\"\u00bb]")
@@ -1057,12 +1058,33 @@ def state_of(cite: dict) -> str:
     return "unknown" if not cite["found"] else "found" if len(cite["found"]) == 1 and not cite.get("unsure") else "unsure"
 
 
+def is_worded(cite: dict) -> bool:
+    """Whether a citation is made of words of the sentence: a name with an address behind it, "pondmq", and not the address itself
+    or the piece of it that a line has cut."""
+    said = cite["written"]
+    return cite["how"] == "address" and not (URL.match(said) or NUMBERED.match(said) or PIECE.fullmatch(said))
+
+
 def claim_of(text: str, parsed: dict, phrase: dict) -> str:
     """A phrase without its citations: the words that are looked for in the source. What the second look found is no more
     than a question, and may hold words of the phrase."""
-    a, b = phrase["at"]
-    out, at = [], a
-    for start, end in sorted({tuple(parsed["cites"][c]["span"]) for c in phrase["cites"] if parsed["cites"][c]["how"] != "second look"}):
+    return _without(text, phrase, [one for one in _cites(parsed, phrase) if one["how"] != "second look" and not is_worded(one)])
+
+
+def says_nothing(text: str, parsed: dict, phrase: dict) -> bool:
+    """Whether a phrase has no words beside what it cites, so that there is nothing to check: numbers alone, as in a table without
+    a head, or "Repository" with an address behind it."""
+    return not re.search(r"[^\W\d_]{2}", _without(text, phrase, [one for one in _cites(parsed, phrase) if one["how"] != "second look"]))
+
+
+def _cites(parsed: dict, phrase: dict) -> list[dict]:
+    return [parsed["cites"][c] for c in phrase["cites"]]
+
+
+def _without(text: str, phrase: dict, cites: list[dict]) -> str:
+    (a, b), out = phrase["at"], []
+    at = a
+    for start, end in sorted({tuple(one["span"]) for one in cites}):
         out.append(text[at:max(at, start)])
         at = max(at, min(end, b))
     said = re.sub(r"\s+([.,;:!?])", r"\1", " ".join("".join([*out, text[at:b]]).split()))
