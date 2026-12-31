@@ -328,9 +328,10 @@ def page_behind(entry: str, volume: str) -> int:
 
 def another(records: list[dict], entry: str, other) -> dict:
     """What is told of the first of the works that stand in the place of a reference, and are `other` ones (`is_other`, `is_unlike`); and if
-    the reference gives no title, nobody whom it names has signed that work, however he is spelt."""
-    named = [] if title_in(entry) else signers(entry, "")
-    one = next((one for one in records if other(one, entry) and not any(fits(who, author) for who in named for author in people_of(one))), None)
+    the reference gives no title, fewer than half of the people whom it names have signed that work, however they are spelt."""
+    named = [] if title_in(entry) else people_in(entry[:people_end(entry, 0)])[0] or signers(entry, "")
+    signed = lambda work: 2 * sum(any(fits(who, author) for author in people_of(work)) for who in named) >= max(1, len(named))  # noqa: E731
+    one = next((one for one in records if other(one, entry) and not signed(one)), None)
     return {"volume": one["volume"], "page": pages_of(one["pages"])[0], "title": one["title"].rstrip("."), "people": one["people"][:3], "more": max(0, len(one["people"]) - 3)} if one else {}
 
 

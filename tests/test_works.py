@@ -394,6 +394,14 @@ class WorksTests(unittest.TestCase):
             self.assertEqual(of_physics(f"M. Lindqvist, {said}"), f"10.1103/physrev{doi}", said)
         self.assertEqual([of_physics(f"M. Lindqvist, {said}") for said in ("Rev. Mod. Phys. 52, 393 (1980)", "PRX Quantum 2, 030339 (2021)", "J. Ponds 41, 033101 (2012)", "Phys. Rev. Lett. 95(5), July 2005.")], ["10.1103/revmodphys.52.393", "10.1103/prxquantum.2.030339", "", ""])
 
+    def test_the_place_of_other_people(self):
+        """One of four whom a reference without a title names has signed the paper that stands in its place: that is a paper of others, and is
+        told. Two of four may be read badly."""
+        self.services.known["10.1000/waves"] = {**record("Waves on a frozen pond", "", 2020, "Pond Letters", "Pond Lett.", "9", "e56038"), "author": [{"family": "Fox", "given": "Ravi"}, {"family": "Berg", "given": "Anton"}, {"family": "Quist", "given": "Pilar"}]}
+        for people, told in (("M. Lindqvist, Y. Brandt, O. Fernsby, and P. Quist", "Waves on a frozen pond"), ("M. Lindqvist, A. Berg, O. Fernsby, and P. Quist", None)):
+            work = self.resolved(f"{people}, Pond Letters 9, e56038 (2020).")
+            self.assertEqual((work["found"], work.get("there") and work["there"]["title"]), (False, told), people)
+
     def test_a_reference_that_names_nobody(self):
         """Its long title is that of one work, whoever has signed that, and it is told that none of them is named; a title of a few words is
         that of many works, and so is that of a page of the web. An office that stands before the title is somebody."""
