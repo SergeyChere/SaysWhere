@@ -149,6 +149,7 @@ def removes_a_manuscript(person: Person) -> None:
     person.wait("document.querySelector('.papers')")
     names, kept = person.page.locator(".papers .link"), home.folder() / "documents"
     before, name = [*map(str, kept.iterdir())], names.first.inner_text()
+    assert person.page.locator("text=Tell of it").get_attribute("href").endswith("/sayswhere/issues/new/choose")
     person.sees("the manuscripts")
     person.click("text=Remove")
     person.wait(f"document.querySelectorAll('.papers .link').length === {len(before) - 1}")

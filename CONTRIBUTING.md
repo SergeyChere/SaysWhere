@@ -15,8 +15,9 @@
 
 ## Telling of a fault
 
-Say what you saw, what you expected, your system, and what `python -m sayswhere --version` says. If a manuscript could reach somebody
-through it, do not open an issue: see [Reporting a hole](SECURITY.md).
+The page for a [new issue](https://github.com/SergeyChere/SaysWhere/issues/new/choose) asks for what is needed: what you saw, what you
+expected, your system, and what `python -m sayswhere --version` says. If a manuscript could reach somebody through it, do not open an
+issue: see [Reporting a hole](SECURITY.md).
 
 ## The rules that SaysWhere keeps
 

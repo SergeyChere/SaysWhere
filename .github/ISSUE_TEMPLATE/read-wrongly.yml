@@ -1,0 +1,40 @@
+name: Something is read or told wrongly
+description: A citation leads to the wrong source, a reference is told of for nothing, a place or a phrase is not there
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **What stands here is public.** A manuscript under review is nobody else's business: change its words and its names, and leave its file out.
+  - type: textarea
+    id: shows
+    attributes:
+      label: A made-up text that shows it
+      description: A few lines are enough. The reference of a published work may stay as it is.
+      placeholder: |
+        Paper boats float for an hour [1].
+
+        References
+
+        1. Roe A. Boats of paper. J Ponds 2001;4:14-19.
+    validations:
+      required: true
+  - type: textarea
+    id: saw
+    attributes:
+      label: What does SaysWhere say of it, and what should it say?
+    validations:
+      required: true
+  - type: input
+    id: kind
+    attributes:
+      label: What was the manuscript?
+      placeholder: a PDF made by LaTeX, a Word file, a text
+  - type: input
+    id: version
+    attributes:
+      label: Your system, your browser, and the version of SaysWhere
+      description: "`python -m sayswhere --version`, or the name of the file that you opened"
+      placeholder: Windows 11, Chrome 159, SaysWhere 0.1.0
+    validations:
+      required: true

@@ -1,0 +1,15 @@
+name: Something is missing
+description: What would make a review easier
+labels: [enhancement]
+body:
+  - type: textarea
+    id: when
+    attributes:
+      label: What were you about to do when you missed it?
+      description: Which field you review in helps as well.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How do you do it now?
