@@ -55,6 +55,7 @@ From the top down; each package uses only those below it.
       reader, finder       all of them, in their order; one of them, and where its text is
       cutting, places      a source as its sentences; those closest to a phrase
       jumping              the words by which a browser finds a sentence
+      unread               why there is no text of a source
     catalogues           the services that know papers, and the search for a work among them
       works                the door of the package
       registered, lookup   the work of a number; the work of the words of a reference
@@ -124,7 +125,7 @@ which fill it. From the top down; each script uses only those below it.
     server, messages       requests to SaysWhere; what the person is told
     clock                  how long the person works
     state, elements        what the page knows, in one object; elements of HTML
-    reasons                why there is no text of a source
+    parts                  what was read of a source, in words
 
 ## Where to go for a change
 

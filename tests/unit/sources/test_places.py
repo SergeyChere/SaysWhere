@@ -5,7 +5,7 @@
 import unittest
 
 from sayswhere.sources.cutting import cut
-from sayswhere.sources.places import find, pages_named, places
+from sayswhere.sources.places import find, pages_named, places, places_by_ways
 
 
 class PlaceTests(unittest.TestCase):
@@ -31,6 +31,21 @@ class PlaceTests(unittest.TestCase):
         )
         many = cut("\n".join(f"Aspirin and stroke, sentence number {n}." for n in range(30)))
         self.assertEqual((len(places("aspirin and stroke", many)), len(places("barley", many))), (10, 0))
+
+    def test_a_thought_in_several_ways(self):
+        """What stands high for most of them goes before the first one of a single way."""
+        sentences = cut(
+            "Glass boats sink in the first night.\nA hull of glass does not last until the morning.\n"
+            "Boats are painted in spring.\nThe night was cold."
+        )
+        ways = ["Glass boats sink at night", "a glass hull does not last", "glass sinks"]
+        found = places_by_ways(ways, sentences, 2)
+        self.assertEqual([one["n"] for one in found], [0, 1])
+        self.assertEqual([found[1]["text"][a:b] for a, b in found[1]["words"]][:2], ["hull", "glass"])
+        self.assertEqual([one["n"] for one in places_by_ways(ways[1:2], sentences, 1)], [1])
+        # of a short text everything is shown, and what has none of the words comes last
+        self.assertEqual([one["n"] for one in places_by_ways(["snow", "the paint of a boat"], sentences)], [2, 0, 1, 3])
+        self.assertEqual(places_by_ways([], sentences), [])
 
     def test_the_beginning_of_a_paper(self):
         """What others cite of a paper mostly stands in its title and its abstract: a sentence there that shares two

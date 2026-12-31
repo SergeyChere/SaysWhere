@@ -6,7 +6,7 @@ import { button, h, note } from "./elements.js";
 import { say } from "./messages.js";
 import { missing } from "./missing.js";
 import { agree } from "./naming.js";
-import { PARTS } from "./reasons.js";
+import { PARTS } from "./parts.js";
 import { allWords } from "./source.js";
 import { draw, state, waiting } from "./state.js";
 import { go, meet } from "./walking.js";

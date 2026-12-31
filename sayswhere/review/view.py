@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from urllib.parse import quote
 
 from ..references import identifiers, link_of, offered, title_in, unanswered, unfound
-from ..sources import LIKELY, MOST, PLACES, find, jump, page_of, pages_named, places
+from ..sources import LIKELY, MOST, PLACES, find, jump, page_of, pages_named, places, unread
 from ..text import GAP, keys, language
 from .opening import opens, opens_file
 
@@ -22,14 +22,12 @@ TELLS_LANGUAGE = 400  # sentences of a source
 TOLD = (
     "state",
     "outcome",
-    "note",
     "query",
     "title",
     "notices",
     "part",
     "where",
     "without",
-    "barred",
     "pdf",
     "file",
     "doubt",
@@ -55,7 +53,7 @@ class CheckView:
         if self.document.measurement.is_alone(self.id):
             return {**out, "alone": True}
         out |= {name: self.item[name] for name in TOLD if name in self.item}
-        out |= self._told_of_work()
+        out |= {**self._told_of_work(), "unread": unread(self.item)}
         if self.item.get("sentences") and not self.paper.mute[self.i]:
             out |= self._places(max(1, min(count, MOST)), said, turned)
         return out

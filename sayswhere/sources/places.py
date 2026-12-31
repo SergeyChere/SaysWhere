@@ -5,6 +5,8 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
+from collections.abc import Iterable
 
 from ..text import GAP, earlier, key_of, keys, nearness, on_the_line, plainly, scores, words_in
 
@@ -12,6 +14,7 @@ PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
 # of 100 phrases, so many have the right sentence among the first ten and the first twenty; and of those that have the
 # source wrong, among the first ten (commands/corpus.py)
 LIKELY = {10: 77, 20: 85, "wrong": 63}
+FLAT = 3  # where a thought is said in several ways: the first place of one counts twice as much as the fourth
 
 
 def places(
@@ -25,14 +28,33 @@ def places(
     names, before the others: "n" the number of the sentence, "text" as it is read, "words" where its words are the
     phrase's, "page" from 0, and "named" on the author's page. `common`: which share of the other sources has each
     word."""
-    want, sets = keys(phrase), [keys(one["text"]) for one in sentences]
-    found = nearness(want, sets, common)
-    score = [near and near * (not drawn(one["text"])) for near, one in zip(found, sentences)]
+    want = keys(phrase)
+    score = _nearness(want, sentences, [keys(one["text"]) for one in sentences], common)
     named = [one.get("page", -1) in on for one in sentences]
     order = sorted(range(len(sentences)), key=lambda i: (not named[i], -score[i], i))
     if len(sentences) > 2 * count:  # of an abstract every sentence is worth a look
         order = [i for i in order if score[i] > 0]
     return [{**shown(sentences, i, want), **({"named": True} if named[i] else {})} for i in order[:count]]
+
+
+def _nearness(want: set[str], sentences: list[dict], sets: list[set[str]], common: dict | None = None) -> list[float]:
+    found = nearness(want, sets, common)
+    return [near and near * (not drawn(one["text"])) for near, one in zip(found, sentences)]
+
+
+def places_by_ways(ways: Iterable[str], sentences: list[dict], count: int = PLACES) -> list[dict]:
+    """The sentences closest to a thought that is said in several ways, those first that stand high for most of
+    them."""
+    wanted, sets = [keys(way) for way in ways], [keys(one["text"]) for one in sentences]
+    near: Counter[int] = Counter()
+    for want in wanted:
+        score = _nearness(want, sentences, sets)
+        best = sorted((i for i, one in enumerate(score) if one > 0), key=lambda i: (-score[i], i))[:MOST]
+        near.update({i: 1 / (FLAT + rank) for rank, i in enumerate(best)})
+    order = sorted(near, key=lambda i: (-near[i], i))
+    if wanted and len(sentences) <= 2 * count:  # of an abstract every sentence is worth a look
+        order += [i for i in range(len(sentences)) if i not in near]
+    return [shown(sentences, i, set().union(*wanted)) for i in order[:count]]
 
 
 def places_of_all(phrase: str, sources: dict[str, list[dict]], count: int = PLACES) -> list[tuple[str, dict]]:

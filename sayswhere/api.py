@@ -11,6 +11,9 @@ give, stay as they are from version to version. Everything else may change.
     for one in asked.missing(api.entries("paper.docx", data)):      # what three of them cite, and the list has not
         print(one["work"]["title"], one["work"]["link"])
     api.Source("boats.pdf", data).places("Boats of glass sink in the first night")
+    opened = asked.open("Roe A. Boats of glass. J Ponds 2018;5:1-9.")        # the text of a cited work, if it is open
+    if opened["source"]:
+        opened["source"].passages(["Boats of glass sink", "A glass hull does not last the night"])
 """
 
 from __future__ import annotations
@@ -34,7 +37,7 @@ from .references import (
     unfound,
     with_neighbours,
 )
-from .sources import CUT, PLACES, Reader, from_file, is_it, page_of, places, places_of_all
+from .sources import CUT, PLACES, Reader, from_file, is_it, page_of, places, places_by_ways, places_of_all, unread
 from .text import GAP, short
 
 AT_ONCE = 8  # references; each service is asked at its own pace all the same
@@ -90,12 +93,30 @@ class Place(TypedDict):
     printed: str  # the number that is printed on it, "" if there is none
 
 
+class Passage(Place):
+    """A place with what stands around it."""
+
+    at: int  # its number among the sentences of the source, for `read`
+    before: str
+    after: str
+
+
+class Opened(TypedDict):
+    """A cited work, and what could be read of it."""
+
+    told: Told
+    source: Source | None  # its text
+    part: str  # "full text", "abstract" or "web page"; "" if nothing could be read
+    link: str  # where it was read, or where a person may open it
+    why: str  # why there is no text, or no more of it, in words for a person
+
+
 class References:
     """Looks references up at the services that know papers. They get the words of each and the e-mail, and nothing
     else."""
 
-    def __init__(self, email: str, openalex_key: str = "", works: Works | None = None):
-        self._finder = Reader(email, openalex_key, works).finder
+    def __init__(self, email: str, openalex_key: str = "", works: Works | None = None, reader: Reader | None = None):
+        self._finder = (reader or Reader(email, openalex_key, works)).finder
         self._known: dict[tuple[str, bool], tuple[dict, dict]] = {}
 
     def check(self, references: Iterable[str]) -> list[Told]:
@@ -118,6 +139,25 @@ class References:
         """The book with an ISBN."""
         item, work = self._finder.book(isbn)
         return _told(item, f"ISBN {isbn}", work, [])
+
+    def open(self, reference: str) -> Opened:
+        """A cited work and its text, if there is an open copy: the full one, or else the abstract. Where nobody has the
+        work and the reference gives a web address, the page there is read, and whoever keeps it sees that somebody
+        reads it. It may take half a minute."""
+        item, work = self._look_up(reference)
+        told, address = _told(item, reference, work, []), ""
+        if item.get("outcome") == "address":
+            address, item = item["link"], {key: one for key, one in item.items() if key != "outcome"}
+        if "outcome" in item:
+            return {"told": told, "source": None, "part": "", "link": "", "why": " ".join(told["why"])}
+        read = self._finder.read(reference, item, work, address)
+        return {
+            "told": told,
+            "source": Source.of(read) if read.get("sentences") else None,
+            "part": read.get("part", ""),
+            "link": read.get("url") or read.get("pdf") or read.get("link") or "",
+            "why": unread(read),
+        }
 
     def missing(self, references: Iterable[str]) -> list[Missed]:
         """The works that at least three of the works on a list cite, and the list has not: up to ten, those first that
@@ -206,6 +246,13 @@ class Source:
         source._read = said
         return source
 
+    @classmethod
+    def of(cls, read: dict) -> Source:
+        """What `References.open` has read."""
+        source = cls.__new__(cls)
+        source._read = {"ids": {}, **read}
+        return source
+
     def to_keep(self) -> dict:
         """What was read, for a file of JSON."""
         return self._read
@@ -231,7 +278,7 @@ class Source:
         return short(self._first(3))
 
     def _first(self, count: int) -> str:
-        return " ".join(one["text"].replace(GAP, "") for one in self._read["sentences"][:count])
+        return self._said(0, count)
 
     def shows(self, title: str) -> bool:
         """Whether its beginning has the words of a title, or what an EPUB says of itself; True where that cannot be
@@ -242,9 +289,39 @@ class Source:
         """The sentences that are closest to a phrase by their words, the closest first."""
         return [self._place(one) for one in places(phrase, self._read["sentences"], count)]
 
+    def passages(self, ways: Iterable[str], count: int = PLACES, around: int = 1) -> list[Passage]:
+        """The places that are closest to a thought, which may be said in several ways, each with so many sentences
+        before and after it."""
+        found = places_by_ways(ways, self._read["sentences"], count)
+        return [
+            {
+                **self._place(one),
+                "at": one["n"],
+                "before": self._said(one["n"] - around, one["n"]),
+                "after": self._said(one["n"] + 1, one["n"] + 1 + around),
+            }
+            for one in found
+        ]
+
+    def read(self, at: int = 0, count: int = 40) -> list[Place]:
+        """So many sentences from the one with the number `at` on, as they stand; none behind the last one."""
+        return [self._place(one) for one in self._read["sentences"][max(at, 0) : max(at, 0) + count]]
+
+    @property
+    def size(self) -> int:
+        """How many sentences it has."""
+        return len(self._read["sentences"])
+
+    def _said(self, first: int, end: int) -> str:
+        return " ".join(one["text"].replace(GAP, "") for one in self._read["sentences"][max(first, 0) : max(end, 0)])
+
     def _place(self, sentence: dict) -> Place:
         page, printed = page_of(self._read, sentence)
-        return {"text": sentence["text"], "page": None if page is None else page + 1, "printed": printed}
+        return {
+            "text": sentence["text"].replace(GAP, ""),
+            "page": None if page is None else page + 1,
+            "printed": printed,
+        }
 
 
 def settings() -> dict[str, str]:
