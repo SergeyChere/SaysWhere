@@ -199,7 +199,8 @@ class EntriesTests(unittest.TestCase):
         for entry, blank in (("Roe A. Boats. arXiv preprint arXiv:2407.XXXX, 2024.", "2407.XXXX"), ("Firstname Lastname and others. Boats, 2023.", "Firstname"), ("A. Roe and John Doe. Boats. 2025.", "John Doe"), ("Roe A. Boats. arXiv:2301.00000, 2023.", "arXiv:2301.00000"),
                              ("Roe A. Boats. J Ponds, 9:2314. Placeholder; replace with a source.", "Placeholder"), ("Roe A. Boats of class XXX. arXiv:2201.00077.", "XXX"), ("Doe J. Boats for John. J Ponds 2021;3:4.", ""),
                              ("[Duplicate of Ref. 3 \u2014 remove and merge the citations in the text]", "[Duplicate of Ref. 3 \u2014 remove and merge the citations in the text]"), ("Roe A. Boats. J Ponds 2021;3:4 [check the pages].", "[check the pages]"),
-                             ("Roe A. Boats [Review of the book Ponds that merge]. J Ponds 2021;3:4 [in Russian].", "")):
+                             ("Roe A. Boats. J Ponds (2025). (Note: Add volume and pages if it is printed in an issue.)", "(Note: Add volume and pages if it is printed in an issue.)"), ("Roe A. How to check the volume of a pond (check volume 2). J Ponds 2021;3:4.", "(check volume 2)"),
+                             ("Roe A. Boats [Review of the book Ponds that merge]. J Ponds 2021;3:4 [in Russian].", ""), ("Roe A. Boats (complete works). J Ponds 2021;3:4 (note: in Russian).", "")):
             self.assertEqual(unfinished(entry), blank, entry)
 
 
