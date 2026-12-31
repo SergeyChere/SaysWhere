@@ -320,7 +320,7 @@ class WorksTests(unittest.TestCase):
             self.services.known.update(more)
             work = self.resolved("Lindqist M, Brant Y. Papr boats and the ise that thye corss in the nihgt. J Ponds 2021;3:4-9.")
             near = work["near"]
-            self.assertEqual((work["found"], near["take"], near["misspelt"], near["differs"]), (False, "10.1000/right", True, {"title": [["Paper boats and the ice that they cross in the night", "Papr boats and the ise that thye corss in the nihgt"]], "spelt": ["Lindqist M", "Brant Y"], "met": 2, "of": 2}))
+            self.assertEqual((work["found"], near["take"], near["misspelt"], near["differs"]), (False, "10.1000/right", True, {"title": [["Paper boats and the ice that they cross in the night", "Papr boats and the ise that thye corss in the nihgt"]], "spelt": ["Lindqist M", "Brant Y"], "written": ["Lindqvist, Mira", "Brandt, Yuki"], "met": 2, "of": 2}))
             torn = self.resolved("Lindqvist M, Brandt Y. Pa per bo ats and th e ice that they cr oss in the ni ght. J Ponds 2021;3:4-9.")
             self.assertEqual((torn["ids"], differs(torn["differs"])), ({"doi": "10.1000/right"}, False))
             self.assertEqual(self.resolved("Zhou W, Berg H. Papr boats and the ise that thye corss in the nihgt. J Ponds 2021;3:4-9.")["near"]["differs"]["met"], 0)  # and other people

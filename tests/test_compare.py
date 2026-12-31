@@ -112,9 +112,17 @@ class CompareTests(unittest.TestCase):
         self.assertEqual((alone["others"], heavy(alone)), (["Wei Zhou"], True))
         one = self.told("Mira Lindqvist, Yuki Brandt, Pilar de la Quist, Otto M\u00fcller, Xiaoming Ostrom, and Wei Zhou.")
         self.assertEqual((one["others"], heavy(one), same_hands(one)), (["Wei Zhou"], False, True))
-        self.assertEqual(self.told("Mira Lindqvst, Yuki Brand, Pilar de la Quist, Otto M\u00fcller, and Xiaoming Ostrom.")["spelt"], ["Mira Lindqvst", "Yuki Brand"])
+        for people, spelt, written in (("Mira Lindqvst, Yuki Brand,", ["Mira Lindqvst", "Yuki Brand"], ["Lindqvist, Mira", "Brandt, Yuki T."]), ("Mira Lindqvist, Yuki Brand,", ["Yuki Brand"], ["Brandt, Yuki T."])):
+            told = self.told(f"{people} Pilar de la Quist, Otto M\u00fcller, and Xiaoming Ostrom.")
+            self.assertEqual((told["spelt"], told["written"], differs(told)), (spelt, written, True), people)
         self.assertEqual(self.told("Mira Lindqvist and Yuki Brandt.")["missing"], 3)
         self.assertFalse(differs(self.told("Wei Zhou.", work={**BOATS, "people": ["\u041c\u0438\u0440\u0430 \u041b\u0438\u043d\u0434\u043a\u0432\u0438\u0441\u0442"]})))  # another alphabet: it cannot be told
+
+    def test_a_name_that_is_written_in_two_ways(self):
+        """In the letters of the Slavs and in those of England, in one word and in two; or a record has it in the code of old Windows."""
+        for ours, theirs in (("L. Novich", "Novi\u010d, Lea"), ("L. Novi\u010d", "Novich, Lea"), ("L. Zhabin", "\u017dabin, Lea"), ("L. McQuist", "Mc Quist, Lea"), ("L. \u0160quist", "\x8aquist, Lea")):
+            self.assertFalse(differs(self.told(f"M. Lindqvist and {ours}.", work={**BOATS, "people": ["Lindqvist, Mira", theirs]})), ours)
+        self.assertEqual(self.told("M. Lindqvist and L. Novick.", work={**BOATS, "people": ["Lindqvist, Mira", "Novi\u010d, Lea"]})["spelt"], ["L. Novick"])
 
     def test_a_team_and_those_in_it(self):
         """A record may name a team before its people, or a team alone, which is compared with nobody."""

@@ -662,7 +662,7 @@ class Works:
         if best and heavy(best["differs"]) and any(one["differs"].get("title") and not heavy(one["differs"]) and is_misspelt(one["title"], entry) for share, _, one in near if share):
             best = None  # another paper with a title like it, and other people; this one is meant, and has mistakes in it
         if best and elsewhere(best, entry) is None and not NO_DOI.search(journal_in(entry)[0]):  # known as a preprint alone; but it was printed too, though not in the year that is given
-            told = lambda one: "place" in one and not {"title", "spelt"} & {*one} and same_hands(one)  # noqa: E731
+            told = lambda one: "place" in one and "title" not in one and len(one.get("spelt", ())) < 2 and same_hands(one)  # noqa: E731
             best["differs"].update(next(({"place": one["differs"]["place"]} for *_, one in near if told(one["differs"])), {}))
         if not (best or title or titled) and (one := next((one for one in like if is_in_another_journal(one, entry)), None)):
             near.append((1.0, 0, {**one, "at": "Crossref", "differs": {"place": [f"{one['journal'].split(' | ')[0]} {one['volume']}:{one['pages']}", ""]}}))

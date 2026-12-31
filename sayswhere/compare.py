@@ -31,6 +31,7 @@ GENERAL = frozenset("""journal j international int proceedings proc transactions
 adv annals ann bulletin bull american am european eur new""".split())  # words that say little of which journal it is
 ROMAN_NUMBERS = {roman: str(n) for n, roman in enumerate("I II III IV V VI VII VIII IX X XI XII".split(), 1)}
 WITHIN = re.compile(r"[,.;]\s*[Ii]n:?\s")
+SPOILT = re.compile(rf"[{LOST}\x80-\x9f]")  # a record has lost a letter of a name, or has it in the code of old Windows
 NUMBERED = 100000  # so large are no pages, but the numbers that journals give their papers
 COUNTED_ANEW = re.compile(r"\bannalen der physik\b", re.I)  # "Ann. Phys. 17, 891 (1905)" stands in volume 322 for the services
 NICKNAMES = {frozenset(pair.split("/")) for pair in """tom/thomas mike/michael jim/james bill/william will/william bob/robert rob/robert tony/anthony dick/richard
@@ -183,9 +184,10 @@ def is_same_text(ours: list[str], theirs: list[str]) -> bool:
 # ---- the authors --------------------------------------------------------------------------------------------------------
 
 def forms(word: str) -> set[str]:
-    """A name as it may be written elsewhere, without its accents: Muller and Mueller."""
+    """A name as it may be written elsewhere, without its accents: Muller and Mueller, Novi\u010d and Novich."""
     umlauts = word.lower().translate(str.maketrans({"\u00e4": "ae", "\u00f6": "oe", "\u00fc": "ue", "\u00f8": "oe", "\u00e5": "aa", "\u00df": "ss", "\u00e6": "ae", "\u0142": "l", "\u00f0": "d", "\u0131": "i"}))
-    return {re.sub(r"\W", "", plainly(one).replace("\u0142", "l").replace("\u00f8", "o").replace("\u0131", "i").replace("\u00df", "ss")) for one in (word, umlauts)}
+    carons = word.lower().translate(str.maketrans({"\u010d": "ch", "\u0161": "sh", "\u017e": "zh", "\u015f": "sh"}))  # and what English makes of Russian letters
+    return {re.sub(r"\W", "", plainly(one).replace("\u0142", "l").replace("\u00f8", "o").replace("\u0131", "i").replace("\u00df", "ss")) for one in (word, umlauts, carons)}
 
 
 def agree(given: list[str], short: str, others: list[str], their: str) -> str:
@@ -242,7 +244,7 @@ def fits(one: Person, other: Person) -> str:
     if forms("".join(ours)) & forms("".join(theirs)) or forms("".join(sorted(ours))) & forms("".join(sorted(theirs))):
         return "same"
     for n, (particle, name) in enumerate(zip(theirs, theirs[1:])):
-        if particle.lower() in PARTICLES and any(forms(particle + name) & forms(word) for word in ours):  # "DelMagno" for "Del Magno"
+        if particle.lower() in PARTICLES | {"mc", "mac"} and any(forms(particle + name) & forms(word) for word in ours):  # "DelMagno" for "Del Magno"
             return fits(one, Person(other.said, [*theirs[:n], particle + name, *theirs[n + 2:]], other.initials, particle + name))
     if other.family and len(ours) == 1 and one.initials[:1].lower() == plainly(other.family[0])[:1] and any(forms(ours[0]) & forms(word) for word in theirs if word not in other.family):
         return "same"  # the record has the family name for the first one: "Eric, Roe J."
@@ -256,7 +258,7 @@ def fits(one: Person, other: Person) -> str:
             how = agree(given(ours, {*held}, one.initials), one.initials, given(theirs, known, other.initials), other.initials)
             if how or whole_:
                 best = max(best, "first name" if not how else "same" if how == "same" and whole_ else "spelling", key=HOW.index)
-    return "same" if best == "spelling" and LOST in other.said else best
+    return "same" if best == "spelling" and SPOILT.search(other.said) else best
 
 
 # ---- the whole reference ------------------------------------------------------------------------------------------------
@@ -270,7 +272,7 @@ def restored(title: str, given: str) -> str:
 def compare(work: dict, entry: str) -> dict:
     """What a reference says otherwise than the record of a work: "title", the words that differ; "others", the people who are none of
     its authors, and "names", those with another first name, with what the record "called" them, if they are the same people; "spelt",
-    the names that are spelt otherwise; "met", how many of those
+    the names that are spelt otherwise, and how they are "written" in the record; "met", how many of those
     named are its authors, and "of" how many; "missing", how many authors are not named, with nothing to say so, and "unsigned", that
     none is; "year", the work's; "place", where it was printed, and where the reference says so, or "volume" and "page", those of the
     same journal in which it stands.
@@ -335,8 +337,9 @@ def compare(work: dict, entry: str) -> dict:
             out["names"] = names
             called = {one.said: called_there(n, fit, people, work["people"]) for n, (one, how) in enumerate(zip(named, found)) if how == HOW[1]}
             out["called"] = [called[name] for name in names]
-        if len(spelt) > 1:  # one may be a slip, or another way to write a name in Latin letters
-            out["spelt"] = spelt
+        if spelt:
+            out["spelt"], theirs = spelt, [people[how.index(HOW[2])].said for one, how in zip(named, fit) if one.said in spelt and HOW[2] in how]
+            out["written"] = [next((name for name in work["people"] if name.replace(",", " ").split() == said.split()), said) for said in theirs]
         out["met"], out["of"] = len(named) - len(others) - len(names), len(named)
         if not more and len(people) > len(named) + 1 and len(people) <= 30:
             out["missing"] = len(people) - len(named)
