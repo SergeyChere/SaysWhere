@@ -4,7 +4,6 @@
 
 from __future__ import annotations
 
-import re
 from collections import Counter
 from typing import NamedTuple
 
@@ -124,9 +123,3 @@ class Lines:
         if len(own) == 2:
             numbers["both"] = without(digits["left"] | digits["right"])
         return numbers
-
-
-def closes(before: str, line: str) -> bool:
-    """Whether a line closes a round bracket that the text before it left open: "(Smith, Lee, & Roe," and "2000) say
-    so"."""
-    return before.rfind("(", -300) > before.rfind(")", -300) and bool(re.match(r"[^()]{0,120}\)", line))

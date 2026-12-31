@@ -64,6 +64,7 @@ From the top down; each package uses only those below it.
     manuscript           what a text cites, and where
       parser               the whole way, step by step
       text, lists          the text line by line; the lists of references in it
+      entries, folding     one list, entry by entry, up to its end; one whose lines are broken, as in an e-mail
       sources, entry       the entries, and what else describes a source
       citing               how a text cites: numbers, names and years, notes, addresses, titles
       patterns             how all this is written, by what it is about
@@ -86,6 +87,8 @@ From the top down; each package uses only those below it.
       word, web, xml       DOCX, HTML, and the papers of PubMed Central
       plain                text files
       powers, listing      raised numbers; how a list of references looks
+      ending               where such a list ends, and the text goes on
+      speaking, sections   whether a line is a sentence; the names of what stands behind a list
     text                 words and sentences
       words, forms         words as they are compared, whatever their endings
       sentences, citing    where a sentence ends; whether it carries a reference

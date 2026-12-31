@@ -82,6 +82,12 @@ square brackets, and 99 of 100 with raised ones. The rest is shown as not resolv
 
 A manuscript that LaTeX sets in 44 layouts, and a table in 20, are read without a fault.
 
+## Where a list of references ends
+
+What stands behind a list is the text of the manuscript, and [may not go out](privacy.md). Measured on the lists of the same papers,
+each with six paragraphs of another paper right behind it, as plain text, so that only the words tell where it ends: in 7,915 of 7,920
+trials the list was read as it is without them. In the other 5 a line or two were taken for more of the last entry, or for one more.
+
 ## How much faster one is with it
 
 There is no such number yet, for it takes reviewers with manuscripts of their own. Whoever wants to know it starts SaysWhere with `python -m sayswhere --measure`. Then a button "Measure" stands at the top: it picks twenty checks at random; in every
@@ -95,6 +101,7 @@ more than three minutes, it asks whether that was a break. The numbers stay on t
 
     python -m sayswhere corpus                  # places: downloads 8 MB once, then takes seconds
     python -m tests.measurements.joss FOLDER    # citations: needs git, pandoc and the network
+    python -m tests.measurements.behind FOLDER  # where a list ends: needs git and the network
     python -m tests.measurements.invented       # references: needs the network, and hours the first time
 
 ## Next

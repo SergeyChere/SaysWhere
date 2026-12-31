@@ -22,7 +22,7 @@
 | `tests/end_to_end/browser` | the reviewer's way through the window, from the first start to Quit | `python -m tests.end_to_end.browser` | playwright, Chrome, a screen; `--firefox` for the other one |
 | `tests/end_to_end/latex` | a manuscript in 44 layouts and a table in 20, as LaTeX sets them | `python -m tests.end_to_end.latex` | pdflatex |
 | `tests/end_to_end/built.py` | the program as one file | `python -m tests.end_to_end.built` | `python packaging/build.py` before it |
-| `tests/measurements` | how good it is, on real papers and references: see [How good it is](accuracy.md) | `python -m tests.measurements.joss FOLDER`, `python -m tests.measurements.invented` | the network, and time |
+| `tests/measurements` | how good it is, on real papers and references: see [How good it is](accuracy.md) | `python -m tests.measurements.joss FOLDER`, `python -m tests.measurements.behind FOLDER`, `python -m tests.measurements.invented` | the network, and time |
 
 One folder, file or test alone:
 

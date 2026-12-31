@@ -35,6 +35,7 @@ class Reading:
     notes: list[tuple[int, int, str, int]] = field(default_factory=list)  # footnotes: start, end, label, page
     marks: list[tuple[int, int, int]] = field(default_factory=list)  # start, end of a footnote's mark, and which note
     listed: tuple[int, int] | None = None  # where a reference manager's list of references stands
+    folded: bool = False  # whether a line may be a piece of a paragraph, as in a text file
     # a row of a table: its start -> its end, the head of its table
     rows: dict[int, tuple[int, str]] = field(default_factory=dict)
 

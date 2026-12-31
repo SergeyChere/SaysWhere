@@ -79,6 +79,22 @@ ARTICLE = make_pdf(
         ),
     ]
 )
+BOATS = [  # a list of references
+    "Lindqvist M. Glass boats on a frozen pond. J Ponds 1998;3:4-9. doi:10.1000/boats",
+    "Brandt Y, Fernsby O. What the ducks have seen in winter. J Ponds 2001;4:14-19.",
+    "Quist P. The people of the lake: a history. Oslo Press; 1987.",
+    "Zoega R. Boats of paper. J Ponds 2004;7:88-91.",
+]
+BEHIND = {  # what may stand behind it: the text again
+    "thanks": "Acknowledgements\nWe thank Otto Holm of the Hospital of the Bay for the boats.\nM.R. was paid by the Bay.",
+    "methods": "Methods\nForty boats were let go in 2019 on a pond of the park.\nThey are at https://boats.example.org.",
+    "addresses": "1 Department of Boats, Hospital of the Bay, 0150 Oslo\n* Corresponding author: mira@bay.example.org",
+    "a sentence": "The boats of the second winter were built by hand. In 2021 we began once more.",
+    "questions": "What we have asked the nurses\n1. How many boats have you seen?\n2. Did any of them sink in 2020?",
+    "a heading with a number": "5. Outlook\nIn the winter of 2027 we shall try wood.",
+    "a life": "Mira Roe was born in Oslo in 1980. She has been with the Hospital of the Bay since 2010.",
+    "Russian": "Благодарности\nАвторы благодарят Отто Холма за лодки, которые он одолжил в 2021 году.",
+}
 TWO_ENTRIES = [(54, 640, 12, "References")] + column(
     ["1. Doe J. Lamps in a row. Journal of Lamps 2001.", "2. Roe A. Bounds. Journal of Bounds 2002."], 54, 620
 )

@@ -43,8 +43,12 @@ by itself is told to leave the window and the report alone, for it would send th
 - **Three places** in the code can speak to the outside: `net/request.py` (sites), `catalogues/services/service.py` (services) and
   `commands/corpus.py` (the measurement). A test fails when a fourth one appears, or a service that is not named here
   (`tests/rules/test_outgoing.py`).
-- **Another test** opens a manuscript and reads every request that goes out: each holds an entry of the list or a number, and nothing
-  else (`tests/integration/review/test_review.py`).
+- **Where the list ends**, the text goes on: thanks, methods, the addresses of the authors. So a line is more of the last entry only
+  if something says so: a comma left open, half an address, the place on the page, more entries below. With paragraphs of real papers
+  right behind real lists, this went wrong in 1 trial of 1,000: then a line or two of the text went out with the last entry
+  ([how it was measured](accuracy.md#where-a-list-of-references-ends)).
+- **Other tests** open manuscripts, such texts behind their lists as well, and read every request that goes out: each holds an entry
+  of the list or a number, and nothing else (`tests/integration/review/test_review.py`).
 - **What is kept** stands in `~/.sayswhere`, which nobody else on the computer can open. To remove a manuscript is to remove its
   folder.
 - **What a site forbids** to programs is not read: robots.txt and TDMRep are kept to, and a site gets one page at a time, with ten

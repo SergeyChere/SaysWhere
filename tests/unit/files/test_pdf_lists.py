@@ -2,10 +2,12 @@
 # Copyright (C) 2026 The Minga contributors
 """The list of references of a PDF: where it begins, where each entry does, and where it ends."""
 
+import textwrap
 import unittest
 
 from sayswhere import files, manuscript
 from tests.support.files import column, make_pdf
+from tests.support.manuscripts import BEHIND, BOATS
 
 
 class PdfListTests(unittest.TestCase):
@@ -342,6 +344,22 @@ class PdfListTests(unittest.TestCase):
                 )
             )
             self.assertEqual([one["text"] for one in parsed["sources"]][-1], "Kim D. Oats. Lancet 2005;4:1-9.")
+
+    def test_the_text_behind_a_list(self):
+        """In the letters of the list, as Word prints it, and right below the last entry: only the words, a short line
+        above, or the place at the edge tells that the list has ended."""
+        for form in ("{}. {}", "[{}] {}", "{1}"):
+            for indent in (0, 18):
+                lines = [(72, "Boats sink in the first night."), (72, "References")]
+                for n, one in enumerate(BOATS, 1):
+                    first, *more = textwrap.wrap(form.format(n, one), 60)
+                    lines += [(72, first), *((72 + indent, line) for line in more)]
+                for name in BEHIND.keys() - {"Russian"}:  # the fonts of these PDFs have no such letters
+                    page = lines + [(72, line) for line in BEHIND[name].split("\n")]
+                    page = [(x, 740 - 14 * i, 11, line) for i, (x, line) in enumerate(page)]
+                    parsed = manuscript.parse(files.read("m.pdf", make_pdf([page])))
+                    entries = [one["text"] for one in parsed["sources"] if one["listed"]]
+                    self.assertEqual(entries, BOATS, (form, indent, name))
 
     def test_entries_parted_by_nothing_but_space(self):
         """No line moved, every line full: the space between them alone tells."""
