@@ -53,7 +53,9 @@ class EntriesTests(unittest.TestCase):
 
     def test_a_reference_without_a_title(self):
         for entry in ("M. Lindqvist and Y. Brandt: International Journal of Ponds, Vol. 53 (2009), pp. 131-143.", "Lindqvist, M.; Brandt, Y. Pond. Res. 2000, 112, 2654.", "M. Lindqvist et al., in: Proc. 19th Int. Conf. on Ponds, Oslo, 2010.",
-                      "Lindqvist L. F., Brandt M., Acta Pond.-Boat. Sin., 2010, 26(3), 535", "Lindqvist, M. & Brandt, Y. Nature 381, 686-689 (1996).", "Lindqvist, M. (1995) Ph.D. Thesis, University of Oslo."):
+                      "Lindqvist L. F., Brandt M., Acta Pond.-Boat. Sin., 2010, 26(3), 535", "Lindqvist, M. & Brandt, Y. Nature 381, 686-689 (1996).", "Lindqvist, M. (1995) Ph.D. Thesis, University of Oslo.",
+                      "M. Lindqvist and Y. Brandt, Biology of ponds 15, 493 (2000).", "M. Lindqvist, ePonds 9, e56038 (2020).", "Lindqvist, M., Brandt, Y., et al. 2026, PONDS, 548, stag639",
+                      "Lindqvist T C et al. 2007 Pond. Boats 47 S128", "Lindqvist L, Brandt O, Quist G J et al. 2018 Pond Phys. Controlled Boats 60 074010"):
             self.assertEqual(title_in(entry), "", entry)
             self.assertFalse(is_paper(entry), entry)
 
@@ -160,6 +162,7 @@ class EntriesTests(unittest.TestCase):
                               ("Ponds. Rev. Lett. 38, 026501 (2004).", ("38", 26501)), ("Ponds Rev. A, 75:013406, Jan 2004.", ("75", 13406)), ("J. Ponds 17, 1 (2004), 013010.", ("17", 13010)), ("Biol Ponds, 14(5), 05 2004.", ("14", 0))):
             self.assertEqual(place_in(f"Lindqvist M, Brandt Y. Boats of the north. {behind}"), place, behind)
         self.assertEqual(place_in("Lindqvist, M., & Brandt, Y. (2004). Boats of the north. Journal of Ponds, 44(3), 123\u2013130."), ("44", 123))
+        self.assertEqual(place_in("Lindqvist M A, Brandt Y and Quist R 2016 Compiling boats for the ponds of the north New J. Phys. 18 063029"), ("18", 63029))
 
     def test_what_is_in_another_language(self):
         """A title shows it by its little words or its letters, or the reference says so."""
