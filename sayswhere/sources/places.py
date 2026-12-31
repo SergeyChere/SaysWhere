@@ -5,6 +5,8 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
+from collections.abc import Iterable
 
 from ..text import GAP, earlier, key_of, keys, nearness, on_the_line, plainly, scores, words_in
 
@@ -12,6 +14,7 @@ PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
 # of 100 phrases, so many have the right sentence among the first ten and the first twenty; and of those that have the
 # source wrong, among the first ten (commands/corpus.py)
 LIKELY = {10: 77, 20: 85, "wrong": 63}
+FLAT = 10  # where a thought is said in several ways: the first place of one counts twice as much as the eleventh
 
 
 def places(
@@ -33,6 +36,17 @@ def places(
     if len(sentences) > 2 * count:  # of an abstract every sentence is worth a look
         order = [i for i in order if score[i] > 0]
     return [{**shown(sentences, i, want), **({"named": True} if named[i] else {})} for i in order[:count]]
+
+
+def places_by_ways(ways: Iterable[str], sentences: list[dict], count: int = PLACES) -> list[dict]:
+    """The sentences closest to a thought that is said in several ways, those first that stand high for most of
+    them."""
+    near: Counter[int] = Counter()
+    for way in (said := [*ways]):
+        for rank, one in enumerate(places(way, sentences, MOST)):
+            near[one["n"]] += 1 / (FLAT + rank)
+    want = set().union(*map(keys, said))
+    return [shown(sentences, n, want) for n in sorted(near, key=lambda n: (-near[n], n))[:count]]
 
 
 def places_of_all(phrase: str, sources: dict[str, list[dict]], count: int = PLACES) -> list[tuple[str, dict]]:

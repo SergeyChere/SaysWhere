@@ -62,14 +62,23 @@ class Finder:
         then "outcome": "read" with "sentences", "part" and "url", or why there is no text. `tell` is called with what
         is known before the text is found."""
         item, work, address = self.identify(source)
-        if "outcome" in item:
-            return item
+        return item if "outcome" in item else self.read(source["text"], item, work, address, tell)
+
+    def read(
+        self,
+        entry: str,
+        item: dict,
+        work: dict,
+        address: str = "",
+        tell: Callable[[dict], None] = lambda so_far: None,
+    ) -> dict:
+        """The text of what `identify` has told of: of a work, or of the page at an address."""
         if address:
             page = self.web.read(address, of_pdf)
             part = "full text" if "sentences" in page else "web page"
             return {**item, "title": page.get("title", ""), **as_text(page, part)}
         tell(item)
-        return _TextSearch(self, work, source["text"], tell).find()
+        return _TextSearch(self, work, entry, tell).find()
 
     def identify(self, source: dict) -> tuple[dict, dict, str]:
         """What a source is, before its text is looked for: what is told of it, with an "outcome" where the way ends

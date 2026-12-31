@@ -10,9 +10,10 @@ from pathlib import Path
 from unittest import mock
 
 from sayswhere import api
-from tests.support.cases import WorksCase
+from tests.support.cases import ReaderCase, WorksCase
 from tests.support.files import epub, make_pdf
 from tests.support.manuscripts import BOATS, on_ponds
+from tests.support.sites import CONTACT
 
 GOOD = "Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good"
 TOLD = {  # a reference -> what is told of it
@@ -183,6 +184,52 @@ class ApiTests(WorksCase):
         text = api.Source("boats.txt", b"Boats of glass sink in the first night.").places("glass boats")
         self.assertEqual((text[0]["page"], text[0]["printed"]), (None, ""))
         self.assertEqual(self.services.hits, [])
+
+
+class OpeningTests(ReaderCase):
+    """The text of a cited work, for a program that wants to know whether the work says what is said of it."""
+
+    def setUp(self):
+        super().setUp()
+        self.asked = api.References(CONTACT, reader=self.reader)
+
+    def test_a_work_with_an_open_copy(self):
+        """It was checked before, so nobody is asked again what it is."""
+        self.asked.check([GOOD])
+        before = len(self.services.hits)
+        opened = self.asked.open(GOOD)
+        self.assertEqual((opened["told"]["verdict"], opened["part"], opened["why"]), (api.CONFIRMED, "full text", ""))
+        self.assertTrue(opened["link"])
+        self.assertNotIn(
+            "/crossref/works/10.1000/good", {path.split("?")[0] for path in self.services.paths()[before:]}
+        )
+        source = opened["source"]
+        first, *_ = source.passages(["Aspirin lowers the risk of stroke", "fewer strokes in older adults"], 3)
+        self.assertIn("aspirin", first["text"].lower())
+        self.assertEqual(source.read(first["at"], 1)[0]["text"], first["text"])
+        self.assertEqual(source.read(first["at"] + 1, 1)[0]["text"], first["after"])
+        self.assertEqual((source.read(source.size), source.numbers["doi"]), ([], "10.1000/good"))
+
+    def test_a_work_without_one(self):
+        """Then there is the abstract, or nothing, and why there is no more."""
+        opened = self.asked.open("Fox. A study with nothing but an abstract. doi:10.1000/abstract")
+        self.assertEqual(
+            (opened["part"], opened["source"].read(0, 1)[0]["text"]),
+            ("abstract", "Walking after a stroke helps many people."),
+        )
+        self.assertIn("closed", opened["why"])
+        for entry, verdict, why in (
+            ("Poe B. A study behind a paywall. J Neurol 2018;7:33. doi:10.1000/closed", api.CONFIRMED, "closed"),
+            ("Nobody N. A book that no one registered anywhere at all. Helsinki; 1950.", api.NOT_FOUND, "Not found"),
+        ):
+            opened = self.asked.open(entry)
+            self.assertEqual((opened["told"]["verdict"], opened["source"], opened["part"]), (verdict, None, ""))
+            self.assertIn(why, opened["why"])
+
+    def test_a_page_of_the_web(self):
+        opened = self.asked.open(f"Office of Health. News of the day. {self.site.base}/news")
+        self.assertEqual((opened["part"], opened["link"]), ("web page", f"{self.site.base}/news"))
+        self.assertIn("does not lower", opened["source"].passages(["aspirin and the young"], 1)[0]["text"])
 
 
 if __name__ == "__main__":
