@@ -27,7 +27,7 @@ GROUPS = {
 HEAD = "<!DOCTYPE html><html lang=en translate=no><meta charset=utf-8><meta name=google content=notranslate>"
 STYLE = """body{font:16px/1.5 Georgia,serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1c1c1a}
 h1{font-size:1.4rem} h2{font-size:1.1rem;margin:2rem 0 .5rem;border-bottom:1px solid #ccc} li{margin:0 0 .9rem}
-.of{color:#555;font-size:.9rem} q{font-style:italic} @media print{body{margin:0}}"""
+.of{color:#555;font-size:.9rem} q{font-style:italic} li,q{unicode-bidi:plaintext} @media print{body{margin:0}}"""
 ENTRY, PHRASE, QUOTE, HEADING, SOURCE = 400, 600, 500, 200, 300  # characters that are shown of each
 
 

@@ -148,6 +148,14 @@ IN_RUSSIAN = """Аспирин после инсульта
 """
 
 
+IN_ARABIC = """تطفو قوارب الورق ساعة في الماء البارد [1].
+
+المراجع
+
+1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good
+"""
+
+
 def on_ponds(known: dict[str, dict]) -> str:
     """A text and the works that it cites, which go to those that are `known` at Crossref: four on boats and ponds, whose
     own lists have a work that the text does not cite, "Glass boats on a frozen pond"; and a DOI that leads to another
