@@ -372,12 +372,14 @@ def is_crowd(one: Person, people: list[Person]) -> bool:
 
 def same_year(work: dict, entry: str) -> bool:
     """Whether a reference may give the year of a work, give or take one: a preprint is printed up to five years later, and a book
-    anew at any time; a year before that of arXiv, which knows the day, is that of the conference or the journal which the
-    reference names, or the paper has one of the first numbers of January. True where either has none."""
+    anew at any time; some journals print a paper two years after they have shown it, and the year is right where its page is; a
+    year before that of arXiv, which knows the day, is that of the conference or the journal which the reference names, or the
+    paper has one of the first numbers of January. True where either has none."""
     years = years_in(entry)
     if not work.get("year") or not years:
         return True
-    last = {"preprint": work["year"] + 5, "book": 2100}.get(work.get("kind", ""), work["year"] + 1)
+    printed = str(place_in(entry)[1]) == next(iter(re.findall(r"[1-9]\d*", work.get("pages") or "")), "1") != "1"
+    last = {"preprint": work["year"] + 5, "book": 2100}.get(work.get("kind", ""), work["year"] + 1 + printed)
     number = (work.get("ids") or {}).get("arxiv") or ""
     first = work["year"] - (not number or bool(re.match(r"\d\d01\.0[01]", number)) or any(one.search(entry) for one in (PRINTED, SHORT, NUMBERS)))
     return any(first <= year <= last for year in years)

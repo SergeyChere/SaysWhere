@@ -178,6 +178,9 @@ class CompareTests(unittest.TestCase):
     def test_the_year(self):
         self.assertEqual(self.told("Lindqvist M, et al.", more="J Ponds 2015;3:4-9.")["year"], 2021)
         self.assertNotIn("year", self.told("Lindqvist M, et al.", more="J Ponds 2022;3:4-9."))
+        printed = {**BOATS, "kind": "article", "journal": "Journal of Ponds", "volume": "31", "pages": "1040-1064"}  # shown in 2021, and printed in 2023
+        for more, year in (("J Ponds 2023;31:1040-64.", None), ("J Ponds (2023), no. 2, 1040-1064.", None), ("J Ponds 2024;31:1040-64.", 2021), ("J Ponds 2023;31:1140-64.", 2021), ("J Ponds, 2023.", 2021)):
+            self.assertEqual(self.told("Lindqvist M, et al.", more=more, work=printed).get("year"), year, more)
         preprint = {**BOATS, "kind": "preprint", "ids": {"arxiv": "2104.00077"}}  # it is not of a year before it was sent in, unless it stood elsewhere first
         for more, year in (("2020.", 2021), ("arXiv:2104.00077, 2020.", 2021), ("In ICLR, 2020.", None), ("J Ponds 2020;3:4-9.", None), ("2025.", None), ("2027.", 2021)):
             self.assertEqual(self.told("Lindqvist M, et al.", more=more, work=preprint).get("year"), year, more)
