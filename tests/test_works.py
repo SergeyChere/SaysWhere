@@ -491,6 +491,13 @@ class WorksTests(unittest.TestCase):
         self.assertEqual((work["found"], work["ids"]), (False, {}))
         self.assertTrue(self.resolved("Quist AH, Ostrom R (1993). Deficiency of boats. Oslo: Moss.")["found"])
 
+    def test_letters_that_were_spoilt(self):
+        """A program that takes UTF-8 for the letters of Windows makes "MÃ¼ller" of a name, and nobody has written the paper."""
+        self.services.known["10.1000/ice"] = {**record("Kernels of the ice of ponds", "", 2003), "author": [{"family": "M\u00fcller", "given": "Otto"}, {"family": "\u0160ime\u010dek", "given": "Ivan"}]}
+        for named in ("O. M\u00c3\u00bcller and I. \u00c5\u00a0ime\u00c4\u008dek", "O. M\u00fcller and I. \u0160ime\u010dek"):
+            entry = f"{named}. Kernels of the ice of ponds. J Neurol 2003;5:1-9. doi:10.1000/ice"
+            self.assertFalse(differs(self.works.known(identifiers(entry), entry)["differs"]), named)
+
     def test_a_name_that_has_lost_a_letter(self):
         """The files of one publisher have a space without a break where a letter with an accent was: "Mu oz"."""
         people = [{"family": "Mu\u00a0oz", "given": "Octavio"}, {"family": "N\u00a0jera-Ca\u00a0ada", "given": "Ram\u00a0n"}, {"family": "van\u00a0der\u00a0Quist", "given": "Pilar"}, {"family": "Dem\u00a0yan", "given": "Bohdan I"}]

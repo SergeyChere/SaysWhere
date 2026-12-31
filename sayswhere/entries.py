@@ -23,6 +23,7 @@ ET_AL = re.compile(r"(?:\band\s+|&\s*)?\b(?:et\.?\s+al(?:ii|ia)?\b\.?|others\b|u
 ASIDE = re.compile(r"\((?:[^()]*\b(?:1[5-9]|20)\d\d[^()]*|eds?\.?|editors?|hrsg\.?|\u0440\u0435\u0434\.?)\)|\b(?:1[5-9]|20)\d\d[a-z]?\b|\beds?\.|\beditors?\b|\bedited by\b|^\s*(?:\[[^\]]{1,20}\]|\(?\d{1,3}[.)])|[*\u2020\u2021\u00a7]", re.I)
 JOINS = re.compile(r"\s*(?:;|&|\b(?:and|AND|And|und|et|y|e|\u0438|\u0442\u0430)\b(?!\.))\s*")  # between two people; "Y." is an initial
 GLUED = re.compile(r"(?<=\.)(?=(?:and|und)[A-Z])|(?<=[a-z])(?=and[A-Z]\.)|(?<=[.a-z]and)(?=[A-Z])|(?<=\.und)(?=[A-Z])")  # "Roe S.andLee K.", out of a PDF
+SPOILT = re.compile("[\u00c2-\u00f4][\u0080-\u00bf\u0152\u0153\u0160\u0161\u0178\u017d\u017e\u0192\u02c6\u02dc\u2013\u2014\u2018-\u201e\u2020-\u2022\u2026\u2030\u2039\u203a\u20ac\u2122]+")  # the bytes of UTF-8 as Windows shows them
 LOST = "\ufffd"  # a letter of a name that a record has lost
 SUFFIX = frozenset("jr sr ii iii iv phd md dr prof".split())
 ROMAN = frozenset(("II", "III", "IV"))
@@ -223,6 +224,16 @@ def title_in(entry: str) -> str:
     entry = LATEX.sub(r"\1\2", entry)
     at = title_at(entry)
     return " ".join(WORD.findall(entry[slice(*at)])[:30]) if at else ""
+
+
+def unspoilt(text: str) -> str:
+    """A text with the letters that were read in the wrong way on their path into the list: "Carr\u00c3\u00a9" for "Carr\u00e9"."""
+    def mended(found: re.Match) -> str:
+        try:
+            return b"".join(bytes([ord(c)]) if ord(c) < 256 else c.encode("cp1252") for c in found.group()).decode("utf-8")
+        except UnicodeError:
+            return found.group()
+    return SPOILT.sub(mended, text)
 
 
 def spelt_out(text: str) -> str:

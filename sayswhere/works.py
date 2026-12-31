@@ -36,7 +36,7 @@ from urllib.parse import quote, unquote, urlencode
 
 from .compare import SAME, closest, compare, differs, elsewhere, heavy, is_misspelt, may_be_one, same_hands, same_signers, same_year
 from .documents import raised
-from .entries import LOST, NO_DOI, PARTICLES, families, is_bare, is_paper, journal_in, never_listed, people_in, place_in, signer, signers, spelt_out, title_at, title_in, whole, year_in
+from .entries import LOST, NO_DOI, PARTICLES, families, is_bare, is_paper, journal_in, never_listed, people_in, place_in, signer, signers, spelt_out, title_at, title_in, unspoilt, whole, year_in
 from .fetch import Gate, agent
 from .paper import listed, paper_text
 from .sentences import GAP, REF, plainly
@@ -501,6 +501,7 @@ class Works:
     def known(self, ids: dict, entry: str = "", titled: bool = False) -> dict:
         """A work as `resolve` gives it, and what PubMed and arXiv say of their numbers: all that is told of a reference without its
         text."""
+        entry = unspoilt(entry)
         work = self.resolve(ids, entry, titled)
         said = "" if work.get("by") else entry
         if not work["title"] and (work["ids"].get("pmid") or work["ids"].get("pmcid")):
