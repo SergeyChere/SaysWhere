@@ -30,7 +30,8 @@
 fifteen at a time, by numbers that it has given out itself.
 
 pypi.org and GitHub are asked as well, and neither hears of a manuscript: the first for the one library that SaysWhere needs, at the
-first start from the source code, the second by `python -m sayswhere corpus`, for the citations that it is measured on.
+first start from the source code, the second by `python -m sayswhere corpus`, for the citations that it is measured on. A link on the first
+page leads to GitHub too, for whoever wants to tell of a fault. What is written there is public.
 
 ## What goes out only after a yes
 

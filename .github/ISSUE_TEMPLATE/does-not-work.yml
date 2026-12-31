@@ -1,0 +1,23 @@
+name: It does not start, or stops
+description: SaysWhere does not open, says that it cannot do something, or hangs
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **What stands here is public.** Leave out of it whatever belongs to a manuscript under review: its title, its words, the name of its file.
+  - type: textarea
+    id: did
+    attributes:
+      label: What did you do, and what happened?
+      description: If a window with text was open beside it, copy its last lines.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Your system, your browser, and the version of SaysWhere
+      description: "`python -m sayswhere --version`, or the name of the file that you opened"
+      placeholder: Windows 11, Chrome 159, SaysWhere 0.1.0
+    validations:
+      required: true

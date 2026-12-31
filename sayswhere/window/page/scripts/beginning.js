@@ -35,7 +35,9 @@ const program = ({ version, folder }) =>
     { class: "note about" },
     `SaysWhere ${version}, free software under AGPL-3.0: `,
     h("a", { href: CODE, ...AWAY }, CODE.replace("https://", "")),
-    `. Your manuscripts and answers are in ${folder}.`,
+    `. Your manuscripts and answers are in ${folder}. Something does not work? `,
+    h("a", { href: `${CODE}/issues/new/choose`, ...AWAY }, "Tell of it"),
+    ", without a word of a manuscript that is under review: what stands there is public.",
   );
 
 // the manuscripts
