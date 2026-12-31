@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The journals of astronomy, as its papers write them and as the services do."""
 
 from __future__ import annotations

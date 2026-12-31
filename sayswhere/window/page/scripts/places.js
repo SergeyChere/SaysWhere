@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 The Minga contributors
+// Copyright (C) 2026 SergeyChere
 // The places of a source that are closest to the phrase, and the field for words of the person's own.
 
 import { copy, selected } from "./copying.js";

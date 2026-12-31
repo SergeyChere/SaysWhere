@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 The Minga contributors
+// Copyright (C) 2026 SergeyChere
 // How long the person works: from one movement to the next. A long pause is left out.
 
 const PAUSE = 180000; // milliseconds

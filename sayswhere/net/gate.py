@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Requests one after another, as fast as a service or a site allows."""
 
 from __future__ import annotations

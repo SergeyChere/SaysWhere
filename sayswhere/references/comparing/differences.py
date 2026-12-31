@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """What a reference says otherwise than the record of its work, and how much that is."""
 
 from __future__ import annotations

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """What the tags of a page tell of the text in them."""
 
 # what a page marks as no text of its own: its list of references, by LaTeXML (arXiv) or in DPUB-ARIA, and a command of

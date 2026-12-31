@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Europe PMC: papers of medicine and biology, their open texts, and who cites whom."""
 
 from __future__ import annotations

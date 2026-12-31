@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """How often the text behind a list of references is taken for a part of it, and would go out to the services with it.
 The lists and the paragraphs are those of real papers, paragraphs of one behind the list of another, as plain text: only
 the words tell where the list ends. The papers are those of the Journal of Open Source Software:

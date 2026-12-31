@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """How far a manuscript can be checked: what there is to read for its phrases, and which rest on nothing sure."""
 
 from __future__ import annotations

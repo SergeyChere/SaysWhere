@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Other manuscripts: one whose sources are not looked up unasked, one with a slip, one with made-up references."""
 
 from __future__ import annotations

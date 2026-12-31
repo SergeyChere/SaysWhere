@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """What stands ready before a test of several parts together: the stand-ins of the services, a site, a reader, a
 review."""
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Citations by number, "[3, 7-9]", and how a text writes them."""
 
 from __future__ import annotations

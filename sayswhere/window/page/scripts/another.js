@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 The Minga contributors
+// Copyright (C) 2026 SergeyChere
 // The way by hand: which entry a citation means, or another source.
 
 import { button, h, key, note } from "./elements.js";

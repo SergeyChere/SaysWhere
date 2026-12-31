@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The page of the window: every script uses only those below it, as docs/repository.md has them, and no program stands in
 the page itself. The rest of its form is Biome's to check (biome.json)."""
 

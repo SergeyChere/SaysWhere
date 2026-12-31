@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The made-up manuscript: the works that it cites, its phrases with the works of each, and its tables."""
 
 # the key, the authors as "Family, Given", the title, the journal, the year with its letter, the volume, the pages

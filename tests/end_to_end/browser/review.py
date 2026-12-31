@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The review itself: phrase after phrase, the places of its sources, answers, and sources that the person gives."""
 
 from __future__ import annotations

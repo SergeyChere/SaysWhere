@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The reviewer's way through a made-up manuscript in a real browser, the works it cites being stand-ins:
 
     python -m tests.end_to_end.browser [--firefox] [FOLDER FOR PICTURES]

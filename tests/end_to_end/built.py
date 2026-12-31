@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The program that packaging/build.py has made, tried as a person uses it, on the system that it is for:
 
     python -m tests.end_to_end.built [PROGRAM]

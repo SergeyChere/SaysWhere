@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Who gives no e-mail works without the network: nobody is asked for anything, and the sources are the person's own
 files."""
 

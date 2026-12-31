@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """What follows from all that is known of a reference. `item` is that, `entry` are its words."""
 
 from __future__ import annotations

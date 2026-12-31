@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """No pattern of the program may try for ever: some can cut a text in so many ways that thirty letters take days."""
 
 import ast

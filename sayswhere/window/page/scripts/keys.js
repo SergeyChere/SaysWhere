@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 The Minga contributors
+// Copyright (C) 2026 SergeyChere
 // What the keys do, and what happens to a file that is dropped beside its place.
 
 import { byId } from "./elements.js";

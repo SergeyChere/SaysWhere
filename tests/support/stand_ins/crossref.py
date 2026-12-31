@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Crossref: works by their words or by their authors, journals, and the papers of a journal in a year."""
 
 from __future__ import annotations

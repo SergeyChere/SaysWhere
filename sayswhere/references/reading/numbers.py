@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The numbers of a work, DOI, arXiv, PubMed, and the addresses that they make."""
 
 from __future__ import annotations

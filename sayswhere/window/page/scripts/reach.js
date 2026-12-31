@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 The Minga contributors
+// Copyright (C) 2026 SergeyChere
 // How far the manuscript can be checked: what there is to read for its phrases, and which of them rest on nothing sure.
 
 import { h, link, note } from "./elements.js";

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The person's own folder, ~/.sayswhere or what SAYSWHERE_HOME names, apart from the program: the settings (an e-mail
 and a key), the manuscripts, the answers, and the one library that the program needs."""
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The window opens: to nobody but its own person, who gives an e-mail and a key, and then a manuscript."""
 
 from __future__ import annotations

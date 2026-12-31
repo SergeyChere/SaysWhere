@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Nothing leaves the computer but where docs/privacy.md says so: which modules can speak to the outside, and which
 addresses the program names. What the requests hold is tested in tests/integration/review/test_review.py."""
 

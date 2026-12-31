@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Works that several of the sources cite, and the manuscript does not."""
 
 from sayswhere.catalogues.missing import often_cited

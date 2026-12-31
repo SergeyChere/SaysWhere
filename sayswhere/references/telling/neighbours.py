@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """A work that no service has, on the lists of references of those that are cited beside it: a clue that there is such a
 work, and no proof, for a mistake is copied with a reference."""
 

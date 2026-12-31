@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 The Minga contributors
+// Copyright (C) 2026 SergeyChere
 // Translating: the browser does it, on this computer, and nothing goes out.
 
 import { h, key, note } from "./elements.js";

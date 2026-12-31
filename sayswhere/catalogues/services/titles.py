@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Titles, names and abstracts as the services have them, without what is left in them of a file."""
 
 from __future__ import annotations

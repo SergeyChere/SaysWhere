@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Works that several of the sources of a text cite, and the text does not. That is a clue: whoever knows the subject
 sees whether they belong there."""
 

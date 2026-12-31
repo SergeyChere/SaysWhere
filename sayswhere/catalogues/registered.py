@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """What Crossref has under the DOI of a reference, and whether the reference describes that work."""
 
 from __future__ import annotations

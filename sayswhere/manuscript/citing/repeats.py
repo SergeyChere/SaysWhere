@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Notes that name a source of an earlier note again: "Smith, op. cit., p. 5", "Smith, Aspirin, 15"."""
 
 from __future__ import annotations

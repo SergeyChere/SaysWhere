@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 The Minga contributors
+// Copyright (C) 2026 SergeyChere
 // Copying: the words that are selected; or with nothing selected the phrase, the place that is picked, and the source.
 
 import { byId } from "./elements.js";

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """How often a reference that is taken out of a paper comes back among the works that several of its sources cite. The
 papers are PDFs, a hundred of arXiv, say:
 

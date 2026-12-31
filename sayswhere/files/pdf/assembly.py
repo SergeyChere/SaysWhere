@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The lines of all pages as one text: its paragraphs, the entries of its lists, and its footnotes."""
 
 from __future__ import annotations

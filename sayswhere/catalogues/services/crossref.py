@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Crossref: most papers that have a DOI, what their publishers say of them, and the journals."""
 
 from __future__ import annotations

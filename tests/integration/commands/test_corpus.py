@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """`python -m sayswhere corpus`: how the search for places is measured, on a corpus of four citations."""
 
 import json

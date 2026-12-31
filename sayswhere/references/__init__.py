@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """References: what one says, how it differs from the record of its work, and what the person is told of that."""
 
 from .comparing import (

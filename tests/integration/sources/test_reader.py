@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The sources of a manuscript, read ahead: in which order, again where nothing came, and what is not looked up
 unasked."""
 

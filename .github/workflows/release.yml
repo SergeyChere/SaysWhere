@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 name: release
 
 # A program for each system, built on that system and tried there; the page of the run keeps the files for two weeks. A pull

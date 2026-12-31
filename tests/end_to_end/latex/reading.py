@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """What SaysWhere reads in the PDFs, beside what stands in the manuscript."""
 
 from __future__ import annotations

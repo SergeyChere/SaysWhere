@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Books as EPUB files: a zip of pages of the web, with a list that says in which order they come, and often another one
 that says where each page of the printed book begins."""
 

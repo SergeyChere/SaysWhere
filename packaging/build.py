@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """SaysWhere as one file that needs no Python and no terminal, built on the system that it is for:
 
     python -m pip install "pyinstaller>=6.11,<7" "pypdfium2>=5,<6" pillow

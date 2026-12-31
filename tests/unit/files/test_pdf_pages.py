@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The pages of a PDF: columns, running lines, line numbers, footnotes, links, and where a phrase stands."""
 
 import re
