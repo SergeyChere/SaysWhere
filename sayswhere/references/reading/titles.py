@@ -54,15 +54,18 @@ BEHIND = re.compile(
 BESIDE = re.compile(
     r",\s+(?=[Ii]n:?\s+(?:Proc|[A-Z0-9])|[Vv]ol(?:ume|\.)?\s*\d+\s+of\s+[A-Z]|(?:Proceedings|Proc\."
     r"|Transactions)\s|(?:doi|DOI)\b|(?:\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth"
-    r"|ninth|tenth|rev(?:ised)?\.?)\s+[Ee]d)|\s+(?=https?://|arXiv)|\u201d(?=\s)"
+    r"|ninth|tenth|rev(?:ised)?\.?)\s+[Ee]d)|\s+(?=https?://|[Aa]r[Xx]iv(?!\s+(?!e?-?print|preprint|abs\b)[a-z]))"
+    r"|,\s+(?=\d{4}\.\d{5}\b)|\u201d(?=\s)"
 )
 # the words are parted for sure, or capitals in a row could be cut in a million ways
 LAST = re.compile(r"[,;]\s+((?:(?:[A-Z][\w.&'\u2019-]*|of|and|the|for)(?:\s+|$))+)$")
 IN_BRACKETS = re.compile(r"\s+\(([^()]{3,90})\)?$")
-TAIL = re.compile(
-    rf"(?:[,.;]?\s*(?:\(?\b{YEAR}\b\)?|\b(?:vol(?:ume|\.)?|no\.|pp?\.)\s*\d+\S*|\[[^\]]*\]"
+OPEN = re.compile(r"\s*\([^()]*$")  # "Boats and ponds (Vol", "Boats and ponds (pp": the volume, the pages
+TAIL = re.compile(  # a year behind nothing but a space is a part of it: "A census of ponds 2010"
+    rf"(?:[,.;]\s*{YEAR}\b\)?|\s*\(\s*{YEAR}\b\)?"
+    r"|[,.;]?\s*(?:\b(?:vol(?:ume|\.)?|no\.|pp?\.)\s*\d+\S*|\[[^\]]*\]"
     r"|\((?:\d+(?:st|nd|rd|th)|rev(?:ised)?|first|second|third)\s+ed[^)]*\)"
-    rf"|\b{MONTH}\b\.?(?:\s+\d{{1,2}})?))+\s*[.,]*$",
+    rf"|\b{MONTH}\b\.?(?:\s+\d{{1,2}})?(?:,?\s+{YEAR}\b)?))+\s*[.,]*$",
     re.I,
 )
 LATEX = re.compile(r"\\[\"'`^~=.uvHcdbkr](?:\s*\{(\w)\}|(?<=[\"'`^~=.])(\w))")  # "Sch\\"olkopf", as BibTeX has it
@@ -227,16 +230,22 @@ class _Unquoted:
         )
         end = len(self.entry)
         for stop, following in zip(stops, [*stops[1:], _Stop(end, end, False)]):
-            if not (stop.asks and goes_on(self.entry[stop.behind : following.at])):
+            more = self.entry[stop.behind : following.at]
+            if not (goes_on(more) if stop.asks else self._is_name(start, stop.at) and _explains(more)):
                 end = stop.at
                 break
         beside = BESIDE.search(self.entry, start, end)
         return beside.start() if beside else end
 
+    def _is_name(self, start: int, end: int) -> bool:
+        """Whether a title would be a single word."""
+        return len(self.entry[start:end].split()) == 1
+
     def _up_to_journal(self, start: int, end: int) -> str:
         marks = WITHOUT_STOP.finditer(self.entry[start : end + 1])
         place = next((m.start() for m in marks if is_journal(self.entry, start + m.end())), None)
-        return TAIL.sub("", self.entry[start : start + place if place else end]).rstrip(" .,;:")
+        said = TAIL.sub("", self.entry[start : start + place if place else end])
+        return OPEN.sub("", said).rstrip(" .,;:")
 
     def _is_none(self, said: str, start: int) -> bool:
         """Whether what was found is no title: too little, a journal, or the rest of the names."""
@@ -254,6 +263,13 @@ def _without_publisher(said: str) -> str:
             break
         said = said[: last.start()]
     return said
+
+
+def _explains(piece: str) -> bool:
+    """Whether what stands behind the name of a program is the title still: "Boatpy. A library of small boats"."""
+    if PLACE.match(piece) or PRESS.search(piece) or "http" in piece:
+        return False
+    return sum(word.islower() and len(word) > 3 for word in WORD.findall(piece)) > 1
 
 
 def goes_on(piece: str) -> bool:

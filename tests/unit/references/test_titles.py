@@ -373,6 +373,32 @@ class TitleTests(unittest.TestCase):
         ):
             self.assertEqual(title_in(entry), title, entry)
 
+    def test_where_a_title_ends(self):
+        """At a stop behind a letter that is no initial; and before a volume, pages or a number of arXiv, but not before
+        a year that belongs to it, nor before what explains the name of a program."""
+        for title, more in (
+            ("Boats keep warm below 2 \u00b0C", ". Ponds, 534(7609), 631\u2013639"),
+            ("Boats of paper in 4D", ". ePonds, 4, 05864"),
+            ("A library of boats in C++", ". J. Ponds, 30(6), 1\u201341"),
+            (
+                "Telling a pond from a \u201dfalse pond\u201d",
+                ". In Proceedings of the Conference on Ponds (pp. 15\u201319)",
+            ),
+            ("Boatmaker: Fast boats in R", ". Pond Research, 6, 1025"),
+            ("A guide to boats", " (Vol. 1). Moss"),
+            ("Boats and ponds", " (pp. 1\u201320). Moss"),
+            ("Global Boat Budget 2021", ". Pond Data, 14(4), 1917\u20132005"),
+            ("Boats of the lakes from 1960 to 2009", ". Ponds, 76, 704\u2013715"),
+            ("BoatPy. A library of small boats for everybody", ". Zenodo"),
+            ("Boatmaker", ". Moss Press"),
+            ("Boats and boat-like things", ", 2508.00077"),
+            ("On the use of arxiv as a pond", ". Frontiers in Ponds, 2:5"),
+        ):
+            entry = f"Roe, J., & Lee, B. (2020). {title}{more}."
+            self.assertEqual(title_in(entry), " ".join(re.findall(r"\w+", title)), entry)
+        self.assertEqual(title_in("Roe, J. Boats of the north (Moss, 1996)."), "Boats of the north")
+        self.assertEqual(title_in("A. Roe and B. Lee, [arXiv:2508.00077]."), "")
+
     def test_long_and_odd_texts_take_no_time(self):
         """Nor does a title in capitals with a comma in it, which could be cut into words in a million ways: SaysWhere
         stood still for good."""
