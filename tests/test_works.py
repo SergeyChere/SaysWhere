@@ -502,7 +502,7 @@ class WorksTests(unittest.TestCase):
         """Crossref counts each figure of some journals as a work, so it is asked how many papers there are; and of more than a thousand
         only those come that are most like the reference. A journal has two numbers, and its papers may know but the second."""
         frogs = {**record("On glass frogs that sleep beside the road", "Lindqvist", 2003, volume="17", page="61-70"), "DOI": "10.1000/frogs"}
-        many = [{**record(f"Pond number {n}", "Berg", 2003, volume="17", page=f"{n}"), "DOI": f"10.1000/{n}"} for n in range(1200)]
+        many = [{**record(f"Pond number {n}", "Berg", 2003, "The Journal of Ponds", "J Ponds", "17", f"{n}"), "DOI": f"10.1000/{n}"} for n in range(1200)]
         entry = "Lindqvist M. {}. Journal of Ponds 2003;12:61-70.".format
         with mock.patch("tests.sites.JOURNALS", [{"title": "The Journal of Ponds", "ISSN": ["1000-9999", "1000-0002"], "breakdowns": {"dois-by-issued-year": [[2003, 5000]]}}]):
             for papers, asked in (([*many[:30], frogs], ["0", "0", "1000"]), ([*many, frogs], ["0", "0", "100"])):
@@ -512,6 +512,9 @@ class WorksTests(unittest.TestCase):
                 self.assertEqual([re.search(r"rows=(\d+)", path)[1] for path in self.services.paths() if path.startswith("/crossref/journals/")], asked)
                 journal = self.resolved(entry("Barley under the northern snow and its enemies"))["journal"]
                 self.assertEqual((journal["papers"], "volumes" in journal), (len(papers), len(papers) < 1000))  # a part of them does not say which volumes there are
+            self.services.hits.clear()
+            work = self.resolved("Quist, P., & Roe, A. 2003, Journal of Ponds, 17, 950")  # no title: all that the journal has of the volume, for no search finds a page
+            self.assertEqual((work["there"]["title"], [re.search(r"rows=(\d+)", path)[1] for path in self.services.paths() if path.startswith("/crossref/journals/")]), ("Pond number 950", ["0", "0", "1000"]))
 
     def test_what_stands_in_its_place(self):
         """The papers of the journal and the year come in one answer: what is on the page that a reference gives, or that the journal had
