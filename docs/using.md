@@ -33,7 +33,8 @@ A check is a phrase and one of its sources. A phrase that cites three works is t
 Before you press `3`, press `M`: in English papers of medicine and biology the right sentence is among the first ten places 77
 times of 100, and among the first twenty 85 times. The report says how far you looked, never that the source has no such place.
 
-A row of a table is one phrase, shown with the head of its table. Numbers that stand there without a word are no check.
+A row of a table is one phrase, shown with the head of its table. Numbers that stand there without a word are no check. At the top
+stands how many checks you answered in the last ten minutes of work.
 
 ## Two hints
 
@@ -67,16 +68,6 @@ A translation is for reading. Answer by the words themselves, for a "not" is eas
 - **A phrase that cites nothing** can be clicked as well, and given a source.
 - **"Not looked up"**: the text describes a source that no list has, an interview, say. Nothing of it goes out before you have seen the
   words and say so.
-
-## How fast you are
-
-At the top stands how many checks you answered in the last ten minutes of work. To see what the places are worth, wait until the
-sources are read and press "Measure": twenty checks are picked at random. In every other one the places are shown, in the rest you
-search the source yourself. At the end you see the usual seconds of an answer in both halves, and how many times faster the places
-made you. The aim is at least twice.
-
-A second look at every "not found" and at a few other answers tells how many of them stay the same. If nothing moves in the window for
-more than three minutes, it asks whether that was a break.
 
 ## Next
 

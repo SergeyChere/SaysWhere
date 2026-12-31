@@ -143,6 +143,9 @@ async function ask(path, body, name) {  // JSON from this computer's server; wit
 }
 const same = (one, two) => one.id === two.id && one.phrase === two.phrase;  // a phrase may stand twice in a manuscript, with one source
 const busy = () => Boolean(now.measure && now.measure.next);  // a measurement is under way
+const ofTab = {get: (name) => { try { return sessionStorage.getItem(name); } catch { return ""; } }, set: (name, value) => { try { sessionStorage.setItem(name, value); } catch { /* until the page is loaded anew */ } }};
+const measures = location.hash === "#measure" || ofTab.get("measure") === "yes";  // SaysWhere was started with --measure
+if (measures) ofTab.set("measure", "yes");
 const tried = (work) => async (...more) => { try { return await work(...more); } catch (error) { say(error.message, 9); } };
 const mine = (path) => `documents/${paper.id}${path}`;
 
@@ -477,7 +480,7 @@ function head() {
     pace.answers ? h("span", {class: "pace", title: "Checks answered in the last ten minutes of work; pauses of more than three minutes are left out"},
       `${pace.answers} checked in ${pace.seconds >= 600 ? 10 : Math.max(1, Math.round(pace.seconds / 60))} min`) : "",
     h("div", {class: "rest"}, h("button", {onclick: () => { side = side === "sources" ? "check" : "sources"; draw(); }}, side === "sources" ? "Back to the phrase" : "References"),
-      h("button", {onclick: measure}, !now.measure ? "Measure" : busy() ? "Stop measuring" : "Close the result"),
+      (measures || now.measure) && h("button", {onclick: measure}, !now.measure ? "Measure" : busy() ? "Stop measuring" : "Close the result"),
       h("a", {href: `/api/${mine("/report")}`, target: "_blank", rel: "noopener"}, h("button", {tabindex: "-1"}, "Report")), h("button", {onclick: quit, title: "Stop SaysWhere; your work is kept"}, "Quit")));
 }
 function texts() {  // what was looked for and what was found are two things

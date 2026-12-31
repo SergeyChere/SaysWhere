@@ -180,6 +180,17 @@ def ties_a_citation(person: Person) -> None:
     person.sees("references")
 
 
+def is_asked_to_measure(person: Person, base: str) -> None:
+    """The button is there for those who start SaysWhere with --measure, which opens this address."""
+    button = person.page.locator("header button", has_text="Measure")
+    assert button.count() == 0
+    person.page.goto("about:blank")
+    person.page.goto(f"{base}#measure")
+    person.click("text=manuscript.pdf")
+    person.wait("now && now.read === now.of && document.querySelector('.page img')")
+    assert button.count() == 1
+
+
 def measures(person: Person) -> None:
     """Twenty checks, ten of them without SaysWhere, and nothing leads away from them."""
     person.click("text=Measure")

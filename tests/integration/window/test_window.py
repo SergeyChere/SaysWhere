@@ -123,6 +123,10 @@ class WindowTests(WindowCase):
                 self.assertRegex(address, rf"^SaysWhere is at http://127\.0\.0\.1:{port}/\?key=[\w-]{{43}}$")
                 again = subprocess.run(start, stdout=subprocess.PIPE, text=True, timeout=30, cwd=ROOT)
                 self.assertEqual((again.returncode, again.stdout.strip()), (0, address + " (open already)"))
+                measuring = subprocess.run(
+                    [*start, "--measure"], stdout=subprocess.PIPE, text=True, timeout=30, cwd=ROOT
+                )
+                self.assertEqual(measuring.stdout.strip(), address + "#measure (open already)")
                 self.assertEqual((home.folder() / "window.json").stat().st_mode & 0o77 if os.name != "nt" else 0, 0)
                 key = address.split("?key=")[1]
                 quit_ = urllib.request.Request(

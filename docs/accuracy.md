@@ -82,6 +82,15 @@ square brackets, and 99 of 100 with raised ones. The rest is shown as not resolv
 
 A manuscript that LaTeX sets in 44 layouts, and a table in 20, are read without a fault.
 
+## How much faster one is with it
+
+There is no such number yet, for it takes reviewers with manuscripts of their own. Whoever wants to know it starts SaysWhere with `python -m sayswhere --measure`. Then a button "Measure" stands at the top: it picks twenty checks at random; in every
+other one the places are shown, in the rest one searches the source oneself. At the end stand the usual seconds of an answer in both
+halves (the geometric mean), and how many times faster the places made one. The aim is at least twice.
+
+A second look at every "not found" and at a few other answers tells how many of them stay the same. If nothing moves in the window for
+more than three minutes, it asks whether that was a break. The numbers stay on the computer.
+
 ## Measuring it again
 
     python -m sayswhere corpus                  # places: downloads 8 MB once, then takes seconds

@@ -48,7 +48,8 @@ def launched(play: Playwright, folder: Path, firefox: bool) -> BrowserContext:
 
 
 def walk(person: Person, server: Server, services: Services, news: str, firefox: bool) -> None:
-    start.locked(person, server, f"http://127.0.0.1:{server.server_address[1]}/")
+    base = f"http://127.0.0.1:{server.server_address[1]}/"
+    start.locked(person, server, base)
     start.open_to_its_own_person(person, server)
     start.keeps_the_key(person)
     start.reads_a_manuscript(person, server)
@@ -63,6 +64,7 @@ def walk(person: Person, server: Server, services: Services, news: str, firefox:
     review.gives_files(person, shows_pdf=not firefox)
     review.names_a_source(person, news)
     review.ties_a_citation(person)
+    review.is_asked_to_measure(person, base)
     review.measures(person)
     review.looks_once_more(person)
     review.reads_the_report(person)
