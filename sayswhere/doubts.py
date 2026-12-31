@@ -171,7 +171,7 @@ def slips(item: dict, entry: str) -> list[str]:
     if twin(item) and not heavy(twin(item)) or renamed(item, entry) or signed_by_others(item, entry) and is_gathered(item):
         return [near(item)]
     if strangers(told) and not heavy(told):
-        out.append(f"{listed(strangers(told))} is none of its authors, who are {signed(item.get('people') or [])}")
+        out.append(f"{listed(strangers(told))} {'are' if len(strangers(told)) > 1 else 'is'} none of its authors, who are {signed(item.get('people') or [])}")
     if told.get("spelt"):
         out.append(f"{listed(told['spelt'])} are spelt otherwise there")
     for theirs, ours in told.get("title", ())[:2]:

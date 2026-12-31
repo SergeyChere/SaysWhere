@@ -38,6 +38,11 @@ class CompareTests(unittest.TestCase):
             self.assertFalse(differs(self.told(people, work=work)), people)
         self.assertEqual(self.told("O. Van Der Quist, Juan De Brandt, Di Lindqvist, and Otto Wu.", work=work)["names"], ["O. Van Der Quist", "Juan De Brandt", "Otto Wu"])
 
+    def test_how_many_others_are_too_many(self):
+        """One of two, two of three, and two of sixteen; one of three and two of seventeen are a small remark."""
+        for others, of, much in ((1, 2, True), (1, 3, False), (2, 3, True), (2, 16, True), (2, 17, False), (3, 17, True), (1, 1, True)):
+            self.assertEqual(heavy({"others": ["Zhou W"] * others, "of": of}), much, (others, of))
+
     def test_a_particle_that_is_glued(self):
         """"DelQuist" is "Del Quist", if the first name agrees."""
         work = {**BOATS, "people": ["Del Quist, Gianluigi", "Berg, Roberto"]}

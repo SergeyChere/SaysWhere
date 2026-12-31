@@ -387,11 +387,12 @@ def in_one_alphabet(named: list[Person], people: list[Person]) -> bool:
 
 
 def heavy(told: dict) -> bool:
-    """Whether so much differs that a slip of the pen is no longer likely: two people who are none of the authors, or a third of those named.
+    """Whether so much differs that a slip of the pen is no longer likely: more than a third of the people named are none of the authors, or
+    two of up to sixteen, for what a conference prints may have an author more, or less, than the preprint had.
     One of several who has the family name of an author, and another initial, is half a one: "A. Roe" may be called Fred."""
     short = lambda name: told["of"] > 1 and sum(len(word) > 1 for word in WORD.findall(name)) < 2  # noqa: E731
     others = len(told.get("others", ())) + sum(0.5 if short(name) else 1 for name in told.get("names", ()))
-    return others >= 2 or others >= 1 and 3 * others >= told["of"]
+    return others >= 2 and 8 * others >= told["of"] or others >= 1 and 3 * others > told["of"]
 
 
 def same_hands(told: dict) -> bool:
