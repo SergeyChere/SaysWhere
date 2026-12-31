@@ -22,7 +22,7 @@ from typing import TypedDict
 from . import files, home, manuscript
 from .catalogues import Works
 from .references import doubted, identifiers, offered, unanswered, unfound
-from .sources import CUT, PLACES, Reader, from_file, is_it, places, places_of_all
+from .sources import CUT, PLACES, Reader, from_file, is_it, page_of, places, places_of_all
 from .text import GAP, short
 
 AT_ONCE = 8  # references; each service is asked at its own pace all the same
@@ -180,9 +180,8 @@ class Source:
         return [self._place(one) for one in places(phrase, self._read["sentences"], count)]
 
     def _place(self, sentence: dict) -> Place:
-        page, printed = sentence.get("page"), self._read["numbers"]
-        number = printed[page] if page is not None and page < len(printed) else ""
-        return {"text": sentence["text"], "page": None if page is None else page + 1, "printed": number or ""}
+        page, printed = page_of(self._read, sentence)
+        return {"text": sentence["text"], "page": None if page is None else page + 1, "printed": printed}
 
 
 def settings() -> dict[str, str]:

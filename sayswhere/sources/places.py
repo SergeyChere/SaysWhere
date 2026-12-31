@@ -83,6 +83,14 @@ def find(said: str, sentences: list[dict], count: int = MOST) -> list[dict]:
     return out[:count]
 
 
+def page_of(item: dict, sentence: dict) -> tuple[int | None, str]:
+    """The page of the file on which a sentence of a source stands, from 0, and the number that is printed there. An
+    EPUB has no pages, but it may say where those of the printed book begin."""
+    page, numbers = sentence.get("page"), item.get("numbers") or []
+    printed = numbers[page] if page is not None and page < len(numbers) else ""
+    return None if item.get("kind") == "epub" else page, printed or ""
+
+
 def pages_named(numbers: list[str], said: str) -> set[int]:
     """The pages, from 0, whose printed numbers are those that the author names, "45" or "45-47"; none if the source has
     no such pages."""

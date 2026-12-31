@@ -86,6 +86,7 @@ From the top down; each package uses only those below it.
       reading              what a file has said, with its places, links and notes
       pdf                  from characters to lines, columns, tables, paragraphs and entries
       word, web, xml       DOCX, HTML, and the papers of PubMed Central
+      book                 EPUB, with the pages of the printed book
       plain                text files
       powers, listing      raised numbers; how a list of references looks
       ending               where such a list ends, and the text goes on

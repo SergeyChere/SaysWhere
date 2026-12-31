@@ -58,6 +58,8 @@ def from_file(name: str, data: bytes) -> dict:
     """A source that the person gave as a file: its sentences, each of a PDF with its page, and the numbers printed on
     the pages. A page that the person saved is read as one of the web is."""
     given = {"where": "a file you gave", "file": name}
+    if files.is_book(data):
+        return {**_from_book(name, data), **given}
     if is_html(name, data):
         return {**_from_page(name, data), **given}
     reading = files.read(name, data)
@@ -80,6 +82,15 @@ def _from_page(name: str, data: bytes) -> dict:
         raise files.DocumentError(f"{name}: no text in it")
     read = as_text({"outcome": "read", "text": text, "url": ""}, "full text")
     return {**{key: one for key, one in read.items() if key != "url"}, "kind": "html", "numbers": []}
+
+
+def _from_book(name: str, data: bytes) -> dict:
+    """An EPUB, a page of the web for each chapter; many a one says where the pages of the printed book begin."""
+    book = files.read_book(data)
+    if not book.text.strip():
+        raise files.DocumentError(f"{name}: no text in it")
+    read = {"outcome": "read", "cut": CUT, "part": "full text", "kind": "epub", "numbers": book.numbers}
+    return {**read, "sentences": cut(book.text, book.pages), "sha256": digest(book.text)}
 
 
 def _with_gaps(reading: files.Reading) -> tuple[str, list[int]]:

@@ -9,7 +9,7 @@ import { ask } from "./server.js";
 import { draw, mine, state, waiting } from "./state.js";
 import { go } from "./walking.js";
 
-const KINDS = ".pdf,.docx,.txt,.md,.html,.htm";
+const KINDS = ".pdf,.docx,.epub,.txt,.md,.html,.htm";
 
 /** The source has been named: its check opens; or several entries fit, and the person picks one. */
 async function told({ choose, source }) {

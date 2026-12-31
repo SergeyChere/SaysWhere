@@ -56,7 +56,7 @@ export function another() {
     under,
     note(
       button(askForFile, at.source ? "Give the source as a file" : "Give it as a file"),
-      " or drop a PDF, a Word file or text here",
+      " or drop a PDF, an EPUB, a Word file or text here",
       at.source ? ", a whole book as well: all phrases that cite it will use it. " : ". ",
       isChosen && button(forget, view.given ? "Take the file back" : "Forget my choice"),
     ),

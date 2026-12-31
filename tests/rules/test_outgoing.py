@@ -40,6 +40,7 @@ SHOWN = {  # links that the person may press, and names of XML
     "scholar.google.com",
     "schemas.openxmlformats.org",
     "www.google.com",
+    "www.idpf.org",
     "www.w3.org",
 }
 

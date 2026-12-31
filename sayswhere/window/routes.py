@@ -15,7 +15,12 @@ from ..sources import PLACES
 if TYPE_CHECKING:
     from .server import Server
 
-KINDS = {"pdf": "application/pdf", "text": "text/plain; charset=utf-8", "html": "text/html"}
+KINDS = {
+    "pdf": "application/pdf",
+    "text": "text/plain; charset=utf-8",
+    "html": "text/html",
+    "epub": "application/epub+zip",
+}
 # the report, and a page that the person saved: no program runs there, and nothing is loaded
 QUIET = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 REPORT = ("Content-Security-Policy", QUIET)

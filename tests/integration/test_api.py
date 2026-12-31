@@ -11,7 +11,7 @@ from unittest import mock
 
 from sayswhere import api
 from tests.support.cases import WorksCase
-from tests.support.files import make_pdf
+from tests.support.files import epub, make_pdf
 from tests.support.manuscripts import BOATS
 
 GOOD = "Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good"
@@ -108,6 +108,16 @@ class ApiTests(WorksCase):
         ]
         source = api.Source("boats.pdf", make_pdf([page]))
         self.assertEqual((source.numbers, source.begins[:28]), ({"arxiv": "2601.01234"}, title))
+
+    def test_a_book_as_an_epub(self):
+        """Its pages are those of the printed book, and it says itself what it is."""
+        chapters = ['<p id="p45">The ducks sleep in winter.</p><p>Boats of glass sink in the first night.</p>']
+        pages = '<nav epub:type="page-list"><a href="text/1%20one.xhtml#p45">45</a></nav>'
+        about = "<dc:title>Boats</dc:title><dc:identifier>doi:10.1000/boats</dc:identifier>"
+        source = api.Source("boats.epub", epub(chapters, pages, about))
+        first = source.places("Glass boats sink at night", 1)
+        self.assertEqual(first, [{"text": "Boats of glass sink in the first night.", "page": None, "printed": "45"}])
+        self.assertEqual(source.numbers, {"doi": "10.1000/boats"})
 
     def test_what_the_person_has_set(self):
         nothing = {"SAYSWHERE_OPENALEX_KEY": ""}

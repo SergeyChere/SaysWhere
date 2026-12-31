@@ -2,6 +2,7 @@
 # Copyright (C) 2026 The Minga contributors
 """Files as text."""
 
+from .book import is_book, read_book
 from .ending import End, belongs, is_its_address, is_parted
 from .listing import AUTHOR, BARE, DRAWN, ENTRY, HEADING, LABELLED, SAME, bare, has_names
 from .opening import front, read
@@ -32,6 +33,7 @@ __all__ = [
     "decoded",
     "front",
     "has_names",
+    "is_book",
     "is_html",
     "is_its_address",
     "is_outside",
@@ -43,6 +45,7 @@ __all__ = [
     "picture",
     "raised",
     "read",
+    "read_book",
     "small_words",
     "speaks",
     "stands_alone",

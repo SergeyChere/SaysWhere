@@ -72,7 +72,8 @@ your answers in it and the files that you gave. Until then all of it is kept, so
 ## Where SaysWhere is stuck
 
 - **A pale phrase** has a source that could not be opened. Open the paper yourself, or give its file, and the places are looked for in
-  it. A book will do as well: drop its PDF once, and every phrase that cites it has it. One of 800 pages is read in half a minute.
+  it. A book will do as well, a PDF or an EPUB: drop it once, and every phrase that cites it has it. One of 800 pages is read in half
+  a minute. Many an EPUB says where the pages of the printed book begin, and then the places have those numbers.
 - **A dotted frame** is a citation that fits no entry of the list, or several. The number at the top says how many there are. Click
   one and say which source it is: a number or a name from the list, a DOI, an address, a title, or a file. What you say holds for
   every citation that is written the same way.
