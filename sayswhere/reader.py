@@ -29,7 +29,7 @@ from .sentences import GAP, QUOTED, REF, TOKEN, in_parts, key_of, keys, marks, n
 from .works import Works, sent, words
 
 PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
-LIKELY = {10: 63, 20: 77, "wrong": 55}  # of 100 phrases, so many have the right sentence among the first ten and the first twenty; and of those that have the source wrong, among the first ten (corpus.py)
+LIKELY = {10: 77, 20: 85, "wrong": 63}  # of 100 phrases, so many have the right sentence among the first ten and the first twenty; and of those that have the source wrong, among the first ten (corpus.py)
 CUT = 9  # the way a source is looked for and cut into sentences: what an older SaysWhere has kept of it, a text or none, is asked for anew
 AT_ONCE = 64  # sources in work at once; most of them wait for their turn at a service or a site
 WORDS = (5, 8)  # the words by which the browser finds a place on a page
@@ -76,12 +76,12 @@ def entries(reading: documents.Reading) -> set[int]:
     return out
 
 
-def places(phrase: str, sentences: list[dict], count: int = PLACES, on: set[int] | frozenset = frozenset()) -> list[dict]:
+def places(phrase: str, sentences: list[dict], count: int = PLACES, on: set[int] | frozenset = frozenset(), common: dict[str, float] | None = None) -> list[dict]:
     """The sentences of a source closest to a phrase, the closest first, those on the pages `on`, which the author names,
     before the others: "n" the number of the sentence, "text" as it is read, "words" where its words are the phrase's,
-    "page" from 0, and "named" on the author's page."""
+    "page" from 0, and "named" on the author's page. `common`: which share of the other sources has each word (`sentences.scores`)."""
     want, sets = keys(phrase), [keys(one["text"]) for one in sentences]
-    score = [found and found * (not drawn(one["text"])) for found, one in zip(nearness(want, sets), sentences)]
+    score = [found and found * (not drawn(one["text"])) for found, one in zip(nearness(want, sets, common), sentences)]
     named = lambda i: sentences[i].get("page", -1) in on  # noqa: E731
     few = len(sentences) <= 2 * count  # of an abstract every sentence is worth a look
     order = [i for i in sorted(range(len(sentences)), key=lambda i: (not named(i), -score[i], i)) if score[i] > 0 or few]

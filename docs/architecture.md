@@ -143,8 +143,11 @@ all of them are asked for anew.
 The places are found by words alone. The phrase, without its citations, and each sentence of the source become sets of words, the
 commonest ones left out: an English word stands there without its ending, a Russian or a Ukrainian one with its first four letters.
 For each word that it shares with the phrase a sentence gets ln((N + 1) / n), where N is the number of sentences in the source and
-n the number of those that have the word: a rare word tells more than one that stands everywhere. Sentences on the page that the
-author names come first. `python -m sayswhere corpus` measures how often the right sentence is among the first.
+n the number of those that have the word: a rare word tells more than one that stands everywhere. It counts less if the other sources
+of the manuscript have it as well (`sentences.scores`), for "result" says nothing of a paper, even where it stands only once. The
+first sentences of a source count up to three times as much as the others, since what is cited of a paper mostly stands in its title
+and its abstract (`sentences.nearness`). Sentences on the page that the author names come first. `python -m sayswhere corpus` measures
+how often the right sentence is among the first.
 
 A place opens in a tab of its own, at its words, which stand at the end of its address (`#:~:text=`). PubMed Central loses them where
 it checks the browser first, so a paper that was read there opens at its publisher's if the page there keeps them (`KEEPS` in

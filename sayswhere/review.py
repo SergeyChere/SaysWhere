@@ -39,7 +39,7 @@ from .doubts import CARE, clue, mixed_up, near, offered, slips, unanswered, unfo
 from .entries import title_in
 from .fetch import Web
 from .reader import AGAIN, CUT, LIKELY, MOST, PLACES, TOMORROW, Reader, find, from_file, is_it, jump, pages_named, places
-from .sentences import GAP, keys, language, plainly, scores, short
+from .sentences import GAP, keys, language, plainly, scores, shares, short
 from .works import Works, identifiers, link_of, words
 
 CONFIRMS, DENIES, NOWHERE = ANSWERS = ("confirms", "does not confirm", "place not found")
@@ -421,7 +421,7 @@ class Document:
             on = pages_named(item.get("numbers") or [], page)
             out.update(page=page, on=bool(on), size=len(item["sentences"]), said=said, likely=LIKELY)
             count = max(1, min(count, MOST))
-            found = find(said, item["sentences"]) if said else places(claim, item["sentences"], count + 1, on)
+            found = find(said, item["sentences"]) if said else places(claim, item["sentences"], count + 1, on, self.common(i, key))
             out["more"] = not said and len(found) > count < MOST  # whether further ones may be asked for
             out["places"] = [self._place(item, place, keys(said or claim), link if key in self.given else "") for place in (found if said else found[:count])]
             out["apart"] = self.apart(i, key)
@@ -433,8 +433,16 @@ class Document:
         """Whether a source may be about something else than a phrase that cites it: how many of the other sources read share
         more words with the phrase, and of how many; [] if it need not be. The phrase's other sources are left out, and so is
         every source in another language than the manuscript's, which shares no words with it whatever it says."""
+        return far(keys(self.claims[i]), self._read(i, key), key)
+
+    def common(self, i: int, key: str) -> dict[str, float]:
+        """Which share of the other sources that were read whole has each word of a phrase."""
+        return shares(keys(self.claims[i]), [whole for one, (_, whole) in self._read(i, key).items() if whole and one != key])
+
+    def _read(self, i: int, key: str) -> dict[str, tuple]:
+        """The words of a source and of all others that have been read, but for those that the phrase cites as well."""
         beside = {one["source"] for one in self.checks(i)}
-        return far(keys(self.claims[i]), {one: words for one in dict.fromkeys([key, *self.entries]) if (one == key or one not in beside) and (words := self._words(one))}, key)
+        return {one: words for one in dict.fromkeys([key, *self.entries]) if (one == key or one not in beside) and (words := self._words(one))}
 
     def _words(self, key: str) -> tuple:
         """The words of a source: of its beginning, which names its subject, and of the whole, if it was read whole; none of

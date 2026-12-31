@@ -25,7 +25,7 @@ import urllib.request
 from pathlib import Path
 
 from .review import BEGINNING, far
-from .sentences import keys, nearness
+from .sentences import keys, nearness, shares
 
 FROM = "https://raw.githubusercontent.com/ScienceNLP-Lab/Citation-Integrity/e9823957bb263db9ae402351b76d88ff1a723712/Data/multivers-format/"
 FILES = {"corpus.jsonl": "59f2309e1124c9d2ef8240d9c725e1a9377ced43ae34a13f222c7c42d40d8167",
@@ -36,8 +36,8 @@ OTHERS = 30  # sources beside the cited one, when the hint is measured
 MARK = re.compile(r"<\|(?:multi_|other_)?cit\|>")  # where a reference stood in the citing sentence
 EMPTY = re.compile(r"\s*[\[(][\s,;\u2013-]*[\])]")  # the brackets that a mark leaves behind
 ALL, RIGHT, WRONG, OPPOSITE = "all", "that are true to the paper", "with an error", "that say the opposite of the paper"
-WAS = {ALL: {1: 24.3, 3: 41.6, 5: 49.9, 10: 63.2, 20: 77.1},  # percent, on 29 December 2026; in Minga it was 24.1, 39.1, 47.9, 61.2, 75.6
-       RIGHT: {10: 65.8}, WRONG: {10: 55.0}, OPPOSITE: {10: 43.5}}
+WAS = {ALL: {1: 33.3, 3: 55.8, 5: 65.1, 10: 76.9, 20: 85.2},  # percent, on 30 December 2026; before the beginning of a paper counted more it was 24.3, 41.6, 49.9, 63.2, 77.1
+       RIGHT: {10: 81.2}, WRONG: {10: 62.8}, OPPOSITE: {10: 57.6}}
 HINT = 0.1, 13.1  # percent of the right sources and of the wrong ones at which it stands, on the same day
 
 
@@ -86,26 +86,29 @@ def hinted(folder: Path) -> tuple[float, float]:
 
 
 def measure(folder: Path) -> dict[str, tuple[int, dict[int, float]]]:
-    """Of each kind of citations, how many there are, and the percent with a marked sentence among the first so many places."""
+    """Of each kind of citations, how many there are, and the percent with a marked sentence among the first so many places. As in a
+    manuscript there are other sources beside the cited one, drawn by lot, the same at every measurement."""
     papers = {int(row["doc_id"]): [str(s).strip() for s in row["abstract"]] for row in rows(folder / "corpus.jsonl")}
+    claims = [(tuple(d for d in row.get("cited_doc_ids") or [] if d in papers), row) for part in ("train", "dev", "test") for row in rows(folder / f"claims-{part}.jsonl")]
     cut: dict[tuple, tuple] = {}
+    for cited in dict.fromkeys(cited for cited, _ in claims):
+        where = [(d, n) for d in cited for n, s in enumerate(papers[d]) if 12 <= len(s) <= 1500]
+        cut[cited] = where, [keys(papers[d][n]) for d, n in where]
+    said, lot = {cited: set().union(*sets) for cited, (_, sets) in cut.items()}, random.Random(0)
+    others = {cited: [said[one] for one in lot.sample([one for one in cut if one != cited], min(OTHERS, len(cut) - 1))] for cited in cut}
     found, whole = {kind: dict.fromkeys(WAS[ALL], 0) for kind in WAS}, dict.fromkeys(WAS, 0)
-    for part in ("train", "dev", "test"):
-        for row in rows(folder / f"claims-{part}.jsonl"):
-            cited = tuple(d for d in row.get("cited_doc_ids") or [] if d in papers)
-            marked = {(int(doc), int(n)) for doc, sets in (row.get("evidence") or {}).items() for one in sets for n in one.get("sentences", [])}
-            if cited not in cut:
-                where = [(d, n) for d in cited for n, s in enumerate(papers[d]) if 12 <= len(s) <= 1500]
-                cut[cited] = where, [keys(papers[d][n]) for d, n in where]
-            where, sets = cut[cited]
-            if not marked & set(where):
-                continue
-            score = nearness(keys(claim_of(row)), sets)
-            order = [where[i] for i in sorted(range(len(score)), key=lambda i: (-score[i], i))[:max(WAS[ALL])] if score[i] > 0]
-            for kind in kinds(row["evidence"]):
-                whole[kind] += 1
-                for k in found[kind]:
-                    found[kind][k] += bool(marked & set(order[:k]))
+    for cited, row in claims:
+        marked = {(int(doc), int(n)) for doc, sets in (row.get("evidence") or {}).items() for one in sets for n in one.get("sentences", [])}
+        where, sets = cut[cited]
+        if not marked & set(where):
+            continue
+        want = keys(claim_of(row))
+        score = nearness(want, sets, shares(want, others[cited]))
+        order = [where[i] for i in sorted(range(len(score)), key=lambda i: (-score[i], i))[:max(WAS[ALL])] if score[i] > 0]
+        for kind in kinds(row["evidence"]):
+            whole[kind] += 1
+            for k in found[kind]:
+                found[kind][k] += bool(marked & set(order[:k]))
     return {kind: (whole[kind], {k: round(100 * n / max(whole[kind], 1), 1) for k, n in found[kind].items()}) for kind in WAS}
 
 
@@ -113,11 +116,11 @@ def main(folder: Path) -> int:
     now, fell = measure(fetched(folder)), False
     print("a sentence that people marked is among the first places:")
     for kind, was in WAS.items():
-        count, shares = now[kind]
+        count, among = now[kind]
         for k, before in was.items():
-            down = shares[k] < before - (1 if count > 500 else 5)  # of few citations one or two make a point
+            down = among[k] < before - (1 if count > 500 else 5)  # of few citations one or two make a point
             fell = fell or down
-            print(f"  {k:>2}: {shares[k]:.1f}%  (it was {before:.1f}%)" + ("" if kind == ALL else f"  of the {count} citations {kind}") + ("  FELL" if down else ""))
+            print(f"  {k:>2}: {among[k]:.1f}%  (it was {before:.1f}%)" + ("" if kind == ALL else f"  of the {count} citations {kind}") + ("  FELL" if down else ""))
     right, wrong = hinted(folder)
     worse = right > HINT[0] + 1 or wrong < HINT[1] - 1
     print('the hint "may be about something else" stands')

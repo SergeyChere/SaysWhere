@@ -71,6 +71,13 @@ class PlaceTests(unittest.TestCase):
         self.assertEqual(found(town[0], little, *town[1:], late), [late, little])
         self.assertEqual(found(*town, early, late), [late, early])
 
+    def test_a_word_that_all_sources_have(self):
+        """"Result" and "particularly" may stand but once in a source, and say nothing of it all the same: every paper has them."""
+        town = [f"Town number {n} keeps a book of its bridges." for n in range(2, 30)]
+        empty, meant = "The result was particularly clear.", "Boats of paper leak."
+        found = lambda **more: places("As a result boats leak particularly", cut("\n".join([*town, empty, meant])), 1, **more)[0]["text"]  # noqa: E731
+        self.assertEqual((found(), found(common={"result": 1.0, "particu": 0.9, "boat": 0.1})), (empty, meant))
+
     def test_a_board_drawn_with_letters(self):
         """The text of a PDF holds the squares of a chess board as letters: its rows are numbered, and it is no place. The person
         finds it by its words all the same."""
