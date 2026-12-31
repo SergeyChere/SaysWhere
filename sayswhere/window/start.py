@@ -7,11 +7,11 @@ from __future__ import annotations
 import os
 import sys
 import threading
-import webbrowser
 
 from .. import home
 from ..review import Home
 from .server import Server, make_server
+from .showing import show
 
 PORT = 8425
 PORTS = 20  # that are tried, one after another
@@ -34,7 +34,7 @@ def main(port: int, browser: bool, measure: bool = False) -> int:
     behind = "#measure" if measure else ""
     print(f"SaysWhere is at {address}{key}{behind} ({how})", flush=True)
     if browser and _has_screen():
-        threading.Timer(ANSWERS, webbrowser.open, [address + ticket + behind]).start()
+        threading.Timer(ANSWERS, show, [address + ticket + behind]).start()
     if server:
         _serve(server)
         note.unlink(missing_ok=True)

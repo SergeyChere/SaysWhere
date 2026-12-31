@@ -36,7 +36,8 @@ From the top down; each package uses only those below it.
       page                 all that the reviewer sees; its parts stand below
       routes               what the page may ask: a table for each kind of request
       handler, guard       a request and its answer; who may ask
-      server, start        the server at 127.0.0.1, and how the window opens
+      server, start        the server at 127.0.0.1, and how it begins
+      showing              in what the person sees the window: one of its own, or a tab
       callers              whose program is calling
     commands             what the terminal can do beside the window
       corpus, services     how often the right place is found; whether the services answer

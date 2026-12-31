@@ -25,10 +25,10 @@ Tests keep it so: [what stays and what leaves](docs/privacy.md).
 
 ## Start
 
-Take the file for your system from the [releases](https://github.com/SergeyChere/sayswhere/releases) and open it: the window
-appears in your browser, and nothing else is needed. The files are not signed yet, so your system will ask first. Windows: "More
-info", then "Run anyway". macOS: "Open Anyway" in System Settings, Privacy & Security. The file for Linux is an archive with one
-program, and nothing is asked there:
+Take the file for your system from the [releases](https://github.com/SergeyChere/sayswhere/releases) and open it. The window appears,
+and nothing else is needed: on Windows it is one of its own if you use Chrome or Edge, otherwise a tab of your browser. The files are
+not signed yet, so your system will ask first. Windows: "More info", then "Run anyway". macOS: "Open Anyway" in System Settings,
+Privacy & Security. The file for Linux is an archive with one program, and nothing is asked there:
 
     tar xzf SaysWhere-*-linux-x64.tar.gz
     sayswhere/sayswhere
