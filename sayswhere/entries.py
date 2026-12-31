@@ -20,7 +20,8 @@ from .sentences import LITTLE, MONTH, plainly
 WORD = re.compile(r"\w+(?:['\u2019\u02bc]\w+)*")
 GREEK = re.compile(r"(?<![\u0370-\u03ff])[\u03b1-\u03c9](?![\u0370-\u03ff])")
 ET_AL = re.compile(r"(?:\band\s+|&\s*)?\b(?:et\.?\s+al(?:ii|ia)?\b\.?|others\b|u\.\s?a\.|\u0438\s+\u0434\u0440(?:\u0443\u0433\u0438\u0435)?\b\.?|\u0442\u0430\s+\u0456\u043d\b\.?)|\u2026|\.\.\.", re.I)
-ASIDE = re.compile(r"\((?:[^()]*\b(?:1[5-9]|20)\d\d[^()]*|eds?\.?|editors?|hrsg\.?|\u0440\u0435\u0434\.?)\)|\b(?:1[5-9]|20)\d\d[a-z]?\b|\beds?\.|\beditors?\b|\bedited by\b|^\s*(?:\[[^\]]{1,20}\]|\(?\d{1,3}[.)])|[*\u2020\u2021\u00a7]", re.I)
+UNDATED = r"forthcoming|in press|to appear|submitted|accepted|n\.\s?d\."  # what stands in the place of a year
+ASIDE = re.compile(rf"\((?:[^()]*\b(?:1[5-9]|20)\d\d[^()]*|{UNDATED}|eds?\.?|editors?|hrsg\.?|\u0440\u0435\u0434\.?)\)|\b(?:1[5-9]|20)\d\d[a-z]?\b|\beds?\.|\beditors?\b|\bedited by\b|^\s*(?:\[[^\]]{{1,20}}\]|\(?\d{{1,3}}[.)])|[*\u2020\u2021\u00a7]", re.I)
 JOINS = re.compile(r"\s*(?:;|&|\b(?:and|AND|And|und|et|y|e|\u0438|\u0442\u0430)\b(?!\.))\s*")  # between two people; "Y." is an initial
 GLUED = re.compile(r"(?<=\.)(?=(?:and|und)[A-Z])|(?<=[a-z])(?=and[A-Z]\.)|(?<=[.a-z]and)(?=[A-Z])|(?<=\.und)(?=[A-Z])")  # "Roe S.andLee K.", out of a PDF
 SPOILT = re.compile("[\u00c2-\u00f4][\u0080-\u00bf\u0152\u0153\u0160\u0161\u0178\u017d\u017e\u0192\u02c6\u02dc\u2013\u2014\u2018-\u201e\u2020-\u2022\u2026\u2030\u2039\u203a\u20ac\u2122]+")  # the bytes of UTF-8 as Windows shows them
@@ -61,9 +62,9 @@ UNCUT = re.compile(r"(?:[aeiouy]|ing|ion|ment|al|(?<!h)er|or|en|ct|(?<!phy)s)$")
 STOPPED = re.compile(rf"\s*(?:[.:]|\(?{YEAR}\b|\((?:eds?|editors?|hrsg|dir|red)\b)", re.I)
 ABBREVIATED = "J|Ann|Proc|Trans|Rev|Lett|Nat|Sci|Phys|Chem|Biol|Med|Comput|Int|Am|Acad|Soc|Stat|Math|Bull|Arch|Appl|Eng|Environ|Clin|Comm|Commun|Invent|Adv|Eur"  # words of the names of journals
 JUNIOR = re.compile(r",?\s+(?:Jr|Sr|II|III)\b\.?")
-NEXT = re.compile(r"\s*(?:[,;]\s*(?:(?:and|und|et|y|e|\u0438)\s+(?!al\b)|&\s*)?|\s(?:and|und|et|y|e|\u0438)\s+(?!al\b)|&\s*)")
+NEXT = re.compile(r"(?:\.(?=\s+and\s))?\s*(?:[,;]\s*(?:(?:and|und|et|y|e|\u0438)\s+(?!al\b)|&\s*)?|\s(?:and|und|et|y|e|\u0438)\s+(?!al\b)|&\s*)")
 OTHERS = re.compile(r"\s*[,;]?\s*(?:(?:and|&)\s+)?(?:et\.?\s+al(?:ii|ia)?\b\.?|others\b\.?|co-?workers\b|\u0438\s+\u0434\u0440\.|\u0442\u0430\s+\u0456\u043d\.)", re.I)
-BEHIND = re.compile(rf"(?:\s*,?\s*\(?\b(?:eds?|editors?|hrsg|dir|red|\u0440\u0435\u0434)\b\.?\)?)?(?:\s*[,.]?\s*\(?\s*\b{YEAR}(?:,?\s*{MONTH}\b\.?(?:\s*\d{{1,2}})?)?\s*\)?\s*[.,:;]?\s*|\s*[.,:;]\s*|\s+)", re.I)  # what stands between the people and the title: a stop, a year
+BEHIND = re.compile(rf"(?:\s*,?\s*\(?\b(?:eds?|editors?|hrsg|dir|red|\u0440\u0435\u0434)\b\.?\)?)?(?:\s*[,.]?\s*\(?\s*\b{YEAR}(?:,?\s*{MONTH}\b\.?(?:\s*\d{{1,2}})?)?\s*\)?\s*[.,:;]?\s*|\s*[,.]?\s*\((?:{UNDATED})\)\s*[.,:;]?\s*|\s*[.,:;]\s*|\s+)", re.I)  # what stands between the people and the title: a stop, a year
 # "J. Appl. Phys. 5, 12", "Nature, vol. 5", "Blood 1997 90: 14": a journal, and its volume; not the year alone, which any title may have behind it, nor "Llama 2: Open"
 _SAID = r"(?:[A-Z\u0410-\u042f](?:[\w.&'\u2019/-]*|:(?=\s))|of|and|the|for|in|on|de|des|der|die|du|la|et|und|f\u00fcr|di|journal|letters|&)"
 JOURNAL = re.compile(rf"{_SAID}(?:\s+{_SAID}){{0,11}},?\s*(?:\(?(?:[Vv]ol(?:ume|s)?|[Bb]d|[Tt]|\u0422)\b\.?\s*(?!{YEAR}\b)\d|(?!{YEAR}\b)[A-Z]?\d+[A-Z]?\s*(?:\(\s*\w|\s\d+\s?[-\u2013]\s?\d|[,:;]\s*(?:[a-z]{{1,8}}\b\.?\s*){{0,3}}[A-Za-z]?\d)|{YEAR}\s*[;,:(]?\s*(?:[Vv]ol\.?\s*)?\d+\s*(?:[(,:;.]|$)|{YEAR}\s*;\s*(?:\(\d+\)\s*:\s*)?[A-Z]{{0,3}}\d|\(\s*{YEAR}\s*\)\s*,?\s*(?:pp?\.\s*)?\d)")

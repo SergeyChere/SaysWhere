@@ -51,6 +51,13 @@ class EntriesTests(unittest.TestCase):
             self.assertEqual(title_in(entry), "", entry)
             self.assertFalse(is_paper(entry), entry)
 
+    def test_a_stop_and_a_word_in_the_wrong_place(self):
+        """A stop before the "and" of the last of the people, and "(forthcoming)" where others have the year."""
+        for entry, title, people in (("M. Lindqvist, Y. Brandt, P. Quist. and O. Berg, Ponds. 12 (2020)", "", ["M. Lindqvist", "Y. Brandt", "P. Quist", "O. Berg"]),
+                                     ("Lindqvist, M. and Brandt, Y. (forthcoming). Paper boats for the reluctant sailor. Journal of Ponds, 0.", "Paper boats for the reluctant sailor", ["Lindqvist, M", "Brandt, Y"])):
+            at = title_at(entry)
+            self.assertEqual((title_in(entry), [one.said for one in people_in(entry[:at[0]] if at else entry.split(", Ponds")[0])[0]]), (title, people), entry)
+
     def test_a_reference_without_marks(self):
         """In the style of some physicists nothing stands between the people, the year, the title, the journal and its numbers but spaces."""
         for entry, title, place in (("Lindqvist M A 1974 On Boats of Paper Commun. Pond Phys. 65 295-312", "On Boats of Paper", ("Commun. Pond Phys", "65", 295)), ("Lindqvist M A and Brandt Y 1995 On boats of paper J. Pond. Phys. A: Boats and General 37 (9), 313", "On boats of paper", ("J. Pond. Phys. A: Boats and General", "37", 313)),
