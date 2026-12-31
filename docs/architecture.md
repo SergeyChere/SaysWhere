@@ -95,8 +95,9 @@ journal that the entry names, and how many works of it each year has; and if it 
 answer, or, where they are more than a thousand, for the hundred that are most like the entry; Europe PMC the same, for it knows the
 short names of the journals of medicine (`works.Works.has_journal`). The paper is looked for among them as well, for no search may
 have found its title, and if it is not there, what stands on the page that the entry gives is told.
-If the journal is known, and that year is not, the paper is to be looked up by hand. If the journal is not known, the year decides:
-before 2010 many a paper was not registered anywhere (`entries.seldom_listed`).
+If the journal is known, and that year is not, the paper is to be looked up by hand; and so it is if none of the services has heard of
+the journal, which is told. A short name says nothing, for they may know the journal by its long one. Then the year decides: before
+2010 many a paper was not registered anywhere (`entries.seldom_listed`).
 
 Europe PMC also searches the lists of references of its papers, so it is asked who else cites what nobody has
 (`works.Works.who_cites`). How many do, and the oldest of them, is told as a clue. If that one can be read, its list tells whether

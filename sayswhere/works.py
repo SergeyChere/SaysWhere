@@ -598,7 +598,10 @@ class Works:
             papers += [{**one, "at": name} for one in ask()]
             silent += [name] * bool(service.trouble)
         if not silent:
-            journal, printed, silent = self.has_journal(*journal_in(entry), " ".join([title, *families(entry, title)]))
+            name, dated = journal_in(entry)
+            journal, printed, silent = self.has_journal(name, dated, " ".join([title, *families(entry, title)]))
+            if name and "." not in name and place_in(entry)[0] and not journal and not silent:  # a short name may be that of a journal which has a long one there
+                work["unheard"] = name
             papers += [{**one, "at": journal["at"]} for one in printed]
             work.update({"journal": {**journal, **(in_its_place(printed, entry) if journal["papers"] <= MOST else {})}} if journal else {})
         work.update({"missed": silent} if silent else {})

@@ -170,6 +170,12 @@ class DoubtsTests(unittest.TestCase):
             wrong, small, _ = self.closest(f"{people} {title} J Ponds 2021;3:4-9.", work)
             self.assertEqual((any("No work with this title" in one for one in wrong), bool(small)), (nowhere, not nowhere), title)
 
+    def test_a_journal_that_nobody_has_heard_of(self):
+        """None of its papers can be there, so that this one is not there says nothing; that the journal is unknown is told."""
+        entry = f"{PEOPLE} {SAID} Oslo Factory Review 2021;3:4-9."
+        self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED, unheard="Oslo Factory Review"),
+                         ([], [], f"Not found {ASKED[4:]}: check it by hand. None of them knows a journal called \u201cOslo Factory Review\u201d"))
+
     def test_a_notice_that_is_registered_twice(self):
         one = {"type": "expression_of_concern", "label": "Expression of concern", "date": "2026-06-11"}
         self.assertEqual(self.told(SAID, outcome="read", found=True, notices=[one, one, {**one, "date": "2026-07-01"}])[0], ["Expression of concern, 2026-06-11", "Expression of concern, 2026-07-01"])

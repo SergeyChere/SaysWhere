@@ -99,9 +99,9 @@ def nowhere(item: dict, entry: str) -> bool:
     """Whether none of the services has what a reference says that it is, a paper, nor one like it by the same people. All the
     services have to have answered. What stands at an address of its own, not at a publisher's, is to be looked at there, and what others
     cited before a language model could invent it was not invented by one. If one of the services knows the journal, it tells something if
-    it has the others of that year, however old they are, and nothing if it has not."""
+    it has the others of that year, however old they are, and nothing if it has not; nor if none has ever heard of the journal."""
     apart = item.get("outcome") == "address" and not SITES.search(item.get("link") or "")
-    if not (item.get("why") or "").startswith("not at ") or item.get("missed") or twin(item) or renamed(item, entry) or apart or never_listed(entry) or cited_before(item):
+    if not (item.get("why") or "").startswith("not at ") or item.get("missed") or twin(item) or renamed(item, entry) or apart or never_listed(entry) or cited_before(item) or item.get("unheard"):
         return False
     asked = "OpenAlex" in item["why"]  # which has what the others seldom do: what everybody cites without saying where it is
     return item["journal"]["all"] if item.get("journal") else not seldom_listed(entry) and (is_paper(entry) or asked and is_bare(entry))
@@ -121,6 +121,11 @@ def who_cites(item: dict) -> str:
     several = one["papers"] > 1
     return f"{one['papers']} paper{'s' * several} at {one['at']} cite{'s' * (not several)} it, " + (f"the oldest of {one['since'][:4]}: " if several else f"of {one['since'][:4]}: ") + \
         f"\u201c{one['title']}\u201d by {signed(one['people'], one['more']) or 'nobody named'}"
+
+
+def clue(item: dict) -> str:
+    """What may help to find by hand what nobody has: who else cites it, or that none of them has heard of the journal."""
+    return who_cites(item) or (f"None of them knows a journal called \u201c{item['unheard']}\u201d" if item.get("unheard") else "")
 
 
 def in_its_place(item: dict) -> str:
@@ -210,7 +215,7 @@ def unfound(item: dict, entry: str) -> str:
     printed yet, is in another language than English, or stands in a journal that none of them knows; whether it gives an address or not,
     for a page says nothing of a journal. That speaks against nothing."""
     why, sought = item.get("why") or "", item.get("outcome") == "not-found" or item.get("outcome") == "address" and is_paper(entry)
-    return f"Not found {why.removeprefix('not ')}: check it by hand. {who_cites(item) or 'Many books, reports, web sites and papers in other languages are not there'}" \
+    return f"Not found {why.removeprefix('not ')}: check it by hand. {clue(item) or 'Many books, reports, web sites and papers in other languages are not there'}" \
         if sought and why.startswith("not at ") and not wrong_with(item, entry) and not slips(item, entry) else ""
 
 

@@ -35,7 +35,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from . import citations, documents, home
-from .doubts import CARE, mixed_up, near, offered, slips, unanswered, unfound, who_cites, wrong_with
+from .doubts import CARE, clue, mixed_up, near, offered, slips, unanswered, unfound, wrong_with
 from .entries import title_in
 from .fetch import Web
 from .reader import AGAIN, CUT, LIKELY, MOST, PLACES, TOMORROW, Reader, find, from_file, is_it, jump, pages_named, places
@@ -367,7 +367,7 @@ class Document:
         for key in self.sources:
             item, entry, (wrong, small) = self.item(key), self.entry(key), self.doubts(key)
             sources[key] = {"state": item["state"], **{name: item.get(name, "") for name in ("outcome", "part", "query")}, "called": self.called(key),
-                            "wrong": wrong, "slips": small, "unfound": (by_hand := unfound(item, entry)), "cited": who_cites(item) if by_hand else "", "near": near(item), "unreached": unanswered(item)}
+                            "wrong": wrong, "slips": small, "unfound": (by_hand := unfound(item, entry)), "clue": clue(item) if by_hand else "", "near": near(item), "unreached": unanswered(item)}
         entries = [sources[key]["state"] for key in dict.fromkeys(self.entries)]
         texts = Counter(sources[key]["part"] or "no text" for key in dict.fromkeys(self.entries) if sources[key]["state"] == "done")
         run = self.measured()
