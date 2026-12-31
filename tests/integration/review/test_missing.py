@@ -3,6 +3,7 @@
 """Works that several of the sources cite, and the manuscript does not."""
 
 from sayswhere.catalogues.missing import often_cited
+from sayswhere.review.report import report
 from tests.support.cases import ReviewCase
 from tests.support.manuscripts import on_ponds
 
@@ -47,6 +48,17 @@ class MissingTests(ReviewCase):
         self.assertTrue(all(path.startswith("/crossref/works/10.1000/") for path in paths), paths)
         document.library.missing()
         self.assertEqual(len(self.services.paths()[asked:]), len(paths))
+
+    def test_a_book_that_they_cite_as_well(self):
+        """No service has it, and two of the other sources cite it: that is told to whoever looks it up."""
+        text = on_ponds(self.services.known) + "7. Berg H. Boats of the north. Oslo; 1950.\n"
+        document = self.home.add("boats.txt", text.replace("Ducks see much [6].", "Berg was first [7].").encode())
+        self.read(document)
+        i, one = self.check(document, "Berg was first")
+        told = "check it by hand. [1], [2] cite it as well: \u201cBerg H (1950) Boats of the north. Oslo.\u201d"
+        for said in (document.view(i, one["source"]), document.state()["sources"][one["source"]]):
+            self.assertTrue(said["unfound"].endswith(told), said["unfound"])
+        self.assertIn("[1], [2] cite it as well", report(document))
 
     def test_without_an_e_mail(self):
         self.home.set("", "")

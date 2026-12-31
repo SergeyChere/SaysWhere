@@ -49,7 +49,20 @@ from .reading import (
     year_in,
     years_in,
 )
-from .telling import CARE, clue, doubted, near, offered, signed, slips, unanswered, unfound, wrong_with
+from .telling import (
+    CARE,
+    Neighbour,
+    clue,
+    doubted,
+    near,
+    offered,
+    signed,
+    slips,
+    unanswered,
+    unfound,
+    with_neighbours,
+    wrong_with,
+)
 
 __all__ = [
     "ABBREVIATED",
@@ -59,6 +72,7 @@ __all__ = [
     "LOST",
     "NO_DOI",
     "NUMBERED",
+    "Neighbour",
     "PARTICLES",
     "Person",
     "Title",
@@ -102,6 +116,7 @@ __all__ = [
     "title_in",
     "unanswered",
     "unfound",
+    "with_neighbours",
     "wrong_with",
     "year_in",
     "years_in",

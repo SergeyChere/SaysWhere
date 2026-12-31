@@ -23,7 +23,7 @@ from typing import TypedDict
 
 from . import files, home, manuscript
 from .catalogues import Works
-from .references import doubted, identifiers, link_of, offered, unanswered, unfound
+from .references import Neighbour, doubted, identifiers, link_of, offered, unanswered, unfound, with_neighbours
 from .sources import CUT, PLACES, Reader, from_file, is_it, page_of, places, places_of_all
 from .text import GAP, short
 
@@ -38,6 +38,7 @@ VERDICTS = CONFIRMED, DIFFERS, WRONG, NOT_FOUND, NOT_ANSWERED, NOT_ASKED = (
 )
 NO_REFERENCE = "It does not look like a reference, so nobody was asked for it"
 AN_ADDRESS = "No service has it. It gives a web address, which was not opened"
+CALLED = 80  # letters of a reference by which another one names it
 FIRST = 40  # sentences of a file in which it says what it is
 STAMP = re.compile(r"\barXiv:\S+v\d+\s+\[[^\]]+\]\s+\d+ \w+ \d{4}")  # which arXiv puts into the margin of a paper
 
@@ -90,7 +91,10 @@ class References:
         authors of the next."""
         listed = [*references]
         found = self._look_all_up(listed)
-        known = [(f"\u201c{one}\u201d", item, one) for one, (item, _) in zip(listed, found)]
+        called = [f"\u201c{short(one, CALLED)}\u201d" for one in listed]
+        others = [Neighbour(*one, work.get("cites_words") or []) for *one, (_, work) in zip(called, listed, found)]
+        items = [with_neighbours(item, one, others) for one, (item, _) in zip(listed, found)]
+        known = [*zip(called, items, listed)]
         return [_told(*known[n][1:], work, known[:n] + known[n + 1 :]) for n, (_, work) in enumerate(found)]
 
     def find(self, title: str) -> Told:

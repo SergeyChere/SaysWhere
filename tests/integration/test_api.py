@@ -74,6 +74,15 @@ class ApiTests(WorksCase):
         )
         self.assertEqual(self.asked.missing(listed[:2]), [])
 
+    def test_what_others_on_the_list_cite_as_well(self):
+        entries = [
+            *api.entries("ponds.txt", on_ponds(self.services.known).encode()),
+            "Berg H. Boats of the north. Oslo; 1950.",
+        ]
+        told = self.asked.check(entries)[-1]
+        self.assertEqual(told["verdict"], api.NOT_FOUND)
+        self.assertIn("cite it as well: \u201cBerg H (1950) Boats of the north. Oslo.\u201d", told["why"][0])
+
     def test_a_work_by_its_title(self):
         found = self.asked.find("Soil acidity and the growth of barley in northern Finland")
         self.assertEqual((found["verdict"], found["work"]["year"]), (api.CONFIRMED, 1999))

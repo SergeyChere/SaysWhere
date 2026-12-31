@@ -89,11 +89,20 @@ def who_cites(item: dict) -> str:
     return f"{one['papers']} paper at {one['at']} cites it, of {year}: {oldest}"
 
 
+def beside(item: dict) -> str:
+    """Which other sources of the text cite it, and how."""
+    one = item.get("beside")
+    if not one:
+        return ""
+    return f"{listed(one['by'])} {'cite' if len(one['by']) > 1 else 'cites'} it as well: \u201c{one['said']}\u201d"
+
+
 def clue(item: dict) -> str:
     """What may help to find by hand what nobody has: who else cites it, or that none of them has heard of the
     journal."""
     unheard = item.get("unheard")
-    return who_cites(item) or (f"None of them knows a journal called \u201c{unheard}\u201d" if unheard else "")
+    cited = ". ".join(filter(None, (beside(item), who_cites(item))))
+    return cited or (f"None of them knows a journal called \u201c{unheard}\u201d" if unheard else "")
 
 
 def in_its_place(item: dict) -> str:

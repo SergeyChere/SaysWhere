@@ -151,7 +151,7 @@ IN_RUSSIAN = """Аспирин после инсульта
 def on_ponds(known: dict[str, dict]) -> str:
     """A text and the works that it cites, which go to those that are `known` at Crossref: four on boats and ponds, whose
     own lists have a work that the text does not cite, "Glass boats on a frozen pond"; and a DOI that leads to another
-    work, whose list has it as well."""
+    work, whose list has it as well. The first two cite "Boats of the north", which nobody has."""
     names, both = ("Quist", "Roe", "Holm", "Zoega", "Poe"), ("glass", "ducks")
     entries = [
         f"{n}. {name} A. Boats on pond number {n} in winter. J Ponds 200{n};{n}:1-9. doi:10.1000/pond{n}"
@@ -164,6 +164,8 @@ def on_ponds(known: dict[str, dict]) -> str:
         if n == 5:
             title, name, volume = "What nurses say of their patients", "Fernsby", "77"
         known[f"10.1000/pond{n}"] = record(title, name, 2000 + n, volume=volume, reference=reference)
+    known["10.1000/pond1"]["reference"].append({"unstructured": "Berg H (1950) <i>Boats of the north</i>. Oslo."})
+    known["10.1000/pond2"]["reference"].append({"author": "Berg", "year": "1950", "volume-title": "Boats of the north"})
     known["10.1000/glass"] = record("Glass boats on a frozen pond", "Lindqvist", 1998, "Journal of Ponds")
     known["10.1000/ducks"] = record("What the ducks have seen in winter", "Fernsby", 1990)
     known["10.1000/frost"] = record("Frost and its flowers", "Berg", 1991)

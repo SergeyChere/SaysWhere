@@ -77,5 +77,6 @@ def _may_be_elsewhere(item: dict, entry: str) -> bool:
 
 def cited_before(item: dict) -> bool:
     """Whether a paper from the time before language models cites what nobody has, and gives it the same authors."""
-    one = item.get("cited") or {}
-    return "" < one.get("since", "") < TALKING and not one.get("differs")
+    one, beside = item.get("cited") or {}, item.get("beside") or {}
+    is_older = 0 < beside.get("since", 0) <= int(TALKING[:4])
+    return is_older or "" < one.get("since", "") < TALKING and not one.get("differs")
