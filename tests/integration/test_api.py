@@ -2,6 +2,7 @@
 # Copyright (C) 2026 The Minga contributors
 """What other programs may call. Its names and what it gives are a promise: a test here is added to, and not changed."""
 
+import json
 import unittest
 
 from sayswhere import api
@@ -68,6 +69,29 @@ class ApiTests(WorksCase):
     def test_the_entries_of_a_file(self):
         text = "\n".join(["Boats sink in the first night.", "References", *BOATS, "Acknowledgements", "We thank Roe."])
         self.assertEqual(api.entries("boats.txt", text.encode()), BOATS)
+
+    def test_a_library_of_ones_own(self):
+        """Each file is read once, says which work it is, and all are searched together."""
+        said = {
+            "glass.txt": "Glass boats on a frozen pond\n\ndoi:10.1000/boats\n\nBoats of glass sink in the first night.",
+            "ducks.txt": "What the ducks have seen in winter\n\nThe ducks sleep. A boat sinks now and then.",
+        }
+        read = {name: api.Source(name, text.encode()) for name, text in said.items()}
+        self.assertEqual(read["glass.txt"].numbers, {"doi": "10.1000/boats"})
+        titles = ("Glass boats on a frozen pond", "What the ducks have seen in winter")
+        self.assertEqual(
+            [[one.shows(title) for title in titles] for one in read.values()], [[True, False], [False, True]]
+        )
+        kept = json.loads(json.dumps({name: one.to_keep() for name, one in read.items()}))
+        again = {name: api.Source.kept(one) for name, one in kept.items()}
+        for library in (read, again):
+            found = api.nearest("Glass boats sink at night", library, 2)
+            self.assertEqual(
+                [(name, place["text"][:14]) for name, place in found],
+                [("glass.txt", "Boats of glass"), ("glass.txt", "Glass boats on")],
+            )
+        self.assertIsNone(api.Source.kept({**kept["glass.txt"], "cut": 1}))
+        self.assertEqual(api.nearest("Nurses", again), [])
 
     def test_the_places_of_a_file_of_ones_own(self):
         """With the page of the file and the number that is printed on it. Nothing goes out."""

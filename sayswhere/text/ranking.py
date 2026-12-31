@@ -24,8 +24,14 @@ def scores(want: set[str], sentences: list[set[str]], common: dict[str, float] |
 
 def nearness(want: set[str], sentences: list[set[str]], common: dict[str, float] | None = None) -> list[float]:
     """How near each sentence of a source is to a phrase: by the words that they share (`scores`), and the nearer the
-    earlier it stands, for what others cite of a paper is said in its title and its abstract most often."""
-    return [score * (1 + FIRST * math.exp(-n / FADES)) for n, score in enumerate(scores(want, sentences, common))]
+    earlier it stands."""
+    return [score * earlier(n) for n, score in enumerate(scores(want, sentences, common))]
+
+
+def earlier(n: int) -> float:
+    """How many times more a sentence counts by its place: what others cite of a paper is said in its title and its
+    abstract most often."""
+    return 1 + FIRST * math.exp(-n / FADES)
 
 
 def shares(want: set[str], texts: list[set[str]]) -> dict[str, float]:
