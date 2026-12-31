@@ -7,9 +7,11 @@ from __future__ import annotations
 from ..text import scores
 
 # A source may be about something else when two thirds of the others share more words with the phrase, by the beginnings
-# of the
-# texts and by the whole; for an abstract, nine tenths by the beginnings. corpus.py measures how often that is right.
-APART, FEW, BEGINNING = (2 / 3, 0.9), 10, 2000  # fewer sources than ten tell nothing
+# of the texts and by the whole; for an abstract, nine tenths by the beginnings. commands/corpus.py measures how often
+# that is right.
+APART = 2 / 3, 0.9
+FEW = 10  # fewer sources tell nothing
+BEGINNING = 2000  # characters
 
 
 def far(want: set[str], read: dict, key) -> list[int]:

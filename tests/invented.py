@@ -391,11 +391,11 @@ class Kept:
 def verdict(reader: Reader, entry: str) -> tuple[str, list[str]]:
     """What the window tells of a reference: "wrong", "small", "by hand" or "" for nothing; and in which words."""
     for left in (2, 1, 0):
-        item, _, _ = reader.identify({"text": entry, "ids": identifiers(entry), "listed": True})
+        item, _, _ = reader.finder.identify({"text": entry, "ids": identifiers(entry), "listed": True})
         if not doubts.unanswered(item) or not left:
             break
         time.sleep(60)
-        reader.works.wake()
+        reader.wake()
     for kind, said in (
         ("wrong", doubts.wrong_with(item, entry)),
         ("small", doubts.slips(item, entry)),

@@ -92,6 +92,6 @@ class Home:
             document = self.document(key)
             if document:
                 del self.open[key]
-                for one in document.sources if self.reader else ():
+                for one in document.library.sources if self.reader else ():
                     self.reader.forget(f"{key}/{one}")
                 shutil.rmtree(document.folder)

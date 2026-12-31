@@ -23,6 +23,7 @@ LEGAL = re.compile(
     r"\bprovided the original (?:work|author)|^\s*licen[cs]e\s*:|^\s*(?:\u00a9|copyright\b.{0,12}\b(?:19|20)\d\d)",
     re.I,
 )
+FIRST_SENTENCES, SHARE = 40, 0.6  # of a file, in which so many of the words of the title have to be
 
 
 def cut(
@@ -35,16 +36,11 @@ def cut(
     for n, line in enumerate(text.split("\n")):
         for a, b in [part for span in sentence_spans(line) for part in in_parts(line, *span)] if n not in skip else ():
             whole = " ".join(line[a:b].split())
-            text = whole.replace(REF, GAP)
-            if QUOTED[0] <= len(text.replace(GAP, "")) <= QUOTED[1] and not LEGAL.search(text):
-                page = next((p for p in pages[at + a : at + b] if p >= 0), -1) if pages else -1
-                out.append(
-                    {
-                        "text": text,
-                        **({"page": page} if page >= 0 else {}),
-                        **({"relays": True} if relays(whole, marked) else {}),
-                    }
-                )
+            said = whole.replace(REF, GAP)
+            if QUOTED[0] <= len(said.replace(GAP, "")) <= QUOTED[1] and not LEGAL.search(said):
+                page = next((p for p in pages[at + a : at + b] if p >= 0), None) if pages else None
+                own = {"relays": True} if relays(whole, marked) else {}
+                out.append({"text": said, **({} if page is None else {"page": page}), **own})
         at += len(line) + 1
     return out
 
@@ -61,57 +57,46 @@ def entries(reading: files.Reading) -> set[int]:
 
 def from_file(name: str, data: bytes) -> dict:
     """A source that the person gave as a file: its sentences, each of a PDF with its page, and the numbers printed on
-    the pages. A gap stands where the reader of files changed something: a raised number, a word joined at a line's end.
-    A page that the person saved is read as one of the web is."""
+    the pages. A page that the person saved is read as one of the web is."""
     given = {"where": "a file you gave", "file": name}
     if is_html(name, data):
-        text = parse_html(decoded(data)).text
-        if not text.strip():
-            raise files.DocumentError(f"{name}: no text in it")
-        return {
-            key: value
-            for key, value in as_text({"outcome": "read", "text": text, "url": ""}, "full text").items()
-            if key != "url"
-        } | {**given, "kind": "html", "numbers": []}
+        return {**_from_page(name, data), **given}
     reading = files.read(name, data)
+    text, pages = _with_gaps(reading) if reading.at else (reading.text, [])
+    return {
+        "outcome": "read",
+        "cut": CUT,
+        "part": "full text",
+        **given,
+        "kind": "pdf" if reading.pages else "docx" if data[:4] == b"PK\x03\x04" else "text",
+        "numbers": reading.numbers,
+        "sentences": cut(text, pages, entries(reading)),
+        "sha256": _fingerprint(reading.text),
+    }
+
+
+def _from_page(name: str, data: bytes) -> dict:
+    text = parse_html(decoded(data)).text
+    if not text.strip():
+        raise files.DocumentError(f"{name}: no text in it")
+    read = as_text({"outcome": "read", "text": text, "url": ""}, "full text")
+    return {**{key: one for key, one in read.items() if key != "url"}, "kind": "html", "numbers": []}
+
+
+def _with_gaps(reading: files.Reading) -> tuple[str, list[int]]:
+    """The text of a PDF, and the page of each letter. A gap stands where the reader of files changed something: a
+    raised number, a word joined at a line's end."""
     text, pages, last = [], [], None
-    for i, letter in enumerate(reading.text if reading.at else ""):
-        place = reading.at[i]
-        inside = letter.isalnum() and i > 0 and (reading.text[i - 1].isalnum() or reading.text[i - 1] == "-")
+    for i, letter in enumerate(reading.text):
+        place, before = reading.at[i], reading.text[i - 1] if i else " "
+        inside = letter.isalnum() and (before.isalnum() or before == "-")
         if last is not None and (place == files.ABOVE != last or inside and apart(reading, last, place)):
             text.append(GAP)
             pages.append(-1)
         text.append(letter)
         pages.append(reading.places[place][0] if place >= 0 else -1)
         last = place
-    kind = "pdf" if reading.pages else "docx" if data[:4] == b"PK\x03\x04" else "text"
-    return {
-        "outcome": "read",
-        "cut": CUT,
-        "part": "full text",
-        **given,
-        "kind": kind,
-        "numbers": reading.numbers,
-        "sentences": cut("".join(text) or reading.text, pages, entries(reading)),
-        "sha256": hashlib.sha256(reading.text.encode("utf-8")).hexdigest(),
-    }
-
-
-def of_pdf(data: bytes) -> dict:
-    """A PDF that a site has, read as one that the person gives is; {} where it cannot be, for it is a scan, say."""
-    with contextlib.suppress(Exception):  # whatever is wrong with it, it is still a copy that the person can open
-        return {
-            key: value for key, value in from_file("copy.pdf", data).items() if key not in ("part", "where", "file")
-        }
-    return {}
-
-
-def is_it(item: dict, title: str) -> bool:
-    """Whether a file holds the work of this title, as far as its first sentences tell; True where that cannot be said."""
-    want = words(title)
-    return len(want) < 3 or len(want & words(" ".join(one["text"] for one in item["sentences"][:40]))) >= 0.6 * len(
-        want
-    )
+    return "".join(text), pages
 
 
 def apart(reading: files.Reading, one: int, other: int) -> bool:
@@ -122,20 +107,36 @@ def apart(reading: files.Reading, one: int, other: int) -> bool:
     return after[0] != page or after[2] >= bottom or after[4] <= top
 
 
+def of_pdf(data: bytes) -> dict:
+    """A PDF that a site has, read as one that the person gives is; {} where it cannot be, for it is a scan, say."""
+    with contextlib.suppress(Exception):  # whatever is wrong with it, it is still a copy that the person can open
+        read = from_file("copy.pdf", data)
+        return {key: one for key, one in read.items() if key not in ("part", "where", "file")}
+    return {}
+
+
+def is_it(item: dict, title: str) -> bool:
+    """Whether a file holds the work of this title, as far as its first sentences tell; True where that cannot be said."""
+    want, first = words(title), item["sentences"][:FIRST_SENTENCES]
+    return len(want) < 3 or len(want & words(" ".join(one["text"] for one in first))) >= SHARE * len(want)
+
+
 def as_text(page: dict, part: str) -> dict:
     """A text that was read, as its sentences; of one that was not, why."""
     if page["outcome"] != "read":
         return {key: page[key] for key in ("outcome", "note", "url") if key in page}
     if "sentences" in page:  # of a PDF, each with its page
         return {**{key: value for key, value in page.items() if key != "tried"}, "part": part}
-    text = page["text"]
-    # which hardly ever has any
-    skip, marked = entries(files.Reading(text, end=len(text))), page.get("marked", False) or part == "abstract"
+    text, marked = page["text"], page.get("marked", False) or part == "abstract"  # which hardly ever has any
     return {
         "outcome": "read",
         "cut": CUT,
         "part": part,
         "url": page["url"],
-        "sentences": cut(text, skip=skip, marked=marked),
-        "sha256": page.get("sha256") or hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        "sentences": cut(text, skip=entries(files.Reading(text, end=len(text))), marked=marked),
+        "sha256": page.get("sha256") or _fingerprint(text),
     }
+
+
+def _fingerprint(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()

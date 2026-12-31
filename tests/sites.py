@@ -16,11 +16,11 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from sayswhere.catalogues.services.addresses import Addresses
 from sayswhere.catalogues.works import Works
 from sayswhere.net.fetch import Web
-from sayswhere.sources import reader
+from sayswhere.sources import finder
 from sayswhere.window.server import Server
 
 CONTACT = "tests@example.org"
-reader.ARXIV = "http://127.0.0.1:9"  # nothing listens there: no test reads at arXiv itself
+finder.ARXIV = "http://127.0.0.1:9"  # nothing listens there: no test reads at arXiv itself
 HTML = {"Content-Type": "text/html; charset=utf-8"}
 FILLER = "<p>" + "The Sun is the star at the centre of the Solar System. " * 12 + "</p>"
 

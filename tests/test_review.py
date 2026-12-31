@@ -23,10 +23,13 @@ from unittest import mock
 from sayswhere import files, home
 from sayswhere.references.telling.doubts import CARE
 from sayswhere.review.answers import CONFIRMS, DENIES, NOWHERE, Answers
-from sayswhere.review.document import MEASURED, Document
+from sayswhere.review.document import Document
 from sayswhere.review.home import Home
+from sayswhere.review.measurement import CHECKS
+from sayswhere.review.opening import opens
 from sayswhere.review.report import report
 from sayswhere.sources.cutting import cut
+from sayswhere.sources.jumping import jump
 from sayswhere.window import callers
 from sayswhere.window import server as window
 from sayswhere.window.server import make_server
@@ -96,17 +99,17 @@ class ReviewCase(unittest.TestCase):
         """Waits until every source is read, and until the reader's threads have ended: they write down what they have
         read after they have shown it."""
         for _ in range(int(seconds / 0.02)):
-            if all(document.item(key)["state"] in ("done", "none") for key in document.sources) and not (
-                document.owner.reader and document.owner.reader.workers
-            ):
+            if all(
+                document.library.item(key)["state"] in ("done", "none") for key in document.library.sources
+            ) and not (document.owner.reader and document.owner.reader.workers):
                 return
             time.sleep(0.02)
-        self.fail({key: document.item(key) for key in document.sources})
+        self.fail({key: document.library.item(key) for key in document.library.sources})
 
     def check(self, document, words: str, n: int = 0) -> tuple[int, dict]:
         """The n-th check of the phrase that holds these words."""
-        i = next(i for i, claim in enumerate(document.claims) if words in claim)
-        return i, document.checks(i)[n] if document.checks(i) else {}
+        i = next(i for i, claim in enumerate(document.paper.claims) if words in claim)
+        return i, document.checks.of(i)[n] if document.checks.of(i) else {}
 
     def answer(self, document, words: str, answer: str, n: int = 0, **more) -> dict:
         i, one = self.check(document, words, n)
@@ -117,7 +120,7 @@ class ReviewCase(unittest.TestCase):
                 "answer": answer,
                 "spent": 5,
                 "worked": 20,
-                "sha256": document.item(one["source"]).get("sha256", ""),
+                "sha256": document.library.item(one["source"]).get("sha256", ""),
                 **more,
             }
         )
@@ -137,8 +140,8 @@ class ReviewTests(ReviewCase):
             "(interview with J. Smith, Kyiv, 12 May 2019). Aspirin helps [1]. Barley grows [2].\n\nNotes\n1. "
             "Interview with A. Brown, 3 June 2023, Lviv.\n\nReferences\n\n1. " + "\n2. ".join(listed)
         )
-        paper = self.home.add("supplement.txt", text.encode())
-        self.read(paper)
+        document = self.home.add("supplement.txt", text.encode())
+        self.read(document)
 
         def words(text):
             return set(re.findall(r"[^\W\d_]{3,}", text.lower()))
@@ -150,7 +153,9 @@ class ReviewTests(ReviewCase):
             ["works " + entry for entry in listed],
         )
         waiting = {
-            key: paper.item(key)["query"] for key in paper.sources if paper.item(key).get("outcome") == "unasked"
+            key: document.library.item(key)["query"]
+            for key in document.library.sources
+            if document.library.item(key).get("outcome") == "unasked"
         }
         self.assertEqual(
             sorted(waiting.values()),
@@ -160,14 +165,14 @@ class ReviewTests(ReviewCase):
                 "interview with J. Smith, Kyiv, 12 May 2019",
             ],
         )
-        i, one = self.check(paper, "The patients were asked")
+        i, one = self.check(document, "The patients were asked")
         self.assertEqual(
-            {k: paper.view(i, one["source"])[k] for k in ("outcome", "query", "wrong")},
+            {k: document.view(i, one["source"])[k] for k in ("outcome", "query", "wrong")},
             {"outcome": "unasked", "query": "Interview with A. Brown, 3 June 2023, Lviv.", "wrong": []},
         )
         before = len(self.services.hits)
-        paper.again(one["source"])  # for this one the person agrees
-        self.read(paper)
+        document.again(one["source"])  # for this one the person agrees
+        self.read(document)
         asked = self.services.asked()[before:]
         self.assertEqual(
             (asked[0], {re.split(r"[ :]", one)[0] for one in asked}),
@@ -178,25 +183,25 @@ class ReviewTests(ReviewCase):
             - {"works", "arxiv", "search", "json", "title", "ref", "and", "first", "pdate", "asc"},
             words("Interview with A. Brown, 3 June 2023, Lviv."),
         )
-        again = self.begun().document(paper.id)  # another day: it is not asked for again, and the others still wait
+        again = self.begun().document(document.id)  # another day: it is not asked for again, and the others still wait
         self.read(again)
         self.assertEqual(
-            ([again.item(key)["outcome"] for key in waiting].count("unasked"), len(self.services.hits)),
+            ([again.library.item(key)["outcome"] for key in waiting].count("unasked"), len(self.services.hits)),
             (2, before + len(asked)),
         )
         again.agree(list(waiting))
         self.read(again)
-        self.assertEqual({again.item(key)["outcome"] for key in waiting}, {"not-found"})
+        self.assertEqual({again.library.item(key)["outcome"] for key in waiting}, {"not-found"})
 
     def test_a_manuscript_from_beginning_to_end(self):
-        paper = self.home.add("manuscript.pdf", manuscript())
-        self.read(paper)
-        shown = paper.shown()
+        document = self.home.add("manuscript.pdf", manuscript())
+        self.read(document)
+        shown = document.shown()
         # [9] fits no entry
         self.assertEqual((shown["citations"], shown["list"], len(shown["pages"])), ([8, 1], True, 2))
-        i, one = self.check(paper, "Aspirin lowers the risk")
+        i, one = self.check(document, "Aspirin lowers the risk")
         self.assertEqual({r[0] for r in shown["phrases"][i]["at"]}, {0})
-        view = paper.view(i, one["source"])
+        view = document.view(i, one["source"])
         self.assertEqual(
             [view[k] for k in ("text", "head", "label", "outcome", "part", "where", "wrong")],
             ["Aspirin lowers the risk of stroke [1].", "", "1", "read", "full text", "PubMed Central", []],
@@ -210,7 +215,7 @@ class ReviewTests(ReviewCase):
         self.assertIn("Bleeding was more common", view["places"][0]["around"][1])
         self.assertEqual(
             [
-                len(paper.checks(self.check(paper, words)[0]))
+                len(document.checks.of(self.check(document, words)[0]))
                 for words in ("It was withdrawn", "Nobody has read", "People who walk")
             ],
             [2, 2, 0],
@@ -224,18 +229,18 @@ class ReviewTests(ReviewCase):
             ("Nobody has read", 0, [], by_hand),
             ("A made-up number", 0, ["It does not exist: no such DOI"], ""),
         ):
-            i, one = self.check(paper, words, n)
-            self.assertEqual([paper.view(i, one["source"])[k] for k in ("wrong", "unfound")], [wrong, unfound])
+            i, one = self.check(document, words, n)
+            self.assertEqual([document.view(i, one["source"])[k] for k in ("wrong", "unfound")], [wrong, unfound])
             self.assertEqual(
-                [paper.state()["sources"][one["source"]][k] for k in ("wrong", "unfound")], [wrong, unfound]
+                [document.state()["sources"][one["source"]][k] for k in ("wrong", "unfound")], [wrong, unfound]
             )
-        i, one = self.check(paper, "walking helps")
-        closed = paper.view(i, one["source"])
+        i, one = self.check(document, "walking helps")
+        closed = document.view(i, one["source"])
         self.assertEqual(
             (closed["outcome"], closed["link"], "places" in closed), ("closed", "https://doi.org/10.1000/closed", False)
         )
 
-        line = self.answer(paper, "Aspirin lowers the risk", CONFIRMS, place=view["places"][0]["n"])
+        line = self.answer(document, "Aspirin lowers the risk", CONFIRMS, place=view["places"][0]["n"])
         self.assertEqual(
             [line[k] for k in ("doi", "answer", "phrase", "read")],
             ["10.1000/good", CONFIRMS, "Aspirin lowers the risk of stroke.", "full text"],
@@ -243,25 +248,25 @@ class ReviewTests(ReviewCase):
         self.assertTrue(
             line["quote"].startswith("Daily aspirin") and len(line["sha256"]) == 64 and line["shown"] < line["answered"]
         )
-        self.answer(paper, "It was withdrawn", DENIES)
-        self.answer(paper, "The trial ran", NOWHERE)
-        state = paper.state()
+        self.answer(document, "It was withdrawn", DENIES)
+        self.answer(document, "The trial ran", NOWHERE)
+        state = document.state()
         # what was looked for, and what was found
         self.assertEqual((state["read"], state["of"], state["texts"]), (6, 6, {"full text": 1, "no text": 5}))
         self.assertEqual(
             (sorted(state["answers"].values()), state["pace"]),
             (sorted([CONFIRMS, DENIES, NOWHERE]), {"answers": 3, "seconds": 60}),
         )
-        self.assertEqual(paper.state(state["v"]), {"v": state["v"]})  # nothing new
-        self.assertEqual(paper.undo(3.0)["phrase"], self.check(paper, "The trial ran")[0])
-        self.assertEqual(paper.state()["pace"], {"answers": 2, "seconds": 63})
-        i, one = self.check(paper, "Barley grows")
-        paper.later(one["id"], True)
-        paper.later("another", True)
-        paper.later("another", False)
-        self.assertEqual(paper.state()["later"], [one["id"]])
+        self.assertEqual(document.state(state["v"]), {"v": state["v"]})  # nothing new
+        self.assertEqual(document.undo(3.0)["phrase"], self.check(document, "The trial ran")[0])
+        self.assertEqual(document.state()["pace"], {"answers": 2, "seconds": 63})
+        i, one = self.check(document, "Barley grows")
+        document.later(one["id"], True)
+        document.later("another", True)
+        document.later("another", False)
+        self.assertEqual(document.state()["later"], [one["id"]])
 
-        text = report(paper)
+        text = report(document)
         for part in (
             "9 checks",
             "1 confirmed, 1 not confirmed, 0 not found among the places shown, 7 not looked at",
@@ -279,70 +284,72 @@ class ReviewTests(ReviewCase):
         # there, and not among what is wrong
         self.assertLess(text.index("check by hand"), text.index("A book that no one registered"))
         self.assertNotIn("not borne out", text)
-        self.assertEqual(paper.shown()["care"], CARE)  # the window says it as well
+        self.assertEqual(document.shown()["care"], CARE)  # the window says it as well
 
         lines = (home.folder() / "answers.jsonl").read_text(encoding="utf-8").splitlines()
         self.assertEqual(len(lines), 4)
-        again = self.begun().document(paper.id)  # another day: nothing is asked for again, and the answers stand
+        again = self.begun().document(document.id)  # another day: nothing is asked for again, and the answers stand
         asked = len(self.services.hits)
         self.read(again)
         self.assertEqual(
             (sorted(again.state()["answers"].values()), again.state()["later"], len(self.services.hits)),
             (sorted([CONFIRMS, DENIES]), [one["id"]], asked),
         )
-        self.home.remove(paper.id)
+        self.home.remove(document.id)
         self.assertEqual(
-            (self.home.listed(), (home.folder() / "documents" / paper.id).exists(), len(lines)), ([], False, 4)
+            (self.home.listed(), (home.folder() / "documents" / document.id).exists(), len(lines)), ([], False, 4)
         )
 
     def test_what_the_person_chooses(self):
-        paper = self.home.add("manuscript.pdf", manuscript())
-        self.read(paper)
-        i, one = self.check(paper, "Nobody has read", 1)
+        document = self.home.add("manuscript.pdf", manuscript())
+        self.read(document)
+        i, one = self.check(document, "Nobody has read", 1)
         self.assertEqual((one["source"], one["choose"]), ("", []))
         # nobody of that name: a title
-        self.assertEqual(paper.choose(i, cite=one["cite"], said="Smith")["source"], paper.checks(i)[1]["source"])
-        self.assertEqual(paper.sources[paper.checks(i)[1]["source"]]["titled"], True)
-        paper.forget(i, paper.checks(i)[1]["source"], one["cite"])
-        paper.choose(i, cite=one["cite"], said="virtanen 1999")
-        self.assertEqual(paper.checks(i)[1]["source"], paper.entries[2])
-        self.assertEqual(paper.shown()["citations"], [9, 0])
-        paper.choose(i, cite=one["cite"], said="4")
-        self.assertEqual(paper.checks(i)[1]["source"], paper.entries[3])
-        self.assertEqual(paper.choose(i, cite=one["cite"], said="a"), {"source": paper.checks(i)[1]["source"]})
-        walk, _ = self.check(paper, "People who walk")  # a phrase that cites nothing
-        key = paper.choose(walk, said=self.site.base + "/news")["source"]
-        self.read(paper)
-        self.assertEqual(paper.view(walk, key)["places"][0]["text"], "People who walk every day live longer.")
-        self.assertEqual(paper.view(walk, key)["part"], "web page")
-        book, one = self.check(paper, "Nobody has read", 0)
+        self.assertEqual(
+            document.choose(i, cite=one["cite"], said="Smith")["source"], document.checks.of(i)[1]["source"]
+        )
+        self.assertEqual(document.library.sources[document.checks.of(i)[1]["source"]]["titled"], True)
+        document.forget(i, document.checks.of(i)[1]["source"], one["cite"])
+        document.choose(i, cite=one["cite"], said="virtanen 1999")
+        self.assertEqual(document.checks.of(i)[1]["source"], document.paper.entries[2])
+        self.assertEqual(document.shown()["citations"], [9, 0])
+        document.choose(i, cite=one["cite"], said="4")
+        self.assertEqual(document.checks.of(i)[1]["source"], document.paper.entries[3])
+        self.assertEqual(document.choose(i, cite=one["cite"], said="a"), {"source": document.checks.of(i)[1]["source"]})
+        walk, _ = self.check(document, "People who walk")  # a phrase that cites nothing
+        key = document.choose(walk, said=self.site.base + "/news")["source"]
+        self.read(document)
+        self.assertEqual(document.view(walk, key)["places"][0]["text"], "People who walk every day live longer.")
+        self.assertEqual(document.view(walk, key)["part"], "web page")
+        book, one = self.check(document, "Nobody has read", 0)
         # the entry is this work, for every phrase that cites it
-        paper.choose(book, one["source"], one["cite"], said="doi:10.1000/good")
-        self.read(paper)
-        view = paper.view(book, one["source"])
+        document.choose(book, one["source"], one["cite"], said="doi:10.1000/good")
+        self.read(document)
+        view = document.view(book, one["source"])
         self.assertEqual((view["outcome"], view["wrong"], view["work"]), ("read", [], "doi:10.1000/good"))
-        again = self.begun().document(paper.id)
+        again = self.begun().document(document.id)
         self.read(again)
-        self.assertEqual((again.view(book, one["source"])["outcome"], len(again.checks(walk))), ("read", 1))
+        self.assertEqual((again.view(book, one["source"])["outcome"], len(again.checks.of(walk))), ("read", 1))
         again.forget(book, one["source"], one["cite"])
         self.read(again)
         self.assertEqual(again.view(book, one["source"])["outcome"], "not-found")
         with self.assertRaises(ValueError):
-            paper.choose(walk, said=" ")
+            document.choose(walk, said=" ")
 
     def test_a_slip_in_an_entry(self):
         """Another year than the work with its very title has: the person sees both, in the check, in the list and in
         the report, and may take the work with one press; nothing is said to be wrong."""
-        paper = self.home.add(
+        document = self.home.add(
             "a.txt",
             b"Barley grows in acid soils [1].\n\nReferences\n\n1. Virtanen O. Soil acidity and the growth of "
             b"barley in northern Finland. Agronomy 1989;7:30-1.\n",
         )
-        self.read(paper)
-        i, one = self.check(paper, "Barley grows")
+        self.read(document)
+        i, one = self.check(document, "Barley grows")
         view, state, said = (
-            paper.view(i, one["source"]),
-            paper.state()["sources"][one["source"]],
+            document.view(i, one["source"]),
+            document.state()["sources"][one["source"]],
             "Crossref has a work with this title by Virtanen, 1999; the reference gives another year",
         )
         self.assertEqual(
@@ -355,10 +362,10 @@ class ReviewTests(ReviewCase):
                 [said],
             ),
         )
-        self.assertIn(f"1989;7:30-1.<br><b>{said}.</b></li>", report(paper))
-        paper.choose(i, one["source"], one["cite"], said=view["near"][0]["take"])
-        self.read(paper)
-        view = paper.view(i, one["source"])
+        self.assertIn(f"1989;7:30-1.<br><b>{said}.</b></li>", report(document))
+        document.choose(i, one["source"], one["cite"], said=view["near"][0]["take"])
+        self.read(document)
+        view = document.view(i, one["source"])
         self.assertEqual(
             (view["title"][:12], view["wrong"], view["near"], view["work"]), ("Soil acidity", [], [], "10.1000/barley")
         )
@@ -384,68 +391,71 @@ class ReviewTests(ReviewCase):
                 },
             }
         )
-        paper = self.home.add("a.txt", text.encode())
-        self.read(paper)
+        document = self.home.add("a.txt", text.encode())
+        self.read(document)
         for begin, label in (("Barley grows", "[2]"), ("Aspirin lowers", "[1]")):
-            i, one = self.check(paper, begin)
+            i, one = self.check(document, begin)
             said = f"It may be mixed up with {label}: the people whom it names are the authors of that one"
             self.assertEqual(
-                (paper.view(i, one["source"])["wrong"][-1], paper.state()["sources"][one["source"]]["wrong"][-1]),
+                (document.view(i, one["source"])["wrong"][-1], document.state()["sources"][one["source"]]["wrong"][-1]),
                 (said, said),
             )
-            self.assertIn(f"{said}.</b>", report(paper))
+            self.assertIn(f"{said}.</b>", report(document))
 
     def test_an_entry_that_was_not_looked_up(self):
         """What does not look like a reference is not sent out; the report says so, and not only that it could not be
         opened."""
-        paper = self.home.add(
+        document = self.home.add(
             "a.txt",
             b"Aspirin helps after a stroke [1]. Walking helps [2].\n\nReferences\n\n1. Peto R. Aspirin and "
             b"stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good\n"
             b"2. We asked the nurses in 2019 what they had seen, and they have told us that it was so.\n",
         )
-        self.read(paper)
-        self.assertEqual([paper.item(key)["outcome"] for key in paper.sources], ["read", "not-asked"])
-        said = report(paper)
+        self.read(document)
+        self.assertEqual(
+            [document.library.item(key)["outcome"] for key in document.library.sources], ["read", "not-asked"]
+        )
+        said = report(document)
         self.assertIn("Not looked up, for it does not look like a reference: 1</h2>", said)
         self.assertGreater(said.count("We asked the nurses in 2019"), 1)
 
     def test_a_doi_pasted_as_a_link(self):
         """The person names the right DOI of an entry, as the browser's address has it; nothing is held against the
         author for that."""
-        paper = self.home.add("a.txt", TEXT.encode())
-        self.read(paper)
-        i, one = self.check(paper, "A closed study says")
-        paper.choose(i, one["source"], one["cite"], said="https://doi.org/10.1000/barley")
-        self.read(paper)
+        document = self.home.add("a.txt", TEXT.encode())
+        self.read(document)
+        i, one = self.check(document, "A closed study says")
+        document.choose(i, one["source"], one["cite"], said="https://doi.org/10.1000/barley")
+        self.read(document)
         self.assertEqual(
-            (paper.item(one["source"])["title"][:12], paper.state()["sources"][one["source"]]["wrong"]),
+            (document.library.item(one["source"])["title"][:12], document.state()["sources"][one["source"]]["wrong"]),
             ("Soil acidity", []),
         )
         # it is told which work that is: the DOI may be mistyped
         title = "Soil acidity and the growth of barley in northern Finland"
         self.assertEqual(
-            (paper.view(i, one["source"])["called"], paper.state()["sources"][one["source"]]["called"]), (title, title)
+            (document.view(i, one["source"])["called"], document.state()["sources"][one["source"]]["called"]),
+            (title, title),
         )
 
     def test_the_title_of_a_work_whose_entry_gives_none(self):
         """An entry that is nothing but a number, or a name with a journal: the person sees what work it is."""
-        paper = self.home.add(
+        document = self.home.add(
             "a.txt",
             b"Aspirin helps after a stroke [1]. Barley grows in acid soils [2]. It was withdrawn later "
             b"[3].\n\nReferences\n\n1. https://doi.org/10.1000/good\n"
             b"2. Virtanen et al., Agronomy 1999;3:44\n3. Roe A. A study that was withdrawn. J Neurol 2015;5:1-9. "
             b"doi:10.1000/retracted\n",
         )
-        self.read(paper)
+        self.read(document)
         for words, called in (
             ("Aspirin helps", "Aspirin and stroke: a trial"),
             ("Barley grows", "Soil acidity and the growth of barley in northern Finland"),
             ("It was withdrawn", ""),
         ):
-            i, one = self.check(paper, words)
+            i, one = self.check(document, words)
             self.assertEqual(
-                (paper.view(i, one["source"])["called"], paper.state()["sources"][one["source"]]["called"]),
+                (document.view(i, one["source"])["called"], document.state()["sources"][one["source"]]["called"]),
                 (called, called),
                 words,
             )
@@ -453,22 +463,22 @@ class ReviewTests(ReviewCase):
     def test_an_address_of_the_manuscript(self):
         """It is opened when the person agrees, and the agreement is kept; an address that is no web page is no link."""
         text = f"People who walk live longer [1]. It is so [2].\n\nReferences\n\n1. Lyon Hospital. News. {self.site.base}/news\n2. Roe A. A book. javascript:alert(1), 1950.\n3. Poe B. Another. 1951."
-        paper = self.home.add("web.txt", text.encode())
-        self.read(paper)
-        i, one = self.check(paper, "People who walk")
-        self.assertEqual((paper.view(i, one["source"])["outcome"], self.site.paths()), ("address", []))
-        paper.again(one["source"])
-        self.read(paper)
+        document = self.home.add("web.txt", text.encode())
+        self.read(document)
+        i, one = self.check(document, "People who walk")
+        self.assertEqual((document.view(i, one["source"])["outcome"], self.site.paths()), ("address", []))
+        document.again(one["source"])
+        self.read(document)
         self.assertEqual(
-            (paper.view(i, one["source"])["outcome"], paper.view(i, one["source"])["places"][0]["text"]),
+            (document.view(i, one["source"])["outcome"], document.view(i, one["source"])["places"][0]["text"]),
             ("read", "People who walk every day live longer."),
         )
-        again = self.begun().document(paper.id)
+        again = self.begun().document(document.id)
         self.read(again)
         self.assertEqual(again.view(i, one["source"])["outcome"], "read")
-        i, one = self.check(paper, "It is so")
-        paper.sources[one["source"]]["address"] = "javascript:alert(1)"
-        self.assertEqual(paper.view(i, one["source"])["link"], "")
+        i, one = self.check(document, "It is so")
+        document.library.sources[one["source"]]["address"] = "javascript:alert(1)"
+        self.assertEqual(document.view(i, one["source"])["link"], "")
 
     def test_two_entries_that_fit(self):
         text = (
@@ -477,18 +487,22 @@ class ReviewTests(ReviewCase):
             "Smith, B. (2020). Food and memory in adults. Food, 6, 1-9.\nZola, E. (1990). Nothing to do with it. "
             "Paris Press.\n"
         )
-        paper = self.home.add("two.txt", text.encode())
-        i, one = self.check(paper, "Sleep helps")
-        self.assertEqual((one["source"], one["choose"]), ("", paper.entries[:2]))
-        self.assertEqual(paper.shown()["citations"], [0, 2])
-        self.assertEqual([piece[1:] for piece in paper.shown()["text"][0]][:3], [[i, 0], [i, 1], [i, 0]])
-        self.assertEqual(paper.choose(i, cite=one["cite"], said="Smith 2020"), {"choose": paper.entries[:2]})
-        paper.choose(i, cite=one["cite"], entry=paper.entries[0])
-        food, other = self.check(paper, "Food helps")
-        # remembered for the same words
-        self.assertEqual((paper.shown()["citations"], other["source"], other["mine"]), ([2, 0], paper.entries[0], True))
+        document = self.home.add("two.txt", text.encode())
+        i, one = self.check(document, "Sleep helps")
+        self.assertEqual((one["source"], one["choose"]), ("", document.paper.entries[:2]))
+        self.assertEqual(document.shown()["citations"], [0, 2])
+        self.assertEqual([piece[1:] for piece in document.shown()["text"][0]][:3], [[i, 0], [i, 1], [i, 0]])
         self.assertEqual(
-            "".join(piece[0] for block in paper.shown()["text"] for piece in block), text.replace("\n", "")
+            document.choose(i, cite=one["cite"], said="Smith 2020"), {"choose": document.paper.entries[:2]}
+        )
+        document.choose(i, cite=one["cite"], entry=document.paper.entries[0])
+        food, other = self.check(document, "Food helps")
+        # remembered for the same words
+        self.assertEqual(
+            (document.shown()["citations"], other["source"], other["mine"]), ([2, 0], document.paper.entries[0], True)
+        )
+        self.assertEqual(
+            "".join(piece[0] for block in document.shown()["text"] for piece in block), text.replace("\n", "")
         )
 
     def test_an_entry_that_no_citation_was_tied_to(self):
@@ -497,12 +511,12 @@ class ReviewTests(ReviewCase):
             "\n\nReferences\n\nSmith, A. (2020). Sleep and memory in adults. Sleep, 5, 1-9.\nNagle, G. (2004). "
             "Stones in a box. Boxes, 6, 1-9.\nZola, E. (1990). Nothing to do with it. Paris Press.\n"
         )
-        paper = self.home.add(
+        document = self.home.add(
             "named.txt", ("Sleep helps memory (Smith, 2020). We follow Nagle in the rest of it." + listed).encode()
         )
-        told = {one["text"][:4]: one.get("named") for one in paper.shown()["sources"].values()}
+        told = {one["text"][:4]: one.get("named") for one in document.shown()["sources"].values()}
         self.assertEqual(told, {"Smit": None, "Nagl": {"phrase": 1, "page": -1}, "Zola": None})
-        paper = self.home.add(
+        document = self.home.add(
             "named.pdf",
             make_pdf(
                 [
@@ -513,12 +527,12 @@ class ReviewTests(ReviewCase):
                 ]
             ),
         )
-        self.assertEqual([one["named"]["page"] for one in paper.shown()["sources"].values() if "named" in one], [1])
+        self.assertEqual([one["named"]["page"] for one in document.shown()["sources"].values() if "named" in one], [1])
 
     def test_a_source_as_a_file(self):
-        paper = self.home.add("manuscript.pdf", manuscript())
-        self.read(paper)
-        i, one = self.check(paper, "walking helps")
+        document = self.home.add("manuscript.pdf", manuscript())
+        self.read(document)
+        i, one = self.check(document, "walking helps")
         texts = (
             [
                 "A study behind a paywall",
@@ -529,38 +543,38 @@ class ReviewTests(ReviewCase):
             ["Its winter is mild."],
         )
         file = make_pdf([[*column(lines, 72, 700), (300, 30, 10, str(33 + n))] for n, lines in enumerate(texts)])
-        paper.give(i, one["source"], one["cite"], "poe 2018.pdf", file)
-        view = paper.view(i, one["source"])
+        document.give(i, one["source"], one["cite"], "poe 2018.pdf", file)
+        view = document.view(i, one["source"])
         self.assertEqual(
             (view["outcome"], view["where"], view["given"], "doubt" in view), ("read", "a file you gave", True, False)
         )
         self.assertEqual(
             view["places"][0]["opens"],
-            f"/api/documents/{paper.id}/files/{one['source']}/poe%202018.pdf#page=1&:~:text=years%2C%20and%20in%20this%20group%20walking%20helped",
+            f"/api/documents/{document.id}/files/{one['source']}/poe%202018.pdf#page=1&:~:text=years%2C%20and%20in%20this%20group%20walking%20helped",
         )
         self.assertEqual((view["places"][0]["number"], view["title"]), ("33", "A study behind a paywall"))
         wrong = make_pdf(
             [column(["Barley in Finland", "", "Barley grows well in soils that have been limed for years."], 72, 700)]
         )
-        paper.give(i, one["source"], one["cite"], "other.pdf", wrong)
-        self.assertIn("is it the right file?", paper.view(i, one["source"])["doubt"])
-        self.assertEqual(self.begun().document(paper.id).view(i, one["source"])["outcome"], "read")  # kept
-        paper.forget(i, one["source"], one["cite"])
-        self.assertEqual(paper.view(i, one["source"])["outcome"], "closed")
-        walk, _ = self.check(paper, "People who walk")
-        key = paper.give(walk, "", None, "walk.txt", b"People who walk live longer, says this file of plain text.")[
+        document.give(i, one["source"], one["cite"], "other.pdf", wrong)
+        self.assertIn("is it the right file?", document.view(i, one["source"])["doubt"])
+        self.assertEqual(self.begun().document(document.id).view(i, one["source"])["outcome"], "read")  # kept
+        document.forget(i, one["source"], one["cite"])
+        self.assertEqual(document.view(i, one["source"])["outcome"], "closed")
+        walk, _ = self.check(document, "People who walk")
+        key = document.give(walk, "", None, "walk.txt", b"People who walk live longer, says this file of plain text.")[
             "source"
         ]
         self.assertTrue(
-            paper.view(walk, key)["places"][0]["opens"].endswith(
+            document.view(walk, key)["places"][0]["opens"].endswith(
                 "/walk.txt#:~:text=People%20who%20walk%20live%20longer%2C%20says%20this"
             )
         )
-        paper.forget(walk, key)
-        self.assertEqual(paper.checks(walk), [])
+        document.forget(walk, key)
+        self.assertEqual(document.checks.of(walk), [])
         with self.assertRaises(ValueError):
-            paper.give(walk, "", None, "scan.pdf", make_pdf([[]]))
-        self.assertEqual(paper.checks(walk), [])
+            document.give(walk, "", None, "scan.pdf", make_pdf([[]]))
+        self.assertEqual(document.checks.of(walk), [])
 
     def test_a_source_about_something_else(self):
         """Told when two thirds of the other sources share more words with the phrase, by the beginnings of the texts
@@ -569,15 +583,15 @@ class ReviewTests(ReviewCase):
         listed = "\n".join(
             f"{n}. Author{n} A. Aspirin and stroke, part {n}. J Neurol 2018;{n}:1-9." for n in range(1, 13)
         )
-        paper = self.home.add(
+        document = self.home.add(
             "list.txt",
             (
                 "Aspirin lowers the risk of stroke in adults [1]. Two trials agree on aspirin [2, 3].\n\nReferences\n\n"
                 + listed
             ).encode(),
         )
-        self.read(paper)
-        (i, one), (two, _) = self.check(paper, "Aspirin lowers"), self.check(paper, "Two trials")
+        self.read(document)
+        (i, one), (two, _) = self.check(document, "Aspirin lowers"), self.check(document, "Two trials")
         near, far = (
             "Aspirin lowers the risk of stroke. We asked adults from Lyon. ",
             "Barley grows badly on the acid soil of the north. ",
@@ -585,7 +599,7 @@ class ReviewTests(ReviewCase):
 
         def read(n: int, text: str, part: str = "full text", outcome: str = "read") -> None:
             self.home.reader.take(
-                f"{paper.id}/{paper.entries[n]}",
+                f"{document.id}/{document.paper.entries[n]}",
                 {
                     "state": "done",
                     "outcome": outcome,
@@ -598,7 +612,7 @@ class ReviewTests(ReviewCase):
 
         for n in range(1, 12):
             read(n, near)
-        self.assertEqual(paper.apart(i, one["source"]), [])  # it was not read
+        self.assertEqual(document.vocabulary.apart(i, one["source"]), [])  # it was not read
         for text, part, said in (
             (far, "full text", [11, 11]),
             (near, "full text", []),
@@ -609,15 +623,15 @@ class ReviewTests(ReviewCase):
             (far * 60 + near, "abstract", [11, 11]),
         ):
             read(0, text, part)
-            self.assertEqual(paper.apart(i, one["source"]), said, (text[:60], part))
+            self.assertEqual(document.vocabulary.apart(i, one["source"]), said, (text[:60], part))
         # so many others are as far from it
         for n, whole, abstract in ((1, [10, 11], [10, 11]), (2, [9, 11], []), (3, [8, 11], []), (4, [], [])):
             read(n, far)
             for part, said in (("full text", whole), ("abstract", abstract)):
                 read(0, far, part)
-                self.assertEqual(paper.apart(i, one["source"]), said, (n, part))
+                self.assertEqual(document.vocabulary.apart(i, one["source"]), said, (n, part))
         # the other source of this phrase is not counted, nor an abstract among whole texts
-        self.assertEqual(paper.apart(two, paper.entries[1]), [7, 9])
+        self.assertEqual(document.vocabulary.apart(two, document.paper.entries[1]), [7, 9])
         for n in range(1, 5):
             read(n, near)
         read(
@@ -626,22 +640,27 @@ class ReviewTests(ReviewCase):
             "und sie haben es auch gesagt.",
         )
         # the right paper, in German: it shares no words, whatever it says
-        self.assertEqual(paper.apart(i, one["source"]), [])
+        self.assertEqual(document.vocabulary.apart(i, one["source"]), [])
         read(0, far)
-        self.assertEqual(paper.view(i, one["source"])["apart"], [11, 11])
-        self.assertEqual(paper.view(i, one["source"])["hinted"], [0, 0])
+        self.assertEqual(document.view(i, one["source"])["apart"], [11, 11])
+        self.assertEqual(document.view(i, one["source"])["hinted"], [0, 0])
         self.assertEqual(
-            [self.answer(paper, "Aspirin lowers", DENIES, place=0, **more)["apart"] for more in ({"apart": True}, {})],
+            [
+                self.answer(document, "Aspirin lowers", DENIES, place=0, **more)["apart"]
+                for more in ({"apart": True}, {})
+            ],
             [True, False],
         )
-        self.assertEqual(paper.view(i, one["source"])["hinted"], [0, 0])  # the last answer was given without the hint
-        self.answer(paper, "Aspirin lowers", CONFIRMS, place=0, apart=True)
-        self.assertEqual(paper.view(i, one["source"])["hinted"], [1, 1])  # one check, whatever was said of it before
+        self.assertEqual(
+            document.view(i, one["source"])["hinted"], [0, 0]
+        )  # the last answer was given without the hint
+        self.answer(document, "Aspirin lowers", CONFIRMS, place=0, apart=True)
+        self.assertEqual(document.view(i, one["source"])["hinted"], [1, 1])  # one check, whatever was said of it before
         for n in (9, 10):
             read(n, "", outcome="closed")
-        self.assertEqual(paper.apart(i, one["source"]), [9, 9])
+        self.assertEqual(document.vocabulary.apart(i, one["source"]), [9, 9])
         read(11, "", outcome="closed")
-        self.assertEqual(paper.apart(i, one["source"]), [])  # nine are read
+        self.assertEqual(document.vocabulary.apart(i, one["source"]), [])  # nine are read
 
     def test_words_that_other_sources_have(self):
         """Of the other sources that were read whole, but for those that the phrase cites as well, it is known which
@@ -649,16 +668,16 @@ class ReviewTests(ReviewCase):
         listed = "\n".join(
             f"{n}. Author{n} A. Aspirin and stroke, part {n}. J Neurol 2018;{n}:1-9." for n in range(1, 7)
         )
-        paper = self.home.add(
+        document = self.home.add(
             "list.txt",
             (
                 "As a result aspirin lowers the risk of stroke [1, 2]. It is said that this was known to the "
                 "people of the town.\n\nReferences\n\n" + listed
             ).encode(),
         )
-        self.read(paper)
-        i, one = self.check(paper, "As a result")
-        self.assertEqual(paper.common(i, one["source"]), {})
+        self.read(document)
+        i, one = self.check(document, "As a result")
+        self.assertEqual(document.vocabulary.common(i, one["source"]), {})
         meant, empty, town = (
             "Aspirin and stroke.",
             "The result was clear, a risk.",
@@ -682,43 +701,43 @@ class ReviewTests(ReviewCase):
                 "sha256": str(n),
                 "sentences": [{"text": one} for one in [town] * 25 + said],
             }
-            self.home.reader.take(f"{paper.id}/{paper.entries[n]}", item)
+            self.home.reader.take(f"{document.id}/{document.paper.entries[n]}", item)
         self.assertEqual(
-            {word: round(share, 2) for word, share in paper.common(i, one["source"]).items()},
+            {word: round(share, 2) for word, share in document.vocabulary.common(i, one["source"]).items()},
             {"result": 1, "aspirin": 0, "lower": 0, "risk": 0.67, "strok": 0},
         )
-        self.assertEqual(paper.view(i, one["source"])["places"][0]["text"], meant)
+        self.assertEqual(document.view(i, one["source"])["places"][0]["text"], meant)
 
     def test_what_an_older_version_has_kept(self):
         """It is cut into sentences anew, so that it has all its marks: a source of the web is read again, a file is
         there. A source whose site shuts out the crawlers that train AI was not read then, and is now."""
-        paper = self.home.add("short.txt", TEXT.encode())
-        self.read(paper)
-        i, one = self.check(paper, "Aspirin lowers the risk")
-        walk, _ = self.check(paper, "People who walk")
-        key = paper.give(walk, "", None, "walk.txt", b"People who walk live longer [3], says this file of plain text.")[
-            "source"
-        ]
-        for file in [*paper.folder.glob("sources/*.json"), *paper.folder.glob("given/*.json")]:
+        document = self.home.add("short.txt", TEXT.encode())
+        self.read(document)
+        i, one = self.check(document, "Aspirin lowers the risk")
+        walk, _ = self.check(document, "People who walk")
+        key = document.give(
+            walk, "", None, "walk.txt", b"People who walk live longer [3], says this file of plain text."
+        )["source"]
+        for file in [*document.folder.glob("sources/*.json"), *document.folder.glob("given/*.json")]:
             kept = json.loads(file.read_text(encoding="utf-8"))
             old = {
                 **{k: v for k, v in kept.items() if k != "cut"},
                 **({"sentences": [{"text": "An old cut of it."}]} if "sentences" in kept else {}),
             }
             file.write_text(json.dumps(old), encoding="utf-8")
-        paper = self.begun().document(paper.id)
-        self.read(paper)
-        self.assertTrue(paper.view(i, one["source"])["places"][0]["relays"])
+        document = self.begun().document(document.id)
+        self.read(document)
+        self.assertTrue(document.view(i, one["source"])["places"][0]["relays"])
         self.assertEqual(
-            [(place["text"], place["relays"]) for place in paper.view(walk, key)["places"]],
+            [(place["text"], place["relays"]) for place in document.view(walk, key)["places"]],
             [("People who walk live longer [3], says this file of plain text.", True)],
         )
-        file = paper.folder / "sources" / f"{one['source']}.json"
+        file = document.folder / "sources" / f"{one['source']}.json"
         kept = {k: v for k, v in json.loads(file.read_text(encoding="utf-8")).items() if k not in ("cut", "sentences")}
         file.write_text(json.dumps({**kept, "outcome": "refused-ai-opt-out"}), encoding="utf-8")
-        paper = self.begun().document(paper.id)
-        self.read(paper)
-        self.assertTrue(paper.view(i, one["source"])["places"])
+        document = self.begun().document(document.id)
+        self.read(document)
+        self.assertTrue(document.view(i, one["source"])["places"])
 
     def test_a_table(self):
         """A phrase is shown and printed word for word, with the head of its table. Numbers alone say nothing that could
@@ -743,7 +762,7 @@ class ReviewTests(ReviewCase):
             9,
             13,
         )
-        paper = self.home.add(
+        document = self.home.add(
             "table.pdf",
             make_pdf(
                 [
@@ -757,9 +776,9 @@ class ReviewTests(ReviewCase):
                 ]
             ),
         )
-        self.read(paper)
-        i, one = self.check(paper, "Risk of stroke")
-        view = paper.view(i, one["source"])
+        self.read(document)
+        i, one = self.check(document, "Risk of stroke")
+        view = document.view(i, one["source"])
         self.assertEqual(
             ([view[k] for k in ("text", "head", "mute")], view["places"][0]["text"][:35]),
             (
@@ -767,17 +786,17 @@ class ReviewTests(ReviewCase):
                 "Daily aspirin lowered the risk of s",
             ),
         )
-        mute = [i for i, phrase in enumerate(paper.phrases) if phrase["cites"] and paper.mute[i]]
-        self.assertEqual([paper.wording(i)["text"] for i in mute], ["[1] | 12.4 | 3", "[2] | 0.5 | 7"])
+        mute = [i for i, phrase in enumerate(document.paper.phrases) if phrase["cites"] and document.paper.mute[i]]
+        self.assertEqual([document.paper.wording(i)["text"] for i in mute], ["[1] | 12.4 | 3", "[2] | 0.5 | 7"])
         self.assertEqual(
             (
-                paper.shown()["phrases"][mute[0]]["mute"],
-                "places" in paper.view(mute[0], paper.checks(mute[0])[0]["source"]),
+                document.shown()["phrases"][mute[0]]["mute"],
+                "places" in document.view(mute[0], document.checks.of(mute[0])[0]["source"]),
             ),
             (True, False),
         )
-        self.answer(paper, "Risk of stroke", CONFIRMS, place=view["places"][0]["n"])
-        text = report(paper)
+        self.answer(document, "Risk of stroke", CONFIRMS, place=view["places"][0]["n"])
+        text = report(document)
         self.assertIn(
             "4 checks, each of a phrase and one source of it: 1 confirmed, 0 not confirmed, 0 not found among "
             "the places shown, 3 not looked at. 2 more citations stand beside numbers alone",
@@ -785,7 +804,7 @@ class ReviewTests(ReviewCase):
         )
         self.assertIn("<span class=of>Work | Of what | Change</span><br>Peto R (2018) | Risk of stroke | 0.8<br>", text)
         self.assertNotIn("12.4", text)
-        self.assertRaisesRegex(ValueError, "there are 1$", paper.measure)
+        self.assertRaisesRegex(ValueError, "there are 1$", document.measure)
 
     def test_what_was_torn_apart(self):
         """An older SaysWhere took half an entry for all of it, or two for one: what was said of it goes to the whole
@@ -799,10 +818,10 @@ class ReviewTests(ReviewCase):
             self.assertNotEqual(old, TEXT)
             read = files.read
             with mock.patch.object(files, "read", lambda name, data: read(name, old.encode())):
-                paper = self.home.add("short.txt", (TEXT + "\n" * n).encode())  # another manuscript each time
-                self.answer(paper, "Aspirin lowers the risk", CONFIRMS)
-                was = self.check(paper, "Aspirin lowers the risk")[1]["source"]
-            again = self.begun().document(paper.id)
+                document = self.home.add("short.txt", (TEXT + "\n" * n).encode())  # another manuscript each time
+                self.answer(document, "Aspirin lowers the risk", CONFIRMS)
+                was = self.check(document, "Aspirin lowers the risk")[1]["source"]
+            again = self.begun().document(document.id)
             one = self.check(again, "Aspirin lowers the risk")[1]
             self.assertNotEqual(one["source"], was)
             self.assertEqual((again.state()["answers"].get(one["id"]), again.homeless()), (CONFIRMS, []))
@@ -816,10 +835,10 @@ class ReviewTests(ReviewCase):
             "Number of birds. The long list of birds.",
         )
         text = f"Birds are counted in the town every spring [Roe 2001]. On the side of theory (an older survey is [Tarn 1999]), Roe has shown that they return.\n\nReferences\n\n[Roe 2001] {ours}\n[Tarn 1999] B. Tarn. {theirs}\n"
-        paper = self.home.add("labels.txt", text.encode())
+        document = self.home.add("labels.txt", text.encode())
         (first, one), (second, other) = (
-            self.check(paper, "Birds are counted"),
-            self.check(paper, "On the side of theory"),
+            self.check(document, "Birds are counted"),
+            self.check(document, "On the side of theory"),
         )
         for n, (phrase, source, i, right) in enumerate(
             (
@@ -842,7 +861,7 @@ class ReviewTests(ReviewCase):
             self.home.answers.add(
                 {
                     "id": "old",
-                    "document": paper.id,
+                    "document": document.id,
                     "phrase": phrase,
                     "phrase_id": "0123456789ab",
                     "source": source,
@@ -850,7 +869,7 @@ class ReviewTests(ReviewCase):
                     "answer": DENIES,
                 }
             )
-            again = Document(paper.folder, self.home)
+            again = Document(document.folder, self.home)
             self.assertEqual((again.state()["answers"], again.homeless()), ({right["id"]: DENIES}, []), phrase)
         rows = [
             ("Work", "Of what", "Change"),
@@ -890,7 +909,7 @@ class ReviewTests(ReviewCase):
                 "document": table.id,
                 "phrase": "Work | Of what | Change | [1] | Risk of stroke | 0.8",
                 "phrase_id": "0123456789ab",
-                "source": table.sources[one["source"]]["text"],
+                "source": table.library.sources[one["source"]]["text"],
                 "source_id": one["source"],
                 "answer": DENIES,
             }
@@ -900,26 +919,26 @@ class ReviewTests(ReviewCase):
     def test_what_is_read_otherwise_now(self):
         """A newer SaysWhere reads a few phrases and entries a little otherwise: a hyphen, a point, the edge of a table.
         What the person said of them goes over to the same ones; what fits none is told in the report."""
-        paper = self.home.add("short.txt", TEXT.encode())
-        self.read(paper)
+        document = self.home.add("short.txt", TEXT.encode())
+        self.read(document)
         for words, said in (
             ("Aspirin lowers the risk", CONFIRMS),
             ("It was withdrawn", DENIES),
             ("Barley grows", NOWHERE),
         ):
-            self.answer(paper, words, said)
-        i, one = self.check(paper, "walking helps")
-        paper.later(one["id"], True)
-        walk, _ = self.check(paper, "People who walk")
-        mine = paper.choose(walk, said="A study of people who walk every day and live longer")["source"]
-        given = paper.give(
-            self.check(paper, "Nobody has read")[0],
-            self.check(paper, "Nobody has read")[1]["source"],
+            self.answer(document, words, said)
+        i, one = self.check(document, "walking helps")
+        document.later(one["id"], True)
+        walk, _ = self.check(document, "People who walk")
+        mine = document.choose(walk, said="A study of people who walk every day and live longer")["source"]
+        given = document.give(
+            self.check(document, "Nobody has read")[0],
+            self.check(document, "Nobody has read")[1]["source"],
             None,
             "book.txt",
             b"This is the last book, and nobody has read it.",
         )["source"]
-        was = {name: list(getattr(paper, name)) for name in ("ids", "entries")}
+        was = {name: list(getattr(document.paper, name)) for name in ("ids", "entries")}
 
         otherwise = (
             TEXT.replace("Aspirin lowers the risk of stroke", "Aspirin low-ers the risk of stroke")
@@ -935,10 +954,10 @@ class ReviewTests(ReviewCase):
             "read",
             lambda name, data: read(name, otherwise.encode() if data == TEXT.encode() else data),
         ):
-            again = self.begun().document(paper.id)
+            again = self.begun().document(document.id)
             self.read(again)
             for words in ("Aspirin low-ers", "walk-ing helps", "People who walk"):
-                self.assertNotIn(again.ids[self.check(again, words)[0]], was["ids"])
+                self.assertNotIn(again.paper.ids[self.check(again, words)[0]], was["ids"])
             answers = again.state()["answers"]
             i, one = self.check(again, "Aspirin low-ers")
             self.assertEqual(
@@ -946,7 +965,9 @@ class ReviewTests(ReviewCase):
             )
             self.assertNotIn(one["source"], was["entries"])  # its entry is read otherwise, too
             self.assertEqual(again.state()["later"], [self.check(again, "walk-ing helps")[1]["id"]])
-            self.assertEqual([one["source"] for one in again.checks(self.check(again, "People who walk")[0])], [mine])
+            self.assertEqual(
+                [one["source"] for one in again.checks.of(self.check(again, "People who walk")[0])], [mine]
+            )
             i, one = self.check(again, "Nobody has read")
             self.assertEqual((one["source"] == given, again.view(i, one["source"])["file"]), (False, "book.txt"))
             text = report(again)
@@ -969,7 +990,7 @@ class ReviewTests(ReviewCase):
             ("Peto R (2018)", "Risk of stroke", "0.8"),
             ("Virtanen O (1999)", "Growth of barley", "1.2"),
         ]
-        paper = self.home.add(
+        document = self.home.add(
             "table.pdf",
             make_pdf(
                 [
@@ -995,64 +1016,64 @@ class ReviewTests(ReviewCase):
                 ]
             ),
         )
-        i, one = self.check(paper, "Risk of stroke")
+        i, one = self.check(document, "Risk of stroke")
         self.home.answers.add(
             {
                 "id": "old",
-                "document": paper.id,
+                "document": document.id,
                 "phrase": "Risk of stroke 0.8",
                 "phrase_id": "0123456789ab",
-                "source": paper.sources[one["source"]]["text"],
+                "source": document.library.sources[one["source"]]["text"],
                 "source_id": one["source"],
                 "answer": DENIES,
             }
         )
-        self.assertEqual(self.begun().document(paper.id).state()["answers"], {one["id"]: DENIES})
+        self.assertEqual(self.begun().document(document.id).state()["answers"], {one["id"]: DENIES})
 
     def test_a_service_that_does_not_answer(self):
         """The reference is called neither right nor wrong; it is said in the list and in the report, and asked again
         when the manuscript is opened the next time."""
         self.services.failing = {"/crossref/": [403] * 99}
-        paper = self.home.add(
+        document = self.home.add(
             "short.txt",
             b"Aspirin helps [1]. Walking helps [2].\n\nReferences\n\n1. Peto R. Aspirin and stroke: a trial. J "
             b"Neurol 2018;5:1-9. doi:10.1000/good\n"
             b"2. Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1999;3:44-50.\n",
         )
-        self.read(paper)
-        told = [paper.state()["sources"][key] for key in paper.entries]
+        self.read(document)
+        told = [document.state()["sources"][key] for key in document.paper.entries]
         self.assertEqual(
             [(one["outcome"], one["wrong"], one["unreached"][:8]) for one in told],
             [("read", [], "Crossref"), ("error", [], "Crossref")],
         )
-        self.assertIn("Not fully checked, for a service did not answer: 2", report(paper))
+        self.assertIn("Not fully checked, for a service did not answer: 2", report(document))
         self.services.failing = {}
-        paper = self.begun().document(paper.id)
-        self.read(paper)
-        self.assertEqual([one["unreached"] for one in paper.state()["sources"].values()], ["", ""])
-        self.assertNotIn("Not fully checked", report(paper))
+        document = self.begun().document(document.id)
+        self.read(document)
+        self.assertEqual([one["unreached"] for one in document.state()["sources"].values()], ["", ""])
+        self.assertNotIn("Not fully checked", report(document))
 
     def test_one_of_several_services_does_not_answer(self):
         """What the others do not have may be there: nothing is said against the reference, nothing of it is kept, and
         all are asked again when the manuscript is opened the next time."""
         self.services.failing = {"/arxiv": [403] * 99, "/datacite": [403] * 99}
-        paper = self.home.add(
+        document = self.home.add(
             "short.txt",
             b"Boats of paper cross a lake [1].\n\nReferences\n\n1. Lindqvist M, Brandt Y, Fernsby O, Quist P, "
             b"Ostrom R. Paper boats that cross a lake by themselves. In ICLR, 2022.\n",
         )
-        self.read(paper)
-        (told,), (key,) = paper.state()["sources"].values(), paper.entries
+        self.read(document)
+        (told,), (key,) = document.state()["sources"].values(), document.paper.entries
         self.assertEqual(
             (told["outcome"], told["wrong"], told["unreached"], told["unfound"][:51]),
             ("not-found", [], "arXiv did not answer", "Not found at Crossref, Europe PMC or Open Library: c"[:51]),
         )
-        self.assertIn("Not fully checked, for a service did not answer: 1", report(paper))
-        self.assertFalse((paper.folder / "sources" / f"{key}.json").exists())
+        self.assertIn("Not fully checked, for a service did not answer: 1", report(document))
+        self.assertFalse((document.folder / "sources" / f"{key}.json").exists())
         self.services.failing = {}
-        paper = self.begun().document(paper.id)
-        self.read(paper)
-        (told,) = paper.state()["sources"].values()
+        document = self.begun().document(document.id)
+        self.read(document)
+        (told,) = document.state()["sources"].values()
         self.assertEqual(
             (told["outcome"], told["wrong"], told["unreached"], told["unfound"], told["slips"]),
             ("read", [], "", "", []),
@@ -1061,35 +1082,35 @@ class ReviewTests(ReviewCase):
     def test_what_may_be_read_tomorrow(self):
         """The day's allowance of OpenAlex is used up: what was read instead is shown and not kept, so that the next
         opening of the manuscript asks again."""
-        paper = self.home.add("short.txt", TEXT.encode())
-        self.read(paper)
-        i, one = self.check(paper, "walking helps")
-        file = paper.folder / "sources" / f"{one['source']}.json"
+        document = self.home.add("short.txt", TEXT.encode())
+        self.read(document)
+        i, one = self.check(document, "walking helps")
+        file = document.folder / "sources" / f"{one['source']}.json"
         file.unlink()
         for item, kept in (
             ({"outcome": "allowance"}, False),
             ({"outcome": "read", "part": "abstract", "without": "allowance", "sentences": []}, False),
             ({"outcome": "closed"}, True),
         ):
-            paper.kept(one["source"], item)
+            document.kept(one["source"], item)
             self.assertEqual(file.is_file(), kept, item)
 
     def test_not_among_these(self):
         """Before the person says so there are further places and the whole text to search, and the report tells how far
         it was looked for, not that the source has no such place."""
-        paper = self.home.add(
+        document = self.home.add(
             "short.txt",
             b"Aspirin was tried in the towns of the north [1].\n\nReferences\n\n1. Lee C. A study of many towns. "
             b"J Neurol 2017;8:1-9.\n",
         )
-        self.read(paper)
-        (i, _), key = self.check(paper, "Aspirin was tried"), paper.entries[0]
+        self.read(document)
+        (i, _), key = self.check(document, "Aspirin was tried"), document.paper.entries[0]
         text = (
             " ".join(f"Aspirin was tried in town number {n}, and in the towns near it." for n in range(60))
             + " A nurse of the last town said that it did not help."
         )
         self.home.reader.take(
-            f"{paper.id}/{key}",
+            f"{document.id}/{key}",
             {
                 "state": "done",
                 "outcome": "read",
@@ -1103,19 +1124,19 @@ class ReviewTests(ReviewCase):
             [
                 (len(view["places"]), view["more"], view["size"])
                 for count in (10, 20, 50, 90)
-                for view in [paper.view(i, key, count)]
+                for view in [document.view(i, key, count)]
             ],
             [(10, True, 61), (20, True, 61), (50, False, 61), (50, False, 61)],
         )
-        found = paper.view(i, key, said="nurse help")
+        found = document.view(i, key, said="nurse help")
         self.assertEqual(
             ([place["text"] for place in found["places"]], found["said"], found["more"]),
             (["A nurse of the last town said that it did not help."], "nurse help", False),
         )
         self.assertTrue(found["places"][0]["opens"].startswith("https://x.org/#:~:text="))
-        line = self.answer(paper, "Aspirin was tried", NOWHERE, seen=20, searched=["nurse help"])
+        line = self.answer(document, "Aspirin was tried", NOWHERE, seen=20, searched=["nurse help"])
         self.assertEqual([line[k] for k in ("seen", "of", "searched")], [20, 61, ["nurse help"]])
-        told = report(paper)
+        told = report(document)
         self.assertIn(
             "20 of its 61 sentences were shown, the closest to the phrase; the whole text was searched for "
             "\u201cnurse help\u201d.",
@@ -1125,15 +1146,15 @@ class ReviewTests(ReviewCase):
 
     def test_a_book_for_all_its_phrases(self):
         """A file that is given once, a whole book, say, is the source of every phrase that cites it."""
-        paper = self.home.add(
+        document = self.home.add(
             "short.txt",
             b"The king may stand still [1]. The rook runs far [1]. The bishop is slow in winter "
             b"[1].\n\nReferences\n\n1. Mole K. Pieces on a farm. 6th ed. Farm Press; 2013.\n",
         )
-        self.read(paper)
-        (first, one), (last, _) = self.check(paper, "The king"), self.check(paper, "The bishop")
-        self.assertEqual(paper.view(last, one["source"])["outcome"], "not-found")
-        paper.give(
+        self.read(document)
+        (first, one), (last, _) = self.check(document, "The king"), self.check(document, "The bishop")
+        self.assertEqual(document.view(last, one["source"])["outcome"], "not-found")
+        document.give(
             first,
             one["source"],
             one["cite"],
@@ -1144,7 +1165,7 @@ class ReviewTests(ReviewCase):
                 + "In winter the bishop is slow, and nobody knows why."
             ).encode(),
         )
-        view = paper.view(last, one["source"])
+        view = document.view(last, one["source"])
         self.assertEqual(
             (view["outcome"], view["places"][0]["text"]),
             ("read", "In winter the bishop is slow, and nobody knows why."),
@@ -1153,15 +1174,12 @@ class ReviewTests(ReviewCase):
     def test_where_a_place_opens(self):
         """PubMed Central loads its page once more and loses the place: a paper of a publisher whose page keeps it opens
         there."""
-        said, pmc = (
-            [{"text": "Daily aspirin lowered the risk of stroke by a fifth over five years."}],
-            "https://pmc.ncbi.nlm.nih.gov/articles/PMC111/",
-        )
+        pmc = "https://pmc.ncbi.nlm.nih.gov/articles/PMC111/"
+        said = [{"text": "Daily aspirin lowered the risk of stroke by a fifth over five years."}]
+        words = jump(said, 0, {"aspirin"})
 
-        def opens(url, link):
-            return Document._place({"sentences": said, "url": url, "link": link}, {**said[0], "n": 0}, {"aspirin"}, "")[
-                "opens"
-            ].split("#:~:text=")
+        def opened(url: str, link: str) -> list[str]:
+            return opens({"url": url, "link": link}, None, words).split("#:~:text=")
 
         for doi, keeps in (
             ("10.1371/journal.pone.0000001", True),
@@ -1177,33 +1195,30 @@ class ReviewTests(ReviewCase):
         ):
             link = f"https://doi.org/{doi}"
             self.assertEqual(
-                opens(pmc, link), [link if keeps else pmc, "Daily%20aspirin%20lowered%20the%20risk%20of%20stroke"], doi
+                opened(pmc, link), [link if keeps else pmc, "Daily%20aspirin%20lowered%20the%20risk%20of%20stroke"], doi
             )
             # it is read elsewhere
-            self.assertEqual(opens("https://arxiv.org/html/2104.12345", link)[0], "https://arxiv.org/html/2104.12345")
-        self.assertEqual(opens(pmc, "")[0], pmc)
+            self.assertEqual(opened("https://arxiv.org/html/2104.12345", link)[0], "https://arxiv.org/html/2104.12345")
+        self.assertEqual(opened(pmc, "")[0], pmc)
         # an open copy that is a PDF opens on the page
-        copy = {"sentences": said, "url": "https://x.org/copy.pdf", "link": "", "kind": "pdf", "numbers": ["7", "8"]}
-        self.assertEqual(
-            Document._place(copy, {**said[0], "n": 0, "page": 1}, {"aspirin"}, "")["opens"].split(":~:")[0],
-            "https://x.org/copy.pdf#page=2&",
-        )
+        copy = opens({"url": "https://x.org/copy.pdf", "link": ""}, 1, words)
+        self.assertEqual(copy.split(":~:")[0], "https://x.org/copy.pdf#page=2&")
 
     def test_an_abstract_alone(self):
-        paper = self.home.add(
+        document = self.home.add(
             "short.txt",
             b"Walking helps after a stroke [1].\n\nReferences\n\n1. Fox D. A study with nothing but an abstract. "
             b"J Neurol 2013;10:1-9. doi:10.1000/abstract\n",
         )
-        self.read(paper)
-        i, one = self.check(paper, "Walking helps")
-        self.assertEqual([paper.view(i, one["source"])[k] for k in ("part", "without")], ["abstract", "closed"])
-        self.answer(paper, "Walking helps", CONFIRMS, place=0)
-        self.assertIn("Only the abstract was read.", report(paper))
+        self.read(document)
+        i, one = self.check(document, "Walking helps")
+        self.assertEqual([document.view(i, one["source"])[k] for k in ("part", "without")], ["abstract", "closed"])
+        self.answer(document, "Walking helps", CONFIRMS, place=0)
+        self.assertIn("Only the abstract was read.", report(document))
 
     def test_a_measurement(self):
         lines = "".join(f"Aspirin lowered the risk of stroke in town number {n} of the trial [1]. " for n in range(30))
-        paper = self.home.add(
+        document = self.home.add(
             "many.txt",
             (
                 lines
@@ -1214,20 +1229,23 @@ class ReviewTests(ReviewCase):
             self.home.add("few.txt", TEXT.encode()).stop_measure() or self.home.add(
                 "few.txt", b"Nothing cited here, not a word of it."
             ).measure()
-        self.read(paper)
-        run = paper.measure()
-        self.assertEqual((len(run["checks"]), run["done"]), (MEASURED, 0))
+        self.read(document)
+        run = document.measure()
+        self.assertEqual((len(run["checks"]), run["done"]), (CHECKS, 0))
         alone = []
-        for n in range(MEASURED):
-            check = paper.measured()["next"]
+        for n in range(CHECKS):
+            check = document.measurement.result()["next"]
             i, key = next(
-                (i, one["source"]) for i in range(len(paper.phrases)) for one in paper.checks(i) if one["id"] == check
+                (i, one["source"])
+                for i in range(len(document.paper.phrases))
+                for one in document.checks.of(i)
+                if one["id"] == check
             )
-            view = paper.view(i, key)
+            view = document.view(i, key)
             alone.append(bool(view.get("alone")))
             self.assertEqual(alone[-1], "places" not in view)
             self.assertEqual(view["link"], "https://doi.org/10.1000/good")
-            paper.answer(
+            document.answer(
                 {
                     "phrase": i,
                     "source": key,
@@ -1237,9 +1255,9 @@ class ReviewTests(ReviewCase):
                     "worked": 20,
                 }
             )
-            self.assertTrue(paper.view(i, key)["places"])  # once it is answered they may be seen
-        self.assertEqual(alone, [alone[0], not alone[0]] * (MEASURED // 2))  # the two kinds take turns
-        run = paper.measured()
+            self.assertTrue(document.view(i, key)["places"])  # once it is answered they may be seen
+        self.assertEqual(alone, [alone[0], not alone[0]] * (CHECKS // 2))  # the two kinds take turns
+        run = document.measurement.result()
         self.assertEqual(
             (run["done"], run["next"], run["shown"]["seconds"], run["alone"]["seconds"], run["times"]),
             (20, "", 20.0, 80.0, 4.0),
@@ -1248,26 +1266,29 @@ class ReviewTests(ReviewCase):
 
         def answer(check: str, said: str, **more) -> None:
             i, key = next(
-                (i, one["source"]) for i in range(len(paper.phrases)) for one in paper.checks(i) if one["id"] == check
+                (i, one["source"])
+                for i in range(len(document.paper.phrases))
+                for one in document.checks.of(i)
+                if one["id"] == check
             )
-            self.assertFalse(paper.view(i, key).get("alone"))
-            paper.answer({"phrase": i, "source": key, "answer": said, "spent": 900, "worked": 20, **more})
+            self.assertFalse(document.view(i, key).get("alone"))
+            document.answer({"phrase": i, "source": key, "answer": said, "spent": 900, "worked": 20, **more})
 
         answer(run["checks"][3], DENIES)  # an answer changed later is no part of the measurement
-        self.assertEqual({k: v for k, v in paper.measured().items() if k in run}, run)
-        run = paper.second_look()  # the one that was not found, and two others of each half
+        self.assertEqual({k: v for k, v in document.measurement.result().items() if k in run}, run)
+        run = document.second_look()  # the one that was not found, and two others of each half
         missed = run["checks"][0]
         self.assertEqual(
             (len(run["second"]), missed in run["second"], run["next"], run["done"], run["looked"]),
             (5, True, run["second"][0], 20, 0),
         )
-        self.assertRaises(ValueError, paper.second_look)
+        self.assertRaises(ValueError, document.second_look)
         # what was said before is not shown
-        self.assertEqual([check for check in run["second"] if check in paper.state()["answers"]], [])
+        self.assertEqual([check for check in run["second"] if check in document.state()["answers"]], [])
         for check in run["second"]:
-            self.assertEqual(paper.measured()["next"], check)
+            self.assertEqual(document.measurement.result()["next"], check)
             answer(check, CONFIRMS)
-        run = paper.measured()
+        run = document.measurement.result()
         self.assertEqual(
             (
                 run["next"],
@@ -1279,30 +1300,33 @@ class ReviewTests(ReviewCase):
         )
         # of the first answers
         self.assertEqual((run["shown"]["seconds"], run["alone"]["seconds"], run["times"]), (20.0, 80.0, 4.0))
-        self.assertEqual(paper.state()["answers"][missed], CONFIRMS)  # the last word
-        paper.undo()
-        self.assertEqual(paper.measured()["next"], run["second"][-1])
-        paper.stop_measure()
-        self.assertIsNone(paper.measured())
+        self.assertEqual(document.state()["answers"][missed], CONFIRMS)  # the last word
+        document.undo()
+        self.assertEqual(document.measurement.result()["next"], run["second"][-1])
+        document.stop_measure()
+        self.assertIsNone(document.measurement.result())
 
     def test_the_usual_seconds(self):
         """The geometric mean: one long search among ten moves it little, and an answer given at once does not break it."""
-        paper = self.home.add(
+        document = self.home.add(
             "many.txt",
             (
                 "".join(f"Aspirin lowered the risk of stroke in town {n} [1]. " for n in range(4))
                 + "\n\nReferences\n\n1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good\n"
             ).encode(),
         )
-        self.read(paper)
-        paper.measure()
+        self.read(document)
+        document.measure()
         for seconds in (10, 0, 1000, 40):
-            check = paper.measured()["next"]
+            check = document.measurement.result()["next"]
             i, key = next(
-                (i, one["source"]) for i in range(len(paper.phrases)) for one in paper.checks(i) if one["id"] == check
+                (i, one["source"])
+                for i in range(len(document.paper.phrases))
+                for one in document.checks.of(i)
+                if one["id"] == check
             )
-            paper.answer({"phrase": i, "source": key, "answer": CONFIRMS, "spent": seconds})
-        run = paper.measured()
+            document.answer({"phrase": i, "source": key, "answer": CONFIRMS, "spent": seconds})
+        run = document.measurement.result()
         # of 10 and 1000, of 0.1 and 40
         self.assertEqual(sorted([run["shown"]["seconds"], run["alone"]["seconds"]]), [2.0, 100.0])
 
@@ -1376,11 +1400,11 @@ class WindowTests(ReviewCase):
         state = json.loads(self.ask("/api/state")[1])
         self.assertEqual((state["email"], state["key"], state["documents"]), ("tests@example.org", "", []))
         key = json.loads(self.ask("/api/documents", manuscript(), name="my%20paper.pdf")[1])["id"]
-        paper, at = self.home.document(key), f"/api/documents/{key}"
-        self.read(paper)
+        document, at = self.home.document(key), f"/api/documents/{key}"
+        self.read(document)
         self.assertEqual(json.loads(self.ask(at)[1])["name"], "my paper.pdf")
         self.assertEqual(self.ask(at + "/pages/0?width=400")[1][:8], b"\x89PNG\r\n\x1a\n")
-        i, one = self.check(paper, "Aspirin lowers the risk")
+        i, one = self.check(document, "Aspirin lowers the risk")
         _, left, top, right, bottom = json.loads(self.ask(at)[1])["phrases"][str(i)]["at"][0]
         self.assertEqual(
             json.loads(self.ask(f"{at}/phrase?page=0&x={(left + right) / 2}&y={(top + bottom) / 2}")[1])["phrase"], i
@@ -1596,22 +1620,22 @@ class WindowTests(ReviewCase):
         """SaysWhere was started anew, a newer one maybe, which reads the manuscript otherwise: the phrase that a page
         from before calls its twelfth may be another now. The page is told so, and nothing that it says is written down.
         """
-        paper = self.home.add("a.txt", TEXT.encode())
-        self.read(paper)
-        i, one = self.check(paper, "Aspirin lowers the risk")
+        document = self.home.add("a.txt", TEXT.encode())
+        self.read(document)
+        i, one = self.check(document, "Aspirin lowers the risk")
         start = re.search(r'START = "([^"]*)"', self.ask("/")[1].decode())[1]
         said = {
             "phrase": i,
             "source": one["source"],
             "answer": CONFIRMS,
-            "sha256": paper.view(i, one["source"])["sha256"],
+            "sha256": document.view(i, one["source"])["sha256"],
             "place": 0,
         }
         for path, body in (
             ("/api/state", None),
             ("/api/here", {}),
-            (f"/api/documents/{paper.id}/state", None),
-            (f"/api/documents/{paper.id}/answer", said),
+            (f"/api/documents/{document.id}/state", None),
+            (f"/api/documents/{document.id}/answer", said),
         ):
             status, answer, _ = self.ask(path, body, **{"X-Start": "an earlier one"})
             self.assertEqual(
@@ -1619,9 +1643,9 @@ class WindowTests(ReviewCase):
                 (409, {"error": "SaysWhere was started anew: load this page once more"}),
                 path,
             )
-            self.assertEqual(paper.answers(), {}, path)
+            self.assertEqual(document.answers_that_stand(), {}, path)
             self.assertEqual(self.ask(path, body, **{"X-Start": start})[0], 200, path)
-        self.assertEqual(len(paper.answers()), 1)
+        self.assertEqual(len(document.answers_that_stand()), 1)
         with make_server(self.home) as other:
             self.assertNotEqual(other.start, self.server.start)
 
@@ -1754,12 +1778,14 @@ class WindowTests(ReviewCase):
     def test_nothing_is_asked_for_before_an_e_mail_is_given(self):
         (home.folder() / "settings.json").unlink()
         fresh = self.begun()
-        paper = fresh.add("manuscript.txt", TEXT.encode())
-        i, one = self.check(paper, "Aspirin lowers the risk")
-        self.assertEqual((fresh.reader, paper.view(i, one["source"])["state"], self.services.hits), (None, "none", []))
+        document = fresh.add("manuscript.txt", TEXT.encode())
+        i, one = self.check(document, "Aspirin lowers the risk")
+        self.assertEqual(
+            (fresh.reader, document.view(i, one["source"])["state"], self.services.hits), (None, "none", [])
+        )
         fresh.set("someone@example.org", "key-1")
-        self.read(paper)
-        self.assertEqual(paper.view(i, one["source"])["outcome"], "read")
+        self.read(document)
+        self.assertEqual(document.view(i, one["source"])["outcome"], "read")
         self.assertEqual(Path(home.folder() / "settings.json").stat().st_mode & 0o77 if os.name != "nt" else 0, 0)
 
 

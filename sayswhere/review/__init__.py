@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 The Minga contributors
-"""A manuscript under review."""
+"""Manuscripts under review: what is checked, what the person answers, and the report."""
 
 from .hints import BEGINNING, far
 from .home import Home

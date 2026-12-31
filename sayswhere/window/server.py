@@ -275,11 +275,11 @@ class Handler(BaseHTTPRequestHandler):
             ),
             "files": lambda: (
                 (
-                    (document.folder / "given" / f"{key}.file").read_bytes(),
-                    KINDS.get(document.given[key]["kind"], "application/octet-stream"),
-                    *([SANDBOX] if document.given[key]["kind"] == "html" else []),
+                    document.shelf.given_file(key).read_bytes(),
+                    KINDS.get(document.shelf.given[key]["kind"], "application/octet-stream"),
+                    *([SANDBOX] if document.shelf.given[key]["kind"] == "html" else []),
                 )
-                if key in document.given
+                if key in document.shelf.given
                 else None
             ),
             "report": lambda: (report(document).encode("utf-8"), "text/html; charset=utf-8"),

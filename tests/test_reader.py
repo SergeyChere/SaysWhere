@@ -17,8 +17,10 @@ from sayswhere.files.xml import paper_text
 from sayswhere.net.fetch import Web
 from sayswhere.references.reading.numbers import identifiers
 from sayswhere.sources.cutting import as_text, cut, from_file, is_it
-from sayswhere.sources.places import find, jump, pages_named, places
-from sayswhere.sources.reader import ADDRESS, Reader
+from sayswhere.sources.finder import ADDRESS
+from sayswhere.sources.jumping import jump
+from sayswhere.sources.places import find, pages_named, places
+from sayswhere.sources.reader import Reader
 from sayswhere.text.citing import relays
 from sayswhere.text.languages import language
 from sayswhere.text.marks import GAP, REF
@@ -614,7 +616,7 @@ class ReaderTests(unittest.TestCase):
         entry = "Kim. A study whose open copy is a file. doi:10.1000/pdf"
         self.services.kept = {"10.1000/pdf": TEI, "10.1000/elsewhere": TEI}
         self.assertEqual(self.look(entry)["outcome"], "only-pdf")  # without a key nothing is asked for
-        self.reader.works = self.services.works(openalex_key="a-key")
+        self.reader.finder.works = self.services.works(openalex_key="a-key")
         kept = self.look(entry)
         self.assertEqual(
             [kept[k] for k in ("outcome", "part", "where", "url")],
@@ -643,10 +645,10 @@ class ReaderTests(unittest.TestCase):
             ),
             ("allowance", "allowance", 2),
         )
-        self.reader.works.wake()
+        self.reader.finder.works.wake()
         self.assertEqual(self.look(entry)["part"], "full text")
         self.site.routes["/robots.txt"] = (200, {}, b"User-agent: sayswhere\nDisallow: /\n")
-        self.reader.web, entry = (
+        self.reader.finder.web, entry = (
             near_web(interval=0.0),
             "Lee. A study with a copy in a repository. doi:10.1000/elsewhere",
         )
@@ -687,13 +689,13 @@ class ReaderTests(unittest.TestCase):
             (paper[:200], "pdf"),
             (b"%PDF-1.4 and no more", "pdf"),
         ):
-            self.site.routes["/open.pdf"], self.reader.web = (
+            self.site.routes["/open.pdf"], self.reader.finder.web = (
                 (200, {"Content-Type": "application/pdf"}, body),
                 near_web(interval=0.0),
             )
             shut = self.look(entry)
             self.assertEqual((shut["outcome"], shut["barred"]), ("only-pdf", barred))
-        self.site.routes["/open.pdf"], self.reader.web = (403, {}, b""), near_web(interval=0.0)
+        self.site.routes["/open.pdf"], self.reader.finder.web = (403, {}, b""), near_web(interval=0.0)
         self.assertEqual(
             [self.look(entry)[k] for k in ("outcome", "barred", "note")],
             ["only-pdf", "http-error", "the site answered 403"],
@@ -701,14 +703,14 @@ class ReaderTests(unittest.TestCase):
         self.site.routes.update(
             {"/open.pdf": (200, {}, paper), "/robots.txt": (200, {}, b"User-agent: *\nDisallow: /open.pdf\n")}
         )
-        self.reader.web = near_web(interval=0.0)
+        self.reader.finder.web = near_web(interval=0.0)
         self.assertEqual(
             ([self.look(entry)[k] for k in ("outcome", "barred")], self.site.paths().count("/open.pdf")),
             (["only-pdf", "refused-robots"], 6),
         )
         boats = make_pdf([page("Paper boats that cross a lake by themselves", "They sank in the end, all but one.")])
         self.site.routes["/pdf/2201.00077"] = (200, {"Content-Type": "application/pdf"}, boats)
-        with mock.patch("sayswhere.sources.reader.ARXIV", self.site.base):
+        with mock.patch("sayswhere.sources.finder.ARXIV", self.site.base):
             read = self.look(
                 "Lindqvist M, Brandt Y. Paper boats that cross a lake by themselves. arXiv:2201.00077, 2022."
             )
@@ -821,14 +823,14 @@ class ReaderTests(unittest.TestCase):
             keep=lambda key, item: seen.append(item),
             patience=0.1,
         )
-        with mock.patch.object(reader, "web", near_web(interval=0.0)):
+        with mock.patch.object(reader.finder, "web", near_web(interval=0.0)):
             reader.want("k", {"text": entry, "ids": identifiers(entry), "listed": True}, 0.0)
             until(lambda: len(seen) == 1)
             self.assertEqual(
                 [seen[0].get(k) for k in ("outcome", "part", "without", "barred")],
                 ["read", "abstract", "site-busy", None],
             )
-            self.site.routes["/open.pdf"], reader.web = (
+            self.site.routes["/open.pdf"], reader.finder.web = (
                 (200, {"Content-Type": "application/pdf"}, make_pdf([page])),
                 near_web(interval=0.0),
             )
@@ -914,7 +916,7 @@ class ReaderTests(unittest.TestCase):
                     ],
                 ),
                 mock.patch("sayswhere.home.settings", return_value={"email": CONTACT, "openalex_key": "a-key"}),
-                mock.patch("sayswhere.sources.reader.ARXIV", self.site.base),
+                mock.patch("sayswhere.sources.finder.ARXIV", self.site.base),
                 mock.patch.object(command, "Works", lambda email, key: self.services.works(openalex_key=key)),
                 mock.patch("sayswhere.sources.reader.Web", lambda contact: near_web()),
                 contextlib.redirect_stdout(out),

@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from html import escape
 
 from ..references import CARE, clue, near, unanswered, unfound
@@ -23,151 +24,175 @@ GROUPS = {
 STYLE = """body{font:16px/1.5 Georgia,serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1c1c1a}
 h1{font-size:1.4rem} h2{font-size:1.1rem;margin:2rem 0 .5rem;border-bottom:1px solid #ccc} li{margin:0 0 .9rem}
 .of{color:#555;font-size:.9rem} q{font-style:italic} @media print{body{margin:0}}"""
-
-
-def rows(document: Document) -> list[dict]:
-    """Every check of a manuscript in its order, with the group it stands in; none of a row of numbers without a word."""
-    answers, out = document.answers(), []
-    for i in range(len(document.phrases)):
-        page, said = document.reading.page_of(document.phrases[i]["at"][0]) + 1, document.wording(i)
-        for one in document.checks(i):
-            key = one["source"]
-            line, item = answers.get((document.ids[i], key), {}), document.item(key) if key else {}
-            shut = item.get("state") == "done" and item.get("outcome") != "read"
-            group = line.get("answer") or (UNTIED if not key else CLOSED if shut else OPEN)
-            entry = document.sources[key]["text"] if key else document.parsed["cites"][one["cite"]]["written"]
-            if group in (UNTIED, *ANSWERS) or not document.mute[i]:
-                out.append(
-                    {
-                        "group": group,
-                        "phrase": said["text"],
-                        "head": said["head"],
-                        "page": page,
-                        "entry": entry,
-                        "line": line,
-                    }
-                )
-    return out
+ENTRY, PHRASE, QUOTE, HEAD, SOURCE = 400, 600, 500, 200, 300  # characters that are shown of each
 
 
 def report(document: Document) -> str:
     """The report as a page of HTML that stands alone, to print or to copy into a review."""
-    found, name = rows(document), escape(document.meta["name"])
-    count = {group: sum(row["group"] == group for row in found) for group in GROUPS}
-    unseen, silent = (
-        count[OPEN] + count[CLOSED] + count[UNTIED],
-        sum(len(document.checks(i)) for i, mute in enumerate(document.mute) if mute),
+    rows, name = _rows(document), escape(document.meta["name"])
+    parts = (
+        [
+            f"<!DOCTYPE html><html lang=en><meta charset=utf-8><title>Citations of {name}</title><style>{STYLE}</style>",
+            f"<h1>Citations of {name}</h1>",
+        ],
+        _summary(document, rows),
+        _wrong(document),
+        _by_hand(document),
+        _small(document),
+        _not_looked_up(document),
+        _not_answered(document),
+        *(_group(title, [row for row in rows if row["group"] == group]) for group, title in GROUPS.items()),
+        _homeless(document),
     )
-    out = [
-        f"<!DOCTYPE html><html lang=en><meta charset=utf-8><title>Citations of {name}</title><style>{STYLE}</style>",
-        f"<h1>Citations of {name}</h1>",
-        f"<p>{len(found)} checks, each of a phrase and one source of it: {count[CONFIRMS]} confirmed, {count[DENIES]} not confirmed, "
-        f"{count[NOWHERE]} not found among the places shown, {unseen} not looked at."
-        + (
-            f" {silent} more citations stand beside numbers alone, as in a table without a head: there is nothing to check."
-            if silent
-            else ""
+    return "\n".join(line for part in parts for line in part) + "\n</html>\n"
+
+
+def _rows(document: Document) -> list[dict]:
+    """Every check of a manuscript in its order, with the group it stands in; none of a row of numbers without a word."""
+    answers, paper, out = document.answers_that_stand(), document.paper, []
+    for i, phrase in enumerate(paper.phrases):
+        page, said = paper.reading.page_of(phrase["at"][0]) + 1, paper.wording(i)
+        for one in document.checks.of(i):
+            line = answers.get((paper.ids[i], one["source"]), {})
+            group = line.get("answer") or _unanswered_group(document, one["source"])
+            if group in (UNTIED, *ANSWERS) or not paper.mute[i]:
+                entry = _entry_of(document, one)
+                out.append({"group": group, "phrase": said["text"], "head": said["head"], "page": page})
+                out[-1] |= {"entry": entry, "line": line}
+    return out
+
+
+def _unanswered_group(document: Document, key: str) -> str:
+    if not key:
+        return UNTIED
+    item = document.library.item(key)
+    return CLOSED if item.get("state") == "done" and item.get("outcome") != "read" else OPEN
+
+
+def _entry_of(document: Document, check: dict) -> str:
+    if check["source"]:
+        return document.library.sources[check["source"]]["text"]
+    return document.paper.cites[check["cite"]]["written"]
+
+
+def _summary(document: Document, rows: list[dict]) -> list[str]:
+    count = {group: sum(row["group"] == group for row in rows) for group in GROUPS}
+    unseen = count[OPEN] + count[CLOSED] + count[UNTIED]
+    silent = sum(len(document.checks.of(i)) for i, mute in enumerate(document.paper.mute) if mute)
+    said = (
+        f"{len(rows)} checks, each of a phrase and one source of it: {count[CONFIRMS]} confirmed, "
+        f"{count[DENIES]} not confirmed, {count[NOWHERE]} not found among the places shown, {unseen} not looked at."
+    )
+    if silent:
+        said += (
+            f" {silent} more citations stand beside numbers alone, as in a table without a head: there is nothing to "
+            "check."
         )
-        + "</p>",
+    out = [
+        f"<p>{said}</p>",
         "<p class=of>The answers are the reviewer's own. SaysWhere showed places in the sources and judged "
         "nothing.</p>",
     ]
-    if not document.parsed["list"]:
+    if not document.paper.parsed["list"]:
         out.append("<p><b>No list of references was found in this manuscript.</b></p>")
-    wrong = [
-        (one["text"], what, near(item))
-        for key, one in document.sources.items()
-        if (what := document.doubts(key)[0]) and (item := document.item(key))
-    ]
-    if wrong:
-        out += [
-            f"<h2>Something is wrong with the reference itself: {len(wrong)}</h2>",
-            f"<p class=of>{CARE}</p><ol>",
-            *(
-                f"<li>{escape(short(text, 400))}<br><b>{escape('; '.join(what))}.</b>{f' {escape(other)}.' if other and other not in what else ''}</li>"
-                for text, what, other in wrong
-            ),
-            "</ol>",
-        ]
-    if by_hand := [
-        (one["text"], near(item) or clue(item))
-        for key, one in document.sources.items()
-        if unfound(item := document.item(key), document.entry(key))
-    ]:
-        out += [
-            f"<h2>Not found: check by hand: {len(by_hand)}</h2>",
-            "<p class=of>That says nothing against them: many books, reports, web sites and papers in other "
-            "languages are nowhere at the services that know papers.</p><ol>",
-            *(
-                f"<li>{escape(short(text, 400))}{f'<br><b>{escape(other)}.</b>' if other else ''}</li>"
-                for text, other in by_hand
-            ),
-            "</ol>",
-        ]
-    if small := [(one["text"], what) for key, one in document.sources.items() if (what := document.doubts(key)[1])]:
-        out += [
-            f"<h2>Small differences from the work itself: {len(small)}</h2><ol>",
-            *(f"<li>{escape(short(text, 400))}<br><b>{escape('; '.join(what))}.</b></li>" for text, what in small),
-            "</ol>",
-        ]
-    if unasked := [
-        one["text"] for key, one in document.sources.items() if document.item(key).get("outcome") == "not-asked"
-    ]:
-        out += [
-            f"<h2>Not looked up, for it does not look like a reference: {len(unasked)}</h2>",
-            "<p class=of>Nothing of it was sent out, since it may be the manuscript's own text. Check it by "
-            "hand.</p><ol>",
-            *(f"<li>{escape(short(text, 400))}</li>" for text in unasked),
-            "</ol>",
-        ]
-    if unknown := [one["text"] for key, one in document.sources.items() if unanswered(document.item(key))]:
-        out += [
-            f"<h2>Not fully checked, for a service did not answer: {len(unknown)}</h2><ol>",
-            *(f"<li>{escape(short(text, 400))}</li>" for text in unknown),
-            "</ol>",
-        ]
-    for group, title in GROUPS.items():
-        if count[group]:
-            out += [
-                f"<h2>{title}: {count[group]}</h2><ol>",
-                *(as_item(row) for row in found if row["group"] == group),
-                "</ol>",
-            ]
-    if lost := document.homeless():
-        out += [
-            f"<h2>Answers to phrases that this version of SaysWhere reads otherwise: {len(lost)}</h2>",
-            "<p class=of>Look at these phrases once more: the answers fit none of the checks above.</p><ol>",
-            *(
-                f"<li>{escape(short(line['phrase'], 600))}<br><span class=of>{escape(line['answer'])}: {escape(short(line['source'], 300))}</span></li>"
-                for line in lost
-            ),
-            "</ol>",
-        ]
-    return "\n".join(out) + "\n</html>\n"
+    return out
 
 
-def as_item(row: dict) -> str:
+def _section(title: str, items: Iterable[str], note: str = "") -> list[str]:
+    """A heading with the number of its items, and a list of them; nothing if there are none."""
+    items = [*items]
+    if not items:
+        return []
+    return [f"<h2>{title}: {len(items)}</h2>", *([f"<p class=of>{note}</p>"] if note else []), "<ol>", *items, "</ol>"]
+
+
+def _of_entry(text: str, told: str = "") -> str:
+    return f"<li>{escape(short(text, ENTRY))}" + (f"<br><b>{escape(told)}.</b>" if told else "") + "</li>"
+
+
+def _wrong(document: Document) -> list[str]:
+    library, items = document.library, []
+    for key, one in library.sources.items():
+        if what := library.doubts(key)[0]:
+            other = near(library.item(key))
+            more = f" {escape(other)}." if other and other not in what else ""
+            items.append(_of_entry(one["text"], "; ".join(what)).removesuffix("</li>") + f"{more}</li>")
+    return _section("Something is wrong with the reference itself", items, CARE)
+
+
+def _by_hand(document: Document) -> list[str]:
+    library, items = document.library, []
+    for key, one in library.sources.items():
+        if unfound(item := library.item(key), library.entry(key)):
+            items.append(_of_entry(one["text"], near(item) or clue(item)))
+    note = (
+        "That says nothing against them: many books, reports, web sites and papers in other languages are nowhere at "
+        "the services that know papers."
+    )
+    return _section("Not found: check by hand", items, note)
+
+
+def _small(document: Document) -> list[str]:
+    told = ((one["text"], document.library.doubts(key)[1]) for key, one in document.library.sources.items())
+    return _section(
+        "Small differences from the work itself", (_of_entry(text, "; ".join(what)) for text, what in told if what)
+    )
+
+
+def _not_looked_up(document: Document) -> list[str]:
+    library = document.library
+    found = (one for key, one in library.sources.items() if library.item(key).get("outcome") == "not-asked")
+    note = "Nothing of it was sent out, since it may be the manuscript's own text. Check it by hand."
+    title = "Not looked up, for it does not look like a reference"
+    return _section(title, (_of_entry(one["text"]) for one in found), note)
+
+
+def _not_answered(document: Document) -> list[str]:
+    library = document.library
+    found = (one for key, one in library.sources.items() if unanswered(library.item(key)))
+    return _section("Not fully checked, for a service did not answer", (_of_entry(one["text"]) for one in found))
+
+
+def _group(title: str, rows: list[dict]) -> list[str]:
+    return _section(title, map(_of_check, rows))
+
+
+def _homeless(document: Document) -> list[str]:
+    items = (
+        f"<li>{escape(short(line['phrase'], PHRASE))}<br><span class=of>{escape(line['answer'])}: "
+        f"{escape(short(line['source'], SOURCE))}</span></li>"
+        for line in document.homeless()
+    )
+    note = "Look at these phrases once more: the answers fit none of the checks above."
+    return _section("Answers to phrases that this version of SaysWhere reads otherwise", items, note)
+
+
+def _of_check(row: dict) -> str:
     line = row["line"]
     page = f"p. {row['page']}: " if row["page"] else ""
-    quote = f"<br><q>{escape(short(line['quote'], 500))}</q>" if line.get("quote") else ""
-    if quote and line.get("page"):
-        quote += f" (p. {line['page']} of the file)"
+    head = f"<span class=of>{escape(short(row['head'], HEAD))}</span><br>" if row["head"] else ""
+    phrase, entry = escape(short(row["phrase"], PHRASE)), escape(short(row["entry"], SOURCE))
+    notes = _how_it_was_read(row["group"], line) + escape(_how_far_it_was_sought(row["group"], line))
+    return f"<li>{page}{head}{phrase}{_quoted(line)}<br><span class=of>{entry}{notes}</span></li>"
+
+
+def _quoted(line: dict) -> str:
+    if not line.get("quote"):
+        return ""
+    page = f" (p. {line['page']} of the file)" if line.get("page") else ""
+    return f"<br><q>{escape(short(line['quote'], QUOTE))}</q>{page}"
+
+
+def _how_it_was_read(group: str, line: dict) -> str:
     read = " Only the abstract was read." if line.get("read") == "abstract" else ""
-    read += (
-        " This place cites another work: the finding may be taken from there."
-        if row["group"] == CONFIRMS and line.get("relays")
-        else ""
-    )
-    looked = ""
-    if row["group"] == NOWHERE and line.get("seen"):
-        looked = (
-            f" {line['seen']} of its {line['of']} sentences were shown, the closest to the phrase"
-            + (
-                "; the whole text was searched for " + ", ".join(f"\u201c{words}\u201d" for words in line["searched"])
-                if line.get("searched")
-                else ""
-            )
-            + "."
-        )
-    head = f"<span class=of>{escape(short(row['head'], 200))}</span><br>" if row["head"] else ""
-    return f"<li>{page}{head}{escape(short(row['phrase'], 600))}{quote}<br><span class=of>{escape(short(row['entry'], 300))}{read}{escape(looked)}</span></li>"
+    if group == CONFIRMS and line.get("relays"):
+        read += " This place cites another work: the finding may be taken from there."
+    return read
+
+
+def _how_far_it_was_sought(group: str, line: dict) -> str:
+    if group != NOWHERE or not line.get("seen"):
+        return ""
+    words = ", ".join(f"\u201c{said}\u201d" for said in line.get("searched") or ())
+    seen = f" {line['seen']} of its {line['of']} sentences were shown, the closest to the phrase"
+    return seen + (f"; the whole text was searched for {words}" if words else "") + "."
