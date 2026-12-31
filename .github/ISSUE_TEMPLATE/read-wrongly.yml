@@ -35,6 +35,6 @@ body:
     attributes:
       label: Your system, your browser, and the version of SaysWhere
       description: "`python -m sayswhere --version`, or the name of the file that you opened"
-      placeholder: Windows 11, Chrome 159, SaysWhere 0.1.0
+      placeholder: Windows 11, Chrome 159, SaysWhere 0.2.0
     validations:
       required: true

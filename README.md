@@ -28,7 +28,10 @@ Tests keep it so: [what stays and what leaves](docs/privacy.md).
 Take the file for your system from the [releases](https://github.com/SergeyChere/sayswhere/releases) and open it: the window
 appears in your browser, and nothing else is needed. The files are not signed yet, so your system will ask first. Windows: "More
 info", then "Run anyway". macOS: "Open Anyway" in System Settings, Privacy & Security. The file for Linux is an archive with one
-program.
+program, and nothing is asked there:
+
+    tar xzf SaysWhere-*-linux-x64.tar.gz
+    sayswhere/sayswhere
 
 If there is no file for your system, it takes Python 3.11 or newer, on Windows, macOS or Linux:
 
@@ -45,7 +48,8 @@ Then it puts the one library it needs (pypdfium2) into `~/.sayswhere` at the fir
 
 `python -m sayswhere services` checks that all of them answer. "Quit" at the top right stops SaysWhere; the program from the releases
 also stops by itself two minutes after its window was closed. Any browser will do; Chrome jumps to a place in a PDF as well, and
-Chrome and Edge translate a phrase and its places on your computer.
+Chrome and Edge translate a phrase and its places on your computer. The window itself speaks English, German, Spanish, French, Russian
+and Chinese.
 
 ## A minute with it
 
