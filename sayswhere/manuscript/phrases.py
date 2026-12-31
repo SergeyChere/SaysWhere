@@ -9,6 +9,7 @@ import re
 from ..files import CELLS
 from ..text import CITED, sentence_spans
 from .citing import Mark
+from .patterns import NUMBERED, PIECE_OF_ADDRESS, URL
 from .text import Manuscript
 
 PART_OF_SENTENCE = ("named", "address", "title")  # ways of citing whose words belong to the sentence
@@ -88,12 +89,20 @@ def state_of(cite: dict) -> str:
     return "found" if len(cite["found"]) == 1 and not cite.get("unsure") else "unsure"
 
 
+def is_worded(cite: dict) -> bool:
+    """Whether a citation is made of words of the sentence: a name with an address behind it, "pondmq", and not the
+    address itself or the piece of it that a line has cut."""
+    said = cite["written"]
+    is_address = URL.match(said) or NUMBERED.match(said) or PIECE_OF_ADDRESS.fullmatch(said)
+    return cite["how"] == "address" and not is_address
+
+
 def claim_of(text: str, parsed: dict, phrase: dict) -> str:
     """A phrase without its citations: the words that are looked for in the source. What the second look found is no
     more than a question, and may hold words of the phrase."""
     (a, b), cites = phrase["at"], (parsed["cites"][c] for c in phrase["cites"])
     out, at = [], a
-    for start, end in sorted({tuple(one["span"]) for one in cites if one["how"] != SECOND_LOOK}):
+    for start, end in sorted({tuple(one["span"]) for one in cites if one["how"] != SECOND_LOOK and not is_worded(one)}):
         out.append(text[at : max(at, start)])
         at = max(at, min(end, b))
     said = re.sub(r"\s+([.,;:!?])", r"\1", " ".join("".join([*out, text[at:b]]).split()))

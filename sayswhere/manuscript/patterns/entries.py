@@ -8,6 +8,7 @@ import re
 
 from .people import UP
 
+PIECE_OF_ADDRESS = re.compile(r"\S*/\S*|https?:|www\.\S+|10\.\S*", re.I)
 URL = re.compile(r"https?://[^\s<>\"\u201c\u201d\u00ab\u00bb]+", re.I)
 # arXiv:, bioRxiv: and what is called like them
 NUMBERED = re.compile(
