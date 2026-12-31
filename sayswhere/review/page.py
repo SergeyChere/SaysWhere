@@ -92,6 +92,7 @@ def state(document: Document) -> dict:
     answers = {"-".join(pair): line["answer"] for pair, line in document.answers_that_stand().items()}
     return {
         "layout": document.layout,
+        "asks": bool(document.shelf.reader),  # whether anybody is asked for anything: not without an e-mail
         "read": len(read),
         "of": len(entries),
         "texts": Counter(one["part"] or "no text" for one in read),

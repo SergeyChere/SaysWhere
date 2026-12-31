@@ -81,6 +81,22 @@ def is_told_of_made_up_ones(person: Person) -> None:
     person.sees("made up references")
 
 
+def asks_nobody_without_an_e_mail(person: Person, services: Services) -> None:
+    person.click("text=Requests are signed")
+    person.page.fill("#email", "")
+    person.click("form .main")
+    person.wait(
+        "[...document.querySelectorAll('summary')].some((one) => one.innerText.startsWith('Without an e-mail'))"
+    )
+    before = len(services.hits)
+    person.give(text(person.folder, "quiet.txt", SLIP.replace("Barley", "Rye")))
+    person.wait("now && !now.asks && document.querySelector('header').innerText.includes('not looked up 1')")
+    person.press("n")
+    person.wait("document.querySelector('#panel').innerText.includes('Without an e-mail nobody is asked')")
+    person.sees("without an e-mail")
+    assert len(services.hits) == before, services.paths()[before:]
+
+
 def removes_a_manuscript(person: Person) -> None:
     """It is gone from the list, and so is all that was kept of it."""
     assert person.page.title() == "SaysWhere", person.page.title()  # what a browser keeps in its history

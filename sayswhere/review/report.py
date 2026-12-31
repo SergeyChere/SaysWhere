@@ -98,6 +98,8 @@ def _summary(document: Document, rows: list[dict]) -> list[str]:
     ]
     if not document.paper.parsed["list"]:
         out.append("<p><b>No list of references was found in this manuscript.</b></p>")
+    if not document.shelf.reader:
+        out.append("<p>SaysWhere worked without an e-mail, so whether the cited works exist was not looked up.</p>")
     return out
 
 

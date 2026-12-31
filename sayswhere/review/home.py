@@ -19,8 +19,8 @@ from .document import Document
 
 
 class Home:
-    """The person's folder: the settings, the manuscripts, the answers, and the one reader of sources, which asks
-    nothing of anyone before an e-mail is given."""
+    """The person's folder: the settings, the manuscripts, the answers, and the one reader of sources. Without an e-mail
+    there is no reader, so that nobody can be asked for anything."""
 
     def __init__(self, works: Works | None = None, web: Web | None = None):
         self.folder = home.folder() / "documents"
@@ -28,11 +28,12 @@ class Home:
         self.answers = Answers(home.folder() / "answers.jsonl")
         self.open: dict[str, Document] = {}
         self.lock = threading.RLock()
-        self.works, self.web, self.reader = works, web, None
+        self.works, self.web = works, web
+        self.reader: Reader | None
         self._begin()
 
     def _begin(self) -> None:
-        settings = home.settings()
+        settings, self.reader = home.settings(), None
         if settings["email"]:
             self.reader = Reader(settings["email"], settings["openalex_key"], self.works, self.web, self._kept)
 
@@ -42,9 +43,10 @@ class Home:
             self.open[document].kept(key, item)
 
     def set(self, email: str, key: str) -> None:
-        """The e-mail that signs the requests, and the key of OpenAlex, "" to do without."""
+        """The e-mail that signs the requests, "" to ask nobody for anything, and the key of OpenAlex, "" to do
+        without."""
         email, key = email.strip(), key.strip()
-        if not re.fullmatch(r"[!-?A-~]+@[!-?A-~]+\.[!-?A-~]+", email) or not re.fullmatch(r"[\w.-]*", key, re.A):
+        if not re.fullmatch(r"([!-?A-~]+@[!-?A-~]+\.[!-?A-~]+)?", email) or not re.fullmatch(r"[\w.-]*", key, re.A):
             raise ValueError("an e-mail address, please, and the key as OpenAlex shows it, or nothing")
         home.save(home.folder() / "settings.json", {"email": email, "openalex_key": key})
         if self.reader:

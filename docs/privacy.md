@@ -11,6 +11,7 @@
 - The manuscript, its phrases, your answers and the files that you give stay on your computer.
 - What goes out is what is needed to find the cited works: the entries of the list of references and the numbers of works. Any other
   words go out only when you have seen them and say yes.
+- Without an e-mail nothing goes out at all: you give the cited papers as files.
 - There is no server of ours. SaysWhere runs on your computer and speaks only to the services and sites named here.
 
 ![The manuscript, its phrases and the answers stay; the entries of the list and numbers of works go to the services that know papers; anything else only after a yes](diagrams/privacy.svg)
@@ -36,8 +37,19 @@ first start from the source code, the second by `python -m sayswhere corpus`, fo
 A translation is made by your browser, on this computer: nothing of it goes out. A browser that is set to translate every English page
 by itself is told to leave the window and the report alone, for it would send them to its maker.
 
+## Without the network
+
+Leave the e-mail empty on the first page, or delete it there. From then on nobody is asked for anything: you give the cited papers as
+files, and the places in them are shown as always. What was read before stays. Whether a cited work exists SaysWhere cannot tell you
+then, and the report says that it was not looked up.
+
+A link still opens in your browser when you click it, and the first start from the source code fetches the one library that SaysWhere
+needs.
+
 ## How it is made sure
 
+- **Without an e-mail** the part of the program that asks is not even there (`sayswhere/review/home.py`). A test runs a whole review so
+  and counts the connections: none (`tests/integration/review/test_without_email.py`).
 - **The window** answers at 127.0.0.1 only, only to its own page, and only with a key that is made anew at every start. Its page may
   load nothing from anywhere else.
 - **Three places** in the code can speak to the outside: `net/request.py` (sites), `catalogues/services/service.py` (services) and
@@ -62,6 +74,9 @@ You can see it for yourself: the code is open, and a program that watches the ne
 ## What it does not protect from
 
 Programs that run under your own name, an administrator of the computer, and a tunnel that leads from outside to the window.
+
+Now and then a line behind the list of references will be taken for more of its last entry, and go out with it. Where not even that
+may happen, work without an e-mail.
 
 ## Next
 
