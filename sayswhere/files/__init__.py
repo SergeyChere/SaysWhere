@@ -2,11 +2,14 @@
 # Copyright (C) 2026 The Minga contributors
 """Files as text."""
 
-from .listing import AUTHOR, BARE, DRAWN, ENTRY, HEADING, LABELLED, LEGEND, SAME, bare
+from .ending import End, belongs, is_its_address, is_parted
+from .listing import AUTHOR, BARE, DRAWN, ENTRY, HEADING, LABELLED, SAME, bare, has_names
 from .opening import read
 from .pdf import picture
 from .powers import raised
 from .reading import ABOVE, CELLS, DocumentError, Reading
+from .sections import is_outside
+from .speaking import SAYING, small_words, speaks, stands_alone
 from .web import decoded, is_html, parse_html, parse_text
 from .xml import listed, paper_text
 
@@ -18,14 +21,20 @@ __all__ = [
     "DRAWN",
     "DocumentError",
     "ENTRY",
+    "End",
     "HEADING",
     "LABELLED",
-    "LEGEND",
     "Reading",
     "SAME",
+    "SAYING",
     "bare",
+    "belongs",
     "decoded",
+    "has_names",
     "is_html",
+    "is_its_address",
+    "is_outside",
+    "is_parted",
     "listed",
     "paper_text",
     "parse_html",
@@ -33,4 +42,7 @@ __all__ = [
     "picture",
     "raised",
     "read",
+    "small_words",
+    "speaks",
+    "stands_alone",
 ]

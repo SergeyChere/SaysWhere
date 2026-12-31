@@ -31,4 +31,4 @@ def plain_reading(data: bytes) -> Reading:
                 spans.append((length, length + len(piece)))
         out.append(piece)
         length += len(piece)
-    return Reading("".join(out), end=length, raised=spans)
+    return Reading("".join(out), end=length, raised=spans, folded=True)

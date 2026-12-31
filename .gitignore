@@ -12,3 +12,4 @@ dist/
 *.jsonl
 settings.json
 /.sayswhere/
+.coverage

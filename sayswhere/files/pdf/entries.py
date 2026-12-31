@@ -8,10 +8,14 @@ import re
 from collections import Counter
 from typing import NamedTuple
 
-from ..listing import AUTHOR, ENTRY, HEADING, LABELLED, LEGEND, NAMED, SAME, bare
+from ..listing import AUTHOR, ENTRY, HEADING, LABELLED, NAMED, SAME, bare, has_names
 from ..reading import ABOVE
+from ..sections import LEGEND, is_outside
+from ..speaking import speaks
 from .lines import Line
 
+YEAR = re.compile(r"\b(?:19|20)\d\d")
+NEAR, LONG = 15, 5  # lines below one among which other entries are looked for; and those of a long entry
 MAILED = re.compile(r"\W*(?:e-?mail|electronic mail)\b[^:@]{0,20}:", re.I)
 
 
@@ -85,7 +89,7 @@ class ListLines:
                     return
 
     def setting(self) -> Setting:
-        listed = self.lines[: min(self.last + 6, len(self.lines) - len(self.large))]
+        listed = self.lines[: min(self._end(), len(self.lines) - len(self.large))]
         gaps = _gaps(listed)
         parted = entries_parted([(gap, listed[k][0].text) for k, gap in gaps.items()])
         numbered = self.written * (len(self.heads) >= 3) or "a" * (len(self.labels) >= 3)
@@ -94,6 +98,11 @@ class ListLines:
         far = 1.6 * between[len(between) // 2] if between else 0.0
         sizes = min(self.sizes, default=0.0), max(self.sizes, default=0.0)
         return Setting(numbered, *entries_begin(listed), parted, far, sizes)
+
+    def _end(self) -> int:
+        """Behind the last entry, which has six lines at most, and ends where the text goes on."""
+        ends = range(self.last + 1, min(self.last + 6, len(self.lines)))
+        return next((k for k in ends if _is_text(self.lines[k][0].text)), ends.stop)
 
     def _take(self, line: Line, lines: list[Line]) -> bool:
         """One more line; gives whether the list goes on behind it."""
@@ -216,6 +225,47 @@ def addresses(lines: list[Line]) -> set[int]:
     }
 
 
+class Edges:
+    """Where the lines of a list stand on the page: those that begin with a mark, and the others; and how far from the
+    edge of their column."""
+
+    def __init__(self):
+        self.marked: set[float] = set()
+        self.others: set[float] = set()
+        self.moved: list[float] = []
+
+    def add(self, left: float, moved: float, is_marked: bool) -> None:
+        (self.marked if is_marked else self.others).add(round(left))
+        self.moved.append(moved)
+
+    def is_of_marks(self, left: float) -> bool:
+        """Whether only marks stand there, and no line of the entries' words does."""
+        near = {left + by for by in range(-3, 4)}
+        marked, others = ({round(one) for one in near} & lines for lines in (self.marked, self.others))
+        return bool(marked) and not others
+
+    def is_new(self, moved: float) -> bool:
+        """Whether no line has stood so far from the edge, though there were some."""
+        return len(self.moved) >= LONG and all(abs(moved - one) > 4 for one in self.moved)
+
+
+def seems_entry(line: Line) -> bool:
+    """Whether an entry seems to begin with a line: with a label, or with names."""
+    return not _is_text(line.text) and (has_names(line.text) or bool(LABELLED.match(line.text)))
+
+
+def _is_text(line: str) -> bool:
+    return is_outside(line) or speaks(line)
+
+
+def comes_more(below: list[Line], is_text: bool) -> bool:
+    """Whether entries without marks stand below a line: two that begin with names and say when, or a very near one,
+    unless that line `is_text`, the heading of a section, say."""
+    heads = [k for k, line in enumerate(below[:NEAR]) if seems_entry(line)]
+    dated = [k for k in heads if any(YEAR.search(line.text) for line in below[k : k + LONG])]
+    return len(dated) > 1 or bool(dated) and dated[0] < LONG and not is_text
+
+
 def goes_on(lines: list[Line], i: int, number: int, following: int, how: Setting) -> bool:
     """Whether a list of references that a figure or a table has interrupted goes on with a line: with the next number
     or, where its entries have none, with several years and entries set as before, in the letters of the list."""
@@ -230,14 +280,11 @@ def goes_on(lines: list[Line], i: int, number: int, following: int, how: Setting
         )
     rest = [line for line in lines[i : i + 15] if low <= line.size <= high]
     heads = [
-        line
-        for line in rest
-        if (LABELLED.match(line.text) or NAMED.match(line.text))
-        and (how.begin is None or moved_right(line, lines) is how.begin)
+        line for line in rest if seems_entry(line) and (how.begin is None or moved_right(line, lines) is how.begin)
     ]
     return (
         rest[0] in heads
         and 3 <= len(heads) < len(rest)
         and (not how.surely or sum(moved_right(line, lines) is (not how.begin) for line in rest) > 1)
-        and sum(bool(re.search(r"\b(?:19|20)\d\d", line.text)) for line in rest) >= 3
+        and sum(bool(YEAR.search(line.text)) for line in rest) >= 3
     )

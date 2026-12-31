@@ -7,9 +7,10 @@ from __future__ import annotations
 import re
 from typing import NamedTuple
 
+from ..ending import closes
 from ..reading import NOWHERE, ROW
 from .joining import HYPHENS, joined
-from .lines import Line, closes
+from .lines import Line
 from .notes import ENDS
 from .running_lines import CAPTION
 

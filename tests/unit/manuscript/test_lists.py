@@ -4,8 +4,8 @@
 
 import unittest
 
-from tests.support.files import column, make_pdf
-from tests.support.manuscripts import NUMBERED, names, read
+from tests.support.files import column, docx, make_pdf, paragraph
+from tests.support.manuscripts import BEHIND, BOATS, NUMBERED, names, read
 
 
 class ListTests(unittest.TestCase):
@@ -167,6 +167,59 @@ class ListTests(unittest.TestCase):
         )
         self.assertEqual((len(parsed["sources"]), len(parsed["cites"])), (20, 3))
         self.assertEqual([p["cites"] for p in parsed["phrases"]][-1], [1, 2])
+
+    def test_every_form_of_a_legend(self):
+        """Right behind the last entry they are the text again, and no more of it."""
+        for legend in ("Figure 1.", "Fig. 1.", "Fig 1.", "Figs 1 and 2.", "Table 1.", "S1 Fig.", "S2 Table."):
+            _, parsed = read("It holds [1]." + NUMBERED.rstrip() + f"\n{legend} The risk by year.")
+            self.assertNotIn("risk", parsed["sources"][-1]["text"], legend)
+
+    def test_what_stands_behind_the_list_is_no_part_of_it(self):
+        """An entry goes out to the services, and the text may not: in a DOCX every paragraph is a line, and only its
+        words tell that the list has ended."""
+        for form in ("{}. {}", "[{}] {}", "{} {}", "{1}"):
+            listed = [form.format(n, one) for n, one in enumerate(BOATS, 1)]
+            for name, behind in BEHIND.items():
+                lines = ["Boats sink in the first night.", "References", *listed, *behind.split("\n")]
+                for file, data in (
+                    ("m.docx", docx("".join(map(paragraph, lines)))),
+                    ("m.txt", "\n".join(lines).encode()),
+                ):
+                    listed_there = [one["text"] for one in read("", file, data)[1]["sources"] if one["listed"]]
+                    self.assertEqual(listed_there, BOATS, (form, name, file))
+
+    def test_an_entry_of_several_lines(self):
+        """The last one too, where something tells that it goes on: an address, a comma, a small letter, or the lines
+        of the others, which are broken as well."""
+        for last, more in (
+            ("4. Zoega R. Boats of paper. J Ponds 2004;7:88-91. Available from:", "https://example.org/paper"),
+            ("4. Zoega R. Boats of paper. J Ponds 2004;7:88-91. https://doi.org/10.", "1000/paper"),
+            ("4. Zoega R, Holm O,", "Berg P. Boats of paper. J Ponds 2004;7:88-91."),
+            ("4. Zoega R. Boats of", "paper. J Ponds 2004;7:88-91."),
+            ("4. Zoega R. Boats of paper.", "J Ponds 2004;7:88-91."),
+        ):
+            listed = [f"{n}. {one}" for n, one in enumerate(BOATS[:3], 1)]
+            _, parsed = read("\n".join(["Boats sink.", "References", *listed, last, more, "Acknowledgements"]))
+            self.assertEqual(parsed["sources"][-1]["text"], f"{last} {more}"[3:])
+        folded = [
+            "1. Lindqvist M. Glass boats on a frozen pond, and why they",
+            "Sink in the first night. J Ponds 1998;3:4-9. A paper that",
+            "Many have read.",
+            "2. Brandt Y, Fernsby O. What the ducks have seen in winter",
+            "Upon the Lake. J Ponds 2001;4:14-19. A paper that nobody",
+            "Has read.",
+        ]
+        _, parsed = read("\n".join(["Boats sink.", "References", *folded, "The boats of the second winter"]))
+        self.assertEqual(parsed["sources"][-1]["text"], " ".join(folded[3:])[3:])
+
+    def test_what_stands_between_two_entries(self):
+        """The list goes on behind it, and it is the text."""
+        listed = [f"{n}. {one}" for n, one in enumerate(BOATS, 1)]
+        lines = ["Boats sink [1].", "References", *listed[:2], *BEHIND["methods"].split("\n"), *listed[2:]]
+        reading, parsed = read("", "m.docx", docx("".join(map(paragraph, lines))))
+        self.assertEqual([one["text"] for one in parsed["sources"] if one["listed"]], BOATS)
+        said = [reading.text[slice(*phrase["at"])] for phrase in parsed["phrases"]]
+        self.assertIn("Forty boats were let go in 2019 on a pond of the park.", said)
 
     def test_a_section_called_notes(self):
         """Right before the list it is a part of the text, unless notes with numbers stand in it."""

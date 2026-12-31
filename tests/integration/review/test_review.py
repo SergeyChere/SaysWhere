@@ -12,6 +12,12 @@ from sayswhere.review.opening import opens
 from sayswhere.review.report import report
 from sayswhere.sources.jumping import jump
 from tests.support.cases import TEXT, ReviewCase, manuscript
+from tests.support.files import docx, paragraph
+from tests.support.manuscripts import BEHIND, BOATS
+
+
+def words(text: str) -> set[str]:
+    return set(re.findall(r"[^\W\d_]{3,}", text.lower()))
 
 
 class ReviewTests(ReviewCase):
@@ -30,9 +36,6 @@ class ReviewTests(ReviewCase):
         )
         document = self.home.add("supplement.txt", text.encode())
         self.read(document)
-
-        def words(text):
-            return set(re.findall(r"[^\W\d_]{3,}", text.lower()))
 
         own = words(text.split("References")[0]) - words(" ".join(listed))
         self.assertEqual([asked for asked in self.services.asked() if words(asked) & own], [])
@@ -80,6 +83,17 @@ class ReviewTests(ReviewCase):
         again.agree(list(waiting))
         self.read(again)
         self.assertEqual({again.library.item(key)["outcome"] for key in waiting}, {"not-found"})
+
+    def test_nothing_behind_the_list_goes_out(self):
+        """The last entry has no number, so that its words are asked for; and right below it stand the names of others,
+        a hospital, an address."""
+        listed = [f"{n}. {one}" for n, one in enumerate(BOATS, 1)]
+        for name, behind in BEHIND.items():
+            lines = ["Boats sink [1-4].", "References", *listed, *behind.split("\n")]
+            self.read(self.home.add(f"{name}.docx", docx("".join(map(paragraph, lines)))))
+        asked, own = self.services.asked(), words(" ".join(BEHIND.values())) - words(" ".join(BOATS))
+        self.assertIn(f"works {BOATS[-1]}", asked)
+        self.assertEqual([one for one in asked if words(one) & own], [])
 
     def test_a_manuscript_from_beginning_to_end(self):
         document = self.home.add("manuscript.pdf", manuscript())

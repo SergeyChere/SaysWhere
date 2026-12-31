@@ -5,6 +5,9 @@
 from __future__ import annotations
 
 import re
+from itertools import dropwhile
+
+from ..text import PARTICLES
 
 # How an entry by author and year begins: "Smith, J.", "Smith JP,", "J. P. Smith," or whatever stands before "(2020)"
 AUTHOR = re.compile(
@@ -17,6 +20,7 @@ NAMED = re.compile(
     r"[^\W\d_a-z][\w'\u2019-]+(?:,\s+[^\W\d_a-z][\w.'\u2019-]*(?:[,;.]| [^\W\d_a-z]| and\b)|\s+[A-Z]{1,3}[,.])|"
     r"[^\W\d_a-z][\w.'\u2019-]*(?:\s+[^\W\d_a-z][\w.'\u2019-]*){1,3}(?:,|\.\s| and\b)"
 )
+NAME_AND_YEAR = re.compile(r"[^\W\d_a-z][\w'\u2019-]+,?\s+[A-Z]{1,3}\s+\(?(?:19|20)\d\d")  # "Roe AB (2010)"
 FAMILY = re.compile(r"[^\W\d_a-z][\w'\u2019-]+,\s[^\W\d_a-z]\.")  # "Roe, A.", as no journal begins
 # what stands for the authors of the entry before: "———. 2017b.", "---. Title", "—, 2005"; a dash before a name is a
 # bullet
@@ -46,15 +50,15 @@ LABELLED = re.compile(
 )
 # 3 A source, as BMJ and The Lancet print it
 BARE = re.compile(r"^\s{0,3}(\d{1,3})\s+((?:[^\W\d_]|[\"'\u2018\u201c]).*)$")
-# what comes after a list of references: figures, tables, appendices
-LEGEND = re.compile(
-    r"^\s*(?:(?:supplementary |extended data )?(?:figures?|fig\.|tables?|appendix|supplement\w*|legends?)\b"
-    r"|рисунок|рис\.|таблица|приложение)",
-    re.I,
-)
 
 
 def bare(line: str, following: int) -> re.Match | None:
     """An entry of a list whose numbers stand bare, "3 Roe A ...": only the list's next number begins one."""
     entry = BARE.match(line)
     return entry if entry and int(entry[1]) == following else None
+
+
+def has_names(line: str) -> bool:
+    """Whether a line begins with the names of people, "van der Berg H, Roe A", or with what stands for them."""
+    said = " ".join(dropwhile(lambda word: word in PARTICLES, line.split()))
+    return bool(NAMED.match(said) or NAME_AND_YEAR.match(said) or SAME.match(said))

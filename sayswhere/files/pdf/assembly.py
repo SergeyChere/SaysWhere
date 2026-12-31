@@ -4,7 +4,8 @@
 
 from __future__ import annotations
 
-from ..listing import HEADING, LEGEND
+from ..ending import End, belongs
+from ..listing import HEADING
 from ..reading import Reading
 from .entries import addresses, list_without_heading, right_edges, setting_of
 from .finish import into_reading
@@ -16,6 +17,8 @@ from .notes import footnotes
 from .page import Page, Stand
 from .paragraphs import EMPTY, Before, Paragraphs, Piece
 from .tables import tables_as_rows
+
+GAP = 0.08  # of the height of a page, some lines
 
 
 def assembled(pages: list[list[Line]], body: float, reading: Reading, links: list) -> Reading:
@@ -29,6 +32,7 @@ class Assembly:
     def __init__(self, pages: list[list[Line]], body: float, reading: Reading, links: list):
         self.pages, self.reading, self.links = pages, reading, links
         self.edges, self.unheaded = right_edges(pages, body), list_without_heading(pages)
+        self.lowest = min((lines[-1].base for lines in pages if lines), default=0.0)  # the last line of a full page
         self.text = Paragraphs(body)
         self.notes: list[tuple[str, Piece, int]] = []  # each with its label and its page
         first = next(((n, i) for n in range(len(pages)) if (i := self._heading(n)) < len(pages[n])), None)
@@ -60,6 +64,8 @@ class Assembly:
         listed, later = footnotes(lines[heading:], self.text.body, last)
         self.notes += [(label, text, n) for label, text in found + later]
         page = Page(n, kept + listed, self.reading, self.edges)
+        page.later = [line for lines in self.pages[n + 1 : n + 3] for line in lines]
+        page.follows_a_gap = n > 0 and bool(self.pages[n - 1]) and self.pages[n - 1][-1].base > self.lowest + GAP
         page.begins = len(kept) if (n, heading) == self.unheaded else -1
         inward = [what for _, _, what in self.links if isinstance(what, tuple)]
         targets = [(x, y) for to, x, y in inward if to == n and y is not None]
@@ -69,7 +75,7 @@ class Assembly:
     def _take(self, page: Page, i: int, above: float | None) -> float | None:
         """A line more; gives the height at which the last line of a paragraph stood."""
         text, at = self.text, page.stand(i, self.text.before, above)
-        if at.fits:  # its first word had room on the line before: that one was the last of its paragraph
+        if at.room:  # so the line before was the last of its paragraph
             text.before = text.before._replace(full=False)
         if self.in_list and i == 0 and self.list.is_head(at.line):
             return above
@@ -90,13 +96,13 @@ class Assembly:
 
     def _interrupt_or_go_on(self, at: Stand, page: Page) -> None:
         text = self.text
-        if self.in_list and text.pieces[-1][0] and self.list.ends(at, page, text.before):
+        if self.in_list and text.pieces[-1][0] and self.list.ends(at, page, text):
             self.held, text.pieces, self.in_list = text.pieces, [], False
             text.part()
         elif self.held is not None and self.list.goes_on(page.lines, at.i):
             before, (low, high), pieces = text.before, self.list.how.sizes, text.pieces
             alike = before is not None and 0.95 * low < before.size < 1.05 * high
-            if alike and pieces and pieces[-1][0] and not LEGEND.match(pieces[-1][0]):
+            if alike and pieces and pieces[-1][0] and belongs(self.held[-1][0], pieces[-1][0], End.MAYBE):
                 self.held[-1] = joined(self.held[-1], pieces.pop())  # the end of an entry that was parted
             self.aside, text.pieces, self.held, self.in_list = self.aside + pieces, self.held, None, True
             text.part()

@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from itertools import chain
 from typing import NamedTuple
 
 from ..reading import Reading
@@ -22,7 +24,7 @@ class Stand(NamedTuple):
     near: bool  # whether it stands in the column of the line before
     top: bool  # whether it is the first of the page, or of a column
     gap: float  # the space above it, 0.0 if that says nothing
-    fits: bool  # whether its first word had room on the line before
+    room: bool  # whether its first word had room on the line before
 
 
 class Page:
@@ -30,9 +32,15 @@ class Page:
 
     def __init__(self, n: int, lines: list[Line], reading: Reading, edges: list[float]):
         self.n, self.lines, self.reading, self.edges = n, lines, reading, edges
+        self.later: list[Line] = []  # those of the next pages, as they are
+        self.follows_a_gap = False  # whether the page before had room for more lines
         self.linked: set[int] = set()  # the lines to which links of the file lead
         self.signed: set[int] = set()  # those with which the addresses of the authors begin
         self.begins = -1  # the line with which a list without a heading begins
+
+    def below(self, i: int) -> Iterator[Line]:
+        """The lines that come after one, on this page and on the next ones."""
+        return chain(self.lines[i + 1 :], self.later)
 
     def stand(self, i: int, before: Before | None, above: float | None) -> Stand:
         """`above`: the height of the line before, if it is on this page."""
@@ -70,4 +78,4 @@ class Page:
 
     def _had_room(self, line: Line, before: Before, edge: float) -> bool:
         needed = word_width(line, self.reading, self.n) + 0.4 * line.size
-        return before.full and before.right > line.left and before.right + needed < edge
+        return before.right > line.left and before.right + needed < edge
