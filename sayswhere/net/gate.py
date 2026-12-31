@@ -11,10 +11,6 @@ from contextlib import contextmanager
 RANK = threading.local()  # .of: a function that says how soon this thread's answer is needed, the smallest first
 
 
-def rank() -> float:
-    return getattr(RANK, "of", lambda: 0.0)()
-
-
 class Gate:
     """So many requests at a time, a pause between them, and whoever is needed soonest goes first. A site gets one at a
     time, and its pause begins when it has answered."""

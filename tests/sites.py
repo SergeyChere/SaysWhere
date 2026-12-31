@@ -16,6 +16,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from sayswhere.catalogues.services.addresses import Addresses
 from sayswhere.catalogues.works import Works
 from sayswhere.net.fetch import Web
+from sayswhere.net.request import Limits
 from sayswhere.sources import finder
 from sayswhere.window.server import Server
 
@@ -525,6 +526,6 @@ class Services(Site):
         return None
 
 
-def near_web(**more) -> Web:
+def near_web(allow_private: bool = True, **limits) -> Web:
     """The program's own fetcher, allowed to ask this computer, with short pauses."""
-    return Web(CONTACT, **{"interval": 0.2, "allow_private": True, "proxies": {}, **more})
+    return Web(CONTACT, Limits(**{"interval": 0.2, **limits}), allow_private, proxies={})

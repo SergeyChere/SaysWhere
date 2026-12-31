@@ -15,6 +15,7 @@ from sayswhere.commands import services as command
 from sayswhere.files.web import parse_html
 from sayswhere.files.xml import paper_text
 from sayswhere.net.fetch import Web
+from sayswhere.net.request import Limits
 from sayswhere.references.reading.numbers import identifiers
 from sayswhere.sources.cutting import as_text, cut, from_file, is_it
 from sayswhere.sources.finder import ADDRESS
@@ -519,7 +520,7 @@ class ReaderTests(unittest.TestCase):
         """The services, which ask for it. The site of an open copy may be the author's own: it learns that SaysWhere
         reads there, and not for whom."""
         with mock.patch(
-            "sayswhere.sources.reader.Web", lambda contact: Web(contact, interval=0.0, allow_private=True, proxies={})
+            "sayswhere.sources.reader.Web", lambda contact: Web(contact, Limits(interval=0.0), True, proxies={})
         ):
             self.reader = Reader(CONTACT, works=self.services.works())
         copy = self.look("Lee. A study with a copy in a repository. doi:10.1000/elsewhere")

@@ -3,11 +3,10 @@
 """Pages of the web as text."""
 
 from .formulas import NO_LINE, in_a_line, typed
-from .page import Page, decoded, is_html, parse_html, parse_text, tidied
+from .page import decoded, is_html, parse_html, parse_text, tidied
 
 __all__ = [
     "NO_LINE",
-    "Page",
     "decoded",
     "in_a_line",
     "is_html",

@@ -7,7 +7,7 @@ from .opening import read
 from .pdf import picture
 from .powers import raised
 from .reading import ABOVE, CELLS, DocumentError, Reading
-from .web import Page, decoded, is_html, parse_html, parse_text
+from .web import decoded, is_html, parse_html, parse_text
 from .xml import listed, paper_text
 
 __all__ = [
@@ -21,7 +21,6 @@ __all__ = [
     "HEADING",
     "LABELLED",
     "LEGEND",
-    "Page",
     "Reading",
     "SAME",
     "bare",

@@ -2,8 +2,10 @@
 # Copyright (C) 2026 The Minga contributors
 """Requests to services and sites."""
 
-from .fetch import Web, agent, clean
+from .addresses import clean
+from .fetch import Web
 from .gate import RANK, Gate
+from .request import agent
 
 __all__ = [
     "Gate",
