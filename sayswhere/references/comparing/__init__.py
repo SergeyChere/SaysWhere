@@ -9,7 +9,7 @@ from .journals import NUMBERED, elsewhere, may_be_one, pages_of
 from .limits import Title
 from .names import fits, people_of
 from .signatures import KNOWN, same_signers
-from .spelling import is_misspelt
+from .spelling import is_misspelt, is_nearly_title, is_same_title
 
 __all__ = [
     "JOINING",
@@ -23,6 +23,8 @@ __all__ = [
     "fits",
     "heavy",
     "is_misspelt",
+    "is_nearly_title",
+    "is_same_title",
     "may_be_one",
     "pages_of",
     "people_of",

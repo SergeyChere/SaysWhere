@@ -12,7 +12,7 @@ from unittest import mock
 from sayswhere import api
 from tests.support.cases import ReaderCase, WorksCase
 from tests.support.files import epub, make_pdf
-from tests.support.manuscripts import BOATS, on_ponds
+from tests.support.manuscripts import BOATS, on_ponds, record
 from tests.support.sites import CONTACT
 
 GOOD = "Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good"
@@ -100,6 +100,26 @@ class ApiTests(WorksCase):
         found = self.asked.find("Soil acidity and the growth of barley in northern Finland")
         self.assertEqual((found["verdict"], found["work"]["year"]), (api.CONFIRMED, 1999))
         self.assertEqual(self.asked.find("What the ducks have never seen")["verdict"], api.NOT_FOUND)
+
+    def test_a_title_and_no_more(self):
+        """The very title goes before one that is like it, whichever comes first. One with mistakes in it, or without
+        what stands behind the colon, is offered with the work that it may mean."""
+        title = "Glass boats on a cold and frozen pond in the north"
+        for doi, one in (("10.1000/near", title.replace("frozen", "pre-frozen")), ("10.1000/very", f"{title}")):
+            self.services.known[doi] = record(one, "Lindqvist", 1998, "Journal of Ponds")
+        told = self.asked.find(title.lower())
+        self.assertEqual(
+            (told["verdict"], told["work"]["ids"], told["why"]), (api.CONFIRMED, {"doi": "10.1000/very"}, [])
+        )
+        del self.services.known["10.1000/very"]
+        told = api.References("tests@example.org", works=self.services.works()).find(title)
+        self.assertEqual((told["verdict"], told["work"]["ids"]), (api.DIFFERS, {"doi": "10.1000/near"}))
+        self.assertIn("pre-frozen", told["why"][0])
+        lakes = "Boats of thin glass: a study of all the lakes in the cold north of Finland"
+        self.services.known["10.1000/lakes"] = record(lakes, "Holm", 2001, "Journal of Ponds")
+        for said, doi in (("Aspirin and strokke: a trail", "10.1000/good"), ("Boats of thin glass", "10.1000/lakes")):
+            told = api.References("tests@example.org", works=self.services.works()).find(said)
+            self.assertEqual((told["work"], [one["take"] for one in told["meant"]]), (None, [doi]), said)
 
     def test_a_work_by_its_number(self):
         self.assertEqual(api.numbers("https://doi.org/10.1000/good"), {"doi": "10.1000/good"})
