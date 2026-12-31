@@ -4,7 +4,7 @@
 // these texts in another one.
 
 const KEPT = "language";
-export const LANGUAGES = { en: "English", ru: "Русский" };
+export const LANGUAGES = { en: "English", de: "Deutsch", es: "Español", fr: "Français", ru: "Русский", zh: "中文" };
 
 let now = "en";
 let words = new Map();

@@ -10,12 +10,13 @@ from sayswhere.window.handler import PAGE
 from tests.support.texts import literals, of_the_program, templates
 
 FILES = {one.stem: one for one in sorted((PAGE / "languages").glob("*.json"))}
+CHOICE = re.search(r"LANGUAGES = \{(.*?)\}", (PAGE / "scripts" / "language.js").read_text(encoding="utf-8"), re.S)[1]
+NAMES = dict(re.findall(r'(\w+): "([^"]+)"', CHOICE))  # each by its own name
 CODES = {  # between quotes in the scripts, and seen by nobody, or the same in every language
     "1500px 0px",
     "Content-Type",
     "Ctrl+C",
     "Digit",
-    "English",
     "Enter",
     "Escape",
     "Google",
@@ -46,7 +47,11 @@ SLOT = re.compile(r"\{\d+\}")
 def said() -> set[str]:
     """Without a word in it, a text is the same everywhere."""
     seem = {one for one in literals() if SEEMS_SAID.search(one) and not TONGUES.match(one)}
-    return {one for one in seem | templates() | of_the_program() if WORDS.search(SLOT.sub("", one))} - CODES
+    return (
+        {one for one in seem | templates() | of_the_program() if WORDS.search(SLOT.sub("", one))}
+        - CODES
+        - {*NAMES.values()}
+    )
 
 
 class LanguageTests(unittest.TestCase):
@@ -71,9 +76,7 @@ class LanguageTests(unittest.TestCase):
                     self.assertEqual(ends[0], ends[1])
 
     def test_the_choice_names_them(self):
-        script = (PAGE / "scripts" / "language.js").read_text(encoding="utf-8")
-        named = re.findall(r"(\w+): \"", re.search(r"LANGUAGES = \{(.*?)\}", script, re.S)[1])
-        self.assertEqual(sorted(named), sorted(["en", *FILES]))
+        self.assertEqual(sorted(NAMES), sorted(["en", *FILES]))
 
 
 if __name__ == "__main__":

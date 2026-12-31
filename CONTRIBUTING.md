@@ -64,8 +64,9 @@ issue: see [Reporting a hole](SECURITY.md).
 ## A language of the window
 
 The words of the window stand in `sayswhere/window/page/languages`, a file for each language: English on the left, as the code has it,
-the other language on the right. To mend one, change what stands on the right. To add one, copy a file under the code of the new
-language, translate the right side, and add its own name to `LANGUAGES` in `sayswhere/window/page/scripts/language.js`.
+the other language on the right. An AI has translated them; whoever speaks the language is welcome to mend them, by changing what
+stands on the right. To add a language, copy a file under its code, translate the right side, and add its own name to `LANGUAGES` in
+`sayswhere/window/page/scripts/language.js`.
 
 `{0}` and `{1}` are what the program puts in: a number, a name, another of these sentences. They may stand in another order, and all of
 them have to be there. Since `{0}` may be one or many, "Sources: {0}" is easier than a form for each number. A space at an end stays, for
