@@ -31,7 +31,7 @@ here is public. Say what you saw, what you expected, your system, and what `pyth
        python packaging/build.py && python tests/built.py      # the single program: needs pyinstaller
 
 3. If SaysWhere reads files otherwise than before, answers given earlier have to find their phrases again: see `Document._moved` in
-   `sayswhere/review.py`. If it cuts sources otherwise, raise `CUT` in `sayswhere/reader.py`.
+   `sayswhere/review/document.py`. If it cuts sources otherwise, raise `CUT` in `sayswhere/sources/cutting.py`.
 
 A good way into the code is [docs/architecture.md](docs/architecture.md): the modules, and the ways through them, in diagrams.
 

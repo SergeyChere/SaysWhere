@@ -18,7 +18,10 @@ import zlib
 from collections import Counter
 from unittest import mock
 
-from sayswhere import citations, documents
+from sayswhere import files, manuscript
+from sayswhere.files.pdf.joining import MAYBE, joined, settled
+from sayswhere.files.pdf.lines import Char, accented, page_lines
+from sayswhere.files.reading import NOWHERE
 from tests.made import W, column, docx, field, make_pdf, paragraph, run
 
 HEAD = "Journal of Made-up Studies 12 (2026)"
@@ -82,8 +85,8 @@ TWO_ENTRIES = [(54, 640, 12, "References")] + column(
 
 def cited(name: str, data: bytes) -> list[tuple[str, list[str]]]:
     """The phrases of a file that cite something, each with the beginnings of the entries it cites."""
-    reading = documents.read(name, data)
-    parsed = citations.parse(reading)
+    reading = files.read(name, data)
+    parsed = manuscript.parse(reading)
     return [
         (
             reading.text[slice(*p["at"])],
@@ -135,7 +138,7 @@ class PdfTests(unittest.TestCase):
         def page(*lines):
             return make_pdf([[*before, *lines, *after, *LISTED]])
 
-        reading = documents.read("a.pdf", page(*table([head, *rows])))
+        reading = files.read("a.pdf", page(*table([head, *rows])))
         self.assertEqual(
             [(reading.text[a:b], said) for a, (b, said) in reading.rows.items()],
             [("Work | Patients | Change", "")] + [(" | ".join(row), "Work | Patients | Change") for row in rows],
@@ -164,7 +167,7 @@ class PdfTests(unittest.TestCase):
                 (330, 586 - 30 * n, 10, row[2]),
             ]
         ]
-        reading = documents.read("a.pdf", page(*table([head]), *cells))
+        reading = files.read("a.pdf", page(*table([head]), *cells))
         self.assertEqual(
             [reading.text[a:b] for a, (b, _) in reading.rows.items()][1:],
             [
@@ -173,10 +176,10 @@ class PdfTests(unittest.TestCase):
                 "Kim [3] | Vessels were wider, and nobody can say why | 7.15",
             ],
         )
-        reading = documents.read("a.pdf", page(*table(rows)))
+        reading = files.read("a.pdf", page(*table(rows)))
         self.assertEqual([said for _, said in reading.rows.values()], [""] * 3)
         # as wide as two cells
-        short = documents.read(
+        short = files.read(
             "a.pdf",
             make_pdf(
                 [
@@ -196,9 +199,7 @@ class PdfTests(unittest.TestCase):
             ["Work | Patients | Change", "Peto [1] | Twelve towns | 12.40", "Doe [2] | Older patients | 3.75"],
         )
         # a line across parts it
-        groups = documents.read(
-            "a.pdf", page(*table([head, rows[0], rows[1], ("Diet and vessels",), rows[2], rows[0]]))
-        )
+        groups = files.read("a.pdf", page(*table([head, rows[0], rows[1], ("Diet and vessels",), rows[2], rows[0]])))
         self.assertEqual([said for _, said in groups.rows.values()], [""] + ["Work | Patients | Change"] * 4)
 
     def test_cells_of_several_heights(self):
@@ -231,7 +232,7 @@ class PdfTests(unittest.TestCase):
                     *((160, y - 12 * k, 10, part) for k, part in enumerate(cell)),
                     (336, y - height(len(cell)), 10, gain),
                 ]
-            reading = documents.read("a.pdf", make_pdf([[*page, *listed]]))
+            reading = files.read("a.pdf", make_pdf([[*page, *listed]]))
             self.assertEqual(
                 [(reading.text[a:b], said) for a, (b, said) in reading.rows.items()][-3:],
                 [(f"{who} | {' '.join(cell)} | {gain}", "Trial | Who took part | Gain") for who, cell, gain in words],
@@ -249,7 +250,7 @@ class PdfTests(unittest.TestCase):
         )
         numbered = [*lines, *((560, line[1], 10, str(n + 7)) for n, line in enumerate(lines))]
         # these count the lines
-        self.assertEqual(documents.read("a.pdf", make_pdf([numbered])).text, " ".join(line[3] for line in lines))
+        self.assertEqual(files.read("a.pdf", make_pdf([numbered])).text, " ".join(line[3] for line in lines))
 
     def test_what_is_no_table(self):
         """Two columns of text, points of a list and formulas with their numbers stand apart as well."""
@@ -278,7 +279,7 @@ class PdfTests(unittest.TestCase):
             for n in range(2)
             for line in ((200, 520 - 20 * n, 10, "x = a + b"), (500, 520 - 20 * n, 10, f"({n + 1})"))
         ]
-        reading = documents.read("a.pdf", make_pdf([[*side_by_side, *points, *formulas]]))
+        reading = files.read("a.pdf", make_pdf([[*side_by_side, *points, *formulas]]))
         self.assertEqual(reading.rows, {})
         self.assertIn("\u2022 walls stop the light,\n", reading.text)
 
@@ -286,7 +287,7 @@ class PdfTests(unittest.TestCase):
         """Fonts that are pictures of letters: the file has codes there that no other file uses."""
         page = column(["About a \x1cfth of the e\x1bort was \x10wasted\x11 on pages 5\x159."], 72, 700)
         self.assertEqual(
-            documents.read("a.pdf", make_pdf([page])).text,
+            files.read("a.pdf", make_pdf([page])).text,
             "About a fifth of the effort was \u201cwasted\u201d on pages 5\u20139.",
         )
 
@@ -304,7 +305,7 @@ class PdfTests(unittest.TestCase):
         )
         page = [lines[0], (72 + 58.6, 700, 10, "\u02dc"), *lines[1:]]
         self.assertEqual(
-            documents.read("a.pdf", make_pdf([page])).text,
+            files.read("a.pdf", make_pdf([page])).text,
             "We thank Nuñez and Addison-Wesley for the dx^2 = 4 and the ds^2 /2, and wellknown others.[3] It is big.",
         )
 
@@ -312,21 +313,21 @@ class PdfTests(unittest.TestCase):
         """An i without its dot waits for the accent that stands before it, "Quist\u00b4ı"; an apostrophe that somebody
         has typed so stays."""
         for said, read in (("Quist\u00b4ı", "Quistí"), ("Roe\u00b4s", "Roe\u00b4s"), ("kırmızı", "kırmızı")):
-            line = [documents.Char(letter, 10.0, 300.0, 72.0 + 6 * n, 77.0 + 6 * n, n) for n, letter in enumerate(said)]
-            self.assertEqual("".join(c.text for c in documents.accented(line)), read)
+            line = [Char(letter, 10.0, 300.0, 72.0 + 6 * n, 77.0 + 6 * n, n) for n, letter in enumerate(said)]
+            self.assertEqual("".join(c.text for c in accented(line)), read)
         # a hook under the letter behind it, written as the one that belongs to a letter or as a sign of its own
         for mark in ("\u0328", "\u02db"):
             line = [
-                documents.Char(letter, 10.0, 300.0, left, left + 5, place)
+                Char(letter, 10.0, 300.0, left, left + 5, place)
                 for letter, left, place in (
                     ("Z", 72.0, 0),
-                    (" ", 78.0, documents.NOWHERE),
+                    (" ", 78.0, NOWHERE),
                     (mark, 78.0, 1),
                     ("a", 78.0, 2),
                     ("b", 84.0, 3),
                 )
             ]
-            self.assertEqual("".join(c.text for c in documents.accented(line)), "Ząb", ascii(mark))
+            self.assertEqual("".join(c.text for c in accented(line)), "Ząb", ascii(mark))
 
     def test_entries_that_stand_apart(self):
         """A list without numbers, initials before the names, the year at the end: an entry begins after a wider space."""
@@ -347,7 +348,7 @@ class PdfTests(unittest.TestCase):
         for first, second in entries:
             lines += [(60, y, 10, first), (74, y - 12, 10, second)]
             y -= 32
-        reading = documents.read("a.pdf", make_pdf([lines]))
+        reading = files.read("a.pdf", make_pdf([lines]))
         self.assertEqual(
             reading.text.split("References\n")[1].strip().split("\n"),
             [f"{first} {second}" for first, second in entries],
@@ -376,7 +377,7 @@ class PdfTests(unittest.TestCase):
             ),
         ]
         self.assertEqual(
-            documents.read("a.pdf", make_pdf([lines])).text.split("\n"),
+            files.read("a.pdf", make_pdf([lines])).text.split("\n"),
             [
                 "The winters of the north are long and hard, as everybody who was asked there in the towns by "
                 "the sea knows and that people live there all the same, in towns by the river, "
@@ -394,7 +395,7 @@ class PdfTests(unittest.TestCase):
             *column(["2010) and nobody who was asked there knew why (for once)."], 72, 600),
         ]
         self.assertEqual(
-            documents.read("a.pdf", make_pdf([lines])).text.split("\n")[0],
+            files.read("a.pdf", make_pdf([lines])).text.split("\n")[0],
             "The winters of the north are long and hard (Abs, Berg, & Poe, 2010) and nobody who was asked there "
             "knew why (for once).",
         )
@@ -449,7 +450,7 @@ class PdfTests(unittest.TestCase):
                 8.0,
             ),
         ]
-        parsed = citations.parse(documents.read("figure.pdf", make_pdf([one, two])))
+        parsed = manuscript.parse(files.read("figure.pdf", make_pdf([one, two])))
         self.assertEqual([one["label"] for one in parsed["sources"]], ["1", "2", "3", "4"])
         self.assertEqual(
             parsed["sources"][1]["text"],
@@ -481,7 +482,7 @@ class PdfTests(unittest.TestCase):
             *column(names, 72, 670, 9.0),
         ]
         for head in (figure, [(72, 750, 10, "12 References")]):  # a running title is no new list
-            parsed = citations.parse(documents.read("names.pdf", make_pdf([one, [*head, *column(more, 72, 670, 9.0)]])))
+            parsed = manuscript.parse(files.read("names.pdf", make_pdf([one, [*head, *column(more, 72, 670, 9.0)]])))
             self.assertEqual(
                 [one["text"][:9] for one in parsed["sources"]],
                 ["Anna Roe ", "Carl Lee ", "Eve Fox a", "Gus Hill ", "Ida Jones", "Ken Long "],
@@ -495,8 +496,8 @@ class PdfTests(unittest.TestCase):
                 ">we have asked in Lyon (Poe, 2001).",
             )
         ]
-        parsed = citations.parse(
-            documents.read(
+        parsed = manuscript.parse(
+            files.read(
                 "appendix.pdf",
                 make_pdf(
                     [[*one, *column(more, 72, 622, 9.0)], [(72, 740, 12, "A  Data sets"), *column(about, 72, 700, 9.0)]]
@@ -550,9 +551,9 @@ class PdfTests(unittest.TestCase):
             [*heads[5], *body(6), *first],
             [*heads[6], *last],
         ]
-        reading = documents.read("heads.pdf", make_pdf(pages))
+        reading = files.read("heads.pdf", make_pdf(pages))
         self.assertEqual(
-            [one["text"] for one in citations.parse(reading)["sources"]][1],
+            [one["text"] for one in manuscript.parse(reading)["sources"]][1],
             "Poe B. Walking after a stroke, in the towns and in the villages of the north. Lancet 2003;8:20-31.",
         )
         self.assertNotIn("Quist", reading.text)
@@ -563,7 +564,7 @@ class PdfTests(unittest.TestCase):
                 for n in range(1, 8)
             ]
         )
-        self.assertEqual(documents.read("table.pdf", table).text.count("Boat and harbour"), 3)
+        self.assertEqual(files.read("table.pdf", table).text.count("Boat and harbour"), 3)
 
     def test_addresses_behind_a_list(self):
         """Mathematicians print where they work behind the references, in letters as large and lines as far apart: that
@@ -597,7 +598,7 @@ class PdfTests(unittest.TestCase):
             [[*body, *listed, *towns]],
             [[*body, *listed], [(x, y + 480, size, said) for x, y, size, said in towns]],
         ):
-            parsed = citations.parse(documents.read("towns.pdf", make_pdf(pages)))
+            parsed = manuscript.parse(files.read("towns.pdf", make_pdf(pages)))
             self.assertEqual(
                 [one["text"] for one in parsed["sources"]],
                 [
@@ -632,7 +633,7 @@ class PdfTests(unittest.TestCase):
             ),
             *column(["^{7} The towns were Lyon and Turin."], 72, 60, 6.5),
         ]
-        parsed = citations.parse(documents.read("close.pdf", make_pdf([close])))
+        parsed = manuscript.parse(files.read("close.pdf", make_pdf([close])))
         self.assertEqual(
             ([one["text"] for one in parsed["sources"]], parsed["cites"][0]["found"]),
             (
@@ -657,8 +658,8 @@ class PdfTests(unittest.TestCase):
         appendix = column(
             [f"{n} times we asked everybody in Lyon what they eat." for n in range(40)], 72, 740, 10.0, 7.0
         )
-        parsed = citations.parse(
-            documents.read("apart.pdf", make_pdf([[*lines, (72, 690, 12, "References"), *entries], appendix]))
+        parsed = manuscript.parse(
+            files.read("apart.pdf", make_pdf([[*lines, (72, 690, 12, "References"), *entries], appendix]))
         )
         self.assertEqual(
             [one["text"][:12] for one in parsed["sources"] if one["listed"]], [f"Roe{n}, Anna, "[:12] for n in range(9)]
@@ -689,8 +690,8 @@ class PdfTests(unittest.TestCase):
             9.0,
             10.0,
         )
-        parsed = citations.parse(
-            documents.read(
+        parsed = manuscript.parse(
+            files.read(
                 "a.pdf",
                 make_pdf(
                     [
@@ -723,8 +724,8 @@ class PdfTests(unittest.TestCase):
         ]
         for sizes in ([9.0] * 7, [9.0, 9.0, 10.0, 9.0, 9.0, 10.0, 9.0]):
             lines = [(x, y, size, line) for (x, y, _, line), size in zip(column(listed, 72, 670, 9.0), sizes)]
-            parsed = citations.parse(
-                documents.read(
+            parsed = manuscript.parse(
+                files.read(
                     "a.pdf",
                     make_pdf([[(72, 740, 9, "Barley does not grow [1, 3]."), (72, 690, 12, "References"), *lines]]),
                 )
@@ -746,8 +747,8 @@ class PdfTests(unittest.TestCase):
             [(72, 610, 9.0, "A PROOFS"), (72, 598, 9.0, "We have proved that barley grows.")],
             [(72, 600, 9.0, "Department of Barley, University of the North"), (72, 588, 9.0, "roe@barley.example")],
         ):
-            parsed = citations.parse(
-                documents.read(
+            parsed = manuscript.parse(
+                files.read(
                     "a.pdf",
                     make_pdf(
                         [
@@ -788,7 +789,7 @@ class PdfTests(unittest.TestCase):
             lines += [(60, y, 10, first), (60, y - 12, 10, second)]
             y -= 32
         self.assertEqual(
-            documents.read("a.pdf", make_pdf([lines])).text.split("References\n")[1].strip().split("\n"),
+            files.read("a.pdf", make_pdf([lines])).text.split("References\n")[1].strip().split("\n"),
             [f"{first} {second}" for first, second in entries],
         )
 
@@ -818,7 +819,7 @@ class PdfTests(unittest.TestCase):
                 [*page(first + 5, []), (72, 690, 12, "References"), *column(listed[:11], 72, 670, 9.0)],
                 page(first + 6, listed[11:]),
             ]
-            parsed = citations.parse(documents.read("a.pdf", make_pdf(pages)))
+            parsed = manuscript.parse(files.read("a.pdf", make_pdf(pages)))
             self.assertEqual(
                 [one["text"] for one in parsed["sources"] if one["listed"]],
                 [f"{one} {other[1:]}" for one, other in zip(listed[::2], listed[1::2])],
@@ -850,13 +851,13 @@ class PdfTests(unittest.TestCase):
                 ],
             ]
             self.assertEqual(
-                [one["text"][:4] for one in citations.parse(documents.read("a.pdf", make_pdf(pages)))["sources"]],
+                [one["text"][:4] for one in manuscript.parse(files.read("a.pdf", make_pdf(pages)))["sources"]],
                 ["Roe ", "Poe ", "Lee ", "Fox ", "Hill", "Jone"],
                 heading,
             )
 
     def test_a_pdf_in_two_columns(self):
-        reading = documents.read("article.pdf", ARTICLE)
+        reading = files.read("article.pdf", ARTICLE)
         self.assertEqual(
             reading.text.split("\n"),
             [
@@ -889,7 +890,7 @@ class PdfTests(unittest.TestCase):
 
     def test_where_a_phrase_stands(self):
         """A rectangle for each line of a phrase, across the two columns; also on a page with other edges or turned."""
-        reading = documents.read("article.pdf", ARTICLE)
+        reading = files.read("article.pdf", ARTICLE)
         start = reading.text.index("The air holds")
         found = reading.rectangles(start, reading.text.index("Telemundo") - 1)
         self.assertEqual([r[0] for r in found], [0, 0, 0])
@@ -899,7 +900,7 @@ class PdfTests(unittest.TestCase):
             self.assertAlmostEqual(bottom, 1 - (y - 2.2) / 792, delta=0.002)  # a lowered 2 reaches below its line
             self.assertAlmostEqual(bottom - top, 10 / 792, delta=0.002)
         self.assertGreater(found[0][1], 0.3)  # it begins in the middle of a line
-        turned = documents.read(
+        turned = files.read(
             "t.pdf", make_pdf([[(100, 700, 10, "A page that is shown turned by a quarter.")]], rotate=90)
         )
         ((_, left, top, right, bottom),) = turned.rectangles(0, len(turned.text))
@@ -925,7 +926,7 @@ class PdfTests(unittest.TestCase):
             ]
         )
         self.assertEqual(
-            documents.read("lamps.pdf", pdf).text.split("\n")[0],
+            files.read("lamps.pdf", pdf).text.split("\n")[0],
             "We show that the class P differs from NP on a row of n lamps.[1] The bound n^2 holds, and a "
             "sentence ends well\U0001f600 Half a letter\ufffd stands in this one.",
         )
@@ -946,7 +947,7 @@ class PdfTests(unittest.TestCase):
             ]
         )
         self.assertEqual(
-            documents.read("powers.pdf", pdf).text.split("\n")[0],
+            files.read("powers.pdf", pdf).text.split("\n")[0],
             "The search took 10^9 steps on an area of 4 cm^2, for n^2 and (n - 1)^2 squares, at a rate of "
             "10^-9 a step, as was shown.[2] Smith (2019)[1] agrees with the tissue[1,2] data of that year.",
         )
@@ -999,7 +1000,7 @@ class PdfTests(unittest.TestCase):
             ("12.40", "a", "a"),
             ("the 2", "nd", "nd"),
         ):
-            self.assertEqual(documents.raised(before, text), written, (before, text))
+            self.assertEqual(files.raised(before, text), written, (before, text))
 
     def test_line_numbers(self):
         """In the margin, each a line of its own; and glued to the text, as LaTeX's lineno writes them, at the left or
@@ -1022,7 +1023,7 @@ class PdfTests(unittest.TestCase):
             ]
         )
         self.assertEqual(
-            documents.read("m.pdf", apart).text.split("\n"),
+            files.read("m.pdf", apart).text.split("\n"),
             [
                 "The first sentence of a manuscript stands here and cites a source [1]. A second one follows it "
                 "on the next "
@@ -1056,7 +1057,7 @@ class PdfTests(unittest.TestCase):
                     pieces.append((72, 700 - 24 * i, 12, re.sub(r"^\[(\d)\] ", lambda m: own % m[1], line)))
                 pdf = make_pdf([pieces])
                 self.assertNotRegex(
-                    documents.read("m.pdf", pdf).text,
+                    files.read("m.pdf", pdf).text,
                     r"\b(?:%s)\b" % "|".join(map(str, numbers)),
                     (at, start, step, own),
                 )
@@ -1069,7 +1070,7 @@ class PdfTests(unittest.TestCase):
         of them in its middle. Where somebody writes Oriya they are letters."""
 
         def page(text):
-            return documents.read(
+            return files.read(
                 "m.pdf", make_pdf([column([text, "The boats of the ponds are made of it."], 72, 700)])
             ).text
 
@@ -1100,7 +1101,7 @@ class PdfTests(unittest.TestCase):
                 + [(300, 640, 10, "1"), (300, 40, 10, "1")]
             ]
         )
-        text = documents.read("m.pdf", pdf).text
+        text = files.read("m.pdf", pdf).text
         self.assertEqual(
             [one for one in ("704, 1387", "65, 9", "12-17", "South, 81", "10.1000/pond-51557\n") if one not in text],
             [],
@@ -1137,7 +1138,7 @@ class PdfTests(unittest.TestCase):
                 column(["asked about it.^{3}"], 54, 700) + column(["3 Ibid., p. 15."], 54, 60, 7),
             ]
         )
-        reading = documents.read("m.pdf", pdf)
+        reading = files.read("m.pdf", pdf)
         self.assertIn("or whether they were ever asked about it.[3]", reading.text[: reading.end])
         self.assertEqual(
             [(label, page, reading.text[a:b]) for a, b, label, page in reading.notes],
@@ -1162,7 +1163,7 @@ class PdfTests(unittest.TestCase):
             "7 of ten within one bird",
         ]
         text = ["The number of birds was known only for the spring, and the first counts took months."] * 6
-        reading = documents.read(
+        reading = files.read(
             "m.pdf",
             make_pdf(
                 [[(72, 720, 16.0, "Counting birds"), *column(abstract, 72, 300, 9, 11)], column(text, 72, 720, 11, 14)]
@@ -1183,7 +1184,7 @@ class PdfTests(unittest.TestCase):
                 ["3", "4"],
             ),
         ):
-            reading = documents.read("m.pdf", make_pdf([column(text, 72, 720, 11, 14) + column(foot, 72, 100, 8, 10)]))
+            reading = files.read("m.pdf", make_pdf([column(text, 72, 720, 11, 14) + column(foot, 72, 100, 8, 10)]))
             self.assertEqual([label for _, _, label, _ in reading.notes], want, foot)
 
     def test_links(self):
@@ -1192,13 +1193,13 @@ class PdfTests(unittest.TestCase):
             column(["Aspirin lowers the risk of stroke [1], and bleeding is", "described on this page."], 54, 700),
             TWO_ENTRIES,
         ]
-        plain, links = documents.read("m.pdf", make_pdf(pages)), []
+        plain, links = files.read("m.pdf", make_pdf(pages)), []
         for words, where in (("1", (1, 54, 628)), ("this page", "https://example.org/a")):
             ((_, left, top, right, bottom),) = plain.rectangles(
                 plain.text.index(words), plain.text.index(words) + len(words)
             )
             links.append((0, (left * 612, (1 - bottom) * 792, right * 612, (1 - top) * 792), where))
-        reading = documents.read("m.pdf", make_pdf(pages, links=links))
+        reading = files.read("m.pdf", make_pdf(pages, links=links))
         (a, b, (page, x, y)), (c, d, address) = reading.links
         self.assertEqual(
             (reading.text[a:b], page, reading.text[c:d], address), ("1", 1, "this page", "https://example.org/a")
@@ -1210,13 +1211,11 @@ class PdfTests(unittest.TestCase):
         )
         # one that all but touches the lowered 1 in the line above, and one that is lower than its own words
         for top in (699.6, 690.0):
-            reading = documents.read(
-                "m.pdf", make_pdf([page], links=[(0, (54, 685, 172, top), "https://example.org/a")])
-            )
+            reading = files.read("m.pdf", make_pdf([page], links=[(0, (54, 685, 172, top), "https://example.org/a")]))
             self.assertEqual([reading.text[a:b] for a, b, _ in reading.links], ["it was, before Moor, 2009,"], top)
 
     def test_a_picture_of_a_page(self):
-        png = documents.picture(ARTICLE, 1, 306)
+        png = files.picture(ARTICLE, 1, 306)
         self.assertEqual((png[:8], struct.unpack(">II", png[16:24])), (b"\x89PNG\r\n\x1a\n", (306, 396)))
         at = png.index(b"IDAT")
         rows = zlib.decompress(png[at + 4 : at + 4 + struct.unpack(">I", png[at - 4 : at])[0]])
@@ -1239,7 +1238,7 @@ class WordTests(unittest.TestCase):
                 " a step.\u00b2",
             )
         )
-        reading = documents.read("a.docx", docx(body))
+        reading = files.read("a.docx", docx(body))
         self.assertEqual(
             reading.text,
             "Soul Food was directed by George Tillman Jr.[3,4] It drew on his family.\n"
@@ -1275,7 +1274,7 @@ class WordTests(unittest.TestCase):
             + paragraph("Doe J. 2001.", properties=in_list % 2),
             numbering=numbering,
         )
-        self.assertEqual(documents.read("m.docx", bullets).text, "One.\nReferences\nDoe J. 2001.")
+        self.assertEqual(files.read("m.docx", bullets).text, "One.\nReferences\nDoe J. 2001.")
 
     def test_a_table(self):
         def cell(*inside):
@@ -1292,7 +1291,7 @@ class WordTests(unittest.TestCase):
             + "</w:tr></w:tbl>"
             + paragraph("After it.")
         )
-        reading = documents.read("a.docx", docx(body))
+        reading = files.read("a.docx", docx(body))
         self.assertEqual(
             reading.text,
             "Before the table.\nWork | Patients\nPeto [1] | Twelve towns\nDoe [2] "
@@ -1306,7 +1305,7 @@ class WordTests(unittest.TestCase):
                 ("Doe [2] | Older patients in two towns", "Work | Patients"),
             ],
         )
-        frame = documents.read("a.docx", docx("<w:tbl><w:tr>" + cell("A box around text.") + "</w:tr></w:tbl>"))
+        frame = files.read("a.docx", docx("<w:tbl><w:tr>" + cell("A box around text.") + "</w:tr></w:tbl>"))
         self.assertEqual((frame.text, frame.rows), ("A box around text.", {}))
 
     def test_notes(self):
@@ -1317,7 +1316,7 @@ class WordTests(unittest.TestCase):
             + "</w:footnote>"
         )
         end = '<w:endnote w:id="5">' + paragraph("Roe A. Bleeding.") + paragraph("BMJ 2002.") + "</w:endnote>"
-        reading = documents.read(
+        reading = files.read(
             "m.docx",
             docx(
                 paragraph("It lowers the risk.", mark % ("footnote", 2), " It bleeds.", mark % ("endnote", 5)),
@@ -1377,7 +1376,7 @@ class WordTests(unittest.TestCase):
             "EndNote": field(" ADDIN EN.CITE " + record, "(Doe, 2001)"),
             "EndNote, packed": nested,
         }.items():
-            reading = documents.read("m.docx", docx(paragraph("It lowers the risk ", inside, ".")))
+            reading = files.read("m.docx", docx(paragraph("It lowers the risk ", inside, ".")))
             self.assertEqual(reading.text, "It lowers the risk (Doe, 2001).", name)
             ((a, b, sources),) = reading.links
             self.assertEqual((reading.text[a:b], len(sources)), ("(Doe, 2001)", 1), name)
@@ -1391,7 +1390,7 @@ class WordTests(unittest.TestCase):
                 r"^Doe,? J\w*\. Aspirin and stroke\. Lancet\. 2001;5:1-9\. doi:10\.1000/one\.$",
                 name,
             )
-        broken = documents.read(
+        broken = files.read(
             "m.docx",
             docx(paragraph("It lowers the risk ", field("ADDIN ZOTERO_ITEM CSL_CITATION {broken", "(Doe, 2001)"), ".")),
         )
@@ -1413,7 +1412,7 @@ class WordTests(unittest.TestCase):
             + paragraph("Roe A. Bleeding. BMJ 2002.", '<w:r><w:fldChar w:fldCharType="end"/></w:r>')
         )
         data = docx(body, rels='<Relationship Id="a" Target="https://example.org/a"/>')
-        reading = documents.read("m.docx", data)
+        reading = files.read("m.docx", data)
         self.assertEqual(
             reading.text[slice(*reading.listed)], "Doe J. Aspirin and stroke. Lancet 2001.\nRoe A. Bleeding. BMJ 2002."
         )
@@ -1439,9 +1438,7 @@ class JoinedTests(unittest.TestCase):
             ("doi:10.1016/j.pond", ".2021.108171.", "doi:10.1016/j.pond.2021.108171."),
             ("doi:10.1016/j.pond.2021.108171", "in May.", "doi:10.1016/j.pond.2021.108171 in May."),
         ):
-            text, at = documents.settled(
-                *documents.joined((one, [0] * len(one)), (other, [0] * len(other))), Counter(), Counter()
-            )
+            text, at = settled(*joined((one, [0] * len(one)), (other, [0] * len(other))), Counter(), Counter())
             self.assertEqual((text, len(at)), (whole, len(text)))
 
     def test_a_hyphen_at_the_end_of_a_line(self):
@@ -1457,7 +1454,7 @@ class JoinedTests(unittest.TestCase):
             "case, or non-",
             "linear as some say, is the last.",
         ]
-        reading = documents.read("a.pdf", make_pdf([column(lines, 54, 730)]))
+        reading = files.read("a.pdf", make_pdf([column(lines, 54, 730)]))
         self.assertEqual(
             reading.text,
             "This is a well-known rule, and the NP-complete case is no example of it. The well-known rule and "
@@ -1484,7 +1481,7 @@ class JoinedTests(unittest.TestCase):
             "lation knows of it. Break-",
             "fast is at eight.",
         ]
-        reading = documents.read("a.pdf", make_pdf([column(lines, 54, 730)]))
+        reading = files.read("a.pdf", make_pdf([column(lines, 54, 730)]))
         self.assertEqual(
             reading.text,
             "The method is an individual-participant-data analysis of trials, step-by-step, for a town whose "
@@ -1493,33 +1490,29 @@ class JoinedTests(unittest.TestCase):
         )
         self.assertEqual(len(reading.at), len(reading.text))
         # at the beginning of a paragraph
-        self.assertEqual(
-            documents.settled(f"Break{documents.MAYBE}fast", [0] * 10, Counter(), Counter())[0], "Breakfast"
-        )
+        self.assertEqual(settled(f"Break{MAYBE}fast", [0] * 10, Counter(), Counter())[0], "Breakfast")
 
 
 class OtherTests(unittest.TestCase):
     def test_text(self):
         self.assertEqual(
-            documents.read("a.txt", "\ufeffParis is a city.\r\nSo is Kyiv.".encode("utf-8")).text,
+            files.read("a.txt", "\ufeffParis is a city.\r\nSo is Kyiv.".encode("utf-8")).text,
             "Paris is a city.\nSo is Kyiv.",
         )
         cyrillic = "Київ є столицею України."
-        self.assertEqual(documents.read("a.txt", cyrillic.encode("cp1251")).text, cyrillic)
+        self.assertEqual(files.read("a.txt", cyrillic.encode("cp1251")).text, cyrillic)
         self.assertEqual(
-            documents.read(
-                "a.txt", "A caf\ufb01 of \ufb01ne co\ufb00ee.\u00b9\u00b2 On 5 cm\u00b2.".encode("utf-8")
-            ).text,
+            files.read("a.txt", "A caf\ufb01 of \ufb01ne co\ufb00ee.\u00b9\u00b2 On 5 cm\u00b2.".encode("utf-8")).text,
             "A caffi of fine coffee.[12] On 5 cm^2.",
         )  # a ligature is its letters
         self.assertEqual(
-            documents.read(
+            files.read(
                 "a.txt", "There are 8\u207f of them, 10\u207b\u2079 of all, as is known.\u2079".encode("utf-8")
             ).text,
             "There are 8^n of them, 10^-9 of all, as is known.[9]",
         )
         self.assertEqual(
-            documents.read("a.docx", docx(paragraph("There are 8\u207f, 10\u207b\u2079 of all.\u2079"))).text,
+            files.read("a.docx", docx(paragraph("There are 8\u207f, 10\u207b\u2079 of all.\u2079"))).text,
             "There are 8^n, 10^-9 of all.[9]",
         )
 
@@ -1528,7 +1521,7 @@ class OtherTests(unittest.TestCase):
             return f'<w:r><w:rPr><w:position w:val="8"/><w:sz w:val="19"/></w:rPr><w:t>{text}</w:t></w:r>'
 
         self.assertEqual(
-            documents.read(
+            files.read(
                 "a.docx", docx(paragraph("There are 10", higher("5"), " cells, as is known.", higher("2")))
             ).text,
             "There are 10^5 cells, as is known.[2]",
@@ -1552,21 +1545,21 @@ class OtherTests(unittest.TestCase):
             )
             for part in ("document", "footnotes"):
                 new.writestr(f"word/{part}2.xml", old.read(f"word/{part}.xml"))
-        reading = documents.read("a.docx", moved.getvalue())
-        self.assertEqual(reading.text, documents.read("a.docx", whole).text)
+        reading = files.read("a.docx", moved.getvalue())
+        self.assertEqual(reading.text, files.read("a.docx", whole).text)
         self.assertIn("Smith A. Aspirin.", reading.text)
 
     def test_a_long_file_keeps_nobody_waiting(self):
         """While a source of many pages is read, the window still gets the pictures of the manuscript."""
         real, long = (
-            documents.page_lines,
+            page_lines,
             make_pdf([[(72, 720, 10.0, f"This is page {n} of a long book.")] for n in range(60)]),
         )
-        with mock.patch("sayswhere.documents.page_lines", lambda *more: time.sleep(0.02) or real(*more)):
-            reading = threading.Thread(target=documents.read, args=("long.pdf", long))
+        with mock.patch("sayswhere.files.pdf.document.page_lines", lambda *more: time.sleep(0.02) or real(*more)):
+            reading = threading.Thread(target=files.read, args=("long.pdf", long))
             reading.start()
             time.sleep(0.1)
-            documents.picture(ARTICLE, 0, 100)
+            files.picture(ARTICLE, 0, 100)
             self.assertTrue(reading.is_alive())
             reading.join()
 
@@ -1578,13 +1571,13 @@ class OtherTests(unittest.TestCase):
             ("other.docx", b"PK\x03\x04 not a zip at all", "not a DOCX"),
             ("blank.pdf", make_pdf([[]]), "no text"),
         ):
-            with self.assertRaisesRegex(documents.DocumentError, why, msg=name):
-                documents.read(name, data)
+            with self.assertRaisesRegex(files.DocumentError, why, msg=name):
+                files.read(name, data)
         other = io.BytesIO()
         with zipfile.ZipFile(other, "w") as archive:
             archive.writestr("mimetype", "something else")
-        with self.assertRaisesRegex(documents.DocumentError, "not a DOCX"):
-            documents.read("other.zip", other.getvalue())
+        with self.assertRaisesRegex(files.DocumentError, "not a DOCX"):
+            files.read("other.zip", other.getvalue())
         self.assertIn("wordprocessingml", W)
 
 

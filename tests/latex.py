@@ -12,11 +12,13 @@ import re
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sayswhere import citations, documents  # noqa: E402
+from sayswhere import files, manuscript  # noqa: E402
+from sayswhere.files.pdf.document import PDFIUM, opened  # noqa: E402
 
 # the key, the authors as "Family, Given", the title, the journal, the year with its letter, the volume, the pages
 WORKS = [
@@ -328,8 +330,8 @@ def inside(data: bytes, rectangles: list) -> str:
     """The text that PDFium finds inside the rectangles of a phrase."""
     import ctypes
 
-    with documents.PDFIUM:
-        pdf, raw = documents.opened(data)
+    with PDFIUM:
+        pdf, raw = opened(data)
         out = []
         for number, left, top, right, bottom in rectangles:
             page = pdf[int(number)]
@@ -349,13 +351,13 @@ def inside(data: bytes, rectangles: list) -> str:
 
 
 def bare(text: str) -> str:
-    return re.sub(r"[\W_]+", "", documents.unicodedata.normalize("NFKD", text)).lower()
+    return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKD", text)).lower()
 
 
 def check(name: str, how: dict, folder: Path) -> tuple[int, int, list[str]]:
     data = typeset(source(how), folder, name)
-    reading = documents.read(name + ".pdf", data)
-    parsed = citations.parse(reading)
+    reading = files.read(name + ".pdf", data)
+    parsed = manuscript.parse(reading)
     found = whole = 0
     faults = []
     titles = {work[0]: work[2] for work in WORKS}
@@ -422,8 +424,8 @@ def tables(folder: Path) -> tuple[int, int]:
                     "\\end{thebibliography}\\end{document}",
                 ]
             )
-            reading = documents.read(name, typeset(text, folder, f"table {name} {style} {columns}"))
-            parsed = citations.parse(reading)
+            reading = files.read(name, typeset(text, folder, f"table {name} {style} {columns}"))
+            parsed = manuscript.parse(reading)
             said = [
                 (
                     " ".join(reading.text[slice(*p["at"])].split()),

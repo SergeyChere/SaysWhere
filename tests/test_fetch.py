@@ -8,10 +8,10 @@ import time
 import unittest
 from html import escape
 
-from sayswhere.fetch import RANK, Gate
-from sayswhere.page import parse_html, typed
-from sayswhere.policy import Rules, _location_matches, robots_from, tdm_from
-from sayswhere.sentences import GAP, REF
+from sayswhere.files.web import parse_html, typed
+from sayswhere.net.gate import RANK, Gate
+from sayswhere.net.policy import Rules, _location_matches, robots_from, tdm_from
+from sayswhere.text.marks import GAP, REF
 from tests.sites import CONTACT, FILLER, HTML, Site, html, near_web
 
 RULES = ("/robots.txt", "/.well-known/tdmrep.json")

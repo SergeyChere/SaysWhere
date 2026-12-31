@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 from sayswhere import __version__  # noqa: E402
 
 found = Analysis([str(ROOT / "packaging" / "start.py")], pathex=[str(ROOT)],  # noqa: F821
-                 datas=[*((str(ROOT / "sayswhere" / name), "sayswhere") for name in ("window.html", "logo.png")), (str(ROOT / "LICENSE"), "."), *copy_metadata("pypdfium2")],
+                 datas=[*((str(ROOT / "sayswhere" / "window" / name), "sayswhere/window") for name in ("window.html", "logo.png")), (str(ROOT / "LICENSE"), "."), *copy_metadata("pypdfium2")],
                  excludes=["tkinter", "PIL", "numpy", "unittest", "pydoc", "lib2to3"])  # the library can do without them
 code, look = PYZ(found.pure), {"name": "SaysWhere", "console": False, "upx": False, "icon": str(ROOT / "packaging" / "sayswhere.png")}  # noqa: F821
 if sys.platform == "darwin":  # an application there is a folder; it stands in no Dock, for its window is the browser's

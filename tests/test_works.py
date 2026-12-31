@@ -10,23 +10,16 @@ import unittest
 from unittest import mock
 from urllib.parse import unquote_plus
 
-from sayswhere.compare import differs, heavy
-from sayswhere.doubts import near, slips, wrong_with
-from sayswhere.paper import paper_text
-from sayswhere.reader import cut
-from sayswhere.sentences import GAP, REF
-from sayswhere.works import (
-    Service,
-    Works,
-    identifiers,
-    in_words,
-    link_of,
-    mended,
-    of_physics,
-    phrases,
-    sent,
-    without_tags,
-)
+from sayswhere.catalogues.questions import phrases, sent
+from sayswhere.catalogues.records import in_words, without_tags
+from sayswhere.catalogues.service import Service
+from sayswhere.catalogues.works import Works
+from sayswhere.files.xml import paper_text
+from sayswhere.references.comparison import differs, heavy
+from sayswhere.references.doubts import near, slips, wrong_with
+from sayswhere.references.numbers import identifiers, link_of, mended, of_physics
+from sayswhere.sources.cutting import cut
+from sayswhere.text.marks import GAP, REF
 from tests.sites import CONTACT, JATS, PREPRINTS, TEI, Services, record
 
 

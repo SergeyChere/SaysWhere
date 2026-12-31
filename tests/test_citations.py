@@ -10,7 +10,7 @@ import re
 import time
 import unittest
 
-from sayswhere import citations, documents
+from sayswhere import files, manuscript
 from tests.made import column, docx, field, make_pdf, paragraph, run
 
 NUMBERED = "\n\nReferences\n" + "\n".join(
@@ -35,9 +35,9 @@ Brown B. Stones. Stone 2014;2:2.
 """
 
 
-def read(text: str, name: str = "m.txt", data: bytes | None = None) -> tuple[documents.Reading, dict]:
-    reading = documents.read(name, data if data is not None else text.encode("utf-8"))
-    return reading, citations.parse(reading)
+def read(text: str, name: str = "m.txt", data: bytes | None = None) -> tuple[files.Reading, dict]:
+    reading = files.read(name, data if data is not None else text.encode("utf-8"))
+    return reading, manuscript.parse(reading)
 
 
 def found(text: str, name: str = "m.txt", data: bytes | None = None) -> list[tuple]:
@@ -47,7 +47,7 @@ def found(text: str, name: str = "m.txt", data: bytes | None = None) -> list[tup
         (
             "|".join(parsed["sources"][n]["text"].split(" ")[0].rstrip(",.") for n in c["found"]),
             c["page"],
-            citations.state_of(c),
+            manuscript.state_of(c),
         )
         for c in parsed["cites"]
     ]
@@ -627,9 +627,9 @@ class NameTests(unittest.TestCase):
         self.assertEqual(
             [one["written"] for one in parsed["cites"]], ["Nagle (Riddle of the Month, March 2004, a hard one)"]
         )
-        self.assertIn("has many answers", citations.claim_of(reading.text, parsed, parsed["phrases"][0]))
+        self.assertIn("has many answers", manuscript.claim_of(reading.text, parsed, parsed["phrases"][0]))
         # a question takes no words away
-        self.assertIn("Riddle of the Month", citations.claim_of(reading.text, parsed, parsed["phrases"][0]))
+        self.assertIn("Riddle of the Month", manuscript.claim_of(reading.text, parsed, parsed["phrases"][0]))
         self.assertEqual(
             {
                 one["text"].split()[0]: reading.text[one["named"] : one["named"] + 3]
@@ -739,7 +739,7 @@ class NameTests(unittest.TestCase):
                 " ".join(
                     parsed["sources"][n]["text"].split("Tensors ")[1].split(".")[0].split(" ")[0]
                     for cite in parsed["cites"]
-                    if citations.state_of(cite) == "found"
+                    if manuscript.state_of(cite) == "found"
                     for n in cite["found"]
                 ),
                 want,
@@ -1009,7 +1009,7 @@ class HereTests(unittest.TestCase):
             "(Eds.), 39th Symposium on Farms (FaCG 2023) (Vol. 258, pp. 57:1\u201357:20).",
             "Сова И. И. Как не надо считать яйца. Ферма. 2015. Т. 5, \u2116 2. С. 3\u20139.",
         ):
-            self.assertTrue(citations.is_reference(entry), entry)
+            self.assertTrue(manuscript.is_reference(entry), entry)
         for entry in (
             "Olaf Goose, Andy Hen, Susanne Fox, and Kai Mole. Building a list of the arguments of hens. In "
             "Proceedings of the Eleventh Conference on Farms (FARM 2018), Oslo, Norway, May 2018.",
@@ -1023,7 +1023,7 @@ class HereTests(unittest.TestCase):
             "Olaf H Goose. On trying to count hens in the barns in which they live. In Farms From the Outside, "
             "pages 159\u2013177. Barnhouse, 2013.",
         ):
-            self.assertTrue(citations.is_reference(entry), entry)
+            self.assertTrue(manuscript.is_reference(entry), entry)
         for prose in (
             "Henhouse (Hen et al. 2016) is a package for building barns without wood, nails or paint. As barns "
             "grow, so do they.",
@@ -1035,7 +1035,7 @@ class HereTests(unittest.TestCase):
             "since 2018.",
             "Olaf Goose, Andy Hen, and Kai Mole. The authors have no conflict of interest that they know of.",
         ):
-            self.assertFalse(citations.is_reference(prose), prose)
+            self.assertFalse(manuscript.is_reference(prose), prose)
         for prose in (
             "We thank the farmers, who were asked in 2019, and it is not clear that they had been told of this.",
             "The hens were kept in the dark for 12 days, and this was not known to the staff until 2018.",
@@ -1047,7 +1047,7 @@ class HereTests(unittest.TestCase):
             "The API can be used from any language; we use two of them here, with the code of others (Hen, "
             "2021), which is open.",
         ):
-            self.assertFalse(citations.is_reference(prose), prose)
+            self.assertFalse(manuscript.is_reference(prose), prose)
 
     def test_a_title(self):
         self.assertEqual(names("In \u201cWalking at home\u201d it is said." + NAMED), ["Müller"])
@@ -1092,8 +1092,8 @@ class HereTests(unittest.TestCase):
                 8,
             ),
         ]
-        parsed = citations.parse(
-            documents.read(
+        parsed = manuscript.parse(
+            files.read(
                 "a.pdf",
                 make_pdf(
                     [
@@ -1201,7 +1201,7 @@ class FileTests(unittest.TestCase):
             + [(54, 620, 12, "References")]
             + listed
         ]
-        plain = documents.read("m.pdf", make_pdf(pages))
+        plain = files.read("m.pdf", make_pdf(pages))
         links = []
         for words, y in (("2020", 596), ("Oslo", 584)):
             ((_, left, top, right, bottom),) = plain.rectangles(plain.text.index(words), plain.text.index(words) + 4)
@@ -1247,7 +1247,7 @@ class FileTests(unittest.TestCase):
             (numbered, "It helps [4], as was known [2, 1]. So it does [5].", "4215"),
         ):
             page = [*column([said], 54, 700), (54, 630, 12, "References"), *column(listed, 54, 600)]
-            plain, links = documents.read("m.pdf", make_pdf([page])), []
+            plain, links = files.read("m.pdf", make_pdf([page])), []
             for word, y in zip(
                 words, {"R": (528, 576, 614, 504), "2": (528, 504, 576), "4": (528, 576, 614, 504)}[words[0][0]]
             ):
@@ -1256,7 +1256,7 @@ class FileTests(unittest.TestCase):
                 links.append((0, (left * 612, (1 - bottom) * 792, right * 612, (1 - top) * 792), (0, 54, y)))
             reading, parsed = read("", "m.pdf", make_pdf([page], links=links))
             self.assertEqual(
-                [one["text"] for one in parsed["sources"]], [one["text"] for one in citations.parse(plain)["sources"]]
+                [one["text"] for one in parsed["sources"]], [one["text"] for one in manuscript.parse(plain)["sources"]]
             )
             self.assertEqual(len(parsed["sources"]), 5)
             self.assertEqual(
@@ -1290,7 +1290,7 @@ class FileTests(unittest.TestCase):
         links = [(0, (54, 724, 110, 736), (0, 54, 432)), (0, (290, 698, 305, 710), (0, 54, 410))]
         reading, parsed = read("", "m.pdf", make_pdf([page], links=links))
         cited = [
-            (citations.claim_of(reading.text, parsed, p), [n for c in p["cites"] for n in parsed["cites"][c]["found"]])
+            (manuscript.claim_of(reading.text, parsed, p), [n for c in p["cites"] for n in parsed["cites"][c]["found"]])
             for p in parsed["phrases"]
             if p["cites"]
         ]
@@ -1569,7 +1569,7 @@ class PhraseTests(unittest.TestCase):
     def test_the_words_that_are_looked_for(self):
         reading, parsed = read("Aspirin lowers [1], as Smith et al. (2020) say, the risk of stroke [2, 3]." + NUMBERED)
         self.assertEqual(
-            citations.claim_of(reading.text, parsed, parsed["phrases"][0]),
+            manuscript.claim_of(reading.text, parsed, parsed["phrases"][0]),
             "Aspirin lowers, as say, the risk of stroke.",
         )
 

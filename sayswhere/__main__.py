@@ -41,16 +41,16 @@ def main() -> int:
             os.environ["LD_LIBRARY_PATH"] = was
     home.library()
     if args.command == "corpus":
-        from . import corpus
+        from .commands import corpus
 
         return corpus.main(home.folder() / "corpus")
     if args.command == "services":
-        from . import services
+        from .commands import services
 
         return services.main()
-    from . import window
+    from .window import server
 
-    return window.main(args.port, not args.no_browser)
+    return server.main(args.port, not args.no_browser)
 
 
 if __name__ == "__main__":

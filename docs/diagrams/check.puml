@@ -24,9 +24,9 @@ participant "the network\nworks, fetch" as net $out
 reviewer -> page : drops a file
 page -> window : POST /api/documents
 window -> review : Home.add
-review -> review : documents.read
+review -> review : files.read
 review -> kept : original, meta.json
-review -> review : citations.parse
+review -> review : manuscript.parse
 review -> reader : want(source, order)\nfor each of its sources
 page -> window : GET the manuscript
 window --> page : pages, phrases, citations

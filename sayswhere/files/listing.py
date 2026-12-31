@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""How a list of references looks, line by line."""
+
+from __future__ import annotations
+
+import re
+
+# How an entry by author and year begins: "Smith, J.", "Smith JP,", "J. P. Smith," or whatever stands before "(2020)"
+AUTHOR = re.compile(
+    r"[^\W\d_][\w'\u2019-]+,?\s+(?:[^\W\d_a-z]\.|[A-Z]{1,3}[,.\s]|\()"
+    r"|(?:[^\W\d_a-z]\.[ -]?){1,4}\s*[^\W\d_][\w'\u2019-]+(?:[,.]|\s+and\b|\s+[^\W\d_a-z])|"
+    r"[^\W\d_](?:[^.:;()]|(?<=\b[A-Z])\.){2,150}?[\s,.]\(?(?:19|20)\d\d[a-z]?\)?[.:,]"
+)
+# the names that begin an entry, written "Roe, A." or "Anna B. Roe and" or "Roe A,"; and no "MMLU (Roe et al., 2020)"
+NAMED = re.compile(
+    r"[^\W\d_a-z][\w'\u2019-]+(?:,\s+[^\W\d_a-z][\w.'\u2019-]*(?:[,;.]| [^\W\d_a-z]| and\b)|\s+[A-Z]{1,3}[,.])|"
+    r"[^\W\d_a-z][\w.'\u2019-]*(?:\s+[^\W\d_a-z][\w.'\u2019-]*){1,3}(?:,|\.\s| and\b)"
+)
+FAMILY = re.compile(r"[^\W\d_a-z][\w'\u2019-]+,\s[^\W\d_a-z]\.")  # "Roe, A.", as no journal begins
+# what stands for the authors of the entry before: "———. 2017b.", "---. Title", "—, 2005"; a dash before a name is a
+# bullet
+SAME = re.compile(
+    r"[\u2014\u2015\u2e3a\u2e3b_](?:\s?[\u2014\u2015\u2e3a\u2e3b_])+|[\u2013-](?:\s?[\u2013-]){2,}"
+    r"|[\u2014\u2015\u2e3a\u2e3b](?=\s?[.,:;(])"
+)
+DRAWN = re.compile(r"(?:,|and\b)\s")  # what stands behind the dash, where that is no letter but a line that is drawn
+HEADING = re.compile(
+    r"^\s{0,3}(?:#{1,6}\s*)?(?:\*\*|__)?\s*(?:(?:\d{1,3}|[IVX]{1,5})[.)]?\s+)?"
+    r"(?:(?:(?:supplement(?:ary|al)|additional|online|appendix)\s+)?r ?eferences(?: and notes"
+    r"| cited)?(?:\s*[\u2013\u2014:(-]\s*(?:supplement\w*|(?:online )?appendix)(?: \w+)?\)?|\s+(?:for|of|in"
+    r"|from)\s+(?:the\s+)?(?:supplement\w*|(?:online )?appendix)(?: \w+)?)?|notes and references|reference list"
+    r"|list of references|b ?ibliography|works cited|"
+    r"literature(?: cited)?|sources|citations|(?:список (?:использованной |цитируемой )?)?литератур[аы]|библиография|"
+    r"(?:список (?:использованных )?)?источник(?:и|ов)|(?:список )?літератур[аи]"
+    r"|(?:список (?:використаних )?)?джерел(?:а)?)"
+    r"\s*:?\s*(?:\*\*|__)?\s*:?\s*$",
+    re.I,
+)
+# [3] a source, 3. a source, or (3) a source; the number may touch its source; and [Smi20] a source
+ENTRY = re.compile(r"^\s{0,3}(?:\[(\d{1,3})\]|\(?(\d{1,3})[.)])(?:\s+|(?=[^\W\d_]))(\S.*)$")
+# a point of a list may stand before it
+LABELLED = re.compile(
+    r"^\s{0,3}(?:[\u2022\u25e6\u25aa\u2023\u25cf\u25a0*\u2013\u2014-]\s+)?\[((?=[^\]]*[^\W\d_])[^\]\n]{2,80})\]\s"
+    r"+(\S.*)$"
+)
+# 3 A source, as BMJ and The Lancet print it
+BARE = re.compile(r"^\s{0,3}(\d{1,3})\s+((?:[^\W\d_]|[\"'\u2018\u201c]).*)$")
+# what comes after a list of references: figures, tables, appendices
+LEGEND = re.compile(
+    r"^\s*(?:(?:supplementary |extended data )?(?:figures?|fig\.|tables?|appendix|supplement\w*|legends?)\b"
+    r"|рисунок|рис\.|таблица|приложение)",
+    re.I,
+)
+
+
+def bare(line: str, following: int) -> re.Match | None:
+    """An entry of a list whose numbers stand bare, "3 Roe A ...": only the list's next number begins one."""
+    entry = BARE.match(line)
+    return entry if entry and int(entry[1]) == following else None

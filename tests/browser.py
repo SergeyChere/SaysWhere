@@ -23,11 +23,12 @@ os.environ["SAYSWHERE_HOME"] = tempfile.mkdtemp(prefix="sayswhere-browser-")
 
 from playwright.sync_api import sync_playwright  # noqa: E402
 
+from sayswhere import home  # noqa: E402
+from sayswhere.review.home import Home  # noqa: E402
+from sayswhere.window import server as window  # noqa: E402
+from sayswhere.window.server import make_server  # noqa: E402
 from tests.made import column, make_pdf  # noqa: E402
 from tests.sites import FILLER, HTML, Services, Site, html, near_web  # noqa: E402
-from sayswhere import home, window  # noqa: E402
-from sayswhere.review import Home  # noqa: E402
-from sayswhere.window import make_server  # noqa: E402
 
 BODY = [
     "Aspirin after a stroke: a made-up manuscript",

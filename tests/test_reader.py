@@ -11,15 +11,21 @@ import unittest
 from unittest import mock
 from urllib.parse import unquote
 
-from sayswhere import services as command
-from sayswhere.fetch import Web
-from sayswhere.page import parse_html
-from sayswhere.paper import paper_text
-from sayswhere.reader import ADDRESS, Reader, as_text, cut, find, from_file, is_it, jump, pages_named, places
-from sayswhere.sentences import GAP, REF, keys, language, relays, scores
-from sayswhere.works import identifiers
-from tests.made import column, make_pdf
+from sayswhere.commands import services as command
+from sayswhere.files.web import parse_html
+from sayswhere.files.xml import paper_text
+from sayswhere.net.fetch import Web
+from sayswhere.references.numbers import identifiers
+from sayswhere.sources.cutting import as_text, cut, from_file, is_it
+from sayswhere.sources.places import find, jump, pages_named, places
+from sayswhere.sources.reader import ADDRESS, Reader
+from sayswhere.text.citing import relays
+from sayswhere.text.languages import language
+from sayswhere.text.marks import GAP, REF
+from sayswhere.text.ranking import scores
+from sayswhere.text.words import keys
 from tests import sites
+from tests.made import column, make_pdf
 from tests.sites import CONTACT, FILLER, HTML, JATS, TEI, Services, Site, html, near_web, notice, record
 
 LONG = "".join(
@@ -511,7 +517,7 @@ class ReaderTests(unittest.TestCase):
         """The services, which ask for it. The site of an open copy may be the author's own: it learns that SaysWhere
         reads there, and not for whom."""
         with mock.patch(
-            "sayswhere.reader.Web", lambda contact: Web(contact, interval=0.0, allow_private=True, proxies={})
+            "sayswhere.sources.reader.Web", lambda contact: Web(contact, interval=0.0, allow_private=True, proxies={})
         ):
             self.reader = Reader(CONTACT, works=self.services.works())
         copy = self.look("Lee. A study with a copy in a repository. doi:10.1000/elsewhere")
@@ -702,7 +708,7 @@ class ReaderTests(unittest.TestCase):
         )
         boats = make_pdf([page("Paper boats that cross a lake by themselves", "They sank in the end, all but one.")])
         self.site.routes["/pdf/2201.00077"] = (200, {"Content-Type": "application/pdf"}, boats)
-        with mock.patch("sayswhere.reader.ARXIV", self.site.base):
+        with mock.patch("sayswhere.sources.reader.ARXIV", self.site.base):
             read = self.look(
                 "Lindqvist M, Brandt Y. Paper boats that cross a lake by themselves. arXiv:2201.00077, 2022."
             )
@@ -740,7 +746,7 @@ class ReaderTests(unittest.TestCase):
 
         reader = Reader(CONTACT, works=self.services.works(), web=near_web(), keep=full)
         entry = "Peto R. Aspirin and stroke: a trial. J Neurol 2018. doi:10.1000/good"
-        with mock.patch("sayswhere.reader.AT_ONCE", 2):
+        with mock.patch("sayswhere.sources.reader.AT_ONCE", 2):
             for n in range(6):
                 reader.want(f"source {n}", {"text": entry, "ids": identifiers(entry), "listed": True}, n)
             until = time.monotonic() + 5
@@ -908,9 +914,9 @@ class ReaderTests(unittest.TestCase):
                     ],
                 ),
                 mock.patch("sayswhere.home.settings", return_value={"email": CONTACT, "openalex_key": "a-key"}),
-                mock.patch("sayswhere.reader.ARXIV", self.site.base),
+                mock.patch("sayswhere.sources.reader.ARXIV", self.site.base),
                 mock.patch.object(command, "Works", lambda email, key: self.services.works(openalex_key=key)),
-                mock.patch("sayswhere.reader.Web", lambda contact: near_web()),
+                mock.patch("sayswhere.sources.reader.Web", lambda contact: near_web()),
                 contextlib.redirect_stdout(out),
             ):
                 said.append((command.main(), [line.split(" (")[0] for line in out.getvalue().splitlines()]))
@@ -930,7 +936,7 @@ class ReaderTests(unittest.TestCase):
             return {"outcome": "read", "found": True}
 
         self.reader.look = slow
-        from sayswhere import reader
+        from sayswhere.sources import reader
 
         was, reader.AT_ONCE = reader.AT_ONCE, 2
         self.addCleanup(setattr, reader, "AT_ONCE", was)

@@ -20,12 +20,16 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
-from sayswhere import callers, home, review, window
-from sayswhere.doubts import CARE
-from sayswhere.reader import cut
-from sayswhere.report import report
-from sayswhere.review import CONFIRMS, DENIES, NOWHERE, Answers, Home
-from sayswhere.window import make_server
+from sayswhere import files, home
+from sayswhere.references.doubts import CARE
+from sayswhere.review.answers import CONFIRMS, DENIES, NOWHERE, Answers
+from sayswhere.review.document import MEASURED, Document
+from sayswhere.review.home import Home
+from sayswhere.review.report import report
+from sayswhere.sources.cutting import cut
+from sayswhere.window import callers
+from sayswhere.window import server as window
+from sayswhere.window.server import make_server
 from tests.made import column, make_pdf
 from tests.sites import HTML, Services, Site, html, near_web
 
@@ -793,8 +797,8 @@ class ReviewTests(ReviewCase):
             )
         ):
             self.assertNotEqual(old, TEXT)
-            read = review.documents.read
-            with mock.patch.object(review.documents, "read", lambda name, data: read(name, old.encode())):
+            read = files.read
+            with mock.patch.object(files, "read", lambda name, data: read(name, old.encode())):
                 paper = self.home.add("short.txt", (TEXT + "\n" * n).encode())  # another manuscript each time
                 self.answer(paper, "Aspirin lowers the risk", CONFIRMS)
                 was = self.check(paper, "Aspirin lowers the risk")[1]["source"]
@@ -846,7 +850,7 @@ class ReviewTests(ReviewCase):
                     "answer": DENIES,
                 }
             )
-            again = review.Document(paper.folder, self.home)
+            again = Document(paper.folder, self.home)
             self.assertEqual((again.state()["answers"], again.homeless()), ({right["id"]: DENIES}, []), phrase)
         rows = [
             ("Work", "Of what", "Change"),
@@ -891,7 +895,7 @@ class ReviewTests(ReviewCase):
                 "answer": DENIES,
             }
         )
-        self.assertEqual(review.Document(table.folder, self.home).state()["answers"], {one["id"]: DENIES})
+        self.assertEqual(Document(table.folder, self.home).state()["answers"], {one["id"]: DENIES})
 
     def test_what_is_read_otherwise_now(self):
         """A newer SaysWhere reads a few phrases and entries a little otherwise: a hyphen, a point, the edge of a table.
@@ -925,9 +929,9 @@ class ReviewTests(ReviewCase):
             .replace("A book that no one", "A book that no-one")
             .replace("Barley grows in acid soils", "Something else altogether is said here")
         )
-        read = review.documents.read
+        read = files.read
         with mock.patch.object(
-            review.documents,
+            files,
             "read",
             lambda name, data: read(name, otherwise.encode() if data == TEXT.encode() else data),
         ):
@@ -1155,9 +1159,9 @@ class ReviewTests(ReviewCase):
         )
 
         def opens(url, link):
-            return review.Document._place(
-                {"sentences": said, "url": url, "link": link}, {**said[0], "n": 0}, {"aspirin"}, ""
-            )["opens"].split("#:~:text=")
+            return Document._place({"sentences": said, "url": url, "link": link}, {**said[0], "n": 0}, {"aspirin"}, "")[
+                "opens"
+            ].split("#:~:text=")
 
         for doi, keeps in (
             ("10.1371/journal.pone.0000001", True),
@@ -1181,7 +1185,7 @@ class ReviewTests(ReviewCase):
         # an open copy that is a PDF opens on the page
         copy = {"sentences": said, "url": "https://x.org/copy.pdf", "link": "", "kind": "pdf", "numbers": ["7", "8"]}
         self.assertEqual(
-            review.Document._place(copy, {**said[0], "n": 0, "page": 1}, {"aspirin"}, "")["opens"].split(":~:")[0],
+            Document._place(copy, {**said[0], "n": 0, "page": 1}, {"aspirin"}, "")["opens"].split(":~:")[0],
             "https://x.org/copy.pdf#page=2&",
         )
 
@@ -1212,9 +1216,9 @@ class ReviewTests(ReviewCase):
             ).measure()
         self.read(paper)
         run = paper.measure()
-        self.assertEqual((len(run["checks"]), run["done"]), (review.MEASURED, 0))
+        self.assertEqual((len(run["checks"]), run["done"]), (MEASURED, 0))
         alone = []
-        for n in range(review.MEASURED):
+        for n in range(MEASURED):
             check = paper.measured()["next"]
             i, key = next(
                 (i, one["source"]) for i in range(len(paper.phrases)) for one in paper.checks(i) if one["id"] == check
@@ -1234,7 +1238,7 @@ class ReviewTests(ReviewCase):
                 }
             )
             self.assertTrue(paper.view(i, key)["places"])  # once it is answered they may be seen
-        self.assertEqual(alone, [alone[0], not alone[0]] * (review.MEASURED // 2))  # the two kinds take turns
+        self.assertEqual(alone, [alone[0], not alone[0]] * (MEASURED // 2))  # the two kinds take turns
         run = paper.measured()
         self.assertEqual(
             (run["done"], run["next"], run["shown"]["seconds"], run["alone"]["seconds"], run["times"]),

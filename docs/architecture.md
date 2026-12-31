@@ -11,10 +11,10 @@ green is a text that was read, and grey is what is kept on the disk, or has no t
 
 ![The browser talks to SaysWhere on the same computer; SaysWhere talks to its folder, to eight services and to the sites of papers](diagrams/context.svg)
 
-SaysWhere is one process. Its window is one page, `sayswhere/window.html`, which a browser shows and SaysWhere serves at
+SaysWhere is one process. Its window is one page, `sayswhere/window/window.html`, which a browser shows and SaysWhere serves at
 127.0.0.1. A request is answered only if this page made it and brings the key of this start, so that neither a web site that is
 open beside it nor another person of the computer can ask for anything. The reviewer's own browsers get the key when they open
-the window: the system says whose program is calling (`callers.py`). Where it does not, the address that SaysWhere opens brings
+the window: the system says whose program is calling (`window/callers.py`). Where it does not, the address that SaysWhere opens brings
 the key.
 
 A page that an earlier start has served, open since before an update, say, is answered nothing either. It loads itself anew, since
@@ -67,56 +67,56 @@ whole, for a word of it may be wrong. If nobody has it, arXiv is asked for paper
 like this one: a preprint may have been renamed. When arXiv does not answer, as happens on busy days, DataCite is asked instead,
 which gives the papers of arXiv their DOIs and so has a record of each. So does PubMed Central itself give the text of a paper when
 Europe PMC does not. A service that failed three times in a row is left alone for a minute, then for two, four and eight, and those
-that wait for it go on without it (`works.Service`).
+that wait for it go on without it (`catalogues.Service`).
 
-What nobody has as it is written is looked for once more, in other ways (`works.Works._look_closer`). Crossref is asked for the
+What nobody has as it is written is looked for once more, in other ways (`catalogues.Works._look_closer`). Crossref is asked for the
 fifty works of that year, or of the one before or after, that are most like the entry, and for what its people have published then;
-arXiv for any words of the title; Open Library for the title without its author. `compare.is_misspelt` counts the letters in which
+arXiv for any words of the title; Open Library for the title without its author. `references.is_misspelt` counts the letters in which
 the title of each differs from that of the entry (Levenshtein), so that neither a slip of the pen in every other word nor a word
 that a PDF has torn in two hides the paper; another word is no slip. Where the titles have nothing in common, for somebody may have
-told one in his own words, `works.same_hand` adds up what else agrees: the people, more if their first names are written out and if
+told one in his own words, `catalogues.same_hand` adds up what else agrees: the people, more if their first names are written out and if
 nobody else has signed; the journal; single words of the title; the year. None of these works is taken for the one that is meant,
-since whoever makes up a reference likes to put it together out of several real ones: up to three are offered (`doubts.offered`),
+since whoever makes up a reference likes to put it together out of several real ones: up to three are offered (`references.offered`),
 and the person says which it is.
 
 `entries` reads the people, the title and the kind of the work out of the entry, by its form alone: there are as many ways of
-writing one as there are journals. `compare.compare` puts it beside the record of the work, and `doubts` says in one of three
+writing one as there are journals. `references.compare` puts it beside the record of the work, and `doubts` says in one of three
 places what comes of it:
 
-- something is wrong (`doubts.wrong_with`): the work was retracted; its number leads to another work or nowhere; the entry names
+- something is wrong (`references.wrong_with`): the work was retracted; its number leads to another work or nowhere; the entry names
   people who are none of its authors, two or more, or over a third of those named; or nobody has a work that the entry says is a paper;
-- a little is otherwise (`doubts.slips`): one name, a word of the title, the year, authors left out, the journal, if neither its name
-  nor the volume nor the first page is that of the work (`compare.elsewhere`), or the volume and the page in the same journal, unless
-  both may be right (`compare.misplaced`);
-- it is to be looked up by hand (`doubts.unfound`): a book, a report, a page of the web or a paper in another language than English
+- a little is otherwise (`references.slips`): one name, a word of the title, the year, authors left out, the journal, if neither its name
+  nor the volume nor the first page is that of the work (`references.elsewhere`), or the volume and the page in the same journal, unless
+  both may be right (`references.misplaced`);
+- it is to be looked up by hand (`references.unfound`): a book, a report, a page of the web or a paper in another language than English
   that nobody has, which is no reproach.
 
 That nobody has a paper tells something only if a service has the others of its journal and year. So Crossref is asked for the
 journal that the entry names, and how many works of it each year has; and if it has them, for all the papers of that year, in one
 answer, or, where they are more than a thousand, for the hundred that are most like the entry; Europe PMC the same, for it knows the
-short names of the journals of medicine (`works.Works.has_journal`). The paper is looked for among them as well, for no search may
+short names of the journals of medicine (`catalogues.Works.has_journal`). The paper is looked for among them as well, for no search may
 have found its title, and if it is not there, what stands on the page that the entry gives is told.
 If the journal is known, and that year is not, the paper is to be looked up by hand; and so it is if none of the services has heard of
 the journal, which is told. A short name says nothing, for they may know the journal by its long one. Then the year decides: before
-2010 many a paper was not registered anywhere (`entries.seldom_listed`).
+2010 many a paper was not registered anywhere (`references.seldom_listed`).
 
 Whatever the title, a journal, a volume, a year and a first page lead to one paper, and if that is by others and has another title,
-it is told, whether the work itself was found or not (`works.stands_there`, `works.another`). Crossref does not find the papers of
-the American Physical Society by their pages, but their DOIs are made of the place (`works.of_physics`).
+it is told, whether the work itself was found or not (`catalogues.stands_there`, `catalogues.another`). Crossref does not find the papers of
+the American Physical Society by their pages, but their DOIs are made of the place (`references.of_physics`).
 
-An entry without a title, "Quist, P., et al. 2023, ApJ, 947, 84", is all place (`entries.place_alone`). The letters by which
-astronomers call their journals go out as the names of these (`entries.in_full`), and if no search finds the work, its journal
+An entry without a title, "Quist, P., et al. 2023, ApJ, 947, 84", is all place (`references.place_alone`). The letters by which
+astronomers call their journals go out as the names of these (`references.in_full`), and if no search finds the work, its journal
 is asked for all that it has printed in that volume. The work is the one whose place the entry gives and whose first author it names;
 or, if it names two people or more, the only one of the volume that all of them have signed, and then the page is told. One in
 another journal with the same author, year, volume and page is offered.
 
 Europe PMC also searches the lists of references of its papers, so it is asked who else cites what nobody has
-(`works.Works.who_cites`). How many do, and the oldest of them, is told as a clue. If that one can be read, its list tells whether
-it gives the work the same authors (`paper.listed`). One from before December 2022 with the same authors speaks for the reference:
-then it is to be looked up by hand (`doubts.cited_before`).
+(`catalogues.Works.who_cites`). How many do, and the oldest of them, is told as a clue. If that one can be read, its list tells whether
+it gives the work the same authors (`files.listed`). One from before December 2022 with the same authors speaks for the reference:
+then it is to be looked up by hand (`references.cited_before`).
 
 Whoever writes a list by hand may mix up two of its entries. So what one has otherwise than its work, the people, the journal and
-the pages, or the work to which its number leads, is looked for in all the others (`doubts.mixed_up`): no service is asked for that.
+the pages, or the work to which its number leads, is looked for in all the others (`references.mixed_up`): no service is asked for that.
 
 None of these says that a reference was made up. `tests/invented.py` measures how often one that was is told of, and how often a
 right one.
@@ -129,11 +129,11 @@ What a site does not let programs read (robots.txt, TDMRep) is not taken by anot
 ![A source waits, is read, and is done in one of four ways](diagrams/states.svg)
 
 Up to 64 sources are in work at once, each in a thread, but every service and every site is asked at the pace it allows: a site
-gets one page at a time, with ten seconds between two. `fetch.Gate` lets those through first that are needed soonest: the
+gets one page at a time, with ten seconds between two. `net.Gate` lets those through first that are needed soonest: the
 sources go by the order of the manuscript, and one that the reviewer is looking at goes before them all.
 
 What was read is kept, and taken from the disk at the next start. An error is not kept, nor is the answer that a day's allowance
-is used up. When a newer SaysWhere looks for sources or cuts them otherwise, `CUT` in `sayswhere/reader.py` goes up by one, and
+is used up. When a newer SaysWhere looks for sources or cuts them otherwise, `CUT` in `sayswhere/sources/cutting.py` goes up by one, and
 all of them are asked for anew.
 
 ## From a click to an answer
@@ -144,14 +144,14 @@ The places are found by words alone. The phrase, without its citations, and each
 commonest ones left out: an English word stands there without its ending, a Russian or a Ukrainian one with its first four letters.
 For each word that it shares with the phrase a sentence gets ln((N + 1) / n), where N is the number of sentences in the source and
 n the number of those that have the word: a rare word tells more than one that stands everywhere. It counts less if the other sources
-of the manuscript have it as well (`sentences.scores`), for "result" says nothing of a paper, even where it stands only once. The
+of the manuscript have it as well (`text.scores`), for "result" says nothing of a paper, even where it stands only once. The
 first sentences of a source count up to three times as much as the others, since what is cited of a paper mostly stands in its title
-and its abstract (`sentences.nearness`). Sentences on the page that the author names come first. `python -m sayswhere corpus` measures
+and its abstract (`text.nearness`). Sentences on the page that the author names come first. `python -m sayswhere corpus` measures
 how often the right sentence is among the first.
 
 A place opens in a tab of its own, at its words, which stand at the end of its address (`#:~:text=`). PubMed Central loses them where
 it checks the browser first, so a paper that was read there opens at its publisher's if the page there keeps them (`KEEPS` in
-`sayswhere/review.py`).
+`sayswhere/review/document.py`).
 
 An answer is written down with what it rested on: the phrase, the entry, the quote, the fingerprint of the source's text, how many
 places were shown, and when.

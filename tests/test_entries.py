@@ -5,23 +5,11 @@
 import time
 import unittest
 
-from sayswhere.entries import (
-    abroad,
-    authors_of,
-    families,
-    in_full,
-    is_bare,
-    is_paper,
-    journal_in,
-    never_listed,
-    people_in,
-    place_alone,
-    place_in,
-    signer,
-    title_at,
-    title_in,
-    unfinished,
-)
+from sayswhere.references.authors import authors_of, families, signer
+from sayswhere.references.kinds import abroad, is_bare, is_paper, never_listed, unfinished
+from sayswhere.references.people import people_in
+from sayswhere.references.places import in_full, journal_in, place_alone, place_in
+from sayswhere.references.titles import title_at, title_in
 
 
 class EntriesTests(unittest.TestCase):

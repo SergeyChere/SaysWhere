@@ -39,11 +39,16 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sayswhere import doubts, home  # noqa: E402
-from sayswhere.compare import may_be_one  # noqa: E402
-from sayswhere.entries import is_paper, journal_in, place_in, title_at  # noqa: E402
-from sayswhere.reader import Reader  # noqa: E402
-from sayswhere.works import Service, Works, identifiers  # noqa: E402
+from sayswhere import home  # noqa: E402
+from sayswhere.catalogues.service import Service  # noqa: E402
+from sayswhere.catalogues.works import Works  # noqa: E402
+from sayswhere.references import doubts  # noqa: E402
+from sayswhere.references.journals import may_be_one  # noqa: E402
+from sayswhere.references.kinds import is_paper  # noqa: E402
+from sayswhere.references.numbers import identifiers  # noqa: E402
+from sayswhere.references.places import journal_in, place_in  # noqa: E402
+from sayswhere.references.titles import title_at  # noqa: E402
+from sayswhere.sources.reader import Reader  # noqa: E402
 
 RAW = "https://raw.githubusercontent.com/"
 CITEAUDIT = (

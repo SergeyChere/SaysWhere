@@ -12,7 +12,7 @@ skinparam nodesep 30
 skinparam ranksep 46
 
 package "review.Document: one manuscript" {
-  class "documents.Reading" as reading {
+  class "files.Reading" as reading {
     text, a paragraph or an entry on a line
     at, places: where each character stands
     links, notes, rows: what the file says of it
@@ -42,7 +42,7 @@ class "answer: a line of answers.jsonl" as answer $disk {
   phrase, source, quote, sha256
   shown, answered, worked
 }
-class "item: what reader.Reader knows" as item $good {
+class "item: what sources.Reader knows" as item $good {
   state, outcome
   part: full text, web page, abstract
   title, notices, ids

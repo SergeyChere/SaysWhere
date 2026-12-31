@@ -1,87 +1,53 @@
 @startuml modules
 !include style.iuml
-' Which module uses which: an arrow is an import, and tests/test_docs.py compares them with the code. Nearly every module uses
-' sentences and home; these arrows are left out.
+' Which package uses which: an arrow is an import, and tests/test_docs.py compares them with the code, and the names of the
+' modules with the files. Nearly every package uses text and home; these arrows are left out.
 skinparam componentStyle rectangle
-skinparam nodesep 22
-skinparam ranksep 34
+skinparam nodesep 30
+skinparam ranksep 40
 
-package "Commands" {
-  component "<U+005F>_main__\nwhat python -m sayswhere runs" as __main__ $own
-  component "corpus\nare the right places found?" as corpus $own
-  component "services\ndo the services answer?" as services $own
-}
-package "Window" {
-  component "window\nthe server and its key" as window $own
-  component "callers\nwhose program is calling" as callers $own
-  component "report\nwhat the reviewer decided" as report $own
-}
-package "Manuscript" {
-  component "review\nchecks, answers, what is kept" as review $own
-  component "citations\nwhat is cited, and where" as citations $own
-  component "documents\nPDF, DOCX and text as text" as documents $own
-}
-package "References" {
-  component "doubts\nwhat the reviewer is told of one" as doubts $own
-  component "compare\na reference beside its work" as compare $own
-  component "entries\nits people, title and kind" as entries $own
-}
-package "Sources" {
-  component "reader\nreads ahead, finds places" as reader $own
-  component "works\nwhich work it is, open texts" as works $own
-  component "fetch\npages, asked politely" as fetch $own
-  component "page\nHTML as text" as page $own
-  component "paper\na paper in XML as text" as paper $own
-  component "policy\nrobots.txt, TDMRep" as policy $own
-}
+component "**<U+005F>_main__**\nwhat python -m sayswhere runs" as __main__ $own
+component "**window**\nthe page in the browser\n----\nserver, callers" as window $own
+component "**commands**\nis it as good as it was?\n----\ncorpus, services" as commands $own
+component "**review**\na manuscript, its checks and answers\n----\nhome, document, answers, hints, report" as review $own
+component "**sources**\nthe cited papers, and places in them\n----\nreader, cutting, places" as sources $own
+component "**catalogues**\nthe services that know papers\n----\nworks, service, questions, records,\nmatching, placing, agreement" as catalogues $own
+component "**manuscript**\nwhat is cited, and where\n----\nparser, source, names, patterns" as manuscript $own
+component "**references**\nwhat a reference says, and what is wrong with it\n----\nnumbers, people, beginnings, titles, authors,\nplaces, kinds, publishers, letters,\ncomparison, spelling, names, journals, doubts" as references $own
+component "**net**\npages, asked for politely\n----\nfetch, gate, policy" as net $own
+component "**files**\nPDF, Word, web and XML as text\n----\nreading, opening, plain, word, managers,\nweb, xml, powers, listing,\npdf: document, lines, margins, notes, links,\njoining, tables, entries, assembly" as files $own
 package "Used by nearly all of them: no arrows" {
-  component "sentences\nsentences, words, scores" as sentences $own
-  component "home\nthe folder <U+007E>/.sayswhere" as home $own
+  component "**text**\nwords and sentences\n----\nwords, sentences, citing, languages,\nranking, marks" as text $own
+  component "**home**\nthe folder <U+007E>/.sayswhere" as home $own
 }
 
 __main__ --> window
-__main__ --> corpus
-__main__ --> services
-window --> callers
-window --> report
+__main__ --> commands
 window --> review
-window --> reader
-window --> documents
-report --> review
-report --> doubts
-review --> doubts
-review --> entries
-review --> reader
-review --> citations
-review --> documents
-review --> works
-review --> fetch
-reader --> works
-reader --> fetch
-reader --> page
-reader --> citations
-reader --> documents
-citations --> documents
-citations --> works
-citations --> entries
-works --> fetch
-works --> paper
-works --> documents
-works --> compare
-works --> entries
-doubts --> compare
-doubts --> entries
-compare --> entries
-fetch --> page
-fetch --> policy
-page --> documents
-paper --> page
-paper --> documents
-corpus --> review
-services --> reader
-services --> works
-services --> entries
-services --> paper
-documents -[hidden]-> sentences
-sentences -[hidden]> home
+window --> sources
+window --> files
+commands --> review
+commands --> sources
+commands --> catalogues
+commands --> references
+commands --> files
+review --> sources
+review --> catalogues
+review --> manuscript
+review --> references
+review --> net
+review --> files
+sources --> catalogues
+sources --> manuscript
+sources --> net
+sources --> files
+catalogues --> references
+catalogues --> net
+catalogues --> files
+manuscript --> references
+manuscript --> files
+net --> files
+files -[hidden]-> text
+references -[hidden]-> text
+text -[hidden]> home
 @enduml

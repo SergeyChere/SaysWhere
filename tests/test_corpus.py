@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from sayswhere import corpus
+from sayswhere.commands import corpus
 
 PAPER = [
     "Daily aspirin lowered the risk of a second stroke by a fifth.",

@@ -1,6 +1,6 @@
 @startuml source
 !include style.iuml
-' How a source is found, and which of its texts is taken: reader.Reader.look, which asks works.Works and fetch.Web
+' How a source is found, and which of its texts is taken: sources.Reader.look, which asks catalogues.Works and net.Web
 !pragma useVerticalIf on
 start
 if (may it be asked about? An entry of the list may,\na number of a work, and what the reviewer agreed to) then (no)

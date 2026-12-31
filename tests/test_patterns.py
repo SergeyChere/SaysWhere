@@ -45,9 +45,11 @@ PIECES = (
 def patterns():
     """Every pattern: those that a module keeps by a name, alone or among others, and those that stand where they are
     used."""
-    for file in sorted(Path(sayswhere.__file__).parent.glob("*.py")):
-        if file.stem != "__main__":
-            for name, value in vars(importlib.import_module(f"sayswhere.{file.stem}")).items():
+    root = Path(sayswhere.__file__).parent
+    for file in sorted(root.rglob("*.py")):
+        module = ".".join(["sayswhere", *file.relative_to(root).with_suffix("").parts])
+        if file.stem not in ("__main__", "__init__"):
+            for name, value in vars(importlib.import_module(module)).items():
                 for found in (
                     value.values()
                     if isinstance(value, dict)

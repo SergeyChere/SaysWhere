@@ -10,9 +10,11 @@ import unittest
 import zlib
 from pathlib import Path
 
+from tests.test_architecture import used
+
 ROOT = Path(__file__).resolve().parents[1]
 CODE, DIAGRAMS = ROOT / "sayswhere", ROOT / "docs" / "diagrams"
-EVERYWHERE = {"home", "sentences"}  # the diagram of the modules leaves out the arrows to these
+EVERYWHERE = {"home", "text"}  # the diagram of the packages leaves out the arrows to these
 ITS_LETTERS = str.maketrans(
     "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_",
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
@@ -27,18 +29,12 @@ def drawn_from(picture: str) -> str:
     )
 
 
-def imports(module: Path) -> set[str]:
-    """The modules of SaysWhere that one of them uses."""
-    nodes = [
-        node
-        for node in ast.walk(ast.parse(module.read_text(encoding="utf-8")))
-        if isinstance(node, ast.ImportFrom) and node.level == 1
-    ]
+def packages() -> dict[str, list[Path]]:
+    """The packages of SaysWhere, and the two modules that stand alone, each with its files."""
     return {
-        name
-        for node in nodes
-        for name in ([node.module] if node.module else [one.name for one in node.names])
-        if (CODE / f"{name}.py").is_file()
+        one.stem: sorted(one.rglob("*.py")) if one.is_dir() else [one]
+        for one in sorted(CODE.iterdir())
+        if one.name not in ("__init__.py", "__pycache__")
     }
 
 
@@ -57,22 +53,31 @@ class DocsTests(unittest.TestCase):
             )
             self.assertIn(f"](diagrams/{name}.svg)", self.text)
 
-    def test_an_arrow_between_modules_is_an_import(self):
-        arrows = set(re.findall(r"^(\w+) --> (\w+)$", self.diagrams["modules"], re.M))
-        modules = {file.stem: imports(file) for file in CODE.glob("*.py") if file.stem != "__init__"}
-        self.assertEqual(arrows, {(one, other) for one, used in modules.items() for other in used - EVERYWHERE})
-        self.assertEqual(set(re.findall(r" as (\w+) \$own$", self.diagrams["modules"], re.M)), set(modules))
+    def test_the_diagram_of_the_packages(self):
+        """An arrow between two of them is an import, and each names all of its modules."""
+        diagram, arrows = self.diagrams["modules"], set()
+        for name, files in packages().items():
+            for file in files:
+                for path in used(file, ast.parse(file.read_text(encoding="utf-8"))):
+                    arrows |= {(name, path[0])} if path[0] not in (name, "__version__", *EVERYWHERE) else set()
+        self.assertEqual(set(re.findall(r"^(\w+) --> (\w+)$", diagram, re.M)), arrows)
+        shown = {name: said for said, name in re.findall(r'^\s*component "(.*)" as (\w+) \$own$', diagram, re.M)}
+        self.assertEqual(set(shown), set(packages()))
+        for name, said in shown.items():
+            modules = {file.stem for file in packages()[name]} - {"__init__", name}
+            listed = said.split("----")[1] if "----" in said else ""
+            self.assertEqual(set(re.findall(r"\w+", listed.replace("\\n", " "))) - {"pdf"}, modules, name)
 
     def test_what_is_named_is_there(self):
-        """module.name is a class or a function of this module, or a file; ""name"" and the name of a kept file are
-        words of the code."""
-        code = {file.stem: file.read_text(encoding="utf-8") for file in CODE.glob("*.py")}
+        """package.name is a class or a function of this package; ""name"" and the name of a kept file are words of the
+        code."""
+        code = {
+            name: "\n".join(file.read_text(encoding="utf-8") for file in files) for name, files in packages().items()
+        }
         for name, said in {**self.diagrams, "architecture.md": self.text}.items():
-            for module, what in re.findall(r"\b(" + "|".join(code) + r")\.(?!json)(\w+)", said):
-                self.assertTrue(
-                    (CODE / f"{module}.{what}").is_file() or re.search(rf"^(?:class|def) {what}\b", code[module], re.M),
-                    f"{name}: {module}.{what}",
-                )
+            for package, what in re.findall(r"\b(" + "|".join(code) + r")\.(?!json|html|svg|py)(\w+)", said):
+                there = re.search(rf"^(?:class|def) {what}\b", code[package], re.M)
+                self.assertTrue(there, f"{name}: {package}.{what}")
             for word in re.findall(r'""([a-z-]+)""|\b([a-z]+\.jsonl?)\b', said):
                 self.assertTrue(any(f'"{"".join(word)}"' in text for text in code.values()), f"{name}: {word}")
 

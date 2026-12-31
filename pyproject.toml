@@ -15,14 +15,14 @@ dependencies = ["pypdfium2>=5,<6"]
 [project.scripts]
 sayswhere = "sayswhere.__main__:main"
 
-[tool.setuptools]
-packages = ["sayswhere"]
+[tool.setuptools.packages.find]
+include = ["sayswhere*"]
 
 [tool.setuptools.dynamic]
 version = { attr = "sayswhere.__version__" }
 
 [tool.setuptools.package-data]
-sayswhere = ["*.html", "*.png"]
+"sayswhere.window" = ["*.html", "*.png"]
 
 [tool.ruff]
 line-length = 120

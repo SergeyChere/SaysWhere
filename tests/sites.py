@@ -13,10 +13,10 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from sayswhere import reader
-from sayswhere.fetch import Web
-from sayswhere.window import Server
-from sayswhere.works import Works
+from sayswhere.catalogues.works import Works
+from sayswhere.net.fetch import Web
+from sayswhere.sources import reader
+from sayswhere.window.server import Server
 
 CONTACT = "tests@example.org"
 reader.ARXIV = "http://127.0.0.1:9"  # nothing listens there: no test reads at arXiv itself

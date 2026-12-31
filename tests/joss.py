@@ -29,7 +29,7 @@ from xml.etree import ElementTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sayswhere import citations, documents  # noqa: E402
+from sayswhere import files, manuscript  # noqa: E402
 
 WAS = {"PDF": 98.0, "square": 100.0, "raised": 99.2}  # percent of the sources that 200 papers cite, on 29 December 2026
 LAST = 11821  # the newest paper on that day: later ones would change which are drawn
@@ -128,11 +128,11 @@ def read(name: str, data: bytes, works: dict, cites: list) -> dict | None:
     """How many sources are cited, how many of them are tied to the text or shown as not resolved, and what is wrong:
     the sources that were passed over in silence, and the citations that lead to somebody else's work. None where the
     marked-up paper is another one than the PDF, which happens."""
-    reading = documents.read(name, data)
+    reading = files.read(name, data)
     whole = bare(reading.text)
     if 2 * sum(work["title"][:30] in whole for work in works.values()) < len(works):
         return None
-    parsed = citations.parse(reading)
+    parsed = manuscript.parse(reading)
     # and what each citation means, by its words
     which, meant = entries(parsed["sources"], works), collections.defaultdict(set)
     for words, keys in cites:
@@ -143,7 +143,7 @@ def read(name: str, data: bytes, works: dict, cites: list) -> dict | None:
             continue  # the DOI of an entry, in a list that was taken for text: some papers have no heading above it
         led = {key for n in cite["found"] for key in which.get(n, ())}
         words = " ".join(reading.text[slice(*cite["at"])].split())
-        if citations.state_of(cite) != "found":
+        if manuscript.state_of(cite) != "found":
             asked |= led | {
                 key
                 for key, work in works.items()
