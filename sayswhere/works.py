@@ -304,7 +304,7 @@ def in_its_place(papers: list[dict], entry: str) -> dict:
 
 def stands_there(work: dict, entry: str) -> bool:
     """Whether a work stands where a reference says that its own does: in that journal, in that volume and about that year, and from that
-    page on. On page 1 there are many."""
+    page on. On page 1 there are many; and "L44" and "44" are two papers."""
     (name, _), (volume, page) = journal_in(entry), place_in(entry)
     if not title_in(entry):
         name, _, volume, page = place_alone(entry)
@@ -902,7 +902,8 @@ class Works:
         work.update(title=one["title"], author=one["author"], people=one["people"], year=one["year"], abstract=without_tags(str(message.get("abstract") or "")))
         # Where the journal, the volume and the page agree, only a title speaks against the work: one that the reference gives
         # and that is not the work's own. A title in brackets is a translation, "[On the soils of Finland]", and does not.
-        left = words(entry) - words(one["title"]) - words(one["journal"]) - words(" ".join(a.get("family") or a.get("name") or "" for a in message.get("author") or []))
+        before = re.match(rf"(?s).*\b{re.escape(one['volume'])}\b", entry) if work.get("by") == "place" and one["volume"] else None  # behind the place stands no title, but a table may, in a PDF
+        left = words(before[0] if before else entry) - words(one["title"]) - words(one["journal"]) - words(" ".join(a.get("family") or a.get("name") or "" for a in message.get("author") or []))
         titled = sum(w.isalpha() and len(w) > 3 for w in left) >= 5 and in_latin(entry) == in_latin(one["title"]) and not re.search(r"\[[^\[\]]{15,}\]", entry) \
             and not whole(one["title"], entry) and not is_misspelt(one["title"], entry)
         work["other"] = titled and ("title" if same_signers(one, signers(entry, title_in(entry))) else True) if work.get("by") == "place" else work.get("by") != "title" and is_other(one, entry) and (titled or not same_place(one, entry, known=True))

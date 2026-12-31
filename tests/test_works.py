@@ -727,6 +727,11 @@ class WorksTests(unittest.TestCase):
         self.assertEqual((work["found"], near(work)), (False, "Crossref has a work of this author with the same year, volume and page in another journal, Harbour 118:558-560: \u201cChanges in the number of boats\u201d by Quist, 1926"))
         self.assertEqual(self.resolved("V. Quist, Proceedings of the Pond Society 118, 559 (1926).").get("near"), None)
 
+    def test_what_a_pdf_has_glued_to_a_reference(self):
+        """The words of a table behind the place are no title, and speak against nothing."""
+        work = self.resolved("Virtanen, O., et al., Agronomy, 3, 44, 1999 Values measured by the pupils Values known from other studies depth 0.16 days")
+        self.assertEqual((work["ids"], work["by"], work["other"]), ({"doi": "10.1000/barley"}, "place", False))
+
     def test_another_title_in_print(self):
         """arXiv has the paper under the title that the reference gives: that it has another one in the journal is a small thing. Before arXiv has
         answered it is not known."""
