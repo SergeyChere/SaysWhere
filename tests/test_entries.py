@@ -45,6 +45,12 @@ class EntriesTests(unittest.TestCase):
         for entry in ("Attention to boats is all you need, arXiv:2201.00077, 2022.", "Deep Boats, Moss Press, 2016."):
             self.assertEqual(title_at(entry)[0], 0, entry)
 
+    def test_a_volume_of_a_series(self):
+        """As BibTeX prints a book: that is no journal with its volume, and no part of the title; nor is a press behind a semicolon, as chemists put it."""
+        for entry in ("Lindqvist, M. (2002). Real Boats and Ponds, vol. 74 of Oslo Studies in Advanced Ponds. Oslo University Press, Oslo.", "Mira Lindqvist. Real Boats and Ponds, volume 74 of Oslo Studies in Advanced Ponds. Oslo University Press, 2002.",
+                      "Lindqvist, M. and Brandt, Y., 1990, Real Boats and Ponds, Vol. 138 of Lecture Notes in Ponds, Moss, Oslo.", "Lindqvist, M. Real Boats and Ponds; Oslo University Press, 2001; Vol. 540."):
+            self.assertEqual(title_in(entry), "Real Boats and Ponds", entry)
+
     def test_a_reference_without_a_title(self):
         for entry in ("M. Lindqvist and Y. Brandt: International Journal of Ponds, Vol. 53 (2009), pp. 131-143.", "Lindqvist, M.; Brandt, Y. Pond. Res. 2000, 112, 2654.", "M. Lindqvist et al., in: Proc. 19th Int. Conf. on Ponds, Oslo, 2010.",
                       "Lindqvist L. F., Brandt M., Acta Pond.-Boat. Sin., 2010, 26(3), 535", "Lindqvist, M. & Brandt, Y. Nature 381, 686-689 (1996).", "Lindqvist, M. (1995) Ph.D. Thesis, University of Oslo."):
