@@ -293,6 +293,20 @@ class TitleTests(unittest.TestCase):
         ):
             self.assertEqual(title_in(entry), title, entry)
 
+    def test_a_year_in_brackets(self):
+        """As BibTeX, preprints and web pages have it: a span of years, a month, or a work that is still to come."""
+        for said in (
+            "2016\u20132016--",
+            "2015-present",
+            "May 2021",
+            "submitted 2022",
+            "in prep. 2022",
+            "in prep",
+            "2018 [Online]",
+        ):
+            entry = f"Roe, J., & Lee, B. ({said}). Paper boats that cross a lake. J Ponds, 3, 40-55."
+            self.assertEqual(title_in(entry), "Paper boats that cross a lake", said)
+
     def test_long_and_odd_texts_take_no_time(self):
         """Nor does a title in capitals with a comma in it, which could be cut into words in a million ways: SaysWhere
         stood still for good."""

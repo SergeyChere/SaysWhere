@@ -14,7 +14,8 @@ from ...text import PARTICLES as OF_NAMES
 ET_AL = re.compile(
     rf"(?-i:(?<=[a-z][a-z])et al\.)|(?:\band\s+|&\s*)?\b(?:{AND_OTHERS}|others\b|u\.\s?a\.)|\u2026|\.\.\.", re.I
 )
-UNDATED = r"forthcoming|in press|to appear|submitted|accepted|n\.\s?d\."  # what stands in the place of a year
+# what stands in the place of a year
+UNDATED = r"forthcoming|in press|in prep(?:aration|\.)?|to appear|submitted|accepted|n\.\s?d\."
 ASIDE = re.compile(
     rf"\((?:[^()]*\b(?:1[5-9]|20)\d\d[^()]*|{UNDATED}|eds?\.?|editors?|hrsg\.?|ред\.?)\)|\b(?:1[5-9]|20)\d\d[a-z]?\b"
     r"|\beds?\.|\beditors?\b|\bedited by\b|^\s*(?:\[[^\]]{1,20}\]|\(?\d{1,3}[.)])|[*\u2020\u2021\u00a7]",

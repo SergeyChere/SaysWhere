@@ -28,13 +28,15 @@ INITIAL = re.compile(
     rf"(?:[a-z\d(]|{_WORD}(?:[:?!]|\s+(?!{_BETWEEN_NAMES})\w[\w'\u2019-]*(?!\.?,)))))"
 )
 COLON = re.compile(rf"[^:]{{3,}}?(?:\b[^\W\d_]\.|\bal\.?|\(\s*{YEAR}\s*\))\s*:\s+")  # "Smith, J., Roe, B.: A title"
+_IN_BRACKETS = rf"\s*(?:(?:{MONTH}|{UNDATED})\b\.?,?\s*)?{YEAR}[^()]{{0,20}}"  # "2016-present", "May 2021"
 # "Jane Smith. 2020. ", "Smith, J. (2020). "
-DATED = re.compile(rf"([^():\d]{{3,}}?)[.,;]\s*{YEAR}[.:]\s+|([^():]{{3,}}?)\(\s*{YEAR}[^()]{{0,20}}\)\s*[.,:]?\s*")
+DATED = re.compile(rf"([^():\d]{{3,}}?)[.,;]\s*{YEAR}[.:]\s+|([^():]{{3,}}?)\({_IN_BRACKETS}\)\s*[.,:]?\s*")
 LEFT_OUT = re.compile(r"\.\s?\.\s?\.|\u2026")  # "Roe, A., ... Lee, B.", for the people who are not named
 # what stands between the people and the title: a stop, a year
 BEHIND = re.compile(
     r"(?:\s*,?\s*\(?\b(?:eds?|editors?|hrsg|dir|red|ред)\b\.?\)?)?"
-    rf"(?:\s*[,.]?\s*\(?\s*\b{YEAR}(?:,?\s*{MONTH}\b\.?(?:\s*\d{{1,2}})?)?\s*\)?\s*[.,:;]?\s*"
+    rf"(?:\s*[,.]?\s*\({_IN_BRACKETS}\)\s*[.,:;]?\s*"
+    rf"|\s*[,.]?\s*\(?\s*\b{YEAR}(?:,?\s*{MONTH}\b\.?(?:\s*\d{{1,2}})?)?\s*\)?\s*[.,:;]?\s*"
     rf"|\s*[,.]?\s*\((?:{UNDATED})\)\s*[.,:;]?\s*|\s*[.,:;]\s*|\s+)",
     re.I,
 )
