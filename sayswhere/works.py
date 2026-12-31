@@ -51,6 +51,9 @@ PMID = re.compile(r"(?:\bPMID:?\s*|pubmed\.ncbi\.nlm\.nih\.gov/|ncbi\.nlm\.nih\.
 PMCID = re.compile(r"\bPMC\s?(\d{4,9})\b", re.I)
 # a line's end may leave a space inside a number
 ARXIV = re.compile(r"(?:\b(?:arXiv|CoRR)\b(?:\s+(?:preprint|e-?print))?\s*[:,]?\s*(?:abs/\s?)?|arxiv\.org/\s?(?:abs|pdf|html)/\s?|10\.48550/arXiv\.\s?)(\d{4}\.\s?\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\s?\d{7})", re.I)
+# and as particle physicists write it, with nothing before it: "[1511.05967]", "[hep-ph/0603188]", or at the very end
+BARE_ARXIV = re.compile(r"\[(\d{2}(?:0[1-9]|1[0-2])\.\d{4,5})(?:v\d+)?\]|(?<![\w/.-])((?:hep-(?:ph|th|ex|lat)|astro-ph|cond-mat|gr-qc|nucl-(?:th|ex)|quant-ph|math-ph|math|physics|nlin|q-bio|cs)(?:\.[A-Z]{2})?/\d{7})(?!\d)"
+                        r"|(?<=,\s)(\d{2}(?:0[1-9]|1[0-2])\.\d{4,5})(?:v\d+)?\.?\s*$|(?<=[\s,])(?<!:\s)(\d{2}(?:0[1-9]|1[0-2])\.\d{4,5})(?:v\d+)?\s*\[[a-z.-]+(?:[A-Z]{2})?\]")
 # what names a work and says nothing of it: an address, a number, and the day when somebody looked
 NAMES_ONLY = re.compile(r"https?://\S+|\b(?:doi:?\s*)?10\.\d{4,9}/\S+|\barXiv:\s*\S+|\bPMID:?\s*\d+|\bPMC\s?\d+|\b(?:available|accessed|retrieved|viewed|visited|online)\b[^.;()\[\]]*", re.I)
 PHYSICAL = re.compile(r"\b(?:(?:Phys(?:\.|ical\b)?\s*Rev(?:\.|iew\b)?,?\s*(?P<letter>Lett|[A-EX](?![a-z])|Res|Appl|Mater|Fluids)?[a-z]*|PR(?P<short>[A-EXL]))|(?P<modern>Rev(?:\.|iews\b)\s*(?:of\s*)?Mod(?:\.|ern\b)\s*Phys(?:ics)?)|(?P<quantum>PRX\s*Quantum))"
@@ -81,6 +84,8 @@ def identifiers(text: str) -> dict:
     found = ARXIV.search(text)
     if found:
         ids["arxiv"] = re.sub(r"\s", "", found[1])
+    elif not DOI.search(text) and (found := BARE_ARXIV.search(text)):
+        ids["arxiv"] = next(filter(None, found.groups()))
     found = DOI.search(re.sub(r"(\b10\.\d{4,9})%2F", r"\1/", html.unescape(text).translate(ANGLES), flags=re.I))
     if found:
         doi = re.sub(r"[\u00ad\u200b-\u200f\u2060\ufeff]", "", unquote(found[1])).translate(DASHES)

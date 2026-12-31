@@ -39,6 +39,12 @@ class TextTests(unittest.TestCase):
                           ("https://www.biorxiv.org/content/10.1101/2020.01.02.123456v1.full.pdf", "10.1101/2020.01.02.123456"), ("doi:10.26434/chemrxiv-2021-abcde-v2", "10.26434/chemrxiv-2021-abcde-v2"), ("doi:10.21203/rs.3.rs-123456/v1", "10.21203/rs.3.rs-123456/v1")):
             self.assertEqual(identifiers(said).get("doi"), doi, said)
 
+    def test_a_number_of_arxiv_that_stands_alone(self):
+        """As particle physicists write it: in brackets, or at the end, with nothing to say what it is. A DOI may end so as well."""
+        for said, number in (("JHEP 10 (2021) 190, [2104.12345].", "2104.12345"), ("Phys. Lett. B 81 (2021) 13, [2104.12345v2]. [Erratum: Phys.Lett.B 81, 333 (2021)].", "2104.12345"), ("J. Ponds D74 (2006) 015007, [hep-ph/0603188].", "hep-ph/0603188"),
+                             ("2104.12345.", "2104.12345"), ("2104.12345 [hep-ph]", "2104.12345"), ("astro-ph/9903123", "astro-ph/9903123"), ("J. Ponds 5 (2010) 1999.12345.", None), ("J. Ponds 5, 2104.123 (2021).", None), ("doi:10.1000/film. 2104.12345.", None)):
+            self.assertEqual(identifiers(f"M. Lindqvist and Y. Brandt, Boats of the ponds, {said}").get("arxiv"), number, said)
+
     def test_numbers_that_a_line_has_cut(self):
         for said in ("ArXiv, abs/2405.02345, 2024.", "CoRR, abs/2405.02345, 2024.", "CoRR abs/2405.02345 (2024)", "arXiv, 2405.02345, 2024.", "arXiv preprint 2405.02345, 2024.", "arXiv preprint arXiv:2405.02345, 2024."):
             self.assertEqual(identifiers(f"Roe A. Sleep. {said}"), {"arxiv": "2405.02345"}, said)
