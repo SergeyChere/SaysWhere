@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The manuscripts of the walk and the pages that they cite, all made up."""
 
 from __future__ import annotations

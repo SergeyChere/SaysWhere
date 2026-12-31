@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 The Minga contributors
+// Copyright (C) 2026 SergeyChere
 // Elements of the page.
 
 export const byId = (id) => document.getElementById(id);

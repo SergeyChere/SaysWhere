@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The services that know papers, all on one port of this computer, each under its own path; a module for each."""
 
 from __future__ import annotations

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The sources beside a manuscript: a file of the person, a source about something else, an abstract alone."""
 
 import unittest

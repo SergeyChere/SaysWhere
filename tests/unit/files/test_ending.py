@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Where a list of references ends, by the words of a line: a sentence, the name of a section, or more of an entry."""
 
 import unittest

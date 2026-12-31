@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """What in a sentence of a source is the number of a reference, and which sentences pass on what another work found."""
 
 import unittest

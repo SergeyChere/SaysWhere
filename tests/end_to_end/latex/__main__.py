@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """One manuscript with known citations, typeset by LaTeX in every layout and read back: how many citations find their
 own entry of the list, and whether the highlight stands exactly on its phrase; then tables set in several ways: whether
 each row is a phrase of its own, with its own source. It needs pdflatex and takes a minute or two:

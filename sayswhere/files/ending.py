@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Where a list of references ends. What stands behind it is the text of the manuscript again, and an entry goes out to
 the services: so a line is more of an entry only if something says so."""
 

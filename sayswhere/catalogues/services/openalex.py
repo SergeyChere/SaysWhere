@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """OpenAlex: works of all kinds, gathered from pages; where open copies of them are, and the texts that it keeps."""
 
 from __future__ import annotations

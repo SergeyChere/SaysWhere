@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 The Minga contributors
+// Copyright (C) 2026 SergeyChere
 // What the page tells the person, and how it ends.
 
 import { byId, h, LOGO } from "./elements.js";

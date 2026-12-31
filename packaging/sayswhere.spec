@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 # How PyInstaller puts SaysWhere, Python and the one library into a single program; packaging/build.py calls it.
 
 import sys

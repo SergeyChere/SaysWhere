@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 The Minga contributors
+// Copyright (C) 2026 SergeyChere
 // What the page knows of the manuscript and of the check that is open. Whoever changes it calls `draw`.
 
 export const CONFIRMS = "confirms";

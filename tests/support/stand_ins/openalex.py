@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """OpenAlex: works that Crossref does not have, where an open copy is, and the texts that it keeps."""
 
 from __future__ import annotations

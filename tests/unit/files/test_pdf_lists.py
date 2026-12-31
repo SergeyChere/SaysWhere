@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The list of references of a PDF: where it begins, where each entry does, and where it ends."""
 
 import textwrap

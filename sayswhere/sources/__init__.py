@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The sources that a manuscript cites, read ahead, and the places in them."""
 
 from .cutting import CUT, from_file, is_it

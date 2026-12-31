@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The records that the services have for a reference: the best of those that are its work, and those that come near."""
 
 from __future__ import annotations

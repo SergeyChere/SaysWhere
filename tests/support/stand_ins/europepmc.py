@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Europe PMC and PubMed Central: papers, who cites a title, how many a journal has in a year, and the texts of
 papers."""
 

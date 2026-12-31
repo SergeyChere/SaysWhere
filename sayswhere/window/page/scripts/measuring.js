@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 The Minga contributors
+// Copyright (C) 2026 SergeyChere
 // How many times faster it goes with the places: for those who start SaysWhere with --measure.
 
 import { clock, pause } from "./clock.js";

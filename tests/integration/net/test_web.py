@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Pages of small web sites on this computer: what a site forbids is not asked for, and the pauses are kept."""
 
 import threading

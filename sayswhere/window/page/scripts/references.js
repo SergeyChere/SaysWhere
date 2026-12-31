@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 The Minga contributors
+// Copyright (C) 2026 SergeyChere
 // The whole list of references, checked in the background; and the words that go out only after a yes.
 
 import { button, h, note } from "./elements.js";

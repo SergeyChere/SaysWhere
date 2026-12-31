@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """What is to be checked: each phrase beside each of the sources that it cites."""
 
 from __future__ import annotations

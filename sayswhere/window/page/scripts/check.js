@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 The Minga contributors
+// Copyright (C) 2026 SergeyChere
 // One check: a phrase, one of its sources, the places in it, and the keys for an answer.
 
 import { another, untied } from "./another.js";

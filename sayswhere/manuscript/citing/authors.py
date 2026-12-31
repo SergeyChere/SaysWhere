@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Citations by author and year, "(Smith and Lee, 2018, 2020a)"."""
 
 from __future__ import annotations

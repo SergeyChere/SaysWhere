@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """What other programs may call: whether cited works exist, and where a text says something. These names, and what they
 give, stay as they are from version to version. Everything else may change.
 

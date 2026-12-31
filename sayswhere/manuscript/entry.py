@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """An entry of the list of references, as a citation by author and year looks for it."""
 
 from __future__ import annotations

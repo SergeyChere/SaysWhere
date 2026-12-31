@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The documents say what is there: each has the same form and is one click from the README, a link leads somewhere, a
 picture is drawn from the source beside it, and what is named is in the code. No PlantUML is needed; instant."""
 

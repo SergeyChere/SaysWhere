@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 The Minga contributors
+// Copyright (C) 2026 SergeyChere
 // The manuscript: its pages as pictures, or its text, and the phrases on them in the colours of the answers.
 
 import { byId, h } from "./elements.js";

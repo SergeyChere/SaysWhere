@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """What other programs may call. Its names and what it gives are a promise: a test here is added to, and not changed."""
 
 import json

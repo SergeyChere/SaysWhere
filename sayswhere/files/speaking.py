@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Whether a line is a sentence of the text, or begins with names, as an entry of a list of references does."""
 
 from __future__ import annotations

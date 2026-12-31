@@ -11,7 +11,8 @@
 - A fault is best told with a file that shows it. Make it up: a manuscript under review is nobody else's business, and what stands
   here is public.
 - One change for one problem, with a test that fails without it.
-- By sending a change you agree that it is published under the licence of SaysWhere, AGPL-3.0-only.
+- By sending a change you agree that it is published under the licence of SaysWhere, AGPL-3.0-only, and that SergeyChere may use it
+  under other terms as well, in a paid version, say. The change stays yours, and you say that it is yours to give.
 
 ## Telling of a fault
 

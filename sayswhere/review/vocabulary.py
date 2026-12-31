@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The words of the sources of a manuscript, by which a phrase and a source are compared."""
 
 from __future__ import annotations

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The numbers of a reference: a DOI, a number of arXiv or PubMed, whatever a line has cut of it."""
 
 import unittest

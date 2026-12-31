@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """How much may differ between two things that are one: the numbers by which this is decided.
 
 They were chosen on references whose right answer is known (tests/measurements/invented.py), and are to be measured

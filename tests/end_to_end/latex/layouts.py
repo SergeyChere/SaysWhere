@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The ways in which journals set a manuscript, and how each is written in LaTeX."""
 
 LISTS = {"[1]": "[#1]", "1.": "#1.", "(1)": "(#1)", "1": "#1"}

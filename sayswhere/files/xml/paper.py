@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """The text of a paper in JATS, the format of PubMed Central, or in TEI, which GROBID makes of a PDF."""
 
 from __future__ import annotations

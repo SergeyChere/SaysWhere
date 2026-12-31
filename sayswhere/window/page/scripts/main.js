@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 The Minga contributors
+// Copyright (C) 2026 SergeyChere
 // The page begins: with the manuscript that its address names, or with all of them.
 
 import { start } from "./beginning.js";

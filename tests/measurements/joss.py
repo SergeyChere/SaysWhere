@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """Real papers whose citations are known: the Journal of Open Source Software keeps beside each PDF the same paper
 marked up (JATS), which says of every citation what it cites. How many of the sources that a paper cites are tied to its
 text? It needs git, a network and a few minutes, so it is not one of the unit tests:

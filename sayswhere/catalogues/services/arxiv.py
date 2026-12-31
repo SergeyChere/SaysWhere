@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """arXiv, and DataCite, which has the DOIs of all its papers and is asked when arXiv does not answer."""
 
 from __future__ import annotations

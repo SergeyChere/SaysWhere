@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """How often SaysWhere tells of a reference that is made up, and how often of a real one, beside what others have
 published on the very same references. It needs a network, and hours the first time, for Crossref answers one reference
 after another, so it is not one of the unit tests:

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 The Minga contributors
+// Copyright (C) 2026 SergeyChere
 // What is known of the source of a check: whether there is such a work, and what was read of it.
 
 import { AWAY, button, h, link, note } from "./elements.js";

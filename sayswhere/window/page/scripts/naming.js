@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 The Minga contributors
+// Copyright (C) 2026 SergeyChere
 // A source that the person names, or gives as a file; and what goes out only when the person says so.
 
 import { h } from "./elements.js";

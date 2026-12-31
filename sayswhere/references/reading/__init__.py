@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 The Minga contributors
+# Copyright (C) 2026 SergeyChere
 """What a reference says: its people, its title, where it was printed, what kind of work it is."""
 
 from .authors import authors_of, families, signer, signers
