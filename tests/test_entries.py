@@ -134,6 +134,11 @@ class EntriesTests(unittest.TestCase):
         for said in ("Quist J.D.B.J., Roe A.", "J.D.B.J. Quist, A. Roe"):
             self.assertEqual([(one.words, one.initials) for one in people_in(said)[0]], [(["Quist"], "JDBJ"), (["Roe"], "A")], said)
 
+    def test_a_particle_of_two_words(self):
+        """The first of them has a capital where the name begins a list: "Van den Quist, P." is no Mr. Van."""
+        for said in ("Van den Quist, P. and Roe, A.", "P. van den Quist and A. Roe"):
+            self.assertEqual([one.words for one in people_in(said)[0]], [["Quist"], ["Roe"]], said)
+
     def test_short_family_names_in_capitals(self):
         """"XU, P. H." is Xu, though three capitals look like initials; "Smith, JR, Roe, A." is still Smith."""
         for said, people in (("XU, P. H., FOX, J. T., LINDQVIST, M. and ROE, Z. ", ["XU, P. H", "FOX, J. T", "LINDQVIST, M", "ROE, Z"]), ("Smith, JR, Roe, A., Lee, AB, C. Fox", ["Smith, JR", "Roe, A", "Lee, AB", "C. Fox"])):

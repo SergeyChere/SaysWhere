@@ -307,7 +307,7 @@ def person(said: str, family: str = "", numbered: bool = False) -> Person | None
     words, short = [one.strip(".") for one in tokens if not is_initials(one)], [one for one in tokens if is_initials(one)]
     if not words and len(short) > 1 and (names := [one for one in short if len(one) > 1 and one.isalpha()]):  # "LI X", "NG A"
         words, short = names[:1], [one for one in short if one is not names[0]]
-    words = [one for one in words if one not in PARTICLES]
+    words = [one for one, after in zip(words, [*words[1:], ""]) if one not in PARTICLES and not (after in PARTICLES and one.lower() in PARTICLES)]  # "Van den Berg"
     return Person(" ".join(said.split()), words, "".join(re.findall(r"[^\W\d_]", "".join(short))), family) if words or short else None
 
 
