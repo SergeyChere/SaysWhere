@@ -15,7 +15,8 @@ SIGNS = frozenset(
     """
 team group collaboration consortium institute institutes institution department ministry office agency commission
 committee council organization organisation association society foundation centre center centres centers panel
-investigators trialists network initiative authority bureau administration board federation
+investigators trialists network initiative authority bureau administration board federation academy academies
+contributors developers
 """.split()
 )
 BETWEEN = frozenset("of for the on in to and at de la du des et und für der".split())
@@ -77,8 +78,11 @@ def _joins_names(word: str) -> bool:
 
 
 def _is_institution(said: list[str], small: list[str]) -> bool:
-    """Whether the words are such as "Panel on Prevention of Falls in Older Persons, Society of Geriatrics"."""
-    return 1 < len(said) <= 20 and any(word.lower() in SIGNS for word in said) and {*small} <= BETWEEN
+    """Whether the words are such as "Panel on Prevention of Falls in Older Persons, Society of Geriatrics", or "The
+    boatpy development team"."""
+    if not 1 < len(said) <= 20 or not any(word.lower() in SIGNS for word in said):
+        return False
+    return {*small} <= BETWEEN or len(said) <= 5 and said[-1].lower() in SIGNS
 
 
 def people_end(entry: str, begin: int) -> int:

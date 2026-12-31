@@ -30,7 +30,11 @@ INITIAL = re.compile(
 COLON = re.compile(rf"[^:]{{3,}}?(?:\b[^\W\d_]\.|\bal\.?|\(\s*{YEAR}\s*\))\s*:\s+")  # "Smith, J., Roe, B.: A title"
 _IN_BRACKETS = rf"\s*(?:(?:{MONTH}|{UNDATED})\b\.?,?\s*)?{YEAR}[^()]{{0,20}}"  # "2016-present", "May 2021"
 # "Jane Smith. 2020. ", "Smith, J. (2020). "
-DATED = re.compile(rf"([^():\d]{{3,}}?)[.,;]\s*{YEAR}[.:]\s+|([^():]{{3,}}?)\({_IN_BRACKETS}\)\s*[.,:]?\s*")
+DATED = re.compile(
+    # "GLM-5 Team" may have signed it, "Institute of Ponds (IP)", or "Bo Roe (Eds.)"
+    rf"((?:[^():\d]|(?<=[^\W_][\w-])\d|\((?:[Ee]ds?\.?|[A-Z][\w&-]{{1,11}})\)){{3,}}?)[.,;]\s*(?:{YEAR}|\[?n\.\s?d(?:\.\])?)[.:]\s+"
+    rf"|((?:[^():]|\([Ee]ds?\.?\)){{3,}}?)\({_IN_BRACKETS}\)\s*[.,:]?\s*"
+)
 LEFT_OUT = re.compile(r"\.\s?\.\s?\.|\u2026")  # "Roe, A., ... Lee, B.", for the people who are not named
 # what stands between the people and the title: a stop, a year
 BEHIND = re.compile(
@@ -60,6 +64,7 @@ LATEX = re.compile(r"\\[\"'`^~=.uvHcdbkr](?:\s*\{(\w)\}|(?<=[\"'`^~=.])(\w))")  
 NEW_PIECE = re.compile(
     r",\s+(?=[A-Z](?![IVX]*\b)|(?:to appear|in press|preprint|submitted|accepted|unpublished|forthcoming)\b)"
 )
+SIGNED = re.compile(r"(?:[\w'\u2019/+-]+,?\s+){1,4}[Cc]ollaborations?,\s+")  # as particle physicists write it
 LEAD = re.compile(r"\s*(?:\[[^\]]{1,20}\]|\(?\d{1,3}[.)])\s+")  # the number of a reference in its list
 # a sentence of small words stands before the year: "Smith, J. Boats of paper and ponds. 2020."
 SENTENCE = re.compile(rf"\.\s+[^.]*\b(?!{_BETWEEN_NAMES})[a-z]{{3,}}[^.]*$")
@@ -125,6 +130,9 @@ class _Unquoted:
         self.entry = entry
         lead = LEAD.match(entry)
         self.begin = lead.end() if lead else 0
+        signed = SIGNED.match(entry, self.begin)
+        self.is_signed = bool(signed) and not people_end(entry, signed.end())  # and nobody is named
+        self.begin = signed.end() if signed else self.begin
 
     def title(self) -> tuple[int, int] | None:
         start, by_commas = self._start()
@@ -137,6 +145,8 @@ class _Unquoted:
 
     def _start(self) -> tuple[int, bool]:
         """Where the title begins, and whether nothing but a comma parts it from the people."""
+        if self.is_signed:
+            return self.begin, True
         for way in (self._behind_initials, self._behind_colon, self._behind_year, self._behind_pieces):
             if found := way():
                 return found

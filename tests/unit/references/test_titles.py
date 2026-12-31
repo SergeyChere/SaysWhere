@@ -307,6 +307,29 @@ class TitleTests(unittest.TestCase):
             entry = f"Roe, J., & Lee, B. ({said}). Paper boats that cross a lake. J Ponds, 3, 40-55."
             self.assertEqual(title_in(entry), "Paper boats that cross a lake", said)
 
+    def test_who_signs_a_work(self):
+        """A team with a number in its name, editors, an office with its short name, the people behind a program, and a
+        collaboration of physicists, with one of its members or without."""
+        for names in (
+            "Boats-5 Team, Ann Roe, Bo Lee, Cy Fox, et al. 2026.",
+            "Ann Roe and Bo Lee (Eds.). 2009.",
+            "TU Moss, Roe, J., Lee, B., & Fox, C. (Eds.). (2016).",
+            "Institute of Ponds and Lakes (IPL). 2025.",
+            "Boats Project. [n. d.].",
+            "Ann Roe and Bo Lee. n.d.",
+            "The boatpy development team. (2020).",
+            "Ponds contributors. (2020).",
+            "National Academies of Ponds, Lakes, & Ice. (2022).",
+        ):
+            self.assertEqual(title_in(f"{names} Signs of ice. https://ponds.example"), "Signs of ice", names)
+        for names in (
+            "NORTH collaboration, A. Roe et al.",
+            "NORTH Collaboration",
+            "LAKE, NORTH collaboration, A. Roe et al.",
+        ):
+            entry = f"{names}, Search for the NORTH boats on a lake, J. Ponds 5 (2010) 12, arXiv: 1001.00077 [ice-ph]."
+            self.assertEqual(title_in(entry), "Search for the NORTH boats on a lake", names)
+
     def test_long_and_odd_texts_take_no_time(self):
         """Nor does a title in capitals with a comma in it, which could be cut into words in a million ways: SaysWhere
         stood still for good."""
