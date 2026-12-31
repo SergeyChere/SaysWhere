@@ -144,7 +144,8 @@ class EntriesTests(unittest.TestCase):
         for behind, place in (("J Ponds 2004;44(3):123-30.", ("44", 123)), ("J Ponds 2004;44(1-2):123-30.", ("44", 123)), ("J Ponds 2004;44:119.", ("44", 119)), ("J. Ponds, vol. 44, no. 3, pp. 123\u2013130, May 2004.", ("44", 123)),
                               ("Journal of Ponds 44, no. 3 (2004): 123\u201330.", ("44", 123)), ("Journal of Ponds 44.3 (2004): 123-130.", ("44", 123)), ("Ponds 44, 686-689 (2004).", ("44", 686)), ("J. Ponds 44 (2004) 1-9.", ("44", 1)), ("J. Pond. Chem. 276, 4063 (2004).", ("276", 4063)),
                               ("J Ponds. 2004 May 4;44(3):2004-2015.", ("44", 2004)), ("J Ponds 2004;44(Suppl 1):S12-S19.", ("44", 12)), ("Ponds. \u2013 2004. \u2013 Vol. 44, \u2116 3. \u2013 P. 123-130.", ("44", 123)), ("ACM Trans. Ponds 40, 4, Article 12 (July 2004), 14 pages.", ("40", 0)),
-                              ("J Ponds 2004;14(5):e0217. doi:10.1000/pond-2004-14", ("14", 0)), ("Journal of Ponds, 2004.", ("", 0)), ("Oslo University Press, 2004.", ("", 0))):
+                              ("J Ponds 2004;14(5):e0217. doi:10.1000/pond-2004-14", ("14", 0)), ("Journal of Ponds, 2004.", ("", 0)), ("Oslo University Press, 2004.", ("", 0)),
+                              ("Ponds. Rev. Lett. 38, 026501 (2004).", ("38", 26501)), ("Ponds Rev. A, 75:013406, Jan 2004.", ("75", 13406)), ("J. Ponds 17, 1 (2004), 013010.", ("17", 13010)), ("Biol Ponds, 14(5), 05 2004.", ("14", 0))):
             self.assertEqual(place_in(f"Lindqvist M, Brandt Y. Boats of the north. {behind}"), place, behind)
         self.assertEqual(place_in("Lindqvist, M., & Brandt, Y. (2004). Boats of the north. Journal of Ponds, 44(3), 123\u2013130."), ("44", 123))
 

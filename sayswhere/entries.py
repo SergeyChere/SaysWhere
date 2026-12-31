@@ -431,11 +431,12 @@ def journal_in(entry: str) -> tuple[str, int]:
 
 
 def place_in(entry: str) -> tuple[str, int]:
-    """The volume and the first page that a reference gives behind the name of its journal; "" and 0 for what it does not say."""
+    """The volume and the first page that a reference gives behind the name of its journal, or the number of the paper, "026501"; "" and 0
+    for what it does not say."""
     name, year = journal_in(entry)
     behind = re.split(r"\b(?:doi|https?|PMID|arXiv)\b", entry[title_at(entry)[1]:].partition(name)[2], maxsplit=1, flags=re.I)[0] if name else ""
     said = re.sub(rf"\(?\b{year}\b\)?(?!\s*[-\u2010-\u2014]+\s*\d)(?:\s*{MONTH}\b\.?(?:\s*\d{{1,2}}\b)?)?|\b{MONTH}\b\.?\s*\d{{0,2}}(?=\W+{year}\b)", " ", behind)
-    pages = ([*re.finditer(r"(?<![\w.(])[A-Za-z]?([1-9]\d{0,5})\s*[-\u2010-\u2014]+\s*[A-Za-z]?\d{1,6}\b(?!\s*\))", said)] or [*re.finditer(r"(?::|,|\bpp?\.?)\s*[A-Za-z]?([1-9]\d{0,5})\b(?!\s*(?:\(|pages\b|,\s*[Aa]rt))", said)] or [None])[-1]
+    pages = ([*re.finditer(r"(?<![\w.(])[A-Za-z]?([1-9]\d{0,5})\s*[-\u2010-\u2014]+\s*[A-Za-z]?\d{1,6}\b(?!\s*\))", said)] or [*re.finditer(r"(?::|,|\bpp?\.?)\s*[A-Za-z]?(?:0+(?=\d{4}))?([1-9]\d{0,5})\b(?!\s*(?:\(|pages\b|,\s*[Aa]rt))", said)] or [None])[-1]
     volume = re.search(r"\b[1-9]\d{0,3}\b", said[:pages.start()] if pages else said)
     return (volume[0], int(pages[1]) if pages else 0) if volume else ("", 0)
 
