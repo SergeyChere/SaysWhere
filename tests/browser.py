@@ -281,6 +281,8 @@ def main(pictures: str) -> None:
             if n == 1:
                 page.evaluate("() => { moved -= 400000; shownAt -= 400000; }")  # six minutes at the coffee machine, and it says so
             assert (page.locator("ol.places").count() == 0) == page.evaluate("Boolean(view.alone)")
+            said = "For comparison, this one without the places" if page.evaluate("Boolean(view.alone)") else "This one with the places"
+            assert said in page.locator(".banner").inner_text(), page.locator(".banner").inner_text()
             time.sleep(0.6 if page.evaluate("Boolean(view.alone)") else 0.1)
             page.keyboard.press("1")
         until("now.measure.times")
