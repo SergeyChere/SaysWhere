@@ -11,6 +11,7 @@ from unittest import mock
 from urllib.parse import unquote_plus
 
 from sayswhere.compare import differs, heavy
+from sayswhere.doubts import slips
 from sayswhere.paper import paper_text
 from sayswhere.reader import cut
 from sayswhere.sentences import GAP, REF
@@ -645,6 +646,20 @@ class WorksTests(unittest.TestCase):
         stretched = self.resolved("Virtanen O. Barley cures every known disease of horses, cows and people. Agronomy 1999;3:44-50.")
         self.assertEqual(stretched.get("other"), "title")  # the place is right and he who has signed it, and the title is another
         self.assertIs(self.resolved("Virtanen O, Roe A. Barley cures every known disease of horses, cows and people. Agronomy 1999;3:44-50.").get("other"), True)
+
+    def test_another_title_in_print(self):
+        """arXiv has the paper under the title that the reference gives: that it has another one in the journal is a small thing. Before arXiv has
+        answered it is not known."""
+        self.services.known["10.1000/print"] = {**record("Boats of paper and the study of thin ice", "Lindqvist", 2009, "Journal of Ponds", "J Ponds", "80", "204-10"), "author": [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}]}
+        entry = "Lindqvist M, Brandt Y. Boats of paper: constructions, sails and many other applications. J Ponds 2009;80:204-10."
+        work = self.resolved(entry)
+        self.assertEqual((work["other"], work.get("missed")), ("title", None))
+        with mock.patch.dict(PREPRINTS, {"0806.00161": ("Boats of paper: constructions, sails and many other applications", ["Mira Lindqvist", "Yuki Brandt"], 2008)}):
+            work = self.resolved(entry)
+            self.assertEqual((work["other"], work["ids"], work["differs"]), (False, {"doi": "10.1000/print"}, {"printed": "Boats of paper and the study of thin ice"}))
+            self.assertEqual(slips({"found": True, **work}, entry), ["it was printed with another title than that of arXiv, which the reference gives: \u201cBoats of paper and the study of thin ice\u201d"])
+        self.services.failing.update({"/arxiv": [503] * 9, "/datacite": [503] * 9})
+        self.assertEqual(self.resolved(entry)["missed"], ["arXiv"])
 
     def test_what_does_not_speak_against_a_work(self):
         """A DOI whose work has the journal, the volume and the page of the reference is that work, though a name is spelled

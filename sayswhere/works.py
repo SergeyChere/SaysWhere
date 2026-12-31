@@ -791,6 +791,10 @@ class Works:
             and not whole(one["title"], entry) and not is_misspelt(one["title"], entry)
         work["other"] = titled and ("title" if same_signers(one, signers(entry, title_in(entry))) else True) if work.get("by") == "place" else work.get("by") != "title" and is_other(one, entry) and (titled or not same_place(one, entry, known=True))
         work["differs"] = {} if work["other"] or titled_only else compare(one, entry)
+        if work["other"] == "title" and self.was_called_so(entry):
+            work["other"], work["differs"] = False, {"printed": one["title"]}
+        elif work["other"] == "title" and self.at_arxiv.trouble:
+            work["missed"] = ["arXiv"]
         for update in message.get("updated-by") or []:
             kind = str(update.get("type") or "").lower().replace("-", "_")
             date = ((update.get("updated") or {}).get("date-parts") or [[]])[0]
@@ -802,6 +806,11 @@ class Works:
             if notice["type"] in RETRACTS or notice["type"] == "reinstatement":
                 work["retracted"] = notice["type"] in RETRACTS
         work["open"] = any("creativecommons.org/" in str(licence.get("URL") or "") for licence in message.get("license") or [])
+
+    def was_called_so(self, entry: str) -> bool:
+        """Whether arXiv has a paper with the title that a reference gives, by the people whom it names: it was given another one in print."""
+        records = self.has_arxiv(title_in(entry))
+        return any(is_it({**one, "differs": compare(one, entry)}, entry, False) for one in records)
 
     # ---- its text, if it is open --------------------------------------------------------------------------------------
 

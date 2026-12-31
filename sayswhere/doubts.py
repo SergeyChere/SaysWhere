@@ -195,6 +195,8 @@ def slips(item: dict, entry: str) -> list[str]:
         out.append(f"{listed(told['spelt'])} are spelt otherwise there")
     for theirs, ours in told.get("title", ())[:2]:
         out.append(f"its title does not have \u201c{ours}\u201d" if not theirs else f"its title has \u201c{theirs}\u201d" + (f", not \u201c{ours}\u201d" if ours else " as well"))
+    if told.get("printed"):
+        out.append(f"it was printed with another title than that of arXiv, which the reference gives: \u201c{told['printed']}\u201d")
     if told.get("unsigned"):
         out.append("none of its authors is named")
     if told.get("missing"):
