@@ -36,7 +36,7 @@ from urllib.parse import quote, unquote, urlencode
 
 from .compare import HOW, JOINING, NEAR, SAME, closest, compare, differs, elsewhere, fits, heavy, is_misspelt, may_be_one, people_of, same_hands, same_signers, same_year
 from .documents import raised
-from .entries import ABBREVIATED, LOST, NO_DOI, PARTICLES, families, is_bare, is_paper, journal_in, never_listed, people_end, people_in, place_in, signer, signers, spelt_out, title_at, title_in, unspoilt, whole, year_in
+from .entries import ABBREVIATED, LOST, NO_DOI, PARTICLES, YEAR, families, is_bare, is_paper, journal_in, never_listed, people_end, people_in, place_in, signer, signers, spelt_out, title_at, title_in, unspoilt, whole, year_in, years_in
 from .fetch import Gate, agent
 from .paper import listed, paper_text
 from .sentences import GAP, REF, plainly
@@ -303,10 +303,13 @@ def in_its_place(papers: list[dict], entry: str) -> dict:
 
 
 def stands_there(work: dict, entry: str) -> bool:
-    """Whether a work stands where a reference says that its own does: in that journal and volume, and from that page on. On page 1 there
-    are many."""
-    (name, _), (volume, page) = journal_in(entry), place_in(entry)
-    return page > 1 and work["volume"] == volume and pages_of(work["pages"])[0] == page and any(may_be_one(name, other) for other in work["journal"].split(" | ") if other)
+    """Whether a work stands where a reference says that its own does: in that journal, in that volume and about that year, and from that
+    page on. On page 1 there are many."""
+    name, (volume, page) = journal_in(entry)[0], place_in(entry)
+    if not (name or title_in(entry)) and has_number(entry, work["volume"]):  # what stands between the people and the volume
+        name, volume, page = re.sub(rf"\W*\b{YEAR}\b\W*", " ", re.split(rf"\b{re.escape(work['volume'])}\b", entry[people_end(entry, 0):])[0]), work["volume"], page_behind(entry, work["volume"])
+    return page > 1 and work["volume"] == volume and pages_of(work["pages"])[0] == page and (not work["year"] or any(abs(work["year"] - year) < 3 for year in years_in(entry) or [work["year"]])) \
+        and any(may_be_one(name, other, sure=True) for other in work["journal"].split(" | ") if other)
 
 
 def in_that_place(records: list[dict], entry: str, title: str) -> dict | None:
@@ -323,7 +326,7 @@ def page_behind(entry: str, volume: str) -> int:
     """The number that a reference without a title has behind the volume, which is its page; 0 if there is none."""
     behind = re.split(rf"\b{re.escape(volume)}\b", entry[people_end(entry, 0):], maxsplit=1)[1:]
     said = re.sub(r"\([^()]*\)|\b(?:doi|https?|arXiv)\b.*", " ", behind[0]) if behind else ""
-    return next((int(one) for one in re.findall(r"\d+", said) if int(one) != year_in(entry)), 0)
+    return next((int(one) for one in re.findall(r"\d+", said) if int(one) not in years_in(entry)), 0)
 
 
 def another(records: list[dict], entry: str, other) -> dict:
@@ -331,7 +334,7 @@ def another(records: list[dict], entry: str, other) -> dict:
     the reference gives no title, fewer than half of the people whom it names have signed that work, however they are spelt."""
     named = [] if title_in(entry) else people_in(entry[:people_end(entry, 0)])[0] or signers(entry, "")
     signed = lambda work: 2 * sum(any(fits(who, author) for author in people_of(work)) for who in named) >= max(1, len(named))  # noqa: E731
-    one = next((one for one in records if other(one, entry) and not signed(one)), None)
+    one = next((one for one in records if one["people"] and other(one, entry) and not signed(one)), None)  # signed by nobody are "Contents", "Issue information"
     return {"volume": one["volume"], "page": pages_of(one["pages"])[0], "title": one["title"].rstrip("."), "people": one["people"][:3], "more": max(0, len(one["people"]) - 3)} if one else {}
 
 
@@ -652,7 +655,7 @@ class Works:
             self.at_crossref.state.trouble = self.searches.state.trouble = ""
             records = self.of_its_place(entry, title)
             best, like = in_that_place(records, entry, title), [*like, *records]
-            there = {} if best else another([one for one in records if title or same_place(one, entry)], entry, is_unlike)
+            there = {} if best else another([one for one in records if title or stands_there(one, entry)], entry, is_unlike)
             work.update({"missed": ["Crossref"]} if self.at_crossref.trouble or self.searches.trouble else {"there": there} if there else {})
         if title and not (best or titled or twin or work.get("missed") or never_listed(entry)):
             for one in self._look_closer(work, entry, title):

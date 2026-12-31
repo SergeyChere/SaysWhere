@@ -215,6 +215,8 @@ class CompareTests(unittest.TestCase):
             self.assertNotIn("place", self.told("Lindqvist M, et al.", more="Kites Today 2021;3:4-9.", work={**work, **one}))
         for name, other, so in (("J. Res.", "Journal of Research", True), ("Phys Rev Lett", "Physical Review Letters", True), ("BMJ", "British Medical Journal", True), ("Science", "Nature", False), ("Annual Review of Ponds", "Annual Review of Kites", False)):
             self.assertEqual((may_be_one(name, other), may_be_one(other, name)), (so, so), name)
+        for name, other, sure in (("Phys. Rev. B", "Physical Review B", True), ("Phys. Rev. B", "Phys. Rev. D", False), ("Nature", "Nature Communications", False), ("J Ponds", "The Journal of Ponds", True), ("MNRAS", "Monthly Notices of the Royal Astronomical Society", True)):
+            self.assertEqual((may_be_one(name, other), may_be_one(name, other, sure=True)), (True, sure), name)
 
     def test_a_title_without_an_end(self):
         """Some records hold a whole abstract where the title should be."""

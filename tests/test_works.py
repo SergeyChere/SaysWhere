@@ -401,6 +401,11 @@ class WorksTests(unittest.TestCase):
         for people, told in (("M. Lindqvist, Y. Brandt, O. Fernsby, and P. Quist", "Waves on a frozen pond"), ("M. Lindqvist, A. Berg, O. Fernsby, and P. Quist", None)):
             work = self.resolved(f"{people}, Pond Letters 9, e56038 (2020).")
             self.assertEqual((work["found"], work.get("there") and work["there"]["title"]), (False, told), people)
+        for place in ("Pond Letters B 9, e56038 (2020)", "Pond Letters 9, e56038 (1987)", "Letters of the Boat Society 9, e56038 (2020)"):  # another part of the journal, another time, another journal
+            self.assertNotIn("there", self.resolved(f"M. Lindqvist and Y. Brandt, {place}."), place)
+            self.assertNotIn("there", self.resolved(f"M. Lindqvist and Y. Brandt. The glass boats of the north and of the south. {place}."), place)
+        self.services.known["10.1000/waves"].update(title=["Issue information"], author=[])
+        self.assertNotIn("there", self.resolved("M. Lindqvist and Y. Brandt, Pond Letters 9, e56038 (2020)."))
 
     def test_a_reference_that_names_nobody(self):
         """Its long title is that of one work, whoever has signed that, and it is told that none of them is named; a title of a few words is
