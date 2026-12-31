@@ -26,6 +26,12 @@ class CompareTests(unittest.TestCase):
             self.assertFalse(differs(told), (people, told))
         self.assertFalse(differs(compare(BOATS, "Paper boats that cross a lake by themselves / M. Lindqvist, Y. Brandt, P. de la Quist, O. M\u00fcller, X.-M. Ostrom // Ponds. \u2013 2021. \u2013 3. \u2013 C. 4-9.")))
 
+    def test_authors_behind_the_title(self):
+        """With nothing between them, or at the very end: they are named. Others who stand there are not its authors."""
+        for entry in (f"{SAID} Mira Lindqvist, Yuki Brandt, and Otto M\u00fcller, J. Ponds 3, 4 \u2013 Published 20 March 2021", f"{SAID} Mira Lindqvist, Yuki Brandt J. Ponds 3, 4 (2021)", f"\u201c{SAID}\u201d. Journal of Ponds 3, 4 (2021); https://ponds.example/boats Mira Lindqvist, Yuki Brandt, and Otto M\u00fcller."):
+            self.assertFalse(differs(compare({**BOATS, "kind": "article"}, entry)), entry)
+        self.assertTrue(compare({**BOATS, "kind": "article"}, f"{SAID}, Wei Zhou and Bo Berg, J. Ponds 3, 4 (2021)")["unsigned"])
+
     def test_joe_and_joseph(self):
         self.assertFalse(differs(self.told("Joe Lindqvist and Mira Brandt.", work={**BOATS, "people": ["Lindqvist, Joseph", "Brandt, Mira"]})))
 

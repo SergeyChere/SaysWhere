@@ -307,8 +307,13 @@ def compare(work: dict, entry: str) -> dict:
     if at and at[0] < start and not {form for word in WORD.findall(entry[at[0]:start]) for form in forms(word)} & {form for one in people for name in one.words for form in forms(name)}:
         start = at[0]  # what stands between is no person, but a conference, say
     named, more = authors_of(entry, start, place[1])
-    if people and not named and not more and not re.search(r"[^\W\d_]", entry[:start]) and is_paper(entry):  # a page of the web is often signed by nobody
-        out["unsigned"] = True
+    if people and not named and not more and not re.search(r"[^\W\d_]", entry[:start]):
+        behind = {form for word in {*WORD.findall(entry[place[0]:])} - {*WORD.findall(title)} for form in forms(word)}
+        met = [any(forms(name) & behind for name in one.family or one.words[-1:]) for one in people]
+        if met[0]:  # "Boats of paper Ann Roe and Bo Lee J. Ponds 5, 1 (2010)"
+            out["met"] = out["of"] = sum(met)
+        elif is_paper(entry):  # a page of the web is often signed by nobody
+            out["unsigned"] = True
     named = [one for one in named if not is_group(one, alone=not more)]  # "Smith et al." is a person
     if named and people and in_one_alphabet(named, people):
         more = more or any(is_crowd(one, people) for one in named)
