@@ -34,17 +34,27 @@ def moved(paper: Paper, choices: Choices, entries: dict[str, str], lines: Iterab
     for line in lines:
         of_phrases[line["phrase_id"]], of_entries[line["source_id"]] = line["phrase"], line["source"]
     known, out = {*phrases, *entries}, {}
-    for key, text in of_phrases.items():
-        if key not in known and (found := CELLS in text and closest(text, rows) or closest(text, phrases)):
-            out[key] = found
-    for key, text in of_entries.items():
-        if key not in known and key not in out and (found := closest(text, entries)):
-            out[key] = found
+    for texts, find in (
+        (of_entries, lambda text: _begins_with(text, entries)),
+        (of_phrases, lambda text: CELLS in text and closest(text, rows) or closest(text, phrases)),
+        (of_entries, lambda text: closest(text, entries)),
+    ):
+        for key, text in texts.items():
+            if key not in known and key not in out and (found := find(text)):
+                out[key] = found
     return out
 
 
 def _without_cells(claim: str, head: str) -> str:
     return claim.removeprefix(f"{head}{CELLS}").replace(CELLS, " ")
+
+
+def _begins_with(text: str, entries: dict[str, str]) -> str:
+    """The entry with which a text begins that an older SaysWhere took for one: the rest, which stood behind the list,
+    may be a phrase now, and most of it."""
+    said = LABEL.sub("", text)
+    held = [key for key, entry in entries.items() if len(entry) > LONG and said.startswith(entry)]
+    return held[0] if len(held) == 1 else ""
 
 
 def closest(text: str, texts: dict[str, str]) -> str:
