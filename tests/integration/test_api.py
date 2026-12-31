@@ -53,6 +53,18 @@ class ApiTests(WorksCase):
         for one in told[1:]:
             self.assertTrue(all(one["why"]) and one["why"], one)
 
+    def test_a_number_that_was_copied(self):
+        """With the journal, the volume and the pages of that work: only the title, a short one, and the people speak
+        against it."""
+        place = "J Neurol 2018;5:1-9. doi:10.1000/good"
+        for entry, verdict in (
+            (f"Holm A. On the ice of moving ponds. {place}", api.WRONG),
+            (f"Peto R. Aspirin and stroke. {place}", api.CONFIRMED),
+            (f"Peto R. {place}", api.CONFIRMED),
+        ):
+            (told,) = self.asked.check([entry])
+            self.assertEqual(told["verdict"], verdict, entry)
+
     def test_a_service_that_does_not_answer(self):
         """Then nothing is known, and nothing is said against the reference."""
         self.services.failing["/crossref"] = [500] * 9

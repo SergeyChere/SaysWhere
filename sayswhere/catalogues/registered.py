@@ -56,7 +56,9 @@ def _is_another(work: dict, record: Record, item: dict, entry: str) -> bool | st
         return "title" if same_signers(record, signers(entry, title_in(entry))) else True
     if not is_other(record, entry):
         return False
-    return _has_another_title(record, item, entry, entry) or not same_place(record, entry, known=True)
+    if _has_another_title(record, item, entry, entry) or not same_place(record, entry, known=True):
+        return True
+    return _shares_nothing(record, entry)
 
 
 def _up_to_place(entry: str, volume: str) -> str:
@@ -74,6 +76,16 @@ def _has_another_title(record: Record, item: dict, said: str, entry: str) -> boo
     if in_latin(entry) != in_latin(record["title"]):
         return False
     return not whole(record["title"], entry) and not is_misspelt(record["title"], entry)
+
+
+def _shares_nothing(record: Record, entry: str) -> bool:
+    """Whether neither the title that a reference gives nor its people are those of the work, however short the title
+    is: a number and a place that were copied from another reference agree with each other, and not with it."""
+    title = title_in(entry)
+    people = signers(entry, title)
+    if not title or not people or TRANSLATED.search(entry) or in_latin(entry) != in_latin(record["title"]):
+        return False
+    return not words(title) & words(record["title"]) and not same_signers(record, people)
 
 
 def _ask_arxiv(services: Services, work: dict, entry: str) -> None:
