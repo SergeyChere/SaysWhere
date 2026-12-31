@@ -390,7 +390,8 @@ EDITED = re.compile(r"\b(?:[Ii]n|[Dd]ans|[Ee]n|\u0412):?\s.*?\b(?:eds?|editors?|
 NO_JOURNAL = re.compile(rf"(?:[Ii]n|[Dd]ans|[Ee]n|\u0412)\b:?\s|{MONTH}\b|.*\b(?:[Pp]ress|[Pp]ublish\w*|[Vv]erlag|[Tt]hes[ei]s|[Dd]issertation|[Aa]ccessed|[Rr]etrieved|[Aa]vailable|https?|www|URL|[Oo]nline)\b")
 VOLUMED = re.compile(r"[\d;(\[]|(?:^|[,.\s])(?:[Vv]ol(?:ume|s)?|[Bb]d|[Nn]o|[Ii]ssue|[Pp]p?|[Aa]rt(?:icle)?|[Dd][Oo][Ii]|https?|arXiv)\b[.:]?\s*(?=[\d:]|$)|\s//?\s|\s[-\u2013\u2014]\s")  # what stands behind the name of a journal
 HOUSE = re.compile(r"\b(?:institut\w*|universit\w*|laborator(?:y|ies)|department|ministry|agency)\b", re.I)  # which gives out reports, and numbers them
-BLANK = re.compile(r"\b\d{0,4}\.?[xX]{3,}\b|\b(?:arXiv:|abs/)\s*(?:\d{4}\.0{4,5}|0{4}\.\d{4,5}|1234\.5678\d?|\d{4}\.12345)\b|\b(?:First ?name|Last ?name|Author ?(?:One|Two|Name|[12AB])|A\. ?N\. ?Author)\b|\b(?:John|Jane) Doe\b|\bto be (?:updated|added|determined|confirmed)\b|\bplaceholder\b|\bTODO\b|\bcitation needed\b|\blorem ipsum\b", re.I)
+BLANK = re.compile(r"\b\d{0,4}\.?[xX]{3,}\b|\b(?:arXiv:|abs/)\s*(?:\d{4}\.0{4,5}|0{4}\.\d{4,5}|1234\.5678\d?|\d{4}\.12345)\b|\b(?:First ?name|Last ?name|Author ?(?:One|Two|Name|[12AB])|A\. ?N\. ?Author)\b|\b(?:John|Jane) Doe\b|\bto be (?:updated|added|determined|confirmed)\b|\bplaceholder\b|\bTODO\b|\bcitation needed\b|\blorem ipsum\b"
+                   r"|\[[^\]]*\b(?:duplicate of|(?:remove|delete) (?:this|and|or|if)|merge (?:with|into|in|the)|verify|to (?:check|confirm|complete|be checked)|needs? (?:checking|verification|a? ?check\w*)|unverified|not verified|check (?:this|the|year|pages|doi|if|whether)|insert|replace (?:this|with)|fill in)\b[^\]]*\]", re.I)  # and a note to somebody, "[Duplicate of Ref. 3 - remove]"
 
 
 # papers that Crossref does not have, and arXiv only of late: of a journal and of conferences that give no DOI
@@ -500,6 +501,7 @@ def seldom_listed(entry: str) -> bool:
 
 
 def unfinished(entry: str) -> str:
-    """What stands in a reference in place of something that was to be filled in: "arXiv:2407.XXXX", "Firstname Lastname"."""
+    """What stands in a reference in place of something that was to be filled in, "arXiv:2407.XXXX", "Firstname Lastname", or as a note to
+    those who write the paper, "[Duplicate of Ref. 3 - remove]"."""
     found = BLANK.search(entry)
     return " ".join(found.group().split()) if found else ""
