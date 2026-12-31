@@ -25,7 +25,7 @@ from urllib.parse import quote, urlsplit
 from . import citations, documents
 from .fetch import RANK, Web, clean
 from .page import decoded, is_html, parse_html
-from .sentences import GAP, QUOTED, REF, TOKEN, in_parts, key_of, keys, marks, on_the_line, plainly, relays, scores, sentence_spans
+from .sentences import GAP, QUOTED, REF, TOKEN, in_parts, key_of, keys, marks, nearness, on_the_line, plainly, relays, sentence_spans
 from .works import Works, sent, words
 
 PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
@@ -81,7 +81,7 @@ def places(phrase: str, sentences: list[dict], count: int = PLACES, on: set[int]
     before the others: "n" the number of the sentence, "text" as it is read, "words" where its words are the phrase's,
     "page" from 0, and "named" on the author's page."""
     want, sets = keys(phrase), [keys(one["text"]) for one in sentences]
-    score = [found and found * (not drawn(one["text"])) for found, one in zip(scores(want, sets), sentences)]
+    score = [found and found * (not drawn(one["text"])) for found, one in zip(nearness(want, sets), sentences)]
     named = lambda i: sentences[i].get("page", -1) in on  # noqa: E731
     few = len(sentences) <= 2 * count  # of an abstract every sentence is worth a look
     order = [i for i in sorted(range(len(sentences)), key=lambda i: (not named(i), -score[i], i)) if score[i] > 0 or few]

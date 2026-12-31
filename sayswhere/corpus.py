@@ -25,7 +25,7 @@ import urllib.request
 from pathlib import Path
 
 from .review import BEGINNING, far
-from .sentences import keys, scores
+from .sentences import keys, nearness
 
 FROM = "https://raw.githubusercontent.com/ScienceNLP-Lab/Citation-Integrity/e9823957bb263db9ae402351b76d88ff1a723712/Data/multivers-format/"
 FILES = {"corpus.jsonl": "59f2309e1124c9d2ef8240d9c725e1a9377ced43ae34a13f222c7c42d40d8167",
@@ -100,7 +100,7 @@ def measure(folder: Path) -> dict[str, tuple[int, dict[int, float]]]:
             where, sets = cut[cited]
             if not marked & set(where):
                 continue
-            score = scores(keys(claim_of(row)), sets)
+            score = nearness(keys(claim_of(row)), sets)
             order = [where[i] for i in sorted(range(len(score)), key=lambda i: (-score[i], i))[:max(WAS[ALL])] if score[i] > 0]
             for kind in kinds(row["evidence"]):
                 whole[kind] += 1
