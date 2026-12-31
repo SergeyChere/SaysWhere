@@ -8,6 +8,7 @@ import hashlib
 import re
 import shutil
 import threading
+from pathlib import Path
 
 from .. import files, home
 from ..catalogues import Works
@@ -78,20 +79,34 @@ class Home:
 
     def document(self, key: str, reading: files.Reading | None = None) -> Document | None:
         with self.lock:
-            if (
-                key not in self.open
-                and re.fullmatch(r"[0-9a-f]{16}", key)
-                and (self.folder / key / "meta.json").is_file()
-            ):
+            if key not in self.open and self._has(key):
                 self.open[key] = Document(self.folder / key, self, reading)
                 self.open[key].ask()  # what is read from now on finds the manuscript open
             return self.open.get(key)
 
-    def remove(self, key: str) -> None:
+    def _has(self, key: str) -> bool:
+        return bool(re.fullmatch(r"[0-9a-f]{16}", key)) and (self.folder / key / "meta.json").is_file()
+
+    def remove(self, key: str) -> bool:
+        """A manuscript, what was read for it, and the answers in it; gives whether it was there. It is not opened for
+        that: its sources would be asked for, and one that can be read no more would stay."""
         with self.lock:
-            document = self.document(key)
-            if document:
-                del self.open[key]
-                for one in document.library.sources if self.reader else ():
-                    self.reader.forget(f"{key}/{one}")
-                shutil.rmtree(document.folder)
+            if not self._has(key):
+                return False
+            document = self.open.pop(key, None)
+            for one in document.library.sources if document and self.reader else ():
+                self.reader.forget(f"{key}/{one}")
+            self.answers.forget(key)
+            _delete(self.folder / key)
+            return True
+
+
+def _delete(folder: Path) -> None:
+    """Its note goes last: if something hinders, a file that is in use, say, the manuscript is still listed, and can be
+    removed once more."""
+    for path in folder.iterdir():
+        if path.is_dir():
+            shutil.rmtree(path)
+        elif path.name != "meta.json":
+            path.unlink()
+    shutil.rmtree(folder)

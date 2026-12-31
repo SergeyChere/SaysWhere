@@ -10,6 +10,8 @@ import threading
 from datetime import datetime
 from pathlib import Path
 
+from .. import home
+
 CONFIRMS, DENIES, NOWHERE = ANSWERS = ("confirms", "does not confirm", "place not found")
 PACE = 600  # seconds of work that the counter looks back
 
@@ -18,13 +20,16 @@ def fingerprint(*parts) -> str:
     return hashlib.sha256(json.dumps(parts, ensure_ascii=False).encode("utf-8")).hexdigest()[:12]
 
 
+def _written(line: dict) -> str:
+    return json.dumps(line, ensure_ascii=False) + "\n"
+
+
 def now() -> str:
     return datetime.now().astimezone().isoformat(timespec="milliseconds")
 
 
 class Answers:
-    """Every answer, a line of JSON each, kept when a manuscript is removed. An answer that was undone is followed by a
-    line that says so."""
+    """Every answer, a line of JSON each. An answer that was undone is followed by a line that says so."""
 
     def __init__(self, path: Path):
         self.path, self.lock, self.lines = path, threading.RLock(), []
@@ -39,8 +44,15 @@ class Answers:
         with self.lock:
             self.lines.append(line)
             with open(self.path, "a", encoding="utf-8") as out:
-                out.write(json.dumps(line, ensure_ascii=False) + "\n")
+                out.write(_written(line))
             return line
+
+    def forget(self, document: str) -> None:
+        """Nothing stays of the answers in a manuscript: they hold its name and its phrases. A line that was cut off may
+        be one of them."""
+        with self.lock:
+            self.lines = [line for line in self.lines if line and line.get("document") != document]
+            home.write(self.path, "".join(map(_written, self.lines)))
 
     def _standing(self) -> list[dict]:
         undone = {line.get("undoes") for line in self.lines}

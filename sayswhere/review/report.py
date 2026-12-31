@@ -34,7 +34,7 @@ def report(document: Document) -> str:
     rows, name = _rows(document), escape(document.meta["name"])
     parts = (
         [
-            f"{HEAD}<title>Citations of {name}</title><style>{STYLE}</style>",
+            f"{HEAD}<title>SaysWhere: report</title><style>{STYLE}</style>",  # it stays in the browser's history
             f"<h1>Citations of {name}</h1>",
         ],
         _summary(document, rows),

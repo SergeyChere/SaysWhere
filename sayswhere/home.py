@@ -76,11 +76,16 @@ def load(path: Path, default):
 
 
 def save(path: Path, value) -> None:
-    """A file of JSON, written whole or not at all."""
+    """A file of JSON."""
+    write(path, json.dumps(value, ensure_ascii=False))
+
+
+def write(path: Path, text: str) -> None:
+    """A file, written whole or not at all."""
     part = path.with_name(f"{path.name}.{threading.get_ident()}.part")
     try:
         with open(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as out:
-            json.dump(value, out, ensure_ascii=False)
+            out.write(text)
         part.replace(path)
     finally:
         part.unlink(missing_ok=True)  # still there only if the disk was full, or the file in use

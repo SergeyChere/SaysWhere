@@ -170,7 +170,7 @@ function locked() {  // the system does not say that this browser is the person'
 const start = tried(async () => {
   clearTimeout(timer);
   paper = now = at = view = null;
-  document.title = "SaysWhere"; location.hash = "";
+  location.hash = "";
   const state = await ask("state");
   $("top").replaceChildren(h("b", {}, LOGO), h("span", {class: "name"}, "Where's the quote?"), h("div", {class: "rest"}, h("button", {onclick: quit, title: "Stop SaysWhere; your work is kept"}, "Quit")));
   $("main").className = "start";
@@ -190,8 +190,8 @@ const start = tried(async () => {
   const drop = h("div", {class: "drop"}, h("p", {}, "Drop a manuscript here: a PDF, a Word file (.docx) or text"), h("button", {class: "main", onclick: () => pick.click()}, "Choose a file"), pick);
   droppable(drop, (file) => add(file));
   const papers = state.documents.map((one) => h("div", {}, h("button", {class: "link", onclick: () => open(one.id)}, one.name),
-    h("span", {class: "note"}, `${one.answers} answered`), h("button", {title: "Remove the manuscript and what was read for it; the answers stay in answers.jsonl", onclick: tried(async () => {
-      if (!confirm(`Remove “${one.name}” from sayswhere? Your answers stay in answers.jsonl.`)) return;
+    h("span", {class: "note"}, `${one.answers} answered`), h("button", {title: "Delete the manuscript, what was read for it, and your answers in it", onclick: tried(async () => {
+      if (!confirm(`Remove “${one.name}”? It is deleted here for good, with your answers in it and the files that you gave. The report, printed or copied, is yours to keep.`)) return;
       await ask(`documents/${one.id}/remove`, {sure: true}); await start();
     })}, "Remove")));
   const shelf = h("div", {class: "box"}, drop, papers.length && h("div", {class: "papers"}, h("h3", {}, "Manuscripts on this computer"), papers));
@@ -214,7 +214,7 @@ function droppable(e, take) {
 const open = tried(async (id) => {
   say("Opening\u2026", 600);
   paper = await ask(`documents/${id}`); now = await ask(mine("/state"));
-  say(""); document.title = `${paper.name} - SaysWhere`; location.hash = id;
+  say(""); location.hash = id;  // the title of the page stays: browsers keep titles in their history, and some send them to their makers
   at = view = null; side = "check"; walk = now.measure && now.measure.next ? "measure" : "new"; worked = 0; moved = performance.now();
   $("main").className = "";
   $("main").replaceChildren(h("div", {id: "paper", tabindex: "0"}), h("aside", {id: "panel"}));

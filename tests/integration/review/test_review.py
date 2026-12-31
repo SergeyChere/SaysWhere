@@ -188,18 +188,13 @@ class ReviewTests(ReviewCase):
         self.assertNotIn("not borne out", text)
         self.assertEqual(document.shown()["care"], CARE)  # the window says it as well
 
-        lines = (home.folder() / "answers.jsonl").read_text(encoding="utf-8").splitlines()
-        self.assertEqual(len(lines), 4)
+        self.assertEqual(len((home.folder() / "answers.jsonl").read_text(encoding="utf-8").splitlines()), 4)
         again = self.begun().document(document.id)  # another day: nothing is asked for again, and the answers stand
         asked = len(self.services.hits)
         self.read(again)
         self.assertEqual(
             (sorted(again.state()["answers"].values()), again.state()["later"], len(self.services.hits)),
             (sorted([CONFIRMS, DENIES]), [one["id"]], asked),
-        )
-        self.home.remove(document.id)
-        self.assertEqual(
-            (self.home.listed(), (home.folder() / "documents" / document.id).exists(), len(lines)), ([], False, 4)
         )
 
     def test_the_languages_to_translate_from(self):

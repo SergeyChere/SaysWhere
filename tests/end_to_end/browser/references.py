@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import time
 
+from sayswhere import home
 from tests.support.stand_ins import Services
 
 from .manuscripts import MADE_UP, NOTES, text
@@ -78,3 +79,18 @@ def is_told_of_made_up_ones(person: Person) -> None:
     ):
         assert words in person.panel, person.panel
     person.sees("made up references")
+
+
+def removes_a_manuscript(person: Person) -> None:
+    """It is gone from the list, and so is all that was kept of it."""
+    assert person.page.title() == "SaysWhere", person.page.title()  # what a browser keeps in its history
+    person.click("[title='All manuscripts']")
+    person.wait("document.querySelector('.papers')")
+    names, kept = person.page.locator(".papers .link"), home.folder() / "documents"
+    before, name = [*map(str, kept.iterdir())], names.first.inner_text()
+    person.sees("the manuscripts")
+    person.click("text=Remove")
+    person.wait(f"document.querySelectorAll('.papers .link').length === {len(before) - 1}")
+    assert name not in names.all_inner_texts() and len([*kept.iterdir()]) == len(before) - 1, name
+    assert name not in (home.folder() / "answers.jsonl").read_text(encoding="utf-8")
+    person.sees("a manuscript removed")

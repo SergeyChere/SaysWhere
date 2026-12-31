@@ -100,7 +100,6 @@ DONE: dict[str, Callable[[Document, dict], Any]] = {
     "measure": lambda document, said: document.measure(),
     "second": lambda document, said: document.second_look(),
     "stop": lambda document, said: document.stop_measure() or {},
-    "remove": lambda document, said: document.owner.remove(document.id) or {},
 }
 
 
@@ -135,6 +134,8 @@ OF_WINDOW: dict[str, Callable[[Server, Home, dict], dict]] = {
 
 # which of these an address names; None for one that names nothing
 
+OF_DOCUMENTS = ["api", "documents"]
+
 
 def show(owner: Home, parts: list[str], query: dict) -> Any:
     if parts == ["api", "state"]:
@@ -147,13 +148,17 @@ def show(owner: Home, parts: list[str], query: dict) -> Any:
 def do(server: Server, owner: Home, parts: list[str], said: dict) -> Any:
     if len(parts) == 2 and parts[0] == "api" and parts[1] in OF_WINDOW:
         return OF_WINDOW[parts[1]](server, owner, said)
-    document = _document(owner, parts) if len(parts) == 4 else None
+    if len(parts) != 4 or parts[:2] != OF_DOCUMENTS:
+        return None
+    if parts[3] == "remove":
+        return {} if owner.remove(parts[2]) else None
+    document = owner.document(parts[2])
     return DONE[parts[3]](document, said) if document and parts[3] in DONE else None
 
 
 def is_file(parts: list[str]) -> bool:
     """Whether a file is sent to this address: a manuscript, or one of its sources."""
-    return parts == ["api", "documents"] or len(parts) == 4 and parts[3] == "file"
+    return parts == OF_DOCUMENTS or len(parts) == 4 and parts[3] == "file"
 
 
 def take(owner: Home, parts: list[str], query: dict, name: str, data: bytes) -> Any:
@@ -166,7 +171,7 @@ def take(owner: Home, parts: list[str], query: dict, name: str, data: bytes) -> 
 
 
 def _document(owner: Home, parts: list[str]) -> Document | None:
-    return owner.document(parts[2]) if parts[:2] == ["api", "documents"] and len(parts) > 2 else None
+    return owner.document(parts[2]) if parts[:2] == OF_DOCUMENTS and len(parts) > 2 else None
 
 
 def _state(owner: Home) -> dict:

@@ -58,6 +58,11 @@ languages; nothing of the text goes out. Other browsers have no translator that 
 
 A translation is for reading. Answer by the words themselves, for a "not" is easily lost.
 
+## When the review is written
+
+Print the report or copy it, and press "Remove" beside the manuscript on the first page: the manuscript is deleted from SaysWhere, with
+your answers in it and the files that you gave. Until then all of it is kept, so that you can go on another day.
+
 ## Where SaysWhere is stuck
 
 - **A pale phrase** has a source that could not be opened. Open the paper yourself, or give its file, and the places are looked for in

@@ -49,8 +49,11 @@ by itself is told to leave the window and the report alone, for it would send th
   ([how it was measured](accuracy.md#where-a-list-of-references-ends)).
 - **Other tests** open manuscripts, such texts behind their lists as well, and read every request that goes out: each holds an entry
   of the list or a number, and nothing else (`tests/integration/review/test_review.py`).
-- **What is kept** stands in `~/.sayswhere`, which nobody else on the computer can open. To remove a manuscript is to remove its
-  folder.
+- **What is kept** stands in `~/.sayswhere`, which nobody else on the computer can open. "Remove" on the first page deletes a
+  manuscript there with all that was kept of it: the file, your answers in it, the files that you gave and what was read of its
+  sources. The report is yours to keep, if you have printed or copied it.
+- **The browser** is told to keep nothing of what the window shows. The title of its tab does not name the manuscript, for browsers
+  keep titles in their history, and one that you are signed in to may copy them to its maker.
 - **What a site forbids** to programs is not read: robots.txt and TDMRep are kept to, and a site gets one page at a time, with ten
   seconds between two.
 

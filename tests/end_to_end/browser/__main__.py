@@ -71,6 +71,7 @@ def walk(person: Person, server: Server, services: Services, news: str, firefox:
     references.asks_before_it_sends(person, services)
     references.takes_the_work(person)
     references.is_told_of_made_up_ones(person)
+    references.removes_a_manuscript(person)
 
 
 def main(pictures: str = "", firefox: bool = False) -> None:
