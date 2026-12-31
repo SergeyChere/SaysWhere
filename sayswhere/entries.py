@@ -29,7 +29,7 @@ LOST = "\ufffd"  # a letter of a name that a record has lost
 SUFFIX = frozenset("jr sr ii iii iv phd md dr prof".split())
 ROMAN = frozenset(("II", "III", "IV"))
 SHORTLY = re.compile(r"\s*[^\W\d_][\w'\u2019\u2010-]+(?:\s+[^\W\d_][\w'\u2019\u2010-]+)?\s+(?:(?![a-z])[^\W\d_]){1,3}\s*")  # "Smith JA", but not "John A."
-PARTICLES = frozenset("d de da do dos das di del della der den van von zu zur la le el al bin ibn ben ter ten af av y e und".split())
+PARTICLES = frozenset("d de da do dos das di del della der den van von zu zur la le el al bin ibn ben ter ten af av y e i und".split())
 GROUPS = frozenset("""team group groups collaboration collaborations consortium institute institution university college school department ministry
 office agency commission committee council organization organisation association society federation foundation bank center centre laboratory
 laboratories lab labs network project initiative inc ltd llc gmbh corp corporation company community contributors developers authors press
@@ -89,7 +89,7 @@ def is_names(piece: str, first: bool = True) -> bool:
     listed = len(re.findall(r"[,;&]|\band\b", piece)) + 0.5 * initials
     if first and 1 < len(said) <= 20 and any(word.lower() in SIGNS for word in said) and not any(word[0].isdigit() for word in said) and {*small} <= BETWEEN:
         return True  # "Panel on Prevention of Falls in Older Persons, Society of Geriatrics"
-    if any(word[0].isdigit() for word in said) or len(small) > (0.1 * len(said) if listed >= 3 else 0) or not first and not initials:
+    if any(word[0].isdigit() for word in said) or len(small) > (0.13 * len(said) if listed >= 3 else 0) or not first and not initials:
         return False
     return listed >= 1 and len(said) <= 4.5 * (listed + 1) or first and len(said) <= 3
 

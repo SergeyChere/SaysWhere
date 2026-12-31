@@ -84,6 +84,12 @@ class EntriesTests(unittest.TestCase):
         self.assertEqual(title_in("M. Lindqvist, \u201cThe meaning of likely\u201d Journal of Ponds 20 (1999), \u201cspecial issue,\u201d 1-9."), "The meaning of likely")
         self.assertEqual(title_in("M. Lindqvist, \u201eWas hei\u00dft wohl?\u201c Ponds 20 (1999)."), "Was hei\u00dft wohl")
 
+    def test_a_name_in_small_letters(self):
+        """One of many in a list of people, and a particle that stands inside a name, as in Catalonia."""
+        for entry, title in (("Edward J Quist, yelena brandt, Phillip Roe, Zeyuan Allen-Xu, Yuanzhi Li, Shean Wang, Lu Wang, and Weizhu Fox. BoAT: Low-rank adaptation of large boats. In International Conference on Ponds, 2022.", "BoAT Low rank adaptation of large boats"),
+                             ("Quist i Lindqvist, M., Dai, S., Berg, F., et al. 2026, P&A, 715, A312", "")):
+            self.assertEqual(title_in(entry), title, entry)
+
     def test_family_names_alone(self):
         """The last of them has no first name behind it, so the others have none."""
         for said, people in (("Lindqvist, Brandt, Quist, Berg, and Fox", ["Lindqvist", "Brandt", "Quist", "Berg", "Fox"]), ("Lindqvist-Roe, Brandt, and Quist (2019)", ["Lindqvist-Roe", "Brandt", "Quist"]),
