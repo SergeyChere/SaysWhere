@@ -308,7 +308,8 @@ def stands_there(work: dict, entry: str) -> bool:
     (name, _), (volume, page) = journal_in(entry), place_in(entry)
     if not title_in(entry):
         name, _, volume, page = place_alone(entry)
-    return bool(name) and page > 1 and work["volume"] == volume and pages_of(work["pages"])[0] == page and (not work["year"] or any(abs(work["year"] - year) < 3 for year in years_in(entry) or [work["year"]])) \
+    letters = lambda said: {one.lower().strip("e") for one in re.findall(rf"\b([A-Za-z]{{0,2}})0*{page}\b", said)}  # noqa: E731
+    return bool(name) and page > 1 and work["volume"] == volume and pages_of(work["pages"])[0] == page and bool(letters(work["pages"]) & letters(entry)) and (not work["year"] or any(abs(work["year"] - year) < 3 for year in years_in(entry) or [work["year"]])) \
         and any(may_be_one(name, other, sure=True) for other in work["journal"].split(" | ") if other)
 
 

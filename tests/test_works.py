@@ -405,6 +405,8 @@ class WorksTests(unittest.TestCase):
         for place in ("Pond Letters B 9, e56038 (2020)", "Pond Letters 9, e56038 (1987)", "Letters of the Boat Society 9, e56038 (2020)"):  # another part of the journal, another time, another journal
             self.assertNotIn("there", self.resolved(f"M. Lindqvist and Y. Brandt, {place}."), place)
             self.assertNotIn("there", self.resolved(f"M. Lindqvist and Y. Brandt. The glass boats of the north and of the south. {place}."), place)
+        self.services.known["10.1000/waves"]["page"] = "56038"
+        self.assertEqual([("there" in self.resolved(f"M. Lindqvist and Y. Brandt, Pond Letters 9, {page} (2020).")) for page in ("56038", "e56038", "L56038")], [True, True, False])  # another paper has the same number with an L
         self.services.known["10.1000/waves"].update(title=["Issue information"], author=[])
         self.assertNotIn("there", self.resolved("M. Lindqvist and Y. Brandt, Pond Letters 9, e56038 (2020)."))
 
