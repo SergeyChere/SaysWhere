@@ -285,7 +285,7 @@ def whole(title: str, entry: str) -> tuple[int, int] | None:
 
 def is_initials(word: str) -> bool:
     letters = re.sub(r"[.\-\u2010\u2011]", "", word)
-    return 0 < len(letters) <= 3 and letters.isalpha() and letters.isupper()
+    return (0 < len(letters) <= 3 or word.count(".") >= len(letters) - 1) and letters.isalpha() and letters.isupper()  # "J.D.B.J."
 
 
 class Person:

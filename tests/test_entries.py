@@ -130,6 +130,10 @@ class EntriesTests(unittest.TestCase):
             self.assertEqual([one.said for one in people_in(said)[0]], people, said)
         self.assertEqual([one.initials for one in people_in("Smith DR, Ivanov II, Lee K.")[0]], ["DR", "II", "K"])
 
+    def test_many_initials(self):
+        for said in ("Quist J.D.B.J., Roe A.", "J.D.B.J. Quist, A. Roe"):
+            self.assertEqual([(one.words, one.initials) for one in people_in(said)[0]], [(["Quist"], "JDBJ"), (["Roe"], "A")], said)
+
     def test_short_family_names_in_capitals(self):
         """"XU, P. H." is Xu, though three capitals look like initials; "Smith, JR, Roe, A." is still Smith."""
         for said, people in (("XU, P. H., FOX, J. T., LINDQVIST, M. and ROE, Z. ", ["XU, P. H", "FOX, J. T", "LINDQVIST, M", "ROE, Z"]), ("Smith, JR, Roe, A., Lee, AB, C. Fox", ["Smith, JR", "Roe, A", "Lee, AB", "C. Fox"])):
