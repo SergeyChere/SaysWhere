@@ -30,8 +30,7 @@ from sayswhere.review.opening import opens
 from sayswhere.review.report import report
 from sayswhere.sources.cutting import cut
 from sayswhere.sources.jumping import jump
-from sayswhere.window import callers
-from sayswhere.window import server as window
+from sayswhere.window import callers, guard, handler
 from sayswhere.window.server import make_server
 from tests.made import column, make_pdf
 from tests.sites import HTML, Services, Site, html, near_web
@@ -1573,7 +1572,7 @@ class WindowTests(ReviewCase):
         run."""
         large = b"x" * 30_000_000
         self.assertEqual(self.ask("/api/documents", large, name="a.txt", Cookie="")[0], 401)
-        with mock.patch.object(window, "MOST", 1000):
+        with mock.patch.object(handler, "MOST", 1000):
             status, body, _ = self.ask("/api/documents", large, name="a.txt")
         self.assertEqual((status, json.loads(body)["error"]), (413, "a file of 1 to 1,000 bytes, please"))
 
@@ -1677,7 +1676,7 @@ class WindowTests(ReviewCase):
         )
         self.assertEqual(self.ask("/logo.png", Cookie="")[1][:4], b"\x89PNG")
         ticket = json.loads(self.ask("/api/ticket", {})[1])["ticket"]
-        with mock.patch.object(window, "own", return_value=False):  # the system does not say whose program it is
+        with mock.patch.object(guard, "own", return_value=False):  # the system does not say whose program it is
             for given, status in (
                 (self.server.key, 303),
                 (ticket, 303),
@@ -1699,7 +1698,7 @@ class WindowTests(ReviewCase):
             self.assertFalse(callers.own(1, ports[1]))
             self.assertFalse(callers.own(ports[0], 1))
         for own in (True, False):
-            with mock.patch.object(window, "own", return_value=own) as asked:
+            with mock.patch.object(guard, "own", return_value=own) as asked:
                 self.assertEqual(self.door(), (200, self.cookie if own else ""))
                 self.assertEqual(self.door("/?key=of-an-earlier-start"), (303, self.cookie) if own else (200, ""))
                 self.assertEqual(self.ask("/api/state", Cookie="")[0], 401)
@@ -1732,8 +1731,8 @@ class WindowTests(ReviewCase):
         """With the right key as well: the system says that the program is not this person's."""
         self.assertEqual(self.ask("/api/state")[0], 200)
         with socket.create_connection(self.server.server_address) as line:
-            self.assertEqual(window.whose(line.getsockname()[1], self.server.server_address[1]), os.getuid())
-            self.assertIsNone(window.whose(1, self.server.server_address[1]))
+            self.assertEqual(callers.whose(line.getsockname()[1], self.server.server_address[1]), os.getuid())
+            self.assertIsNone(callers.whose(1, self.server.server_address[1]))
         for person, me, status in (
             (4321, 1234, 401),
             (1234, 1234, 200),
@@ -1743,7 +1742,7 @@ class WindowTests(ReviewCase):
             (None, 1234, 200),
         ):
             with (
-                mock.patch.object(window, "whose", return_value=person),
+                mock.patch.object(guard, "whose", return_value=person),
                 mock.patch.object(callers, "whose", return_value=person),
                 mock.patch.object(os, "getuid", return_value=me),
             ):

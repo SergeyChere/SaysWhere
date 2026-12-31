@@ -9,7 +9,7 @@ on:
   push:
     tags: ["v*"]
   pull_request:
-    paths: ["packaging/**", "tests/built.py", "sayswhere/window.py", "sayswhere/__main__.py", ".github/workflows/release.yml"]
+    paths: ["packaging/**", "tests/built.py", "sayswhere/window/**", "sayswhere/__main__.py", ".github/workflows/release.yml"]
   workflow_dispatch:
 
 permissions:

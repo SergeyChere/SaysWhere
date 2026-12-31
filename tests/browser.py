@@ -25,7 +25,7 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 
 from sayswhere import home  # noqa: E402
 from sayswhere.review.home import Home  # noqa: E402
-from sayswhere.window import server as window  # noqa: E402
+from sayswhere.window import guard  # noqa: E402
 from sayswhere.window.server import make_server  # noqa: E402
 from tests.made import column, make_pdf  # noqa: E402
 from tests.sites import FILLER, HTML, Services, Site, html, near_web  # noqa: E402
@@ -161,7 +161,7 @@ def main(pictures: str) -> None:
             return page.locator(".claim").inner_text()
 
         base = f"http://127.0.0.1:{server.server_address[1]}/"
-        with mock.patch.object(window, "own", return_value=False):  # the system does not say whose browser it is
+        with mock.patch.object(guard, "own", return_value=False):  # the system does not say whose browser it is
             page.goto(base)
             until("document.body.innerText.includes('This window is locked')")
             seen("locked")
@@ -176,7 +176,7 @@ def main(pictures: str) -> None:
             server.key = "of a later start"
             page.reload()
             until("document.body.innerText.includes('This window is locked')")
-        with mock.patch.object(window, "own", return_value=True):
+        with mock.patch.object(guard, "own", return_value=True):
             page.reload()
             until("document.querySelector('#email')")
             seen("open to its own person")

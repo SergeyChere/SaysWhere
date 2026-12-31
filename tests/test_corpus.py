@@ -42,7 +42,7 @@ class CorpusTests(unittest.TestCase):
             }
             for name, rows in files.items():
                 (Path(folder) / name).write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
-            now = corpus.measure(Path(folder))
+            now = corpus.Places(corpus.Corpus(Path(folder))).measured()
         self.assertEqual(
             {kind: (count, shares[10]) for kind, (count, shares) in now.items()},
             {corpus.ALL: (3, 66.7), corpus.RIGHT: (1, 100.0), corpus.WRONG: (2, 50.0), corpus.OPPOSITE: (1, 0.0)},
@@ -79,7 +79,7 @@ class CorpusTests(unittest.TestCase):
                 "claims-train.jsonl": [],
             }.items():
                 (Path(folder) / name).write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
-            right, wrong = corpus.hinted(Path(folder))
+            right, wrong = corpus.hinted(corpus.Corpus(Path(folder)))
         self.assertEqual(right, 0.0)
         self.assertTrue(5 < wrong < 35, wrong)  # 16 of 100, by lot
 

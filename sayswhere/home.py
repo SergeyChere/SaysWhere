@@ -103,34 +103,34 @@ def library() -> None:
     if BUILT:
         return
     own = folder() / "lib" / f"python{sys.version_info[0]}.{sys.version_info[1]}"
-    if own.is_dir() and str(own) not in sys.path:
-        sys.path.insert(0, str(own))
+    if own.is_dir():
+        _look_into(own)
     if _there():
         return
     print(f"SaysWhere needs one library, {NEEDS}: putting it into {own}", file=sys.stderr, flush=True)
-    if str(own) not in sys.path:
-        sys.path.insert(0, str(own))
-    done = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "pip",
-            "install",
-            "--quiet",
-            "--disable-pip-version-check",
-            "--target",
-            str(own),
-            f"{NEEDS}>={VERSION},<{VERSION + 1}",
-        ],
-        check=False,
-        env={**os.environ, "PIP_ROOT_USER_ACTION": "ignore"},
-    )
+    _look_into(own)
+    installed = _install(own)
     importlib.invalidate_caches()
-    if done.returncode or not _there():
+    if not installed or not _there():
         raise SystemExit(
             f"{NEEDS} could not be installed. It takes pip and a connection to pypi.org. On Debian and Ubuntu: "
             "sudo apt install python3-pip"
         )
+
+
+def _look_into(own: Path) -> None:
+    if str(own) not in sys.path:
+        sys.path.insert(0, str(own))
+
+
+def _install(own: Path) -> bool:
+    wanted, quietly = f"{NEEDS}>={VERSION},<{VERSION + 1}", ("--quiet", "--disable-pip-version-check")
+    done = subprocess.run(
+        [sys.executable, "-m", "pip", "install", *quietly, "--target", str(own), wanted],
+        check=False,
+        env={**os.environ, "PIP_ROOT_USER_ACTION": "ignore"},
+    )
+    return done.returncode == 0
 
 
 def _there() -> bool:
