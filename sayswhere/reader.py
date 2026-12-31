@@ -25,12 +25,12 @@ from urllib.parse import quote, urlsplit
 from . import citations, documents
 from .fetch import RANK, Web, clean
 from .page import decoded, is_html, parse_html
-from .sentences import GAP, QUOTED, REF, TOKEN, in_parts, key_of, keys, marks, on_the_line, plainly, relays, scores, sentence_spans
+from .sentences import GAP, QUOTED, REF, TOKEN, in_parts, key_of, keys, marks, nearness, on_the_line, plainly, relays, sentence_spans
 from .works import Works, sent, words
 
 PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
-LIKELY = {10: 63, 20: 77, "wrong": 55}  # of 100 phrases, so many have the right sentence among the first ten and the first twenty; and of those that have the source wrong, among the first ten (corpus.py)
-CUT = 8  # the way a source is looked for and cut into sentences: what an older SaysWhere has kept of it, a text or none, is asked for anew
+LIKELY = {10: 77, 20: 85, "wrong": 63}  # of 100 phrases, so many have the right sentence among the first ten and the first twenty; and of those that have the source wrong, among the first ten (corpus.py)
+CUT = 9  # the way a source is looked for and cut into sentences: what an older SaysWhere has kept of it, a text or none, is asked for anew
 AT_ONCE = 64  # sources in work at once; most of them wait for their turn at a service or a site
 WORDS = (5, 8)  # the words by which the browser finds a place on a page
 MARKS = "\"'\u201c\u201d\u2018\u2019(),;:."
@@ -41,7 +41,7 @@ WHOLE = 8000  # characters: a page of a paper with less text than this is not th
 # what a paper says of its licence, and not of its subject
 LEGAL = re.compile(r"\bdistributed under the terms\b|\bunder the terms (?:and conditions )?of the creative commons\b|\bthis is an open[- ]access article\b|\ball rights reserved\b|"
                    r"\bprovided the original (?:work|author)|^\s*licen[cs]e\s*:|^\s*(?:\u00a9|copyright\b.{0,12}\b(?:19|20)\d\d)", re.I)
-ABOUT = ("ids", "title", "people", "found", "why", "missed", "near", "also", "journal", "by", "other", "differs", "notices", "retracted", "link", "unreached", "openalex")  # told of a work
+ABOUT = ("ids", "title", "people", "found", "why", "missed", "near", "also", "journal", "unheard", "there", "cited", "by", "other", "differs", "notices", "retracted", "link", "unreached", "openalex")  # told of a work
 ARXIV = "https://arxiv.org"
 HOMEPAGE = "https://github.com/SergeyChere/sayswhere"  # it signs the requests to the sites of papers: one may be the author's, who need not know who reads
 # an address, also one that leaves out how it begins: "oeis.org/A000045"; small letters only, so that "J.Org.Chem." is none
@@ -76,12 +76,12 @@ def entries(reading: documents.Reading) -> set[int]:
     return out
 
 
-def places(phrase: str, sentences: list[dict], count: int = PLACES, on: set[int] | frozenset = frozenset()) -> list[dict]:
+def places(phrase: str, sentences: list[dict], count: int = PLACES, on: set[int] | frozenset = frozenset(), common: dict[str, float] | None = None) -> list[dict]:
     """The sentences of a source closest to a phrase, the closest first, those on the pages `on`, which the author names,
     before the others: "n" the number of the sentence, "text" as it is read, "words" where its words are the phrase's,
-    "page" from 0, and "named" on the author's page."""
+    "page" from 0, and "named" on the author's page. `common`: which share of the other sources has each word (`sentences.scores`)."""
     want, sets = keys(phrase), [keys(one["text"]) for one in sentences]
-    score = [found and found * (not drawn(one["text"])) for found, one in zip(scores(want, sets), sentences)]
+    score = [found and found * (not drawn(one["text"])) for found, one in zip(nearness(want, sets, common), sentences)]
     named = lambda i: sentences[i].get("page", -1) in on  # noqa: E731
     few = len(sentences) <= 2 * count  # of an abstract every sentence is worth a look
     order = [i for i in sorted(range(len(sentences)), key=lambda i: (not named(i), -score[i], i)) if score[i] > 0 or few]

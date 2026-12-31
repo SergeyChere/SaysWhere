@@ -53,12 +53,14 @@ NO_BASE = re.compile(r"[^\W\d_]{2}|(?:^|[^\d.])(?!2048)(?:1[6-9]|20)\d\ds?$|^v?\
 HYPHENS = "-\u2010\u00ad\x02"  # how a word broken at a line's end is marked; PDFium writes the last
 RAISED = "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079\u207a\u207b\u2071\u207f"
 ACCENTS = {"\u00a8": "\u0308", "\u00b4": "\u0301", "`": "\u0300", "\u02c6": "\u0302", "^": "\u0302", "\u02dc": "\u0303", "~": "\u0303",
-           "\u00b8": "\u0327", "\u02c7": "\u030c", "\u02d8": "\u0306", "\u02da": "\u030a", "\u00af": "\u0304", "\u02d9": "\u0307", "\u02dd": "\u030b"}
+           "\u00b8": "\u0327", "\u02c7": "\u030c", "\u02d8": "\u0306", "\u02da": "\u030a", "\u00af": "\u0304", "\u02d9": "\u0307", "\u02dd": "\u030b", "\u02db": "\u0328",
+           **{chr(n): chr(n) for n in (*range(0x300, 0x30D), 0x327, 0x328)}}  # some files write an accent as the one that belongs to a letter, and set it beside it none the less
 # Where LaTeX's fonts are pictures of letters, the file does not say what they are: the ligatures, dashes and quotes that
 # its encodings keep where other files have no letter.
 LATEX = dict(zip([*range(0x0B, 0x10), *range(0x1B, 0x20), *range(0x10, 0x17)],
                  "\ufb00\ufb01\ufb02\ufb03\ufb04" * 2 + "\u201c\u201d\u201e\u00ab\u00bb\u2013\u2014"))
 SYMBOLS = {0xF000 + code: chr(code) for code in range(0x21, 0x7F) if not chr(code).isalpha()}  # of Word's font of symbols
+SMALL = {0x0B34 + n: sign for n, sign in enumerate("0123456789+\u2212=()")}  # the raised and lowered digits of Cambria Math, which Word calls letters of Oriya
 PDFIUM = threading.RLock()  # PDFium is not made for several threads at once
 # How an entry by author and year begins: "Smith, J.", "Smith JP,", "J. P. Smith," or whatever stands before "(2020)"
 AUTHOR = re.compile(r"[^\W\d_][\w'\u2019-]+,?\s+(?:[^\W\d_a-z]\.|[A-Z]{1,3}[,.\s]|\()|(?:[^\W\d_a-z]\.[ -]?){1,4}\s*[^\W\d_][\w'\u2019-]+(?:[,.]|\s+and\b|\s+[^\W\d_a-z])|"
@@ -66,10 +68,12 @@ AUTHOR = re.compile(r"[^\W\d_][\w'\u2019-]+,?\s+(?:[^\W\d_a-z]\.|[A-Z]{1,3}[,.\s
 # the names that begin an entry, written "Roe, A." or "Anna B. Roe and" or "Roe A,"; and no "MMLU (Roe et al., 2020)"
 NAMED = re.compile(r"[^\W\d_a-z][\w'\u2019-]+(?:,\s+[^\W\d_a-z][\w.'\u2019-]*(?:[,;.]| [^\W\d_a-z]| and\b)|\s+[A-Z]{1,3}[,.])|"
                    r"[^\W\d_a-z][\w.'\u2019-]*(?:\s+[^\W\d_a-z][\w.'\u2019-]*){1,3}(?:,|\.\s| and\b)")
+FAMILY = re.compile(r"[^\W\d_a-z][\w'\u2019-]+,\s[^\W\d_a-z]\.")  # "Roe, A.", as no journal begins
 # what stands for the authors of the entry before: "———. 2017b.", "---. Title", "—, 2005"; a dash before a name is a bullet
 SAME = re.compile(r"[\u2014\u2015\u2e3a\u2e3b_](?:\s?[\u2014\u2015\u2e3a\u2e3b_])+|[\u2013-](?:\s?[\u2013-]){2,}|[\u2014\u2015\u2e3a\u2e3b](?=\s?[.,:;(])")
+DRAWN = re.compile(r"(?:,|and\b)\s")  # what stands behind the dash, where that is no letter but a line that is drawn
 HEADING = re.compile(r"^\s{0,3}(?:#{1,6}\s*)?(?:\*\*|__)?\s*(?:(?:\d{1,3}|[IVX]{1,5})[.)]?\s+)?"
-                     r"(?:r ?eferences(?: and notes| cited)?|notes and references|reference list|list of references|b ?ibliography|works cited|"
+                     r"(?:(?:(?:supplement(?:ary|al)|additional|online|appendix)\s+)?r ?eferences(?: and notes| cited)?(?:\s*[\u2013\u2014:(-]\s*(?:supplement\w*|(?:online )?appendix)(?: \w+)?\)?|\s+(?:for|of|in|from)\s+(?:the\s+)?(?:supplement\w*|(?:online )?appendix)(?: \w+)?)?|notes and references|reference list|list of references|b ?ibliography|works cited|"
                      r"literature(?: cited)?|sources|citations|(?:\u0441\u043f\u0438\u0441\u043e\u043a (?:\u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u043d\u043e\u0439 |\u0446\u0438\u0442\u0438\u0440\u0443\u0435\u043c\u043e\u0439 )?)?\u043b\u0438\u0442\u0435\u0440\u0430\u0442\u0443\u0440[\u0430\u044b]|\u0431\u0438\u0431\u043b\u0438\u043e\u0433\u0440\u0430\u0444\u0438\u044f|"
                      r"(?:\u0441\u043f\u0438\u0441\u043e\u043a (?:\u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u043d\u044b\u0445 )?)?\u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a(?:\u0438|\u043e\u0432)|(?:\u0441\u043f\u0438\u0441\u043e\u043a )?\u043b\u0456\u0442\u0435\u0440\u0430\u0442\u0443\u0440[\u0430\u0438]|(?:\u0441\u043f\u0438\u0441\u043e\u043a (?:\u0432\u0438\u043a\u043e\u0440\u0438\u0441\u0442\u0430\u043d\u0438\u0445 )?)?\u0434\u0436\u0435\u0440\u0435\u043b(?:\u0430)?)"
                      r"\s*:?\s*(?:\*\*|__)?\s*:?\s*$", re.I)
@@ -79,10 +83,14 @@ LABELLED = re.compile(r"^\s{0,3}(?:[\u2022\u25e6\u25aa\u2023\u25cf\u25a0*\u2013\
 BARE = re.compile(r"^\s{0,3}(\d{1,3})\s+((?:[^\W\d_]|[\"'\u2018\u201c]).*)$")  # 3 A source, as BMJ and The Lancet print it
 # what comes after a list of references: figures, tables, appendices
 LEGEND = re.compile(r"^\s*(?:(?:supplementary |extended data )?(?:figures?|fig\.|tables?|appendix|supplement\w*|legends?)\b|\u0440\u0438\u0441\u0443\u043d\u043e\u043a|\u0440\u0438\u0441\.|\u0442\u0430\u0431\u043b\u0438\u0446\u0430|\u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435)", re.I)
+PAGE = re.compile(r"([\u2013\u2014-]?)\s?(\d{1,5})\s?\1")  # the number of a page, on a line of its own, or between dashes
+APPENDED = re.compile(r"[A-Z](?:\.\d{1,2})*\.?\s+[A-Z][A-Z\s&:-]{5,}$")  # "A PROOFS": so small capitals are written, in the heading of an appendix
 NOTE = re.compile(r"^\s*(?:\[(\d{1,3})\]|(\d{1,3})[.)]?(?=\s|[^\W\d_])|([*\u2020\u2021\u00a7\u00b6]{1,3}))\s*")
+MAILED = re.compile(r"\W*(?:e-?mail|electronic mail)\b[^:@]{0,20}:", re.I)
 CAPTION = re.compile(r"(?:Figure|Fig\.|Table|Scheme|Box|\u0420\u0438\u0441\u0443\u043d\u043e\u043a|\u0420\u0438\u0441\.|\u0422\u0430\u0431\u043b\u0438\u0446\u0430|Appendix)\s*[A-Z]?\d+\s*[.:|]")
 # an address or a DOI at a line's end, and what goes on with it on the next line
 CUT_ADDRESS = re.compile(r"(?:https?://|www\.|\b10\.\d{4,9}/)[^\s<>\"\u201c\u201d]*$", re.I)
+HALF, OTHER_HALF = re.compile(r"\b10\.1016/j\.[a-z]*$"), re.compile(r"[a-z]*\.(?:19|20)\d\d\.\d")  # a DOI of the largest publisher, "10.1016/j.cp|c.2021.108171", cut anywhere
 GOES_ON = re.compile(r"[a-z\d][^\s/._=%&?-]*[/._=%&?-]?[^\s]*\d|[a-z\d]+[/._=%&?-]\S")
 BULLET = re.compile(r"[\u2022\u25e6\u25aa\u2023\u25cf\u25a0]\s")  # what begins a point of a list
 MARK = re.compile(r"(?:[\u2022\u25e6\u25aa\u2023\u25cf\u25a0*\u2013\u2014-]|\(?(?:\d{1,3}|[a-z]|[ivx]{1,4})[.)]|\[\d{1,3}\])", re.I)  # and its number, a cell of no table
@@ -351,14 +359,15 @@ def written(line: list, main: float, base: float) -> tuple[str, list[int]]:
 
 def accented(line: list) -> list:
     """The line with an accent that the file sets beside its letter put on it: LaTeX's older fonts have no letter with
-    an accent, and "Muller" with its two dots comes as the dots and the u under them, near one another or not."""
+    an accent, and "Muller" with its two dots comes as the dots and the u under them, near one another or not. An i without
+    its dot waits for the accent that stands before it."""
     out = list(line)
     for k, mark in enumerate(line):
         if mark is None or mark.text not in ACCENTS:
             continue
         middle = (mark.left + mark.right) / 2
         under = [n for n, c in enumerate(out) if c is not None and len(c.text) == 1 and c.text.isalpha() and c.text not in ACCENTS
-                 and c.left < mark.right and mark.left < c.right]
+                 and (c.left < mark.right and mark.left < c.right or c.text == "\u0131" and n == k + 1 and c.left - mark.right < 0.3 * c.size)]
         for n in sorted(under, key=lambda n: abs((out[n].left + out[n].right) / 2 - middle))[:1]:
             whole = unicodedata.normalize("NFC", ("i" if out[n].text == "\u0131" else out[n].text) + ACCENTS[mark.text])
             if len(whole) == 1:
@@ -414,6 +423,8 @@ def page_lines(textpage, raw, number: int, frame, height: float, places: list) -
             continue
         if code != 2 and unicodedata.category(character) in ("Cc", "Co"):  # a letter that the file does not name
             character = LATEX.get(code) or SYMBOLS.get(code) or " "
+        elif code in SMALL and not any(0x0B05 <= raw.FPDFText_GetUnicode(textpage, n) < 0x0B34 for n in range(count)):  # nobody writes Oriya there
+            character = SMALL[code]
         size = raw.FPDFText_GetFontSize(textpage, i)
         if raw.FPDFText_GetMatrix(textpage, i, ctypes.byref(matrix)):
             across, up = math.hypot(matrix.a, matrix.b), math.hypot(matrix.c, matrix.d)
@@ -489,7 +500,7 @@ def joined(first: tuple[str, list], line: tuple[str, list]) -> tuple[str, list]:
     text, at = first
     if not text:
         return line
-    if (text[-1] in HYPHENS or text[-1] in "/_=&?%" and GOES_ON.match(line[0])) and CUT_ADDRESS.search(text[-300:]):
+    if (text[-1] in HYPHENS or text[-1] in "/_=&?%" and GOES_ON.match(line[0])) and CUT_ADDRESS.search(text[-300:]) or HALF.search(text[-40:]) and OTHER_HALF.match(line[0]):
         return (text[:-1] + "-" if text[-1] in HYPHENS else text) + line[0], at + line[1]  # a hyphen of an address is its own
     if text[-1:] in HYPHENS and len(text) > 1 and text[-2].isalpha() and line[0][:1].isalnum():
         if line[0][0].islower():
@@ -556,7 +567,9 @@ def footnotes(lines: list[Line], body: float, last: int | None = None) -> tuple[
 
 def without_lone_numbers(lines: list[Line], height: float) -> list[Line]:
     """The lines of a page without the numbers that stand alone, those of pages and of a margin's lines. A number with words to
-    the left of it at its height stays, as the last cell of a table's row, unless it stands in a column that counts."""
+    the left of it at its height stays, as the last cell of a table's row, unless it stands in a column that counts; and so does one
+    that ends the line above it, "ApJ, 704," and "1387" below, or "10.2308/accr-". The number of a page may stand between dashes."""
+    lines = [l for l in lines if 0.1 < l.base < 0.9 or not PAGE.fullmatch(l.text)]
     lone = [l for l in lines if re.fullmatch(r"\d{1,5}", l.text)]
     cells = [l for l in lone if 0.1 < l.base < 0.9 and any(o.right < l.left and abs(o.base - l.base) * height < 0.3 * l.size for o in lines if o not in lone)] if lone else []
     for side, edge in {(side, round(l[side])) for l in cells for side in (0, 1)}:  # by their left edges, or by their right ones
@@ -564,7 +577,41 @@ def without_lone_numbers(lines: list[Line], height: float) -> list[Line]:
         steps = {int(two.text) - int(one.text) for one, two in zip(column, column[1:])}
         if len(column) > 2 and len(steps) == 1 and min(steps) > 0:
             cells = [l for l in cells if l not in column]
-    return [l for l in lines if l not in lone or l in cells]
+    begun = [l for l in lines if l not in lone and re.search(r"[^\W\d_]{4}.*[,\-\u2010-\u2013\u00ad\x02]$", l.text)] if lone else []
+    ends = lambda l: 0.1 < l.base < 0.9 and any(0.9 < (o.base - l.base) * height / l.size < 1.6 and -1 < l.left - o.left < 2 * l.size for o in begun)  # noqa: E731
+    return [l for l in lines if l not in lone or l in cells or ends(l)]
+
+
+def without_running_lines(pages: list[list[Line]], numbers: list[str]) -> list[list[Line]]:
+    """The pages without the lines that stand at the top or at the foot of several of them, whatever their numbers: the names of the
+    authors on the left pages, and the title on the right ones. `numbers`: those that are printed on them, one beside such a line."""
+    edge = lambda l: l.base < EDGE or l.base > 1 - EDGE  # noqa: E731
+    said = Counter(where for lines in pages for where in {re.sub(r"\d+", "#", l.text) for l in lines if edge(l)})
+    running = {where for where, count in said.items() if count >= 3 and (count > len(pages) / 2 or len(re.findall(r"[^\W\d_]", where)) > 5 and count > 0.05 * len(pages))}
+    capitals = lambda l, number: bool(number) and l.text.upper() == l.text and bool(re.fullmatch(rf"{number}\s+(?:[^\W\d_].{{5,}})|[^\W\d_].{{5,}}\s{number}", l.text))  # noqa: E731
+    return without_heads([[l for l in lines if not (edge(l) and (re.sub(r"\d+", "#", l.text) in running or capitals(l, number)))] for lines, number in zip(pages, numbers)])
+
+
+def without_heads(pages: list[list[Line]]) -> list[list[Line]]:
+    """The pages without the first line, or the last one, where it stands further from the edge than most running lines do, and comes again
+    in the same place, its numbers aside: on three pages at least, each with its own number in it, or on most of the left pages, of the
+    right ones, or of all. A line below such a one may be another."""
+    while True:
+        gone = set()
+        for end in (max, min):
+            ends: dict[str, list[tuple[int, Line]]] = {}
+            for n, lines in enumerate(pages):
+                line = end(lines, key=lambda l: l.base, default=None)
+                if line and not 0.2 < line.base < 0.8 and len(re.findall(r"[^\W\d_]", line.text)) > 2 and not CAPTION.match(line.text):
+                    ends.setdefault(re.sub(r"\d+", "#", line.text), []).append((n, line))
+            for alike in ends.values():
+                sides = {n % 2 for n, _ in alike}
+                among = sum(bool(lines) and n % 2 in sides for n, lines in enumerate(pages))
+                if len(alike) > 2 and (2 * len(alike) > among or set.intersection(*({int(number) - n for number in re.findall(r"\d+", line.text)} for n, line in alike))):
+                    gone |= {id(line) for _, line in alike}
+        if not gone:
+            return pages
+        pages = [[line for line in lines if id(line) not in gone] for lines in pages]
 
 
 def printed_numbers(pdf, raw, pages: list[list[Line]], alone: list[set[int]]) -> list[str]:
@@ -613,7 +660,7 @@ def pdf_reading(data: bytes) -> Reading:
                 sizes.append((page.get_width(), height))
                 frame, textpage = frame_of(page, raw), page.get_textpage()
                 lines = page_lines(textpage, raw, n, frame, height, places)
-                alone.append({int(l.text) for l in lines if re.fullmatch(r"\d{1,5}", l.text) and not 0.1 < l.base < 0.9})
+                alone.append({int(found[2]) for l in lines if not 0.1 < l.base < 0.9 and (found := PAGE.fullmatch(l.text))})
                 pages.append(without_lone_numbers(lines, height))
                 frames.append((frame, height))
                 links += [(n, where, what) for where, what in page_links(pdf, page, raw, frame)]
@@ -626,12 +673,7 @@ def pdf_reading(data: bytes) -> Reading:
     finally:
         with PDFIUM:
             pdf.close()
-    running = Counter()  # lines that stand at the top or the bottom of most pages, whatever their numbers
-    for lines in pages:
-        for where in {re.sub(r"\d+", "#", l.text) for l in lines if l.base < EDGE or l.base > 1 - EDGE}:
-            running[where] += 1
-    running = {where for where, count in running.items() if len(pages) >= 3 and count > len(pages) / 2}
-    pages = [[l for l in lines if not ((l.base < EDGE or l.base > 1 - EDGE) and re.sub(r"\d+", "#", l.text) in running)] for lines in pages]
+    pages = without_running_lines(pages, numbers)
     weights = Counter()  # the size of the text: of most of its letters, footnotes at the foot of the pages not counted
     for l in (l for lines in pages for l in lines):
         weights[round(l.size, 1)] += len(l.text) * (10 if l.base > 0.4 else 1)
@@ -719,40 +761,94 @@ def moved_right(line: Line, lines: list[Line]) -> bool | None:
     return True if 5 < by < 45 else False if by <= 5 else None
 
 
-def entries_begin(pages: list[list[Line]]) -> bool | None:
+class Setting(NamedTuple):
+    """How a list of references is set: how the number of each entry is written, "[", "(" or "." for "3.", "a" for a label, "[Smi20]", or
+    "" if they have none; where entries without a number begin, and whether nearly all of them do (`entries_begin`); how far apart they
+    stand (`entries_parted`); the space above which a line is no part of the list any more; and the smallest and the largest of its
+    letters."""
+    numbered: str
+    begin: bool | None
+    surely: bool
+    parted: float
+    far: float
+    sizes: tuple[float, float]
+
+
+def number_of(line: Line, written: str = "") -> int:
+    """The number with which an entry begins, if it is written like the others; else 0."""
+    entry = ENTRY.match(line.text) if line.at[0] != ABOVE else None
+    return int(entry[1] or entry[2]) if entry and written in ("", how_written(line)) else 0
+
+
+def how_written(line: Line) -> str:
+    return first if (first := line.text.lstrip()[0]) in "[(" else "."
+
+
+def setting_of(pages: list[list[Line]], n: int, i: int) -> Setting:
+    """How the list is set that begins on a page under this line: what follows the list, an appendix, say, tells nothing of it. A title
+    may be set in slightly larger letters than the names before it."""
+    listed: list[tuple[Line, list[Line]]] = []
+    number, last, sizes, heads, labels, written, large = 0, 0, [], [], [], "", []
+    for lines in (pages[n][i + 1:], *pages[n + 1:]):
+        for l in lines:
+            this = number_of(l, written)
+            if number < this <= (number + 3 if number else len(listed) < 3):  # the first of them stands at the beginning
+                number, written, sizes, large = this, how_written(l), [*sizes, *large, l.size], []
+                heads.append(len(listed))
+            elif not sizes:
+                sizes.append(l.size)
+            elif HEADING.match(l.text) and l.size > 0.9 * pages[n][max(i, 0)].size or LEGEND.match(l.text) or l.size > 1.2 * max(sizes) or len(large) > 3:
+                break
+            elif l.size > 1.08 * max(sizes):
+                large.append(l.size)  # of the list, if a number comes soon
+            labels += [len(listed)] * bool(LABELLED.match(l.text) and (labels or not listed))
+            if this and heads[-1:] == [len(listed)] or any(begins.match(l.text) for begins in (LABELLED, NAMED, SAME, AUTHOR)):
+                last = len(listed)
+            elif len(listed) - last > 15:
+                break  # so long is no entry
+            listed.append((l, lines))
+        else:
+            continue
+        break
+    listed = listed[:min(last + 6, len(listed) - len(large))]
+    gaps = {k + 1: one.base - other.base for k, ((one, lines), (other, others)) in enumerate(zip(listed, listed[1:])) if lines is others and abs(one.left - other.left) < 60 and 0 < one.base - other.base < 0.1}
+    parted, numbered = entries_parted([(gap, listed[k][0].text) for k, gap in gaps.items()]), written * (len(heads) >= 3) or "a" * (len(labels) >= 3)
+    between = sorted(gap for k, gap in gaps.items() if (k in (heads or labels) if numbered else gap > parted))
+    return Setting(numbered, *entries_begin(listed), parted, 1.6 * between[len(between) // 2] if between else 0.0, (min(sizes, default=0.0), max(sizes, default=0.0)))
+
+
+def entries_begin(listed: list[tuple[Line, list[Line]]]) -> tuple[bool | None, bool]:
     """Where the entries of a list without numbers begin: at the edge, their other lines moved right (False), or moved
     right themselves (True); None where nothing tells. The first line of the list begins an entry, unless the others say
-    clearly otherwise."""
+    clearly otherwise. And whether that is sure, for most of the lines that stand so begin with names after an end, and few of the
+    others. `listed`: its lines, each with those of its page."""
     seen: dict = {True: [0, 0], False: [0, 0], None: [0, 0]}
-    before, listed, first = "", False, None
-    for lines in pages:
-        for l in lines:
-            if listed:
-                moved = moved_right(l, lines)
-                first = moved if not sum(seen[k][0] for k in seen) else first
-                seen[moved][0] += 1
-                seen[moved][1] += (before[-1:] in ".)" or before[-1:].isdecimal()) and bool(AUTHOR.match(l.text))
-            listed, before = listed or bool(HEADING.match(l.text)), l.text
+    before, first = "", None
+    for l, lines in listed:
+        moved = moved_right(l, lines)
+        first = moved if not sum(seen[k][0] for k in seen) else first
+        seen[moved][0] += 1
+        seen[moved][1] += (before[-1:] in ".)" or before[-1:].isdecimal()) and bool(AUTHOR.match(l.text))
+        before = l.text
     if seen[True][0] < 2 or not seen[False][0]:
-        return None
+        return None, False
     share = {moved: good / whole for moved, (whole, good) in seen.items() if whole}
-    return first if first is not None and 2 * share[first] >= share[not first] else share[True] > share[False]
+    begin = first if first is not None and 2 * share[first] >= share[not first] else share[True] > share[False]
+    return begin, seen[begin][1] > 2 and share[begin] >= 0.5 and share[not begin] <= 0.5 * share[begin]
 
 
-def entries_parted(pages: list[list[Line]]) -> float:
+def entries_parted(under: list[tuple[float, str]]) -> float:
     """The space between two lines, in shares of the page, above which an entry begins in a list whose entries stand a
-    little apart; 0.0 for a list whose lines are all as far from one another."""
-    gaps, before, size = [], None, 0.0  # the size of the list's letters: what follows it, an appendix, may be set closer
-    for l, lines in ((l, lines) for lines in pages for l in lines):
-        if before is not None and lines is before[1] and abs(l.left - before[0].left) < 60 and 0 < before[0].base - l.base < 0.1 and (
-                not size or abs(l.size - size) < 0.05 * size):
-            gaps.append(before[0].base - l.base)
-            size = size or l.size
-        before = (l, lines) if before is not None or HEADING.match(l.text) else None
-    gaps = sorted(gaps[1:])
+    little apart; 0.0 for a list whose lines are all as far from one another. `under`: the space above each line, and its words. A
+    difference may be small if the lines under the wider spaces begin with names, and the others do not."""
+    gaps = sorted(gap for gap, _ in under)
     usual = gaps[len(gaps) // 5] if gaps else 0.0
-    wide = [gap for gap in gaps if 1.25 * usual < gap < 3 * usual]
-    return 1.2 * usual if len(wide) >= 3 and len(wide) > 0.12 * len(gaps) else 0.0
+    begins = lambda text: bool(NAMED.match(text) or SAME.match(text) or LABELLED.match(text))  # noqa: E731
+    for least in (1.25, 1.15, 1.08):
+        wide, others = [text for gap, text in under if least * usual < gap < 3 * usual], [text for gap, text in under if gap <= least * usual]
+        if len(wide) >= 3 and len(wide) > 0.12 * len(gaps) and (least == 1.25 or sum(map(begins, wide)) > 0.6 * len(wide) and sum(map(begins, others)) < 0.3 * len(others)):
+            return (0.4 + 0.6 * least + 0.05 * (least == 1.25)) * usual
+    return 0.0
 
 
 def list_without_heading(pages: list[list[Line]]) -> tuple[int, int] | None:
@@ -777,16 +873,23 @@ def list_without_heading(pages: list[list[Line]]) -> tuple[int, int] | None:
     return best
 
 
-def goes_on(lines: list[Line], i: int, number: int, following: int, size: float, begin: bool | None) -> bool:
+def addresses(lines: list[Line]) -> set[int]:
+    """The lines of a page with which the addresses of the authors begin, as mathematicians print them behind the list of references: the
+    last one that stands as far to the right as "Email address: ..." below it, or this one itself."""
+    return {next((k for k in range(i - 1, max(-1, i - 7), -1) if abs(lines[k].left - l.left) < 3), i) for i, l in enumerate(lines) if MAILED.match(l.text)}
+
+
+def goes_on(lines: list[Line], i: int, number: int, following: int, how: Setting) -> bool:
     """Whether a list of references that a figure or a table has interrupted goes on with a line: with the next number or,
     where its entries have none, with several years and entries set as before, in the letters of the list."""
-    if abs(lines[i].size - size) > 0.05 * size:
+    low, high = 0.95 * how.sizes[0], 1.05 * how.sizes[1]
+    if not low <= lines[i].size <= high:
         return False
     if number or following > 1:
-        return bool(entry := ENTRY.match(lines[i].text)) and 0 < int(entry[1] or entry[2]) - number <= 3 or following > 1 and bool(bare(lines[i].text, following))
-    rest = [l for l in lines[i:i + 15] if abs(l.size - size) <= 0.05 * size]
-    heads = [l for l in rest if (LABELLED.match(l.text) or NAMED.match(l.text)) and (begin is None or moved_right(l, lines) is begin)]
-    return rest[0] in heads and 3 <= len(heads) < len(rest) and sum(bool(re.search(r"\b(?:19|20)\d\d", l.text)) for l in rest) >= 3
+        return number < number_of(lines[i], how.numbered) <= number + 3 or following > 1 and bool(bare(lines[i].text, following))
+    rest = [l for l in lines[i:i + 15] if low <= l.size <= high]
+    heads = [l for l in rest if (LABELLED.match(l.text) or NAMED.match(l.text)) and (how.begin is None or moved_right(l, lines) is how.begin)]
+    return rest[0] in heads and 3 <= len(heads) < len(rest) and (not how.surely or sum(moved_right(l, lines) is (not how.begin) for l in rest) > 1) and sum(bool(re.search(r"\b(?:19|20)\d\d", l.text)) for l in rest) >= 3
 
 
 def word_width(line: Line, reading: Reading, page: int) -> float:
@@ -958,13 +1061,15 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
     notes: list[tuple[str, tuple, int]] = []
     empty = ("", [])
     references, following, plain = False, 1, False  # whether the list has begun, the next number of one whose numbers stand bare, and whether it has none
-    size = title = 0.0  # of the letters of its entries, and of its heading
+    title = 0.0  # the size of the letters of its heading
     before = None  # the line before: (left, whether it ran to the right edge of its column, size, right)
     unfinished = on = None  # a paragraph of the text that a figure or a table interrupted; and the one that goes on after it
-    held, aside, number = None, [], 0  # a list interrupted so: its lines, the size of its letters; what stood inside it; its last number
-    whole = lambda: [*held[0], empty, *aside, *out] if held else [*out, empty, *aside] if aside else out  # noqa: E731
-    edges, begin, bare_list, parted = right_edges(pages, body), entries_begin(pages), list_without_heading(pages), entries_parted(pages)
-    onto_lines(pages, reading, links, next(((n, i) for n, lines in enumerate(pages) for i, l in enumerate(lines) if HEADING.match(l.text) or (n, i) == bare_list), (len(pages), 0)), begin)
+    held, aside, number = None, [], 0  # a list interrupted so, its lines; what stood inside it; its last number
+    whole = lambda: [*held, empty, *aside, *out] if held is not None else [*out, empty, *aside] if aside else out  # noqa: E731
+    edges, bare_list = right_edges(pages, body), list_without_heading(pages)
+    first = next(((n, i) for n, lines in enumerate(pages) for i, l in enumerate(lines) if HEADING.match(l.text) or (n, i) == bare_list), None)
+    how = setting_of(pages, *first) if first else Setting("", None, False, 0.0, 0.0, (0.0, 0.0))
+    onto_lines(pages, reading, links, first or (len(pages), 0), how.begin)
     for n, lines in enumerate(pages):
         heading = 0 if references else next((i for i, l in enumerate(lines) if HEADING.match(l.text) or (n, i) == bare_list), len(lines))
         kept, found = footnotes(lines[:heading], body)
@@ -974,6 +1079,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
         lines = kept + listed
         notes += [(label, text, n) for label, text in found + later]
         linked = led_to(lines, [(x, y) for _, _, (to, x, y) in (k for k in links if isinstance(k[2], tuple)) if to == n and y is not None], reading.pages[n])
+        above, signed = None, addresses(lines)  # the height of the line before, if it is on this page
         for i, l in enumerate(lines):
             # this line's column, by the lines of its size that begin near it; a title may run across columns
             column = [(o.left, o.right) for o in lines if abs(o.left - l.left) < 40 and abs(o.size - l.size) < 0.1 * l.size and ("row" not in o.apart or o is l)]
@@ -990,15 +1096,18 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
             if references and i == 0 and l.size < 0.9 * title and HEADING.match(re.sub(r"^\d+\s+|\s+\d+$", "", l.text)):
                 continue  # "74 References", at the top of the list's second page
             top = i == 0 or l.base > lines[i - 1].base + 0.1  # of a page, or of a column
-            if references and size and ((l.size > 1.08 * size or LEGEND.match(l.text)) and (before is None or not before[1] or top) or top and l.size < 0.8 * size):
-                held, out, references, before, unfinished, on = (out, size), [], False, None, None, None  # a figure, or the text again
-            elif held and goes_on(lines, i, number, following, held[1], begin):
-                if before is not None and abs(before[2] - held[1]) < 0.05 * held[1] and out and out[-1][0] and not LEGEND.match(out[-1][0]):
-                    held[0][-1] = joined(held[0][-1], out.pop())  # the end of an entry that was parted
-                aside, (out, size), held, references, before, unfinished, on = aside + out, held, None, True, None, None, None
+            gap = above - l.base if above is not None and near else 0.0
+            if references and out[-1][0] and (i in signed or (l.size > 1.08 * how.sizes[1] or LEGEND.match(l.text) or APPENDED.match(l.text) and l.left - margin < 5 or how.far and gap > how.far) and (
+                    before is None or not before[1] or top) and not number < number_of(l, how.numbered) <= number + 3 or top and l.size < 0.8 * how.sizes[0]) and not (
+                    how.sizes[0] <= l.size <= how.sizes[1] and not LEGEND.match(l.text) and goes_on(lines, i, number, following, how)):
+                held, out, references, before, unfinished, on = out, [], False, None, None, None  # a figure, or the text again
+            elif held is not None and goes_on(lines, i, number, following, how):
+                if before is not None and 0.95 * how.sizes[0] < before[2] < 1.05 * how.sizes[1] and out and out[-1][0] and not LEGEND.match(out[-1][0]):
+                    held[-1] = joined(held[-1], out.pop())  # the end of an entry that was parted
+                aside, out, held, references, before, unfinished, on = aside + out, held, None, True, None, None, None
             if HEADING.match(l.text) or i == begins:
-                title = l.size
-                out, held, aside, references, following, number, size, before, unfinished, on = whole(), None, [], True, 1, 0, 0.0, None, None, None
+                title, how = l.size, setting_of(pages, n, next((k for k, other in enumerate(pages[n]) if other is l), i) - (i == begins))
+                out, held, aside, references, following, number, before, unfinished, on = whole(), None, [], True, 1, 0, None, None, None
                 out += [empty, line, empty] if i != begins else [empty]
                 if i != begins:
                     continue
@@ -1011,23 +1120,29 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
                 out += [empty, (mark + l.text, [NOWHERE] * len(mark) + l.at), empty]
                 before = on = None
                 continue
-            if references:  # an entry begins with its number, or at the left edge after a line that ended short
-                # or stood further right, or with an author after a full stop; a line moved right from the edge
-                # goes on with its entry, and so does one after a dash
-                size = size or l.size
+            if references:  # an entry begins with its number or its label; or where the others begin; or under a wider space; or at
+                # the left edge after a line that ended short or stood further right, or with an author after a full stop. A line
+                # moved right from the edge goes on with its entry, and so does one after a dash
                 dash = out[-1][0][-1:] in "-\u2013" and bool(out[-1][0])
                 entry, unmarked = ENTRY.match(l.text) or LABELLED.match(l.text), bare(l.text, following)
                 plain = not (ENTRY.match(l.text) or unmarked) if before is None and not number else plain
                 if plain and entry and ENTRY.match(l.text) and (entry[1] or entry[2]) != "1":
                     entry = None  # "239. doi:10.1000/a": the page on which the work stands
                 following = following + 1 if unmarked else 0 if entry and following == 1 else following
-                gap = lines[i - 1].base - l.base if parted and i > 0 and before is not None and near else 0.0
-                if gap > 0 and following == 1 and i not in linked:
-                    starts = gap > parted
+                moved = moved_right(l, lines)
+                if how.numbered == "a":
+                    starts = before is None or bool(LABELLED.match(l.text))
+                elif how.numbered:  # and one without a number after them, at their edge
+                    starts = before is None and not number or number < number_of(l, how.numbered) <= number + 3 or (
+                        before is not None and l.left - margin < 5 and out[-1][0][-1:] == "." and bool(AUTHOR.match(l.text)) and (not before[1] or bool(FAMILY.match(l.text))))
+                elif how.surely and following == 1 and moved is not None and before is not None:  # a line may be drawn for the authors of the one before
+                    starts = moved is how.begin and not dash or bool(SAME.match(l.text)) or bool(DRAWN.match(l.text)) and gap > how.parted > 0
+                elif how.parted and gap > 0 and following == 1 and i not in linked:
+                    starts = gap > how.parted
                 else:
                     starts = before is None or i in linked or ((entry or unmarked) and not dash) or bool(SAME.match(l.text)) or (
-                        begin is not None and following == 1 and not dash and moved_right(l, lines) is begin) or (
-                        begin is not True and l.left - margin < 5 and not dash and (
+                        how.begin is not None and following == 1 and not dash and moved is how.begin) or (
+                        how.begin is not True and l.left - margin < 5 and not dash and (
                             not before[1] or (near and l.left < before[0] - 5)
                             or (out[-1][0][-1:] == "." and AUTHOR.match(l.text))))
                 if starts:
@@ -1045,7 +1160,7 @@ def assembled(pages: list[list[Line]], body: float, reading: Reading, links: lis
                 if last is not None and before is not None and before[1] and abs(before[2] - body) < 0.05 * body and out[last][0][-1] not in ENDS:
                     unfinished = last
                 out, on = [*out, empty, line], None
-            before = (l.left, full, l.size, l.right)
+            before, above = (l.left, full, l.size, l.right), l.base
     out = whole()
     while out and not out[0][0]:
         out.pop(0)

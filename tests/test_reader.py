@@ -14,9 +14,10 @@ from urllib.parse import unquote
 from sayswhere import services as command
 from sayswhere.fetch import Web
 from sayswhere.page import parse_html
+from sayswhere.paper import paper_text
 from sayswhere.reader import ADDRESS, Reader, as_text, cut, find, from_file, is_it, jump, pages_named, places
 from sayswhere.sentences import GAP, REF, keys, language, relays, scores
-from sayswhere.works import identifiers, paper_text
+from sayswhere.works import identifiers
 from tests.made import column, make_pdf
 from tests import sites
 from tests.sites import CONTACT, FILLER, HTML, JATS, TEI, Services, Site, html, near_web, notice, record
@@ -60,11 +61,28 @@ class PlaceTests(unittest.TestCase):
         many = cut("\n".join(f"Aspirin and stroke, sentence number {n}." for n in range(30)))
         self.assertEqual((len(places("aspirin and stroke", many)), len(places("barley", many))), (10, 0))
 
+    def test_the_beginning_of_a_paper(self):
+        """What others cite of a paper mostly stands in its title and its abstract: a sentence there that shares two words of three with the
+        phrase goes before one of the methods that shares them all, but not one that shares a single word."""
+        town = [f"Town number {n} keeps a book of its bridges." for n in range(2, 60)]
+        early, late, little = "Boats of paper leak within an hour.", "The boats of paper that leak were dried on the pond.", "The pond was dug by hand."
+        found = lambda *said: [one["text"] for one in places("Boats leak on every pond", cut("\n".join(said)), 2)]  # noqa: E731
+        self.assertEqual(found(town[0], early, *town[1:], late), [early, late])
+        self.assertEqual(found(town[0], little, *town[1:], late), [late, little])
+        self.assertEqual(found(*town, early, late), [late, early])
+
+    def test_a_word_that_all_sources_have(self):
+        """"Result" and "particularly" may stand but once in a source, and say nothing of it all the same: every paper has them."""
+        town = [f"Town number {n} keeps a book of its bridges." for n in range(2, 30)]
+        empty, meant = "The result was particularly clear.", "Boats of paper leak."
+        found = lambda **more: places("As a result boats leak particularly", cut("\n".join([*town, empty, meant])), 1, **more)[0]["text"]  # noqa: E731
+        self.assertEqual((found(), found(common={"result": 1.0, "particu": 0.9, "boat": 0.1})), (empty, meant))
+
     def test_a_board_drawn_with_letters(self):
         """The text of a PDF holds the squares of a chess board as letters: its rows are numbered, and it is no place. The person
         finds it by its words all the same."""
         board = " ".join(f"{8 - n} {'0Z0Z0Z0Z' if n % 2 == 0 else 'Z0ZKZ0Z0'}" for n in range(8)) + " a b c d e f g h, the first row"
-        sentences = cut("\n".join([f"The judges of town number {n} came by train." for n in range(20, 50)] + ["The judges sat in the first row of the hall, and saw every move.", board]))
+        sentences = cut("\n".join([f"The judges of town number {n} came by train." for n in range(30, 60)] + ["The judges sat in the first row of the hall, and saw every move.", board]))
         found = places("Within 4 hours the 8 judges in the first row had seen 7 of the 20 moves", sentences)
         self.assertEqual((found[0]["text"], board in [one["text"] for one in found]), ("The judges sat in the first row of the hall, and saw every move.", False))
         self.assertEqual([one["text"] for one in find("first row", sentences)], [sentences[-2]["text"], board])

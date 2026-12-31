@@ -39,13 +39,25 @@ class DoubtsTests(unittest.TestCase):
         self.assertEqual((wrong, small, hand), (["The work with this title is by Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others. The reference names others: Zhou W, Berg H"], ["2 of its authors are not named"], ""))
         self.assertEqual(self.found(f"{PEOPLE[:-1]}, Zhou W. {SAID} J Ponds 2021;3:4-9."), ([], ["Zhou W is none of its authors, who are Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others"], ""))
 
+    def test_another_first_name(self):
+        """It is told how the record calls the author who has that place in the list."""
+        self.assertEqual(self.found(f"Mira Lindqvist, Yuki Brandt, Anton Fernsby, Pilar Quist, and Ravi Ostrom. {SAID} J Ponds 2021;3:4-9."), ([], ["Anton Fernsby is called Otto Fernsby there"], ""))
+        wrong, small, _ = self.found(f"Mira Lindqvist, Jun Brandt, Anton Fernsby, Pilar Quist, and Ravi Ostrom. {SAID} J Ponds 2021;3:4-9.")
+        self.assertEqual((wrong, small), (["The work with this title is by Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others. The reference names others: Jun Brandt (Yuki Brandt there), Anton Fernsby (Otto Fernsby there)"], []))
+
     def test_small_differences(self):
         for entry, small in ((f"{PEOPLE} {SAID.replace('lake', 'river')} J Ponds 2021;3:4-9.", "its title has \u201clake\u201d, not \u201criver\u201d"), (f"{PEOPLE} {SAID.replace('Paper ', 'Small paper ')} J Ponds 2021;3:4-9.", "its title does not have \u201cSmall\u201d"),
                              (f"{PEOPLE} {SAID.replace('Paper boats', 'Boats')} J Ponds 2021;3:4-9.", "its title has \u201cPaper\u201d as well"), (f"Lindqvist M, Brandt Y. {SAID} J Ponds 2021;3:4-9.", "3 of its authors are not named"),
-                             (f"{PEOPLE} {SAID} J Ponds 2016;3:4-9.", "it is of 2021"), (f"Lindqvst M, Brand Y, Fernsby O, Quist P, Ostrom R. {SAID} J Ponds 2021;3:4-9.", "Lindqvst M, Brand Y are spelt otherwise there")):
+                             (f"{SAID} J Ponds 2021;3:4-9.", "none of its authors is named"), (f"{PEOPLE} {SAID} J Ponds 2016;3:4-9.", "it is of 2021")):
             self.assertEqual(self.found(entry), ([], [small], ""), entry)
+        for people, small in (("Lindqvst M, Brandt Y, Fernsby O, Quist P, Ostrom R.", ["Lindqvst M is spelt Mira Lindqvist there"]), ("Lindqvst M, Brand Y, Fernsby O, Quist P, Ostrom R.", ["Lindqvst M is spelt Mira Lindqvist there", "Brand Y is spelt Yuki Brandt there"]),
+                              ("Lindqvst M, Brand Y, Fersby O, Quist P, Ostrom R.", ["Lindqvst M, Brand Y, Fersby O are spelt otherwise there"])):
+            self.assertEqual(self.found(f"{people} {SAID} J Ponds 2021;3:4-9."), ([], small, ""), people)
         elsewhere = {**BOATS, "journal": "Annals of Kites | Ann Kites", "volume": "12", "pages": "120-31"}
         self.assertEqual(self.found(f"{PEOPLE} {SAID} J Ponds 2021;3:4-9.", elsewhere), ([], ["the services have it in Annals of Kites 12:120-31, not in J Ponds"], ""))
+        here = {**BOATS, "kind": "article", "journal": "Journal of Ponds", "volume": "12", "pages": "120-31"}
+        for place, small in (("3:44-9", ["the services have it in volume 12 and on page 120-31"]), ("3:120-31", ["the services have it in volume 12"]), ("12:44-9", ["the services have it on page 120-31"]), ("12:120-31", [])):
+            self.assertEqual(self.found(f"{PEOPLE} {SAID} J Ponds 2021;{place}.", here), ([], small, ""), place)
 
     def test_two_that_are_mixed_up(self):
         """What one reference has otherwise than its work stands in another one of the list: the people, the place, or the title of the work
@@ -68,17 +80,47 @@ class DoubtsTests(unittest.TestCase):
             self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED), ([nowhere], [], ""), entry)
             self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED, missed=["arXiv"])[0], [], entry)
         old, small, bare, law = f"Mira Lindqvist and Yuki Brandt. {SAID} In NIPS, 2014.", f"{PEOPLE} {SAID} J Ponds 1999;3:4-9.", f"Mira Lindqvist and Yuki Brandt. {SAID} 2023.", f"{PEOPLE} {SAID} Oslo Law Rev 2021;3:4-9."
-        for entry in (old, small, bare, law, f"Mira Lindqvist and Yuki Brandt. {SAID} Oslo Press, 2021.", f"Mira Lindqvist. {SAID} PhD thesis, 2021.", f"Mira Lindqvist. {SAID} https://ponds.example/boats, 2021."):
+        for entry in (old, small, bare, law, f"{PEOPLE} {SAID} Boats and tableaux (Oslo, 1988), Vol. Math. Boats, vol. 19, Springer, New York, 1990, pp. 46-58.", f"Mira Lindqvist and Yuki Brandt. {SAID} In British Machine Vision Conference, 2018.", f"Mira Lindqvist and Yuki Brandt. {SAID} In 30th USENIX Security Symposium, 2021.", f"Mira Lindqvist and Yuki Brandt. {SAID} Oslo Press, 2021.", f"Mira Lindqvist. {SAID} PhD thesis, 2021.", f"Mira Lindqvist. {SAID} https://ponds.example/boats, 2021."):
             self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED), ([], [], f"Not found {ASKED[4:]}: check it by hand. Many books, reports, web sites and papers in other languages are not there"), entry)
         for entry in (f"{PEOPLE} {SAID} certXiv:2612.00063, 2026.", f"{PEOPLE} {SAID} viXra:2612.0063, 2026."):  # archives that none of them knows
             self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED)[0], [], entry)
         for link, wrong in (("https://ponds.example/j/39.htm", []), ("https://openreview.net/forum?id=S1", [nowhere])):  # what stands at an address of its own is to be looked at there
             self.assertEqual(self.told(f"{PEOPLE} {SAID} J Ponds 2021;3:4-9. {link}", outcome="address", found=True, link=link, why=ASKED)[0], wrong, link)
+        link = "http://jmlr.org/papers/v23/1.html"  # a journal of which the services have only some papers: this does not pass in silence
+        some = {"at": "Crossref", "name": "Journal of Ponds", "year": 2021, "papers": 3, "all": False}
+        for entry, hand in ((f"{PEOPLE} {SAID} J Ponds 2021;3:4-9. {link}", "Not found at"), (f"Lindqvist M. {SAID} {link}, 2021.", "")):  # and a page of the web is there to be opened
+            wrong, _, by_hand = self.told(entry, outcome="address", found=True, link=link, why=ASKED, journal=some)
+            self.assertEqual((wrong, by_hand[:12]), ([], hand), entry)
         for entry, wrong in ((old, 0), (small, 0), (law, 0), (bare, 1)):
             self.assertEqual(len(self.told(entry, outcome="not-found", found=False, why="not at Crossref, arXiv, OpenAlex, Europe PMC or Open Library")[0]), wrong, entry)
         for entry in (f"{PEOPLE} {SAID} J Ponds 2021;3:4-9. (in Finnish)", f"{PEOPLE} {SAID} J Ponds, in press, 2024.", f"{PEOPLE} Los barcos de papel que cruzan un lago. J Ponds 2021;3:4-9."):  # what is not printed yet nobody has, and of papers in other languages the services have few
             wrong, _, hand = self.told(entry, outcome="not-found", found=False, why="not at Crossref, arXiv, OpenAlex, Europe PMC or Open Library")
             self.assertEqual((wrong, hand[:12]), ([], "Not found at"), entry)
+
+    def test_who_else_cites_it(self):
+        """A paper from before December 2022 cannot have it from a language model: nothing is held against the reference, and the person is
+        told where to look. A later one is a clue as well, and no more. Where it gives the work other authors, that is told."""
+        entry, nowhere = f"{PEOPLE} {SAID} J Ponds 2021;3:4-9.", "No work with this title was found at Crossref, arXiv, Europe PMC or Open Library"
+        one = {"at": "Europe PMC", "papers": 25, "since": "2021-12-01", "title": "A history of ponds", "people": ["Fox, Cy", "Hill, Gus"], "more": 0, "link": "https://doi.org/10.1000/ponds"}
+        said = "25 papers at Europe PMC cite it, the oldest of {}: \u201cA history of ponds\u201d by Cy Fox and Gus Hill".format
+        told = lambda **more: self.told(entry, outcome="not-found", found=False, why=ASKED, cited={**one, **more})  # noqa: E731
+        self.assertEqual(told(), ([], [], f"Not found {ASKED[4:]}: check it by hand. {said(2021)}"))
+        self.assertEqual(told(since="2024-02-01"), ([f"{nowhere}. {said(2024)}"], [], ""))
+        self.assertEqual(told(since="2024-02-01", papers=1)[0], [f"{nowhere}. 1 paper at Europe PMC cites it, of 2024: \u201cA history of ponds\u201d by Cy Fox and Gus Hill"])
+        self.assertEqual(told(differs={"others": ["Lindqvist M", "Brandt Y"], "met": 0, "of": 2}, signed=["Zhou, W.", "Berg, H."])[0],
+                         [f"{nowhere}. {said(2021)}", "Other papers cite a work with this title by W. Zhou and H. Berg. The reference names others: Lindqvist M, Brandt Y"])
+
+    def test_the_place_of_another_work(self):
+        """The journal, the volume and the page that a reference gives are those of another work: of a paper that was found it is a slip;
+        of one that nobody has it speaks against it, also where it is no wonder that nobody has it."""
+        there, said = {"volume": "3", "page": 4, "title": "Roads around a lake", "people": ["Quist, Pilar", "Ostrom, Ravi"], "more": 0}, "ts journal, volume and page are those of \u201cRoads around a lake\u201d by Pilar Quist and Ravi Ostrom"
+        entry = f"{PEOPLE} {SAID} J Ponds 2021;3:4-9."
+        self.assertEqual(self.told(entry, found=True, title=BOATS["title"], people=BOATS["people"], differs={}, there=there), ([], [f"i{said}"], ""))
+        nowhere = "No work with this title was found at Crossref, arXiv, Europe PMC or Open Library"
+        self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED, there=there), ([f"{nowhere}. I{said}"], [], ""))
+        self.assertEqual(self.told(entry.replace("2021;", "1961;"), outcome="not-found", found=False, why=ASKED, there=there), ([f"I{said}"], [], ""))
+        self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED, there=there, journal={"at": "Crossref", "name": "Journal of Ponds", "year": 2021, "papers": 2100, "all": True})[0],
+                         [f"{nowhere}, though Crossref has 2100 papers that Journal of Ponds printed in 2021; page 4 of its volume 3 is in \u201cRoads around a lake\u201d by Pilar Quist and Ravi Ostrom"])
 
     def test_what_the_journal_has(self):
         """That nobody has a paper tells something if a service has the others of its journal and year, and nothing if it has not. What stands
@@ -103,6 +145,10 @@ class DoubtsTests(unittest.TestCase):
         self.assertEqual(self.closest(other, {**BOATS, "kind": "preprint"}), ([], [said], ""))
         self.assertEqual(self.closest(other), (["No work with this title was found at Crossref, arXiv, Europe PMC or Open Library"], [], ""))  # one that was printed keeps its title
         self.assertEqual(near({}), "")
+        ice = {"at": "Crossref", "title": "Ships of ice", "people": BOATS["people"][:3], "more": 2, "year": 2021, "kind": "preprint", "take": "10.1000/ice", "differs": {"title": [["Ships of ice", BOATS["title"]]]}}
+        nowhere, said = "No work with this title was found at Crossref, arXiv, Europe PMC or Open Library", "Crossref has another title of the same people, \u201cShips of ice\u201d by Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others, 2021"
+        for where, points, kind, told in (("bioRxiv, 2021", 5.5, "preprint", ([], [said], "")), ("bioRxiv, 2021", 3.5, "preprint", ([nowhere], [], "")), ("J Ponds 2021;3:4-9", 5.5, "preprint", ([nowhere], [], "")), ("bioRxiv, 2021", 5.5, "", ([nowhere], [], ""))):
+            self.assertEqual(self.told(f"{PEOPLE} {SAID} {where}.", outcome="not-found", found=False, why=ASKED, near={**ice, "signed": points, "kind": kind}), told, (where, points, kind))  # no word of the old title is left
 
     def test_mistakes_of_the_pen(self):
         """In the title: the work is told, and that the reference has it with mistakes; with other people it is none of theirs. The others that
@@ -126,6 +172,25 @@ class DoubtsTests(unittest.TestCase):
         """That is told, and no reproach: many books are called the same."""
         wrong, small, hand = self.closest(f"Zhou W. {SAID} Oslo: Moss; 2005.")
         self.assertEqual((wrong, small, hand[:12]), ([], [], "Not found at"))
+
+    def test_a_title_with_a_word_told_otherwise(self):
+        """"in yig" is "in yttrium iron garnet", if all the people and the year are right: the paper is not missing. If a third of the title
+        is another, or one of the people, it is."""
+        work = {**BOATS, "title": "Paper boats that cross a lake of the north by themselves in yttrium iron garnet", "kind": "article"}
+        for people, title, nowhere in ((PEOPLE, "Paper boats that cross a lake of the north by themselves in yig.", False), (PEOPLE.replace("Brandt Y", "Xu O"), "Paper boats that cross a lake of the north by themselves in yig.", True),
+                                       (PEOPLE, "Paper boats that cross a lake in yig, and what it means for the core of the pond.", True)):
+            wrong, small, _ = self.closest(f"{people} {title} J Ponds 2021;3:4-9.", work)
+            self.assertEqual((any("No work with this title" in one for one in wrong), bool(small)), (nowhere, not nowhere), title)
+
+    def test_a_journal_that_nobody_has_heard_of(self):
+        """None of its papers can be there, so that this one is not there says nothing; that the journal is unknown is told."""
+        entry = f"{PEOPLE} {SAID} Oslo Factory Review 2021;3:4-9."
+        self.assertEqual(self.told(entry, outcome="not-found", found=False, why=ASKED, unheard="Oslo Factory Review"),
+                         ([], [], f"Not found {ASKED[4:]}: check it by hand. None of them knows a journal called \u201cOslo Factory Review\u201d"))
+
+    def test_a_notice_that_is_registered_twice(self):
+        one = {"type": "expression_of_concern", "label": "Expression of concern", "date": "2026-06-11"}
+        self.assertEqual(self.told(SAID, outcome="read", found=True, notices=[one, one, {**one, "date": "2026-07-01"}])[0], ["Expression of concern, 2026-06-11", "Expression of concern, 2026-07-01"])
 
     def test_numbers_and_notices(self):
         self.assertEqual(self.told(SAID, outcome="not-found", found=False, why="no such DOI"), (["It does not exist: no such DOI"], [], ""))

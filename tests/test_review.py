@@ -111,7 +111,7 @@ class ReviewTests(ReviewCase):
         self.read(paper)
         asked = self.services.asked()[before:]
         self.assertEqual((asked[0], {re.split(r"[ :]", one)[0] for one in asked}), ("works Interview with A. Brown, 3 June 2023, Lviv.", {"works", "arxiv", "search", "search.json"}))
-        self.assertLessEqual(words(" ".join(asked)) - {"works", "arxiv", "search", "json", "title"}, words("Interview with A. Brown, 3 June 2023, Lviv."))
+        self.assertLessEqual(words(" ".join(asked)) - {"works", "arxiv", "search", "json", "title", "ref", "and", "first", "pdate", "asc"}, words("Interview with A. Brown, 3 June 2023, Lviv."))
         again = self.begun().document(paper.id)  # another day: it is not asked for again, and the others still wait
         self.read(again)
         self.assertEqual(([again.item(key)["outcome"] for key in waiting].count("unasked"), len(self.services.hits)), (2, before + len(asked)))
@@ -212,12 +212,12 @@ class ReviewTests(ReviewCase):
     def test_a_slip_in_an_entry(self):
         """Another year than the work with its very title has: the person sees both, in the check, in the list and in the report, and
         may take the work with one press; nothing is said to be wrong."""
-        paper = self.home.add("a.txt", b"Barley grows in acid soils [1].\n\nReferences\n\n1. Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;3:44-50.\n")
+        paper = self.home.add("a.txt", b"Barley grows in acid soils [1].\n\nReferences\n\n1. Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;7:30-1.\n")
         self.read(paper)
         i, one = self.check(paper, "Barley grows")
         view, state, said = paper.view(i, one["source"]), paper.state()["sources"][one["source"]], "Crossref has a work with this title by Virtanen, 1999; the reference gives another year"
         self.assertEqual((view["outcome"], view["wrong"], view["slips"], view["near"], state["slips"]), ("not-found", [], [said], [{"take": "10.1000/barley", "link": "https://doi.org/10.1000/barley", "says": said}], [said]))
-        self.assertIn(f"1989;3:44-50.<br><b>{said}.</b></li>", report(paper))
+        self.assertIn(f"1989;7:30-1.<br><b>{said}.</b></li>", report(paper))
         paper.choose(i, one["source"], one["cite"], said=view["near"][0]["take"])
         self.read(paper)
         view = paper.view(i, one["source"])
@@ -371,6 +371,20 @@ class ReviewTests(ReviewCase):
         self.assertEqual(paper.apart(i, one["source"]), [9, 9])
         read(11, "", outcome="closed")
         self.assertEqual(paper.apart(i, one["source"]), [])  # nine are read
+
+    def test_words_that_other_sources_have(self):
+        """Of the other sources that were read whole, but for those that the phrase cites as well, it is known which have a word."""
+        listed = "\n".join(f"{n}. Author{n} A. Aspirin and stroke, part {n}. J Neurol 2018;{n}:1-9." for n in range(1, 7))
+        paper = self.home.add("list.txt", ("As a result aspirin lowers the risk of stroke [1, 2]. It is said that this was known to the people of the town.\n\nReferences\n\n" + listed).encode())
+        self.read(paper)
+        i, one = self.check(paper, "As a result")
+        self.assertEqual(paper.common(i, one["source"]), {})
+        meant, empty, town = "Aspirin and stroke.", "The result was clear, a risk.", "The bridges of the town are old, and it is said that they were built by the people."
+        for n, said in enumerate(([empty, meant], ["Stroke."], ["The result and the risk of it."], ["The result."], ["The risk of a result."], ["Aspirin and stroke."])):
+            item = {"state": "done", "outcome": "read", "part": "abstract" if n == 5 else "full text", "url": "https://x.org/", "sha256": str(n), "sentences": [{"text": one} for one in [town] * 25 + said]}
+            self.home.reader.take(f"{paper.id}/{paper.entries[n]}", item)
+        self.assertEqual({word: round(share, 2) for word, share in paper.common(i, one["source"]).items()}, {"result": 1, "aspirin": 0, "lower": 0, "risk": 0.67, "strok": 0})
+        self.assertEqual(paper.view(i, one["source"])["places"][0]["text"], meant)
 
     def test_what_an_older_version_has_kept(self):
         """It is cut into sentences anew, so that it has all its marks: a source of the web is read again, a file is there. A source
