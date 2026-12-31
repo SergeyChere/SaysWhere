@@ -2,6 +2,7 @@
 # Copyright (C) 2026 The Minga contributors
 """The title of a reference, in the ways that people write it."""
 
+import re
 import time
 import unittest
 
@@ -248,6 +249,26 @@ class TitleTests(unittest.TestCase):
         )
         self.assertEqual(title_in("M. Lindqvist, \u201eWas heißt wohl?\u201c Ponds 20 (1999)."), "Was heißt wohl")
 
+    def test_one_word_in_quotation_marks(self):
+        """It is the title if it stands behind the people or the year, and a word of the title if it stands in one."""
+        for entry, title in (
+            ('A. Roe, et al., "SafetyBoat," 2024.', "SafetyBoat"),
+            ("Roe, Ann. 2016. \u201cBoatmaker.\u201d https://ponds.example", "Boatmaker"),
+            ('A. Roe, The meaning of "probable" in talk, J. Ponds 5 (1999).', "The meaning of probable in talk"),
+        ):
+            self.assertEqual(title_in(entry), title, entry)
+
+    def test_what_looks_like_a_title(self):
+        """A name that BibTeX has spoiled, before the last of the people; and the number of a patent."""
+        for entry, title in (
+            (
+                'Ann Roe, Bo Lee, Cy Sch"olm, and Kay Fox. Deep learning of boats. J. Ponds, 2020.',
+                "Deep learning of boats",
+            ),
+            ("Ann Roe and Bo Lee. 20180175447A1, 2018.", ""),
+        ):
+            self.assertEqual(title_in(entry), title, entry)
+
     def test_a_name_in_small_letters(self):
         """One of many in a list of people, and a particle that stands inside a name, as in Catalonia."""
         for entry, title in (
@@ -292,6 +313,111 @@ class TitleTests(unittest.TestCase):
             ("Center for Ponds (2020). Signs of ice. https://ponds.example/ice.html.", "Signs of ice"),
         ):
             self.assertEqual(title_in(entry), title, entry)
+
+    def test_a_year_in_brackets(self):
+        """As BibTeX, preprints and web pages have it: a span of years, a month, or a work that is still to come."""
+        for said in (
+            "2016\u20132016--",
+            "2015-present",
+            "May 2021",
+            "submitted 2022",
+            "in prep. 2022",
+            "in prep",
+            "2018 [Online]",
+        ):
+            entry = f"Roe, J., & Lee, B. ({said}). Paper boats that cross a lake. J Ponds, 3, 40-55."
+            self.assertEqual(title_in(entry), "Paper boats that cross a lake", said)
+
+    def test_who_signs_a_work(self):
+        """A team with a number in its name, editors, an office with its short name, the people behind a program, and a
+        collaboration of physicists, with one of its members or without."""
+        for names in (
+            "Boats-5 Team, Ann Roe, Bo Lee, Cy Fox, et al. 2026.",
+            "Ann Roe and Bo Lee (Eds.). 2009.",
+            "TU Moss, Roe, J., Lee, B., & Fox, C. (Eds.). (2016).",
+            "Institute of Ponds and Lakes (IPL). 2025.",
+            "Boats Project. [n. d.].",
+            "Ann Roe and Bo Lee. n.d.",
+            "The boatpy development team. (2020).",
+            "Ponds contributors. (2020).",
+            "National Academies of Ponds, Lakes, & Ice. (2022).",
+        ):
+            self.assertEqual(title_in(f"{names} Signs of ice. https://ponds.example"), "Signs of ice", names)
+        for names in (
+            "NORTH collaboration, A. Roe et al.",
+            "NORTH Collaboration",
+            "LAKE, NORTH collaboration, A. Roe et al.",
+        ):
+            entry = f"{names}, Search for the NORTH boats on a lake, J. Ponds 5 (2010) 12, arXiv: 1001.00077 [ice-ph]."
+            self.assertEqual(title_in(entry), "Search for the NORTH boats on a lake", names)
+
+    def test_numbers_in_a_title(self):
+        """Those of a virus, a version, a model, a volume and a span of years are none of a journal."""
+        for title, more in (
+            ("BOAT-19 and ICE-CoV-2", "Ponds of the present. Pond Reports, 869, 1"),
+            ("Introducing BOAT-5.4", "Technical report, Moss"),
+            ("Boatmaker (Version 1.28)", "Moss"),
+            ("The Boating of Norway 1776\u20131990: Winners and Losers in Our Ponds", "Moss Press"),
+            ("POND-Net 2.0: Learning boats from data", "J. Ponds, 399:108925, 2019"),
+        ):
+            entry = f"Roe, J., & Lee, B. (2020). {title}. {more}."
+            self.assertEqual(title_in(entry), " ".join(re.findall(r"\w+", title)), entry)
+        entry = "Roe, J. (2004). Cosmic Boats in the Ponds and Underground (Vol. 303). https://ponds.example"
+        self.assertEqual(title_in(entry), "Cosmic Boats in the Ponds and Underground")
+
+    def test_the_last_of_the_people(self):
+        """What stands before the title: a particle, a team, an initial in small letters, a junior; and people whom one
+        could read in the wrong pairs."""
+        for names in (
+            "Roe, J., Berg, D. du, & Holm, S. R. (2012).",
+            "Roe, J., in \u2019t Berg, P. J., & Holm, S. R. (2012).",
+            "Roe, J., & Ponds Team. (2015).",
+            "Roe, J., Lee, B., & Sang Holm. (2005).",
+            "Roe Jr., I., & Roe, I. (2020).",
+            "Roe, J. N. k., Berg, F. S., & Holm, D. (2022).",
+            "Bo Roe, C. Lee, R. Xu, S. P. Quist, and L. Holm.",
+            "G. Roe, X. Lee, Y Xu, and H. Holm.",
+        ):
+            self.assertEqual(title_in(f"{names} Boats of paper. In Ponds, 2020."), "Boats of paper", names)
+        for entry, title in (
+            ("T. J. Roe Jr., M. Holm, Boats of paper. J. Ponds 54, 4-45 (2003).", "Boats of paper"),
+            ("Ann Roe, Bo Lee, and Cy Fox. Deep Ponds. Moss Press, 2016. https://ponds.example", "Deep Ponds"),
+            (
+                "Ann Roe, Bo J. Lee, and Cy Fox, Boat sheaves, Compos. Ponds 152 (2016), no. 9, 1\u20138.",
+                "Boat sheaves",
+            ),
+            (
+                "Ann B. Roe and Bo Lee, The Power of BOAT in Ponds, Moss 2612.00375 (2026).",
+                "The Power of BOAT in Ponds",
+            ),
+        ):
+            self.assertEqual(title_in(entry), title, entry)
+
+    def test_where_a_title_ends(self):
+        """At a stop behind a letter that is no initial; and before a volume, pages or a number of arXiv, but not before
+        a year that belongs to it, nor before what explains the name of a program."""
+        for title, more in (
+            ("Boats keep warm below 2 \u00b0C", ". Ponds, 534(7609), 631\u2013639"),
+            ("Boats of paper in 4D", ". ePonds, 4, 05864"),
+            ("A library of boats in C++", ". J. Ponds, 30(6), 1\u201341"),
+            (
+                "Telling a pond from a \u201dfalse pond\u201d",
+                ". In Proceedings of the Conference on Ponds (pp. 15\u201319)",
+            ),
+            ("Boatmaker: Fast boats in R", ". Pond Research, 6, 1025"),
+            ("A guide to boats", " (Vol. 1). Moss"),
+            ("Boats and ponds", " (pp. 1\u201320). Moss"),
+            ("Global Boat Budget 2021", ". Pond Data, 14(4), 1917\u20132005"),
+            ("Boats of the lakes from 1960 to 2009", ". Ponds, 76, 704\u2013715"),
+            ("BoatPy. A library of small boats for everybody", ". Zenodo"),
+            ("Boatmaker", ". Moss Press"),
+            ("Boats and boat-like things", ", 2508.00077"),
+            ("On the use of arxiv as a pond", ". Frontiers in Ponds, 2:5"),
+        ):
+            entry = f"Roe, J., & Lee, B. (2020). {title}{more}."
+            self.assertEqual(title_in(entry), " ".join(re.findall(r"\w+", title)), entry)
+        self.assertEqual(title_in("Roe, J. Boats of the north (Moss, 1996)."), "Boats of the north")
+        self.assertEqual(title_in("A. Roe and B. Lee, [arXiv:2508.00077]."), "")
 
     def test_long_and_odd_texts_take_no_time(self):
         """Nor does a title in capitals with a comma in it, which could be cut into words in a million ways: SaysWhere

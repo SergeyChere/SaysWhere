@@ -15,14 +15,18 @@ SIGNS = frozenset(
     """
 team group collaboration consortium institute institutes institution department ministry office agency commission
 committee council organization organisation association society foundation centre center centres centers panel
-investigators trialists network initiative authority bureau administration board federation
+investigators trialists network initiative authority bureau administration board federation academy academies
+contributors developers
 """.split()
 )
 BETWEEN = frozenset("of for the on in to and at de la du des et und für der".split())
 # People with their initials, in all the ways of writing them; a capital is any letter that is no small one, Latin or
 # Cyrillic
 _BIG = r"[^\W\d_a-zß-öø-ÿа-џ]"
-_SMALL = r"(?:de|da|do|dos|das|di|del|della|der|den|van|von|vom|zu|zur|la|le|el|al|bin|ibn|ben|ter|ten|af|av)"
+_SMALL = (
+    r"(?:de|da|do|dos|das|dal|dalla|di|du|del|della|der|den|van|von|vom|zu|zur|la|las|le|los|el|al|bin|ibn|ben|ter|ten|op"
+    r"|het|in|['\u2019]t|af|av)"
+)
 _FAMILY = (
     rf"(?:{_SMALL}\s+)*"
     rf"(?:[dlDLO]['\u2019])?{_BIG}[\w'\u2019\u02bc-]+"
@@ -44,7 +48,7 @@ NAMED = [
 FULL = re.compile(rf"(?:{_DOTTED}\s*)?{_BIG}[\w'\u2019-]+(?:\s+{_DOTTED})?\s+{_FAMILY}|{_DOTTED}\s*{_FAMILY}")
 MIDDLE = re.compile(rf"\s*{_FAMILY}(?:[,;.:]|\s+(?:and|et|und|y|e)\s+{_BIG}|\s*&)")  # "Ann B." may be "Ann B. Smith, "
 STOPPED = re.compile(rf"\s*(?:[.:]|\(?{YEAR}\b|\((?:eds?|editors?|hrsg|dir|red)\b)", re.I)
-JUNIOR = re.compile(r",?\s+(?:Jr|Sr|II|III)\b\.?")
+JUNIOR = re.compile(r",?\s+(?:Jr|Sr|II|III)\b\.?|(?<=\b[JS]r)\.")
 NEXT = re.compile(
     r"(?:\.(?=\s+and\s))?\s*(?:[,;]\s*(?:(?:and|und|et|y|e|и)\s+(?!al\b)|&\s*)?|\s(?:and|und|et|y|e|и)\s+(?!al\b)|&\s*)"
 )
@@ -53,6 +57,7 @@ OTHERS = re.compile(
 )
 # and what stands behind it, if nothing but a comma parts the people from the title
 WHOLE_NAME = re.compile(r"([^,;:]{3,60}?)(?:,\s+(?:(?:and|&)\s+)?|\s+(?:and|&)\s+)")
+OPENS = re.compile(r"(?:The|An?|On|How|Why|What|Towards?)\s")  # a title, and no name
 JOURNAL_BEHIND = re.compile(r",\s+(?=J\.)")  # "Open Ponds, J. Boats 5, 1"
 
 
@@ -73,12 +78,16 @@ def is_names(piece: str, first: bool = True) -> bool:
 
 
 def _joins_names(word: str) -> bool:
-    return re.split(r"[-'\u2019]", word)[0] in PARTICLES | {"and", "und", "others"}
+    """Whether a word in small letters may stand in a name, or between two: a particle, or an initial."""
+    return re.split(r"[-'\u2019]", word)[0] in PARTICLES | {"and", "und", "others"} or len(word) == 1 and word != "a"
 
 
 def _is_institution(said: list[str], small: list[str]) -> bool:
-    """Whether the words are such as "Panel on Prevention of Falls in Older Persons, Society of Geriatrics"."""
-    return 1 < len(said) <= 20 and any(word.lower() in SIGNS for word in said) and {*small} <= BETWEEN
+    """Whether the words are such as "Panel on Prevention of Falls in Older Persons, Society of Geriatrics", or "The
+    boatpy development team"."""
+    if not 1 < len(said) <= 20 or not any(word.lower() in SIGNS for word in said):
+        return False
+    return {*small} <= BETWEEN or len(said) <= 5 and said[-1].lower() in SIGNS
 
 
 def people_end(entry: str, begin: int) -> int:
@@ -145,7 +154,7 @@ def whole_names_end(entry: str, begin: int) -> int:
     if at == begin:
         return begin
     behind = re.split(r",\s", entry[at:], maxsplit=1)[0]
-    says = behind[:1].isupper() and any(word.islower() and len(word) > 2 for word in WORD.findall(behind))
+    says = OPENS.match(behind) or behind[:1].isupper() and re.search(rf"\b(?!{_SMALL}\b)[a-z]{{3,}}\b", behind)
     if not says or PLACE.match(behind) or is_journal(entry, at) or not re.search(YEAR, entry[at + len(behind) :]):
         return begin
     return at

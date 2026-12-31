@@ -18,11 +18,11 @@ _SAID = (
     r"|&|npj|[1-4]D|[a-z][A-Z]\w+)"
 )
 JOURNAL = re.compile(
-    rf"{_SAID}(?:\s+{_SAID}){{0,11}},?\s*(?:\(?(?:[Vv]ol(?:ume|s)?|[Bb]d|[Tt]|Т)\b\.?\s*(?!{YEAR}\b|\d+\s+of\s+[A-Z])\d|(?!{YEAR}\b)[A-Z]?\d+[A-Z]?\s*(?:\(\s*\w|\s\d+\s?[-\u2013]\s?\d|(?<=\s)[A-Z]?\d{{2,6}}\W*$|[,:;]\s*(?:[a-z]{{1,8}}\b\.?\s*){{0,3}}[A-Za-z]?\d)|{YEAR}\s*[;,:(]?\s*(?:[Vv]ol\.?\s*)?\d+\s*(?:[(,:;.]|$)|{YEAR}\s*;\s*(?:\(\d+\)\s*:\s*)?[A-Z]{{0,3}}\d|\(\s*{YEAR}\s*\)\s*,?\s*(?:pp?\.\s*)?\d)"
+    rf"{_SAID}(?:\s+{_SAID}){{0,11}},?\s*(?!\([Vv]ol(?:ume|\.)?\s*\d+\))(?:\(?\b(?:[Vv]ol(?:ume|s)?|[Bb]d|[Tt]|Т)\b\.?\s*(?!{YEAR}\b|\d+\s+of\s+[A-Z])\d|(?!{YEAR}\b)[A-Z]?\d+[A-Z]?\s*(?:\(\s*\w|\s\d+\s?[-\u2013]\s?\d|(?<=\s)[A-Z]?\d{{2,6}}\W*$|[,:;]\s*(?:[a-z]{{1,8}}\b\.?\s*){{0,3}}[A-Za-z]?\d)|{YEAR}\s*[;,:(]?\s*(?:[Vv]ol\.?\s*)?\d+\s*(?:[(,:;.]|$)|{YEAR}\s*;\s*(?:\(\d+\)\s*:\s*)?[A-Z]{{0,3}}\d|\(\s*{YEAR}\s*\)\s*,?\s*(?:pp?\.\s*)?\d)"
 )
 NO_TITLE = re.compile(
     r"\s*(?:[Ii]n:|in\s+(?=(?:the\s+)?[A-Z\d])|Ph\.?\s?D|(?:Doctoral |Master'?s? )?(?:[Tt]hesis"
-    r"|[Dd]issertation)\b|[Aa]r[Xx]iv\b(?!:\s+[a-z]+\s+[a-z])|CoRR|bioRxiv|medRxiv|https?:|doi\b|URL\b"
+    r"|[Dd]issertation)\b|\[?[Aa]r[Xx]iv\b(?!:\s+[a-z]+\s+[a-z])|CoRR|bioRxiv|medRxiv|https?:|doi\b|URL\b"
     r"|Available\b|Accessed\b|Retrieved\b|Proc\.|J\.\s|IEEE Trans|ACM Trans)"
 )
 PLACE = re.compile(
@@ -30,6 +30,8 @@ PLACE = re.compile(
     + r"|\s*(?:In:?\s|(?:\w+ ){0,3}(?:Proceedings|Journal|Transactions|Annals|Bulletin|Letters|Archives|Quarterly"
     r"|Magazine|Review|Reviews|Conference|Acta)\b|IEEE\b|ACM\b|Advances in\b)"
 )
+ALONE = re.compile(r"(?<![\w.-])\d+(?!\w|\.\d|-[^\W\d])")  # a number, and not that of "SARS-CoV-2" or "Version 1.28"
+YEARS = re.compile(rf"\b{YEAR}\s?[-\u2013]\s?{YEAR}\b")  # "Boats of the North 1776-1990"
 PARTED = re.compile(r"\s\d+\s\d+\s?[-\u2013]\s?\d$")  # "J. Ponds 5 12-9": nothing but spaces between the numbers
 
 
@@ -54,9 +56,8 @@ def _is_sentence(piece: list[str]) -> bool:
 
 def is_place(piece: str) -> bool:
     """Whether a piece is a journal with its numbers: "Agron. 3, 44-50 (1999)", "Biology of ponds 9, e56038"."""
-    said = WORD.findall(piece)
     return (
-        sum(word.isdigit() for word in said) >= 2
-        and not any(word.islower() and len(word) > 3 for word in said)
+        len(ALONE.findall(YEARS.sub("", piece))) >= 2
+        and not any(word.islower() and len(word) > 3 for word in WORD.findall(piece))
         or bool(re.fullmatch(r"[^\d,.:;]{2,70},?\s\d{1,4},\s*[a-z]{0,6}\d+", piece))
     )
