@@ -1,11 +1,22 @@
+[SaysWhere](README.md) › Reporting a hole
+
 # Reporting a hole
 
-SaysWhere handles manuscripts that are under review. If you find a way by which a manuscript, its phrases, an answer or a key could
-reach anybody else, or by which a web site or another person of the computer could use the window, please do not open a public
-issue. Report it here on GitHub in private: the tab "Security" of this repository, then "Report a vulnerability". Please leave real
-manuscripts out of the report.
+> **For** whoever has found a way by which something could reach somebody whom it should not.
+>
+> **Answers** how to tell of it, which versions get corrections, and what is promised.
 
-Only the newest version gets corrections.
+## In short
+
+- Please do not open a public issue. Report it here on GitHub in private: the tab "Security" of this repository, then "Report a
+  vulnerability".
+- Leave real manuscripts out of the report.
+- Only the newest version gets corrections.
+
+## What counts
+
+SaysWhere handles manuscripts that are under review. A hole is any way by which a manuscript, its phrases, an answer or a key could
+reach anybody else, or by which a web site or another person of the computer could use the window.
 
 ## What SaysWhere promises
 
@@ -20,3 +31,8 @@ Only the newest version gets corrections.
 
 It does not protect from programs that run under the person's own name, nor from what comes through such a program (a tunnel that
 leads to port 8425, say), nor from an administrator of the computer.
+
+## Next
+
+- [What stays and what leaves](docs/privacy.md): who gets what, and how it is made sure.
+- [How it is built](docs/architecture.md): the parts, and what each of them talks to.

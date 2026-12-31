@@ -1,0 +1,83 @@
+@startuml decisions
+!include style.iuml
+' The whole way, from a file to the report: every question that SaysWhere asks itself, and where the reviewer decides.
+' The parts of it: manuscript.puml (reading), source.puml (which text is taken)
+start
+:the reviewer drops a manuscript into the window; <<ask>>
+partition "**1. What does the manuscript cite?**" {
+  if (can the file be read?) then (no)
+    :says why: a scan is a picture,
+    an old .doc is not opened; <<out>>
+    stop
+  else (yes)
+  endif
+  :the text is cut into phrases,
+  its lists of references into entries;
+  if (does a citation fit exactly one entry?) then (yes)
+    :phrase and entry are a **check**; <<good>>
+  else (several, or none)
+    :"not resolved": the reviewer says which; <<ask>>
+  endif
+}
+partition "**2. Is there such a work?** For each entry" {
+  if (does it stand in a list of references?) then (no: the text describes it)
+    :nothing goes out before the reviewer
+    has seen the words and says yes; <<ask>>
+  else (yes)
+  endif
+  if (does it give a number: DOI, PubMed, arXiv?) then (yes)
+    :who has given it out is asked what it leads to;
+  else (no)
+    :one service after another is asked for its words:
+    Crossref, arXiv, OpenAlex, Europe PMC, Open Library;
+  endif
+  if (is one of the works it?\ntitle, people, year, or journal, volume and page) then (yes)
+    if (what differs between the entry and the work?) then (nothing)
+      :nothing is said; <<good>>
+    else if () then (a name, a word, the year, the page)
+      :"a little otherwise"; <<ask>>
+    else (other people, another place, retracted)
+      :"something is wrong"; <<out>>
+    endif
+  else (no)
+    :a second look: the title alone, the people and the year,
+    all that the journal printed in that year;
+    if (does one come near?) then (yes)
+      :"perhaps this one is meant":
+      the reviewer takes it, or not; <<ask>>
+    else if () then (no, though its journal's other papers are known)
+      :"something is wrong":
+      nobody has this paper; <<out>>
+    else (no: a book, a report, another language)
+      :"look it up by hand"; <<ask>>
+    endif
+  endif
+}
+partition "**3. What does the work say?**" {
+  if (is a text of it open?\nfull text, open copy, PDF, web page, abstract) then (yes)
+    :the best one is read and cut into sentences;
+  else (no)
+    :the reviewer opens the paper, or gives its file; <<ask>>
+  endif
+  :the sentences that share the most and the rarest words with the phrase;
+  :**ten places**, the closest first; <<good>>
+}
+partition "**4. Does it bear the phrase out?** Only the reviewer says" {
+  while (another check?) is (yes)
+    if (what does the reviewer see?) then (it confirms)
+      :1; <<good>>
+    else if () then (it does not)
+      :2; <<ask>>
+    else if () then (not among these)
+      :M shows ten more, F finds words
+      in the whole text, and then 3; <<ask>>
+    else (not now)
+      :L, later; <<disk>>
+    endif
+    :the answer is kept with what it rested on; <<disk>>
+  endwhile (no)
+}
+:the **report**: the reviewer's own answers,
+and what is wrong with the references; <<good>>
+stop
+@enduml
