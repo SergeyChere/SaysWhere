@@ -138,8 +138,7 @@ TUNED = {"citeaudit": 64, "changed": 64, "mixed": 64, "misplaced": 64, "misspelt
 BEFORE = Path(__file__).with_name("before.tsv")
 
 
-# ---- the sets
-# ------------------------------------------------------------------------------------------------------------
+# the sets
 
 
 def fetched(name: str, folder: Path) -> bytes:
@@ -336,8 +335,7 @@ def tuned(name: str, text: str) -> bool:
     return int(mark(text)[:2], 16) < TUNED[name]
 
 
-# ---- what the services answer, kept
-# ----------------------------------------------------------------------------------------
+# what the services answer, kept
 
 
 class Kept:
@@ -384,8 +382,7 @@ class Kept:
         return kept
 
 
-# ---- what SaysWhere says
-# -----------------------------------------------------------------------------------------------------
+# what SaysWhere says
 
 
 def verdict(reader: Reader, entry: str) -> tuple[str, list[str]]:

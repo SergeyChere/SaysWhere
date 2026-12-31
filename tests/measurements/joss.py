@@ -119,8 +119,7 @@ def entries(sources: list[dict], works: dict[str, dict]) -> dict[int, set[str]]:
     return out
 
 
-# ---- what SaysWhere makes of it
-# ---------------------------------------------------------------------------------------
+# what SaysWhere makes of it
 
 
 def read(name: str, data: bytes, works: dict, cites: list) -> dict | None:
