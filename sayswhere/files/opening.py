@@ -4,22 +4,16 @@
 
 from __future__ import annotations
 
-from .pdf import pdf_reading
-from .plain import plain_reading
+from .formats import FORMATS
 from .reading import MAX_TEXT, DocumentError, Reading
-from .word import docx_reading
 
 
 def read(name: str, data: bytes) -> Reading:
-    """A file, read: a PDF, a DOCX, or text in UTF-8 or the encoding it seems to be in."""
-    if data[:5] == b"%PDF-" or b"%PDF-" in data[:1024]:
-        reading = pdf_reading(data)
-    elif data[:4] == b"PK\x03\x04":
-        reading = docx_reading(data)
-    elif b"\x00" in data[:4096] and not data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+    """`name`: what the person calls the file, for the words of an error."""
+    kind = next((one for one in FORMATS if one.knows(data)), None)
+    if kind is None:
         raise DocumentError(f"{name}: neither a PDF, a DOCX nor text")
-    else:
-        reading = plain_reading(data)
+    reading = kind.read(data)
     if not reading.text.strip():
         raise DocumentError(f"{name}: no text in it (a scan of pages is a picture, not text)")
     if len(reading.text) > MAX_TEXT:

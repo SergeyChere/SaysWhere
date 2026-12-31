@@ -54,7 +54,7 @@ class DocsTests(unittest.TestCase):
             self.assertIn(f"](diagrams/{name}.svg)", self.text)
 
     def test_the_diagram_of_the_packages(self):
-        """An arrow between two of them is an import, and each names all of its modules."""
+        """An arrow between two of them is an import, and each names what it holds."""
         diagram, arrows = self.diagrams["modules"], set()
         for name, files in packages().items():
             for file in files:
@@ -64,9 +64,10 @@ class DocsTests(unittest.TestCase):
         shown = {name: said for said, name in re.findall(r'^\s*component "(.*)" as (\w+) \$own$', diagram, re.M)}
         self.assertEqual(set(shown), set(packages()))
         for name, said in shown.items():
-            modules = {file.stem for file in packages()[name]} - {"__init__", name}
+            inside = (CODE / name).iterdir() if (CODE / name).is_dir() else ()
+            modules = {one.stem for one in inside if one.suffix == ".py" or one.is_dir()} - {"__init__", "__pycache__"}
             listed = said.split("----")[1] if "----" in said else ""
-            self.assertEqual(set(re.findall(r"\w+", listed.replace("\\n", " "))) - {"pdf"}, modules, name)
+            self.assertEqual(set(re.findall(r"\w+", listed.replace("\\n", " "))), modules, name)
 
     def test_what_is_named_is_there(self):
         """package.name is a class or a function of this package; ""name"" and the name of a kept file are words of the

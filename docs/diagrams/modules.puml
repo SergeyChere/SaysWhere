@@ -15,7 +15,7 @@ component "**catalogues**\nthe services that know papers\n----\nworks, service, 
 component "**manuscript**\nwhat is cited, and where\n----\nparser, source, names, patterns" as manuscript $own
 component "**references**\nwhat a reference says, and what is wrong with it\n----\nnumbers, people, beginnings, titles, authors,\nplaces, kinds, publishers, letters,\ncomparison, spelling, names, journals, doubts" as references $own
 component "**net**\npages, asked for politely\n----\nfetch, gate, policy" as net $own
-component "**files**\nPDF, Word, web and XML as text\n----\nreading, opening, plain, word, managers,\nweb, xml, powers, listing,\npdf: document, lines, margins, notes, links,\njoining, tables, entries, assembly" as files $own
+component "**files**\nPDF, Word, web and XML as text\n----\nopening, formats, reading,\npdf, word, web, xml, plain,\npowers, listing" as files $own
 package "Used by nearly all of them: no arrows" {
   component "**text**\nwords and sentences\n----\nwords, sentences, citing, languages,\nranking, marks" as text $own
   component "**home**\nthe folder <U+007E>/.sayswhere" as home $own
