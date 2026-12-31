@@ -19,7 +19,7 @@ from .entries import SITES, is_bare, is_paper, is_preprint, journal_in, never_li
 
 TALKING = "2022-12"  # since that month everybody can have references made up by a language model
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
-CARE = "So the services say that know papers. Of 100 right references 4 or so stand here all the same: look before you write it."  # tests/invented.py measures them
+CARE = "So the services say that know papers. Of 100 right references 3 or so stand here all the same: look before you write it."  # tests/invented.py measures them
 
 
 def signed(people: list[str], more: int = 0) -> str:
