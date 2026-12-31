@@ -152,26 +152,36 @@ def is_bare(entry: str) -> bool:
 def abroad(entry: str) -> bool:
     """Whether a work is in another language than English, as its title shows, or that of the book around it, or as the
     reference says: the services have few of them."""
-    title, behind = (entry[slice(*at)], entry[at[1] :]) if (at := title_at(entry)) else (entry, "")
-    # "Travaux de Roe sur la glace et les lacs"; the name of a journal says nothing of the paper
-    english, others = little_words(behind.replace(journal_in(entry)[0] or "\0", " "))
-    return bool(ABROAD.search(entry)) or _is_foreign(title) or len(others) > max(2, english)
-
-
-def _is_foreign(title: str) -> bool:
-    letters, (ours, theirs) = [c for c in title if c.isalpha()], little_words(title)
-    if 2 * sum(c > "Ͽ" for c in letters) > len(letters):  # neither Latin nor Greek
+    at = title_at(entry)
+    title = entry[slice(*at)] if at else entry
+    if ABROAD.search(entry) or _in_other_letters(title):
         return True
+    if not at:  # its little words are those of names, "van der"
+        return False
+    # "Travaux de Roe sur la glace et les lacs"; the name of a journal says nothing of the paper
+    english, others = little_words(entry[at[1] :].replace(journal_in(entry)[0] or "\0", " "))
+    return _has_foreign_words(title) or len(others) > max(2, english)
+
+
+def _in_other_letters(title: str) -> bool:
+    """Whether most letters are neither Latin nor Greek."""
+    letters = [c for c in title if c.isalpha()]
+    return 2 * sum(c > "Ͽ" for c in letters) > len(letters)
+
+
+def _has_foreign_words(title: str) -> bool:
+    ours, theirs = little_words(title)
     if len(theirs) > ours and sum(len(word) > 1 for word in theirs) > 1:
         return True
-    accented = any("À" <= c < "\u0250" for c in letters)
+    accented = any("À" <= c < "\u0250" and c.isalpha() for c in title)
     return accented and len(theirs) >= max(1, ours)
 
 
 def little_words(text: str) -> tuple[int, list[str]]:
     """How many of the little words that join the others are English, and those of the other language that has the most
     of them."""
-    said = [word.lower() for word in re.findall(r"[^\W\d_]+", text)]
+    # of the letters that stand alone and are large only "A" may be a word, the others are initials
+    said = [word.lower() for word in re.findall(r"[^\W\d_]+", text) if len(word) > 1 or word.islower() or word == "A"]
     foreign = [[word for word in said if word in little - ENGLISH] for name, little in LITTLE.items() if name != "en"]
     return sum(word in ENGLISH for word in said), max(foreign, key=len)
 
