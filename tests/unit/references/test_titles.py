@@ -345,6 +345,34 @@ class TitleTests(unittest.TestCase):
         entry = "Roe, J. (2004). Cosmic Boats in the Ponds and Underground (Vol. 303). https://ponds.example"
         self.assertEqual(title_in(entry), "Cosmic Boats in the Ponds and Underground")
 
+    def test_the_last_of_the_people(self):
+        """What stands before the title: a particle, a team, an initial in small letters, a junior; and people whom one
+        could read in the wrong pairs."""
+        for names in (
+            "Roe, J., Berg, D. du, & Holm, S. R. (2012).",
+            "Roe, J., in \u2019t Berg, P. J., & Holm, S. R. (2012).",
+            "Roe, J., & Ponds Team. (2015).",
+            "Roe, J., Lee, B., & Sang Holm. (2005).",
+            "Roe Jr., I., & Roe, I. (2020).",
+            "Roe, J. N. k., Berg, F. S., & Holm, D. (2022).",
+            "Bo Roe, C. Lee, R. Xu, S. P. Quist, and L. Holm.",
+            "G. Roe, X. Lee, Y Xu, and H. Holm.",
+        ):
+            self.assertEqual(title_in(f"{names} Boats of paper. In Ponds, 2020."), "Boats of paper", names)
+        for entry, title in (
+            ("T. J. Roe Jr., M. Holm, Boats of paper. J. Ponds 54, 4-45 (2003).", "Boats of paper"),
+            ("Ann Roe, Bo Lee, and Cy Fox. Deep Ponds. Moss Press, 2016. https://ponds.example", "Deep Ponds"),
+            (
+                "Ann Roe, Bo J. Lee, and Cy Fox, Boat sheaves, Compos. Ponds 152 (2016), no. 9, 1\u20138.",
+                "Boat sheaves",
+            ),
+            (
+                "Ann B. Roe and Bo Lee, The Power of BOAT in Ponds, Moss 2612.00375 (2026).",
+                "The Power of BOAT in Ponds",
+            ),
+        ):
+            self.assertEqual(title_in(entry), title, entry)
+
     def test_long_and_odd_texts_take_no_time(self):
         """Nor does a title in capitals with a comma in it, which could be cut into words in a million ways: SaysWhere
         stood still for good."""

@@ -5,10 +5,11 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from typing import NamedTuple
 
 from ...text import MONTH
-from .beginnings import goes_on_with_names, is_names, people_end, whole_names_end
+from .beginnings import FULL, goes_on_with_names, is_names, people_end, whole_names_end
 from .patterns import STOP, WORD, YEAR
 from .people import UNDATED
 from .publishers import ABBREVIATED, HOUSE, PRESS
@@ -36,6 +37,11 @@ DATED = re.compile(
     rf"|((?:[^():]|\([Ee]ds?\.?\)){{3,}}?)\({_IN_BRACKETS}\)\s*[.,:]?\s*"
 )
 LEFT_OUT = re.compile(r"\.\s?\.\s?\.|\u2026")  # "Roe, A., ... Lee, B.", for the people who are not named
+LAST_ONE = re.compile(rf"{LEFT_OUT.pattern}|&\s|and\s")  # what stands before the last of the people
+# the last of the people: what looks like one more behind it is a title, "Ann Roe and Bo Lee. Deep Ponds"
+CLOSED = re.compile(
+    r"(?:\band|&)\s+[^\W\d_a-z][\w'\u2019-]+\s+(?:[^\W\d_]\.\s+)*[^\W\d_a-z][\w'\u2019-]+$|\bet\.?\s+al$"
+)
 # what stands between the people and the title: a stop, a year
 BEHIND = re.compile(
     r"(?:\s*,?\s*\(?\b(?:eds?|editors?|hrsg|dir|red|ред)\b\.?\)?)?"
@@ -135,23 +141,25 @@ class _Unquoted:
         self.begin = signed.end() if signed else self.begin
 
     def title(self) -> tuple[int, int] | None:
-        start, by_commas = self._start()
-        end = self._end(start)
-        # behind people with whole names nothing but commas may stand, and one may end the title as well
-        if by_commas and (piece := NEW_PIECE.search(self.entry, start, end)):
-            end = piece.start()
-        said = _without_publisher(self._up_to_journal(start, end))
-        return None if self._is_none(said, start) else (start, start + len(said))
+        for start, by_commas in self._starts():
+            end = self._end(start)
+            # behind people with whole names nothing but commas may stand, and one may end the title as well
+            if by_commas and (piece := NEW_PIECE.search(self.entry, start, end)):
+                end = piece.start()
+            said = _without_publisher(self._up_to_journal(start, end))
+            # more people: "Bo Lee, C. Roe, D. Fox, and E. Holm" was read in the wrong pairs
+            if said and (":" in said or not is_names(said, first=False)):
+                return None if self._is_none(said, start) else (start, start + len(said))
+        return None
 
-    def _start(self) -> tuple[int, bool]:
-        """Where the title begins, and whether nothing but a comma parts it from the people."""
+    def _starts(self) -> Iterator[tuple[int, bool]]:
+        """Where the title may begin, the likeliest first, and whether nothing but a comma parts it from the people."""
         if self.is_signed:
-            return self.begin, True
-        for way in (self._behind_initials, self._behind_colon, self._behind_year, self._behind_pieces):
-            if found := way():
-                return found
+            yield self.begin, True
+        ways = (self._behind_initials, self._behind_colon, self._behind_year, self._behind_whole_names)
+        yield from filter(None, (way() for way in (*ways, self._behind_pieces)))
         after = whole_names_end(self.entry, self.begin)
-        return after, after > self.begin
+        yield after, after > self.begin
 
     def _behind_initials(self) -> tuple[int, bool] | None:
         """ "Roe, J., Lee, B. The title", where each of the people has his initials."""
@@ -162,9 +170,8 @@ class _Unquoted:
         mark = behind.group().strip()
         if self.entry[people - 1] != "." and not mark and not self.entry[:people].endswith("others"):
             return None
-        if mark in ("", ",") and goes_on_with_names(self.entry, behind.end()):
-            return None
-        if mark == "," and self._go_on_to_the_year(behind.end()):
+        at = behind.end()
+        if mark in ("", ",") and (goes_on_with_names(self.entry, at) or self._go_on_to_the_year(at)):
             return None
         after = whole_names_end(self.entry, behind.end()) if mark == "," else 0  # "J. Roe, Bo Lee, A title"
         return max(after, behind.end()), after > behind.end()
@@ -174,16 +181,27 @@ class _Unquoted:
         return (colon.end(), False) if colon and is_names(colon[0].rstrip(": ")) else None
 
     def _go_on_to_the_year(self, at: int) -> bool:
-        """Whether more people stand here: ", ... Roe, A. (2020)", or behind one who gives no more than a nickname."""
+        """Whether more people stand here: ", ... Roe, A. (2020)", ", & Ponds Team. (2020)", or others behind one who
+        gives no more than a nickname."""
         dated = DATED.match(self.entry, at)
-        return bool(dated) and (bool(LEFT_OUT.match(self.entry, at)) or is_names(dated[1] or dated[2], first=False))
+        return bool(dated) and (bool(LAST_ONE.match(self.entry, at)) or is_names(dated[1] or dated[2], first=False))
 
     def _behind_year(self) -> tuple[int, bool] | None:
         dated = DATED.match(self.entry, self.begin)
         if not dated:
             return None
         named = LEFT_OUT.split(dated[1] or dated[2])[0]
-        return (dated.end(), False) if is_names(named) and not SENTENCE.search(named) else None
+        said = SENTENCE.search(named) or any(CLOSED.search(named, 0, m.start()) for m in STOP.finditer(named))
+        return (dated.end(), False) if is_names(named) and not said else None
+
+    def _behind_whole_names(self) -> tuple[int, bool] | None:
+        """ "Ann Roe and Bo Lee, The title, J. Ponds 5 (2010)", where no stop comes before the next comma, and nobody
+        else behind it."""
+        after = whole_names_end(self.entry, self.begin)
+        piece, following = [*self.entry[after:].split(", ", 2), ""][:2]
+        if after == self.begin or STOP.search(piece) or INITIAL.search(piece) or FULL.fullmatch(following):
+            return None
+        return after, True
 
     def _behind_pieces(self) -> tuple[int, bool] | None:
         """Behind the last of the pieces between stops that hold nothing but names."""
@@ -194,8 +212,11 @@ class _Unquoted:
         for after, before, stopped in sorted(stops):
             if not is_names(self.entry[start : before + 1], start == self.begin):
                 break
+            closed = CLOSED.search(self.entry, start, before)
             if stopped or not goes_on_with_names(self.entry, after):  # "Ann F. Lee Roe and Bo Fox. A title"
                 start = after
+            if stopped and closed:
+                break
         return (start, False) if start > self.begin else None
 
     def _end(self, start: int) -> int:
