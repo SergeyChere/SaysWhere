@@ -22,10 +22,11 @@ class Shelf:
     def __init__(self, folder: Path, owner: Home):
         self.folder, self.name, self.owner = folder, folder.name, owner
         self.given: dict[str, dict] = {}
+        self.before: dict[str, dict] = {}  # what was read while there was an e-mail, as far as it was looked for
 
     @property
     def reader(self) -> Reader | None:
-        """None before the person has given an e-mail."""
+        """None without an e-mail."""
         return self.owner.reader
 
     def _name(self, key: str) -> str:
@@ -39,17 +40,27 @@ class Shelf:
 
     def item(self, key: str) -> dict:
         """What is known of a source: the work, and its text, from the file that the person gave if there is one."""
-        found = self.reader.known(self._name(key)) if self.reader else {"state": "none"}
+        found = self.reader.known(self._name(key)) if self.reader else self._read_before(key)
         if key not in self.given:
             return found
         about = {name: one for name, one in found.items() if name not in ("sentences", "note", "without")}
         return {**about, "state": "done", **self.given[key]}
 
+    def _kept(self, key: str) -> dict | None:
+        """What an earlier day has left of a source, unless its sentences were cut otherwise then."""
+        kept = home.load(self._kept_file(key), {})
+        return kept if kept.get("cut") == CUT else None
+
+    def _read_before(self, key: str) -> dict:
+        if key not in self.before:
+            self.before[key] = self._kept(key) or {"state": "none"}
+        return self.before[key]
+
     def want(self, key: str, source: dict | None, place: int) -> None:
         """A source is to be read, unless it was before; None: it is a file, and was read. `place`: its turn."""
         name = self._name(key)
-        kept = home.load(self._kept_file(key), None) if self.reader.known(name)["state"] == "none" else None
-        if kept and kept.get("cut") == CUT:
+        kept = self._kept(key) if self.reader.known(name)["state"] == "none" else None
+        if kept:
             self.reader.take(name, kept)
         elif source:
             self.reader.want(name, source, place)

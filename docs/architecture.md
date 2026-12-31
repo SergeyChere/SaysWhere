@@ -104,7 +104,7 @@ they decide (`references.Title` and its neighbours in `sayswhere/references/comp
     ├── lib                    pypdfium2, for a start from the source code
     └── corpus                 what python -m sayswhere corpus has downloaded
 
-To remove a manuscript is to remove its folder. Its answers stay, in `answers.jsonl`.
+To remove a manuscript is to delete its folder, and its answers out of `answers.jsonl`.
 
 Phrases and sources go by the fingerprints of their words, not by their numbers. When a newer SaysWhere reads a file a little
 otherwise, `sayswhere/review/moving.py` looks for the closest text, so that an answer finds its check again. The report names those that

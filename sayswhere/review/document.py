@@ -107,7 +107,9 @@ class Document:
     # reading
 
     def ask(self) -> None:
-        """All the sources, wanted in the order in which the manuscript cites them, then the rest of its list."""
+        """All the sources, wanted in the order in which the manuscript cites them, then the rest of its list; none
+        without an e-mail."""
+        self.shelf.before.clear()
         if not self.shelf.reader:
             return
         cited = (key for _, one in self.checks.all() for key in ([one["source"]] if one["source"] else one["choose"]))

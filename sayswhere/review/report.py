@@ -34,7 +34,7 @@ def report(document: Document) -> str:
     rows, name = _rows(document), escape(document.meta["name"])
     parts = (
         [
-            f"{HEAD}<title>Citations of {name}</title><style>{STYLE}</style>",
+            f"{HEAD}<title>SaysWhere: report</title><style>{STYLE}</style>",  # it stays in the browser's history
             f"<h1>Citations of {name}</h1>",
         ],
         _summary(document, rows),
@@ -98,6 +98,8 @@ def _summary(document: Document, rows: list[dict]) -> list[str]:
     ]
     if not document.paper.parsed["list"]:
         out.append("<p><b>No list of references was found in this manuscript.</b></p>")
+    if not document.shelf.reader:
+        out.append("<p>SaysWhere worked without an e-mail, so whether the cited works exist was not looked up.</p>")
     return out
 
 

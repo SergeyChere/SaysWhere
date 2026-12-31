@@ -170,17 +170,19 @@ function locked() {  // the system does not say that this browser is the person'
 const start = tried(async () => {
   clearTimeout(timer);
   paper = now = at = view = null;
-  document.title = "SaysWhere"; location.hash = "";
+  location.hash = "";
   const state = await ask("state");
   $("top").replaceChildren(h("b", {}, LOGO), h("span", {class: "name"}, "Where's the quote?"), h("div", {class: "rest"}, h("button", {onclick: quit, title: "Stop SaysWhere; your work is kept"}, "Quit")));
   $("main").className = "start";
-  const email = h("input", {type: "email", required: true, value: state.email, autocomplete: "email", id: "email"});
+  const first = !state.email && !state.documents.length;
+  const email = h("input", {type: "email", value: state.email, placeholder: "empty: nobody is asked for anything", autocomplete: "email", id: "email"});
   const key = h("input", {type: "text", value: state.key, placeholder: "you can leave it out", autocomplete: "off", spellcheck: "false", id: "key", onfocus: () => key.select()});  // of one that is kept, dots and its last letters
-  const settings = h("details", {class: "box", open: !state.email},
-    h("summary", {}, state.email ? `Requests are signed ${state.email}; OpenAlex key: ${state.key ? "saved" : "none"}` : "Before the first manuscript"),
+  const settings = h("details", {class: "box", open: first},
+    h("summary", {}, first ? "Before the first manuscript" : state.email ? `Requests are signed ${state.email}; OpenAlex key: ${state.key ? "saved" : "none"}` : "Without an e-mail: nobody is asked for anything"),
     h("p", {}, "SaysWhere looks up the cited works at Crossref, doi.org, Europe PMC, PubMed Central, arXiv, DataCite, Open Library and OpenAlex and reads open papers " +
       "at their sites. These services ask that every request carry an e-mail; the sites do not get it. What goes out is the entries of the list of references; " +
       "of the rest of the manuscript nothing does, unless you have seen the words and say so."),
+    h("p", {}, "Or leave the e-mail empty: then nothing goes out at all, and you give the cited papers as files."),
     h("form", {onsubmit: (e) => { e.preventDefault(); save(); }}, h("label", {}, "Your e-mail", email),
       h("label", {}, "OpenAlex key, free at ", h("a", {href: "https://openalex.org/settings/api", target: "_blank", rel: "noopener noreferrer"}, "openalex.org/settings/api"),
         ". Without it, open copies outside PubMed Central and arXiv are hardly ever found; with it, SaysWhere finds them and reads them, pages and PDFs, and gets the texts that OpenAlex has read out of open PDFs, a hundred a day.", key),
@@ -190,12 +192,12 @@ const start = tried(async () => {
   const drop = h("div", {class: "drop"}, h("p", {}, "Drop a manuscript here: a PDF, a Word file (.docx) or text"), h("button", {class: "main", onclick: () => pick.click()}, "Choose a file"), pick);
   droppable(drop, (file) => add(file));
   const papers = state.documents.map((one) => h("div", {}, h("button", {class: "link", onclick: () => open(one.id)}, one.name),
-    h("span", {class: "note"}, `${one.answers} answered`), h("button", {title: "Remove the manuscript and what was read for it; the answers stay in answers.jsonl", onclick: tried(async () => {
-      if (!confirm(`Remove “${one.name}” from sayswhere? Your answers stay in answers.jsonl.`)) return;
+    h("span", {class: "note"}, `${one.answers} answered`), h("button", {title: "Delete the manuscript, what was read for it, and your answers in it", onclick: tried(async () => {
+      if (!confirm(`Remove “${one.name}”? It is deleted here for good, with your answers in it and the files that you gave. The report, printed or copied, is yours to keep.`)) return;
       await ask(`documents/${one.id}/remove`, {sure: true}); await start();
     })}, "Remove")));
   const shelf = h("div", {class: "box"}, drop, papers.length && h("div", {class: "papers"}, h("h3", {}, "Manuscripts on this computer"), papers));
-  $("main").replaceChildren(...(state.email ? [shelf, settings] : [settings, shelf]), h("p", {class: "note about"}, `SaysWhere ${state.version}, free software under AGPL-3.0: `,
+  $("main").replaceChildren(...(first ? [settings, shelf] : [shelf, settings]), h("p", {class: "note about"}, `SaysWhere ${state.version}, free software under AGPL-3.0: `,
     h("a", {href: "https://github.com/SergeyChere/sayswhere", ...away}, "github.com/SergeyChere/sayswhere"), `. Your manuscripts and answers are in ${state.folder}.`));
 });
 const add = tried(async (file) => {
@@ -214,7 +216,7 @@ function droppable(e, take) {
 const open = tried(async (id) => {
   say("Opening\u2026", 600);
   paper = await ask(`documents/${id}`); now = await ask(mine("/state"));
-  say(""); document.title = `${paper.name} - SaysWhere`; location.hash = id;
+  say(""); location.hash = id;  // the title of the page stays: browsers keep titles in their history, and some send them to their makers
   at = view = null; side = "check"; walk = now.measure && now.measure.next ? "measure" : "new"; worked = 0; moved = performance.now();
   $("main").className = "";
   $("main").replaceChildren(h("div", {id: "paper", tabindex: "0"}), h("aside", {id: "panel"}));
@@ -485,7 +487,7 @@ function head() {
 }
 function texts() {  // what was looked for and what was found are two things
   const kinds = ["full text", "abstract", "web page", "no text"].filter((kind) => now.texts[kind]).map((kind) => `${kind} ${now.texts[kind]}`);
-  return `sources: ${kinds.join(", ")}${now.read < now.of ? `${kinds.length ? ", " : ""}being read ${now.of - now.read}` : ""}`;
+  return `sources: ${kinds.join(", ")}${now.read < now.of ? `${kinds.length ? ", " : ""}${now.asks ? "being read" : "not looked up"} ${now.of - now.read}` : ""}`;
 }
 function unresolved() {
   const n = at ? checks.findIndex((one) => same(one, at)) : -1;
@@ -532,7 +534,7 @@ function check() {
   if (view.doubt) out.push(h("p", {class: "bad"}, view.doubt));
   if (view.page) out.push(h("p", {class: "note"}, `The author names page ${view.page}. ${view.on ? "The places on it come first." : ""}`));
   if (view.state === "waiting" || view.state === "reading") out.push(h("p", {class: "note"}, view.title && `\u201c${view.title}\u201d. `, "The source is being read, before all the others\u2026"));
-  else if (view.state === "none") out.push(h("p", {class: "note"}, "Nothing is looked up before you give an e-mail: click SaysWhere at the top left."));
+  else if (view.state === "none") out.push(h("p", {class: "note"}, "Without an e-mail nobody is asked for this source. Give it as a file; or click SaysWhere at the top left and give an e-mail."));
   else if (view.outcome === "unasked") out.push(h("p", {}, "The text itself describes this source and no list has it, so nothing of it was sent out. To look it up, these words would go to Crossref, and where it has no such work to arXiv or DataCite, OpenAlex, Europe PMC and Open Library, signed with your e-mail:"),
     h("p", {class: "query"}, view.query), h("p", {}, h("button", {onclick: again}, "Look it up"), waiting().length > 1 && [" ", all(`all ${waiting().length} such sources`)]));
   else if (view.outcome !== "read") out.push(h("p", {}, why(view.outcome, view),
@@ -672,7 +674,7 @@ function sources() {  // the whole list, checked in the background
   const hand = rows.filter(([key]) => about(key).unfound);  // no reproach: most of them are books and the like
   const small = rows.filter((one) => about(one[0]).slips.length && !bad.includes(one));
   const open = rows.filter(([key]) => (now.sources[key] || {}).unreached).length;
-  const state = (one) => one.state !== "done" ? "being looked up" : one.outcome === "read" ? PARTS[one.part] || "your file" : one.outcome === "not-found" ? "" :
+  const state = (one) => one.state !== "done" ? now.asks ? "being looked up" : "not looked up" : one.outcome === "read" ? PARTS[one.part] || "your file" : one.outcome === "not-found" ? "" :
     one.outcome === "address" ? "a web address, not opened yet" : one.outcome === "unasked" ? "described in the text, not looked up" :
     one.outcome === "not-asked" ? "not looked up, for it does not look like a reference: check it by hand" : "its text could not be opened";
   const row = ([key, one]) => { const its = about(key);
@@ -680,7 +682,8 @@ function sources() {  // the whole list, checked in the background
     const tied = cited ? !cited.source && "a citation that is not resolved may mean it" : named ? `no citation was tied to it, though its name stands in the text${named.page >= 0 ? `, page ${named.page + 1}` : ""}` : "not cited in the text";
     return h("button", {onclick: () => cited ? go(cited) : named ? meet(named.phrase) : say("Neither a citation of it nor its author's name was found in the text")}, one.label && `[${one.label}] `, one.text,
       h("div", {class: "note"}, [its.called && `\u201c${its.called}\u201d`, state(its), ...new Set([!its.wrong.includes(its.near) && its.near, its.clue, ...its.slips]), its.unreached && `not fully checked: ${its.unreached}`, tied].filter(Boolean).join("; ")), its.wrong.map((what) => h("div", {class: "bad"}, "\u26a0 ", what))); };
-  return [h("h3", {}, bad.length ? `Something is wrong with these: ${bad.length} of ${rows.length}` : `${rows.length} sources${now.read < now.of ? ", still being checked" : open ? "" : ", nothing wrong found"}`),
+  return [h("h3", {}, bad.length ? `Something is wrong with these: ${bad.length} of ${rows.length}` : `${rows.length} sources${!now.asks ? "" : now.read < now.of ? ", still being checked" : open ? "" : ", nothing wrong found"}`),
+    now.asks ? "" : h("p", {class: "note"}, "There is no e-mail, so nobody is asked whether these works exist. To have them looked up, click SaysWhere at the top left and give one."),
     open ? h("p", {class: "bad"}, `${open} could not be fully checked, for a service did not answer. SaysWhere asks again by itself.`) : "",
     waiting().length ? h("p", {}, "Not looked up, for no list has them: ", all(`${waiting().length} described in the text`), ".") : "",
     bad.length ? h("p", {class: "note"}, paper.care) : "", h("div", {class: "list"}, bad.map(row)),

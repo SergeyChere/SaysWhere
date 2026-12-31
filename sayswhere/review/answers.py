@@ -10,6 +10,8 @@ import threading
 from datetime import datetime
 from pathlib import Path
 
+from .. import home
+
 CONFIRMS, DENIES, NOWHERE = ANSWERS = ("confirms", "does not confirm", "place not found")
 PACE = 600  # seconds of work that the counter looks back
 
@@ -23,24 +25,31 @@ def now() -> str:
 
 
 class Answers:
-    """Every answer, a line of JSON each, kept when a manuscript is removed. An answer that was undone is followed by a
-    line that says so."""
+    """Every answer, a line of JSON each. An answer that was undone is followed by a line that says so."""
 
     def __init__(self, path: Path):
-        self.path, self.lock, self.lines = path, threading.RLock(), []
-        if path.is_file():
-            for line in path.read_text(encoding="utf-8").splitlines():
-                try:
-                    self.lines.append(json.loads(line))
-                except ValueError:  # a line cut off when the computer was switched off
-                    self.lines.append({})
+        self.path, self.lock = path, threading.RLock()
+        kept = path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
+        self.lines = [_read(line) for line in kept.split("\n") if line]
+        if kept and kept[-1] != "\n":  # the next answer begins a line of its own
+            self._append("\n")
 
     def add(self, line: dict) -> dict:
         with self.lock:
             self.lines.append(line)
-            with open(self.path, "a", encoding="utf-8") as out:
-                out.write(json.dumps(line, ensure_ascii=False) + "\n")
+            self._append(_written(line))
             return line
+
+    def _append(self, text: str) -> None:
+        with open(self.path, "a", encoding="utf-8") as out:
+            out.write(text)
+
+    def forget(self, document: str) -> None:
+        """Nothing stays of the answers in a manuscript: they hold its name and its phrases. A line that was cut off may
+        be one of them."""
+        with self.lock:
+            self.lines = [line for line in self.lines if line and line.get("document") != document]
+            home.write(self.path, "".join(map(_written, self.lines)))
 
     def _standing(self) -> list[dict]:
         undone = {line.get("undoes") for line in self.lines}
@@ -91,3 +100,15 @@ class Answers:
                 count += line.get("id") in stand  # a check answered twice is one check
                 seconds += line.get("worked") or 0.0
             return {"answers": count, "seconds": round(min(seconds, PACE))}
+
+
+def _written(line: dict) -> str:
+    return json.dumps(line, ensure_ascii=False) + "\n"
+
+
+def _read(line: str) -> dict:
+    """Nothing if it was cut off, when the computer was switched off, say."""
+    try:
+        return json.loads(line)
+    except ValueError:
+        return {}
