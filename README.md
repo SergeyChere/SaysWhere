@@ -57,10 +57,9 @@ sources: `1` this place confirms it, `2` the source does not, `3` the place is n
 the phrase, the place and the source, or only the words that you have selected. A row of a table is one phrase, shown with the head
 of its table; numbers that stand there without a word are no check.
 
-`T` shows a translation under the phrase and under every place, into the language that you choose. Chrome 138 and Edge 148, or newer
+"translate" beside a phrase or a place shows it in the language that you choose; `T` does both. Chrome 138 and Edge 148, or newer
 ones, translate by themselves, on your computer; the first time they fetch a dictionary for the two languages, and nothing of the
-text goes out. For other browsers, and to compare, "Google Translate" opens the words there: these go to Google, and SaysWhere asks
-first where they are the manuscript's. A translation is for reading; answer by the words themselves, for a "not" is easily lost.
+text goes out. A translation is for reading; answer by the words themselves, for a "not" is easily lost.
 
 In English papers of medicine and biology the right sentence is among the ten places 77 times of 100 (63 times where the manuscript
 has its source wrong), and among twenty 85 times. So before you press `3`, `M` shows ten more and `F` finds words of your own in the
@@ -144,8 +143,8 @@ numbers of works (DOI, PubMed, arXiv, OpenAlex). They go to the services named a
 knows the work. Of the rest of the manuscript nothing goes out unasked. A source that the text or a footnote describes in words, an
 interview, say, or the title of another paper, is shown to you first in exactly the words that would go there, and goes only if you
 say so. The manuscript, its phrases, your answers and the files that you give stay in `~/.sayswhere`. A translation is made by your
-browser on this computer; only if you press "Google Translate" do the words beside it go to Google. A browser that is set to
-translate every English page is told to leave this window alone, for it would send the page to its maker.
+browser on this computer. A browser that is set to translate every English page is told to leave this window alone, for it would
+send the page to its maker.
 
 The window is served to this computer alone, and it opens with a key made anew at every start, so that nobody else with an
 account on the computer can look into it. Your own browsers get the key by themselves. If the window says that it is locked, the

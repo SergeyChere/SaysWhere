@@ -185,22 +185,30 @@ def main(pictures: str) -> None:
         until("document.querySelector('#say').textContent === 'The place is copied'")
         assert "in older adults by a sixth" in page.evaluate("navigator.clipboard.readText()")
         seen("copied")
-        assert page.locator(".turned").count() == 0
-        page.keyboard.press("t")  # Chrome translates by itself, on this computer; here a stand-in does, for its dictionaries come from the network
+        turned, buttons = page.locator(".turned"), page.locator("#panel button", has_text="translat")
+        assert (turned.count(), buttons.count(), page.locator("#panel button", has_text="copy").count()) == (0, 11, 11)  # beside every "copy"
+        buttons.nth(2).click()  # Chrome translates by itself, on this computer; here a stand-in does, for its dictionaries come from the network
         page.select_option(".tools select", "ru")
-        until("document.querySelectorAll('.turned').length === 11 && !document.querySelector('#panel').innerText.includes('\u2026\\n')")
-        assert page.locator(".turned").first.inner_text() == f"[en-ru] {claim()}", page.locator(".turned").first.inner_text()
+        until("document.querySelectorAll('.turned').length === 1 && document.querySelector('.turned').innerText !== '\u2026'")
+        assert page.locator('li[data-place="1"] .turned').inner_text() == "[en-ru] The risk of frost in town number 0 is low.", turned.inner_text()
+        buttons.nth(2).click()
+        until("!document.querySelector('.turned') && !document.querySelector('.tools select')")
+        page.keyboard.press("ArrowUp")
+        page.keyboard.press("t")  # the phrase and the place that is picked
+        until("document.querySelectorAll('.turned').length === 2 && ![...document.querySelectorAll('.turned')].some((one) => one.innerText === '\u2026')")
+        assert turned.first.inner_text() == f"[en-ru] {claim()}", turned.first.inner_text()
         assert page.locator("li.on .turned").inner_text().startswith("[en-ru] In the copy, aspirin lowered")
-        assert page.evaluate("made") == ["en-ru"]  # one translator for all of them
         seen("translated")
-        there = page.locator(".tools a").get_attribute("href")
-        assert there.startswith("https://translate.google.com/?op=translate&sl=en&tl=ru&text=It%20lowers"), there
-        assert page.locator("li.on small a").inner_text() == "Google Translate"
+        page.keyboard.press("c")  # the sentences around it as well
+        until("document.querySelectorAll('li.on .turned').length === 3")
+        page.keyboard.press("c")
+        assert page.evaluate("made") == ["en-ru"]  # one translator for all of them
         page.select_option(".tools select", "nl")
-        until("document.querySelector('.turned, .tools + .note').innerText === 'This browser does not translate from English into Nederlands.'")
+        until("document.querySelector('.tools + .note').innerText === 'This browser does not translate from English into Nederlands.'")
         page.select_option(".tools select", "ru")
         page.keyboard.press("t")
-        until("!document.querySelector('.turned') && !document.querySelector('.tools a')")
+        until("!document.querySelector('.turned') && !document.querySelector('.tools select')")
+        assert "google" not in page.locator("#panel").inner_html().lower()
         assert opened(lambda: page.locator("li.on a").click()) > 1000  # far down the page, at the words
         page.keyboard.press("m")
         until("view.places.length === 20")
