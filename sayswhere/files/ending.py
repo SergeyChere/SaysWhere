@@ -82,7 +82,7 @@ def is_parted(said: str, line: str) -> bool:
     first, *more = line.split()
     if TORN.search(said) and PIECE.match(first.rstrip(".,;)")) and ("/" in first or not more):
         return True
-    if OPEN.search(said) or said.split()[-1] in JOINING or closes(said, line):
+    if OPEN.search(said) or said.split()[-1] in JOINING and not AT_ITS_END.search(said) or closes(said, line):
         return True
     if ACCESS.match(line) or PRINTED.match(line):
         return True
