@@ -1,0 +1,49 @@
+@startuml privacy
+!include style.iuml
+' What stays on the computer and what leaves it. In words: docs/privacy.md. tests/rules/test_outgoing.py compares the names
+' of the services with the code
+skinparam nodesep 40
+skinparam ranksep 50
+
+rectangle "The reviewer's computer" {
+  rectangle never $good [
+**Never leaves it**
+the manuscript and its pages
+its phrases
+the answers and the report
+the files that the reviewer gives
+the translation: the browser makes it here
+]
+  rectangle alone $own [
+**Goes out by itself**
+the entries of the list of references
+the numbers of works: DOI, PubMed, arXiv
+the reviewer's e-mail, as a signature
+]
+  rectangle asked $ask [
+**Goes out only after a yes**
+words of the text that describe a source
+a web address that the manuscript gives
+]
+}
+rectangle services $out [
+**The services that know papers**
+Crossref, doi.org, Europe PMC,
+PubMed Central, arXiv, DataCite,
+Open Library, OpenAlex
+]
+rectangle sites $out [
+**The sites of open papers**
+get the address of a page
+and nothing else
+]
+rectangle place $out [
+**That service or that site alone**
+gets the words that were shown
+]
+never -[hidden]> alone
+alone -[hidden]> asked
+alone --> services : an entry, a number, the e-mail
+alone --> sites : no e-mail
+asked ..> place
+@enduml

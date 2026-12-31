@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""Any file, read."""
+
+from __future__ import annotations
+
+from .formats import FORMATS
+from .reading import MAX_TEXT, DocumentError, Reading
+
+
+def read(name: str, data: bytes) -> Reading:
+    """`name`: what the person calls the file, for the words of an error."""
+    kind = next((one for one in FORMATS if one.knows(data)), None)
+    if kind is None:
+        raise DocumentError(f"{name}: neither a PDF, a DOCX nor text")
+    reading = kind.read(data)
+    if not reading.text.strip():
+        raise DocumentError(f"{name}: no text in it (a scan of pages is a picture, not text)")
+    if len(reading.text) > MAX_TEXT:
+        raise DocumentError(f"{name}: {len(reading.text):,} characters; the most is {MAX_TEXT:,}")
+    return reading

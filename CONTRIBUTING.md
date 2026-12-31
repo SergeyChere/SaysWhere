@@ -1,9 +1,24 @@
+[SaysWhere](README.md) › Changing SaysWhere
+
 # Changing SaysWhere
 
-A fault is best told with a file that shows it. Make it up: a manuscript under review is nobody else's business, and what stands
-here is public. Say what you saw, what you expected, your system, and what `python -m sayswhere --version` says.
+> **For** whoever has found a fault, or wants to add something.
+>
+> **Answers** how to tell of a fault, which rules the code keeps, and what a change has to bring.
 
-## The rules that the code keeps
+## In short
+
+- A fault is best told with a file that shows it. Make it up: a manuscript under review is nobody else's business, and what stands
+  here is public.
+- One change for one problem, with a test that fails without it.
+- By sending a change you agree that it is published under the licence of SaysWhere, AGPL-3.0-only.
+
+## Telling of a fault
+
+Say what you saw, what you expected, your system, and what `python -m sayswhere --version` says. If a manuscript could reach somebody
+through it, do not open an issue: see [Reporting a hole](SECURITY.md).
+
+## The rules that SaysWhere keeps
 
 - What the file or the page itself says goes before what SaysWhere would guess.
 - It says only what it knows: who was asked, and what the answer was. That a book was not found is no reproach, and there are no
@@ -11,28 +26,51 @@ here is public. Say what you saw, what you expected, your system, and what `pyth
 - It searches in a copy of the text and shows the original, word for word.
 - Nothing of a manuscript goes out before the person has seen it and says so.
 - No AI, one library, Python's own for all the rest.
-- What is said to help is measured: `python -m sayswhere corpus` fails when the right places are found less often, `python
-  tests/joss.py` when fewer citations are tied to their sources; `python tests/invented.py` says how many made-up references are
-  told of, and how many right ones.
+- What is said to help is measured.
+
+## The rules that the code keeps
+
+- A package uses only those below it, and only what they show in their `__init__`. The order is in `tests/rules/test_architecture.py`.
+- A function does one thing, in 30 lines at most and with 10 branches at most. A class has one task.
+- A name says what a thing is, so that few comments are needed. A comment says why, not what.
+- Numbers and patterns that decide something have a name, and stand beside others that decide the same.
+- ruff keeps the form: `python -m pip install ruff`, then `ruff format` and `ruff check`.
 
 ## A change
 
-1. One change for one problem, with a test that fails without it. Tests run on made-up texts and on stand-ins of the services
-   (`tests/made.py`, `tests/sites.py`), never on a real manuscript and never on the network.
-2. Run what the change touches:
+1. Look where it belongs: [Where things are](docs/repository.md#where-to-go-for-a-change).
+2. Write a test that fails, on made-up texts: [How it is tested](docs/testing.md#writing-one).
+3. Run what the change touches:
 
-       python -m unittest                          # seconds; always
-       python tests/browser.py                     # the window: needs playwright and Chrome
-       python tests/latex.py                       # reading PDFs: needs pdflatex
-       python tests/joss.py FOLDER                 # citations of published papers: needs git, pandoc and the network
-       python -m sayswhere corpus                  # the search for places: downloads 8 MB once
-       python tests/invented.py                    # made-up references: needs the network, and hours the first time
-       python -m sayswhere services                # whether the real services answer as expected
-       python packaging/build.py && python tests/built.py      # the single program: needs pyinstaller
+       ruff format && ruff check                           # the form
+       python -m unittest                                  # always
+       python -m tests.end_to_end.browser                  # the window
+       python -m tests.end_to_end.latex                    # reading PDFs
+       python -m tests.measurements.joss FOLDER            # which citations are tied to their sources
+       python -m tests.measurements.invented               # which references are told of
+       python -m sayswhere corpus                          # which places are shown
+       python -m sayswhere services                        # whether the real services answer as expected
+       python packaging/build.py && python -m tests.end_to_end.built    # the single program
 
-3. If SaysWhere reads files otherwise than before, answers given earlier have to find their phrases again: see `Document._moved` in
-   `sayswhere/review.py`. If it cuts sources otherwise, raise `CUT` in `sayswhere/reader.py`.
+4. If SaysWhere reads files otherwise than before, answers given earlier have to find their phrases again: see
+   `sayswhere/review/moving.py`. If it cuts sources otherwise, raise `CUT` in `sayswhere/sources/cutting.py`.
+5. If something is no longer as a document says, change the document as well.
 
-A good way into the code is [docs/architecture.md](docs/architecture.md): the modules, and the ways through them, in diagrams.
+## A document
 
-By sending a change you agree that it is published under the licence of SaysWhere, AGPL-3.0-only.
+Every document has the same form: where it stands, whom it is for and what it answers, "In short", then the rest, and at the end "Next"
+with the ways on. `tests/rules/test_docs.py` keeps it so, and sees to it that what they name is there.
+
+The diagrams are written in [PlantUML](https://plantuml.com), as `docs/diagrams/*.puml`. GitHub does not draw them, so each has its
+picture beside it. After a change:
+
+    plantuml -tsvg docs/diagrams/*.puml
+
+That takes a PlantUML of 2024 or later, and Graphviz. The two pictures of the window and of the report in the README are taken anew
+by `python -m tests.end_to_end.pictures`.
+
+## Next
+
+- [How it is built](docs/architecture.md): the parts and the patterns.
+- [Where things are](docs/repository.md): folder by folder.
+- [Making a release](RELEASE.md): what comes after a change.

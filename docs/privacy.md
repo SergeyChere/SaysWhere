@@ -1,0 +1,63 @@
+[SaysWhere](../README.md) › What stays and what leaves
+
+# What stays and what leaves
+
+> **For** a reviewer who answers for a confidential manuscript, and for an editor who has to allow the tool.
+>
+> **Answers** what goes out of the computer, to whom, and how it is made sure that nothing else does.
+
+## In short
+
+- The manuscript, its phrases, your answers and the files that you give stay on your computer.
+- What goes out is what is needed to find the cited works: the entries of the list of references and the numbers of works. Any other
+  words go out only when you have seen them and say yes.
+- There is no server of ours. SaysWhere runs on your computer and speaks only to the services and sites named here.
+
+![The manuscript, its phrases and the answers stay; the entries of the list and numbers of works go to the services that know papers; anything else only after a yes](diagrams/privacy.svg)
+
+## Who gets what
+
+| who | gets | does not get |
+|---|---|---|
+| Crossref, doi.org, Europe PMC, PubMed Central, arXiv, DataCite, Open Library, OpenAlex | an entry of the list of references, or a part of it, or the number of a work; your e-mail, as they ask for it; OpenAlex also your key | any phrase of the manuscript, its title, who sent it to you |
+| the sites of open papers | the address of a page of theirs, and that SaysWhere asks for it | your e-mail, or for which manuscript it is |
+| the site of a paper that you open with a click | what any site sees of a browser | the words of the place: they stand behind the `#` of the address, which the browser keeps |
+| Google and Google Scholar | the title of a reference that nobody has, if you press the link to look for it there | anything else |
+| us | nothing: there is no such address in the program | |
+
+pypi.org and GitHub are asked as well, and neither hears of a manuscript: the first for the one library that SaysWhere needs, at the
+first start from the source code, the second by `python -m sayswhere corpus`, for the citations that it is measured on.
+
+## What goes out only after a yes
+
+- **Words of the text that describe a source**: an interview in a footnote, the title of another paper. You see the very words first.
+- **A web address that the manuscript gives.** It may belong to the author, who would see that somebody reads it.
+
+A translation is made by your browser, on this computer: nothing of it goes out. A browser that is set to translate every English page
+by itself is told to leave the window and the report alone, for it would send them to its maker.
+
+## How it is made sure
+
+- **The window** answers at 127.0.0.1 only, only to its own page, and only with a key that is made anew at every start. Its page may
+  load nothing from anywhere else.
+- **Three places** in the code can speak to the outside: `net/request.py` (sites), `catalogues/services/service.py` (services) and
+  `commands/corpus.py` (the measurement). A test fails when a fourth one appears, or a service that is not named here
+  (`tests/rules/test_outgoing.py`).
+- **Another test** opens a manuscript and reads every request that goes out: each holds an entry of the list or a number, and nothing
+  else (`tests/integration/review/test_review.py`).
+- **What is kept** stands in `~/.sayswhere`, which nobody else on the computer can open. To remove a manuscript is to remove its
+  folder.
+- **What a site forbids** to programs is not read: robots.txt and TDMRep are kept to, and a site gets one page at a time, with ten
+  seconds between two.
+
+You can see it for yourself: the code is open, and a program that watches the network, such as Wireshark, shows whom SaysWhere asks.
+
+## What it does not protect from
+
+Programs that run under your own name, an administrator of the computer, and a tunnel that leads from outside to the window.
+
+## Next
+
+- [Reporting a hole](../SECURITY.md): what to do if you find one.
+- [How it is built](architecture.md): the parts, and what each of them talks to.
+- [Checking a manuscript](using.md): the window and its keys.

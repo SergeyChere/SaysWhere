@@ -1,6 +1,6 @@
 @startuml states
 !include style.iuml
-' What reader.Reader knows of a source: its "state", and once that is "done", the "outcome"
+' What sources.Reader knows of a source: its "state", and once that is "done", the "outcome"
 hide empty description
 skinparam state {
   BackgroundColor $own

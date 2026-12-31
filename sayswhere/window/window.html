@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (C) 2026 The Minga contributors -->
+<html lang="en" translate="no">
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SaysWhere</title>
+<style>
+:root { --ink: #1d1d1b; --soft: #62625c; --line: #d9d8d2; --back: #eeede8; --card: #fff; --key: #0b5cad; --cite: #ffe48a;
+  --yes: #bfe5bf; --no: #f6bcb3; --none: #c9d4ee; --bad: #a3261a; --hint: #7a5200; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; font: 15px/1.45 system-ui, "Segoe UI", sans-serif; color: var(--ink); background: var(--back); }
+button, input, select { font: inherit; color: inherit; }
+button { border: 1px solid var(--line); background: var(--card); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button:hover { border-color: var(--key); }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--key); outline-offset: 1px; }
+button.main { background: var(--key); border-color: var(--key); color: #fff; }
+button.link { border: 0; background: none; padding: 0; color: var(--key); text-decoration: underline; }
+a { color: var(--key); }
+kbd { font: 12px/1 ui-monospace, Consolas, monospace; border: 1px solid #b9b8b0; border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; background: #fafaf7; color: var(--ink); }
+header { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 14px; background: var(--card); border-bottom: 1px solid var(--line); }
+header b { font-size: 17px; }
+header img { display: block; width: 117px; height: 30px; }
+header .name { max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soft); }
+header .rest { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+.pace { font-weight: 600; }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(360px, 34vw, 560px); }
+main.start { display: block; overflow: auto; }
+#paper { overflow: auto; padding: 14px; outline: none; }
+#panel { overflow: auto; padding: 14px 16px 40px; background: var(--card); border-left: 1px solid var(--line); }
+.page { position: relative; max-width: 960px; margin: 0 auto 14px; background: #fff; box-shadow: 0 1px 4px #0003; cursor: text; }
+.page img { display: block; width: 100%; height: 100%; }
+.page i { position: absolute; background: var(--cite); mix-blend-mode: multiply; border-radius: 2px; cursor: pointer; }
+.page i.plain { background: #dfe6ee; }
+.page i.confirms, span.confirms { background: var(--yes); }
+.page i.denies, span.denies { background: var(--no); }
+.page i.none, span.none { background: var(--none); }
+.page i.here, span.here { box-shadow: 0 0 0 2px var(--key); }
+.page i.shut, .text span.shut { background: #ece6d3; }
+.page i.open { background: none; outline: 2px dotted var(--bad); outline-offset: 2px; mix-blend-mode: normal; }
+.page s, span[data-tell]::after { position: absolute; transform: translate(-40%, -65%); font: 700 10px/1 system-ui, sans-serif;
+  text-decoration: none; color: #fff; background: #4a4a44; border-radius: 7px; padding: 2px 4px; pointer-events: none; }
+.text { max-width: 800px; margin: 0 auto; padding: 30px 40px; background: #fff; box-shadow: 0 1px 4px #0003; font: 16px/1.6 Georgia, serif; overflow-wrap: anywhere; }
+.text p { margin: 0 0 .8em; content-visibility: auto; contain-intrinsic-size: auto 4em; }
+.text span[data-phrase] { cursor: pointer; border-radius: 2px; }
+.text span.cites { background: var(--cite); }
+.text span.confirms { background: var(--yes); } .text span.denies { background: var(--no); } .text span.none { background: var(--none); }
+.text span.open { border-bottom: 2px dotted var(--bad); }
+.text span[data-tell]::after { content: attr(data-tell); position: static; display: inline-block; transform: none; margin-left: 3px; vertical-align: super; }
+.claim { font: 17px/1.5 Georgia, serif; margin: 6px 0 12px; }
+.tools { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; color: var(--soft); font-size: 14px; margin: -6px 0 12px; }
+.turned { border-left: 3px solid #b9b8b0; padding-left: 10px; margin: 4px 0 10px; font-size: 15px; }
+ol.places .turned { margin: 4px 0; }
+.claim .head { display: block; font: 13px/1.4 system-ui, sans-serif; color: var(--soft); }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.tabs button.on { border-color: var(--key); box-shadow: inset 0 0 0 1px var(--key); }
+.entry { font-size: 14px; color: var(--soft); border-left: 3px solid var(--line); padding-left: 10px; margin: 0 0 8px; overflow-wrap: anywhere; }
+.bad { color: var(--bad); font-weight: 600; margin: 6px 0; }
+.note { color: var(--soft); font-size: 14px; margin: 6px 0; }
+.hint, p.hint { color: var(--hint); }
+.query { border: 1px dashed #b9b8b0; border-radius: 6px; padding: 6px 10px; margin: 6px 0; font-size: 14px; overflow-wrap: anywhere; }
+ol.places { list-style: none; margin: 8px 0; padding: 0; }
+ol.places li { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 6px; padding: 6px 10px; }
+ol.places li.on { border-color: var(--key); box-shadow: inset 3px 0 0 var(--key); }
+ol.places a, ol.places .say { user-select: text; color: inherit; text-decoration: none; cursor: pointer; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+ol.places li.on a, ol.places li.on .say { display: inline; }
+ol.places mark { background: none; font-weight: 700; color: inherit; border-bottom: 2px solid #e2b400; }
+ol.places small { color: var(--soft); display: flex; flex-wrap: wrap; gap: 0 12px; }
+ol.places .near { color: var(--soft); font-size: 14px; }
+.keys { position: sticky; bottom: -40px; margin: 12px -16px 0; padding: 10px 16px; background: var(--card); border-top: 1px solid var(--line); display: grid; gap: 6px; }
+.keys .row { display: flex; flex-wrap: wrap; gap: 6px; }
+.keys button.said { box-shadow: inset 0 0 0 2px var(--key); }
+.other { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+.other input[type=text] { width: 100%; padding: 6px 8px; border: 1px solid #b9b8b0; border-radius: 6px; }
+.find { display: flex; gap: 6px; align-items: center; margin: 8px 0; } .find input { flex: 1; padding: 4px 8px; border: 1px solid #b9b8b0; border-radius: 6px; }
+.fits { display: grid; gap: 4px; margin: 6px 0; }
+.fits button { text-align: left; font-size: 14px; overflow-wrap: anywhere; }
+.list { display: grid; gap: 6px; }
+.list button { text-align: left; overflow-wrap: anywhere; font-size: 14px; }
+.box { max-width: 640px; margin: 28px auto; padding: 20px 26px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.box label { display: block; margin: 10px 0; } .box label input { display: block; width: 100%; padding: 7px 9px; border: 1px solid #b9b8b0; border-radius: 6px; }
+.drop { border: 2px dashed #b9b8b0; border-radius: 10px; padding: 26px; text-align: center; } .drop.over, .over { border-color: var(--key); background: #eef4fb; }
+.about { max-width: 640px; margin: 0 auto 28px; padding: 0 26px; }
+.papers div { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--line); } .papers button.link { flex: 1; text-align: left; }
+#say { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #26261f; color: #fff; padding: 9px 16px; border-radius: 8px; max-width: 80vw; z-index: 9; }
+.banner { background: #fff6d6; border: 1px solid #e6d28a; border-radius: 8px; padding: 8px 12px; margin: 0 0 10px; }
+.banner.alarm { background: #fde9e6; border-color: #e3a49b; font-size: 17px; }
+[hidden] { display: none !important; }
+@media (max-width: 820px) { main { grid-template-columns: 1fr; grid-template-rows: 45% 55%; } #panel { border-left: 0; border-top: 1px solid var(--line); } }
+</style>
+<body>
+<header id="top"></header>
+<main id="main"></main>
+<div id="say" role="status" hidden></div>
+<script>
+"use strict";
+const START = "{START}";  // the start of SaysWhere that served this page
+const CONFIRMS = "confirms", DENIES = "does not confirm", NOWHERE = "place not found";
+const LOOKS = {[CONFIRMS]: ["confirms", "\u2713"], [DENIES]: ["denies", "\u2717"], [NOWHERE]: ["none", "?"]};
+const PAUSE = 180000;  // a pause longer than three minutes is no work
+const $ = (id) => document.getElementById(id);
+let paper = null;      // the manuscript as the server shows it
+let now = null;        // what changes: the sources, the answers, the pace
+let checks = [];       // every check in the order of the manuscript: {id, phrase, source, cite, choose, page, mine, mute}
+let at = null, view = null, place = 0;  // the check that is open, what the server says of it, and the place picked in it
+let walk = "new";      // what comes after an answer: "new", the next one without; "later", the next of those put off; "measure"
+let near = false, side = "check", typed = "";  // the neighbours of the picked place are shown; what the panel shows; the field
+let behind = false;    // something has come in while the person was selecting words: it is shown when they let go of them
+let count = 10, seen = 0, sought = "", searched = [];  // the places asked for, the most that were shown, the words looked for in the whole source
+let idle = 0;          // of the time since the check was shown, how long nothing moved, pauses of more than three minutes
+let shownAt = 0, worked = 0, moved = performance.now(), paused = 0, pausedAt = 0, timer = 0, sayTimer = 0, knocking = 0;
+
+function h(tag, more, ...inside) {  // an element; text put into it is text, never markup
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(more || {})) {
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+  }
+  e.append(...inside.flat(3).filter(Boolean));
+  return e;
+}
+const LOGO = h("img", {src: "/logo.png", alt: "SaysWhere"});  // the one picture for every head, so that it is loaded once
+function say(text, seconds = 5) {
+  $("say").textContent = text; $("say").hidden = !text;
+  clearTimeout(sayTimer); sayTimer = setTimeout(() => { $("say").hidden = true; }, seconds * 1000);
+}
+async function ask(path, body, name) {  // JSON from this computer's server; with a body, something that the person does
+  const file = body instanceof Blob;
+  const how = {headers: {"X-Start": START, ...(body === undefined ? {} : file ? {"Content-Type": "application/octet-stream", "X-Name": encodeURIComponent(name)} : {"Content-Type": "application/json"})},
+    ...(body === undefined ? {} : {method: "POST", body: file ? body : JSON.stringify(body)})};
+  let answer;
+  const sent = () => fetch("/api/" + path, how);
+  try {
+    answer = await (how.method ? sent() : sent().catch(() => new Promise((on) => setTimeout(on, 1000)).then(sent)));  // one refusal does not mean that it has stopped; what the person does is sent once
+    if (answer.status === 401) { await fetch("/"); answer = await sent(); }  // the door gives the key of this start to the person's own browser
+  } catch { throw new Error("SaysWhere is not running: start it again, then reload this page"); }
+  const said = await answer.json();
+  if (answer.status === 401) locked();
+  if (answer.status === 409) location.reload();  // SaysWhere was started anew, and its phrases may have other numbers now; the manuscript is opened again
+  if (!answer.ok) throw new Error(said.error || answer.statusText);
+  return said;
+}
+const same = (one, two) => one.id === two.id && one.phrase === two.phrase;  // a phrase may stand twice in a manuscript, with one source
+const busy = () => Boolean(now.measure && now.measure.next);  // a measurement is under way
+const ofTab = {get: (name) => { try { return sessionStorage.getItem(name); } catch { return ""; } }, set: (name, value) => { try { sessionStorage.setItem(name, value); } catch { /* until the page is loaded anew */ } }};
+const measures = location.hash === "#measure" || ofTab.get("measure") === "yes";  // SaysWhere was started with --measure
+if (measures) ofTab.set("measure", "yes");
+const tried = (work) => async (...more) => { try { return await work(...more); } catch (error) { say(error.message, 9); } };
+const mine = (path) => `documents/${paper.id}${path}`;
+
+const quit = tried(async () => {
+  if (now && busy() && !confirm("Close SaysWhere in the middle of a measurement? It goes on when you open the manuscript again.")) return;
+  await ask("quit", {sure: true});
+  over("SaysWhere is closed", "What you answered and chose is kept. You can close this page; start SaysWhere again when you need it.");
+});
+function over(what, why) {  // nothing more can be done on this page
+  clearTimeout(timer); clearInterval(here); paper = now = at = view = null;
+  $("top").replaceChildren(h("b", {}, LOGO)); $("main").className = "start";
+  $("main").replaceChildren(h("div", {class: "box"}, h("h3", {}, what), h("p", {}, why)));
+}
+function locked() {  // the system does not say that this browser is the person's own
+  over("This window is locked", "It shows manuscripts under review, and other people may use this computer, so it opens with a key that only SaysWhere itself brings. " +
+    "Start SaysWhere once more, without stopping it: it opens the window, or says the address that does. Nothing of your work is lost.");
+  clearInterval(knocking); knocking = setInterval(() => fetch("/api/state").then((answer) => { if (answer.ok) location.reload(); }, () => {}), 3000);  // the key may come by another tab
+}
+
+// ---- the first page: the e-mail and the key, the manuscripts --------------------------------------------------------
+
+const start = tried(async () => {
+  clearTimeout(timer);
+  paper = now = at = view = null;
+  document.title = "SaysWhere"; location.hash = "";
+  const state = await ask("state");
+  $("top").replaceChildren(h("b", {}, LOGO), h("span", {class: "name"}, "Where's the quote?"), h("div", {class: "rest"}, h("button", {onclick: quit, title: "Stop SaysWhere; your work is kept"}, "Quit")));
+  $("main").className = "start";
+  const email = h("input", {type: "email", required: true, value: state.email, autocomplete: "email", id: "email"});
+  const key = h("input", {type: "text", value: state.key, placeholder: "you can leave it out", autocomplete: "off", spellcheck: "false", id: "key", onfocus: () => key.select()});  // of one that is kept, dots and its last letters
+  const settings = h("details", {class: "box", open: !state.email},
+    h("summary", {}, state.email ? `Requests are signed ${state.email}; OpenAlex key: ${state.key ? "saved" : "none"}` : "Before the first manuscript"),
+    h("p", {}, "SaysWhere looks up the cited works at Crossref, doi.org, Europe PMC, PubMed Central, arXiv, DataCite, Open Library and OpenAlex and reads open papers " +
+      "at their sites. These services ask that every request carry an e-mail; the sites do not get it. What goes out is the entries of the list of references; " +
+      "of the rest of the manuscript nothing does, unless you have seen the words and say so."),
+    h("form", {onsubmit: (e) => { e.preventDefault(); save(); }}, h("label", {}, "Your e-mail", email),
+      h("label", {}, "OpenAlex key, free at ", h("a", {href: "https://openalex.org/settings/api", target: "_blank", rel: "noopener noreferrer"}, "openalex.org/settings/api"),
+        ". Without it, open copies outside PubMed Central and arXiv are hardly ever found; with it, SaysWhere finds them and reads them, pages and PDFs, and gets the texts that OpenAlex has read out of open PDFs, a hundred a day.", key),
+      h("button", {class: "main", type: "submit"}, "Save")));
+  const save = tried(async () => { await ask("settings", {email: email.value, key: key.value}); await start(); say("Saved on this computer"); });
+  const pick = h("input", {type: "file", hidden: true, accept: ".pdf,.docx,.txt,.md", onchange: () => pick.files[0] && add(pick.files[0])});
+  const drop = h("div", {class: "drop"}, h("p", {}, "Drop a manuscript here: a PDF, a Word file (.docx) or text"), h("button", {class: "main", onclick: () => pick.click()}, "Choose a file"), pick);
+  droppable(drop, (file) => add(file));
+  const papers = state.documents.map((one) => h("div", {}, h("button", {class: "link", onclick: () => open(one.id)}, one.name),
+    h("span", {class: "note"}, `${one.answers} answered`), h("button", {title: "Remove the manuscript and what was read for it; the answers stay in answers.jsonl", onclick: tried(async () => {
+      if (!confirm(`Remove “${one.name}” from sayswhere? Your answers stay in answers.jsonl.`)) return;
+      await ask(`documents/${one.id}/remove`, {sure: true}); await start();
+    })}, "Remove")));
+  const shelf = h("div", {class: "box"}, drop, papers.length && h("div", {class: "papers"}, h("h3", {}, "Manuscripts on this computer"), papers));
+  $("main").replaceChildren(...(state.email ? [shelf, settings] : [settings, shelf]), h("p", {class: "note about"}, `SaysWhere ${state.version}, free software under AGPL-3.0: `,
+    h("a", {href: "https://github.com/SergeyChere/sayswhere", ...away}, "github.com/SergeyChere/sayswhere"), `. Your manuscripts and answers are in ${state.folder}.`));
+});
+const add = tried(async (file) => {
+  say("Reading the file\u2026", 600);
+  const {id} = await ask("documents", file, file.name);
+  say(""); await open(id);
+});
+function droppable(e, take) {
+  e.addEventListener("dragover", (event) => { event.preventDefault(); e.classList.add("over"); });
+  e.addEventListener("dragleave", () => e.classList.remove("over"));
+  e.addEventListener("drop", (event) => { event.preventDefault(); e.classList.remove("over"); if (event.dataTransfer.files[0]) take(event.dataTransfer.files[0]); });
+}
+
+// ---- the manuscript, page by page -------------------------------------------------------------------------------------
+
+const open = tried(async (id) => {
+  say("Opening\u2026", 600);
+  paper = await ask(`documents/${id}`); now = await ask(mine("/state"));
+  say(""); document.title = `${paper.name} - SaysWhere`; location.hash = id;
+  at = view = null; side = "check"; walk = now.measure && now.measure.next ? "measure" : "new"; worked = 0; moved = performance.now();
+  $("main").className = "";
+  $("main").replaceChildren(h("div", {id: "paper", tabindex: "0"}), h("aside", {id: "panel"}));
+  droppable($("panel"), (file) => give(file));
+  layout(); draw(); poll();
+  if (walk === "measure") go(checks.find((one) => one.id === now.measure.next));
+});
+const poll = tried(async () => {
+  clearTimeout(timer);
+  const [here, was] = [paper && paper.id, now];
+  timer = setTimeout(poll, now && now.read < now.of ? 1000 : 4000);
+  const fresh = await ask(mine(`/state?since=${now.v}`));
+  if (!paper || paper.id !== here || now !== was || fresh.v === now.v) return;
+  await news(fresh);
+});
+async function news(fresh) {  // what changed since: the sources that were read meanwhile, an answer, a choice
+  const was = now; now = fresh;
+  if (fresh.layout !== paper.layout) {
+    paper = await ask(mine(""));
+    layout();
+    if (at) at = checks.find((one) => same(one, at)) || checks.find((one) => one.phrase === at.phrase && one.cite === at.cite) || at;
+  }
+  if (at && at.source && was.sources[at.source] && fresh.sources[at.source] && JSON.stringify(was.sources[at.source]) !== JSON.stringify(fresh.sources[at.source])) await look(false, true);
+  draw(true);
+}
+function layout() {  // the checks in their order, and the pages with the phrases on them
+  checks = Object.entries(paper.phrases).flatMap(([i, one]) => one.checks.map((check) => ({...check, phrase: +i, mute: one.mute})));
+  const box = $("paper"), top = box.scrollTop;
+  if (!paper.pages.length) {
+    box.replaceChildren(h("div", {class: "text"}, paper.text.map((block) => h("p", {}, block.map(([words, i, unsure]) =>
+      i < 0 ? words : h("span", {"data-phrase": i, class: (paper.phrases[i] ? "cites " : "") + (unsure ? "open" : ""), onclick: () => meet(i)}, words))))));
+  } else {
+    paper.on = paper.pages.map(() => []);
+    for (const [i, one] of Object.entries(paper.phrases)) {
+      one.at.forEach((r, n) => paper.on[r[0]].push([i, r, "", n === one.at.length - 1]));
+      one.open.forEach((r) => paper.on[r[0]].push([i, r, "open"]));
+    }
+    if (box.children.length !== paper.pages.length) {
+      const seen = new IntersectionObserver(turned, {root: box, rootMargin: "1500px 0px"});  // pages are drawn a little ahead
+      box.replaceChildren(...paper.pages.map(([w, tall], n) => h("div", {class: "page", "data-n": n, style: `aspect-ratio:${w}/${tall}`, onclick: hit})));
+      for (const e of box.children) seen.observe(e);
+    } else for (const e of box.children) if (e.firstChild) phrasesOf(e);
+  }
+  box.scrollTop = top;
+}
+function turned(entries) {
+  for (const {target, isIntersecting} of entries) {
+    if (!isIntersecting) target.replaceChildren();
+    else if (!target.firstChild) {
+      const wide = Math.ceil(target.clientWidth * (window.devicePixelRatio || 1) / 200) * 200;
+      target.append(h("img", {alt: `Page ${+target.dataset.n + 1}`, src: `/api/${mine(`/pages/${target.dataset.n}?width=${wide}`)}`, draggable: "false"}));
+      phrasesOf(target); paint(target);
+    }
+  }
+}
+const box = (r) => `left:${r[1] * 100}%;top:${r[2] * 100}%;width:${(r[3] - r[1]) * 100}%;height:${(r[4] - r[2]) * 100}%`;
+function phrasesOf(e) {
+  e.querySelectorAll("i, s").forEach((one) => one.remove());
+  for (const [i, r, kind, last] of paper.on[e.dataset.n]) {
+    e.append(h("i", {"data-phrase": i, class: kind, style: box(r)}));
+    if (last) e.append(h("s", {"data-of": i, style: `left:${r[3] * 100}%;top:${r[2] * 100}%`}));
+  }
+}
+async function hit(event) {  // a click on a page: a phrase that cites, or any other
+  const i = event.target.dataset.phrase;
+  if (i !== undefined) return meet(+i);
+  const e = event.currentTarget, frame = e.getBoundingClientRect();
+  const found = await tried(ask)(mine(`/phrase?page=${e.dataset.n}&x=${(event.clientX - frame.left) / frame.width}&y=${(event.clientY - frame.top) / frame.height}`));
+  if (found && found.phrase !== undefined) meet(found.phrase, found);
+}
+async function meet(i, found) {  // the person has pointed at a phrase: its first check without an answer
+  if (busy()) return walkedOff();
+  walk = "new";
+  const own = checks.filter((one) => one.phrase === i);
+  if (own.length) return go(own.find((one) => !now.answers[one.id]) || own[0]);
+  found = found || await tried(ask)(mine(`/phrase?phrase=${i}`));
+  if (found) go({id: `bare-${i}`, phrase: i, source: "", cite: null, where: found.at, bare: true});
+}
+const walkedOff = () => { walk = "measure"; say("A measurement is under way: stop it first to walk about freely"); };
+function paint(root = $("paper")) {  // the phrases in the colours of the person's own answers
+  if (!root) return;
+  const looks = {};
+  for (const one of checks) (looks[one.phrase] = looks[one.phrase] || []).push(now.answers[one.id] || (now.later.includes(one.id) ? "later" : ""));
+  for (const e of root.querySelectorAll("[data-phrase]")) {
+    const i = +e.dataset.phrase, said = looks[i] || [], all = said.length && said.every((one) => LOOKS[one]);
+    const shut = said.length && checks.filter((one) => one.phrase === i).every((one) => !able(one));
+    const look = !all ? (shut ? "shut" : "") : said.includes(DENIES) ? "denies" : said.includes(NOWHERE) ? "none" : "confirms";
+    for (const kind of ["confirms", "denies", "none", "shut"]) e.classList.toggle(kind, !e.classList.contains("open") && kind === look);
+    e.classList.toggle("here", Boolean(at) && at.phrase === i && !e.classList.contains("open"));
+    if (!paper.pages.length) {
+      const last = !e.nextSibling || e.nextSibling.nodeType === 3 || +e.nextSibling.dataset.phrase !== i;
+      if (last && said.some(Boolean)) e.dataset.tell = said.map(glyph).join(""); else delete e.dataset.tell;
+    }
+  }
+  for (const e of root.querySelectorAll("[data-of]")) { const said = looks[e.dataset.of] || []; e.textContent = said.some(Boolean) ? said.map(glyph).join("") : ""; e.hidden = !e.textContent; }
+  root.querySelectorAll(".bare").forEach((e) => e.remove());
+  if (at && at.bare && at.where) for (const r of at.where) {
+    const e = $("paper").children[r[0]];
+    if (e && e.firstChild) e.append(h("i", {class: "bare plain here", style: box(r)}));
+  }
+}
+const glyph = (said) => said === "later" ? "\u2026" : LOOKS[said] ? LOOKS[said][1] : "\u00b7";
+function bring() {  // the phrase of the open check into sight
+  const r = paper.pages.length && ((paper.phrases[at.phrase] || {}).at || at.where || [])[0], frame = $("paper");
+  if (r) {
+    const e = frame.children[r[0]], y = e.offsetTop - frame.offsetTop + r[2] * e.offsetHeight;
+    if (y < frame.scrollTop + 60 || y > frame.scrollTop + frame.clientHeight - 160) frame.scrollTo({top: y - frame.clientHeight / 3});
+  } else if (!paper.pages.length) { const e = frame.querySelector(`[data-phrase="${at.phrase}"]`); if (e) e.scrollIntoView({block: "nearest"}); }
+}
+
+// ---- one check -----------------------------------------------------------------------------------------------------------
+
+async function go(one) {
+  if (!one) return;
+  if (busy() && one.id !== now.measure.next) return walkedOff();
+  tick();
+  at = one; view = null; place = 0; near = false; side = "check"; typed = ""; fits = null; paused = idle = 0;
+  count = 10; seen = 0; sought = ""; searched = []; turnedPlaces = new Set();
+  $("panel").scrollTop = 0;
+  bring(); draw();
+  shownAt = performance.now();
+  await look(true);
+}
+const look = tried(async (fresh, meanwhile) => {  // what the server knows of the open check
+  const one = at;
+  if (!one) return;
+  const found = await ask(mine(one.source ? `/view?phrase=${one.phrase}&source=${one.source}&count=${count}&said=${encodeURIComponent(sought)}` : `/phrase?phrase=${one.phrase}`));
+  if (at !== one) return;
+  view = found;
+  if (view.places && !view.said) seen = Math.max(seen, view.places.length);
+  if (view.said && !searched.includes(view.said)) searched.push(view.said);
+  if (fresh || place >= (view.places || []).length) place = 0;
+  draw(meanwhile);
+  if (fresh) shownAt = performance.now();
+});
+const further = tried(async () => { if (!view || !view.more) return; place = view.places.length; count += 10; await look(false); });  // ten more places
+const search = tried(async (words) => { sought = words.trim(); place = 0; await look(false); });
+const answered = () => checks.filter((one) => now.answers[one.id]).length;
+const able = (one) => one.source && !one.mute && (now.sources[one.source].state !== "done" || now.sources[one.source].outcome === "read");  // it has places, or will
+function next(back) {  // the next check to look at, or the one before: first those with places, then what was put off, then the rest
+  if (walk === "measure") {
+    if (busy()) return go(checks.find((one) => one.id === now.measure.next));
+    walk = "new"; at = view = null;
+    return draw();
+  }
+  const n = at ? checks.findIndex((one) => same(one, at)) : -1;
+  const from = n >= 0 || !at ? n : checks.findIndex((one) => one.phrase > at.phrase) - (back ? 0 : 1);
+  const turn = back ? [...checks.slice(0, Math.max(from, 0)).reverse(), ...checks.slice(from + 1).reverse()] : [...checks.slice(from + 1), ...checks.slice(0, Math.max(from, 0))];
+  const left = (one) => one.source && !one.mute && !now.answers[one.id] && !now.later.includes(one.id), put = (one) => now.later.includes(one.id);
+  const ways = back ? [["", () => true]] : [["", (one) => left(one) && able(one)], ["These you put off", put],
+    ["The sources of the rest could not be opened: open the paper yourself, or give the file", left]];
+  if (walk === "later") ways.unshift(["", put]);
+  for (const [what, wanted] of ways) {
+    const one = turn.find(wanted);
+    if (!one) continue;
+    if (what && !(at && wanted(at))) say(what, 7);
+    return go(one);
+  }
+  say("Every citation with a source has your answer. The report is at the top right.", 8);
+}
+const later = () => { walk = "later"; at = null; next(); };
+const answer = tried(async (said) => {
+  if (!at || !at.source || at.mute || !view || pausedAt) return;
+  const one = at, spent = (performance.now() - shownAt) / 1000, picked = (view.places || [])[place];
+  tick();
+  if (idle && busy() && now.measure.done < now.measure.checks.length && !confirm(`Nothing moved in this window for ${Math.round(idle / 60000)} minutes. Were you looking for the place all that time? ` +
+    "Press Cancel if it was a break: then it is left out.")) paused += idle;
+  const body = {phrase: one.phrase, source: one.source, answer: said, spent, worked: worked / 1000, paused: paused / 1000, place: picked && said !== NOWHERE ? picked.n : null, sha256: view.sha256, apart: Boolean((view.apart || []).length), seen, searched};
+  worked = 0;
+  const fresh = await ask(mine("/answer"), body);
+  if (at === one) at = one;
+  await news(fresh); next();
+});
+const undo = tried(async () => {
+  if (busy() && !now.measure.done) return say("Nothing to undo in this measurement yet");
+  tick();
+  const {back, ...fresh} = await ask(mine("/undo"), {worked: worked / 1000});
+  worked = 0;
+  await news(fresh);
+  if (!back) return say("Nothing to undo");
+  say("The last answer is taken back");
+  go(checks.find((one) => one.phrase === back.phrase && one.source === back.source));
+});
+const putOff = tried(async () => {
+  if (!at || at.bare || at.mute || walk === "measure") return;
+  const on = !now.later.includes(at.id);
+  await news(await ask(mine("/later"), {check: at.id, on}));
+  if (on) next(); else draw();
+});
+const measure = tried(async (again) => {  // to begin one, or its second look, or to stop
+  if (!now.measure || again === true) { await ask(mine(again === true ? "/second" : "/measure"), {begin: true}); walk = "measure"; }
+  else if (busy() && !confirm("Stop the measurement? The answers stay, its numbers do not.")) return;
+  else { await ask(mine("/stop"), {stop: true}); walk = "new"; at = view = null; }
+  await news(await ask(mine("/state")));
+  if (walk === "measure") next();
+});
+function pause() {
+  if (pausedAt) { paused += performance.now() - pausedAt; pausedAt = 0; moved = performance.now(); } else { tick(); pausedAt = performance.now(); }
+  draw();
+}
+
+// ---- a source that the person names ----------------------------------------------------------------------------------------
+
+let fits = null;  // the entries that fit what was typed, when the server found several
+const told = async (found) => {
+  if (found.choose) { fits = found.choose; return draw(); }
+  typed = ""; fits = null;
+  const one = at;
+  await news(await ask(mine("/state")));
+  const same = checks.find((x) => x.phrase === one.phrase && x.source === found.source) || checks.find((x) => x.id === one.id);
+  if (same) go(same);
+};
+const choose = tried(async (more) => told(await ask(mine("/choose"), {phrase: at.phrase, source: at.source, cite: at.cite, ...more})));
+const give = tried(async (file) => {
+  if (!at) return say("Open a phrase first: the file becomes its source");
+  say("Reading the file\u2026", 600);
+  const cite = at.cite == null ? "" : `&cite=${at.cite}`;
+  const found = await ask(mine(`/file?phrase=${at.phrase}&source=${at.source}${cite}`), file, file.name);
+  say(""); await told(found);
+});
+const forget = tried(async () => { await ask(mine("/forget"), {phrase: at.phrase, source: at.source, cite: at.cite}); await told({source: at.source}); });
+const again = tried(async () => { await ask(mine("/again"), {source: at.source}); await look(true); });
+const waiting = () => Object.keys(paper.sources).filter((key) => (now.sources[key] || {}).outcome === "unasked");  // for the person's word
+const agree = tried(async () => { const keys = waiting(); side = "sources"; await news(await ask(mine("/agree"), {sources: keys})); });
+
+// ---- the panel -------------------------------------------------------------------------------------------------------------
+
+const PARTS = {"full text": "the full text", abstract: "only the abstract", "web page": "a web page, perhaps not the whole paper"};
+const WHY = {closed: "The paper is closed: no open copy is known.", "only-pdf": "An open copy exists, a PDF.", "no-copy": "No open copy was found.",
+  "not-asked": "This does not look like a reference, so nothing of it was sent out. Name the source yourself.",
+  address: "The manuscript gives a web address. Its owner, who may be the author, would see that somebody reads it; your e-mail is not sent there.",
+  "not-found": "", pdf: "It is a PDF that SaysWhere could not read.", "refused-robots": "Its site does not let programs read it (robots.txt).",
+  "refused-tdm": "Its site reserves the text against reading by programs.",
+  "too-little-text": "Its page holds hardly any text.", allowance: "OpenAlex keeps its text, but the hundred texts that it gives away a day are used up: open the manuscript again tomorrow.", "site-busy": "Its site asked to come later.", "skipped-site-slow": "Its site asks for pauses of more than a minute."};
+const BARRED = {...WHY, pdf: "SaysWhere could not read it.", read: "SaysWhere found another text there, or hardly more than the abstract."};  // the PDF
+function why(what, view) {  // there is no text, or no more of it
+  const text = view.outcome === "read" ? "Its text" : "The source";
+  if (what === "error") return `${text} could not be reached${view.note ? `: ${view.note}` : ""}. `;
+  const said = WHY[what] ?? `${text} could not be read (${view.note || what}).`;
+  return said && `${said} ${view.barred ? `${BARRED[view.barred] ?? `SaysWhere could not get it${view.note ? `: ${view.note}` : ""}.`} ` : ""}`;
+}
+const selecting = () => { const one = getSelection(); return !one.isCollapsed && $("panel") && $("panel").contains(one.anchorNode); };
+document.addEventListener("selectionchange", () => { if (behind && !selecting()) draw(); });
+function draw(meanwhile) {
+  if (!paper || !now) return;
+  head(); paint();
+  behind = Boolean(meanwhile && selecting());
+  if (behind) return;
+  const panel = $("panel"), field = document.activeElement && document.activeElement.id === "other";
+  panel.replaceChildren(...[!paper.list && h("div", {class: "banner alarm bad"}, "No list of references was found in this manuscript. ", waiting().length && side !== "words" ?
+      ["Its text and its notes describe ", all(`${waiting().length} sources`), "."] : "Click a phrase and name its source yourself."),
+    banner(), ...(side === "sources" ? sources() : side === "words" ? consent() : at ? check() : intro())].filter(Boolean));
+  if (field && $("other")) { $("other").focus(); $("other").setSelectionRange(typed.length, typed.length); }
+  const on = panel.querySelector("li.on");
+  if (on && place) on.scrollIntoView({block: "nearest"});
+}
+function head() {
+  const [good, open] = paper.citations, pace = now.pace, left = now.later.length;
+  $("top").replaceChildren(h("b", {}, h("button", {class: "link", title: "All manuscripts", onclick: start}, LOGO)), h("span", {class: "name", title: paper.name}, paper.name),
+    h("span", {}, `citations: ${good} resolved, `, open && !busy() ? h("button", {class: "link", onclick: () => { walk = "new"; unresolved(); }}, `${open} not resolved`) : `${open} not resolved`),
+    h("span", {title: "What SaysWhere could read of the sources"}, texts()), h("span", {}, `answered: ${answered()} of ${checks.filter((one) => !one.mute || now.answers[one.id]).length}`),
+    left && busy() ? h("span", {}, `put off: ${left}`) : left ? h("button", {class: "link", onclick: later}, `put off: ${left}`) : "",
+    pace.answers ? h("span", {class: "pace", title: "Checks answered in the last ten minutes of work; pauses of more than three minutes are left out"},
+      `${pace.answers} checked in ${pace.seconds >= 600 ? 10 : Math.max(1, Math.round(pace.seconds / 60))} min`) : "",
+    h("div", {class: "rest"}, h("button", {onclick: () => { side = side === "sources" ? "check" : "sources"; draw(); }}, side === "sources" ? "Back to the phrase" : "References"),
+      (measures || now.measure) && h("button", {onclick: measure}, !now.measure ? "Measure" : busy() ? "Stop measuring" : "Close the result"),
+      h("a", {href: `/api/${mine("/report")}`, target: "_blank", rel: "noopener"}, h("button", {tabindex: "-1"}, "Report")), h("button", {onclick: quit, title: "Stop SaysWhere; your work is kept"}, "Quit")));
+}
+function texts() {  // what was looked for and what was found are two things
+  const kinds = ["full text", "abstract", "web page", "no text"].filter((kind) => now.texts[kind]).map((kind) => `${kind} ${now.texts[kind]}`);
+  return `sources: ${kinds.join(", ")}${now.read < now.of ? `${kinds.length ? ", " : ""}being read ${now.of - now.read}` : ""}`;
+}
+function unresolved() {
+  const n = at ? checks.findIndex((one) => same(one, at)) : -1;
+  go([...checks.slice(n + 1), ...checks].find((one) => !one.source));
+}
+function banner() {
+  const run = now.measure;
+  if (!run) return "";
+  const half = (one) => one.seconds == null ? "no answers yet" : `${one.seconds} s an answer (${one.answers} answers, ${one.not_found} not found)${one.again ? `; at a second look ${one.same} of ${one.again} stayed the same` : ""}`;
+  if (run.next && run.done === run.checks.length) return h("div", {class: "banner"}, `A second look: ${run.looked + 1} of ${run.second.length}. You have answered this one before. With the places and the whole text at hand, would you say the same?`);
+  if (run.next) return h("div", {class: "banner"}, `Measurement: ${run.done + 1} of ${run.checks.length}. `, `${view && view.alone ? "For comparison, this one without the places: open the paper and find it in your usual way." : "This one with the places."} `,
+    h("button", {onclick: pause}, pausedAt ? "Go on" : "Pause"));
+  return h("div", {class: "banner"}, h("b", {}, run.times ? `${run.times} times faster with the places` : "The measurement is over"), h("br"),
+    `With the places: ${half(run.shown)}.`, h("br"), `Alone: ${half(run.alone)}.`, h("br"), "The aim is at least 2 times. ",
+    !run.second.length && ["Speed says nothing of whether the answers are right. ", h("button", {onclick: () => measure(true)}, "Look at some of them once more")]);
+}
+const intro = () => [h("p", {}, "Read the manuscript. Click a highlighted phrase, or press ", h("kbd", {}, "N"), " for the first one, and the likeliest places of its source appear here."),
+  h("p", {}, "A dotted frame marks what looks like a citation and could not be tied to a source. You can click any other phrase, too, and name its source."),
+  h("button", {class: "main", onclick: () => { walk = "new"; next(); }}, "Begin with the first phrase"), h("div", {class: "other"}, help())];
+const help = () => h("div", {class: "note"}, [["1", "this place confirms the phrase"], ["2", "the source does not confirm it"],
+  ["3", "the place is not among these"], ["M F", "ten more places, find words in the whole text"], ["L", "put off"], ["U", "undo"], ["\u2191 \u2193", "pick a place"], ["Enter", "open the source there"], ["C", "its neighbours"], ["T", "translate the phrase and the place"], ["Ctrl+C", "copy the phrase, the place and the source, or the words that are selected"], ["N P", "next, previous"], ["/", "name another source"]]
+    .map(([key, does]) => h("div", {}, h("kbd", {}, key), " ", does)));
+function check() {
+  const own = checks.filter((one) => one.phrase === at.phrase), out = [];
+  if (pausedAt) return [h("p", {}, "The clock stands still.")];
+  if (own.length > 1 && !(view && view.alone)) out.push(h("div", {class: "tabs"}, own.map((one, n) => h("button",
+    {class: one.id === at.id ? "on" : "", onclick: () => go(one)},
+    `${n + 1}: ${one.source ? label(one) : one.written} ${now.answers[one.id] ? glyph(now.answers[one.id]) : ""}`))));
+  if (!view) return [...out, h("p", {class: "note"}, "\u2026")];
+  out.push(h("p", {class: "claim"}, view.head && h("span", {class: "head"}, view.head), view.text), tools(), turnedPhrase && inTongue(view.text, paper.language));
+  if (!at.source) return [...out, ...untied()];
+  out.push(h("p", {class: "entry"}, view.label && `[${view.label}] `, view.entry, view.work && h("div", {}, h("b", {}, "By your choice: "), view.work), view.called && h("div", {}, `The work: \u201c${view.called}\u201d`)));
+  if (view.alone) return [...out, h("p", {}, link()), keys()];
+  out.push(...(view.wrong || []).map((what) => h("p", {class: "bad"}, "\u26a0 ", what)));
+  out.push(...(view.notices || []).filter((one) => !(view.wrong || []).some((what) => what.startsWith(one.label))).map((one) => h("p", {class: "note"}, `${one.label} ${one.date}`)));
+  const meant = view.near || [];
+  if (meant.length) out.push(h("p", {}, meant.length > 1 ? "Perhaps one of these is meant:" : "Perhaps this one is meant:"), h("ul", {class: "meant"}, meant.map((one) => h("li", {}, !(view.wrong || []).includes(one.says) && `${one.says}. `,
+    one.take && h("button", {onclick: () => choose({said: one.take})}, "Take it as the source"), " ", one.link && h("a", {href: one.link, ...away}, "Look at it first")))));
+  if (view.unfound) out.push(h("p", {class: "note"}, `${view.unfound}.`));
+  if (view.words) out.push(h("p", {class: "note"}, "Look for it yourself: ", h("a", {href: `https://scholar.google.com/scholar?q=${encodeURIComponent(view.words)}`, ...away}, "Google Scholar"), ", ",
+    h("a", {href: `https://www.google.com/search?q=${encodeURIComponent(`"${view.words}"`)}`, ...away}, "Google"), "."));
+  const small = (view.slips || []).filter((one) => !meant.some((other) => other.says === one));
+  if (small.length) out.push(h("p", {class: "note"}, `A little otherwise than the work itself: ${small.join("; ")}.`));
+  if (view.doubt) out.push(h("p", {class: "bad"}, view.doubt));
+  if (view.page) out.push(h("p", {class: "note"}, `The author names page ${view.page}. ${view.on ? "The places on it come first." : ""}`));
+  if (view.state === "waiting" || view.state === "reading") out.push(h("p", {class: "note"}, view.title && `\u201c${view.title}\u201d. `, "The source is being read, before all the others\u2026"));
+  else if (view.state === "none") out.push(h("p", {class: "note"}, "Nothing is looked up before you give an e-mail: click SaysWhere at the top left."));
+  else if (view.outcome === "unasked") out.push(h("p", {}, "The text itself describes this source and no list has it, so nothing of it was sent out. To look it up, these words would go to Crossref, and where it has no such work to arXiv or DataCite, OpenAlex, Europe PMC and Open Library, signed with your e-mail:"),
+    h("p", {class: "query"}, view.query), h("p", {}, h("button", {onclick: again}, "Look it up"), waiting().length > 1 && [" ", all(`all ${waiting().length} such sources`)]));
+  else if (view.outcome !== "read") out.push(h("p", {}, why(view.outcome, view),
+    /error|busy|address/.test(view.outcome) && h("button", {onclick: again}, view.outcome === "address" ? "Read it now" : "Try again")));
+  else out.push(h("p", {class: "note"}, "Read: ", view.given ? `your file, ${view.file}. ` : `${PARTS[view.part] || view.part}${view.where ? `, ${view.where}` : ""}. `,
+    view.without && why(view.without, view), /^(error|site-busy)$/.test(view.without) && [h("button", {onclick: again}, "Try again"), " "], link(), (view.places || []).some((one) => one.opens.startsWith("https://pmc.")) && ". If PubMed Central opens at its top, it has checked the browser first and lost the place: find the words there with Ctrl+F."));
+  if (view.outcome !== "read") out.push(h("p", {}, link()));
+  if (view.mute) return [...out, h("p", {class: "note"}, "The manuscript says nothing here in words, so there is nothing to check in the source."), keys(), other()];
+  if (view.unreached && view.outcome !== "error") out.push(h("p", {class: "note"}, `${view.unreached}, so the reference is not fully checked. `, h("button", {onclick: again}, "Try again")));
+  if (view.apart && view.apart.length) out.push(h("p", {class: "hint"}, `The source may be about something else: ${view.apart[0]} of the ${view.apart[1]} others read share more words with the phrase. `,
+    h("small", {}, "This hint finds one wrong source in eight or so, and may stand at a right one.", view.hinted[1] > 4 && ` Under it you have confirmed ${view.hinted[0]} of ${view.hinted[1]} sources so far.`)));
+  if (view.places && !view.places.length) out.push(h("p", {}, view.said ? "No sentence has all these words; try fewer, or their beginnings." : "No sentence of the source shares a word with the phrase."));
+  if (view.places) out.push(h("ol", {class: "places"}, view.places.map(shown)), ...looking());
+  return [...out, keys(), other()];
+}
+function looking() {  // what there is to do before "not among these": further places, and the whole text
+  const field = h("input", {type: "text", id: "find", value: sought, placeholder: "words to find in its whole text", spellcheck: "false",
+    onkeydown: (e) => { if (e.key === "Enter") search(field.value); if (e.key === "Escape") field.blur(); }});
+  return [h("p", {class: "note"}, view.said ? [`${view.places.length === 50 ? "The first 50" : view.places.length} of its ${view.size} sentences have these words. `, h("button", {class: "link", onclick: () => search("")}, "Back to the closest places")] :
+      view.places.length < count && view.size > view.places.length ? `Of its ${view.size} sentences no other shares a word with the phrase.` :
+      [`The ${view.places.length} closest of its ${view.size} sentences. ${view.size > view.places.length ? `In English papers of medicine and biology the right one is among the first ten about ${view.likely[10]} times of 100, but ${view.likely.wrong} where the manuscript has its source wrong; among the first twenty ${view.likely[20]}.` : ""} `,
+        view.more && h("button", {onclick: further}, h("kbd", {}, "M"), " Show ten more")]),
+    h("div", {class: "find"}, h("kbd", {}, "F"), field)];
+}
+const label = (one) => { const source = paper.sources[one.source]; return source.label ? `[${source.label}]` : source.text.slice(0, 28) + (source.text.length > 28 ? "\u2026" : ""); };
+const away = {target: "_blank", rel: "noopener noreferrer"};  // the place is found on the page only in a tab of its own
+const link = () => [view.link && h("a", {href: view.link, ...away}, "Open the paper"), view.pdf && h("a", {href: view.pdf, ...away}, "open copy (PDF)"),
+  !view.alone && view.outcome !== "read" && view.state === "done" && h("button", {onclick: file}, "Give the file")].filter(Boolean).flatMap((one, n) => n ? [" \u00b7 ", one] : [one]);
+function shown(one, n) {
+  const words = []; let done = 0;
+  for (const [a, b] of one.words) { words.push(one.text.slice(done, a), h("mark", {}, one.text.slice(a, b))); done = b; }
+  words.push(one.text.slice(done));
+  const pick = (e) => { if (chosen()) return e.preventDefault(); place = n; mark(); }, on = n === place, open = near && on, turned = turnedPlaces.has(one.n);  // words that were selected are to be copied, not opened
+  const beside = (words) => open && words && [h("p", {class: "near"}, words), turned && inTongue(words, view.language)];
+  return h("li", {class: on ? "on" : "", "data-place": n}, beside(one.around[0]),
+    one.opens ? h("a", {href: one.opens, ...away, title: "Open the source at this place", draggable: "false", onclick: pick}, words) : h("span", {class: "say", onclick: pick}, words),
+    turned && inTongue(one.text, view.language), beside(one.around[1]),
+    h("small", {}, one.page != null && `page ${one.page + 1}${one.number && one.number != one.page + 1 ? ` (printed ${one.number})` : ""}${one.named ? ", which the author names" : ""}`,
+      one.relays && h("span", {class: "hint", title: "It carries a reference: the finding may be taken from there"}, "cites another work"),
+      h("button", {class: "link", onclick: () => { near = !(near && place === n); place = n; mark(); }}, open ? "hide the neighbours" : "its neighbours"),
+      h("button", {class: "link", onclick: () => copy(one.text, "The place")}, "copy"), turning(turned, () => { place = n; turnPlace(one); })));
+}
+
+// ---- translating: the browser does it, on this computer, and nothing goes out ------------------------------------------------
+
+const TONGUES = "ar bg bn cs da de el en es fi fr he hi hr hu id it ja kn ko lt mr nl no pl pt ro ru sk sl sv ta te th tr uk vi zh zh-Hant".split(" ");  // those of Chrome and Edge
+const nameOf = (one) => new Intl.DisplayNames([one], {type: "language"}).of(one);
+const kept = {get: (name) => { try { return localStorage.getItem(name) || ""; } catch { return ""; } }, set: (name, value) => { try { localStorage.setItem(name, value); } catch { /* it is asked again */ } }};
+let turnedPhrase = false, turnedPlaces = new Set();  // what is shown in translation: the phrase, and then the next ones as well; the places of this check, by their numbers in the source
+let chosenTongue = kept.get("tongue");  // the language into which is translated, if the person has said
+const translators = new Map(), translations = new Map();  // by their languages; by their languages and words
+const tongue = () => chosenTongue || navigator.languages.map((one) => one.split("-")[0]).find((one) => TONGUES.includes(one) && [paper.language, view.language || paper.language].some((said) => said !== one)) || "";
+const into = () => {  // the choice of the language
+  const list = h("select", {title: "The language to translate into", onchange: () => { chosenTongue = list.value; kept.set("tongue", chosenTongue); draw(); }},
+    !tongue() && h("option", {value: ""}, "choose a language"), TONGUES.map((one) => h("option", {value: one, selected: one === tongue()}, nameOf(one))));
+  return list;
+};
+const turning = (on, does, key) => h("button", {class: "link", title: "Your browser translates it, on this computer: nothing is sent", onclick: does}, key && h("kbd", {}, key), key && " ", on ? "hide the translation" : "translate");
+const tools = () => h("p", {class: "tools"}, h("button", {class: "link", onclick: () => copy(view.text, "The phrase")}, "copy"),  // beside the phrase
+  turning(turnedPhrase, () => { turnedPhrase = !turnedPhrase; draw(); }, "T"), (turnedPhrase || turnedPlaces.size > 0) && into());
+function turnPlace(one, on = !turnedPlaces.has(one.n)) { if (on) turnedPlaces.add(one.n); else turnedPlaces.delete(one.n); draw(); }
+function translate() {  // the phrase, if it is in another language, and the place that is picked; both are hidden again if both are shown
+  const one = (view.places || [])[place], foreign = (paper.language || "en") !== tongue();
+  const on = foreign && !turnedPhrase || Boolean(one) && !turnedPlaces.has(one.n);
+  if (foreign) turnedPhrase = on;
+  if (one) turnPlace(one, on); else draw();
+}
+function translator(from, to) {
+  const pair = {sourceLanguage: from, targetLanguage: to}, name = `${from} ${to}`;
+  if (!("Translator" in self)) return Promise.reject(new Error("This browser has no translator of its own; Chrome and Edge have one."));
+  if (!translators.has(name)) translators.set(name, Translator.availability(pair).then((there) => {
+    if (there === "unavailable") throw new Error(`This browser does not translate from ${nameOf(from)} into ${nameOf(to)}.`);
+    return Translator.create({...pair, monitor: (one) => one.addEventListener("downloadprogress", (e) => say(`The browser is fetching its dictionary, this once: ${Math.round(100 * e.loaded)}%`))});
+  }).catch((wrong) => { translators.delete(name); throw wrong.name === "NotAllowedError" ? new Error("Press \u201ctranslate\u201d once more: the browser fetches a dictionary only for somebody who asks.") : wrong; }));
+  return translators.get(name);
+}
+function translated(text, from, to) {
+  const name = `${from} ${to} ${text}`;
+  if (!translations.has(name)) translations.set(name, translator(from, to).then((one) => one.translate(text)).catch((wrong) => { translations.delete(name); throw wrong; }));
+  return translations.get(name);
+}
+function inTongue(text, from) {  // the translation of a text, which comes when the browser has it
+  const to = tongue(), out = h("p", {class: "turned", lang: to}, "\u2026");
+  if (!to || !text) return "";
+  if ((from || "en") === to) return h("p", {class: "note"}, `It is in this language already: ${nameOf(to)}.`);
+  translated(text, from || "en", to).then((said) => { out.textContent = said; }, (wrong) => { out.className = "note"; out.textContent = wrong.message; });
+  return out;
+}
+const chosen = () => String(getSelection()).trim();
+const copy = (text, what) => navigator.clipboard.writeText(text).then(() => say(`${what} is copied`), () => say("The browser does not let it be copied: select the words and press Ctrl+C"));
+document.addEventListener("copy", (e) => {  // Ctrl+C with nothing selected: the phrase, the place that is picked, and the source
+  if (chosen() || !at || !view || !view.text || side !== "check" || e.target.closest && e.target.closest("input")) return;
+  const one = (view.places || [])[place];
+  e.clipboardData.setData("text/plain", [view.text, one && one.text, view.entry].filter(Boolean).join("\n\n"));
+  e.preventDefault();
+  say(one ? "The phrase, the place and the source are copied" : "The phrase is copied");
+});
+function mark() { const list = $("panel").querySelector("ol.places"); if (list) { list.replaceChildren(...view.places.map(shown)); list.children[place].scrollIntoView({block: "nearest"}); } }
+function keys() {
+  const said = now.answers[at.id], one = (key, what, does, code) => h("button", {class: code && said === code ? "said" : "", onclick: does}, h("kbd", {}, key), " ", what);
+  return h("div", {class: "keys"}, !at.mute && h("div", {class: "row"}, one("1", "Confirms", () => answer(CONFIRMS), CONFIRMS),
+      one("2", "Does not confirm", () => answer(DENIES), DENIES), one("3", view && view.places ? "Not among these" : "Not found", () => answer(NOWHERE), NOWHERE)),
+    h("div", {class: "row"}, one("U", "Undo", undo), !busy() && [
+      !at.mute && one("L", now.later.includes(at.id) ? "Not later" : "Later", putOff), one("P", "Previous", () => next(true)), one("N", "Next", () => next())]));
+}
+function untied() {
+  const pick = at.choose && at.choose.length;
+  const what = at.bare ? "This phrase cites nothing that SaysWhere has seen. Name its source, if it needs one." :
+    pick > 1 ? `More than one entry fits \u201c${at.written}\u201d. Which one is it?` :
+    pick && /\^\d+$/.test(at.written) ? `\u201c${at.written}\u201d may be a power, or cite this entry. Is it the one? If not, go on.` :
+    pick ? `This entry fits \u201c${at.written}\u201d, though not in everything the text says. Is it the one?` :
+    `\u201c${at.written}\u201d looks like a citation and fits no entry of the list. Which source is it?`;
+  const one = (key, name, does) => h("button", {onclick: does}, h("kbd", {}, key), " ", name);
+  return [h("p", {class: at.bare ? "note" : "bad"}, what), pick && h("div", {class: "fits"}, at.choose.map(entry)), other(), h("div", {class: "keys"},
+    h("div", {class: "row"}, !at.bare && one("L", "Later", putOff), one("P", "Previous", () => next(true)), one("N", "Next", () => next())))].filter(Boolean);
+}
+const entry = (key) => h("button", {onclick: () => choose({entry: key})}, paper.sources[key].label && `[${paper.sources[key].label}] `, paper.sources[key].text);
+function fitting() {  // the entries of the list that hold every word typed
+  const words = typed.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length || /^(https?:|10\.\d)/i.test(typed)) return [];
+  const fits = (one) => one.label.toLowerCase() === typed.trim().toLowerCase() || (typed.trim().length > 2 && words.every((word) => one.text.toLowerCase().includes(word)));
+  return Object.entries(paper.sources).filter(([, one]) => one.listed && fits(one)).map(([key]) => key).slice(0, 8);
+}
+function other() {  // the way by hand, for any case
+  const under = h("div", {class: "fits"}, (fits || fitting()).map(entry));
+  const field = h("input", {type: "text", id: "other", placeholder: "a number or a name from the list, a DOI, an address, a title", spellcheck: "false", value: typed,
+    oninput: () => { typed = field.value; fits = null; under.replaceChildren(...fitting().map(entry)); },
+    onkeydown: (e) => { if (e.key === "Enter" && typed.trim()) choose({said: typed}); if (e.key === "Escape") field.blur(); }});
+  return h("div", {class: "other"}, h("label", {for: "other"}, at.source ? "Another source, or the right DOI of this one" : "Its source"), field, under,
+    h("p", {class: "note"}, h("button", {onclick: file}, at.source ? "Give the source as a file" : "Give it as a file"), " or drop a PDF, a Word file or text here", at.source ? ", a whole book as well: all phrases that cite it will use it. " : ". ",
+      at.source && (at.mine || view.given || view.work) && h("button", {onclick: forget}, view.given ? "Take the file back" : "Forget my choice")));
+}
+function file() { const pick = h("input", {type: "file", accept: ".pdf,.docx,.txt,.md,.html,.htm", onchange: () => pick.files[0] && give(pick.files[0])}); pick.click(); }
+function sources() {  // the whole list, checked in the background
+  const rows = Object.entries(paper.sources), bad = rows.filter(([key]) => (now.sources[key] || {wrong: []}).wrong.length);
+  const about = (key) => ({state: "", wrong: [], slips: [], ...now.sources[key]});
+  const hand = rows.filter(([key]) => about(key).unfound);  // no reproach: most of them are books and the like
+  const small = rows.filter((one) => about(one[0]).slips.length && !bad.includes(one));
+  const open = rows.filter(([key]) => (now.sources[key] || {}).unreached).length;
+  const state = (one) => one.state !== "done" ? "being looked up" : one.outcome === "read" ? PARTS[one.part] || "your file" : one.outcome === "not-found" ? "" :
+    one.outcome === "address" ? "a web address, not opened yet" : one.outcome === "unasked" ? "described in the text, not looked up" :
+    one.outcome === "not-asked" ? "not looked up, for it does not look like a reference: check it by hand" : "its text could not be opened";
+  const row = ([key, one]) => { const its = about(key);
+    const cited = checks.find((check) => check.source === key) || checks.find((check) => (check.choose || []).includes(key)), named = !cited && one.named;
+    const tied = cited ? !cited.source && "a citation that is not resolved may mean it" : named ? `no citation was tied to it, though its name stands in the text${named.page >= 0 ? `, page ${named.page + 1}` : ""}` : "not cited in the text";
+    return h("button", {onclick: () => cited ? go(cited) : named ? meet(named.phrase) : say("Neither a citation of it nor its author's name was found in the text")}, one.label && `[${one.label}] `, one.text,
+      h("div", {class: "note"}, [its.called && `\u201c${its.called}\u201d`, state(its), ...new Set([!its.wrong.includes(its.near) && its.near, its.clue, ...its.slips]), its.unreached && `not fully checked: ${its.unreached}`, tied].filter(Boolean).join("; ")), its.wrong.map((what) => h("div", {class: "bad"}, "\u26a0 ", what))); };
+  return [h("h3", {}, bad.length ? `Something is wrong with these: ${bad.length} of ${rows.length}` : `${rows.length} sources${now.read < now.of ? ", still being checked" : open ? "" : ", nothing wrong found"}`),
+    open ? h("p", {class: "bad"}, `${open} could not be fully checked, for a service did not answer. SaysWhere asks again by itself.`) : "",
+    waiting().length ? h("p", {}, "Not looked up, for no list has them: ", all(`${waiting().length} described in the text`), ".") : "",
+    bad.length ? h("p", {class: "note"}, paper.care) : "", h("div", {class: "list"}, bad.map(row)),
+    hand.length ? [h("h3", {}, `Not found: ${hand.length}`), h("p", {class: "note"}, "That says nothing against them: many books, reports, web sites and papers in other languages are nowhere at the services that know papers. Check them by hand.")] : "", h("div", {class: "list"}, hand.map(row)),
+    small.length ? h("h3", {}, `A little otherwise than the work itself: ${small.length}`) : "", h("div", {class: "list"}, small.map(row)),
+    bad.length + hand.length + small.length ? h("h3", {}, "The others") : "", h("div", {class: "list"}, rows.filter((one) => ![bad, hand, small].some((some) => some.includes(one))).map(row))].flat();
+}
+
+const all = (words) => h("button", {class: "link", onclick: () => { side = "words"; draw(); }}, words);
+function consent() {  // the sources that the text describes, in the words that would go out
+  const keys = waiting();
+  return [h("h3", {}, `Described in the text, in no list: ${keys.length}`), h("p", {}, "Nothing of these was sent out. To look them up, the words below, and no others, would go to Crossref, and where it has no such work to arXiv or DataCite, OpenAlex, Europe PMC and Open Library, signed with your e-mail."),
+    keys.map((key) => h("p", {class: "query"}, now.sources[key].query)), h("p", {}, keys.length ? h("button", {class: "main", onclick: agree}, keys.length > 1 ? `Look up all ${keys.length}` : "Look it up") : "", " ",
+      h("button", {onclick: () => { side = "check"; draw(); }}, "Not now"))].flat();
+}
+
+// ---- keys and the clock ------------------------------------------------------------------------------------------------------
+
+function tick() {  // work goes on from one movement to the next; a pause of more than three minutes is left out
+  const t = performance.now();
+  if (!pausedAt) { if (t - moved <= PAUSE) worked += t - moved; else idle += t - moved; }
+  moved = t;
+}
+for (const kind of ["pointermove", "pointerdown", "keydown", "wheel", "focus", "blur"]) addEventListener(kind, tick, {passive: true, capture: true});
+document.addEventListener("visibilitychange", tick);
+for (const kind of ["dragover", "drop"]) addEventListener(kind, (e) => {  // a file dropped beside its place must not take the window's
+  e.preventDefault();
+  if (kind === "drop" && paper && !e.target.closest("#panel")) say("To give the source of a phrase, drop the file on the right side");
+});
+addEventListener("keydown", (e) => {
+  if (!paper || e.target.closest("input, textarea, select")) return;
+  if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ") { e.preventDefault(); return undo(); }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const step = (n) => { if (view && view.places && view.places.length) { place = Math.min(Math.max(place + n, 0), view.places.length - 1); mark(); } };
+  const does = {Digit1: () => answer(CONFIRMS), Digit2: () => answer(DENIES), Digit3: () => answer(NOWHERE), KeyL: putOff, KeyU: undo,
+    KeyN: () => next(), KeyP: () => next(true), ArrowRight: () => next(), ArrowLeft: () => next(true),
+    ArrowDown: () => step(1), ArrowUp: () => step(-1), KeyC: () => { near = !near; mark(); }, Slash: () => $("other") && $("other").focus(),
+    KeyT: () => at && view && translate(), KeyM: further, KeyF: () => $("find") && $("find").focus(),
+    Enter: () => { if (e.target.closest("button, a")) return false; const a = $("panel").querySelector("li.on a"); if (a) a.click(); }}[e.code.replace("Numpad", "Digit")];
+  if (does && !(e.code.startsWith("Arrow") && !at) && does() !== false) e.preventDefault();
+});
+const here = setInterval(() => ask("here", {}).catch(() => {}), 45000);  // the page is open: a SaysWhere without a terminal stops when none is
+addEventListener("pagehide", () => navigator.sendBeacon("/api/here", new Blob(['{"closed": true}'], {type: "application/json"})));
+location.hash.length === 17 ? open(location.hash.slice(1)) : start();
+</script>
+</body>
+</html>

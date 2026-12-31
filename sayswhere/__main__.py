@@ -13,28 +13,52 @@ if sys.version_info < (3, 11):
 
 from . import __version__, home
 
+COMMANDS = {
+    "window": "open a manuscript in the browser (as without a command)",
+    "services": "ask Crossref, doi.org, Europe PMC, PubMed Central, arXiv, DataCite, Open Library and OpenAlex for a "
+    "few known works",
+    "corpus": "how often the right place is shown, on 2,441 checked citations",
+}
+
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="python -m sayswhere", description="Where's the quote? Shows a reviewer the likeliest places in each cited paper.")
-    parser.add_argument("command", nargs="?", default="window", choices=("window", "services", "corpus"),
-                        help="window: open a manuscript in the browser (as without a command); services: ask Crossref, doi.org, Europe PMC, "
-                             "PubMed Central, arXiv, DataCite, Open Library and OpenAlex for a few known works; corpus: how often the right place is shown, on 2,441 checked citations")
-    parser.add_argument("--port", type=int, default=0, help="the port of the window; 8425, or the next free one, if none is named")
-    parser.add_argument("--no-browser", action="store_true", help="only say the address")
-    parser.add_argument("--version", action="version", version=f"SaysWhere {__version__}")
-    args = parser.parse_args()
-    if home.BUILT and os.environ.pop("LD_LIBRARY_PATH", ""):  # on Linux the built program has libraries of its own, and the browser that it starts must not get them
-        if was := os.environ.pop("LD_LIBRARY_PATH_ORIG", ""):
-            os.environ["LD_LIBRARY_PATH"] = was
+    asked = _parser().parse_args()
+    _forget_own_libraries()
     home.library()
-    if args.command == "corpus":
-        from . import corpus
+    if asked.command == "corpus":
+        from .commands import corpus
+
         return corpus.main(home.folder() / "corpus")
-    if args.command == "services":
-        from . import services
+    if asked.command == "services":
+        from .commands import services
+
         return services.main()
     from . import window
-    return window.main(args.port, not args.no_browser)
+
+    return window.main(asked.port, not asked.no_browser, asked.measure)
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m sayswhere",
+        description="Where's the quote? Shows a reviewer the likeliest places in each cited paper.",
+    )
+    told = "; ".join(f"{name}: {what}" for name, what in COMMANDS.items())
+    parser.add_argument("command", nargs="?", default="window", choices=tuple(COMMANDS), help=told)
+    port = "the port of the window; 8425, or the next free one, if none is named"
+    parser.add_argument("--port", type=int, default=0, help=port)
+    parser.add_argument("--no-browser", action="store_true", help="only say the address")
+    measure = "with a button that measures how many times faster one is with the places than without them"
+    parser.add_argument("--measure", action="store_true", help=measure)
+    parser.add_argument("--version", action="version", version=f"SaysWhere {__version__}")
+    return parser
+
+
+def _forget_own_libraries() -> None:
+    """On Linux the built program has libraries of its own, and the browser that it starts must not get them."""
+    if home.BUILT and os.environ.pop("LD_LIBRARY_PATH", ""):
+        if was := os.environ.pop("LD_LIBRARY_PATH_ORIG", ""):
+            os.environ["LD_LIBRARY_PATH"] = was
 
 
 if __name__ == "__main__":

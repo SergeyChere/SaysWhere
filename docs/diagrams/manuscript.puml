@@ -1,9 +1,9 @@
 @startuml manuscript
 !include style.iuml
-' From a file to phrases, citations and sources: documents.read, then citations.parse
+' From a file to phrases, citations and sources: files.read, then manuscript.parse
 
 start
-partition "documents.read" {
+partition "files.read" {
   split
     :**a PDF**
     PDFium gives every character
@@ -27,7 +27,7 @@ partition "documents.read" {
   :Reading: the text, a paragraph or an entry of the list on a line,
   and what the file itself says: links, notes, fields, rows;
 }
-partition "citations.parse" {
+partition "manuscript.parse" {
   :the lists of references are cut into sources, each with its label and its identifiers;
   :how the text writes the numbers of its sources: ""[3]"", ""(3)"", raised, or glued to a word;
   while (another paragraph?) is (yes)
