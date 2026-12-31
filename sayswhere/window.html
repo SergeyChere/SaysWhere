@@ -48,6 +48,7 @@ main.start { display: block; overflow: auto; }
 .text span.open { border-bottom: 2px dotted var(--bad); }
 .text span[data-tell]::after { content: attr(data-tell); position: static; display: inline-block; transform: none; margin-left: 3px; vertical-align: super; }
 .claim { font: 17px/1.5 Georgia, serif; margin: 6px 0 12px; }
+.tools { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; color: var(--soft); font-size: 14px; margin: -6px 0 12px; }
 .claim .head { display: block; font: 13px/1.4 system-ui, sans-serif; color: var(--soft); }
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 .tabs button.on { border-color: var(--key); box-shadow: inset 0 0 0 1px var(--key); }
@@ -59,7 +60,7 @@ main.start { display: block; overflow: auto; }
 ol.places { list-style: none; margin: 8px 0; padding: 0; }
 ol.places li { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 6px; padding: 6px 10px; }
 ol.places li.on { border-color: var(--key); box-shadow: inset 3px 0 0 var(--key); }
-ol.places a, ol.places .say { color: inherit; text-decoration: none; cursor: pointer; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+ol.places a, ol.places .say { user-select: text; color: inherit; text-decoration: none; cursor: pointer; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 ol.places li.on a, ol.places li.on .say { display: inline; }
 ol.places mark { background: none; font-weight: 700; color: inherit; border-bottom: 2px solid #e2b400; }
 ol.places small { color: var(--soft); display: flex; flex-wrap: wrap; gap: 0 12px; }
@@ -102,6 +103,7 @@ let checks = [];       // every check in the order of the manuscript: {id, phras
 let at = null, view = null, place = 0;  // the check that is open, what the server says of it, and the place picked in it
 let walk = "new";      // what comes after an answer: "new", the next one without; "later", the next of those put off; "measure"
 let near = false, side = "check", typed = "";  // the neighbours of the picked place are shown; what the panel shows; the field
+let behind = false;    // something has come in while the person was selecting words: it is shown when they let go of them
 let count = 10, seen = 0, sought = "", searched = [];  // the places asked for, the most that were shown, the words looked for in the whole source
 let idle = 0;          // of the time since the check was shown, how long nothing moved, pauses of more than three minutes
 let shownAt = 0, worked = 0, moved = performance.now(), paused = 0, pausedAt = 0, timer = 0, sayTimer = 0, knocking = 0;
@@ -229,8 +231,8 @@ async function news(fresh) {  // what changed since: the sources that were read 
     layout();
     if (at) at = checks.find((one) => same(one, at)) || checks.find((one) => one.phrase === at.phrase && one.cite === at.cite) || at;
   }
-  if (at && at.source && was.sources[at.source] && fresh.sources[at.source] && JSON.stringify(was.sources[at.source]) !== JSON.stringify(fresh.sources[at.source])) await look(false);
-  draw();
+  if (at && at.source && was.sources[at.source] && fresh.sources[at.source] && JSON.stringify(was.sources[at.source]) !== JSON.stringify(fresh.sources[at.source])) await look(false, true);
+  draw(true);
 }
 function layout() {  // the checks in their order, and the pages with the phrases on them
   checks = Object.entries(paper.phrases).flatMap(([i, one]) => one.checks.map((check) => ({...check, phrase: +i, mute: one.mute})));
@@ -330,7 +332,7 @@ async function go(one) {
   shownAt = performance.now();
   await look(true);
 }
-const look = tried(async (fresh) => {  // what the server knows of the open check
+const look = tried(async (fresh, meanwhile) => {  // what the server knows of the open check
   const one = at;
   if (!one) return;
   const found = await ask(mine(one.source ? `/view?phrase=${one.phrase}&source=${one.source}&count=${count}&said=${encodeURIComponent(sought)}` : `/phrase?phrase=${one.phrase}`));
@@ -339,7 +341,7 @@ const look = tried(async (fresh) => {  // what the server knows of the open chec
   if (view.places && !view.said) seen = Math.max(seen, view.places.length);
   if (view.said && !searched.includes(view.said)) searched.push(view.said);
   if (fresh || place >= (view.places || []).length) place = 0;
-  draw();
+  draw(meanwhile);
   if (fresh) shownAt = performance.now();
 });
 const further = tried(async () => { if (!view || !view.more) return; place = view.places.length; count += 10; await look(false); });  // ten more places
@@ -448,9 +450,13 @@ function why(what, view) {  // there is no text, or no more of it
   const said = WHY[what] ?? `${text} could not be read (${view.note || what}).`;
   return said && `${said} ${view.barred ? `${BARRED[view.barred] ?? `SaysWhere could not get it${view.note ? `: ${view.note}` : ""}.`} ` : ""}`;
 }
-function draw() {
+const selecting = () => { const one = getSelection(); return !one.isCollapsed && $("panel") && $("panel").contains(one.anchorNode); };
+document.addEventListener("selectionchange", () => { if (behind && !selecting()) draw(); });
+function draw(meanwhile) {
   if (!paper || !now) return;
   head(); paint();
+  behind = Boolean(meanwhile && selecting());
+  if (behind) return;
   const panel = $("panel"), field = document.activeElement && document.activeElement.id === "other";
   panel.replaceChildren(...[!paper.list && h("div", {class: "banner alarm bad"}, "No list of references was found in this manuscript. ", waiting().length && side !== "words" ?
       ["Its text and its notes describe ", all(`${waiting().length} sources`), "."] : "Click a phrase and name its source yourself."),
@@ -494,7 +500,7 @@ const intro = () => [h("p", {}, "Read the manuscript. Click a highlighted phrase
   h("p", {}, "A dotted frame marks what looks like a citation and could not be tied to a source. You can click any other phrase, too, and name its source."),
   h("button", {class: "main", onclick: () => { walk = "new"; next(); }}, "Begin with the first phrase"), h("div", {class: "other"}, help())];
 const help = () => h("div", {class: "note"}, [["1", "this place confirms the phrase"], ["2", "the source does not confirm it"],
-  ["3", "the place is not among these"], ["M F", "ten more places, find words in the whole text"], ["L", "put off"], ["U", "undo"], ["\u2191 \u2193", "pick a place"], ["Enter", "open the source there"], ["C", "its neighbours"], ["N P", "next, previous"], ["/", "name another source"]]
+  ["3", "the place is not among these"], ["M F", "ten more places, find words in the whole text"], ["L", "put off"], ["U", "undo"], ["\u2191 \u2193", "pick a place"], ["Enter", "open the source there"], ["C", "its neighbours"], ["Ctrl+C", "copy the phrase, the place and the source, or the words that are selected"], ["N P", "next, previous"], ["/", "name another source"]]
     .map(([key, does]) => h("div", {}, h("kbd", {}, key), " ", does)));
 function check() {
   const own = checks.filter((one) => one.phrase === at.phrase), out = [];
@@ -503,7 +509,7 @@ function check() {
     {class: one.id === at.id ? "on" : "", onclick: () => go(one)},
     `${n + 1}: ${one.source ? label(one) : one.written} ${now.answers[one.id] ? glyph(now.answers[one.id]) : ""}`))));
   if (!view) return [...out, h("p", {class: "note"}, "\u2026")];
-  out.push(h("p", {class: "claim"}, view.head && h("span", {class: "head"}, view.head), view.text));
+  out.push(h("p", {class: "claim"}, view.head && h("span", {class: "head"}, view.head), view.text), h("p", {class: "tools"}, h("button", {class: "link", onclick: () => copy(view.text, "The phrase")}, "copy")));
   if (!at.source) return [...out, ...untied()];
   out.push(h("p", {class: "entry"}, view.label && `[${view.label}] `, view.entry, view.work && h("div", {}, h("b", {}, "By your choice: "), view.work), view.called && h("div", {}, `The work: \u201c${view.called}\u201d`)));
   if (view.alone) return [...out, h("p", {}, link()), keys()];
@@ -553,14 +559,24 @@ function shown(one, n) {
   const words = []; let done = 0;
   for (const [a, b] of one.words) { words.push(one.text.slice(done, a), h("mark", {}, one.text.slice(a, b))); done = b; }
   words.push(one.text.slice(done));
-  const pick = () => { place = n; mark(); }, on = n === place, open = near && on;
+  const pick = (e) => { if (chosen()) return e.preventDefault(); place = n; mark(); }, on = n === place, open = near && on;  // words that were selected are to be copied, not opened
   return h("li", {class: on ? "on" : "", "data-place": n}, open && one.around[0] && h("p", {class: "near"}, one.around[0]),
-    one.opens ? h("a", {href: one.opens, ...away, title: "Open the source at this place", onclick: pick}, words) : h("span", {class: "say", onclick: pick}, words),
+    one.opens ? h("a", {href: one.opens, ...away, title: "Open the source at this place", draggable: "false", onclick: pick}, words) : h("span", {class: "say", onclick: pick}, words),
     open && one.around[1] && h("p", {class: "near"}, one.around[1]),
     h("small", {}, one.page != null && `page ${one.page + 1}${one.number && one.number != one.page + 1 ? ` (printed ${one.number})` : ""}${one.named ? ", which the author names" : ""}`,
       one.relays && h("span", {class: "hint", title: "It carries a reference: the finding may be taken from there"}, "cites another work"),
-      h("button", {class: "link", onclick: () => { near = !(near && place === n); place = n; mark(); }}, open ? "hide the neighbours" : "its neighbours")));
+      h("button", {class: "link", onclick: () => { near = !(near && place === n); place = n; mark(); }}, open ? "hide the neighbours" : "its neighbours"),
+      h("button", {class: "link", onclick: () => copy(one.text, "The place")}, "copy")));
 }
+const chosen = () => String(getSelection()).trim();
+const copy = (text, what) => navigator.clipboard.writeText(text).then(() => say(`${what} is copied`), () => say("The browser does not let it be copied: select the words and press Ctrl+C"));
+document.addEventListener("copy", (e) => {  // Ctrl+C with nothing selected: the phrase, the place that is picked, and the source
+  if (chosen() || !at || !view || !view.text || side !== "check" || e.target.closest && e.target.closest("input")) return;
+  const one = (view.places || [])[place];
+  e.clipboardData.setData("text/plain", [view.text, one && one.text, view.entry].filter(Boolean).join("\n\n"));
+  e.preventDefault();
+  say(one ? "The phrase, the place and the source are copied" : "The phrase is copied");
+});
 function mark() { const list = $("panel").querySelector("ol.places"); if (list) { list.replaceChildren(...view.places.map(shown)); list.children[place].scrollIntoView({block: "nearest"}); } }
 function keys() {
   const said = now.answers[at.id], one = (key, what, does, code) => h("button", {class: code && said === code ? "said" : "", onclick: does}, h("kbd", {}, key), " ", what);

@@ -55,6 +55,7 @@ def main(pictures: str) -> None:
     running.start()
     with sync_playwright() as play:
         chrome = play.chromium.launch_persistent_context(str(folder / "profile"), channel="chrome", headless=False, args=["--no-sandbox"], viewport={"width": 1366, "height": 768})
+        chrome.grant_permissions(["clipboard-read", "clipboard-write"])
         page, faults = chrome.new_page(), []
         page.on("console", lambda m: m.type == "error" and faults.append(m.text))
         page.on("pageerror", lambda e: faults.append(str(e)))
@@ -156,6 +157,30 @@ def main(pictures: str) -> None:
         assert "cites another work" in page.locator("li.on").inner_text()  # it carries a reference
         assert page.locator("ol.places .hint").count() == 1
         seen("phrase")
+        pages = len(chrome.pages)
+        words = page.locator("li.on mark").first.bounding_box()  # words of a place are drawn over with the mouse: they are selected, and nothing opens
+        page.mouse.move(words["x"] + 1, words["y"] + words["height"] / 2)
+        page.mouse.down()
+        page.mouse.move(words["x"] + words["width"] + 60, words["y"] + words["height"] / 2, steps=8)
+        page.mouse.up()
+        said = page.evaluate("getSelection().toString()")
+        assert len(said) > 5 and said in page.locator("li.on").inner_text() and len(chrome.pages) == pages, said
+        page.evaluate("draw(true)")  # a source was read meanwhile: the words stay selected
+        assert page.evaluate("getSelection().toString()") == said
+        page.keyboard.press("Control+c")
+        assert page.evaluate("navigator.clipboard.readText()") == said
+        page.evaluate("getSelection().removeAllRanges()")
+        page.keyboard.press("Control+c")  # with nothing selected: the phrase, the place, the source
+        page.wait_for_function("document.querySelector('#say').textContent.includes('are copied')")
+        whole = page.evaluate("navigator.clipboard.readText()").split("\n\n")
+        assert whole[0] == claim() and "in older adults by a sixth" in whole[1] and "A study with a copy" in whole[2], whole
+        page.locator(".tools button", has_text="copy").click()
+        until("document.querySelector('#say').textContent === 'The phrase is copied'")
+        assert page.evaluate("navigator.clipboard.readText()") == claim()
+        page.locator("li.on small button", has_text="copy").click()
+        until("document.querySelector('#say').textContent === 'The place is copied'")
+        assert "in older adults by a sixth" in page.evaluate("navigator.clipboard.readText()")
+        seen("copied")
         assert opened(lambda: page.locator("li.on a").click()) > 1000  # far down the page, at the words
         page.keyboard.press("m")
         until("view.places.length === 20")

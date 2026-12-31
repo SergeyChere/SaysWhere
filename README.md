@@ -53,8 +53,9 @@ At the first start it asks for two things:
 
 Drop a manuscript into the window. The sources are read in the background while you read. A check is a phrase and one of its
 sources: `1` this place confirms it, `2` the source does not, `3` the place is not among these; `U` takes the last answer back,
-`L` puts a phrase off. The arrows pick a place, `Enter` opens the paper there, `C` shows the sentences around it. A row of a
-table is one phrase, shown with the head of its table; numbers that stand there without a word are no check.
+`L` puts a phrase off. The arrows pick a place, `Enter` opens the paper there, `C` shows the sentences around it. `Ctrl+C` copies
+the phrase, the place and the source, or only the words that you have selected. A row of a table is one phrase, shown with the head
+of its table; numbers that stand there without a word are no check.
 
 In English papers of medicine and biology the right sentence is among the ten places 77 times of 100 (63 times where the manuscript
 has its source wrong), and among twenty 85 times. So before you press `3`, `M` shows ten more and `F` finds words of your own in the
