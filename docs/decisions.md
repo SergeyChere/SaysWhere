@@ -30,8 +30,8 @@ What the reviewer says of it holds for every citation that is written the same w
 
 **Who is asked.** A number (DOI, PubMed, arXiv) leads to a work, or to none, and then doi.org says whether it exists at all. A work
 without a number is looked up by the words of its entry at Crossref, and where Crossref has no such work, by its title at arXiv, at
-OpenAlex (with a key), at Europe PMC and at Open Library, one after another until one has it (`catalogues.Works`). When arXiv does not
-answer, DataCite is asked, which has a record of each of its papers.
+OpenAlex (with a key), at Europe PMC and at Open Library, one after another until one has it (`catalogues.Works`). Open Library is asked
+for the ISBN as well, where an entry gives one. When arXiv does not answer, DataCite is asked, which has a record of each of its papers.
 
 **When it is the work.** Nearly all the words of its title stand in the entry, together with its first author, or half of the people
 whom the entry names, and its year; or author, journal, year, volume and first page all agree. If the service names no author, the

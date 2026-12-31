@@ -53,7 +53,8 @@ class BookTests(unittest.TestCase):
     def test_what_a_book_says_of_itself(self):
         said = "<dc:title>Boats of glass</dc:title><dc:creator>Mira Lindqvist</dc:creator>"
         data = epub(CHAPTERS, about=f"{said}<dc:identifier>doi:10.1000/boats</dc:identifier>")
-        self.assertEqual(files.front(data), "Boats of glass Mira Lindqvist doi:10.1000/boats")
+        self.assertEqual(files.about(data), ("Mira Lindqvist. Boats of glass", "doi:10.1000/boats"))
+        self.assertEqual(files.front(data), "Mira Lindqvist. Boats of glass doi:10.1000/boats")
 
     def test_a_protected_book(self):
         """It is not opened by force. A book whose fonts are scrambled may be read by everybody."""

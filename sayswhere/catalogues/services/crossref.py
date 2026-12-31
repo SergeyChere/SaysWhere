@@ -21,6 +21,7 @@ SELECT = "DOI,type,title,subtitle,author,issued,container-title,short-container-
 # what Crossref has beside a paper, often with the same title and the same people
 NO_PAPER = {"peer-review", "component", "grant", "journal-issue"}
 PRINTS = "type:journal-article,type:proceedings-article,type:book-chapter"  # what a journal prints, or a series
+BOOKS = "type:book,type:monograph,type:edited-book,type:reference-book"
 # "Invited Paper: ", as Crossref has the titles of a conference
 INVITED = re.compile(r"^\W*invited (?:paper|talk)\W+(?=\w)", re.I)
 AT_ONCE = 1000  # papers in one answer
@@ -67,6 +68,10 @@ class Crossref(Client):
     def record(self, doi: str) -> Record | None:
         found = self.registered(doi)[1]
         return record_of(found) if found else None
+
+    def book(self, isbn: str) -> Record | None:
+        """The book with an ISBN, which each of its chapters has as well."""
+        return next(iter(self._search({"filter": f"isbn:{isbn},{BOOKS}"}, 1)), None)
 
     def of_its_year(self, question: Question) -> list[Record]:
         """The works that are most like a reference, of its year and of those beside it."""

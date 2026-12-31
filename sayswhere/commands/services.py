@@ -66,6 +66,14 @@ class Asker:
         library = self.services.openlibrary
         return {"there": library.candidates(Question(entry)), "unreached": library.trouble}
 
+    def book_at_crossref(self, isbn: str) -> dict:
+        crossref = self.services.crossref
+        return {"there": [*filter(None, [crossref.book(isbn)])], "unreached": crossref.trouble}
+
+    def book_at_openlibrary(self, isbn: str) -> dict:
+        library = self.services.openlibrary
+        return {"there": [*filter(None, [library.book(isbn)])], "unreached": library.trouble}
+
 
 class Check(NamedTuple):
     """Something that a service is asked, whether the answer is right, and what is told of it."""
@@ -127,6 +135,13 @@ CHECKS = (
         lambda found: f"{len(found['there'])} papers",
     ),
     Check(
+        "Crossref, a book by its ISBN",
+        Asker.book_at_crossref,
+        "9783030814649",
+        lambda found: any(one["ids"]["doi"] == "10.1007/978-3-030-81465-6" for one in found["there"]),
+        _first,
+    ),
+    Check(
         "doi.org, a DOI that is made up",
         Asker.known,
         "Nobody N. A paper that was never written. doi:10.1234/sayswhere-made-this-up",
@@ -180,6 +195,13 @@ CHECKS = (
         Asker.books,
         "Cormen TH, Leiserson CE, Rivest RL. Introduction to algorithms. MIT Press; 1990.",
         _has("introduction to algorithms"),
+        _first,
+    ),
+    Check(
+        "Open Library, a book by its ISBN",
+        Asker.book_at_openlibrary,
+        "9780980200447",
+        _has("slow reading"),
         _first,
     ),
     Check(

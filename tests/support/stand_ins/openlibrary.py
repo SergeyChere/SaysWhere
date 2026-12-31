@@ -10,6 +10,11 @@ if TYPE_CHECKING:
     from . import Services
 
 
+def editions(at: Services, query: dict) -> dict:
+    isbn = query["bibkeys"]
+    return {isbn: at.editions[isbn]} if isbn in at.editions else {}
+
+
 def books(at: Services, query: dict) -> dict:
     title, author = query["title"].lower(), query.get("author", "").lower()
     return {

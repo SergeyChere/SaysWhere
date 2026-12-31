@@ -88,12 +88,22 @@ class Finder:
         if address:  # its owner, who may be the author, would see who reads
             asks = {} if source.get("agreed") else {"outcome": "address"}
             return {**told, "found": True, "link": address, **asks}, work, address
-        silent = work["unreached"]
-        return {**told, **({"outcome": "error", "note": silent} if silent else {"outcome": "not-found"})}, work, ""
+        return told | _why_not(work), work, ""
+
+    def book(self, isbn: str) -> tuple[dict, dict]:
+        """What is told of the book with an ISBN, and the work."""
+        work = self.works.book(isbn)
+        return told_of(work) | ({} if work["found"] else _why_not(work)), work
 
 
 def told_of(work: dict) -> dict:
     return {key: work[key] for key in ABOUT if work.get(key)}
+
+
+def _why_not(work: dict) -> dict:
+    """The outcome for a work that nobody has, or that a service may have which has not answered."""
+    silent = work["unreached"]
+    return {"outcome": "error", "note": silent} if silent else {"outcome": "not-found"}
 
 
 def address_of(source: dict) -> str:

@@ -4,6 +4,7 @@
 
 from .authors import authors_of, families, signer, signers
 from .beginnings import people_end
+from .isbn import isbn_in
 from .kinds import NO_DOI, SITES, is_bare, is_paper, is_preprint, is_printed, never_listed, seldom_listed, unfinished
 from .numbers import else_meant, identifiers, link_of, mended, of_physics
 from .patterns import WORD
@@ -33,6 +34,7 @@ __all__ = [
     "is_paper",
     "is_preprint",
     "is_printed",
+    "isbn_in",
     "journal_in",
     "link_of",
     "mended",

@@ -23,7 +23,17 @@ from typing import TypedDict
 
 from . import files, home, manuscript
 from .catalogues import Works
-from .references import Neighbour, doubted, identifiers, link_of, offered, unanswered, unfound, with_neighbours
+from .references import (
+    Neighbour,
+    doubted,
+    identifiers,
+    isbn_in,
+    link_of,
+    offered,
+    unanswered,
+    unfound,
+    with_neighbours,
+)
 from .sources import CUT, PLACES, Reader, from_file, is_it, page_of, places, places_of_all
 from .text import GAP, short
 
@@ -40,6 +50,8 @@ NO_REFERENCE = "It does not look like a reference, so nobody was asked for it"
 AN_ADDRESS = "No service has it. It gives a web address, which was not opened"
 CALLED = 80  # letters of a reference by which another one names it
 FIRST = 40  # sentences of a file in which it says what it is
+IMPRINT = 200  # of a book, in which its ISBN stands
+PAPER = 600  # that a paper has at most: the ISBN in one is that of the book in which it was printed
 STAMP = re.compile(r"\barXiv:\S+v\d+\s+\[[^\]]+\]\s+\d+ \w+ \d{4}")  # which arXiv puts into the margin of a paper
 
 
@@ -101,6 +113,11 @@ class References:
         """The work with a title, which may be misspelt."""
         item, work = self._look_up(title, titled=True)
         return _told(item, title, work, [])
+
+    def book(self, isbn: str) -> Told:
+        """The book with an ISBN."""
+        item, work = self._finder.book(isbn)
+        return _told(item, f"ISBN {isbn}", work, [])
 
     def missing(self, references: Iterable[str]) -> list[Missed]:
         """The works that at least three of the works on a list cite, and the list has not: up to ten, those first that
@@ -175,6 +192,9 @@ class Source:
         self._read = from_file(name, data)
         front = files.front(data)
         self._read["ids"] = numbers(" ".join([*STAMP.findall(front), front, self._first(FIRST)]))
+        self._read["says"] = files.about(data)[0] if files.is_book(data) else ""
+        if self._read["says"] or len(self._read["sentences"]) > PAPER:
+            self._read["isbn"] = isbn_in(f"{front} {self._first(IMPRINT)}")
 
     @classmethod
     def kept(cls, said: dict) -> Source | None:
@@ -194,6 +214,16 @@ class Source:
     def numbers(self) -> dict[str, str]:
         """The DOI and the like at its beginning. They may be those of a work that it cites: `shows` tells."""
         return self._read["ids"]
+
+    @property
+    def isbn(self) -> str:
+        """The ISBN of a book, which has it on one of its first pages; "" of a paper, or where none is found."""
+        return self._read.get("isbn", "")
+
+    @property
+    def says(self) -> str:
+        """What an EPUB says of itself, in the form of a reference; "" for other files."""
+        return self._read.get("says", "")
 
     @property
     def begins(self) -> str:

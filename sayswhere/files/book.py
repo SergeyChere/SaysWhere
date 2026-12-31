@@ -44,8 +44,9 @@ def read_book(data: bytes) -> Book:
         return _with_pages("\n\n".join(package.chapters()))
 
 
-def about(data: bytes) -> str:
-    """What an EPUB says of itself: its title, its authors and its numbers, a DOI or an ISBN."""
+def about(data: bytes) -> tuple[str, str]:
+    """What an EPUB says of itself: as a reference would, "Ann Roe, Bo Lee. Boats of paper. 2011"; and its numbers, a
+    DOI or an ISBN."""
     with _opened(data) as package:
         return package.about()
 
@@ -68,9 +69,15 @@ class Package:
         self.root, self.folder = self._xml(path), posixpath.dirname(path)
         self.items = {one.get("id"): one for one in self.root.iterfind(".//{*}item")}
 
-    def about(self) -> str:
-        said = [one for name in ("title", "creator", "identifier") for one in self.root.iterfind(f".//{{*}}{name}")]
-        return " ".join(one.text or "" for one in said)
+    def about(self) -> tuple[str, str]:
+        creators, titles, dates, numbers = map(self._said, ("creator", "title", "date", "identifier"))
+        years = [one[:4] for one in dates if one[:4].isdecimal()]
+        said = [", ".join(creators), *titles[:1], *years[:1]]
+        return ". ".join(one.rstrip(".") for one in said if one), " ".join(numbers)
+
+    def _said(self, name: str) -> list[str]:
+        """What the description of the book has under a name."""
+        return [" ".join(one.text.split()) for one in self.root.iterfind(f".//{{*}}{name}") if one.text]
 
     def chapters(self) -> list[str]:
         order = [self.items.get(one.get("idref")) for one in self.root.iterfind(".//{*}itemref")]

@@ -4,6 +4,7 @@
 
 import unittest
 
+from sayswhere.references.reading.isbn import isbn_in
 from sayswhere.references.reading.numbers import identifiers, link_of, mended
 
 
@@ -63,6 +64,21 @@ class NumberTests(unittest.TestCase):
             ("doi:10.21203/rs.3.rs-123456/v1", "10.21203/rs.3.rs-123456/v1"),
         ):
             self.assertEqual(identifiers(said).get("doi"), doi, said)
+
+    def test_the_number_of_a_book(self):
+        """With thirteen digits, however it is written. Its last digit tells whether the others are right."""
+        for said, isbn in (
+            ("Roe A. Boats. Oslo: Moss; 1998. ISBN: 978-0306406157", "9780306406157"),
+            ("ISBN 0-306-40615-2 (hardback)", "9780306406157"),
+            ("urn:isbn:9780306406157", "9780306406157"),
+            ("ISBN-13: 978\u20110\u2011306\u201140615\u20117", "9780306406157"),
+            ("ISBN 0-8044-2957-X", "9780804429573"),
+            ("Print ISBN 978-0-306-40615-8, e-book 978 0 306 40615 7", "9780306406157"),  # a wrong digit in the first
+            ("ISBN 0-306-40615-3", ""),
+            ("Call 0306406152 for boats", ""),
+            ("9780306406158", ""),
+        ):
+            self.assertEqual(isbn_in(said), isbn, said)
 
     def test_a_number_of_arxiv_that_stands_alone(self):
         """As particle physicists write it: in brackets, or at the end, with nothing to say what it is. A DOI may end so

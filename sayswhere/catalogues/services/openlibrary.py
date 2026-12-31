@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
+import re
 from urllib.parse import urlencode
 
-from ...references import signer
+from ...references import isbn_in, signer
 from ..questions import WORD, Question
 from .addresses import Manners
 from .catalogue import Record
@@ -28,11 +29,19 @@ class OpenLibrary(Client):
         return question.has_title
 
     def candidates(self, question: Question) -> list[Record]:
-        return self._search(question.title, "" if question.titled else signer(question.entry, question.title))
+        found = self._search(question.title, "" if question.titled else signer(question.entry, question.title))
+        numbered = self.book(isbn) if (isbn := isbn_in(question.entry)) else None
+        return [numbered, *found] if numbered else found
 
     def by_anybody(self, question: Question) -> list[Record]:
         """Books with such a title, whoever wrote them."""
         return self._search(question.title, "", MANY)
+
+    def book(self, isbn: str) -> Record | None:
+        """The one edition that has an ISBN."""
+        query = urlencode({"bibkeys": f"ISBN:{isbn}", "jscmd": "data", "format": "json"})
+        _, data = self.service.json(f"{self.address}/api/books?{query}")
+        return record_of_edition(next(iter(data.values()))) if data else None
 
     def _search(self, title: str, author: str, most: int = FEW) -> list[Record]:
         params = {
@@ -47,14 +56,25 @@ class OpenLibrary(Client):
 
 def record_of(item: dict) -> Record:
     """A book with all its editions at once, the first of them first."""
-    people = [str(one) for one in item.get("author_name") or []]
+    link = f"https://openlibrary.org{item.get('key') or ''}"
+    return _book(str(item.get("title") or ""), item.get("author_name") or [], item.get("first_publish_year"), link)
+
+
+def record_of_edition(item: dict) -> Record:
+    title = ": ".join(filter(None, (item.get("title"), item.get("subtitle"))))
+    year = re.search(r"\b\d{4}\b", str(item.get("publish_date") or ""))
+    people = [one.get("name") or "" for one in item.get("authors") or []]
+    return _book(title, people, int(year[0]) if year else None, str(item.get("url") or ""))
+
+
+def _book(title: str, people: list[str], year: int | None, link: str) -> Record:
     return {
-        "title": PRINT.sub("", str(item.get("title") or "")),
+        "title": PRINT.sub("", title),
         "author": people[0].split()[-1] if people and people[0] else "",
         "people": people,
-        "year": item.get("first_publish_year"),
+        "year": year,
         "kind": "book",
         "anew": True,
         "ids": {},
-        "link": f"https://openlibrary.org{item.get('key') or ''}",
+        "link": link,
     }
