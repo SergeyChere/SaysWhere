@@ -342,7 +342,8 @@ class WorksTests(unittest.TestCase):
         self.assertEqual((near["take"], near["misspelt"], near["differs"]["met"]), ("arXiv:2201.00077", True, 5))
         self.services.hits.clear()
         self.assertFalse(self.resolved("O. Virtanen, Lancet 3, 44-50 (1999).")["found"])
-        self.assertEqual({path.split("?")[0] for path in self.services.paths()}, {"/crossref/works"})  # what gives no title is not looked for by its title
+        self.assertEqual({path.split("?")[0] for path in self.services.paths()}, {"/crossref/works", "/crossref/journals", "/europepmc/search"})  # what gives no title is not looked for by its title
+        self.assertEqual(self.services.asked()[-2:], ["journals Lancet", 'search JOURNAL:"Lancet" AND PUB_YEAR:1999'])  # but its journal is asked for
         near = self.resolved("Fernzby H. The gardener's almanac of moss. Oslo: Moss; 1961.")
         self.assertEqual((near["found"], near["link"]), (True, "https://openlibrary.org/works/OL5W"))
         self.assertFalse(self.resolved("Quist P. The gardener's almanac of moss. Oslo: Moss; 1961.")["found"])
@@ -401,6 +402,11 @@ class WorksTests(unittest.TestCase):
         for people, told in (("M. Lindqvist, Y. Brandt, O. Fernsby, and P. Quist", "Waves on a frozen pond"), ("M. Lindqvist, A. Berg, O. Fernsby, and P. Quist", None)):
             work = self.resolved(f"{people}, Pond Letters 9, e56038 (2020).")
             self.assertEqual((work["found"], work.get("there") and work["there"]["title"]), (False, told), people)
+        for place in ("Pond Letters B 9, e56038 (2020)", "Pond Letters 9, e56038 (1987)", "Letters of the Boat Society 9, e56038 (2020)"):  # another part of the journal, another time, another journal
+            self.assertNotIn("there", self.resolved(f"M. Lindqvist and Y. Brandt, {place}."), place)
+            self.assertNotIn("there", self.resolved(f"M. Lindqvist and Y. Brandt. The glass boats of the north and of the south. {place}."), place)
+        self.services.known["10.1000/waves"].update(title=["Issue information"], author=[])
+        self.assertNotIn("there", self.resolved("M. Lindqvist and Y. Brandt, Pond Letters 9, e56038 (2020)."))
 
     def test_a_reference_that_names_nobody(self):
         """Its long title is that of one work, whoever has signed that, and it is told that none of them is named; a title of a few words is
@@ -523,6 +529,17 @@ class WorksTests(unittest.TestCase):
         self.services.known["10.1000/frogs"] = self.services.issues["1000-0002 1998"][-1]
         work = self.resolved("Lindqvist M, Brandt Y. Glass frogs that sleep beside the road. Journal of Ponds 1998;12:61-70.")
         self.assertEqual((work["found"], work["ids"], work.get("journal")), (True, {"doi": "10.1000/frogs"}, None))
+
+    def test_what_stands_in_the_place_of_a_reference_without_a_title(self):
+        """No search finds it by the names and the numbers, but its journal knows what it has printed there."""
+        self.services.issues = {"1000-0002 1998": [record("Roads around a lake", "Quist", 1998, "The Journal of Ponds", "J Ponds", "12", "40-55")]}
+        for entry, told in (("Lindqvist, M., Brandt, Y., et al. 1998, Journal of Ponds, 12, 40", "Roads around a lake"), ("M. Lindqvist and Y. Brandt, Journal of Ponds 12, 40 (1998).", "Roads around a lake"), ("Lindqvist, M., & Brandt, Y. 1998, Journal of Ponds, 12, 41", None),
+                            ("Lindqvist, M., & Brandt, Y. 1998, Journal of Ponds, 13, 40", None), ("Quist, P., & Brandt, Y. 1998, Journal of Ponds, 12, 40", None)):
+            work = self.resolved(entry)
+            self.assertEqual((work.get("there") or {}).get("title"), told, entry)
+            self.assertEqual(work.get("by"), "place" if entry.startswith("Quist") else None, entry)
+        self.services.failing["/crossref/journals"] = [503] * 9
+        self.assertEqual(self.resolved("Lindqvist, M., & Brandt, Y. 1998, Journal of Ponds, 12, 40")["missed"], ["Crossref"])
 
     def test_a_chapter_of_an_older_book(self):
         """Crossref has the number of the chapter before its title, and the year in which the file was made. Neither is a mistake of the reference."""

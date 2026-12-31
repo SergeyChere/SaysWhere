@@ -60,13 +60,26 @@ FULL = re.compile(rf"(?:{_DOTTED}\s*)?{_BIG}[\w'\u2019-]+(?:\s+{_DOTTED})?\s+{_F
 MIDDLE = re.compile(rf"\s*{_FAMILY}(?:[,;.:]|\s+(?:and|et|und|y|e)\s+{_BIG}|\s*&)")  # "Ann B." may be "Ann B. Smith, "
 UNCUT = re.compile(r"(?:[aeiouy]|ing|ion|ment|al|(?<!h)er|or|en|ct|(?<!phy)s)$")  # how a long word ends that is no abbreviation: "Clustering", not "Endocrinol"
 STOPPED = re.compile(rf"\s*(?:[.:]|\(?{YEAR}\b|\((?:eds?|editors?|hrsg|dir|red)\b)", re.I)
+# The journals of astronomy, as its papers write them and as the services do.
+SHORT_NAMES = dict(pair.split("=") for pair in (
+    "AJ=The Astronomical Journal;ApJ=The Astrophysical Journal;ApJL=The Astrophysical Journal Letters;ApJS=The Astrophysical Journal Supplement Series;A&A=Astronomy & Astrophysics;"
+    "A&AS=Astronomy and Astrophysics Supplement Series;A&ARv=The Astronomy and Astrophysics Review;A&A Rv=The Astronomy and Astrophysics Review;ARA&A=Annual Review of Astronomy and Astrophysics;"
+    "MNRAS=Monthly Notices of the Royal Astronomical Society;QJRAS=Quarterly Journal of the Royal Astronomical Society;PASP=Publications of the Astronomical Society of the Pacific;"
+    "PASJ=Publications of the Astronomical Society of Japan;PASA=Publications of the Astronomical Society of Australia;AcA=Acta Astronomica;RMxAA=Revista Mexicana de Astronomia y Astrofisica;"
+    "NatAs=Nature Astronomy;Natur=Nature;Sci=Science;SSRv=Space Science Reviews;Ap&SS=Astrophysics and Space Science;NewA=New Astronomy;NewAR=New Astronomy Reviews;AN=Astronomische Nachrichten;"
+    "JCAP=Journal of Cosmology and Astroparticle Physics;JHEP=Journal of High Energy Physics;SoPh=Solar Physics;RNAAS=Research Notes of the AAS;RAA=Research in Astronomy and Astrophysics;"
+    "OJAp=The Open Journal of Astrophysics;PhRvL=Physical Review Letters;PhRvD=Physical Review D;PhR=Physics Reports;Icar=Icarus;PNAS=Proceedings of the National Academy of Sciences").split(";"))
+SHORTENED = re.compile(r"(?<![\w&.])(" + "|".join(sorted(map(re.escape, SHORT_NAMES), key=len, reverse=True)) + r")(?![\w&])")
+_PLACED = r"([^\W\d][^\d,;(]{1,90}?)\.?,?\s+(\d{1,4})(?:\s*\(\d+\))?(?:\s*[,:]\s*(?:\d{1,2},\s*)?|\s+(?=[A-Za-z]?\d{2}))([A-Za-z]{0,2}\d+)"  # a journal, a volume and a page
+DATED_PLACE, CLOSED_PLACE = re.compile(rf"\b({YEAR})\)?[.,;:]?\s*{_PLACED}"), re.compile(rf"\W*{_PLACED}[^()]{{0,20}}?(?:\(|,\s*)({YEAR})\b")
+CAPITALS, LETTERS = re.compile(r"\s*[A-Z]{2,3}\s*"), re.compile(r"\s*[A-Z](?:\.(?:[\s-]*[A-Z]\.)*(?:[\s-]*[A-Z])?)?\s*")  # a family name in capitals that looks like initials, and what stands behind it
 ABBREVIATED = "J|Ann|Proc|Trans|Rev|Lett|Nat|Sci|Phys|Chem|Biol|Med|Comput|Int|Am|Acad|Soc|Stat|Math|Bull|Arch|Appl|Eng|Environ|Clin|Comm|Commun|Invent|Adv|Eur"  # words of the names of journals
 JUNIOR = re.compile(r",?\s+(?:Jr|Sr|II|III)\b\.?")
 NEXT = re.compile(r"(?:\.(?=\s+and\s))?\s*(?:[,;]\s*(?:(?:and|und|et|y|e|\u0438)\s+(?!al\b)|&\s*)?|\s(?:and|und|et|y|e|\u0438)\s+(?!al\b)|&\s*)")
 OTHERS = re.compile(r"\s*[,;]?\s*(?:(?:and|&)\s+)?(?:et\.?\s+al(?:ii|ia)?\b\.?|others\b\.?|co-?workers\b|\u0438\s+\u0434\u0440\.|\u0442\u0430\s+\u0456\u043d\.)", re.I)
 BEHIND = re.compile(rf"(?:\s*,?\s*\(?\b(?:eds?|editors?|hrsg|dir|red|\u0440\u0435\u0434)\b\.?\)?)?(?:\s*[,.]?\s*\(?\s*\b{YEAR}(?:,?\s*{MONTH}\b\.?(?:\s*\d{{1,2}})?)?\s*\)?\s*[.,:;]?\s*|\s*[,.]?\s*\((?:{UNDATED})\)\s*[.,:;]?\s*|\s*[.,:;]\s*|\s+)", re.I)  # what stands between the people and the title: a stop, a year
 # "J. Appl. Phys. 5, 12", "Nature, vol. 5", "Blood 1997 90: 14": a journal, and its volume; not the year alone, which any title may have behind it, nor "Llama 2: Open", nor a book, "Real Boats, vol. 74 of Studies in Ponds"
-_SAID = r"(?:[A-Z\u0410-\u042f](?:[\w.&'\u2019/-]*|:(?=\s))|of|and|the|for|in|on|de|des|der|die|du|la|et|und|f\u00fcr|di|journal|letters|&)"
+_SAID = r"(?:[A-Z\u0410-\u042f](?:[\w.&'\u2019/-]*|:(?=\s))|of|and|the|for|in|on|de|des|der|die|du|la|et|und|f\u00fcr|di|journal|letters|&|npj|[1-4]D|[a-z][A-Z]\w+)"  # "npj 2D Materials", "eLife"
 JOURNAL = re.compile(rf"{_SAID}(?:\s+{_SAID}){{0,11}},?\s*(?:\(?(?:[Vv]ol(?:ume|s)?|[Bb]d|[Tt]|\u0422)\b\.?\s*(?!{YEAR}\b|\d+\s+of\s+[A-Z])\d|(?!{YEAR}\b)[A-Z]?\d+[A-Z]?\s*(?:\(\s*\w|\s\d+\s?[-\u2013]\s?\d|(?<=\s)[A-Z]?\d{{2,6}}\W*$|[,:;]\s*(?:[a-z]{{1,8}}\b\.?\s*){{0,3}}[A-Za-z]?\d)|{YEAR}\s*[;,:(]?\s*(?:[Vv]ol\.?\s*)?\d+\s*(?:[(,:;.]|$)|{YEAR}\s*;\s*(?:\(\d+\)\s*:\s*)?[A-Z]{{0,3}}\d|\(\s*{YEAR}\s*\)\s*,?\s*(?:pp?\.\s*)?\d)")
 BESIDE = re.compile(r",\s+(?=[Ii]n:?\s+(?:Proc|[A-Z0-9])|[Vv]ol(?:ume|\.)?\s*\d+\s+of\s+[A-Z]|(?:Proceedings|Proc\.|Transactions)\s|(?:doi|DOI)\b|(?:\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|rev(?:ised)?\.?)\s+ed)|\s+(?=https?://|arXiv)|\u201d(?=\s)")  # what is no part of a title
 LAST = re.compile(r"[,;]\s+((?:(?:[A-Z][\w.&'\u2019-]*|of|and|the|for)(?:\s+|$))+)$")  # the words are parted for sure, or capitals in a row could be cut in a million ways
@@ -309,6 +322,8 @@ def people_in(said: str) -> tuple[list[Person], bool]:
             one = person(piece.strip(" ."), numbered=n + 1 < len(pieces) and not SHORTLY.fullmatch(pieces[n + 1]))
             if not one and last and alone(last) and is_initials(piece.strip(" .")):  # "Smith, MD, Jones, AB"
                 one = Person(piece.strip(" ."), [], re.sub(r"\W", "", piece))
+            elif n + 1 < len(pieces) and CAPITALS.fullmatch(piece) and LETTERS.fullmatch(pieces[n + 1]) and not (last and alone(last)):  # "LI, P. H., WU, F."
+                one = Person(piece.strip(), [piece.strip()], "")
             if one:
                 chunks.append((one, n == 0))
             last = one
@@ -394,7 +409,8 @@ NO_JOURNAL = re.compile(rf"(?:[Ii]n|[Dd]ans|[Ee]n|\u0412)\b:?\s|{MONTH}\b|.*\b(?
 VOLUMED = re.compile(r"[\d;(\[]|(?:^|[,.\s])(?:[Vv]ol(?:ume|s)?|[Bb]d|[Nn]o|[Ii]ssue|[Pp]p?|[Aa]rt(?:icle)?|[Dd][Oo][Ii]|https?|arXiv)\b[.:]?\s*(?=[\d:]|$)|\s//?\s|\s[-\u2013\u2014]\s")  # what stands behind the name of a journal
 HOUSE = re.compile(r"\b(?:institut\w*|universit\w*|laborator(?:y|ies)|department|ministry|agency)\b", re.I)  # which gives out reports, and numbers them
 BLANK = re.compile(r"\b\d{0,4}\.?[xX]{3,}\b|\b(?:arXiv:|abs/)\s*(?:\d{4}\.0{4,5}|0{4}\.\d{4,5}|1234\.5678\d?|\d{4}\.12345)\b|\b(?:First ?name|Last ?name|Author ?(?:One|Two|Name|[12AB])|A\. ?N\. ?Author)\b|\b(?:John|Jane) Doe\b|\bto be (?:updated|added|determined|confirmed)\b|\bplaceholder\b|\bTODO\b|\bcitation needed\b|\blorem ipsum\b"
-                   r"|\[[^\]]*\b(?:duplicate of|(?:remove|delete) (?:this|and|or|if)|merge (?:with|into|in|the)|verify|to (?:check|confirm|complete|be checked)|needs? (?:checking|verification|a? ?check\w*)|unverified|not verified|check (?:this|the|year|pages|doi|if|whether)|insert|replace (?:this|with)|fill in)\b[^\]]*\]", re.I)  # and a note to somebody, "[Duplicate of Ref. 3 - remove]"
+                   r"|\[[^\]]*\b(?:duplicate of|(?:remove|delete) (?:this|and|or|if)|merge (?:with|into|in|the)|verify|to (?:check|confirm|complete|be checked)|needs? (?:checking|verification|a? ?check\w*)|unverified|not verified|check (?:this|the|year|pages|doi|if|whether)|insert|replace (?:this|with)|fill in)\b[^\]]*\]"
+                   r"|\((?:note:\s*)?(?:add|insert|check|verify|update|confirm|complete|replace)\s+(?:the\s+)?(?:volume|issue|pages?|doi|year|authors?|title|journal|venue|details|article|number)\b[^()]*\)", re.I)  # and a note to somebody, "[Duplicate of Ref. 3 - remove]"
 
 
 # papers that Crossref does not have, and arXiv only of late: of a journal and of conferences that give no DOI
@@ -443,6 +459,21 @@ def place_in(entry: str) -> tuple[str, int]:
     pages = ([*re.finditer(r"(?<![\w.(])[A-Za-z]?([1-9]\d{0,5})\s*[-\u2010-\u2014]+\s*[A-Za-z]?\d{1,6}\b(?!\s*\))", said)] or [*re.finditer(r"(?::|,|\bpp?\.?)\s*[A-Za-z]?(?:0+(?=\d{4}))?([1-9]\d{0,5})\b(?!\s*(?:\(|pages\b|,\s*[Aa]rt))", said)] or [re.search(r"(?<=\d)\s+[A-Z]?(?:0+(?=\d{4}))?([1-9]\d{1,5})\W*$", said)])[-1]
     volume = re.search(r"\b[1-9]\d{0,3}\b", said[:pages.start()] if pages else said)
     return (volume[0], int(pages[1]) if pages else 0) if volume else ("", 0)
+
+
+def in_full(entry: str) -> str:
+    """A reference that gives no title, with the name of its journal written out where astronomers shorten it to letters: "A&A, 641, A6"."""
+    at = people_end(entry, 0)
+    return entry if title_in(entry) else entry[:at] + SHORTENED.sub(lambda m: SHORT_NAMES[m[1]], entry[at:])
+
+
+def place_alone(entry: str) -> tuple[str, int, str, int]:
+    """The journal, in full, the year, the volume and the first page of a reference that gives no title: "Roe, A. 2023, ApJ, 947, 84", "Roe A
+    2023 Phys. Scr. 5 084" or "A. Roe, Phys. Rep. 5, 12 (2010)"; "" and 0 if it is written otherwise."""
+    said = in_full(entry)
+    dated, closed = DATED_PLACE.search(said), CLOSED_PLACE.match(said, people_end(said, 0))
+    year, name, volume, page = dated.groups() if dated else (closed[4], *closed.groups()[:3]) if closed else ("0", "", "", "0")
+    return name.strip(" ."), int(year[:4]), volume, int(re.sub(r"\D", "", page))
 
 
 def is_paper(entry: str) -> bool:

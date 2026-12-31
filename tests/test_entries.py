@@ -5,7 +5,7 @@
 import time
 import unittest
 
-from sayswhere.entries import abroad, families, is_bare, is_paper, journal_in, never_listed, people_in, place_in, signer, title_at, title_in, unfinished
+from sayswhere.entries import abroad, families, in_full, is_bare, is_paper, journal_in, never_listed, people_in, place_alone, place_in, signer, title_at, title_in, unfinished
 
 
 class EntriesTests(unittest.TestCase):
@@ -55,9 +55,12 @@ class EntriesTests(unittest.TestCase):
         for entry in ("M. Lindqvist and Y. Brandt: International Journal of Ponds, Vol. 53 (2009), pp. 131-143.", "Lindqvist, M.; Brandt, Y. Pond. Res. 2000, 112, 2654.", "M. Lindqvist et al., in: Proc. 19th Int. Conf. on Ponds, Oslo, 2010.",
                       "Lindqvist L. F., Brandt M., Acta Pond.-Boat. Sin., 2010, 26(3), 535", "Lindqvist, M. & Brandt, Y. Nature 381, 686-689 (1996).", "Lindqvist, M. (1995) Ph.D. Thesis, University of Oslo.",
                       "M. Lindqvist and Y. Brandt, Biology of ponds 15, 493 (2000).", "M. Lindqvist, ePonds 9, e56038 (2020).", "Lindqvist, M., Brandt, Y., et al. 2026, PONDS, 548, stag639",
-                      "Lindqvist T C et al. 2007 Pond. Boats 47 S128", "Lindqvist L, Brandt O, Quist G J et al. 2018 Pond Phys. Controlled Boats 60 074010"):
+                      "Lindqvist T C et al. 2007 Pond. Boats 47 S128", "Lindqvist L, Brandt O, Quist G J et al. 2018 Pond Phys. Controlled Boats 60 074010",
+                      "M. Lindqvist and Y. Brandt, npj 2D Boats. Pond. 5, 1 (2021).", "M. Lindqvist and Y. Brandt, 2D Boats. 4, 025107 (2017)."):
             self.assertEqual(title_in(entry), "", entry)
             self.assertFalse(is_paper(entry), entry)
+        entry = "M. Lindqvist, A boat of thin paper on a long pond, npj Boats. Pond. 11 (2025) 80."
+        self.assertEqual((title_in(entry), journal_in(entry)), ("A boat of thin paper on a long pond", ("npj Boats. Pond", 2025)))
 
     def test_a_stop_and_a_word_in_the_wrong_place(self):
         """A stop before the "and" of the last of the people, and "(forthcoming)" where others have the year."""
@@ -127,6 +130,11 @@ class EntriesTests(unittest.TestCase):
             self.assertEqual([one.said for one in people_in(said)[0]], people, said)
         self.assertEqual([one.initials for one in people_in("Smith DR, Ivanov II, Lee K.")[0]], ["DR", "II", "K"])
 
+    def test_short_family_names_in_capitals(self):
+        """"XU, P. H." is Xu, though three capitals look like initials; "Smith, JR, Roe, A." is still Smith."""
+        for said, people in (("XU, P. H., FOX, J. T., LINDQVIST, M. and ROE, Z. ", ["XU, P. H", "FOX, J. T", "LINDQVIST, M", "ROE, Z"]), ("Smith, JR, Roe, A., Lee, AB, C. Fox", ["Smith, JR", "Roe, A", "Lee, AB", "C. Fox"])):
+            self.assertEqual([one.said for one in people_in(said)[0]], people, said)
+
     def test_the_names_to_ask_for(self):
         for entry, names in (("Lindqvist M, Brandt YT, M\u00fcller O, Xu L. Paper boats. J Ponds 2021.", ["lindqvist", "brandt", "muller"]), ("Mira Lindqvist. Paper boats of the north. 2021.", ["mira lindqvist"]), ("Lindqvist, M. (2021). Paper boats of the north. Ponds.", ["lindqvist"]),
                              ("Ponds Team, Mira Lindqvist, and Yuki van der Brandt. Paper boats of the north. 2021.", ["lindqvist", "brandt"]), ("World Pond Organization. Paper boats of the north. 2021.", [])):
@@ -170,6 +178,14 @@ class EntriesTests(unittest.TestCase):
         self.assertEqual(place_in("Lindqvist, M., & Brandt, Y. (2004). Boats of the north. Journal of Ponds, 44(3), 123\u2013130."), ("44", 123))
         self.assertEqual(place_in("Lindqvist M A, Brandt Y and Quist R 2016 Compiling boats for the ponds of the north New J. Phys. 18 063029"), ("18", 63029))
 
+    def test_the_place_of_a_reference_without_a_title(self):
+        """In the ways of astronomers, who shorten the names of their journals to letters, and of physicists."""
+        for entry, place in (("Quist, P., Roe, A., et al. 2023,ApJ, 947, 84.", ("The Astrophysical Journal", 2023, "947", 84)), ("Quist, P. & Roe, A. 2020a, A&A, 641, A6", ("Astronomy & Astrophysics", 2020, "641", 6)), ("Quist, P. 2015, MNRAS, 446, 2, 1567", ("Monthly Notices of the Royal Astronomical Society", 2015, "446", 1567)),
+                             ("P. Quist and A. Roe, Pond Rev. B 97, 035107 (2018).", ("Pond Rev. B", 2018, "97", 35107)), ("Quist P et al. 2007 Pond. Boats 47 S128", ("Pond. Boats", 2007, "47", 128)), ("P. Quist, The Pond Teacher 56, 170, 2018", ("The Pond Teacher", 2018, "56", 170)),
+                             ("Quist, P. 2023, in Ponds of the North, ed. A. Roe", ("", 0, "", 0)), ("Quist, P. 2023, arXiv:2301.00077", ("", 0, "", 0))):
+            self.assertEqual(place_alone(entry), place, entry)
+        self.assertEqual(in_full("Quist AN, Roe SCI. AN introduction to ponds. ApJ 2023;947:84."), "Quist AN, Roe SCI. AN introduction to ponds. ApJ 2023;947:84.")
+
     def test_what_is_in_another_language(self):
         """A title shows it by its little words or its letters, or the reference says so."""
         for title in ("Los barcos de papel que cruzan un lago", "Die Boote aus Papier auf dem See", "Bateaux de papier sur les lacs gel\u00e9s", "Barcos de papel: notas para a travessia", "Papierowe \u0142odzie na jeziorze", "\u0411\u0443\u043c\u0430\u0436\u043d\u044b\u0435 \u043b\u043e\u0434\u043a\u0438 \u043d\u0430 \u043e\u0437\u0435\u0440\u0435",
@@ -191,7 +207,8 @@ class EntriesTests(unittest.TestCase):
         for entry, blank in (("Roe A. Boats. arXiv preprint arXiv:2407.XXXX, 2024.", "2407.XXXX"), ("Firstname Lastname and others. Boats, 2023.", "Firstname"), ("A. Roe and John Doe. Boats. 2025.", "John Doe"), ("Roe A. Boats. arXiv:2301.00000, 2023.", "arXiv:2301.00000"),
                              ("Roe A. Boats. J Ponds, 9:2314. Placeholder; replace with a source.", "Placeholder"), ("Roe A. Boats of class XXX. arXiv:2201.00077.", "XXX"), ("Doe J. Boats for John. J Ponds 2021;3:4.", ""),
                              ("[Duplicate of Ref. 3 \u2014 remove and merge the citations in the text]", "[Duplicate of Ref. 3 \u2014 remove and merge the citations in the text]"), ("Roe A. Boats. J Ponds 2021;3:4 [check the pages].", "[check the pages]"),
-                             ("Roe A. Boats [Review of the book Ponds that merge]. J Ponds 2021;3:4 [in Russian].", "")):
+                             ("Roe A. Boats. J Ponds (2025). (Note: Add volume and pages if it is printed in an issue.)", "(Note: Add volume and pages if it is printed in an issue.)"), ("Roe A. How to check the volume of a pond (check volume 2). J Ponds 2021;3:4.", "(check volume 2)"),
+                             ("Roe A. Boats [Review of the book Ponds that merge]. J Ponds 2021;3:4 [in Russian].", ""), ("Roe A. Boats (complete works). J Ponds 2021;3:4 (note: in Russian).", "")):
             self.assertEqual(unfinished(entry), blank, entry)
 
 

@@ -53,7 +53,8 @@ NO_BASE = re.compile(r"[^\W\d_]{2}|(?:^|[^\d.])(?!2048)(?:1[6-9]|20)\d\ds?$|^v?\
 HYPHENS = "-\u2010\u00ad\x02"  # how a word broken at a line's end is marked; PDFium writes the last
 RAISED = "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079\u207a\u207b\u2071\u207f"
 ACCENTS = {"\u00a8": "\u0308", "\u00b4": "\u0301", "`": "\u0300", "\u02c6": "\u0302", "^": "\u0302", "\u02dc": "\u0303", "~": "\u0303",
-           "\u00b8": "\u0327", "\u02c7": "\u030c", "\u02d8": "\u0306", "\u02da": "\u030a", "\u00af": "\u0304", "\u02d9": "\u0307", "\u02dd": "\u030b"}
+           "\u00b8": "\u0327", "\u02c7": "\u030c", "\u02d8": "\u0306", "\u02da": "\u030a", "\u00af": "\u0304", "\u02d9": "\u0307", "\u02dd": "\u030b", "\u02db": "\u0328",
+           **{chr(n): chr(n) for n in (*range(0x300, 0x30D), 0x327, 0x328)}}  # some files write an accent as the one that belongs to a letter, and set it beside it none the less
 # Where LaTeX's fonts are pictures of letters, the file does not say what they are: the ligatures, dashes and quotes that
 # its encodings keep where other files have no letter.
 LATEX = dict(zip([*range(0x0B, 0x10), *range(0x1B, 0x20), *range(0x10, 0x17)],
@@ -89,6 +90,7 @@ MAILED = re.compile(r"\W*(?:e-?mail|electronic mail)\b[^:@]{0,20}:", re.I)
 CAPTION = re.compile(r"(?:Figure|Fig\.|Table|Scheme|Box|\u0420\u0438\u0441\u0443\u043d\u043e\u043a|\u0420\u0438\u0441\.|\u0422\u0430\u0431\u043b\u0438\u0446\u0430|Appendix)\s*[A-Z]?\d+\s*[.:|]")
 # an address or a DOI at a line's end, and what goes on with it on the next line
 CUT_ADDRESS = re.compile(r"(?:https?://|www\.|\b10\.\d{4,9}/)[^\s<>\"\u201c\u201d]*$", re.I)
+HALF, OTHER_HALF = re.compile(r"\b10\.1016/j\.[a-z]*$"), re.compile(r"[a-z]*\.(?:19|20)\d\d\.\d")  # a DOI of the largest publisher, "10.1016/j.cp|c.2021.108171", cut anywhere
 GOES_ON = re.compile(r"[a-z\d][^\s/._=%&?-]*[/._=%&?-]?[^\s]*\d|[a-z\d]+[/._=%&?-]\S")
 BULLET = re.compile(r"[\u2022\u25e6\u25aa\u2023\u25cf\u25a0]\s")  # what begins a point of a list
 MARK = re.compile(r"(?:[\u2022\u25e6\u25aa\u2023\u25cf\u25a0*\u2013\u2014-]|\(?(?:\d{1,3}|[a-z]|[ivx]{1,4})[.)]|\[\d{1,3}\])", re.I)  # and its number, a cell of no table
@@ -498,7 +500,7 @@ def joined(first: tuple[str, list], line: tuple[str, list]) -> tuple[str, list]:
     text, at = first
     if not text:
         return line
-    if (text[-1] in HYPHENS or text[-1] in "/_=&?%" and GOES_ON.match(line[0])) and CUT_ADDRESS.search(text[-300:]):
+    if (text[-1] in HYPHENS or text[-1] in "/_=&?%" and GOES_ON.match(line[0])) and CUT_ADDRESS.search(text[-300:]) or HALF.search(text[-40:]) and OTHER_HALF.match(line[0]):
         return (text[:-1] + "-" if text[-1] in HYPHENS else text) + line[0], at + line[1]  # a hyphen of an address is its own
     if text[-1:] in HYPHENS and len(text) > 1 and text[-2].isalpha() and line[0][:1].isalnum():
         if line[0][0].islower():
@@ -566,7 +568,7 @@ def footnotes(lines: list[Line], body: float, last: int | None = None) -> tuple[
 def without_lone_numbers(lines: list[Line], height: float) -> list[Line]:
     """The lines of a page without the numbers that stand alone, those of pages and of a margin's lines. A number with words to
     the left of it at its height stays, as the last cell of a table's row, unless it stands in a column that counts; and so does one
-    that ends the line above it, "ApJ, 704," and "1387" below. The number of a page may stand between dashes."""
+    that ends the line above it, "ApJ, 704," and "1387" below, or "10.2308/accr-". The number of a page may stand between dashes."""
     lines = [l for l in lines if 0.1 < l.base < 0.9 or not PAGE.fullmatch(l.text)]
     lone = [l for l in lines if re.fullmatch(r"\d{1,5}", l.text)]
     cells = [l for l in lone if 0.1 < l.base < 0.9 and any(o.right < l.left and abs(o.base - l.base) * height < 0.3 * l.size for o in lines if o not in lone)] if lone else []
@@ -575,7 +577,7 @@ def without_lone_numbers(lines: list[Line], height: float) -> list[Line]:
         steps = {int(two.text) - int(one.text) for one, two in zip(column, column[1:])}
         if len(column) > 2 and len(steps) == 1 and min(steps) > 0:
             cells = [l for l in cells if l not in column]
-    begun = [l for l in lines if l not in lone and re.search(r"[^\W\d_]{4}.*[,\-\u2010-\u2013]$", l.text)] if lone else []
+    begun = [l for l in lines if l not in lone and re.search(r"[^\W\d_]{4}.*[,\-\u2010-\u2013\u00ad\x02]$", l.text)] if lone else []
     ends = lambda l: 0.1 < l.base < 0.9 and any(0.9 < (o.base - l.base) * height / l.size < 1.6 and -1 < l.left - o.left < 2 * l.size for o in begun)  # noqa: E731
     return [l for l in lines if l not in lone or l in cells or ends(l)]
 

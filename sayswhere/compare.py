@@ -362,17 +362,22 @@ def elsewhere(work: dict, entry: str) -> list[str] | None:
     return [f"{names[0]} {its}{':' if its and pages else ''}{pages}".rstrip(), name]
 
 
-def may_be_one(name: str, other: str) -> bool:
+def may_be_one(name: str, other: str, sure: bool = False) -> bool:
     """Whether two names may be those of one journal: every word of the one begins a word of the other, "J Phys", or most of those that say
-    which it is; or the one is made of the first letters of the other, "PNAS"."""
+    which it is; or the one is made of the first letters of the other, "PNAS". `sure`: it is that journal, and none with a longer name,
+    "Nature" and "Nature Communications", nor another part of it, "Phys. Rev. B" and "Phys. Rev. D"."""
     short, long = sorted(([word for word in WORD.findall(plainly(one)) if word not in JOINING] for one in (name, other)), key=len)
     begins = lambda one, another: one.startswith(another) or another.startswith(one)  # noqa: E731
     at = 0
     for word in long:
         at += at < len(short) and begins(word, short[at])
+    if "".join(word[0] for word in long) in short or at == len(short) and not sure:
+        return True
+    if sure:
+        return at == len(short) and (at > 2 or len(long) == at > 0)
     telling = [[word for word in one if word not in GENERAL and len(word) > 2] for one in (short, long)]
     met = sum(any(begins(one, another) for another in telling[1]) for one in telling[0])
-    return at == len(short) or "".join(word[0] for word in long) in short or met > 0.5 * min(map(len, telling))
+    return met > 0.5 * min(map(len, telling))
 
 
 def same_signers(work: dict, named: list[Person]) -> float:

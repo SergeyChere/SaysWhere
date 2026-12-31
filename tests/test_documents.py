@@ -129,6 +129,9 @@ class PdfTests(unittest.TestCase):
         for said, read in (("Quist\u00b4\u0131", "Quist\u00ed"), ("Roe\u00b4s", "Roe\u00b4s"), ("k\u0131rm\u0131z\u0131", "k\u0131rm\u0131z\u0131")):
             line = [documents.Char(letter, 10.0, 300.0, 72.0 + 6 * n, 77.0 + 6 * n, n) for n, letter in enumerate(said)]
             self.assertEqual("".join(c.text for c in documents.accented(line)), read)
+        for mark in ("\u0328", "\u02db"):  # a hook under the letter behind it, written as the one that belongs to a letter or as a sign of its own
+            line = [documents.Char(letter, 10.0, 300.0, left, left + 5, place) for letter, left, place in (("Z", 72.0, 0), (" ", 78.0, documents.NOWHERE), (mark, 78.0, 1), ("a", 78.0, 2), ("b", 84.0, 3))]
+            self.assertEqual("".join(c.text for c in documents.accented(line)), "Z\u0105b", ascii(mark))
 
     def test_entries_that_stand_apart(self):
         """A list without numbers, initials before the names, the year at the end: an entry begins after a wider space."""
@@ -375,10 +378,10 @@ class PdfTests(unittest.TestCase):
         """The page of a reference stands on a line of its own where the one above it was full: no number of a page, and none of the
         margin, though it stands alone as they do."""
         entries = ["Roe, A., Fox, B., & Lee, C. 2009, Ponds of the North and of the South, 704,", ">1387", "Smith, J., Doe, K., & Poe, E. 2010, Ponds of the North and of the South, 65,", ">9",
-                   "Taylor, V., & Quist, P. 2011, Ponds of the North and of the South, 81, 12-", ">17", "Xu, O. 2012, The boats of the lake (Oslo: Pond Press)"]
+                   "Taylor, V., & Quist, P. 2011, Ponds of the North and of the South, 81, 12-", ">17", "Vogel, T., & Brandt, Y. 2011, Ponds of the North, doi:10.1000/pond-", ">51557", "Xu, O. 2012, The boats of the lake (Oslo: Pond Press)"]
         pdf = make_pdf([column(["The lake is deep (Roe et al. 2009; Smith et al. 2010; Xu 2012).", "", "References", "", *entries], 72, 700) + [(300, 640, 10, "1"), (300, 40, 10, "1")]])
         text = documents.read("m.pdf", pdf).text
-        self.assertEqual([one for one in ("704, 1387", "65, 9", "12-17", "South, 81") if one not in text], [], text)
+        self.assertEqual([one for one in ("704, 1387", "65, 9", "12-17", "South, 81", "10.1000/pond-51557\n") if one not in text], [], text)
         self.assertNotRegex(text, r"(?m)^1$")
 
     def test_footnotes(self):
@@ -531,7 +534,8 @@ class JoinedTests(unittest.TestCase):
         """It goes on without a space, and with its hyphen; the sentence after an address does not."""
         for one, other, whole in (("See https://doi.org/", "10.1000/xyz for it.", "See https://doi.org/10.1000/xyz for it."), ("https://example.org/some-", "path and more", "https://example.org/some-path and more"),
                                   ("doi:10.1007/978-3-", "540-1234", "doi:10.1007/978-3-540-1234"), ("www.example.org/a_", "b_c.html.", "www.example.org/a_b_c.html."), ("See https://example.org/", "Accessed in May.", "See https://example.org/ Accessed in May."),
-                                  ("See https://example.org/", "in May.", "See https://example.org/ in May."), ("either/", "or2", "either/ or2"), ("an exam-", "ple", "an example")):
+                                  ("See https://example.org/", "in May.", "See https://example.org/ in May."), ("either/", "or2", "either/ or2"), ("an exam-", "ple", "an example"),
+                                  ("doi:10.1016/j.po", "nd.2021.108171", "doi:10.1016/j.pond.2021.108171"), ("doi:10.1016/j.pond", ".2021.108171.", "doi:10.1016/j.pond.2021.108171."), ("doi:10.1016/j.pond.2021.108171", "in May.", "doi:10.1016/j.pond.2021.108171 in May.")):
             text, at = documents.settled(*documents.joined((one, [0] * len(one)), (other, [0] * len(other))), Counter(), Counter())
             self.assertEqual((text, len(at)), (whole, len(text)))
 
