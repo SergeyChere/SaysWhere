@@ -51,7 +51,8 @@ class LooseSearch:
         for service, ask in self._ways():
             service.forget_trouble()
             papers += [{**one, "at": service.name} for one in ask(self.question)]
-            silent += [service.name] if service.trouble else []
+            if service.trouble and service.name not in silent:
+                silent.append(service.name)
         return papers, silent
 
     def _ways(self) -> list[tuple]:
