@@ -124,14 +124,16 @@ def _describes(entry: str, have: set[str]) -> bool:
     return len(have) >= 5 and sum(word.isalpha() for word in words(NAMES_ONLY.sub(" ", entry))) > 1
 
 
-def is_its_title(title: str, entry: str) -> bool:
-    """Whether a title is the one that a reference gives, or the part of it before the colon: not a few words out of it,
-    nor the name of the conference, whose proceedings are a work as well, nor that of the author."""
+def is_its_title(title: str, entry: str, all_of_it: bool = False) -> bool:
+    """Whether a title is the one that a reference gives, or the part of it before the colon, if not `all_of_it` is
+    asked for: not a few words out of it, nor the name of the conference, whose proceedings are a work as well, nor that
+    of the author."""
     at = title_at(entry)
     if not at:
         return True
     said = entry[slice(*at)]
-    given, begins, its = words(said), words(said.split(": ")[0]), words(title)
+    given, its = words(said), words(title)
+    begins = given if all_of_it else words(said.split(": ")[0])
     return any(len(one & its) >= 0.7 * len(one) for one in (given, begins) if len(one) > 2 or one == given)
 
 
@@ -160,10 +162,11 @@ def _stands_in_order(title: str, entry: str) -> bool:
 
 
 def _is_signed_otherwise(work: Record, entry: str, signed: bool | None, size: int) -> bool:
-    """Whether a work with the title of a reference is its work, though its first author does not stand there."""
-    told = work.get("differs") or {}
+    """Whether a work with the title of a reference is its work, though its first author does not stand there. If the
+    service names none, half a title is not enough: many works may have it."""
+    told, nobody = work.get("differs") or {}, signed is None
     known = same_hands(told)
-    by_nobody = signed is None or known or told.get("unsigned", False) and size > 4
-    if by_nobody and of_that_year(work, entry) and is_its_title(work["title"], entry):
+    may_be = nobody or known or told.get("unsigned", False) and size > 4
+    if may_be and of_that_year(work, entry) and is_its_title(work["title"], entry, all_of_it=nobody):
         return True
-    return known and bool(work.get("volume") and work.get("page")) and same_place(work, entry)
+    return (nobody or known) and bool(work.get("volume") and work.get("page")) and same_place(work, entry)

@@ -34,8 +34,9 @@ OpenAlex (with a key), at Europe PMC and at Open Library, one after another unti
 answer, DataCite is asked, which has a record of each of its papers.
 
 **When it is the work.** Nearly all the words of its title stand in the entry, together with its first author, or half of the people
-whom the entry names, and its year; or author, journal, year, volume and first page all agree. Halves of the title are asked for as
-well as the whole, for a word of it may be wrong.
+whom the entry names, and its year; or author, journal, year, volume and first page all agree. If the service names no author, the
+whole title has to be there, for many works share its first half. Halves of the title are asked for as well as the whole, for a word
+of it may be wrong.
 
 **The second look** (`catalogues.LooseSearch`). Crossref is asked for the fifty works of that year, or of the one before or after, that
 are most like the entry, and for what its people have published then; arXiv for any words of the title; Open Library for the title
