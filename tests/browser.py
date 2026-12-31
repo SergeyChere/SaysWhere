@@ -39,6 +39,9 @@ NOTES = ("Supplement to the preprint \u201cA made-up title of a paper that nobod
          "(interview with J. Smith, Kyiv, 12 May 2019).\n\nNotes\n1. Interview with A. Brown, 3 June 2023, Lviv.\n")
 MADE_UP = "\n".join(("1. Peto R, Zhou W, Berg H. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good", "2. Lindqvist M, Brandt Y, Fernsby O, Quist P, Ostrom R. Paper boats that cross a river by themselves. arXiv:2201.00077, 2022.",
                      "3. Berg A, Zhou W. Counting the sleeping birds of a city with a microphone. arXiv:1912.00055, 2019.", "4. Ghost D, Phantom E. The dreams of fish in the second half of a night. J Ponds 2021;3:4-9.")) + "\n"
+TRANSLATOR = """self.made = []; self.Translator = {
+  availability: async (one) => one.targetLanguage === "nl" ? "unavailable" : "downloadable",
+  create: async (one) => { const pair = `${one.sourceLanguage}-${one.targetLanguage}`; self.made.push(pair); return {translate: async (text) => `[${pair}] ${text}`}; }}"""  # that of Chrome, made up
 TOWNS = "".join(f"<p>In town number {n} the nurses of the trial wrote down what every family ate and how far it walked.</p>" for n in range(120))
 
 
@@ -56,6 +59,7 @@ def main(pictures: str) -> None:
     with sync_playwright() as play:
         chrome = play.chromium.launch_persistent_context(str(folder / "profile"), channel="chrome", headless=False, args=["--no-sandbox"], viewport={"width": 1366, "height": 768})
         chrome.grant_permissions(["clipboard-read", "clipboard-write"])
+        chrome.add_init_script(TRANSLATOR)
         page, faults = chrome.new_page(), []
         page.on("console", lambda m: m.type == "error" and faults.append(m.text))
         page.on("pageerror", lambda e: faults.append(str(e)))
@@ -181,6 +185,22 @@ def main(pictures: str) -> None:
         until("document.querySelector('#say').textContent === 'The place is copied'")
         assert "in older adults by a sixth" in page.evaluate("navigator.clipboard.readText()")
         seen("copied")
+        assert page.locator(".turned").count() == 0
+        page.keyboard.press("t")  # Chrome translates by itself, on this computer; here a stand-in does, for its dictionaries come from the network
+        page.select_option(".tools select", "ru")
+        until("document.querySelectorAll('.turned').length === 11 && !document.querySelector('#panel').innerText.includes('\u2026\\n')")
+        assert page.locator(".turned").first.inner_text() == f"[en-ru] {claim()}", page.locator(".turned").first.inner_text()
+        assert page.locator("li.on .turned").inner_text().startswith("[en-ru] In the copy, aspirin lowered")
+        assert page.evaluate("made") == ["en-ru"]  # one translator for all of them
+        seen("translated")
+        there = page.locator(".tools a").get_attribute("href")
+        assert there.startswith("https://translate.google.com/?op=translate&sl=en&tl=ru&text=It%20lowers"), there
+        assert page.locator("li.on small a").inner_text() == "Google Translate"
+        page.select_option(".tools select", "nl")
+        until("document.querySelector('.turned, .tools + .note').innerText === 'This browser does not translate from English into Nederlands.'")
+        page.select_option(".tools select", "ru")
+        page.keyboard.press("t")
+        until("!document.querySelector('.turned') && !document.querySelector('.tools a')")
         assert opened(lambda: page.locator("li.on a").click()) > 1000  # far down the page, at the words
         page.keyboard.press("m")
         until("view.places.length === 20")

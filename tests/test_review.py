@@ -386,6 +386,16 @@ class ReviewTests(ReviewCase):
         self.assertEqual({word: round(share, 2) for word, share in paper.common(i, one["source"]).items()}, {"result": 1, "aspirin": 0, "lower": 0, "risk": 0.67, "strok": 0})
         self.assertEqual(paper.view(i, one["source"])["places"][0]["text"], meant)
 
+    def test_the_languages_to_translate_from(self):
+        """The browser translates, if the person asks for it, and has to be told which language a phrase and a place are in."""
+        paper = self.home.add("short.txt", TEXT.encode())
+        self.read(paper)
+        i, one = self.check(paper, "Aspirin lowers the risk")
+        self.assertEqual((paper.shown()["language"], paper.view(i, one["source"])["language"]), ("en", "en"))
+        paper.give(i, one["source"], one["cite"], "studie.txt", ("Aspirin senkt das Risiko f\u00fcr einen Schlaganfall bei den Erwachsenen. "
+                                                                "Es ist nicht bekannt, ob die Wirkung bei den Kindern auch so gro\u00df ist.").encode())
+        self.assertEqual(paper.view(i, one["source"], said="Schlaganfall")["language"], "de")
+
     def test_what_an_older_version_has_kept(self):
         """It is cut into sentences anew, so that it has all its marks: a source of the web is read again, a file is there. A source
         whose site shuts out the crawlers that train AI was not read then, and is now."""

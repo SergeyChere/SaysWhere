@@ -323,7 +323,7 @@ class Document:
         named = lambda at: {"phrase": max(0, bisect.bisect_right(starts, at) - 1), "page": self.reading.page_of(at)}  # noqa: E731
         sources = {key: {"text": one["text"], "label": one.get("label") or "", "listed": bool(one.get("listed")), **({"named": named(one["named"])} if "named" in one and starts else {})}
                    for key, one in self.sources.items()}
-        out = {"id": self.id, "name": self.meta["name"], "layout": self.layout, "list": self.parsed["list"], "pages": self.reading.pages,
+        out = {"id": self.id, "name": self.meta["name"], "layout": self.layout, "list": self.parsed["list"], "pages": self.reading.pages, "language": self.language,
                "sources": sources, "care": CARE, "phrases": cited, "citations": [len(self.parsed["cites"]) - len(open_cites), len(open_cites)]}
         if self.reading.pages:
             for i, phrase in cited.items():
@@ -419,7 +419,8 @@ class Document:
         if item.get("sentences") and not self.mute[i]:
             page = next((one["page"] for one in self.checks(i) if one["source"] == key), "")
             on = pages_named(item.get("numbers") or [], page)
-            out.update(page=page, on=bool(on), size=len(item["sentences"]), said=said, likely=LIKELY)
+            out.update(page=page, on=bool(on), size=len(item["sentences"]), said=said, likely=LIKELY,
+                       language=language(" ".join(one["text"] for one in item["sentences"][:400])[:20000]))
             count = max(1, min(count, MOST))
             found = find(said, item["sentences"]) if said else places(claim, item["sentences"], count + 1, on, self.common(i, key))
             out["more"] = not said and len(found) > count < MOST  # whether further ones may be asked for
