@@ -11,7 +11,7 @@ from unittest import mock
 from urllib.parse import unquote_plus
 
 from sayswhere.compare import differs, heavy
-from sayswhere.doubts import slips, wrong_with
+from sayswhere.doubts import near, slips, wrong_with
 from sayswhere.paper import paper_text
 from sayswhere.reader import cut
 from sayswhere.sentences import GAP, REF
@@ -682,6 +682,20 @@ class WorksTests(unittest.TestCase):
         stretched = self.resolved("Virtanen O. Barley cures every known disease of horses, cows and people. Agronomy 1999;3:44-50.")
         self.assertEqual(stretched.get("other"), "title")  # the place is right and he who has signed it, and the title is another
         self.assertIs(self.resolved("Virtanen O, Roe A. Barley cures every known disease of horses, cows and people. Agronomy 1999;3:44-50.").get("other"), True)
+
+    def test_a_source_without_a_title_and_with_a_mistake(self):
+        """The work is known though its page is another one, or missing, if two or more are named and all of them have signed it; the page is
+        told. A work in another journal is only offered, though the author, the year, the volume and the page are those of the reference."""
+        self.services.known["10.1000/waves"] = {**record("Waves on a frozen pond", "", 2001, "Pond Physics Letters", "Pond Phys. Lett.", "12", "354-358"), "author": [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}, {"family": "Ostrom", "given": "Ravi"}]}
+        self.services.known["10.1000/number"] = record("Changes in the number of boats", "Quist", 1926, "Harbour", "Harb.", "118", "558-560")
+        for people, place, told in (("M. Lindqvist, Y. Brandt, and R. Ostrom", "12, 345 (2001)", {"page": "354-358"}), ("M. Lindqvist and Y. Brandt", "12, 356 (2001)", {}), ("M. Lindqvist, Y. Brandt, and R. Ostrom", "12 (2001)", {}),
+                                    ("M. Lindqvist and O. Fernsby", "12, 345 (2001)", None), ("M. Lindqvist", "12, 345 (2001)", None), ("M. Lindqvist and Y. Brandt", "13, 345 (2001)", None)):
+            work = self.resolved(entry := f"{people}, Pond Phys. Lett. {place}.")
+            self.assertEqual((work["found"], work.get("differs")), (told is not None, told), entry)
+            self.assertEqual(slips(work, entry), ["the services have it on page 354-358"] if told else [], entry)
+        work = self.resolved("V. Quist, Proceedings of the Pond Society 118, 558 (1926).")
+        self.assertEqual((work["found"], near(work)), (False, "Crossref has a work of this author with the same year, volume and page in another journal, Harbour 118:558-560: \u201cChanges in the number of boats\u201d by Quist, 1926"))
+        self.assertEqual(self.resolved("V. Quist, Proceedings of the Pond Society 118, 559 (1926).").get("near"), None)
 
     def test_another_title_in_print(self):
         """arXiv has the paper under the title that the reference gives: that it has another one in the journal is a small thing. Before arXiv has

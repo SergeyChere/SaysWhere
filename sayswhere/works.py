@@ -34,9 +34,9 @@ import xml.etree.ElementTree as ElementTree
 import zlib
 from urllib.parse import quote, unquote, urlencode
 
-from .compare import JOINING, NEAR, SAME, closest, compare, differs, elsewhere, fits, heavy, is_misspelt, may_be_one, people_of, same_hands, same_signers, same_year
+from .compare import HOW, JOINING, NEAR, SAME, closest, compare, differs, elsewhere, fits, heavy, is_misspelt, may_be_one, people_of, same_hands, same_signers, same_year
 from .documents import raised
-from .entries import ABBREVIATED, LOST, NO_DOI, PARTICLES, families, is_bare, is_paper, journal_in, never_listed, people_in, place_in, signer, signers, spelt_out, title_at, title_in, unspoilt, whole, year_in
+from .entries import ABBREVIATED, LOST, NO_DOI, PARTICLES, families, is_bare, is_paper, journal_in, never_listed, people_end, people_in, place_in, signer, signers, spelt_out, title_at, title_in, unspoilt, whole, year_in
 from .fetch import Gate, agent
 from .paper import listed, paper_text
 from .sentences import GAP, REF, plainly
@@ -309,6 +309,23 @@ def stands_there(work: dict, entry: str) -> bool:
     return page > 1 and work["volume"] == volume and pages_of(work["pages"])[0] == page and any(may_be_one(name, other) for other in work["journal"].split(" | ") if other)
 
 
+def in_that_place(records: list[dict], entry: str, title: str) -> dict | None:
+    """The work of a reference among some, by its first author, its year and its place; or if it gives no title, the only one of which it
+    has but the page otherwise."""
+    there = [one for one in records if same_people(one, entry) and same_place(one, entry)]
+    one = there[0] if there else meant[0] if len(meant := [] if title else [one for one in records if is_meant(one, entry)]) == 1 else None
+    first, last = pages_of(one["pages"]) if one else (0, 0)
+    page = {} if there or not first or first <= (page_behind(entry, one["volume"]) or first) <= last else {"page": one["pages"]}
+    return {**one, "by": "place", "differs": {**compare(one, entry), **page}} if one else None
+
+
+def page_behind(entry: str, volume: str) -> int:
+    """The number that a reference without a title has behind the volume, which is its page; 0 if there is none."""
+    behind = re.split(rf"\b{re.escape(volume)}\b", entry[people_end(entry, 0):], maxsplit=1)[1:]
+    said = re.sub(r"\([^()]*\)|\b(?:doi|https?|arXiv)\b.*", " ", behind[0]) if behind else ""
+    return next((int(one) for one in re.findall(r"\d+", said) if int(one) != year_in(entry)), 0)
+
+
 def another(records: list[dict], entry: str, other) -> dict:
     """What is told of the first of the works that stand in the place of a reference, and are `other` ones (`is_other`, `is_unlike`); and if
     the reference gives no title, nobody whom it names has signed that work, however he is spelt."""
@@ -369,20 +386,40 @@ def on_that_page(work: dict, entry: str) -> bool:
 
 
 def same_place(work: dict, entry: str, known: bool = False) -> bool:
-    """Whether a reference gives a work's volume and first page and names its journal, each word of the journal's short
-    name beginning a word of the long one: "N Engl J Med", or by its first letters, "MNRAS". In a journal whose every paper begins at page 1 the page says
-    little, and the second author has to stand there too, unless the work is `known` by its DOI."""
-    numbers, page = set(re.findall(r"\w*\d\w*", entry.lower())), work["page"].lower()
-    if not work["volume"] or work["volume"].lower() not in numbers or not numbers & {page, page.lstrip("e"), page.rstrip("abcdefgh")} - {""}:
+    """Whether a reference gives a work's volume and first page and names its journal. In a journal whose every paper begins at page 1 the
+    page says little, and the second author has to stand there too, unless the work is `known` by its DOI."""
+    if not (has_number(entry, work["volume"]) and any(has_number(entry, page) for page in {work["page"], work["page"].lstrip("e"), work["page"].rstrip("abcdefgh")})):
         return False
-    if page == "1" and not known and not (work["second"] and names(entry, work["second"])):
-        return False
-    whole = [w for w in WORD.findall(plainly(work["journal"])) if len(w) > 2]
+    return (work["page"] != "1" or known or bool(work["second"] and names(entry, work["second"]))) and names_journal(entry, work["journal"])
+
+
+def has_number(entry: str, number: str) -> bool:
+    return bool(number) and number.lower() in re.findall(r"\w*\d\w*", entry.lower())
+
+
+def names_journal(entry: str, journal: str) -> bool:
+    """Whether a reference names a journal, each word of its short name beginning a word of the long one: "N Engl J Med", or by its first
+    letters, "MNRAS". `journal`: its names, " | " between them."""
+    whole = [w for w in WORD.findall(plainly(journal)) if len(w) > 2]
     written = [w for w in WORD.findall(plainly(entry)) if w.isalpha()]
-    called = [name for name in work["journal"].split(" | ") if name]
+    called = [name for name in journal.split(" | ") if name]
     marks = {re.sub(r"[^a-z]", "", mark.lower()) for mark in re.findall(r"\b[A-Z][\w&.]*[A-Z]\b", entry)}  # "MNRAS", "ARA&A", and "ApJL" for what is "ApJ" there
     return any(w == name or (len(w) > 2 and name.startswith(w)) for w in written for name in whole) or any(names(entry, name) for name in called) \
         or any(len(mark) > 2 and (mark == first_letters(name) or len(name) > 2 and mark.startswith(plainly(name))) for mark in marks for name in called)
+
+
+def is_meant(work: dict, entry: str) -> bool:
+    """Whether a reference that gives no title is that of a work though its page is another one, or missing: all those whom it names have
+    signed the work, two at least, and the year, the journal and the volume are the same."""
+    named, people = people_in(entry[:people_end(entry, 0)])[0], people_of(work)
+    return len(named) > 1 and all(any(fits(one, other) in HOW[2:] for other in people) for one in named) \
+        and bool(same_people(work, entry)) and has_number(entry, work["volume"]) and names_journal(entry, work["journal"])
+
+
+def is_in_another_journal(work: dict, entry: str) -> bool:
+    """Whether a work has the first author, the year, the volume and the first page of a reference, and stands in a journal that it does
+    not name. There may be another such work, so it is offered, and not taken for that of the reference."""
+    return bool(same_people(work, entry)) and has_number(entry, work["volume"]) and len(work["page"]) > 1 and has_number(entry, work["page"]) and not names_journal(entry, work["journal"])
 
 
 def first_letters(name: str) -> str:
@@ -569,7 +606,7 @@ class Works:
         after another until one has it, and has it signed as the reference has it. If none has it, there may be mistakes in it, and each is
         asked once more, in another way (`_look_closer`). What comes near and is not it is told ("near", and two more, "also"): one that is
         known by its letters alone, with mistakes of the pen in its title, is not taken for it before the person says so."""
-        title, best, near, asked = entry if titled else title_in(entry), None, [], []
+        title, best, near, asked, like = entry if titled else title_in(entry), None, [], [], []
 
         def weigh(one: dict, at: str, of_many: bool = False) -> None:
             """Whether a record is the work, and the best of those that are: the one that stands where the reference says, then one that was
@@ -602,7 +639,7 @@ class Works:
             if name == "Crossref" and not titled and (there := another([one for one in records if stands_there(one, entry)], entry, is_other)):
                 work["there"] = there
             if name == "Crossref" and not best and not titled:
-                best = next(({**one, "by": "place"} for one in records if same_people(one, entry) and same_place(one, entry)), None)
+                best, like = in_that_place(records, entry, title), records
             if best and not heavy(best["differs"]):
                 break
         if not best and not titled and not (near and max(near)[0]) and (people := families(entry, title)) and "arXiv" in asked:
@@ -613,8 +650,9 @@ class Works:
         if not (best or titled or twin or work.get("missed") or work.get("there")):
             self.at_crossref.state.trouble = self.searches.state.trouble = ""
             records = self.of_its_place(entry, title)
-            best = next(({**one, "by": "place"} for one in records if same_people(one, entry)), None)
-            work.update({"missed": ["Crossref"]} if self.at_crossref.trouble or self.searches.trouble else {"there": there} if not best and (there := another(records, entry, is_unlike)) else {})
+            best, like = in_that_place(records, entry, title), [*like, *records]
+            there = {} if best else another([one for one in records if title or same_place(one, entry)], entry, is_unlike)
+            work.update({"missed": ["Crossref"]} if self.at_crossref.trouble or self.searches.trouble else {"there": there} if there else {})
         if title and not (best or titled or twin or work.get("missed") or never_listed(entry)):
             for one in self._look_closer(work, entry, title):
                 weigh(one, one["at"], of_many=True)
@@ -623,6 +661,8 @@ class Works:
         if best and elsewhere(best, entry) is None and not NO_DOI.search(journal_in(entry)[0]):  # known as a preprint alone; but it was printed too, though not in the year that is given
             told = lambda one: "place" in one and not {"title", "spelt"} & {*one} and same_hands(one)  # noqa: E731
             best["differs"].update(next(({"place": one["differs"]["place"]} for *_, one in near if told(one["differs"])), {}))
+        if not (best or title or titled) and (one := next((one for one in like if is_in_another_journal(one, entry)), None)):
+            near.append((1.0, 0, {**one, "at": "Crossref", "differs": {"place": [f"{one['journal'].split(' | ')[0]} {one['volume']}:{one['pages']}", ""]}}))
         if best:
             work.pop("journal", None)
             if elsewhere(best, entry) == []:
@@ -771,16 +811,18 @@ class Works:
 
     def of_its_place(self, entry: str, title: str) -> list[dict]:
         """What stands in the place that a reference gives, whatever its title: asked for by the DOI, if the journal makes one of the place,
-        else by the journal, the volume and the page alone, with the names of the people."""
+        else by the journal, the volume and the page alone, with the names of the people. A reference that has no title is that already:
+        what is like it, and more of it than before."""
         if doi := of_physics(entry):
             _, data = self.at_crossref.json(f"{self.crossref}/works/{quote(doi, safe='/')}" + (f"?{urlencode(self._mail())}" if self.mail else ""), "message")
             return [about(data["message"])] if isinstance(data.get("message"), dict) else []
-        if not title or place_in(entry)[1] < 2:
+        if title and place_in(entry)[1] < 2:
             return []
-        behind = re.split(r"\b(?:doi|https?|PMID|arXiv)\b", entry[title_at(entry)[1]:], maxsplit=1, flags=re.I)[0].strip(" .,;")
-        query = urlencode({"query.bibliographic": " ".join([*families(entry, title), behind[:150]]), "rows": "20", "select": SELECT, **self._mail()})
+        behind = re.split(r"\b(?:doi|https?|PMID|arXiv)\b", entry[title_at(entry)[1]:], maxsplit=1, flags=re.I)[0].strip(" .,;") if title else ""
+        query = urlencode({"query.bibliographic": " ".join([*families(entry, title), behind[:150]]) if title else sent(entry), "rows": "20", "select": SELECT, **self._mail()})
         _, data = self.searches.json(f"{self.crossref}/works?{query}", "message")
-        return [one for item in (data.get("message") or {}).get("items") or [] if item.get("DOI") and item.get("type") not in NO_PAPER and stands_there(one := about(item), entry)]
+        records = [about(item) for item in (data.get("message") or {}).get("items") or [] if item.get("DOI") and item.get("type") not in NO_PAPER]
+        return [one for one in records if not title or stands_there(one, entry)]
 
     def has_journal(self, name: str, year: int, like: str = "") -> tuple[dict, list[dict], list[str]]:
         """The journal that a reference names: how many papers of that year a service has, and whether it should have "all" of them; the
@@ -853,7 +895,8 @@ class Works:
         titled = sum(w.isalpha() and len(w) > 3 for w in left) >= 5 and in_latin(entry) == in_latin(one["title"]) and not re.search(r"\[[^\[\]]{15,}\]", entry) \
             and not whole(one["title"], entry) and not is_misspelt(one["title"], entry)
         work["other"] = titled and ("title" if same_signers(one, signers(entry, title_in(entry))) else True) if work.get("by") == "place" else work.get("by") != "title" and is_other(one, entry) and (titled or not same_place(one, entry, known=True))
-        work["differs"] = {} if work["other"] or titled_only else compare(one, entry)
+        page = {key: said for key, said in (work.get("differs") or {}).items() if key == "page"}
+        work["differs"] = {} if work["other"] or titled_only else {**compare(one, entry), **page}
         if work["other"] == "title" and self.was_called_so(entry):
             work["other"], work["differs"] = False, {"printed": one["title"]}
         elif work["other"] == "title" and self.at_arxiv.trouble:

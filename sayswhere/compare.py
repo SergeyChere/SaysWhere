@@ -425,4 +425,4 @@ def same_hands(told: dict) -> bool:
 
 
 def differs(told: dict) -> bool:
-    return any(told.get(what) for what in ("title", "others", "names", "unsigned", "spelt", "missing", "year", "place"))
+    return any(told.get(what) for what in ("title", "others", "names", "unsigned", "spelt", "missing", "year", "place", "page"))

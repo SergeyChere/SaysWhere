@@ -57,6 +57,8 @@ def near(item: dict) -> str:
     told, what = one["differs"], by_whom(one)
     if one.get("signed"):
         return f"{one['at']} has another title of the same people, {what}"
+    if told.get("place") and not told["place"][1]:
+        return f"{one['at']} has a work of this author with the same year, volume and page in another journal, {told['place'][0]}: {what}"
     if told.get("title") and not one.get("misspelt"):
         return f"The closest that {one['at']} has is {what}"
     unlike = " and ".join(what for what, so in (("other authors", strangers(told)), ("another year", told.get("year"))) if so)
@@ -205,6 +207,8 @@ def slips(item: dict, entry: str) -> list[str]:
         out.append(f"it is of {told['year']}")
     if told.get("place"):
         out.append("the services have it in {}, not in {}".format(*told["place"]))  # a paper may have been printed twice
+    if told.get("page"):
+        out.append(f"the services have it on page {told['page']}")
     if item.get("there") and item.get("found"):
         out.append(f"i{taken_by_another(item)[1:]}")
     return out
