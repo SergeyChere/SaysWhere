@@ -6,7 +6,7 @@ skinparam nodesep 40
 skinparam ranksep 30
 
 rectangle "The reviewer's computer" {
-  component "**Browser**\nthe page window.html" as page $ask
+  component "**Browser**\nthe page of the window" as page $ask
   component "**SaysWhere**\na server at 127.0.0.1" as SaysWhere $own
   folder "**<U+007E>/.sayswhere**\nmanuscripts, answers,\nwhat was read, settings" as kept $disk
 }

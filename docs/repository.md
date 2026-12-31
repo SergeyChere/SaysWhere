@@ -32,7 +32,7 @@ From the top down; each package uses only those below it.
 
     __main__.py          python -m sayswhere, and its commands
     window               the page in the browser, and the server behind it
-      window.html          the page itself: all that the reviewer sees
+      page                 all that the reviewer sees; its parts stand below
       routes               what the page may ask: a table for each kind of request
       handler, guard       a request and its answer; who may ask
       server, start        the server at 127.0.0.1, and how the window opens
@@ -98,6 +98,28 @@ From the top down; each package uses only those below it.
       languages, marks     the language of a text; the signs for what was left out
     home.py              the person's folder, and the one library
 
+## The page
+
+`sayswhere/window/page` is what the browser shows: `index.html`, empty but for its head and three places, `style.css`, and `scripts`,
+which fill it. From the top down; each script uses only those below it.
+
+    main                   how the page begins
+    panel                  the head, and the panel at the right, drawn anew after every change
+    beginning, manuscript  the first page; a manuscript opens
+    references, check      the whole list; one check
+    another, source        the way by hand; what is known of a source, and of its text
+    keys, places           what the keys do; the places of a source that are shown
+    measuring, naming      how many times faster it goes with them; a source that the person names
+    walking                from check to check, and the answers on the way
+    loading                what the server knows, and what has changed since
+    closing, copying       "Quit"; Ctrl+C
+    translating            the browser's own translator
+    pages                  the pages of the manuscript, and the phrases on them
+    server, messages       requests to SaysWhere; what the person is told
+    clock                  how long the person works
+    state, elements        what the page knows, in one object; elements of HTML
+    reasons                why there is no text of a source
+
 ## Where to go for a change
 
 | you want to | go to | and look at |
@@ -110,7 +132,7 @@ From the top down; each package uses only those below it.
 | tell the person something of a reference | `sayswhere/references/telling/doubts.py` | `wording.py`, where all the words stand |
 | change how much may differ | `sayswhere/references/comparing/limits.py` | measure it: `python -m tests.measurements.invented` |
 | rank the places otherwise | `sayswhere/text/ranking.py` | measure it: `python -m sayswhere corpus` |
-| change the window | `sayswhere/window/window.html` | the walk in `tests/end_to_end/browser` |
+| change what the window shows | the script in `sayswhere/window/page/scripts` that draws it, and `style.css` | the walk in `tests/end_to_end/browser` |
 | let the page ask for something new | a line in a table of `sayswhere/window/routes.py`, and a method of `review.Document` | `tests/integration/window` |
 | change what is kept | `sayswhere/review/home.py`, `choices.py`, `shelf.py` | `moving.py`: old answers have to find their phrases |
 

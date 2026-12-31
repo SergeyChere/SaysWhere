@@ -1,0 +1,16 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "files": { "includes": ["sayswhere/window/page/**", "biome.json"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 120 },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "noExcessiveCognitiveComplexity": { "level": "error", "options": { "maxAllowedComplexity": 10 } },
+        "noExcessiveLinesPerFunction": { "level": "error", "options": { "maxLines": 30 } }
+      },
+      "correctness": { "noUndeclaredVariables": "error" },
+      "suspicious": { "noImportCycles": "error" }
+    }
+  }
+}

@@ -67,7 +67,7 @@ class OutgoingTests(unittest.TestCase):
     def test_every_address_is_known(self):
         """A new one has to be told in docs/privacy.md before it is put here."""
         known = READ | SHOWN | {re.match(r"https://([^/]+)", one)[1] for one in vars(Addresses()).values()}
-        for file in sorted([*CODE.rglob("*.py"), CODE / "window" / "window.html"]):
+        for file in sorted(one for one in CODE.rglob("*") if one.suffix in (".py", ".js", ".html", ".css")):
             for host in re.findall(r"https?://([a-z0-9-]+(?:\.[a-z0-9-]+)+)", file.read_text(encoding="utf-8")):
                 self.assertIn(host, {*known, "127.0.0.1"}, file.name)
 
