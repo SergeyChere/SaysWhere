@@ -8,6 +8,8 @@ give, stay as they are from version to version. Everything else may change.
     asked = api.References("you@example.org")                       # the e-mail signs the requests, as the services ask
     for told in asked.check(api.entries("paper.docx", data)):       # or a list of your own
         print(told["verdict"], told["reference"], *told["why"])
+    for one in asked.missing(api.entries("paper.docx", data)):      # what three of them cite, and the list has not
+        print(one["work"]["title"], one["work"]["link"])
     api.Source("boats.pdf", data).places("Boats of glass sink in the first night")
 """
 
@@ -21,7 +23,7 @@ from typing import TypedDict
 
 from . import files, home, manuscript
 from .catalogues import Works
-from .references import doubted, identifiers, offered, unanswered, unfound
+from .references import doubted, identifiers, link_of, offered, unanswered, unfound
 from .sources import CUT, PLACES, Reader, from_file, is_it, page_of, places, places_of_all
 from .text import GAP, short
 
@@ -60,6 +62,13 @@ class Told(TypedDict):
     meant: list[dict[str, str]]  # works that may be meant instead: what "says" which, and the number to "take" it by
 
 
+class Missed(TypedDict):
+    """A work that several of the works on a list cite, and the list has not."""
+
+    work: Work
+    by: list[str]  # the references that cite it
+
+
 class Place(TypedDict):
     """A sentence of a source."""
 
@@ -74,13 +83,13 @@ class References:
 
     def __init__(self, email: str, openalex_key: str = "", works: Works | None = None):
         self._finder = Reader(email, openalex_key, works).finder
+        self._known: dict[tuple[str, bool], tuple[dict, dict]] = {}
 
     def check(self, references: Iterable[str]) -> list[Told]:
         """What is told of each, in their order. Those of one list are held against each other as well: one may have the
         authors of the next."""
         listed = [*references]
-        with ThreadPoolExecutor(AT_ONCE) as pool:
-            found = [*pool.map(self._look_up, listed)]
+        found = self._look_all_up(listed)
         known = [(f"\u201c{one}\u201d", item, one) for one, (item, _) in zip(listed, found)]
         return [_told(*known[n][1:], work, known[:n] + known[n + 1 :]) for n, (_, work) in enumerate(found)]
 
@@ -89,9 +98,28 @@ class References:
         item, work = self._look_up(title, titled=True)
         return _told(item, title, work, [])
 
+    def missing(self, references: Iterable[str]) -> list[Missed]:
+        """The works that at least three of the works on a list cite, and the list has not: up to ten, those first that
+        most of them cite. Crossref has the lists of references by which that is told; nobody made these works up."""
+        listed = [*dict.fromkeys(references)]
+        works = {one: work for one, (_, work) in zip(listed, self._look_all_up(listed))}
+        lists = {one: work["cites"] for one, work in works.items() if work.get("cites")}
+        own = {(work.get("ids") or {}).get("doi", "") for work in works.values()}
+        found = self._finder.works.missing.of(lists, own, listed)
+        return [{"work": _work({**one["work"], "link": link_of(one["work"]["ids"])}), "by": one["by"]} for one in found]
+
+    def _look_all_up(self, references: list[str]) -> list[tuple[dict, dict]]:
+        with ThreadPoolExecutor(AT_ONCE) as pool:
+            return [*pool.map(self._look_up, references)]
+
     def _look_up(self, reference: str, titled: bool = False) -> tuple[dict, dict]:
+        """A reference is asked for once, unless a service did not answer."""
+        if known := self._known.get((reference, titled)):
+            return known
         source = {"text": reference, "ids": identifiers(reference), "listed": True, "titled": titled}
         item, work, _ = self._finder.identify(source)
+        if not unanswered(item):
+            self._known[reference, titled] = item, work
         return item, work
 
 

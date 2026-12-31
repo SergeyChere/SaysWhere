@@ -12,7 +12,7 @@ from unittest import mock
 from sayswhere import api
 from tests.support.cases import WorksCase
 from tests.support.files import epub, make_pdf
-from tests.support.manuscripts import BOATS
+from tests.support.manuscripts import BOATS, on_ponds
 
 GOOD = "Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good"
 TOLD = {  # a reference -> what is told of it
@@ -58,6 +58,21 @@ class ApiTests(WorksCase):
         (told,) = self.asked.check([GOOD])
         self.assertEqual((told["verdict"], told["work"]), (api.NOT_ANSWERED, None))
         self.assertIn("Crossref", told["why"][0])
+
+    def test_what_a_list_leaves_out(self):
+        """What was looked up to be checked is not asked for again: only the names of these works are."""
+        listed = api.entries("ponds.txt", on_ponds(self.services.known).encode())
+        self.asked.check(listed)
+        before = len(self.services.hits)
+        (one,) = self.asked.missing(listed)
+        self.assertEqual((one["work"]["title"], one["by"]), ("Glass boats on a frozen pond", listed[:4]))
+        self.assertEqual((one["work"]["ids"], one["work"]["year"]), ({"doi": "10.1000/glass"}, 1998))
+        self.assertEqual(one["work"]["link"], "https://doi.org/10.1000/glass")
+        self.assertEqual(
+            {path.split("?")[0] for path in self.services.paths()[before:]},
+            {"/crossref/works/10.1000/glass", "/crossref/works/10.1000/ducks"},
+        )
+        self.assertEqual(self.asked.missing(listed[:2]), [])
 
     def test_a_work_by_its_title(self):
         found = self.asked.find("Soil acidity and the growth of barley in northern Finland")
