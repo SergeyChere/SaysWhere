@@ -51,7 +51,7 @@ needs.
 - **Without an e-mail** the part of the program that asks is not even there (`sayswhere/review/home.py`). A test runs a whole review so
   and counts the connections: none (`tests/integration/review/test_without_email.py`).
 - **The window** answers at 127.0.0.1 only, only to its own page, and only with a key that is made anew at every start. Its page may
-  load nothing from anywhere else.
+  load nothing from anywhere else, and run nothing but its own files, so that no words of a manuscript can ever act as a program.
 - **Three places** in the code can speak to the outside: `net/request.py` (sites), `catalogues/services/service.py` (services) and
   `commands/corpus.py` (the measurement). A test fails when a fourth one appears, or a service that is not named here
   (`tests/rules/test_outgoing.py`).

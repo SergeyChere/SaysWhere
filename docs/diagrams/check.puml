@@ -13,7 +13,7 @@ skinparam sequence {
   DividerFontColor #41505E
 }
 actor Reviewer as reviewer
-participant "Browser\nwindow.html" as page $ask
+participant "Browser\nthe page" as page $ask
 participant "window\nHandler" as window $own
 participant "review\nDocument" as review $own
 participant "sources\nReader" as reader $own

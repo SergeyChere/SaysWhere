@@ -21,7 +21,9 @@ from .guard import Guard, Refusal
 if TYPE_CHECKING:
     from .server import Server
 
-PAGE, LOGO = Path(__file__).with_name("window.html"), Path(__file__).with_name("logo.png")
+PAGE = Path(__file__).with_name("page")
+KINDS = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".png": "image/png"}
+PARTS = {path.relative_to(PAGE).as_posix(): path for path in PAGE.rglob("*") if path.suffix in KINDS}
 MOST = 200_000_000  # bytes of a file
 A_MONTH = 2592000  # seconds that the browser keeps the key
 HEADERS = (
@@ -30,11 +32,8 @@ HEADERS = (
     ("Referrer-Policy", "no-referrer"),
     ("Cross-Origin-Resource-Policy", "same-origin"),
 )
-POLICY = (
-    "Content-Security-Policy",
-    "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; "
-    "base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
-)
+ALONE = "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+POLICY = "Content-Security-Policy", f"{ALONE}; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'"
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -55,8 +54,8 @@ class Handler(BaseHTTPRequestHandler):
         elif parts == ["favicon.ico"]:
             self._send(200, b"", "image/x-icon")
         # a picture that came to another site would tell it who uses SaysWhere
-        elif parts == ["logo.png"] and self.guard.is_from_page():
-            self._send(200, LOGO.read_bytes(), "image/png")
+        elif (part := PARTS.get("/".join(parts))) and self.guard.is_from_page():
+            self._send(200, part.read_bytes(), KINDS[part.suffix])
         elif refused := self._refused():
             self._json({"error": refused.why}, refused.status)
         else:
@@ -111,8 +110,8 @@ class Handler(BaseHTTPRequestHandler):
         if let_in and "key" in query:  # out of the address
             self._send(HTTPStatus.SEE_OTHER, b"", "text/plain", ("Location", "/"), *key)
         else:
-            page = PAGE.read_bytes().replace(b"{START}", self.server.start.encode())
-            self._send(200, page, "text/html; charset=utf-8", *key)
+            page = (PAGE / "index.html").read_bytes().replace(b"{START}", self.server.start.encode())
+            self._send(200, page, "text/html; charset=utf-8", POLICY, *key)
 
     def _answer(self, find: Callable[[], Any]) -> None:
         """What a request asks for, sent; one that makes no sense is told so, and why."""
@@ -134,9 +133,8 @@ class Handler(BaseHTTPRequestHandler):
         self._send(status, json.dumps(value, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
 
     def _send(self, status: int, body: bytes, kind: str, *more: tuple[str, str]) -> None:
-        policy = [POLICY] if kind.startswith("text/html") else []
         self.send_response(status)
-        for name, value in (("Content-Type", kind), ("Content-Length", str(len(body))), *HEADERS, *policy, *more):
+        for name, value in (("Content-Type", kind), ("Content-Length", str(len(body))), *HEADERS, *more):
             self.send_header(name, value)
         self.end_headers()
         self.wfile.write(body)

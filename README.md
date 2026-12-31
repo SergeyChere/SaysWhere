@@ -1,4 +1,4 @@
-<img src="sayswhere/window/logo.png" alt="SaysWhere" width="400">
+<img src="sayswhere/window/page/logo.png" alt="SaysWhere" width="400">
 
 # Where's the quote? Shows a reviewer the likeliest places in each cited paper.
 

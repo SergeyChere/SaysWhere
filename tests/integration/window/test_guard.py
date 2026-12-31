@@ -30,7 +30,8 @@ class GuardTests(WindowCase):
         ):
             for path, body in (("/api/state", None), ("/api/settings", {"email": "a@b.cd"})):
                 self.assertEqual(self.ask(path, body, **headers)[0], 403, headers)
-            self.assertEqual(self.ask("/logo.png", **headers)[0], 403, headers)
+            for part in ("/logo.png", "/style.css", "/scripts/main.js"):
+                self.assertEqual(self.ask(part, **headers)[0], 403, (part, headers))
         self.assertEqual(self.ask("/", **{"Sec-Fetch-Site": "cross-site"})[0], 200)  # a link to the window opens it
         self.assertEqual(self.ask("/api/settings", {"email": "a@b.cd"}, **{"Content-Type": "text/plain"})[0], 415)
         self.assertEqual(self.server.server_address[0], "127.0.0.1")
@@ -42,7 +43,7 @@ class GuardTests(WindowCase):
         document = self.home.add("a.txt", TEXT.encode())
         self.read(document)
         i, one = self.check(document, "Aspirin lowers the risk")
-        start = re.search(r'START = "([^"]*)"', self.ask("/")[1].decode())[1]
+        start = re.search(r'name="start" content="([^"]*)"', self.ask("/")[1].decode())[1]
         said = {
             "phrase": i,
             "source": one["source"],
@@ -95,6 +96,7 @@ class GuardTests(WindowCase):
             (200, 1, "tests@example.org"),
         )
         self.assertEqual(self.ask("/logo.png", Cookie="")[1][:4], b"\x89PNG")
+        self.assertEqual(self.ask("/scripts/../../handler.py", Cookie="")[0], 401)
         ticket = json.loads(self.ask("/api/ticket", {})[1])["ticket"]
         with mock.patch.object(guard, "own", return_value=False):  # the system does not say whose program it is
             for given, status in (

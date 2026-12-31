@@ -22,7 +22,7 @@ include = ["sayswhere*"]
 version = { attr = "sayswhere.__version__" }
 
 [tool.setuptools.package-data]
-"sayswhere.window" = ["*.html", "*.png"]
+"sayswhere.window" = ["page/*", "page/scripts/*"]
 
 [tool.ruff]
 line-length = 120

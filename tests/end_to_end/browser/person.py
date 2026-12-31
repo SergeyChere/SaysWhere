@@ -13,6 +13,11 @@ from playwright.sync_api import BrowserContext, Page
 
 FILE = "text=Choose a file"
 MOVES = 2.5  # seconds that a page may take to move to the words
+# a script finds the state of the page and its functions by their names: `self.known` in page/scripts/main.js
+WITH_NAMES = """() => { with (self.known ?? {}) with (known.state) with (known.clock) {
+  const it = (SCRIPT);
+  return typeof it === "function" ? it() : it;
+} }"""
 
 
 class Person:
@@ -33,7 +38,7 @@ class Person:
 
     def ask(self, script: str) -> Any:
         """What the page itself knows."""
-        return self.page.evaluate(script)
+        return self.page.evaluate(WITH_NAMES.replace("SCRIPT", script))
 
     def wait(self, says: str) -> None:
         for _ in range(300):

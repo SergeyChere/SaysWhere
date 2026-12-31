@@ -57,7 +57,8 @@ def started(program: subprocess.Popen, note: Path) -> Window:
 
 
 def reads_a_pdf(window: Window) -> None:
-    assert b"Where's the quote?" in window.ask("/") and window.ask("/logo.png")[:4] == PNG, "no page, or no logo in it"
+    assert b"SaysWhere" in window.ask("/") and window.ask("/logo.png")[:4] == PNG, "no page, or no logo in it"
+    assert b"Where's the quote?" in window.ask("/scripts/beginning.js"), "no scripts of the page"
     print("ok window, version", json.loads(window.ask("/api/state"))["version"], flush=True)
     pdf = make_pdf([column(LINES, 60, 700)])
     paper = json.loads(window.ask("/api/documents", pdf, "application/octet-stream"))["id"]

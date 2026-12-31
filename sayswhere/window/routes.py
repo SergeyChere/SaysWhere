@@ -16,8 +16,10 @@ if TYPE_CHECKING:
     from .server import Server
 
 KINDS = {"pdf": "application/pdf", "text": "text/plain; charset=utf-8", "html": "text/html"}
-# a page that the person saved runs no program here, and loads nothing
-SANDBOX = ("Content-Security-Policy", "sandbox; default-src 'none'; style-src 'unsafe-inline'")
+# the report, and a page that the person saved: no program runs there, and nothing is loaded
+QUIET = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+REPORT = ("Content-Security-Policy", QUIET)
+SANDBOX = ("Content-Security-Policy", f"sandbox; {QUIET}")
 WIDTHS = 200, 1200, 4000  # pixels of a page: the fewest, as many as usual, the most
 ANSWERED = 0.3  # seconds until an answer has gone out
 
@@ -59,7 +61,7 @@ def _file(document: Document, key: str, query: dict) -> Content | None:
 
 
 def _report(document: Document, key: str, query: dict) -> Content:
-    return Content(report(document).encode("utf-8"), "text/html; charset=utf-8")
+    return Content(report(document).encode("utf-8"), "text/html; charset=utf-8", (REPORT,))
 
 
 SHOWN: dict[str, Callable[[Document, str, dict], Any]] = {

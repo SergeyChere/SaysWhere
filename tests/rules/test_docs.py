@@ -112,13 +112,13 @@ class NamesTests(unittest.TestCase):
 
     def test_the_map_of_the_program(self):
         """docs/repository.md names every package, and every part of each."""
-        said = self.documents["repository.md"].split("## The program")[1].split("## Where")[0]
+        said = self.documents["repository.md"].split("## The program")[1].split("\n## ")[0]
         packages_there = dict.fromkeys(re.findall(r"^    (\w+)(?:\.py)?\s", said, re.M))
         self.assertEqual(set(packages_there), set(packages()))
         for name in packages():
             part = re.search(rf"^    {name}(?:\.py)?\s.*?(?=^    \w|\Z)", said, re.M | re.S)[0]
             named = {one for line in re.findall(r"^      (\S.*?)  ", part, re.M) for one in re.findall(r"\w+", line)}
-            self.assertEqual(named - {"html"}, self._inside(name) | ({"window"} if name == "window" else set()), name)
+            self.assertEqual(named, self._inside(name), name)
 
     def test_what_is_named_is_there(self):
         """package.name is a class or a function of this package; a path is a file or a folder; ""name"" and the name of

@@ -42,7 +42,8 @@ through it, do not open an issue: see [Reporting a hole](SECURITY.md).
 2. Write a test that fails, on made-up texts: [How it is tested](docs/testing.md#writing-one).
 3. Run what the change touches:
 
-       ruff format && ruff check                           # the form
+       ruff format && ruff check                           # the form of the program
+       npx @biomejs/biome@2.6.12 check --write             # that of the page in the browser: needs Node
        python -m unittest                                  # always
        python -m tests.end_to_end.browser                  # the window
        python -m tests.end_to_end.latex                    # reading PDFs
