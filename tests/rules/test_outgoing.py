@@ -27,7 +27,7 @@ ON_THIS_COMPUTER = {  # these serve the window, or ask it
     "window/callers.py",
     "window/handler.py",
     "window/server.py",
-    "window/start.py",
+    "window/showing.py",
 }
 READ = {"arxiv.org", "raw.githubusercontent.com"}  # beside the services: papers, and the corpus
 SHOWN = {  # links that the person may press, and names of XML
