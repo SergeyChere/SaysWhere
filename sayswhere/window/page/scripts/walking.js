@@ -90,6 +90,11 @@ function others(isBack) {
 /** The next check to look at, or the one before. */
 export function next(isBack) {
   if (state.walk === "measure") return nextOfMeasurement();
+  const one = state.walk === "these" && nextOfThese(isBack);
+  return one ? go(one) : nextOfAll(isBack);
+}
+
+function nextOfAll(isBack) {
   const turn = others(isBack);
   const ways = [...(state.walk === "later" ? [OF_THEM] : []), ...(isBack ? BACK : WAYS)];
   for (const [what, isWanted] of ways) {
@@ -105,6 +110,23 @@ function nextOfMeasurement() {
   if (busy()) return go(state.checks.find((one) => one.id === state.now.measure.next));
   Object.assign(state, { walk: "new", at: null, view: null });
   draw();
+}
+
+function nextOfThese(isBack) {
+  const { at, checks, these } = state;
+  const own = checks.filter((one) => these.includes(one.phrase));
+  const one = own[at ? own.findIndex((other) => same(other, at)) + (isBack ? -1 : 1) : 0];
+  if (!one) {
+    state.walk = "new";
+    if (!isBack) say("That was the last of them", 5);
+  }
+  return one;
+}
+
+/** Some phrases, one after another. */
+export function through(phrases) {
+  Object.assign(state, { walk: "these", these: phrases, at: null });
+  next();
 }
 
 /** Those that were put off. */

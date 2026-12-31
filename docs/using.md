@@ -36,6 +36,13 @@ times of 100, and among the first twenty 85 times. The report says how far you l
 A row of a table is one phrase, shown with the head of its table. Numbers that stand there without a word are no check. At the top
 stands how many checks you answered in the last ten minutes of work.
 
+## How far it can be checked
+
+Before you click a phrase, the panel says for how many of them SaysWhere has read a source whole, for how many an abstract or a page of
+the web alone, and for how many nothing: those are the papers to open yourself. It also counts the phrases that rest on nothing but a
+reference with something wrong, a paper that was retracted, say, or on works that were not found. Click a number, and `N` walks through
+these phrases. A click on "sources" at the top brings it back, and the report has it as well.
+
 ## Two hints
 
 They compare words, and the answer is yours.

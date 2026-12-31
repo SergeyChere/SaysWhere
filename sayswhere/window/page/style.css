@@ -311,6 +311,10 @@ p.hint {
   font-size: 14px;
   overflow-wrap: anywhere;
 }
+ul.reach {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
 ol.places {
   list-style: none;
   margin: 8px 0;

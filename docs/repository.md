@@ -47,6 +47,7 @@ From the top down; each package uses only those below it.
       shelf, library       what was read of the sources; what is told of each
       vocabulary, hints    the words of all sources; whether one may be about something else
       view, page, report   a check, a manuscript and the report, as they are shown
+      reach                how far a manuscript can be checked
       opening              the address that opens a source right at a place
       measurement          how many times faster it goes with the places
       moving               answers that an older version has kept
@@ -109,6 +110,7 @@ which fill it. From the top down; each script uses only those below it.
     panel                  the head, and the panel at the right, drawn anew after every change
     beginning, manuscript  the first page; a manuscript opens
     references, check      the whole list; one check
+    reach                  how far the manuscript can be checked
     another, source        the way by hand; what is known of a source, and of its text
     keys, places           what the keys do; the places of a source that are shown
     measuring, naming      how many times faster it goes with them; a source that the person names

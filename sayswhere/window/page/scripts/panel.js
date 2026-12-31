@@ -9,6 +9,7 @@ import { isSelecting } from "./copying.js";
 import { button, byId, h, key, LOGO, link } from "./elements.js";
 import { banner, measureButton } from "./measuring.js";
 import { paint } from "./pages.js";
+import { reach } from "./reach.js";
 import { consent, references } from "./references.js";
 import { allWords } from "./source.js";
 import { answered, busy, draw, mine, state, waiting } from "./state.js";
@@ -41,7 +42,7 @@ function drawHead() {
     h("b", {}, h("button", { class: "link", title: "All manuscripts", onclick: start }, LOGO)),
     h("span", { class: "name", title: paper.name }, paper.name),
     citations(),
-    h("span", { title: "What SaysWhere could read of the sources" }, texts()),
+    link(showReach, texts()),
     h("span", {}, `answered: ${answered()} of ${ofThem}`),
     putOff(),
     pace(),
@@ -53,6 +54,11 @@ function citations() {
   const [good, open] = state.paper.citations;
   const words = `${open} not resolved`;
   return h("span", {}, `citations: ${good} resolved, `, open && !busy() ? link(unresolved, words) : words);
+}
+
+function showReach() {
+  state.side = "reach";
+  draw();
 }
 
 /** What was looked for and what was found are two things. */
@@ -110,6 +116,7 @@ function drawPanel() {
 function side() {
   if (state.side === "sources") return references();
   if (state.side === "words") return consent();
+  if (state.side === "reach") return reach();
   return state.at ? check() : intro();
 }
 
@@ -150,6 +157,7 @@ function intro() {
     "phrase, too, and name its source.";
   const help = KEYS.map(([name, does]) => h("div", {}, key(name), " ", does));
   return [
+    ...reach(),
     h("p", {}, "Read the manuscript. Click a highlighted phrase, or press ", key("N"), first),
     h("p", {}, dotted),
     h("button", { class: "main", onclick: begin }, "Begin with the first phrase"),

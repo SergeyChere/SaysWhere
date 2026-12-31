@@ -16,8 +16,9 @@ export const state = {
   view: null, // what the server says of it
   place: 0, // the place that is picked in it
   near: false, // whether the neighbours of that place are shown
-  walk: "new", // what comes after an answer: "new", the next one without; "later", of those put off; "measure"
-  side: "check", // what the panel shows: "check"; "sources", the whole list; "words", those that would go out
+  walk: "new", // what comes after an answer: "new", the next one without; "later", of those put off; "these"; "measure"
+  these: [], // the phrases that are walked through
+  side: "check", // what the panel shows: "check"; "sources", the whole list; "words", those that would go out; "reach"
   typed: "", // what stands in the field for another source
   fits: null, // the entries that fit it, when the server found several
   count: 10, // the places that are asked for

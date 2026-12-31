@@ -81,6 +81,19 @@ def is_told_of_made_up_ones(person: Person) -> None:
     person.sees("made up references")
 
 
+def sees_how_far_it_can_be_checked(person: Person) -> None:
+    """And walks through the phrases that rest on nothing sure."""
+    person.click("header button:has-text('sources:')")
+    for words in ("4 phrases cite something", "the whole text of a source: 1", "a reference with something wrong: 2"):
+        assert words in person.panel, person.panel
+    person.sees("how far it can be checked")
+    person.click("p.bad button")
+    for phrase in person.ask("now.reach.wrong"):
+        person.wait(f"at && view && at.phrase === {phrase}")
+        person.press("n")
+    person.wait("walk === 'new'")
+
+
 def asks_nobody_without_an_e_mail(person: Person, services: Services) -> None:
     person.click("text=Requests are signed")
     person.page.fill("#email", "")
