@@ -1,6 +1,6 @@
 @startuml modules
 !include style.iuml
-' Which package uses which: an arrow is an import, and tests/test_docs.py compares them with the code, and the names of the
+' Which package uses which: an arrow is an import, and tests/rules/test_docs.py compares them with the code, and the names of the
 ' modules with the files. Nearly every package uses text and home; these arrows are left out.
 skinparam componentStyle rectangle
 skinparam nodesep 30

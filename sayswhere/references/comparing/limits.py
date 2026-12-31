@@ -2,8 +2,8 @@
 # Copyright (C) 2026 The Minga contributors
 """How much may differ between two things that are one: the numbers by which this is decided.
 
-They were chosen on references whose right answer is known (tests/invented.py), and are to be measured there again
-when they are changed."""
+They were chosen on references whose right answer is known (tests/measurements/invented.py), and are to be measured
+there again when they are changed."""
 
 from __future__ import annotations
 

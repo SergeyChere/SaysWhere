@@ -16,9 +16,9 @@ actor Reviewer as reviewer
 participant "Browser\nwindow.html" as page $ask
 participant "window\nHandler" as window $own
 participant "review\nDocument" as review $own
-participant "reader\nReader" as reader $own
+participant "sources\nReader" as reader $own
 database "<U+007E>/.sayswhere" as kept $disk
-participant "the network\nworks, fetch" as net $out
+participant "the network\ncatalogues, net" as net $out
 
 == a manuscript is opened ==
 reviewer -> page : drops a file
