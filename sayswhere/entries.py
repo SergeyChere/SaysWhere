@@ -403,6 +403,7 @@ ABROAD = re.compile(r"[\[(.,;]\s*(?:(?:article|paper|text|book|original|publishe
 ENGLISH = LITTLE["en"] | set("a can do does how into no or over than their through under using via what when why without".split())
 AWAITED = re.compile(r"\b(?:in press|forthcoming|to appear|submitted|under review|in prep(?:aration|\.)|accepted (?:for|in|at|by|manuscript)|unpublished|personal communication|poster|presented at|(?:oral|conference) presentation)\b"
                      r"|[\[(](?:manuscript|(?:meeting |conference |congress )?abstracts?)\b|\babstract\s+(?:no\b|#|[A-Z]{0,2}-?\d)", re.I)  # not printed yet, or said at a meeting
+SOON = re.compile(r"\b(?:19|20)\d\d\)?,?\s+(?:accepted (?:for|in|at|by)|submitted to|to appear in|in press)\b")  # "Roe A 2021 accepted by J. Ponds", with no title at all
 ARCHIVES = re.compile(r"\b(?!(?:ar|bior|medr|chemr|psyar|socar|earthar|engr|techr|edar|africar|ecoevor|metaar|lawar|agri|paleor|sportr|nutri|mindr|mar)xiv\b)[a-z]{2,12}xiv\b|\bvixra\b", re.I)  # of preprints, which none of the services knows
 SITES = re.compile(r"\b(?:doi|arxiv|usenix|acm|ieee|jstor|plos|science|cambridge|jmlr|pnas|royalsocietypublishing|biorxiv|medrxiv|aaai|ijcai|isca-(?:speech|archive)|semanticscholar|frontiersin)\.org\b|\bacl(?:anthology|web)\.org\b|\bopenreview\.net\b"
                    r"|\b(?:neurips|nips)\.cc\b|\bmlr\.press\b|\b(?:thecvf|springer(?:link)?|sciencedirect|elsevier|wiley|nature|cell|tandfonline|sagepub|oup|mdpi|biomedcentral|ssrn|researchgate|bmj|thelancet|nejm|jamanetwork)\.com\b|\b(?:nih|nlm)\.gov\b", re.I)  # where papers stand that the services know
@@ -493,7 +494,7 @@ def never_listed(entry: str) -> bool:
     an archive that they do not know."""
     at = title_at(entry)
     behind = at[1] if at else 0
-    return bool(AWAITED.search(entry, behind) or ARCHIVES.search(entry, behind)) or abroad(entry)
+    return bool(AWAITED.search(entry, behind) or SOON.search(entry) or ARCHIVES.search(entry, behind)) or abroad(entry)
 
 
 def seldom_listed(entry: str) -> bool:
