@@ -16,7 +16,6 @@ from .patterns import (
     PLACED,
     QUOTED,
     SIGNED,
-    SPEAKS,
     UNDATED,
     UP,
     URL,
@@ -26,6 +25,10 @@ from .patterns import (
 )
 
 LONGEST, LONGEST_TO_SEND, LONGEST_BY_NAMES = 600, 1200, 600  # characters
+SPEAKS = frozenset(
+    """we our us was were is are has have had been this these they it which that can may not but such both each
+мы наш был была было были это эти что как не но они который которые ми був була було що вони які""".split()
+)
 # a citation in the midst of a text, "(Roe et al., 2018)", and what goes on behind it
 CITES = re.compile(
     r"\((?!" + WHEN + r")(?:see |e\.g\.,? )?[" + UP + r"][^()]{2,60},? (?:19|20)\d\d[a-z]?(?:[;,][^()]*)?\)(?=.{40})"

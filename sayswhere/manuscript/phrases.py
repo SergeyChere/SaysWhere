@@ -9,11 +9,11 @@ import re
 from ..files import CELLS
 from ..text import CITED, sentence_spans
 from .citing import Mark
-from .patterns import MIN_WORDS
 from .text import Manuscript
 
 PART_OF_SENTENCE = ("named", "address", "title")  # ways of citing whose words belong to the sentence
 SECOND_LOOK = "second look"
+MIN_WORDS = 3  # of a sentence that cites nothing
 
 
 class Phrases:
