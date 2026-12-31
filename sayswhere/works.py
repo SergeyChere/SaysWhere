@@ -57,8 +57,11 @@ MAX_ANSWER = 20_000_000  # bytes of one answer of a service
 WORD = re.compile(r"\w+")
 PRINT = re.compile(r"\s*[\[(][^()\[\]]*\b(?:editions?|ed|vol(?:ume)?|abstract|reprint|paperback|hardcover|revised|translated)\b[^()\[\]]*[\])]\s*$|\s+/\s+(?!\d)[^/]{3,80}$", re.I)  # "(Revised 2nd Edition)", "(Student Abstract)", "Boats / by Ann Roe"; not "of spin 1 / 2 particles"
 PART = re.compile(r"^(?:(?:chapter|section|part|kapitel|chapitre|\u0433\u043b\u0430\u0432\u0430)\s+[\dIVXLC]+\W+|\d{1,2}\.\s+)(?=\w)", re.I)  # "Chapter 7. Proof complexity", "7. Proof complexity", as Crossref has the titles of chapters
-IN_LATEX = "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi pi rho sigma tau upsilon phi chi psi omega log ln exp sin cos tan max min sup inf lim dim ker det deg mod gcd"  # words that a title may have
-LEFT_OVER = re.compile(rf"\\(?!(?:{IN_LATEX.replace(' ', '|')})(?![a-z]))[a-zA-Z]+|\\[,;:! ]|[${{}}]|&[a-zA-Z]{{2,10}};", re.I)  # of LaTeX, and names of HTML that nobody knows, "&thinspace;"
+IN_LATEX = "log ln exp sin cos tan max min sup inf lim dim ker det deg mod gcd"  # words that a title may have
+OF_SIGNS = {**dict(zip("alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho".split(), map(chr, range(0x3b1, 0x3c2)))),
+            **dict(zip("sigma tau upsilon phi chi psi omega".split(), map(chr, range(0x3c3, 0x3ca)))), "ell": "\u2113", "infty": "\u221e"}
+SIGNS = re.compile(rf"\\(?:var|up)?({'|'.join(OF_SIGNS)})(?![a-z])", re.I)  # "\gamma" and "\upgamma" are one letter
+LEFT_OVER = re.compile(rf"\\(?=(?:{IN_LATEX.replace(' ', '|')})(?![a-z]))|\\[a-zA-Z]+|\\[,;:! ()\[\]]|[${{}}]|&[a-zA-Z]{{2,10}};", re.I)  # of LaTeX, and names of HTML that nobody knows, "&thinspace;"
 INVITED = re.compile(r"^\W*invited (?:paper|talk)\W+(?=\w)", re.I)  # "Invited Paper: ", as Crossref has the titles of a conference
 ATOM = "{http://www.w3.org/2005/Atom}"
 GROUP = re.compile(r"\b(?:collaborat|consorti|investigators\b|group\b|team\b)", re.IGNORECASE)
@@ -167,9 +170,14 @@ def in_words(title: str) -> str:
     "&lt;title&gt;Ponds&lt;/title&gt;", "$\\mathcal{O}$-boats"."""
     while (plain := html.unescape(title)) != title:
         title = plain
-    title = re.sub(r"</?(?:\w+:)?su[bp]\b[^<>]*>", "", title).replace("\\infty", "\u221e").replace("\\var", "\\")
+    title = re.sub(r"</?[a-zA-Z][^<>]*>", " ", re.sub(r"</?(?:\w+:)?su[bp]\b[^<>]*>", "", title))
+    title = SIGNS.sub(lambda m: OF_SIGNS[m[1].lower()].upper() if m[1][0].isupper() else OF_SIGNS[m[1].lower()], title)
     title = re.sub(r"(?<=\w)[_^]\{?(?=[\w\\])", "", title) if "\\" in title or "$" in title else title  # "u_t"
-    return " ".join(LEFT_OVER.sub(" ", re.sub(r"</?[a-zA-Z][^<>]*>", " ", title)).split())
+    for found in reversed([*re.finditer(r"\$\$?([^$]+)\$\$?", title)]):  # Springer has a formula twice, "$$pp$$ pp"
+        said = r"[\W_]*".join(re.escape(letter) for letter in LEFT_OVER.sub(" ", found[1]) if letter.isalnum())
+        if said and (re.match(rf"[\W_]*{said}(?!\w)", title[found.end():]) or re.search(rf"(?<!\w){said}[\W_]*$", title[:found.start()])):
+            title = title[:found.start()] + " " + title[found.end():]
+    return " ".join(LEFT_OVER.sub(" ", title).split())
 
 
 # ---- is it the work that the reference describes ---------------------------------------------------------------------

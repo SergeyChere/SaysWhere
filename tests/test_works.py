@@ -113,8 +113,9 @@ class TextTests(unittest.TestCase):
     def test_the_title_of_a_record(self):
         """What is left in it of HTML and of LaTeX says nothing: "its title has \u201cmathcal\u201d as well"."""
         for given, title in (("&lt;title&gt;Boats of paper&lt;/title&gt;", "Boats of paper"), ("Boats &amp;amp; Ponds", "Boats & Ponds"), ("The boats of<i>E. coli</i>in ponds", "The boats of E. coli in ponds"),
-                             ("Boats of n&lt;sup&gt;&amp;#x00BD;&lt;/sup&gt; metres", "Boats of n\u00bd metres"), ("Boats on H<sub>2</sub>O<sup>1</sup>", "Boats on H2O1"), ("An $\\mathcal{O}$-boat of $\\sqrt{n}$ metres", "An O -boat of n metres"), ("$\\log n$ boats", "\\log n boats"),
-                             ("de Rham-&thinspace;Witt", "de Rham- Witt"), ("\\square u+u_t=|u|^{1+\\varepsilon} on $H^2$", "u+ut=|u|^ 1+\\epsilon on H2"), ("a file_name", "a file_name"), ("Boats with p < 0.05 and n > 7", "Boats with p < 0.05 and n > 7"), ("TNF-$\\alpha$ boats", "TNF- \\alpha boats")):
+                             ("Boats of n&lt;sup&gt;&amp;#x00BD;&lt;/sup&gt; metres", "Boats of n\u00bd metres"), ("Boats on H<sub>2</sub>O<sup>1</sup>", "Boats on H2O1"), ("An $\\mathcal{O}$-boat of $\\sqrt{n}$ metres", "An O -boat of n metres"), ("$\\log n$ boats", "log n boats"),
+                             ("de Rham-&thinspace;Witt", "de Rham- Witt"), ("\\square u+u_t=|u|^{1+\\varepsilon} on $H^2$", "u+ut=|u|^ 1+\u03b5 on H2"), ("a file_name", "a file_name"), ("Boats of $$\\upgamma \\upgamma b\\overline{b}$$ and \\(\\Lambda_b\\)", "Boats of \u03b3 \u03b3 b b and \u039bb"),
+                             ("Boats in\n$$\\gamma WW^*$$\n\u03b3\n<mi>W</mi>\nW\n\u2217 and\n$$pp$$\npp ponds at $$\\sqrt{s}$$ s $$=13$$ = 13 TeV", "Boats in \u03b3 W W \u2217 and pp ponds at s = 13 TeV"), ("The $s$ ships", "The s ships"), ("Boats with p < 0.05 and n > 7", "Boats with p < 0.05 and n > 7"), ("TNF-$\\alpha$ boats", "TNF- \u03b1 boats")):
             self.assertEqual(in_words(given), title, given)
 
 
