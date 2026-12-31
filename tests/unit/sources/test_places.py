@@ -43,6 +43,8 @@ class PlaceTests(unittest.TestCase):
         self.assertEqual([one["n"] for one in found], [0, 1])
         self.assertEqual([found[1]["text"][a:b] for a, b in found[1]["words"]][:2], ["hull", "glass"])
         self.assertEqual([one["n"] for one in places_by_ways(ways[1:2], sentences, 1)], [1])
+        # of a short text everything is shown, and what has none of the words comes last
+        self.assertEqual([one["n"] for one in places_by_ways(["snow", "the paint of a boat"], sentences)], [2, 0, 1, 3])
         self.assertEqual(places_by_ways([], sentences), [])
 
     def test_the_beginning_of_a_paper(self):
