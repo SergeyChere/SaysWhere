@@ -191,7 +191,7 @@ def agree(given: list[str], short: str, others: list[str], their: str) -> str:
     `given` and `others` are whole ones, `short` and `their` are initials."""
     if not (given or short) or not (others or their):
         return "same"
-    ours, theirs = "".join(word[0] for word in given) + short, "".join(word[0] for word in others) + their
+    ours, theirs = plainly("".join(word[0] for word in given) + short), plainly("".join(word[0] for word in others) + their)
     if not given or not others:
         return "same" if {*ours} & {*theirs} else ""
     if any(forms(a) & forms(b) for a in given for b in others) or forms("".join(given)) & forms("".join(others)):

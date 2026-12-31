@@ -48,6 +48,11 @@ class CompareTests(unittest.TestCase):
         self.assertFalse(differs(self.told("Tom Lindqvist, Dave Brandt, Xu Li, and Alexander Petrov.", work=work)))
         self.assertEqual(self.told("Tim Lindqvist, Dave Brandt, Li Xu, and Alexander Petrov.", work=work)["names"], ["Tim Lindqvist"])
 
+    def test_an_initial_with_a_mark_on_it(self):
+        """"\u00d6. Quist" is "Omer Quist" of a service that leaves the marks out, and "O. Quist" is "\u00d6mer Quist"."""
+        for said, people in (("\u00d6. Quist and M. Brandt.", ["Quist, Omer", "Brandt, Mira"]), ("O. Quist and M. Brandt.", ["Quist, \u00d6mer", "Brandt, Mira"])):
+            self.assertFalse(differs(self.told(said, work={**BOATS, "people": people})), said)
+
     def test_a_particle_with_a_capital(self):
         """"C. Van Der Ven" is "Cornelly van der Ven", and "Van" is not the first name; "Di Wu" has one."""
         work = {**BOATS, "people": ["van der Quist, Pilar", "de Brandt, Yuki", "Di Lindqvist", "Wu, Da Xiang"]}
