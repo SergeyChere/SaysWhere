@@ -267,7 +267,8 @@ def restored(title: str, given: str) -> str:
 
 def compare(work: dict, entry: str) -> dict:
     """What a reference says otherwise than the record of a work: "title", the words that differ; "others", the people who are none of
-    its authors, and "names", those with another first name; "spelt", the names that are spelt otherwise; "met", how many of those
+    its authors, and "names", those with another first name, with what the record "called" them, if they are the same people; "spelt",
+    the names that are spelt otherwise; "met", how many of those
     named are its authors, and "of" how many; "missing", how many authors are not named, with nothing to say so, and "unsigned", that
     none is; "year", the work's; "place", where it was printed, and where the reference says so.
     `work`: "title", "people" (its authors, "Family, First" or "First Family") and "year"; "journal", "volume" and "pages" if they are known."""
@@ -317,7 +318,8 @@ def compare(work: dict, entry: str) -> dict:
     named = [one for one in named if not is_group(one, alone=not more)]  # "Smith et al." is a person
     if named and people and in_one_alphabet(named, people):
         more = more or any(is_crowd(one, people) for one in named)
-        found = ["same" if is_crowd(one, people) else max((fits(one, other) for other in people), key=HOW.index) for one in named]
+        fit = [[fits(one, other) for other in people] for one in named]
+        found = ["same" if is_crowd(one, people) else max(how, key=HOW.index) for one, how in zip(named, fit)]
         others, names, spelt = ([one.said for one, how in zip(named, found) if how == what] for what in HOW[:3])
         if any(found) and (work.get("kind") == "book" or len(people) == 1 and (work.get("year") or 0) < 2010):
             # of a book the services seldom name all the authors, and of some old papers the first alone
@@ -326,12 +328,23 @@ def compare(work: dict, entry: str) -> dict:
             out["others"] = others
         if names:
             out["names"] = names
+            called = {one.said: called_there(n, fit, people, work["people"]) for n, (one, how) in enumerate(zip(named, found)) if how == HOW[1]}
+            out["called"] = [called[name] for name in names]
         if len(spelt) > 1:  # one may be a slip, or another way to write a name in Latin letters
             out["spelt"] = spelt
         out["met"], out["of"] = len(named) - len(others) - len(names), len(named)
         if not more and len(people) > len(named) + 1 and len(people) <= 30:
             out["missing"] = len(people) - len(named)
     return {} if renamed and not (same_hands(out) and out["met"] > 1) else out  # of another title the people have to be the same
+
+
+def called_there(n: int, fit: list[list[str]], people: list[Person], names: list[str]) -> str:
+    """How a record calls the author whom a reference names with another first name: the one with his family name who has his place in the
+    list, counted from its beginning or its end, or beside one whom both know; "" if that is somebody else, whose family name is as
+    common. `names`: the authors as the record has them, "Family, First"."""
+    knows = lambda i, k: 0 <= i < len(fit) and 0 <= k < len(people) and fit[i][k] in HOW[2:]  # noqa: E731
+    one = next((people[k] for k, how in enumerate(fit[n]) if how == HOW[1] and (k == n or len(people) - k == len(fit) - n or knows(n - 1, k - 1) or knows(n + 1, k + 1))), None)
+    return next((name for name in names if one and name.replace(",", " ").split() == one.said.split()), "")
 
 
 def elsewhere(work: dict, entry: str) -> list[str] | None:
@@ -398,9 +411,11 @@ def in_one_alphabet(named: list[Person], people: list[Person]) -> bool:
 def heavy(told: dict) -> bool:
     """Whether so much differs that a slip of the pen is no longer likely: more than a third of the people named are none of the authors, or
     two of up to sixteen, for what a conference prints may have an author more, or less, than the preprint had.
-    One of several who has the family name of an author, and another initial, is half a one: "A. Roe" may be called Fred."""
-    short = lambda name: told["of"] > 1 and sum(len(word) > 1 for word in WORD.findall(name)) < 2  # noqa: E731
-    others = len(told.get("others", ())) + sum(0.5 if short(name) else 1 for name in told.get("names", ()))
+    One of several who has the family name of an author, and another initial, is half a one: "A. Roe" may be called Fred. So is one whose
+    first name is written out as another, if he has the place of that author in the list, and nobody else is a stranger there."""
+    names, short = told.get("names", ()), lambda name: sum(len(word) > 1 for word in WORD.findall(name)) < 2
+    slip = len(names) == 1 and not told.get("others") and any(told.get("called", ()))
+    others = len(told.get("others", ())) + sum(0.5 if told["of"] > 1 and (short(name) or slip) else 1 for name in names)
     return others >= 2 and 8 * others >= told["of"] or others >= 1 and 3 * others > told["of"]
 
 

@@ -39,6 +39,12 @@ class DoubtsTests(unittest.TestCase):
         self.assertEqual((wrong, small, hand), (["The work with this title is by Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others. The reference names others: Zhou W, Berg H"], ["2 of its authors are not named"], ""))
         self.assertEqual(self.found(f"{PEOPLE[:-1]}, Zhou W. {SAID} J Ponds 2021;3:4-9."), ([], ["Zhou W is none of its authors, who are Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others"], ""))
 
+    def test_another_first_name(self):
+        """It is told how the record calls the author who has that place in the list."""
+        self.assertEqual(self.found(f"Mira Lindqvist, Yuki Brandt, Anton Fernsby, Pilar Quist, and Ravi Ostrom. {SAID} J Ponds 2021;3:4-9."), ([], ["Anton Fernsby is called Otto Fernsby there"], ""))
+        wrong, small, _ = self.found(f"Mira Lindqvist, Jun Brandt, Anton Fernsby, Pilar Quist, and Ravi Ostrom. {SAID} J Ponds 2021;3:4-9.")
+        self.assertEqual((wrong, small), (["The work with this title is by Mira Lindqvist, Yuki Brandt, Otto Fernsby and 2 others. The reference names others: Jun Brandt (Yuki Brandt there), Anton Fernsby (Otto Fernsby there)"], []))
+
     def test_small_differences(self):
         for entry, small in ((f"{PEOPLE} {SAID.replace('lake', 'river')} J Ponds 2021;3:4-9.", "its title has \u201clake\u201d, not \u201criver\u201d"), (f"{PEOPLE} {SAID.replace('Paper ', 'Small paper ')} J Ponds 2021;3:4-9.", "its title does not have \u201cSmall\u201d"),
                              (f"{PEOPLE} {SAID.replace('Paper boats', 'Boats')} J Ponds 2021;3:4-9.", "its title has \u201cPaper\u201d as well"), (f"Lindqvist M, Brandt Y. {SAID} J Ponds 2021;3:4-9.", "3 of its authors are not named"),

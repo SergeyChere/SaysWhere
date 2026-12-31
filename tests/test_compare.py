@@ -26,6 +26,14 @@ class CompareTests(unittest.TestCase):
             self.assertFalse(differs(told), (people, told))
         self.assertFalse(differs(compare(BOATS, "Paper boats that cross a lake by themselves / M. Lindqvist, Y. Brandt, P. de la Quist, O. M\u00fcller, X.-M. Ostrom // Ponds. \u2013 2021. \u2013 3. \u2013 C. 4-9.")))
 
+    def test_how_an_author_is_called(self):
+        """One with another first name who has the place of an author in the list, from its beginning or its end, or beside somebody whom both
+        know, is that author; one with a common family name who stands elsewhere is somebody else."""
+        work = {**BOATS, "people": ["Berg, Wei", "Xu, Min", "Berg, Bo", "Fox, Cy", "Quist, Ada", "Lindqvist, Mira"]}
+        for people, called in (("Otto Berg, Min Xu, et al.", ["Berg, Wei"]), ("Min Xu, Cy Fox, Ada Quist, and Klara Lindqvist.", ["Lindqvist, Mira"]), ("Min Xu, Otto Berg, Cy Fox, and Mira Lindqvist.", ["Berg, Bo"]), ("Wei Berg, Min Xu, Ada Quist, Mira Lindqvist, and Otto Berg.", [""])):
+            told = self.told(people, work=work)
+            self.assertEqual((told["called"], len(told["names"])), (called, 1), people)
+
     def test_authors_behind_the_title(self):
         """With nothing between them, or at the very end: they are named. Others who stand there are not its authors."""
         for entry in (f"{SAID} Mira Lindqvist, Yuki Brandt, and Otto M\u00fcller, J. Ponds 3, 4 \u2013 Published 20 March 2021", f"{SAID} Mira Lindqvist, Yuki Brandt J. Ponds 3, 4 (2021)", f"\u201c{SAID}\u201d. Journal of Ponds 3, 4 (2021); https://ponds.example/boats Mira Lindqvist, Yuki Brandt, and Otto M\u00fcller."):
@@ -82,10 +90,10 @@ class CompareTests(unittest.TestCase):
         self.assertTrue(differs(compare({"title": "Memoir on the boats of paper, by M. Brandt.", "people": [], "year": 1781}, said)))
 
     def test_another_initial(self):
-        """One of two with the family name of an author and another initial is a small thing, for Alfred may be called Fred; two are not, nor
-        is the only one who is named, nor another first name."""
+        """One of two with the family name of an author and another initial is a small thing, for Alfred may be called Fred, and so is one whose
+        first name is written out as another; two are not, nor is the only one who is named."""
         work = {**BOATS, "people": ["Lindqvist, Mira", "Brandt, Fred"]}
-        for people, much in (("M. Lindqvist and A. Brandt.", False), ("K. Lindqvist and A. Brandt.", True), ("K. Lindqvist, et al.", True), ("Mira Lindqvist and Alma Brandt.", True), ("M. Lindqvist and A. Xu.", True)):
+        for people, much in (("M. Lindqvist and A. Brandt.", False), ("K. Lindqvist and A. Brandt.", True), ("K. Lindqvist, et al.", True), ("Mira Lindqvist and Alma Brandt.", False), ("Klara Lindqvist and Alma Brandt.", True), ("M. Lindqvist and A. Xu.", True)):
             told = self.told(people, work=work)
             self.assertEqual((heavy(told), differs(told)), (much, True), people)
 

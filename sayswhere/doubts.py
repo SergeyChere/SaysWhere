@@ -38,6 +38,17 @@ def strangers(told: dict) -> list[str]:
     return [*told.get("others", ()), *told.get("names", ())]
 
 
+def called(told: dict) -> dict[str, str]:
+    """How the authors are called in the record whom a reference names with another first name."""
+    return {ours: signed([theirs]) for ours, theirs in zip(told.get("names", ()), told.get("called", ())) if theirs}
+
+
+def those_named(told: dict) -> str:
+    """The people of a reference who are none of the authors, each with the author in whose place he stands."""
+    there = called(told)
+    return listed([f"{one} ({there[one]} there)" if one in there else one for one in strangers(told)])
+
+
 def near(item: dict) -> str:
     """The work that comes closest to a reference that was not found, and what the reference has otherwise."""
     one = item.get("near")
@@ -156,7 +167,7 @@ def wrong_with(item: dict, entry: str) -> list[str]:
     if (why := item.get("why")) and not why.startswith("not at "):
         out.append(f"It does not exist: {why}")
     if heavy(told := item.get("differs") or {}):
-        out.append(f"The work with this title is by {signed(item.get('people') or [])}. The reference names others: {listed(strangers(told))}")
+        out.append(f"The work with this title is by {signed(item.get('people') or [])}. The reference names others: {those_named(told)}")
     if signed_by_others(item, entry) and not is_gathered(item):
         out.append(near(item))
     if nowhere(item, entry):
@@ -164,7 +175,7 @@ def wrong_with(item: dict, entry: str) -> list[str]:
     elif item.get("there") and not item.get("found"):
         out.append(taken_by_another(item))
     if told := (item.get("cited") or {}).get("differs"):
-        out.append(f"Other papers cite a work with this title by {signed(item['cited']['signed'])}. The reference names others: {listed(strangers(told))}")
+        out.append(f"Other papers cite a work with this title by {signed(item['cited']['signed'])}. The reference names others: {those_named(told)}")
     if blank := unfinished(entry):
         out.append(f"It is not finished: \u201c{blank}\u201d stands in it")
     return out
@@ -175,8 +186,11 @@ def slips(item: dict, entry: str) -> list[str]:
     told, out = item.get("differs") or {}, []
     if twin(item) and not heavy(twin(item)) or renamed(item, entry) or signed_by_others(item, entry) and is_gathered(item):
         return [near(item)]
-    if strangers(told) and not heavy(told):
-        out.append(f"{listed(strangers(told))} {'are' if len(strangers(told)) > 1 else 'is'} none of its authors, who are {signed(item.get('people') or [])}")
+    if not heavy(told):
+        there = called(told)
+        if others := [one for one in strangers(told) if one not in there]:
+            out.append(f"{listed(others)} {'are' if len(others) > 1 else 'is'} none of its authors, who are {signed(item.get('people') or [])}")
+        out += [f"{ours} is called {theirs} there" for ours, theirs in there.items()]
     if told.get("spelt"):
         out.append(f"{listed(told['spelt'])} are spelt otherwise there")
     for theirs, ours in told.get("title", ())[:2]:
