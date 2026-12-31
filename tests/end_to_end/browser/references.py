@@ -7,7 +7,7 @@ from __future__ import annotations
 import time
 
 from sayswhere import home
-from tests.support.manuscripts import on_ponds
+from tests.support.manuscripts import IN_RUSSIAN, on_ponds
 from tests.support.stand_ins import Services
 
 from .manuscripts import MADE_UP, NOTES, text
@@ -103,6 +103,15 @@ def is_told_what_is_not_cited(person: Person, services: Services) -> None:
     assert "Glass boats on a frozen pond" in said and "cited by 4 of its sources: [1], [2], [3], [4]" in said, said
     person.page.locator("ol.missing").scroll_into_view_if_needed()
     person.sees("what is not cited")
+
+
+def reads_a_source_in_another_language(person: Person) -> None:
+    """The browser translates the phrase, and the places are looked for by that."""
+    opens_another(person, "russian.txt", IN_RUSSIAN, "checks.length === 1")
+    person.wait("view && view.turned && document.querySelector('ol.places li')")
+    assert "The source is in English. The places are those closest to the phrase as your browser" in person.panel
+    assert "Daily aspirin lowered the risk of stroke by a fifth" in person.text("li.on"), person.panel
+    person.sees("a source in another language")
 
 
 def asks_nobody_without_an_e_mail(person: Person, services: Services) -> None:

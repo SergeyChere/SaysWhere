@@ -72,7 +72,8 @@ times among the first ten.
 MonoT5): of 100 marked sentences it has 40 to 44 among the first ten, with an MRR of 0.31 to 0.33. SaysWhere, on the 20 papers of the
 test part, has 44, or 53 if every citation counts alike, with an MRR of 0.47.
 
-What it is in other fields and languages nobody has measured. A source in another language than the manuscript shares no words with it.
+What it is in other fields and languages nobody has measured, nor what it is where the browser has translated the phrase first, for a
+source in another language than the manuscript.
 
 ## Citations of a manuscript
 

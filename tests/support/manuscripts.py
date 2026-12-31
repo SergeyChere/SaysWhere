@@ -137,6 +137,17 @@ def cited(name: str, data: bytes) -> list[tuple[str, list[str]]]:
     ]
 
 
+IN_RUSSIAN = """Аспирин после инсульта
+
+Многие взрослые принимают аспирин каждый день, и это не новость для врачей, как и то, что он помогает не всем.
+Аспирин снижает риск инсульта на одну шестую [1]. Никто не знает, почему это так.
+
+Литература
+
+1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good
+"""
+
+
 def on_ponds(known: dict[str, dict]) -> str:
     """A text and the works that it cites, which go to those that are `known` at Crossref: four on boats and ponds, whose
     own lists have a work that the text does not cite, "Glass boats on a frozen pond"; and a DOI that leads to another

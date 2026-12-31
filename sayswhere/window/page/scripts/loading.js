@@ -7,6 +7,7 @@ import { atTheEnd, tried } from "./messages.js";
 import { layout } from "./pages.js";
 import { ask } from "./server.js";
 import { draw, mine, same, state } from "./state.js";
+import { translated } from "./translating.js";
 
 const OFTEN = 1000; // milliseconds, while sources are being read
 const SELDOM = 4000;
@@ -30,7 +31,8 @@ export function show() {
 
 function addressOf({ phrase, source }) {
   if (!source) return `/phrase?phrase=${phrase}`;
-  return `/view?phrase=${phrase}&source=${source}&count=${state.count}&said=${encodeURIComponent(state.sought)}`;
+  const { count, sought: said, turned } = state;
+  return `/view?${new URLSearchParams({ phrase, source, count, said, turned })}`;
 }
 
 /** What the server knows of the open check. `isNew`: it was just opened; `meanwhile`: this comes in by itself. */
@@ -39,13 +41,34 @@ export const look = tried(async (isNew, meanwhile) => {
   if (!one) return;
   const view = await ask(mine(addressOf(one)));
   if (state.at !== one) return;
-  state.view = view;
-  if (view.places && !view.said) state.seen = Math.max(state.seen, view.places.length);
-  if (view.said && !state.searched.includes(view.said)) state.searched.push(view.said);
-  if (isNew || state.place >= (view.places ?? []).length) state.place = 0;
+  take(view, isNew);
   draw(meanwhile);
   if (isNew) clock.shownAt = performance.now();
+  if (view.foreign && !state.turned) lookInItsTongue();
 });
+
+function take(view, isNew) {
+  const { places = [], said } = view;
+  state.view = view;
+  if (!said) state.seen = Math.max(state.seen, places.length);
+  else if (!state.searched.includes(said)) state.searched.push(said);
+  if (isNew || state.place >= places.length) state.place = 0;
+}
+
+/** A source in another language shares no words with the phrase: the browser turns the phrase into that one. */
+export async function lookInItsTongue() {
+  const { at, paper, view } = state;
+  let found = {};
+  try {
+    found = { turned: await translated(view.foreign, paper.language, view.language) };
+  } catch (wrong) {
+    found = { unturned: wrong.message };
+  }
+  if (state.at !== at) return;
+  Object.assign(state, { unturned: "" }, found);
+  if (state.turned) look(false);
+  else draw(true);
+}
 
 /** What changed since: sources were read meanwhile, an answer was given, a choice was made. */
 export async function news(fresh) {

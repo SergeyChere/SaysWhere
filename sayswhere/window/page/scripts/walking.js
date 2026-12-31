@@ -27,6 +27,7 @@ export async function go(one) {
   tick();
   Object.assign(state, { at: one, view: null, place: 0, near: false, side: "check", typed: "", fits: null });
   Object.assign(state, { count: MORE, seen: 0, sought: "", searched: [], turnedPlaces: new Set() });
+  Object.assign(state, { turned: "", unturned: "" });
   Object.assign(clock, { paused: 0, idle: 0 });
   byId("panel").scrollTop = 0;
   bring();

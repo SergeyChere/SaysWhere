@@ -11,7 +11,8 @@ const TONGUES = (
   "ar bg bn cs da de el en es fi fr he hi hr hu id it ja kn ko lt mr nl no pl pt ro ru sk sl sv ta te th tr uk vi zh " +
   "zh-Hant"
 ).split(" ");
-const nameOf = (tongue) => new Intl.DisplayNames([tongue], { type: "language" }).of(tongue);
+const nameOf = (tongue, into = tongue) => new Intl.DisplayNames([into], { type: "language" }).of(tongue);
+export const inEnglish = (tongue) => nameOf(tongue, "en");
 const translators = new Map(); // by their languages
 const translations = new Map(); // by their languages and words
 
@@ -124,7 +125,7 @@ function once(known, name, make) {
   return known.get(name);
 }
 
-const translated = (text, from, to) =>
+export const translated = (text, from, to) =>
   once(translations, `${from} ${to} ${text}`, async () => (await translator(from, to)).translate(text));
 
 const translator = (from, to) => once(translators, `${from} ${to}`, () => made(from, to));

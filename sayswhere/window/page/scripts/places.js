@@ -4,8 +4,9 @@
 
 import { copy, selected } from "./copying.js";
 import { AWAY, button, byId, h, key, link, note } from "./elements.js";
+import { lookInItsTongue } from "./loading.js";
 import { state } from "./state.js";
-import { inTongue, turnButton, turnPlace } from "./translating.js";
+import { inEnglish, inTongue, turnButton, turnPlace } from "./translating.js";
 import { further, search } from "./walking.js";
 
 const MOST = 50; // sentences that are shown of those with the person's words
@@ -109,7 +110,23 @@ export function places() {
   const none = view.said
     ? "No sentence has all these words; try fewer, or their beginnings."
     : "No sentence of the source shares a word with the phrase.";
-  return [!view.places.length && h("p", {}, none), h("ol", { class: "places" }, view.places.map(shown)), ...looking()];
+  const list = h("ol", { class: "places" }, view.places.map(shown));
+  return [view.foreign && inItsTongue(), !view.places.length && h("p", {}, none), list, ...looking()];
+}
+
+/** What is told of a source in another language. */
+function inItsTongue() {
+  const { unturned, view } = state;
+  const its = `The source is in ${inEnglish(view.language)}. `;
+  if (view.turned) {
+    return note(
+      its,
+      `The places are those closest to the phrase as your browser translates it: \u201c${view.turned}\u201d`,
+    );
+  }
+  if (!unturned) return note(its, "Your browser is translating the phrase\u2026");
+  const words = "SaysWhere compares words, so without a translation of the phrase these places may be anything. ";
+  return h("p", { class: "hint" }, its, words, unturned, " ", link(lookInItsTongue, "Try again"));
 }
 
 /** What there is to do before "not among these": further places, and the whole text. */
@@ -136,7 +153,7 @@ function foundNote() {
 }
 
 function closestNote() {
-  const { places: found, size, likely, more } = state.view;
+  const { places: found, size, likely, more, foreign } = state.view;
   if (found.length < state.count && size > found.length) {
     return note(`Of its ${size} sentences no other shares a word with the phrase.`);
   }
@@ -144,7 +161,7 @@ function closestNote() {
     `In English papers of medicine and biology the right one is among the first ten about ${likely[10]} times of ` +
     `100, but ${likely.wrong} where the manuscript has its source wrong; among the first twenty ${likely[20]}.`;
   return note(
-    `The ${found.length} closest of its ${size} sentences. ${size > found.length ? odds : ""} `,
+    `The ${found.length} closest of its ${size} sentences. ${size > found.length && !foreign ? odds : ""} `,
     more && button(further, key("M"), " Show ten more"),
   );
 }

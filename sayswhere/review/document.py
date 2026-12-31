@@ -71,10 +71,10 @@ class Document:
             version = self.version
         return {"v": version} if since == version else {"v": version, **page.state(self)}
 
-    def view(self, i: int, key: str, count: int = PLACES, said: str = "") -> dict:
+    def view(self, i: int, key: str, count: int = PLACES, said: str = "", turned: str = "") -> dict:
         if self.library.item(key)["state"] in NOT_YET:
             self.shelf.want_first(key)
-        return CheckView(self, i, key).show(count, said)
+        return CheckView(self, i, key).show(count, said, turned)
 
     def phrase(self, i: int) -> dict:
         at = self.paper.reading.rectangles(*self.paper.phrases[i]["at"])

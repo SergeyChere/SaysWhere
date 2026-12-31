@@ -26,6 +26,8 @@ export const state = {
   seen: 0, // the most that were shown
   sought: "", // the words that are looked for in the whole source
   searched: [], // all that were
+  turned: "", // the phrase in the language of the source, by which its places are looked for if that is another one
+  unturned: "", // why there is none
   turnedPhrase: false, // whether the phrase is shown in translation, and then the next ones as well
   turnedPlaces: new Set(), // the places of this check that are, by their numbers in the source
 };
