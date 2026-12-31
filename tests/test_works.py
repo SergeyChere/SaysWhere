@@ -171,6 +171,12 @@ class WorksTests(unittest.TestCase):
         work = self.resolved(entry.replace("Peto R. Aspirin and stroke: a trial", "Roe A. The weather of the ponds in the north"))
         self.assertEqual((work["found"], work["why"]), (False, "no such DOI"))
 
+    def test_two_dashes_in_a_number(self):
+        """Somebody has written them for LaTeX, which makes one longer dash of them."""
+        self.services.known["10.1000/2307-0919.1014"] = record("Boats of the ponds: a model in its context", "Lindqvist", 2011)
+        work = self.resolved("Lindqvist M. Boats of the ponds: a model in its context. J Ponds 2011;2:1. https://doi.org/10.1000/2307--0919.1014.")
+        self.assertEqual((work["found"], work["ids"]), (True, {"doi": "10.1000/2307-0919.1014"}))
+
     def test_a_number_alone_describes_no_work(self):
         """An address or a number, with the day when it was seen at most, says nothing that could speak against the work; a name with
         a journal does."""

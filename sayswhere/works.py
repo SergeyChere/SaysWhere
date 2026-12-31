@@ -111,10 +111,11 @@ def mended(entry: str, doi: str) -> str:
     return longer if longer != doi.lower() else ""
 
 
-def shorter(doi: str) -> list[str]:
-    """A DOI without what an address may have behind it, the longer first: "10.1000/1.35/1397/file" is "10.1000/1.35" and a file."""
+def else_meant(doi: str) -> list[str]:
+    """What may be meant by a DOI that nobody has: the one with a single dash, where somebody has written two for LaTeX, and those without
+    what an address may have behind it, the longer first: "10.1000/1.35/1397/file" is "10.1000/1.35" and a file."""
     parts = doi.split("/")
-    return ["/".join(parts[:n]) for n in range(len(parts) - 1, 1, -1)]
+    return [re.sub("--+", "-", doi)] * ("--" in doi) + ["/".join(parts[:n]) for n in range(len(parts) - 1, 1, -1)]
 
 
 def link_of(ids: dict) -> str:
@@ -500,7 +501,7 @@ class Works:
                 if status == 404 or data.get("responseCode") == 100:
                     work["found"], work["why"] = False, "no such DOI"
             longer = mended(entry, ids["doi"]) if not work["found"] or work.get("other") else ""
-            for doi in [*([longer] if longer else []), *(shorter(ids["doi"]) if not work["found"] else [])]:  # before anything is said against it
+            for doi in [*([longer] if longer else []), *(else_meant(ids["doi"]) if not work["found"] else [])]:  # before anything is said against it
                 again = self.resolve({**ids, "doi": doi}, entry)
                 if again["found"] and not again.get("other") and not again["unreached"]:
                     return again
