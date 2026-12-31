@@ -585,7 +585,29 @@ def without_running_lines(pages: list[list[Line]], numbers: list[str]) -> list[l
     said = Counter(where for lines in pages for where in {re.sub(r"\d+", "#", l.text) for l in lines if edge(l)})
     running = {where for where, count in said.items() if count >= 3 and (count > len(pages) / 2 or len(re.findall(r"[^\W\d_]", where)) > 5 and count > 0.05 * len(pages))}
     capitals = lambda l, number: bool(number) and l.text.upper() == l.text and bool(re.fullmatch(rf"{number}\s+(?:[^\W\d_].{{5,}})|[^\W\d_].{{5,}}\s{number}", l.text))  # noqa: E731
-    return [[l for l in lines if not (edge(l) and (re.sub(r"\d+", "#", l.text) in running or capitals(l, number)))] for lines, number in zip(pages, numbers)]
+    return without_heads([[l for l in lines if not (edge(l) and (re.sub(r"\d+", "#", l.text) in running or capitals(l, number)))] for lines, number in zip(pages, numbers)])
+
+
+def without_heads(pages: list[list[Line]]) -> list[list[Line]]:
+    """The pages without the first line, or the last one, where it stands further from the edge than most running lines do, and comes again
+    in the same place, its numbers aside: on three pages at least, each with its own number in it, or on most of the left pages, of the
+    right ones, or of all. A line below such a one may be another."""
+    while True:
+        gone = set()
+        for end in (max, min):
+            ends: dict[str, list[tuple[int, Line]]] = {}
+            for n, lines in enumerate(pages):
+                line = end(lines, key=lambda l: l.base, default=None)
+                if line and not 0.2 < line.base < 0.8 and len(re.findall(r"[^\W\d_]", line.text)) > 2 and not CAPTION.match(line.text):
+                    ends.setdefault(re.sub(r"\d+", "#", line.text), []).append((n, line))
+            for alike in ends.values():
+                sides = {n % 2 for n, _ in alike}
+                among = sum(bool(lines) and n % 2 in sides for n, lines in enumerate(pages))
+                if len(alike) > 2 and (2 * len(alike) > among or set.intersection(*({int(number) - n for number in re.findall(r"\d+", line.text)} for n, line in alike))):
+                    gone |= {id(line) for _, line in alike}
+        if not gone:
+            return pages
+        pages = [[line for line in lines if id(line) not in gone] for lines in pages]
 
 
 def printed_numbers(pdf, raw, pages: list[list[Line]], alone: list[set[int]]) -> list[str]:
