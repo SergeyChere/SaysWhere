@@ -121,7 +121,8 @@ class Cells:
         return [self.lines[j].left for j in near if self.lines[j].left > edge + size]
 
     def _running_through(self, near: list[int], i: int, cell: float, gap: float) -> int:
-        """How many lines of the table begin with this cell and run through the gap; a line of the text around is none."""
+        """How many lines of the table begin with this cell and run through the gap; a line of the text around is
+        none."""
         wide = 0.7 * max((self.lines[j].right - self.lines[j].left for j in near), default=0.0)
         table = [j for j in near if self.spread[j]] or [i]
         inside = [p for j in near if table[0] <= j <= table[-1] for p in self.apart[j]]

@@ -90,7 +90,8 @@ def who_cites(item: dict) -> str:
 
 
 def clue(item: dict) -> str:
-    """What may help to find by hand what nobody has: who else cites it, or that none of them has heard of the journal."""
+    """What may help to find by hand what nobody has: who else cites it, or that none of them has heard of the
+    journal."""
     unheard = item.get("unheard")
     return who_cites(item) or (f"None of them knows a journal called \u201c{unheard}\u201d" if unheard else "")
 

@@ -46,9 +46,9 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args) -> None:
         pass
 
-    # ---- what is asked ----------------------------------------------------------------------------------------------
+    # what is asked
 
-    def do_GET(self) -> None:  # noqa: N802 (the name is set by http.server)
+    def do_GET(self) -> None:
         parts, query = self._asked()
         if not parts and self.guard.is_from_page(at_the_door=True):
             self._open(query)
@@ -62,7 +62,7 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self._answer(lambda: routes.show(self.owner, parts, query))
 
-    def do_POST(self) -> None:  # noqa: N802
+    def do_POST(self) -> None:
         parts, query = self._asked()
         sends_file = routes.is_file(parts)
         body = self._body("application/octet-stream" if sends_file else "application/json")
@@ -101,7 +101,7 @@ class Handler(BaseHTTPRequestHandler):
         self._leave()
         return None
 
-    # ---- what is answered -------------------------------------------------------------------------------------------
+    # what is answered
 
     def _open(self, query: dict) -> None:
         """The page, with the key for whoever may have it; no page can read it."""

@@ -106,7 +106,7 @@ class Brackets:
             return self._behind_names(pair)
         return self._undated(pair) or self._pieces(pair)
 
-    # ---- each of these gives None where the brackets are of another kind, and [] where they cite nothing ----------
+    # each of these gives None where the brackets are of another kind, and [] where they cite nothing
 
     def _unknown(self, pair: Pair) -> list[Mark] | None:
         return mark(pair.span, "unknown", [{"found": []}], closed=True) if UNKNOWN.fullmatch(pair.label) else None
@@ -146,7 +146,7 @@ class Brackets:
         said = pair.said.strip()
         return [] if URL.fullmatch(said) or NUMBERED.fullmatch(said) else None
 
-    # ---- numbers -------------------------------------------------------------------------------------------------
+    # numbers
 
     def _numbers(self, pair: Pair) -> list[Mark] | None:
         items = self.numbers.read(pair.said, pair.at) or self._number_and_words(pair)
@@ -201,7 +201,7 @@ class Brackets:
         named = self.numbers.style == "round" and any(item["found"] for item in items)
         return named and pair.start not in self.numbers.counting(pair.line)
 
-    # ---- authors and years ---------------------------------------------------------------------------------------
+    # authors and years
 
     def _names_before(self, pair: Pair) -> list[Name]:
         return names_before(self.text, pair.start, pair.line, self.authors.known)

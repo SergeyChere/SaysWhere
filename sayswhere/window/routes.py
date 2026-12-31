@@ -30,7 +30,7 @@ class Content(NamedTuple):
     headers: tuple[tuple[str, str], ...] = ()
 
 
-# ---- what is shown of a manuscript: (it, what stands behind the name in the address, what is asked) -------------------
+# what is shown of a manuscript: (it, what stands behind the name in the address, what is asked)
 
 
 def _view(document: Document, key: str, query: dict) -> dict:
@@ -73,7 +73,7 @@ SHOWN: dict[str, Callable[[Document, str, dict], Any]] = {
 }
 
 
-# ---- what is done with a manuscript: (it, what the person has said) ---------------------------------------------------
+# what is done with a manuscript: (it, what the person has said)
 
 
 def _choose(document: Document, said: dict) -> dict:
@@ -104,7 +104,7 @@ DONE: dict[str, Callable[[Document, dict], Any]] = {
 }
 
 
-# ---- what is done with the window: (its server, the manuscripts, what the person has said) ----------------------------
+# what is done with the window: (its server, the manuscripts, what the person has said)
 
 
 def _settings(server: Server, owner: Home, said: dict) -> dict:
@@ -133,7 +133,7 @@ OF_WINDOW: dict[str, Callable[[Server, Home, dict], dict]] = {
 }
 
 
-# ---- which of these an address names; None for one that names nothing -------------------------------------------------
+# which of these an address names; None for one that names nothing
 
 
 def show(owner: Home, parts: list[str], query: dict) -> Any:

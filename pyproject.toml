@@ -26,3 +26,16 @@ version = { attr = "sayswhere.__version__" }
 
 [tool.ruff]
 line-length = 120
+
+[tool.ruff.lint]
+select = ["B", "C4", "C90", "E", "F", "I", "PIE", "PLR0911", "PLR0912", "PLR0913", "RET", "RUF100", "UP", "W"]
+ignore = [
+    "B905",  # zip() ends with the shorter one, and is meant to
+    "UP036",  # the first lines of the program tell an older Python what it needs
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 6

@@ -62,7 +62,8 @@ class Paper:
         return n if n >= 0 and best[1] < self.phrases[n]["at"][1] else None
 
     def named(self, said: str) -> list[str]:
-        """The entries of the list that a few words name: a number or a label, or an author, with the year or without."""
+        """The entries of the list that a few words name: a number or a label, or an author, with the year or
+        without."""
         listed = [(key, one) for key, one in zip(self.entries, self.parsed["sources"]) if one.get("listed")]
         plain = said.strip("[]() .").lower()
         found = [key for key, one in listed if plain and (one.get("label") or "").lower() == plain]

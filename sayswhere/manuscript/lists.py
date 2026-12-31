@@ -56,7 +56,7 @@ def _has_entry_behind(lines: Lines, i: int) -> bool:
     return any(ENTRY.match(line) for _, line in near)
 
 
-# ---- where a list begins ---------------------------------------------------------------------------------------------
+# where a list begins
 
 
 def _first_lines(manuscript: Manuscript) -> list[int]:
@@ -93,7 +93,7 @@ def _number_of(line: str) -> int:
     return int(next(one for one in entry.groups() if one and one.isdecimal())) if entry else 0
 
 
-# ---- one list --------------------------------------------------------------------------------------------------------
+# one list
 
 
 def _add_list(manuscript: Manuscript, sources: Sources, first: int, only: bool) -> None:

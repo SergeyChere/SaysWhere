@@ -10,19 +10,15 @@ from typing import Protocol
 MIDDLE = "\u00b7\u2219\u22c5"  # the point of a number that stands in the middle of the line, as in The Lancet
 # the commonest words, which join sentences of any subject
 ENGLISH_STOP = frozenset(
-    (
-        "the and was were for with within without that this these those from are his her its their them they has have had "
-        "been being also into not but one who which whichever while whilst when whenever where wherever whereas whereby "
-        "wherein after afterwards then than there thereby therefore therein thereafter such some somewhat sometimes other "
-        "others otherwise only over many most mostly more moreover both about during would could"
-    ).split()
+    """the and was were for with within without that this these those from are his her its their them they has have had
+been being also into not but one who which whichever while whilst when whenever where wherever whereas whereby wherein
+after afterwards then than there thereby therefore therein thereafter such some somewhat sometimes other others
+otherwise only over many most mostly more moreover both about during would could""".split()
 )
 # those of Russian and Ukrainian by their first four letters
 SLAVIC_STOP = frozenset(
-    (
-        "это как что так для был была были было его она они под при без над или все всё уже ещё такж кото явля этот эта "
-        "эти того чтоб був була були було його вона вони під або вже який яка які яке цей щоб післ"
-    ).split()
+    """это как что так для был была были было его она они под при без над или все всё уже ещё такж кото явля этот эта
+эти того чтоб був була були було його вона вони під або вже який яка які яке цей щоб післ""".split()
 )
 ENDING = re.compile(
     r"(?:at(?:ions?|ing|e[ds]?)|ings?|ions?|ments?|ness|[eo]rs?|ed|[ei]s|ly|(?:ic)?al|ive|ic|(?<!s)s|e)$"

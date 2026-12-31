@@ -101,7 +101,8 @@ def same_signers(work: dict, named: list[Person]) -> float:
 
 
 def is_crowd(one: Person, people: list[Person]) -> bool:
-    """Whether what was read as one person is several of the authors, with no comma between them: "Roe R. Lee S. Fox G"."""
+    """Whether what was read as one person is several of the authors, with no comma between them: "Roe R. Lee S. Fox
+    G"."""
     if len(one.words) < 3:
         return False
     return sum(any(is_one(word, name) for word in one.words for name in _family(other)) for other in people) > 1

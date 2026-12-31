@@ -30,7 +30,7 @@ class Authors:
     def __init__(self, sources: Sources, links: Links, known: set[str], cites: list[dict]):
         self.sources, self.links, self.known, self.cites = sources, links, known, cites
 
-    # ---- which entry ---------------------------------------------------------------------------------------------
+    # which entry
 
     def by_name(self, names: list[Name], year: str, letter: str) -> Item:
         """The entries that names and a year may mean, all that fit, and where the names begin. The first name begins
@@ -79,7 +79,7 @@ class Authors:
             if (one.year == year if one.year else any(its == year for its, _ in one.years))
         ]
 
-    # ---- what the text says --------------------------------------------------------------------------------------
+    # what the text says
 
     def years(self, names: list[Name], said: str, at: int) -> list[Item]:
         """What follows the names: "2020", "2018, 2020a", "2018; 2020a", "2020a, b", "2020a-c", "2020, p. 15", "2020:

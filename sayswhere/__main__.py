@@ -15,8 +15,8 @@ from . import __version__, home
 
 COMMANDS = {
     "window": "open a manuscript in the browser (as without a command)",
-    "services": "ask Crossref, doi.org, Europe PMC, PubMed Central, arXiv, DataCite, Open Library and OpenAlex for a few "
-    "known works",
+    "services": "ask Crossref, doi.org, Europe PMC, PubMed Central, arXiv, DataCite, Open Library and OpenAlex for a "
+    "few known works",
     "corpus": "how often the right place is shown, on 2,441 checked citations",
 }
 

@@ -17,7 +17,7 @@ MAILED = re.compile(r"\W*(?:e-?mail|electronic mail)\b[^:@]{0,20}:", re.I)
 
 def right_edges(pages: list[list[Line]], body: float) -> list[float]:
     """Where the lines of a justified text end, a place for each of its columns; none for a ragged one."""
-    rights = Counter(round(l.right) for lines in pages for l in lines if abs(l.size - body) < 0.05 * body)
+    rights = Counter(round(line.right) for lines in pages for line in lines if abs(line.size - body) < 0.05 * body)
     total, edges = sum(rights.values()), []
     for r, _ in rights.most_common(4):
         if sum(rights[r + d] for d in (-1, 0, 1)) >= 0.15 * total and all(abs(r - e) > 3 for e in edges):
@@ -143,12 +143,12 @@ def entries_begin(listed: list[tuple[Line, list[Line]]]) -> tuple[bool | None, b
     few of the others. `listed`: its lines, each with those of its page."""
     seen: dict = {True: [0, 0], False: [0, 0], None: [0, 0]}
     before, first = "", None
-    for l, lines in listed:
-        moved = moved_right(l, lines)
+    for line, lines in listed:
+        moved = moved_right(line, lines)
         first = moved if not sum(seen[k][0] for k in seen) else first
         seen[moved][0] += 1
-        seen[moved][1] += (before[-1:] in ".)" or before[-1:].isdecimal()) and bool(AUTHOR.match(l.text))
-        before = l.text
+        seen[moved][1] += (before[-1:] in ".)" or before[-1:].isdecimal()) and bool(AUTHOR.match(line.text))
+        before = line.text
     if seen[True][0] < 2 or not seen[False][0]:
         return None, False
     share = {moved: good / whole for moved, (whole, good) in seen.items() if whole}
@@ -189,11 +189,11 @@ def list_without_heading(pages: list[list[Line]]) -> tuple[int, int] | None:
     five lines or more that begin with [1], [2], [3], each soon after the last; None if there is a heading."""
     first, number, since, count, best = None, 0, 0, 0, None
     for n, lines in enumerate(pages):
-        for i, l in enumerate(lines):
-            if HEADING.match(l.text):
+        for i, line in enumerate(lines):
+            if HEADING.match(line.text):
                 return None
-            entry, since = ENTRY.match(l.text), since + 1
-            if not entry or not entry[1] or l.at[0] == ABOVE:
+            entry, since = ENTRY.match(line.text), since + 1
+            if not entry or not entry[1] or line.at[0] == ABOVE:
                 continue
             if entry[1] == "1":
                 first, count = (n, i), 1
@@ -210,9 +210,9 @@ def addresses(lines: list[Line]) -> set[int]:
     """The lines of a page with which the addresses of the authors begin, as mathematicians print them behind the list
     of references: the last one that stands as far to the right as "Email address: ..." below it, or this one itself."""
     return {
-        next((k for k in range(i - 1, max(-1, i - 7), -1) if abs(lines[k].left - l.left) < 3), i)
-        for i, l in enumerate(lines)
-        if MAILED.match(l.text)
+        next((k for k in range(i - 1, max(-1, i - 7), -1) if abs(lines[k].left - line.left) < 3), i)
+        for i, line in enumerate(lines)
+        if MAILED.match(line.text)
     }
 
 
@@ -228,15 +228,16 @@ def goes_on(lines: list[Line], i: int, number: int, following: int, how: Setting
             or following > 1
             and bool(bare(lines[i].text, following))
         )
-    rest = [l for l in lines[i : i + 15] if low <= l.size <= high]
+    rest = [line for line in lines[i : i + 15] if low <= line.size <= high]
     heads = [
-        l
-        for l in rest
-        if (LABELLED.match(l.text) or NAMED.match(l.text)) and (how.begin is None or moved_right(l, lines) is how.begin)
+        line
+        for line in rest
+        if (LABELLED.match(line.text) or NAMED.match(line.text))
+        and (how.begin is None or moved_right(line, lines) is how.begin)
     ]
     return (
         rest[0] in heads
         and 3 <= len(heads) < len(rest)
-        and (not how.surely or sum(moved_right(l, lines) is (not how.begin) for l in rest) > 1)
-        and sum(bool(re.search(r"\b(?:19|20)\d\d", l.text)) for l in rest) >= 3
+        and (not how.surely or sum(moved_right(line, lines) is (not how.begin) for line in rest) > 1)
+        and sum(bool(re.search(r"\b(?:19|20)\d\d", line.text)) for line in rest) >= 3
     )

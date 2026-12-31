@@ -16,7 +16,8 @@ ET_AL = re.compile(
 )
 UNDATED = r"forthcoming|in press|to appear|submitted|accepted|n\.\s?d\."  # what stands in the place of a year
 ASIDE = re.compile(
-    rf"\((?:[^()]*\b(?:1[5-9]|20)\d\d[^()]*|{UNDATED}|eds?\.?|editors?|hrsg\.?|ред\.?)\)|\b(?:1[5-9]|20)\d\d[a-z]?\b|\beds?\.|\beditors?\b|\bedited by\b|^\s*(?:\[[^\]]{{1,20}}\]|\(?\d{{1,3}}[.)])|[*\u2020\u2021\u00a7]",
+    rf"\((?:[^()]*\b(?:1[5-9]|20)\d\d[^()]*|{UNDATED}|eds?\.?|editors?|hrsg\.?|ред\.?)\)|\b(?:1[5-9]|20)\d\d[a-z]?\b"
+    r"|\beds?\.|\beditors?\b|\bedited by\b|^\s*(?:\[[^\]]{1,20}\]|\(?\d{1,3}[.)])|[*\u2020\u2021\u00a7]",
     re.I,
 )
 # between two people; "Y." is an initial
@@ -124,7 +125,8 @@ def people_in(said: str) -> tuple[list[Person], bool]:
 
 
 def _pieces(group: str) -> Iterator[Piece]:
-    """What stands between the commas of a group, "Smith, J., Roe, A.", each piece read with regard to its neighbours."""
+    """What stands between the commas of a group, "Smith, J., Roe, A.", each piece read with regard to its
+    neighbours."""
     parts = re.split(r"[,:]", group.rstrip(" ."))
     last = None
     for n, part in enumerate(parts):

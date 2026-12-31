@@ -5,8 +5,9 @@
     python -m pip install "pyinstaller>=6.11,<7" "pypdfium2>=5,<6" pillow
     python packaging/build.py
 
-In dist/ stands then SaysWhere-VERSION-windows-x64.exe, or SaysWhere-VERSION-macos-arm64.dmg, a disk image with SaysWhere.app, or
-SaysWhere-VERSION-linux-x64.tar.gz. `python tests/built.py` tries the program. The files are not signed: see RELEASE.md."""
+In dist/ stands then SaysWhere-VERSION-windows-x64.exe, or SaysWhere-VERSION-macos-arm64.dmg, a disk image with
+SaysWhere.app, or SaysWhere-VERSION-linux-x64.tar.gz. `python tests/built.py` tries the program. The files are not
+signed: see RELEASE.md."""
 
 from __future__ import annotations
 

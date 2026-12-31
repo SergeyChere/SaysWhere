@@ -30,8 +30,7 @@ VOLUME = re.compile(
 )
 # where an entry says that it stands: also 36(5), what books give, and in Russian
 PLACED = re.compile(
-    VOLUME.pattern
-    + rf"|\d\s?\(\d{{1,3}}(?:{DASH}\d{{1,3}})?\)\s*[,:;.]|\u2116\s?\d|\b[ТС]\.\s?\d|\b(?:\d(?:st|nd|rd|th)|rev(?:ised)?)"
-    r" ed(?:ition\b|\.)|\b(?:press|university|publish(?:ers?|ing)|verlag|изд)\b",
+    VOLUME.pattern + rf"|\d\s?\(\d{{1,3}}(?:{DASH}\d{{1,3}})?\)\s*[,:;.]|\u2116\s?\d|\b[ТС]\.\s?\d"
+    r"|\b(?:\d(?:st|nd|rd|th)|rev(?:ised)?) ed(?:ition\b|\.)|\b(?:press|university|publish(?:ers?|ing)|verlag|изд)\b",
     re.I,
 )

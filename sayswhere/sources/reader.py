@@ -55,7 +55,7 @@ class Reader:
         self.lock = threading.RLock()
         self.asked = self.workers = 0
 
-    # ---- what is wanted -------------------------------------------------------------------------------------------
+    # what is wanted
 
     def want(self, key: str, source: dict, order: float) -> None:
         """A source is to be read; one that is known, or on its way, is left as it is."""
@@ -103,7 +103,7 @@ class Reader:
         """What a source is, and its text."""
         return self.finder.look(source, tell)
 
-    # ---- the threads that read --------------------------------------------------------------------------------------
+    # the threads that read
 
     def _one_more(self, most: int = 0) -> None:
         if self.workers < (most or AT_ONCE):

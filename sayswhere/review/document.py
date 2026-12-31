@@ -60,7 +60,7 @@ class Document:
         self.choices.keep_only(self.checks.ids())
         self.shelf.load_given()
 
-    # ---- what the page shows --------------------------------------------------------------------------------------
+    # what the page shows
 
     def shown(self) -> dict:
         return page.shown(self)
@@ -104,7 +104,7 @@ class Document:
             and (line["phrase_id"] not in self.paper.ids or line["source_id"] not in self.library.sources)
         ]
 
-    # ---- reading ----------------------------------------------------------------------------------------------------
+    # reading
 
     def ask(self) -> None:
         """All the sources, wanted in the order in which the manuscript cites them, then the rest of its list."""
@@ -140,7 +140,7 @@ class Document:
             if key in self.library.sources and self.library.item(key).get("outcome") == "unasked":
                 self.again(key)
 
-    # ---- what is kept -----------------------------------------------------------------------------------------------
+    # what is kept
 
     def changed(self, layout: bool = False) -> None:
         with self.lock:
@@ -152,7 +152,7 @@ class Document:
         self.choices.save(texts, {*self.shelf.given})
         self.changed(layout)
 
-    # ---- what the person answers ------------------------------------------------------------------------------------
+    # what the person answers
 
     def answer(self, said: dict) -> dict:
         """An answer to a check, written down with what it rested on: the place, the fingerprint of the source's text,
@@ -207,7 +207,7 @@ class Document:
             self.choices.put_off(check, on)
             self._save()
 
-    # ---- what the person says of a citation or a source ---------------------------------------------------------------
+    # what the person says of a citation or a source
 
     def choose(self, i: int, key: str = "", cite: int | None = None, entry: str = "", said: str = "") -> dict:
         """What the person says of a check: that the citation, or a phrase without one, means an entry of the list
@@ -247,7 +247,8 @@ class Document:
         self.again(key)
 
     def forget(self, i: int, key: str, cite: int | None = None) -> None:
-        """What the person said of a check, taken back: what the entry is, else what the citation or the phrase cites."""
+        """What the person said of a check, taken back: what the entry is, else what the citation or the phrase
+        cites."""
         with self.lock:
             if self.shelf.take_back(key) and not self.library.sources[key].get("file"):
                 pass  # the entry is as it was before the file
@@ -271,7 +272,7 @@ class Document:
             self._save()
         return {"source": key}
 
-    # ---- the measurement --------------------------------------------------------------------------------------------
+    # the measurement
 
     def measure(self) -> dict:
         """A measurement begins."""

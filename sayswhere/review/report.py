@@ -32,7 +32,8 @@ def report(document: Document) -> str:
     rows, name = _rows(document), escape(document.meta["name"])
     parts = (
         [
-            f"<!DOCTYPE html><html lang=en><meta charset=utf-8><title>Citations of {name}</title><style>{STYLE}</style>",
+            f"<!DOCTYPE html><html lang=en><meta charset=utf-8><title>Citations of {name}</title>"
+            f"<style>{STYLE}</style>",
             f"<h1>Citations of {name}</h1>",
         ],
         _summary(document, rows),
@@ -48,7 +49,8 @@ def report(document: Document) -> str:
 
 
 def _rows(document: Document) -> list[dict]:
-    """Every check of a manuscript in its order, with the group it stands in; none of a row of numbers without a word."""
+    """Every check of a manuscript in its order, with the group it stands in; none of a row of numbers without a
+    word."""
     answers, paper, out = document.answers_that_stand(), document.paper, []
     for i, phrase in enumerate(paper.phrases):
         page, said = paper.reading.page_of(phrase["at"][0]) + 1, paper.wording(i)

@@ -50,7 +50,7 @@ class Numbers:
         self.squares = len(apart) if {1, 2} <= {n for one in apart for n in one} else 0
         self.style = self._style(body)
 
-    # ---- how the text writes them --------------------------------------------------------------------------------
+    # how the text writes them
 
     def _style(self, body: str) -> str:
         """The form with the most marks that name entries of the list. Raised ones that count through half of the list,
@@ -88,7 +88,7 @@ class Numbers:
     def are_listed(self, said: str) -> bool:
         return all(str(n) in self.sources.labels for n in numbers_of(said))
 
-    # ---- what a piece of the text says ---------------------------------------------------------------------------
+    # what a piece of the text says
 
     def read(self, said: str, at: int) -> list[Item] | None:
         """The numbered sources of "12", "1, 3", "7-9", "12, p. 45", "3, Theorem 2.1" or "1, see also 2"; None for
@@ -119,7 +119,7 @@ class Numbers:
     def numbered(self, n: int) -> list[int]:
         return [self.sources.labels[str(n)]] if str(n) in self.sources.labels else []
 
-    # ---- whether a number is that of a source --------------------------------------------------------------------
+    # whether a number is that of a source
 
     def is_label(self, a: int, b: int, start: int) -> bool:
         """Whether a raised number is no source's: it stands before its text, as the number of an address does, or

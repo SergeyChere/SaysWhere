@@ -20,7 +20,8 @@ SHORTEST = 6  # letters of a title that can be known by them
 
 
 def unspoilt(text: str) -> str:
-    """A text with the letters that were read in the wrong way on their path into the list: "CarrÃ\u00a9" for "Carré"."""
+    """A text with the letters that were read in the wrong way on their path into the list: "CarrÃ\u00a9" for
+    "Carré"."""
     return SPOILT.sub(_reread, text)
 
 

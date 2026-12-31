@@ -34,7 +34,8 @@ PARTED = re.compile(r"\s\d+\s\d+\s?[-\u2013]\s?\d$")  # "J. Ponds 5 12-9": nothi
 
 
 def is_journal(entry: str, at: int) -> bool:
-    """Whether a journal and its volume stand here: "Phys. Rev. B 5, 12"; not a title in capitals and then the journal."""
+    """Whether a journal and its volume stand here: "Phys. Rev. B 5, 12"; not a title in capitals and then the
+    journal."""
     found = JOURNAL.match(entry, at)
     if not found:
         return False

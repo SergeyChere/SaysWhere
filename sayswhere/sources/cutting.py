@@ -115,7 +115,8 @@ def of_pdf(data: bytes) -> dict:
 
 
 def is_it(item: dict, title: str) -> bool:
-    """Whether a file holds the work of this title, as far as its first sentences tell; True where that cannot be said."""
+    """Whether a file holds the work of this title, as far as its first sentences tell; True where that cannot be
+    said."""
     want, first = words(title), item["sentences"][:FIRST_SENTENCES]
     return len(want) < 3 or len(want & words(" ".join(one["text"] for one in first))) >= SHARE * len(want)
 

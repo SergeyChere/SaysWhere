@@ -17,7 +17,7 @@ Ends = dict[str, list[tuple[int, Line]]]  # the words of a line -> the pages tha
 def without_running_lines(pages: list[list[Line]], numbers: list[str]) -> list[list[Line]]:
     """The pages without the names of the authors, the title of the paper and the like. `numbers`: those that are
     printed on them."""
-    said = Counter(where for lines in pages for where in {_words(l) for l in lines if _is_at_the_edge(l)})
+    said = Counter(where for lines in pages for where in {_words(line) for line in lines if _is_at_the_edge(line)})
     running = {where for where, count in said.items() if _runs(where, count, len(pages))}
 
     def is_running(line: Line, number: str) -> bool:
@@ -67,7 +67,7 @@ def _ends(pages: list[list[Line]], end) -> Ends:
     """The first lines of the pages, or the last ones, by their words."""
     out: Ends = {}
     for n, lines in enumerate(pages):
-        line = end(lines, key=lambda l: l.base, default=None)
+        line = end(lines, key=lambda one: one.base, default=None)
         if line is None or 0.2 < line.base < 0.8 or CAPTION.match(line.text):
             continue
         if len(re.findall(r"[^\W\d_]", line.text)) > 2:

@@ -40,7 +40,7 @@ STYLE = """<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" versio
 NUMBERS = {"square": 'prefix="[" suffix="]" delimiter=", "', "raised": 'vertical-align="sup" delimiter=","'}
 
 
-# ---- what a paper cites --------------------------------------------------------------------------------------------
+# what a paper cites
 
 
 def bare(text: str) -> str:
@@ -273,7 +273,7 @@ def one_paper(folder: Path, forms: list[str], name: str) -> dict[str, dict]:
     return out
 
 
-# ---- the papers ----------------------------------------------------------------------------------------------------
+# the papers
 
 
 def drawn(folder: Path, words: list[str]) -> list[str]:

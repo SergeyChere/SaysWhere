@@ -185,7 +185,7 @@ class _TextSearch:
             return None
         return self._read(text, where=f"a PDF at {_site(text['url'])}", pdf=address)
 
-    # ---- no text --------------------------------------------------------------------------------------------------
+    # no text
 
     def _without_text(self) -> dict:
         why = self._why()

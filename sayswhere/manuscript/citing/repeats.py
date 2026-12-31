@@ -12,13 +12,9 @@ from ..patterns import DASH, PLACE, UP, YEAR
 from .marks import Item
 
 NAME = re.compile(
-    r"\s*(?:see\s+|см\.\s+)?((?:["
-    + UP
-    + r"]\.\s?){0,3}(?:(?:van|von|de|der|den|di|la)\s+){0,3}["
-    + UP
-    + r"][\w'\u2019-]+)\s*[,.(]"
+    rf"\s*(?:see\s+|см\.\s+)?((?:[{UP}]\.\s?){{0,3}}(?:(?:van|von|de|der|den|di|la)\s+){{0,3}}[{UP}][\w'\u2019-]+)\s*[,.(]"
 )
-PAGE = re.compile(PLACE + r"|,\s*(?P<plain>\d{1,4}(?:" + DASH + r"\d{1,4})?)\s*\.?\s*$", re.I)
+PAGE = re.compile(rf"{PLACE}|,\s*(?P<plain>\d{{1,4}}(?:{DASH}\d{{1,4}})?)\s*\.?\s*$", re.I)
 LONGEST = 150  # characters of such a note
 NO_TITLE = {"cit.", "supra", "note"}
 

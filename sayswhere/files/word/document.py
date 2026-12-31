@@ -71,7 +71,7 @@ class WordReader:
         self.reading.marks.append((mark[0], mark[1], len(self.reading.notes)))
         self.reading.notes.append((start, self.length, mark[2], -1))
 
-    # ---- paragraphs --------------------------------------------------------------------------------------------------
+    # paragraphs
 
     def _paragraphs(self, root, between: str = "\n") -> None:
         """`between`: what parts two paragraphs; those of a note are one line."""
@@ -112,7 +112,7 @@ class WordReader:
         if number is not None and any((t.text or "").strip() for t in paragraph.iter(W + "t")):
             self._add(f"{number}. ")
 
-    # ---- what stands in a paragraph ----------------------------------------------------------------------------------
+    # what stands in a paragraph
 
     def _walk(self, node) -> None:
         for child in node:

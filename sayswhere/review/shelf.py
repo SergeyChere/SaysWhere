@@ -72,7 +72,7 @@ class Shelf:
         self._kept_file(key).parent.mkdir(exist_ok=True)
         home.save(self._kept_file(key), {**item, "cut": CUT})
 
-    # ---- the files that the person gave ----------------------------------------------------------------------------
+    # the files that the person gave
 
     def load_given(self) -> None:
         """One that an older SaysWhere has cut into sentences otherwise is read anew."""

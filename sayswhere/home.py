@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 The Minga contributors
-"""The person's own folder, ~/.sayswhere or what SAYSWHERE_HOME names, apart from the program: the settings (an e-mail and a
-key), the manuscripts, the answers, and the one library that the program needs."""
+"""The person's own folder, ~/.sayswhere or what SAYSWHERE_HOME names, apart from the program: the settings (an e-mail
+and a key), the manuscripts, the answers, and the one library that the program needs."""
 
 from __future__ import annotations
 
@@ -42,9 +42,13 @@ def _take_over(old: Path, new: Path) -> None:
             old.rename(new)
             return
         except OSError as error:
-            why = f"the folder cannot be renamed ({error}). Close waldoc, if it is open, and whatever else shows that folder or a file in it"
+            why = (
+                f"the folder cannot be renamed ({error}). Close waldoc, if it is open, and whatever else shows that "
+                "folder or a file in it"
+            )
     raise SystemExit(
-        f"SaysWhere was called waldoc before. Your manuscripts and answers, in {old}, come along, but {why}; then start SaysWhere once more."
+        f"SaysWhere was called waldoc before. Your manuscripts and answers, in {old}, come along, but {why}; then "
+        "start SaysWhere once more."
     )
 
 

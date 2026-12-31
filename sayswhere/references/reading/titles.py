@@ -20,35 +20,21 @@ QUOTED = re.compile(
 )
 QUOTE = re.compile('[\u201c\u201d"\u00ab\u00bb]')
 _WORD = r"\W?[^\W\d_][\w'\u2019-]*"
-_LINK = r"(?!(?:and|et|und|y|e|i|de|den|der|van|von|del|della|da|di|dos|la|le|ter|zu)\b|d['\u2019])"
+_BETWEEN_NAMES = r"(?:and|et|und|y|e|i|de|den|der|van|von|del|della|da|di|dos|la|le|ter|zu)\b|d['\u2019]"
+# an initial, and what no name can be: "Lee K. Videos and their", "Lee K. Deep Learning For Cats", not "K. Lee, A."
 INITIAL = re.compile(
-    r"(?<=\b[^\W\d_])\.\s+(?="
-    + _LINK
-    + r"[a-z]|"
-    + _WORD
-    + r"(?:\s*:\s|\s+and\s+(?:[a-z]|"
-    + _WORD
-    + r"\s+"
-    + _WORD
-    + r"\s+"
-    + _WORD
-    + r"[\s:])|\s+"
-    + _LINK
-    # "Lee K. Videos and their", "Lee K. Deep Learning For Cats"; not "K. Lee, A. Roe"
-    + r"(?:[a-z\d(]|"
-    + _WORD
-    + r"(?:[:?!]|\s+"
-    + _LINK
-    + r"\w[\w'\u2019-]*(?!\.?,)))))"
+    rf"(?<=\b[^\W\d_])\.\s+(?=(?!{_BETWEEN_NAMES})[a-z]|{_WORD}"
+    rf"(?:\s*:\s|\s+and\s+(?:[a-z]|{_WORD}\s+{_WORD}\s+{_WORD}[\s:])|\s+(?!{_BETWEEN_NAMES})"
+    rf"(?:[a-z\d(]|{_WORD}(?:[:?!]|\s+(?!{_BETWEEN_NAMES})\w[\w'\u2019-]*(?!\.?,)))))"
 )
-COLON = re.compile(r"[^:]{3,}?(?:\b[^\W\d_]\.|\bal\.?|\(\s*" + YEAR + r"\s*\))\s*:\s+")  # "Smith, J., Roe, B.: A title"
+COLON = re.compile(rf"[^:]{{3,}}?(?:\b[^\W\d_]\.|\bal\.?|\(\s*{YEAR}\s*\))\s*:\s+")  # "Smith, J., Roe, B.: A title"
 # "Jane Smith. 2020. ", "Smith, J. (2020). "
-DATED = re.compile(
-    r"([^():\d]{3,}?)[.,;]\s*" + YEAR + r"[.:]\s+|([^():]{3,}?)\(\s*" + YEAR + r"[^()]{0,20}\)\s*[.,:]?\s*"
-)
+DATED = re.compile(rf"([^():\d]{{3,}}?)[.,;]\s*{YEAR}[.:]\s+|([^():]{{3,}}?)\(\s*{YEAR}[^()]{{0,20}}\)\s*[.,:]?\s*")
 # what stands between the people and the title: a stop, a year
 BEHIND = re.compile(
-    rf"(?:\s*,?\s*\(?\b(?:eds?|editors?|hrsg|dir|red|ред)\b\.?\)?)?(?:\s*[,.]?\s*\(?\s*\b{YEAR}(?:,?\s*{MONTH}\b\.?(?:\s*\d{{1,2}})?)?\s*\)?\s*[.,:;]?\s*|\s*[,.]?\s*\((?:{UNDATED})\)\s*[.,:;]?\s*|\s*[.,:;]\s*|\s+)",
+    r"(?:\s*,?\s*\(?\b(?:eds?|editors?|hrsg|dir|red|ред)\b\.?\)?)?"
+    rf"(?:\s*[,.]?\s*\(?\s*\b{YEAR}(?:,?\s*{MONTH}\b\.?(?:\s*\d{{1,2}})?)?\s*\)?\s*[.,:;]?\s*"
+    rf"|\s*[,.]?\s*\((?:{UNDATED})\)\s*[.,:;]?\s*|\s*[.,:;]\s*|\s+)",
     re.I,
 )
 # what is no part of a title
@@ -61,10 +47,9 @@ BESIDE = re.compile(
 LAST = re.compile(r"[,;]\s+((?:(?:[A-Z][\w.&'\u2019-]*|of|and|the|for)(?:\s+|$))+)$")
 IN_BRACKETS = re.compile(r"\s+\(([^()]{3,90})\)?$")
 TAIL = re.compile(
-    r"(?:[,.;]?\s*(?:\(?\b"
-    + YEAR
-    + r"\b\)?|\b(?:vol(?:ume|\.)?|no\.|pp?\.)\s*\d+\S*|\[[^\]]*\]|\((?:\d+(?:st|nd|rd|th)|rev(?:ised)?|first|second"
-    r"|third)\s+ed[^)]*\)|\b" + MONTH + r"\b\.?(?:\s+\d{1,2})?))+\s*[.,]*$",
+    rf"(?:[,.;]?\s*(?:\(?\b{YEAR}\b\)?|\b(?:vol(?:ume|\.)?|no\.|pp?\.)\s*\d+\S*|\[[^\]]*\]"
+    r"|\((?:\d+(?:st|nd|rd|th)|rev(?:ised)?|first|second|third)\s+ed[^)]*\)"
+    rf"|\b{MONTH}\b\.?(?:\s+\d{{1,2}})?))+\s*[.,]*$",
     re.I,
 )
 LATEX = re.compile(r"\\[\"'`^~=.uvHcdbkr](?:\s*\{(\w)\}|(?<=[\"'`^~=.])(\w))")  # "Sch\\"olkopf", as BibTeX has it
@@ -74,7 +59,7 @@ NEW_PIECE = re.compile(
 )
 LEAD = re.compile(r"\s*(?:\[[^\]]{1,20}\]|\(?\d{1,3}[.)])\s+")  # the number of a reference in its list
 # a sentence of small words stands before the year: "Smith, J. Boats of paper and ponds. 2020."
-SENTENCE = re.compile(r"\.\s+[^.]*\b(?!" + _LINK[3:-1] + r")[a-z]{3,}[^.]*$")
+SENTENCE = re.compile(rf"\.\s+[^.]*\b(?!{_BETWEEN_NAMES})[a-z]{{3,}}[^.]*$")
 WITHOUT_STOP = re.compile(rf",\s+|(?<=[a-z])\s+(?=(?:{ABBREVIATED})\.)")  # "flows J. Stat. Phys. 133 435-47"
 QUESTIONS = ("A", "An", "On", "How", "What", "Why", "Towards", "Toward")
 LONGEST = 30  # words of a title that are searched for

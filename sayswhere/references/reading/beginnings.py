@@ -22,14 +22,19 @@ BETWEEN = frozenset("of for the on in to and at de la du des et und für der".sp
 # People with their initials, in all the ways of writing them; a capital is any letter that is no small one, Latin or
 # Cyrillic
 _BIG = r"[^\W\d_a-zß-öø-ÿа-џ]"
-_FAMILY = rf"(?:(?:de|da|do|dos|das|di|del|della|der|den|van|von|vom|zu|zur|la|le|el|al|bin|ibn|ben|ter|ten|af|av)\s+)*(?:[dlDLO]['\u2019])?{_BIG}[\w'\u2019\u02bc-]+(?:\s+(?:(?:de|da|van|von|der|la|di)\s+)*{_BIG}[\w'\u2019-]+){{0,2}}"
+_FAMILY = (
+    r"(?:(?:de|da|do|dos|das|di|del|della|der|den|van|von|vom|zu|zur|la|le|el|al|bin|ibn|ben|ter|ten|af|av)\s+)*"
+    rf"(?:[dlDLO]['\u2019])?{_BIG}[\w'\u2019\u02bc-]+"
+    rf"(?:\s+(?:(?:de|da|van|von|der|la|di)\s+)*{_BIG}[\w'\u2019-]+){{0,2}}"
+)
 _DOTTED = rf"{_BIG}[^\W\d_A-Z]?\.(?:\s?-\s?\w\.|\s?{_BIG}[^\W\d_A-Z]?\.){{0,4}}"
 # "Smith, J. A.", "Smith J.", "Smith JA", "Smith J A 2001", "J. A. Smith"
 NAMED = [
     re.compile(one)
     for one in (
         rf"{_FAMILY},?\s*{_DOTTED}",
-        rf"{_FAMILY},?\s+(?:{_BIG}(?:\s{_BIG}){{1,3}}(?=\s*(?:[,;:(]|{YEAR}\b|(?:and|&|et)\s))|{_BIG}{{1,3}}(?:-{_BIG}{{1,2}})?(?![\w-]))",
+        rf"{_FAMILY},?\s+(?:{_BIG}(?:\s{_BIG}){{1,3}}(?=\s*(?:[,;:(]|{YEAR}\b|(?:and|&|et)\s))"
+        rf"|{_BIG}{{1,3}}(?:-{_BIG}{{1,2}})?(?![\w-]))",
         rf"{_DOTTED}\s*{_FAMILY}",
     )
 ]

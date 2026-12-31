@@ -48,7 +48,9 @@ class Assembly:
     def _heading(self, n: int) -> int:
         """The line with which a list begins on a page: its heading, or its first entry if it has none."""
         lines = self.pages[n]
-        return next((i for i, l in enumerate(lines) if HEADING.match(l.text) or (n, i) == self.unheaded), len(lines))
+        return next(
+            (i for i, line in enumerate(lines) if HEADING.match(line.text) or (n, i) == self.unheaded), len(lines)
+        )
 
     def _page(self, n: int) -> Page:
         lines, heading = self.pages[n], 0 if self.in_list else self._heading(n)

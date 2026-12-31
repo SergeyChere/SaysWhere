@@ -59,9 +59,9 @@ def onto_lines(
         to, x, y = what
         width, height = reading.pages[to]
         near = [
-            ((1 - l.base - y) * height / l.size, i)
-            for i, l in enumerate(pages[to])
-            if (to, i) > first and (x is None or abs(l.left / width - x) < 0.12)
+            ((1 - line.base - y) * height / line.size, i)
+            for i, line in enumerate(pages[to])
+            if (to, i) > first and (x is None or abs(line.left / width - x) < 0.12)
         ]
         foot, under = (
             [i for by, i in near if abs(by) <= 0.25],
@@ -72,9 +72,9 @@ def onto_lines(
         lines = [pages[to][i] for i in (foot[0], under[1] if under else foot[0])]
         at_foot[k] = 0.5 * lines[0].size / height
         said = covered_by(where, pages[n], reading)
-        fits = [begins_with(l.text, said) for l in lines]
+        fits = [begins_with(line.text, said) for line in lines]
         if fits[0] == fits[1] and begin is not None:
-            fits = [moved_right(l, pages[to]) is begin for l in lines]
+            fits = [moved_right(line, pages[to]) is begin for line in lines]
         votes += fits[0] - fits[1]
     for k, up in at_foot.items() if votes > 0 else ():
         n, where, (to, x, y) = links[k]
@@ -83,24 +83,25 @@ def onto_lines(
 
 def covered_by(where: tuple, lines: list[Line], reading: Reading) -> str:
     """The words that a link covers; if they are a year alone, as in "Smith et al. (2018)", with those before them."""
+    top, bottom = where[1], where[3]
+    near = [line for line in lines if top - 0.02 < 1 - line.base < bottom + 0.02]
+    return "".join(" " + _said(line, on) for line in near if (on := _covered(line, where, reading)))
+
+
+def _covered(line: Line, where: tuple, reading: Reading) -> list[int]:
+    """The letters of a line whose middle lies within a place of the page."""
     left, top, right, bottom = where
-    out = ""
-    for l in (l for l in lines if top - 0.02 < 1 - l.base < bottom + 0.02):
-        on = [
-            p
-            for p, i in enumerate(l.at)
-            if i >= 0
-            and left <= (reading.places[i][1] + reading.places[i][3]) / 2 <= right
-            and top <= (reading.places[i][2] + reading.places[i][4]) / 2 <= bottom
-        ]
-        if on:
-            said = l.text[on[0] : on[-1] + 1]
-            out += (
-                " "
-                + (l.text[max(0, on[0] - 60) : on[0]] if re.fullmatch(r"\W*(?:19|20)\d\d[a-z]?\W*", said) else "")
-                + said
-            )
-    return out
+
+    def is_inside(place: tuple) -> bool:
+        return left <= (place[1] + place[3]) / 2 <= right and top <= (place[2] + place[4]) / 2 <= bottom
+
+    return [p for p, i in enumerate(line.at) if i >= 0 and is_inside(reading.places[i])]
+
+
+def _said(line: Line, on: list[int]) -> str:
+    said = line.text[on[0] : on[-1] + 1]
+    is_year = re.fullmatch(r"\W*(?:19|20)\d\d[a-z]?\W*", said)
+    return (line.text[max(0, on[0] - 60) : on[0]] if is_year else "") + said
 
 
 def begins_with(line: str, said: str) -> bool:
@@ -115,9 +116,9 @@ def led_to(lines: list[Line], targets: list[tuple], size: tuple[float, float]) -
     out = set()
     for x, y in targets:
         under = [
-            (1 - l.base - y, i)
-            for i, l in enumerate(lines)
-            if 1 - l.base - y > 0.25 * l.size / size[1] and (x is None or abs(l.left / size[0] - x) < 0.12)
+            (1 - line.base - y, i)
+            for i, line in enumerate(lines)
+            if 1 - line.base - y > 0.25 * line.size / size[1] and (x is None or abs(line.left / size[0] - x) < 0.12)
         ]
         if under and min(under)[0] < 0.06:
             out.add(min(under)[1])
