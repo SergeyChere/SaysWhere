@@ -4,13 +4,13 @@
 
 from __future__ import annotations
 
-import hashlib
 import threading
 from collections import OrderedDict
 from collections.abc import Callable
 from urllib.parse import urljoin, urlsplit
 
 from ..files import decoded, parse_html, parse_text
+from ..text import digest
 from .addresses import clean, host_of
 from .request import HOPS, PDF, Answer, Client, Limits
 from .site import Site
@@ -19,7 +19,7 @@ TEXT_TYPES = ("text/html", "application/xhtml+xml", "text/plain")
 REMEMBERED = 300  # pages kept in memory
 SHORTEST = 200  # characters: a page with less text holds nothing to read
 LONGEST_TITLE = 300
-NOT_REMEMBERED = ("error", "site-busy")  # outcomes that may be others at another try
+AGAIN = frozenset({"error", "site-busy"})  # outcomes that may be others at another try
 ReadPdf = Callable[[bytes], dict]
 
 
@@ -59,7 +59,7 @@ class Web:
         return None if record and reads_pdf and record["outcome"] == "pdf" and "tried" not in record else record
 
     def _remembered(self, record: dict) -> dict:
-        if record["outcome"] not in NOT_REMEMBERED:
+        if record["outcome"] not in AGAIN:
             with self.lock:
                 self.known[record["url"]] = record
                 while len(self.known) > REMEMBERED:
@@ -143,5 +143,5 @@ def _of_page(answer: Answer) -> dict:
         "outcome": "read",
         "title": page.title[:LONGEST_TITLE],
         "text": page.text,
-        "sha256": hashlib.sha256(page.text.encode("utf-8")).hexdigest(),
+        "sha256": digest(page.text),
     }

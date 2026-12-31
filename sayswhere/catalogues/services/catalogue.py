@@ -29,6 +29,16 @@ class Record(TypedDict, total=False):
     openalex: str  # its number there
 
 
+IDENTITY = ("title", "author", "people", "year")  # by which a person knows a work
+FIRST_AUTHORS = 3
+
+
+def first_authors(record: Record) -> dict:
+    """What is told of those who have signed a work: the first three, and how many more there are."""
+    people = record["people"]
+    return {"people": people[:FIRST_AUTHORS], "more": max(0, len(people) - FIRST_AUTHORS)}
+
+
 class Catalogue(Protocol):
     """A service that is asked which works may be that of a reference. To ask one more of them, write such a class and
     add it to `Services.catalogues`."""

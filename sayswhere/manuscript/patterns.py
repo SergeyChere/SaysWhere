@@ -6,50 +6,19 @@ from __future__ import annotations
 
 import re
 
+from ..text import ET_AL as LATIN
 from ..text import MONTH, STARTERS
+from ..text import PARTICLES as OF_NAMES
 
 YEAR = re.compile(r"(?<![\w.:/-])((?:1[6-9]|20)\d\d)([a-z](?![a-z]))?(?![\d/])")
 # the capitals names begin with
 UP = "A-ZÀ-ÖØ-ÞĀ-ſА-ЯЁЄІЇҐ"
 ET_AL = (
-    r"(?:et\.?\s+al\b\.?|(?:and|&)\s+(?:colleagues|others|co-?workers|co-?authors)|и\s+(?:др|соавт)\b\.?|та\s+(?:ін"
-    r"|співавт)\b\.?)"
+    rf"(?:{LATIN}|(?:and|&)\s+(?:colleagues|others|co-?workers|co-?authors)|и\s+(?:др|соавт)\b\.?"
+    r"|та\s+(?:ін|співавт)\b\.?)"
 )
 AND = {"and", "&", "и", "та", "et", "und", "y", "with"}
-PARTICLES = {
-    "van",
-    "von",
-    "de",
-    "der",
-    "den",
-    "del",
-    "della",
-    "di",
-    "da",
-    "dos",
-    "das",
-    "du",
-    "la",
-    "le",
-    "ten",
-    "ter",
-    "el",
-    "al",
-    "bin",
-    "ibn",
-    "af",
-    "av",
-    "zu",
-    "zur",
-    "zum",
-    "'t",
-    "\u2019t",
-    "vande",
-    "vander",
-    "фон",
-    "ван",
-    "де",
-}
+PARTICLES = OF_NAMES | {"du", "zum", "'t", "\u2019t", "vande", "vander", "фон", "ван", "де"}
 # small words inside the name of an organisation
 SMALL = {"of", "for", "the", "on", "in", "für", "des"} | PARTICLES
 NOT_NAMES = STARTERS | set(
@@ -244,7 +213,6 @@ ENDED = re.compile(
 )
 # words that begin small where an entry names people
 AMONG_NAMES = PARTICLES | AND | {"et", "al", "others", "ed", "eds"}
-UMLAUTS = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss", "ø": "oe", "å": "aa", "æ": "ae"})
 BESIDE = re.compile(
     r"\b(["
     + UP

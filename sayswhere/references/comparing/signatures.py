@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
+from ...text import spellings
 from ..reading import Person, is_group
 from .limits import People
-from .names import ALIKE, ANOTHER, HOW, OTHER_FIRST_NAME, THE_SAME, fits, forms, is_one, people_of
+from .names import ALIKE, ANOTHER, HOW, OTHER_FIRST_NAME, THE_SAME, fits, is_one, people_of
 
 KNOWN = (ALIKE, THE_SAME)  # how somebody fits who is the author
 
@@ -121,6 +122,6 @@ def authors(work: dict) -> list[Person]:
 def signed_behind(people: list[Person], words: set[str]) -> int:
     """How many of the authors stand among the words behind a title, if the first one does: "Boats of paper Ann Roe and
     Bo Lee J. Ponds 5, 1 (2010)"."""
-    behind = {form for word in words for form in forms(word)}
-    met = [any(forms(name) & behind for name in _family(one)) for one in people]
+    behind = {one for word in words for one in spellings(word)}
+    met = [any(spellings(name) & behind for name in _family(one)) for one in people]
     return sum(met) if met[0] else 0

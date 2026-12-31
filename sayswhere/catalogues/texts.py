@@ -10,11 +10,10 @@ from ..files import paper_text
 from ..references import compare, link_of
 from ..text import REF
 from .judging import is_other
-from .services import Copies, Record, Services, numbers_of, without_tags
+from .services import IDENTITY, Copies, Record, Services, numbers_of, without_tags
 from .services.europepmc import record_of
 
 SHORTEST = 400  # characters: less is no text of a paper
-IDENTITY = ("title", "author", "people", "year")
 RETRACTED = "Retracted Publication"
 
 

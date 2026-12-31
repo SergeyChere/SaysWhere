@@ -5,10 +5,9 @@
 from .cutting import CUT, from_file, is_it
 from .jumping import jump
 from .places import LIKELY, MOST, PLACES, find, pages_named, places
-from .reader import AGAIN, TOMORROW, Reader
+from .reader import TOMORROW, Reader
 
 __all__ = [
-    "AGAIN",
     "CUT",
     "LIKELY",
     "MOST",

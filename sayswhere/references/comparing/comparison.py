@@ -7,13 +7,13 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
-from ...text import plainly, spelt_out, spread, whole
+from ...text import plainly, spellings, spelt_out, spread, whole
 from ..reading import LOST, WORD, Person, authors_of, is_group, is_paper, is_printed, place_in, title_at, years_in
 from .alignment import closest
 from .differences import Differences, same_hands
 from .journals import elsewhere, misplaced
 from .limits import Title, Year
-from .names import forms, in_one_alphabet
+from .names import in_one_alphabet
 from .signatures import Signatures, authors, signed_behind
 from .spelling import is_misspelt, is_trifle, words_apart
 
@@ -127,8 +127,8 @@ class _Comparison:
         start = self.place[0]
         if not self.at or self.at[0] >= start:
             return start
-        between = _forms(WORD.findall(self.entry[self.at[0] : start]))
-        return start if between & _forms(name for one in people for name in one.words) else self.at[0]
+        between = _spellings(WORD.findall(self.entry[self.at[0] : start]))
+        return start if between & _spellings(name for one in people for name in one.words) else self.at[0]
 
     def _compare_unsigned(self, people: list[Person]) -> None:
         met = signed_behind(people, {*WORD.findall(self.entry[self.place[0] :])} - {*WORD.findall(self.title)})
@@ -142,8 +142,8 @@ def _plain(words: Iterable[str]) -> set[str]:
     return {plainly(word) for word in words}
 
 
-def _forms(words: Iterable[str]) -> set[str]:
-    return {form for word in words for form in forms(word)}
+def _spellings(words: Iterable[str]) -> set[str]:
+    return {one for word in words for one in spellings(word)}
 
 
 def _long_words(text: str) -> set[str]:

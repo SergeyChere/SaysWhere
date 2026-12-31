@@ -8,10 +8,11 @@ import re
 from collections.abc import Iterator
 from typing import NamedTuple
 
+from ...text import AND_OTHERS
+from ...text import PARTICLES as OF_NAMES
+
 ET_AL = re.compile(
-    r"(?-i:(?<=[a-z][a-z])et al\.)|(?:\band\s+|&\s*)?\b(?:et\.?\s+al(?:ii|ia)?\b\.?|others\b|u\.\s?a\."
-    r"|и\s+др(?:угие)?\b\.?|та\s+ін\b\.?)|\u2026|\.\.\.",
-    re.I,
+    rf"(?-i:(?<=[a-z][a-z])et al\.)|(?:\band\s+|&\s*)?\b(?:{AND_OTHERS}|others\b|u\.\s?a\.)|\u2026|\.\.\.", re.I
 )
 UNDATED = r"forthcoming|in press|to appear|submitted|accepted|n\.\s?d\."  # what stands in the place of a year
 ASIDE = re.compile(
@@ -29,9 +30,8 @@ ROMAN = frozenset(("II", "III", "IV"))
 SHORTLY = re.compile(
     r"\s*[^\W\d_][\w'\u2019\u2010-]+(?:\s+[^\W\d_][\w'\u2019\u2010-]+)?\s+(?:(?![a-z])[^\W\d_]){1,3}\s*"
 )
-PARTICLES = frozenset(
-    "d de da do dos das di del della der den van von zu zur la le el al bin ibn ben ter ten af av y e i und".split()
-)
+# in a list also those between the two family names of one person: "Ortega y Gasset"
+PARTICLES = OF_NAMES | {"d", "do", "ben", "y", "e", "i", "und"}
 GROUPS = frozenset(
     """
 team group groups collaboration collaborations consortium institute institution university college school department

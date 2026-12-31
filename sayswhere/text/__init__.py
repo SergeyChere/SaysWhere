@@ -6,22 +6,29 @@ from .citing import MONTH, marks, relays
 from .distance import apart, is_turned, likeness
 from .forms import on_the_line
 from .languages import LITTLE, language
-from .letters import spelt_out, spread, unspoilt, whole
+from .letters import digest, spelt_out, spread, unspoilt, whole
 from .marks import CITED, GAP, REF
+from .naming import AND_OTHERS, ET_AL, PARTICLES, spellings
 from .ranking import nearness, scores, shares
 from .sentences import QUOTED, STARTERS, in_parts, sentence_spans
+from .trimming import STOPS, trimmed
 from .words import TOKEN, key_of, keys, plainly, short
 
 __all__ = [
+    "AND_OTHERS",
     "CITED",
+    "ET_AL",
     "GAP",
     "LITTLE",
     "MONTH",
+    "PARTICLES",
     "QUOTED",
     "REF",
     "STARTERS",
+    "STOPS",
     "TOKEN",
     "apart",
+    "digest",
     "in_parts",
     "is_turned",
     "key_of",
@@ -37,8 +44,10 @@ __all__ = [
     "sentence_spans",
     "shares",
     "short",
+    "spellings",
     "spelt_out",
     "spread",
+    "trimmed",
     "unspoilt",
     "whole",
 ]

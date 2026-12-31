@@ -11,11 +11,10 @@ from ..files import listed
 from ..references import compare, heavy, link_of, people_in, signers, title_at, year_in
 from ..text import whole
 from .questions import Question
-from .services import Services
+from .services import Services, first_authors
 from .services.europepmc import record_of
 from .texts import file_of
 
-FIRST_AUTHORS = 3
 READ = 2  # papers whose lists of references are read
 SAID = 300  # characters of the reference there
 
@@ -34,8 +33,7 @@ def who_cites(services: Services, question: Question) -> dict:
         "papers": count,
         "since": str(papers[0].get("firstPublicationDate") or ""),
         "title": first["title"].rstrip("."),
-        "people": first["people"][:FIRST_AUTHORS],
-        "more": max(0, len(first["people"]) - FIRST_AUTHORS),
+        **first_authors(first),
         "link": link_of(first["ids"]),
     }
     if len(signers(question.entry, question.title)) < 2:  # nobody to compare

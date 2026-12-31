@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 import unicodedata
 
@@ -67,3 +68,8 @@ def _stands_apart(before: str, after: str) -> bool:
     if before and before[-1].isalnum():
         return False
     return not after or not after[0].isalnum() or after[:2] in ("In", "in", "//") or after[0].isdecimal()
+
+
+def digest(text: str) -> str:
+    """The fingerprint of a text, by which it is seen whether it has changed."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()

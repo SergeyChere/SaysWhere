@@ -13,18 +13,6 @@ from ..patterns import NO_SOURCE, OWN
 FEW = 8  # words of a line that says no more than where a paper is
 
 
-def trimmed(address: str) -> str:
-    """An address without the punctuation of the sentence around it."""
-    before = ""
-    while address != before:
-        before = address
-        address = address.rstrip(".,;:!?'\"*_\\")
-        for opening, closing in ("()", "[]"):
-            if address.endswith(closing) and address.count(closing) > address.count(opening):
-                address = address[:-1]
-    return address
-
-
 def is_no_source(reading: Reading, address: str, at: int) -> bool:
     """Whether an address is that of a person, of a licence or of nothing yet, or that of the manuscript itself:
     journals print it on the first page, behind the title, on a line of its own, beside the copyright, or after how

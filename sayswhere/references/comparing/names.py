@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import re
 
-from ...text import is_turned, likeness, plainly
+from ...text import is_turned, likeness, plainly, spellings
 from ..reading import HYPHEN, LOST, PARTICLES, Person, person
 from .limits import Spelling
 
@@ -29,24 +29,10 @@ lisa/elisabeth abby/abigail libby/elizabeth ollie/oliver ginny/virginia lena/ele
 nadya/nadezhda vanya/ivan slava/vyacheslav vova/vladimir natasha/natalia lyuda/liudmila
 """.split()
 }
-UMLAUTS = str.maketrans(
-    {"ä": "ae", "ö": "oe", "ü": "ue", "ø": "oe", "å": "aa", "ß": "ss", "æ": "ae", "ł": "l", "ð": "d", "ı": "i"}
-)
-CARONS = str.maketrans({"č": "ch", "š": "sh", "ž": "zh", "ş": "sh"})  # what English makes of Russian letters
-STROKES = str.maketrans({"ł": "l", "ø": "o", "ı": "i", "ß": "ss"})
-
-
-def forms(word: str) -> set[str]:
-    """A name as it may be written elsewhere, without its accents: Muller and Mueller, Novič and Novich."""
-    small = word.lower()
-    return {
-        re.sub(r"\W", "", plainly(one).translate(STROKES))
-        for one in (word, small.translate(UMLAUTS), small.translate(CARONS))
-    }
 
 
 def is_one(one: str, other: str) -> bool:
-    return bool(forms(one) & forms(other))
+    return bool(spellings(one) & spellings(other))
 
 
 def agree(given: list[str], short: str, others: list[str], their: str) -> str:
@@ -60,7 +46,7 @@ def agree(given: list[str], short: str, others: list[str], their: str) -> str:
         return THE_SAME if {*ours} & {*theirs} else ANOTHER
     if any(is_one(a, b) for a in given for b in others) or is_one("".join(given), "".join(others)):
         return THE_SAME
-    pairs = [sorted((min(forms(a)), min(forms(b))), key=len) for a in given for b in others]
+    pairs = [sorted((min(spellings(a)), min(spellings(b))), key=len) for a in given for b in others]
     if any(_is_shortened(*pair) for pair in pairs):
         return THE_SAME
     return ALIKE if any(alike_names(*pair) for pair in pairs) else ANOTHER
@@ -153,7 +139,7 @@ def _by_family(one: Person, ours: list[str], other: Person, theirs: list[str], f
 def _alike_places(words: list[str], family: list[str]) -> set[int]:
     """Where the words stand that are like those of a family name: "Brand" for "Brandt"."""
     alike = (
-        next((n for n, word in enumerate(words) if alike_names(min(forms(word)), min(forms(name)))), None)
+        next((n for n, word in enumerate(words) if alike_names(min(spellings(word)), min(spellings(name)))), None)
         for name in family
     )
     return {n for n in alike if n is not None}

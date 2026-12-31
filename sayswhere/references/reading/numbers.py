@@ -8,6 +8,8 @@ import html
 import re
 from urllib.parse import quote, unquote
 
+from ...text import trimmed
+
 # the old ones of Wiley hold a "<857::AID-SIM777>", others "129<0569:CAALSH>"
 DOI = re.compile(
     r"\b(10\.\d{4,9}/(?:\(SICI\)\S+?;2-[\w#@+]"
@@ -78,20 +80,16 @@ def _arxiv_in(text: str) -> str:
 
 def _doi_in(text: str) -> str:
     found = DOI.search(re.sub(r"(\b10\.\d{4,9})%2F", r"\1/", html.unescape(text).translate(ANGLES), flags=re.I))
-    doi = _trimmed(UNSEEN.sub("", unquote(found[1])).translate(DASHES)).lower() if found else ""
+    doi = _alone(UNSEEN.sub("", unquote(found[1])).translate(DASHES)).lower() if found else ""
     return "" if doi.startswith(OF_ARXIV) else doi
 
 
-def _trimmed(doi: str) -> str:
+def _alone(doi: str) -> str:
     """A DOI without what stands behind it in a sentence or an address: stops, brackets, "/abstract"."""
     before = ""
     while doi != before:
-        before = doi
-        doi = doi.rstrip(".,;:!?'\"*")
+        before, doi = doi, trimmed(doi)
         doi = shorter if "/" in (shorter := BEHIND_DOI.sub("", doi)) else doi  # "10.1000/pdf" is one
-        for opening, closing in ("()", "[]"):
-            if doi.endswith(closing) and doi.count(closing) > doi.count(opening):
-                doi = doi[:-1]
     return doi
 
 

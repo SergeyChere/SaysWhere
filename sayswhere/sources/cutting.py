@@ -5,13 +5,12 @@
 from __future__ import annotations
 
 import contextlib
-import hashlib
 import re
 
 from .. import files, manuscript
 from ..catalogues import words
 from ..files import decoded, is_html, parse_html
-from ..text import GAP, QUOTED, REF, in_parts, marks, relays, sentence_spans
+from ..text import GAP, QUOTED, REF, digest, in_parts, marks, relays, sentence_spans
 
 # the way a source is looked for and cut into sentences: what an older SaysWhere has kept of it, a text or none, is
 # asked for anew
@@ -71,7 +70,7 @@ def from_file(name: str, data: bytes) -> dict:
         "kind": "pdf" if reading.pages else "docx" if data[:4] == b"PK\x03\x04" else "text",
         "numbers": reading.numbers,
         "sentences": cut(text, pages, entries(reading)),
-        "sha256": _fingerprint(reading.text),
+        "sha256": digest(reading.text),
     }
 
 
@@ -134,9 +133,5 @@ def as_text(page: dict, part: str) -> dict:
         "part": part,
         "url": page["url"],
         "sentences": cut(text, skip=entries(files.Reading(text, end=len(text))), marked=marked),
-        "sha256": page.get("sha256") or _fingerprint(text),
+        "sha256": page.get("sha256") or digest(text),
     }
-
-
-def _fingerprint(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from .addresses import Addresses, Manners
 from .arxiv import Arxiv, DataCite
-from .catalogue import Catalogue, Record
+from .catalogue import IDENTITY, Catalogue, Record, first_authors
 from .crossref import Crossref, telling_words
 from .europepmc import EuropePmc, numbers_of
 from .handles import Handles
@@ -52,10 +52,12 @@ class Services:
 __all__ = [
     "Addresses",
     "Copies",
+    "IDENTITY",
     "Manners",
     "PART",
     "Record",
     "Services",
+    "first_authors",
     "numbers_of",
     "telling_words",
     "without_tags",

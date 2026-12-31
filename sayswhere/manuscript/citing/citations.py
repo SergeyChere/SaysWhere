@@ -7,7 +7,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
-from ...text import plainly
+from ...text import STOPS, plainly, trimmed
 from ..describing import describes
 from ..links import Links
 from ..names import names_before
@@ -28,7 +28,7 @@ from ..patterns import (
 )
 from ..sources import Sources
 from ..text import Manuscript
-from .addresses import is_no_source, trimmed
+from .addresses import is_no_source
 from .authors import Authors
 from .brackets import Brackets
 from .marks import Item, Mark, mark
@@ -196,7 +196,7 @@ class _Search:
     def _addresses(self) -> Iterator[Mark]:
         found = (m for pattern in (URL, NUMBERED) for m in pattern.finditer(self.text, self.start, self.end))
         for m in sorted(found, key=lambda m: m.start()):
-            address = trimmed(m.group())
+            address = trimmed(m.group(), STOPS + "_\\")
             span = m.start(), m.start() + len(address)
             if self._is_free(*span) and not is_no_source(self.reading, address, m.start()):
                 yield Mark(span, "address", [{"found": [self.sources.at_address(address)]}])

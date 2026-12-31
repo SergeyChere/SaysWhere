@@ -6,21 +6,12 @@ from __future__ import annotations
 
 import re
 
-from ..text import plainly
-from .patterns import AND, BESIDE, ET_AL, NOT_NAMES, PARTICLES, SHORT, SMALL, UMLAUTS, UP
-
-
-def forms(word: str) -> set[str]:
-    """A name as it may be written elsewhere: Muller and Mueller, for the letter with two dots."""
-    word = word.lower().strip(".'\u2019,")
-    return {
-        plainly(word).replace("ß", "ss").replace("ø", "o").replace("\u2019", "'"),
-        plainly(word.translate(UMLAUTS)).replace("\u2019", "'"),
-    }
+from ..text import plainly, spellings
+from .patterns import AND, BESIDE, ET_AL, NOT_NAMES, PARTICLES, SHORT, SMALL, UP
 
 
 def same_name(cited: str, listed: str) -> bool:
-    if forms(cited) & forms(listed):
+    if spellings(cited) & spellings(listed):
         return True
     a, b = cited.lower().strip(".,"), listed.lower().strip(".,")
     if not ("Ѐ" <= a[:1] <= "ԯ" and "Ѐ" <= b[:1] <= "ԯ") or min(len(a), len(b)) < 3:

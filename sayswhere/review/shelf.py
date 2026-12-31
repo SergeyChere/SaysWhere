@@ -8,7 +8,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from .. import home
-from ..sources import AGAIN, CUT, TOMORROW, Reader, from_file, is_it
+from ..net import AGAIN
+from ..sources import CUT, TOMORROW, Reader, from_file, is_it
 
 if TYPE_CHECKING:
     from .home import Home

@@ -10,10 +10,9 @@ from ..references import differs, elsewhere, heavy, is_misspelt, same_hands
 from ..text import plainly
 from .judging import is_it, is_its_title, nearness, on_that_page
 from .questions import WORD, Question
-from .services import Record
+from .services import Record, first_authors
 
 MOST = 3  # near ones that are told
-FIRST_AUTHORS = 3
 
 
 class Near(NamedTuple):
@@ -106,8 +105,7 @@ class Weighing:
             **{key: record[key] for key in ("at", "title", "year", "differs")},
             "kind": record.get("kind", ""),
             "take": _number_of(record["ids"]),
-            "people": record["people"][:FIRST_AUTHORS],
-            "more": max(0, len(record["people"]) - FIRST_AUTHORS),
+            **first_authors(record),
         }
         if record.get("signed"):
             told["signed"] = record["signed"]

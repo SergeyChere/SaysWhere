@@ -11,11 +11,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from ..catalogues import Works
-from ..net import RANK, Web
+from ..net import AGAIN, RANK, Web
 from .finder import Finder
 
 AT_ONCE = 64  # sources in work at once; most of them wait for their turn at a service or a site
-AGAIN = {"error", "site-busy"}  # what may go better at another try
 TOMORROW = "allowance"  # and what may go better on another day
 TRIES = 3  # of a source that somebody did not answer for
 # it signs the requests to the sites of papers: one may be the author's, who need not know who reads

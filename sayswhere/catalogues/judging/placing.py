@@ -28,11 +28,10 @@ from ...references import (
     years_in,
 )
 from ...text import whole
-from ..services import Record
+from ..services import Record, first_authors
 from .agreement import has_number, names_journal, same_people, same_place
 from .matching import is_other
 
-FIRST_AUTHORS = 3  # so many are told of another work
 YEARS = 3  # a place may be given with a year that is so many off, less one
 FEW_VOLUMES = 4  # a journal with so many in a year numbers its papers in some other way
 
@@ -59,12 +58,7 @@ def _holds_page(work: Record, page: int) -> bool:
 
 
 def _named(work: Record) -> dict:
-    people = work["people"]
-    return {
-        "title": work["title"].rstrip("."),
-        "people": people[:FIRST_AUTHORS],
-        "more": max(0, len(people) - FIRST_AUTHORS),
-    }
+    return {"title": work["title"].rstrip("."), **first_authors(work)}
 
 
 def stands_there(work: Record, entry: str) -> bool:

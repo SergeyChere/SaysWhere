@@ -10,13 +10,12 @@ from urllib.parse import urlsplit
 
 from .. import manuscript
 from ..catalogues import Works, sent
-from ..net import Web, clean
+from ..net import AGAIN, Web, clean
 from .cutting import as_text, is_it, of_pdf
 
 ARXIV = "https://arxiv.org"
 AT_ARXIV = re.compile(r"arxiv\.org/abs/([\w./-]+)")
 WHOLE = 8000  # characters: a page of a paper with less text than this is not the whole paper
-MAY_GO_BETTER = {"error", "site-busy"}  # outcomes that may be others at another try
 # told of a work
 ABOUT = (
     "ids",
@@ -209,7 +208,7 @@ class _TextSearch:
         if self.copies["access"] == "closed":
             return "closed"
         if self.copies["pdf"] or page == "pdf":
-            return tried if tried in MAY_GO_BETTER else "only-pdf"
+            return tried if tried in AGAIN else "only-pdf"
         if page not in ("", "read"):
             return page
         return "error" if self.work.get("unreached") else "no-copy"

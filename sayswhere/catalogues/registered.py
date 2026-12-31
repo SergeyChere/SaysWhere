@@ -10,11 +10,10 @@ from ..references import compare, is_misspelt, link_of, same_signers, signers, t
 from ..text import whole
 from .judging import in_latin, is_it, is_other, same_place
 from .questions import words
-from .services import Record, Services, without_tags
+from .services import IDENTITY, Record, Services, without_tags
 from .services.crossref import record_of
 
 RETRACTS = {"retraction", "withdrawal", "removal"}
-IDENTITY = ("title", "author", "people", "year")
 TRANSLATED = re.compile(r"\[[^\[\]]{15,}\]")  # a title in brackets: "[On the soils of Finland]"
 SPEAKS = 5  # words of a reference that are none of the work's own: so many are another title
 
