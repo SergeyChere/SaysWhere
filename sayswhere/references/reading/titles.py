@@ -1,0 +1,238 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 The Minga contributors
+"""The title of a reference."""
+
+from __future__ import annotations
+
+import re
+from typing import NamedTuple
+
+from ...text import MONTH
+from .beginnings import goes_on_with_names, is_names, people_end, whole_names_end
+from .patterns import STOP, WORD, YEAR
+from .people import UNDATED
+from .publishers import ABBREVIATED, HOUSE, PRESS
+from .venues import NO_TITLE, PLACE, is_journal, is_place
+
+QUOTED = re.compile(
+    r"(?:[\u201c\u00ab\u201e]|\"(?=\S))([^\u201c\u201d\"\u00ab\u00bb]{8,400})[\u201d\"\u00bb\u201c]"
+    r"|(?<!\w)[\u2018']([^\u2018\u2019']{20,300})[,.?!]?[\u2019'](?!\w)"
+)
+QUOTE = re.compile('[\u201c\u201d"\u00ab\u00bb]')
+_WORD = r"\W?[^\W\d_][\w'\u2019-]*"
+_LINK = r"(?!(?:and|et|und|y|e|i|de|den|der|van|von|del|della|da|di|dos|la|le|ter|zu)\b|d['\u2019])"
+INITIAL = re.compile(
+    r"(?<=\b[^\W\d_])\.\s+(?="
+    + _LINK
+    + r"[a-z]|"
+    + _WORD
+    + r"(?:\s*:\s|\s+and\s+(?:[a-z]|"
+    + _WORD
+    + r"\s+"
+    + _WORD
+    + r"\s+"
+    + _WORD
+    + r"[\s:])|\s+"
+    + _LINK
+    # "Lee K. Videos and their", "Lee K. Deep Learning For Cats"; not "K. Lee, A. Roe"
+    + r"(?:[a-z\d(]|"
+    + _WORD
+    + r"(?:[:?!]|\s+"
+    + _LINK
+    + r"\w[\w'\u2019-]*(?!\.?,)))))"
+)
+COLON = re.compile(r"[^:]{3,}?(?:\b[^\W\d_]\.|\bal\.?|\(\s*" + YEAR + r"\s*\))\s*:\s+")  # "Smith, J., Roe, B.: A title"
+# "Jane Smith. 2020. ", "Smith, J. (2020). "
+DATED = re.compile(
+    r"([^():\d]{3,}?)[.,;]\s*" + YEAR + r"[.:]\s+|([^():]{3,}?)\(\s*" + YEAR + r"[^()]{0,20}\)\s*[.,:]?\s*"
+)
+# what stands between the people and the title: a stop, a year
+BEHIND = re.compile(
+    rf"(?:\s*,?\s*\(?\b(?:eds?|editors?|hrsg|dir|red|ред)\b\.?\)?)?(?:\s*[,.]?\s*\(?\s*\b{YEAR}(?:,?\s*{MONTH}\b\.?(?:\s*\d{{1,2}})?)?\s*\)?\s*[.,:;]?\s*|\s*[,.]?\s*\((?:{UNDATED})\)\s*[.,:;]?\s*|\s*[.,:;]\s*|\s+)",
+    re.I,
+)
+# what is no part of a title
+BESIDE = re.compile(
+    r",\s+(?=[Ii]n:?\s+(?:Proc|[A-Z0-9])|[Vv]ol(?:ume|\.)?\s*\d+\s+of\s+[A-Z]|(?:Proceedings|Proc\."
+    r"|Transactions)\s|(?:doi|DOI)\b|(?:\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth"
+    r"|ninth|tenth|rev(?:ised)?\.?)\s+[Ee]d)|\s+(?=https?://|arXiv)|\u201d(?=\s)"
+)
+# the words are parted for sure, or capitals in a row could be cut in a million ways
+LAST = re.compile(r"[,;]\s+((?:(?:[A-Z][\w.&'\u2019-]*|of|and|the|for)(?:\s+|$))+)$")
+IN_BRACKETS = re.compile(r"\s+\(([^()]{3,90})\)?$")
+TAIL = re.compile(
+    r"(?:[,.;]?\s*(?:\(?\b"
+    + YEAR
+    + r"\b\)?|\b(?:vol(?:ume|\.)?|no\.|pp?\.)\s*\d+\S*|\[[^\]]*\]|\((?:\d+(?:st|nd|rd|th)|rev(?:ised)?|first|second"
+    r"|third)\s+ed[^)]*\)|\b" + MONTH + r"\b\.?(?:\s+\d{1,2})?))+\s*[.,]*$",
+    re.I,
+)
+LATEX = re.compile(r"\\[\"'`^~=.uvHcdbkr](?:\s*\{(\w)\}|(?<=[\"'`^~=.])(\w))")  # "Sch\\"olkopf", as BibTeX has it
+# in a title in small letters only names have a capital: it has ended, or a journal, a series or a publisher follows
+NEW_PIECE = re.compile(
+    r",\s+(?=[A-Z](?![IVX]*\b)|(?:to appear|in press|preprint|submitted|accepted|unpublished|forthcoming)\b)"
+)
+LEAD = re.compile(r"\s*(?:\[[^\]]{1,20}\]|\(?\d{1,3}[.)])\s+")  # the number of a reference in its list
+# a sentence of small words stands before the year: "Smith, J. Boats of paper and ponds. 2020."
+SENTENCE = re.compile(r"\.\s+[^.]*\b(?!" + _LINK[3:-1] + r")[a-z]{3,}[^.]*$")
+WITHOUT_STOP = re.compile(rf",\s+|(?<=[a-z])\s+(?=(?:{ABBREVIATED})\.)")  # "flows J. Stat. Phys. 133 435-47"
+QUESTIONS = ("A", "An", "On", "How", "What", "Why", "Towards", "Toward")
+LONGEST = 30  # words of a title that are searched for
+
+
+def title_at(entry: str) -> tuple[int, int] | None:
+    """Where the title of a reference stands, as far as its form tells: in quotation marks; or behind the authors, or
+    the year behind them, up to the next stop, or the journal. None where there is none, as in "O. Virtanen, Agron. 3,
+    44-50 (1999)"."""
+    return _in_quotes(entry) or _Unquoted(entry).title()
+
+
+def title_in(entry: str) -> str:
+    """The words of the title that a reference gives; "" where there is none."""
+    entry = LATEX.sub(r"\1\2", entry)
+    at = title_at(entry)
+    return " ".join(WORD.findall(entry[slice(*at)])[:LONGEST]) if at else ""
+
+
+def _in_quotes(entry: str) -> tuple[int, int] | None:
+    quoted = QUOTED.search(entry)
+    if not quoted or len(WORD.findall(quoted[1] or quoted[2])) < 2:
+        return None
+    n = 1 if quoted[1] else 2
+    start, end = quoted.start(n), quotes_end(entry, quoted.start(n)) if n == 1 else quoted.end(n)
+    return start, start + len(entry[start:end].rstrip(" ,."))
+
+
+def quotes_end(entry: str, begin: int) -> int:
+    """Where the quotation marks close that have opened before `begin`, those of a word inside left out: "The meaning of
+    "likely" in talk"."""
+    marks = [m.start() for m in QUOTE.finditer(entry[begin : begin + 400])]
+    inside = 0
+    for at in marks:
+        if at and _opens(entry, begin + at):
+            inside += 1
+        elif not inside:
+            return begin + at
+        else:
+            inside -= 1
+    return begin + next((at for at in marks if at > 7), 0)
+
+
+def _opens(entry: str, at: int) -> bool:
+    return entry[at - 1].isspace() and at + 1 < len(entry) and not entry[at + 1].isspace()
+
+
+class _Stop(NamedTuple):
+    """A place where a title may end: where it does, where the next piece begins, and whether it `asks` a question."""
+
+    at: int
+    behind: int
+    asks: bool
+
+
+class _Unquoted:
+    """A reference without quotation marks: first its people, then its title, up to a stop."""
+
+    def __init__(self, entry: str):
+        self.entry = entry
+        lead = LEAD.match(entry)
+        self.begin = lead.end() if lead else 0
+
+    def title(self) -> tuple[int, int] | None:
+        start, by_commas = self._start()
+        end = self._end(start)
+        # behind people with whole names nothing but commas may stand, and one may end the title as well
+        if by_commas and (piece := NEW_PIECE.search(self.entry, start, end)):
+            end = piece.start()
+        said = _without_publisher(self._up_to_journal(start, end))
+        return None if self._is_none(said, start) else (start, start + len(said))
+
+    def _start(self) -> tuple[int, bool]:
+        """Where the title begins, and whether nothing but a comma parts it from the people."""
+        for way in (self._behind_initials, self._behind_colon, self._behind_year, self._behind_pieces):
+            if found := way():
+                return found
+        after = whole_names_end(self.entry, self.begin)
+        return after, after > self.begin
+
+    def _behind_initials(self) -> tuple[int, bool] | None:
+        """ "Roe, J., Lee, B. The title", where each of the people has his initials."""
+        people = people_end(self.entry, self.begin)
+        behind = BEHIND.match(self.entry, people) if people else None
+        if not behind:
+            return None
+        mark = behind.group().strip()
+        if self.entry[people - 1] != "." and not mark and not self.entry[:people].endswith("others"):
+            return None
+        if mark in ("", ",") and goes_on_with_names(self.entry, behind.end()):
+            return None
+        after = whole_names_end(self.entry, behind.end()) if mark == "," else 0  # "J. Roe, Bo Lee, A title"
+        return max(after, behind.end()), after > behind.end()
+
+    def _behind_colon(self) -> tuple[int, bool] | None:
+        colon = COLON.match(self.entry, self.begin)
+        return (colon.end(), False) if colon and is_names(colon[0].rstrip(": ")) else None
+
+    def _behind_year(self) -> tuple[int, bool] | None:
+        dated = DATED.match(self.entry, self.begin)
+        if not dated or not is_names(named := dated[1] or dated[2]) or SENTENCE.search(named):
+            return None
+        return dated.end(), False
+
+    def _behind_pieces(self) -> tuple[int, bool] | None:
+        """Behind the last of the pieces between stops that hold nothing but names."""
+        stops = {
+            (m.end(), m.start(), way is STOP) for way in (STOP, INITIAL) for m in way.finditer(self.entry, self.begin)
+        }
+        start = self.begin
+        for after, before, stopped in sorted(stops):
+            if not is_names(self.entry[start : before + 1], start == self.begin):
+                break
+            if stopped or not goes_on_with_names(self.entry, after):  # "Ann F. Lee Roe and Bo Fox. A title"
+                start = after
+        return (start, False) if start > self.begin else None
+
+    def _end(self, start: int) -> int:
+        """The next stop, unless a question goes on behind it; or what is no part of a title before that."""
+        found = [m for way in (STOP, INITIAL) for m in way.finditer(self.entry, start + 3)]
+        stops = sorted(
+            _Stop(m.start() + (m[0][0] in "?!"), m.end(), m[0][0] in "?!" and "." not in m[0]) for m in found
+        )
+        end = len(self.entry)
+        for stop, following in zip(stops, [*stops[1:], _Stop(end, end, False)]):
+            if not (stop.asks and goes_on(self.entry[stop.behind : following.at])):
+                end = stop.at
+                break
+        beside = BESIDE.search(self.entry, start, end)
+        return beside.start() if beside else end
+
+    def _up_to_journal(self, start: int, end: int) -> str:
+        marks = WITHOUT_STOP.finditer(self.entry[start : end + 1])
+        place = next((m.start() for m in marks if is_journal(self.entry, start + m.end())), None)
+        return TAIL.sub("", self.entry[start : start + place if place else end]).rstrip(" .,;:")
+
+    def _is_none(self, said: str, start: int) -> bool:
+        """Whether what was found is no title: too little, a journal, or the rest of the names."""
+        if sum(len(word) > 1 for word in WORD.findall(said)) < 2 and not (len(said) > 6 and said[:1].isupper()):
+            return True
+        if NO_TITLE.match(said) or is_journal(self.entry, start) or is_place(said):
+            return True
+        return len(said) < 30 and bool(re.search(r"\bet\.? al$", said))
+
+
+def _without_publisher(said: str) -> str:
+    """A title without "Oslo University Press" behind it, or "(Oslo University Press, 2001)"."""
+    while last := LAST.search(said) or IN_BRACKETS.search(said):
+        if not PRESS.search(last[1]) and not HOUSE.search(last[1]):
+            break
+        said = said[: last.start()]
+    return said
+
+
+def goes_on(piece: str) -> bool:
+    """Whether what stands behind a question mark is still the title: "Forgery? Investigating Replication in Models"."""
+    said = WORD.findall(piece)
+    if len(said) < 3 or PLACE.match(piece) or re.search(r"\d", piece):
+        return False
+    telling = any(word.islower() and word not in ("of", "and", "the", "for", "in") for word in said)
+    return telling or len(said) > 4 or said[0] in QUESTIONS

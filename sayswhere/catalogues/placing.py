@@ -7,9 +7,9 @@ from __future__ import annotations
 import re
 
 from ..references import (
-    HOW,
-    NEAR,
+    KNOWN,
     NUMBERED,
+    Title,
     closest,
     compare,
     fits,
@@ -23,9 +23,9 @@ from ..references import (
     place_in,
     signers,
     title_in,
-    whole,
     years_in,
 )
+from ..text import whole
 from .agreement import has_number, names_journal, same_people, same_place
 from .matching import is_other
 
@@ -137,7 +137,7 @@ def is_unlike(work: dict, entry: str) -> bool:
         is_other(work, entry)
         or same_people(work, entry) is False
         and not whole(work["title"], entry)
-        and closest(work["title"], entry)[0] < NEAR
+        and closest(work["title"], entry)[0] < Title.NEAR
     )
 
 
@@ -154,7 +154,7 @@ def is_meant(work: dict, entry: str) -> bool:
     named, people = people_in(entry[: people_end(entry, 0)])[0], people_of(work)
     return (
         len(named) > 1
-        and all(any(fits(one, other) in HOW[2:] for other in people) for one in named)
+        and all(any(fits(one, other) in KNOWN for other in people) for one in named)
         and bool(same_people(work, entry))
         and has_number(entry, work["volume"])
         and names_journal(entry, work["journal"])

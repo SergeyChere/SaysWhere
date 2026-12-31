@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import re
 
-from ..references import SAME, closest, is_misspelt, same_hands, same_signers, title_at, title_in, whole, year_in
-from ..text import plainly
+from ..references import Title, closest, is_misspelt, same_hands, same_signers, title_at, title_in, year_in
+from ..text import plainly, whole
 from .agreement import of_that_year, same_people, same_place
 from .questions import WORD, words
 from .records import PART
@@ -48,7 +48,7 @@ def nearness(work: dict, entry: str) -> float:
         2
         if known
         and (
-            share >= SAME
+            share >= Title.SAME
             and (told["met"] > 1 or misspelt and told["met"] == len(work["people"]))
             or told["met"] == told["of"] > 2
         )
@@ -141,7 +141,7 @@ def is_it(work: dict, entry: str, titled: bool) -> bool:
     if (
         (len(want & have) < 0.85 * len(want) or signed is None and not titled)
         and not whole(work["title"], entry)
-        and closest(work["title"], entry)[0] < SAME
+        and closest(work["title"], entry)[0] < Title.SAME
     ):
         # a word may be torn in two there, or two be one; and where no author is known, the words have to stand in their
         # order

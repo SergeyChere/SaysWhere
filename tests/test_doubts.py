@@ -5,8 +5,10 @@ hand; each reference in one of these at most, and in words that say who was aske
 
 import unittest
 
-from sayswhere.references.comparison import compare
-from sayswhere.references.doubts import mixed_up, near, offered, signed, slips, unfound, wrong_with
+from sayswhere.references.comparing.comparison import compare
+from sayswhere.references.telling.doubts import slips, unfound, wrong_with
+from sayswhere.references.telling.mixing import mixed_up
+from sayswhere.references.telling.wording import near, offered, signed
 
 BOATS = {
     "title": "Paper boats that cross a lake by themselves",

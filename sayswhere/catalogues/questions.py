@@ -6,7 +6,8 @@ from __future__ import annotations
 
 import re
 
-from ..references import in_full, spelt_out, title_in, whole
+from ..references import in_full, title_in
+from ..text import spelt_out, whole
 
 WORD = re.compile(r"\w+")
 # papers of a journal and a year: so many at least say that a service has all of them, and so many at most come in one

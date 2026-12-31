@@ -13,11 +13,11 @@ component "**review**\na manuscript, its checks and answers\n----\nhome, documen
 component "**sources**\nthe cited papers, and places in them\n----\nreader, cutting, places" as sources $own
 component "**catalogues**\nthe services that know papers\n----\nworks, service, questions, records,\nmatching, placing, agreement" as catalogues $own
 component "**manuscript**\nwhat is cited, and where\n----\nparser, source, names, patterns" as manuscript $own
-component "**references**\nwhat a reference says, and what is wrong with it\n----\nnumbers, people, beginnings, titles, authors,\nplaces, kinds, publishers, letters,\ncomparison, spelling, names, journals, doubts" as references $own
+component "**references**\nwhat a reference says, and what is wrong with it\n----\nreading, comparing, telling" as references $own
 component "**net**\npages, asked for politely\n----\nfetch, gate, policy" as net $own
 component "**files**\nPDF, Word, web and XML as text\n----\nopening, formats, reading,\npdf, word, web, xml, plain,\npowers, listing" as files $own
 package "Used by nearly all of them: no arrows" {
-  component "**text**\nwords and sentences\n----\nwords, forms, sentences, citing,\nlanguages, ranking, marks" as text $own
+  component "**text**\nwords and sentences\n----\nwords, forms, sentences, citing, letters,\ndistance, languages, ranking, marks" as text $own
   component "**home**\nthe folder <U+007E>/.sayswhere" as home $own
 }
 

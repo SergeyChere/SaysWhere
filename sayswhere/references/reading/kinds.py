@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import re
 
-from ..text import LITTLE
-from .beginnings import WORD, YEAR
+from ...text import LITTLE
+from .patterns import WORD, YEAR
 from .people import people_in
 from .places import journal_in, years_in
 from .publishers import ABBREVIATED, ARCHIVE, HOUSE, PRESS
@@ -104,27 +104,24 @@ UNNUMBERED = re.compile(
 )
 # papers of small journals were seldom registered before the first year, those of such conferences before the second
 OF_LATE = 2010, 2015
+SPACED = re.compile(r"\b(?:[A-Z] ){3,}[A-Z]?\b")  # "I C L R"
 
 
 def is_paper(entry: str) -> bool:
     """Whether a reference gives a title and says that the work is a paper, in a journal, at a conference or in an
     archive of preprints: these are what the services know; a book or a chapter of one, a report, a thesis or a page of
     the web may well be nowhere."""
-    # "I C L R"
-    said = re.sub(
-        r"\b(?:[A-Z] ){3,}[A-Z]?\b", lambda m: m.group().replace(" ", "") + " ", re.sub(r"https?://\S+", " ", entry)
-    )
+    said = SPACED.sub(lambda m: m.group().replace(" ", "") + " ", re.sub(r"https?://\S+", " ", entry))
     at = title_at(said)
-    behind = said[at[1] :] if at else ""
-    if len(WORD.findall(said[slice(*at)] if at else "")) < 2 or EDITED.search(behind) and not PRINTED.search(behind):
+    if not at or len(WORD.findall(said[slice(*at)])) < 2:
         return False
-    if (
-        NUMBERS.search(behind)
-        and not PRESS.search(behind)
-        and (PRINTED.search(behind) or not HOUSE.search(behind))
-        and not BLOG.search(behind)
-    ):
-        return True
+    behind = said[at[1] :]
+    printed = PRINTED.search(behind)
+    if EDITED.search(behind) and not printed:
+        return False
+    if NUMBERS.search(behind) and not PRESS.search(behind) and not BLOG.search(behind):
+        if printed or not HOUSE.search(behind):
+            return True
     return bool(PAPER.search(behind) or SHORT.search(behind)) and not OTHER.search(behind)
 
 
@@ -133,16 +130,22 @@ def is_preprint(entry: str) -> bool:
     return bool(re.search(ARCHIVE, entry, re.I))
 
 
+def is_printed(entry: str) -> bool:
+    """Whether a reference names a journal or a conference, or gives a volume and pages."""
+    return any(one.search(entry) for one in (PRINTED, SHORT, NUMBERS))
+
+
 def is_bare(entry: str) -> bool:
     """Whether a reference is people, a title and a year, and nothing that says where the work is: no book, no report,
     no page of the web, of which one would say who gives it out, looks like that, but many a paper that a language model
     has made up does."""
     at = title_at(entry)
     named, more = people_in(entry[: at[0]]) if at else ([], False)
-    return (
-        len(named) + more > 1
-        and not re.search(r"[^\W_]", re.sub(rf"\b{YEAR}\b", " ", entry[at[1] :]))
-        and not any(one.search(entry[slice(*at)]) for one in (NUMBERS, PRESS, HOUSE, OTHER, LAST))
+    if not at or len(named) + more < 2:
+        return False
+    title, behind = entry[slice(*at)], re.sub(rf"\b{YEAR}\b", " ", entry[at[1] :])
+    return not re.search(r"[^\W_]", behind) and not any(
+        one.search(title) for one in (NUMBERS, PRESS, HOUSE, OTHER, LAST)
     )
 
 
@@ -150,29 +153,27 @@ def abroad(entry: str) -> bool:
     """Whether a work is in another language than English, as its title shows, or that of the book around it, or as the
     reference says: the services have few of them."""
     title, behind = (entry[slice(*at)], entry[at[1] :]) if (at := title_at(entry)) else (entry, "")
-    letters, (ours, theirs) = [c for c in title if c.isalpha()], little_words(title)
-    marked = any("À" <= c < "\u0250" for c in letters)  # a letter with an accent
-    english, others = little_words(behind.replace(journal_in(entry)[0] or "\0", " "))
     # "Travaux de Roe sur la glace et les lacs"; the name of a journal says nothing of the paper
-    return (
-        bool(ABROAD.search(entry))
-        or 2 * sum(c > "Ͽ" for c in letters) > len(letters)
-        or len(theirs) > ours
-        and sum(len(word) > 1 for word in theirs) > 1
-        or marked
-        and len(theirs) >= max(1, ours)
-        or len(others) > max(2, english)
-    )
+    english, others = little_words(behind.replace(journal_in(entry)[0] or "\0", " "))
+    return bool(ABROAD.search(entry)) or _is_foreign(title) or len(others) > max(2, english)
+
+
+def _is_foreign(title: str) -> bool:
+    letters, (ours, theirs) = [c for c in title if c.isalpha()], little_words(title)
+    if 2 * sum(c > "Ͽ" for c in letters) > len(letters):  # neither Latin nor Greek
+        return True
+    if len(theirs) > ours and sum(len(word) > 1 for word in theirs) > 1:
+        return True
+    accented = any("À" <= c < "\u0250" for c in letters)
+    return accented and len(theirs) >= max(1, ours)
 
 
 def little_words(text: str) -> tuple[int, list[str]]:
     """How many of the little words that join the others are English, and those of the other language that has the most
     of them."""
     said = [word.lower() for word in re.findall(r"[^\W\d_]+", text)]
-    return sum(word in ENGLISH for word in said), max(
-        ([word for word in said if word in little - ENGLISH] for name, little in LITTLE.items() if name != "en"),
-        key=len,
-    )
+    foreign = [[word for word in said if word in little - ENGLISH] for name, little in LITTLE.items() if name != "en"]
+    return sum(word in ENGLISH for word in said), max(foreign, key=len)
 
 
 def never_listed(entry: str) -> bool:
@@ -186,14 +187,14 @@ def never_listed(entry: str) -> bool:
 def seldom_listed(entry: str) -> bool:
     """Whether a paper is of a time, or of a place and a time, whose papers Crossref and arXiv often do not have;
     OpenAlex has them."""
-    years = years_in(entry)
+    if UNNUMBERED.search(entry):
+        return True
+    last = max(years_in(entry), default=0)
+    if not last or last >= OF_LATE[bool(NO_DOI.search(entry))]:
+        return False
     # whose papers are there from the first; of the other books of Springer the later ones
-    return (
-        bool(UNNUMBERED.search(entry))
-        or bool(years)
-        and max(years) < OF_LATE[bool(NO_DOI.search(entry))]
-        and not re.search(r"\bIEEE\b|\bACM\b|\bLecture Notes\b" + r"|\bSpringer\b" * (max(years) >= 2000), entry)
-    )
+    registered = r"\bIEEE\b|\bACM\b|\bLecture Notes\b" + (r"|\bSpringer\b" if last >= 2000 else "")
+    return not re.search(registered, entry)
 
 
 def unfinished(entry: str) -> str:

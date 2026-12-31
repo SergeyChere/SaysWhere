@@ -29,6 +29,7 @@ BEHIND_DOI = re.compile(
     r"|[.,;:\[(]*pmc?id(?:\W.*)?$|(?<=\d)v\d+(?:\.(?:full|abstract|article-info))?(?:\.pdf|\.full-text)?$",
     re.I,
 )
+UNSEEN = re.compile(r"[\u00ad\u200b-\u200f\u2060\ufeff]")  # letters that take no room
 PMID = re.compile(r"(?:\bPMID:?\s*|pubmed\.ncbi\.nlm\.nih\.gov/|ncbi\.nlm\.nih\.gov/pubmed/)(\d{4,9})\b", re.I)
 PMCID = re.compile(r"\bPMC\s?(\d{4,9})\b", re.I)
 # a line's end may leave a space inside a number
@@ -44,6 +45,7 @@ BARE_ARXIV = re.compile(
     r"|(?<=,\s)(\d{2}(?:0[1-9]|1[0-2])\.\d{4,5})(?:v\d+)?\.?\s*$|(?<=[\s,])(?<!:\s)(\d{2}(?:0[1-9]"
     r"|1[0-2])\.\d{4,5})(?:v\d+)?\s*\[[a-z.-]+(?:[A-Z]{2})?\]"
 )
+OF_ARXIV = "10.48550/arxiv"  # so begin the DOIs of arXiv itself
 PHYSICAL = re.compile(
     r"\b(?:(?:Phys(?:\.|ical\b)?\s*Rev(?:\.|iew\b)?,?\s*(?P<letter>Lett|[A-EX](?![a-z])|Res|Appl|Mater"
     r"|Fluids)?[a-z]*|PR(?P<short>[A-EXL]))|(?P<modern>Rev(?:\.|iews\b)\s*(?:of\s*)?Mod(?:\."
@@ -52,37 +54,45 @@ PHYSICAL = re.compile(
     r"|\.)?\s*)?(?P<volume>\d{1,3})(?!\d)\s*(?:\([^()]{1,8}\)\s*){0,2}[,:]?\s*(?:no\.\s*\d{1,2}\s*[,:]?\s*)?(?:pp"
     r"?\.\s*)?(?P<page>[ABLR]?\d{1,6})\b(?!\s*\))"
 )
+PHYSICAL_REVIEWS = ("Lett", "Research", "Applied", "Materials", "Fluids")
 
 
 def identifiers(text: str) -> dict:
     """The identifiers in a reference or an address: doi, pmid, pmcid, arxiv."""
-    ids: dict[str, str] = {}
-    found = ARXIV.search(text)
-    if found:
-        ids["arxiv"] = re.sub(r"\s", "", found[1])
-    elif not DOI.search(text) and (found := BARE_ARXIV.search(text)):
-        ids["arxiv"] = next(filter(None, found.groups()))
+    pmcid, pmid = PMCID.search(text), PMID.search(text)
+    found = {
+        "arxiv": _arxiv_in(text),
+        "doi": _doi_in(text),
+        "pmcid": f"PMC{pmcid[1]}" if pmcid else "",
+        "pmid": pmid[1] if pmid else "",
+    }
+    return {kind: number for kind, number in found.items() if number}
+
+
+def _arxiv_in(text: str) -> str:
+    if found := ARXIV.search(text):
+        return re.sub(r"\s", "", found[1])
+    bare = None if DOI.search(text) else BARE_ARXIV.search(text)
+    return next(filter(None, bare.groups())) if bare else ""
+
+
+def _doi_in(text: str) -> str:
     found = DOI.search(re.sub(r"(\b10\.\d{4,9})%2F", r"\1/", html.unescape(text).translate(ANGLES), flags=re.I))
-    if found:
-        doi = re.sub(r"[\u00ad\u200b-\u200f\u2060\ufeff]", "", unquote(found[1])).translate(DASHES)
-        while True:
-            before = doi
-            doi = doi.rstrip(".,;:!?'\"*")
-            doi = shorter if "/" in (shorter := BEHIND_DOI.sub("", doi)) else doi  # "10.1000/pdf" is one
-            for opening, closing in ("()", "[]"):
-                if doi.endswith(closing) and doi.count(closing) > doi.count(opening):
-                    doi = doi[:-1]
-            if doi == before:
-                break
-        if not doi.lower().startswith("10.48550/arxiv"):
-            ids["doi"] = doi.lower()
-    found = PMCID.search(text)
-    if found:
-        ids["pmcid"] = "PMC" + found[1]
-    found = PMID.search(text)
-    if found:
-        ids["pmid"] = found[1]
-    return ids
+    doi = _trimmed(UNSEEN.sub("", unquote(found[1])).translate(DASHES)).lower() if found else ""
+    return "" if doi.startswith(OF_ARXIV) else doi
+
+
+def _trimmed(doi: str) -> str:
+    """A DOI without what stands behind it in a sentence or an address: stops, brackets, "/abstract"."""
+    before = ""
+    while doi != before:
+        before = doi
+        doi = doi.rstrip(".,;:!?'\"*")
+        doi = shorter if "/" in (shorter := BEHIND_DOI.sub("", doi)) else doi  # "10.1000/pdf" is one
+        for opening, closing in ("()", "[]"):
+            if doi.endswith(closing) and doi.count(closing) > doi.count(opening):
+                doi = doi[:-1]
+    return doi
 
 
 def mended(entry: str, doi: str) -> str:
@@ -103,32 +113,29 @@ def else_meant(doi: str) -> list[str]:
     and those without what an address may have behind it, the longer first: "10.1000/1.35/1397/file" is "10.1000/1.35"
     and a file."""
     parts = doi.split("/")
-    return [re.sub("--+", "-", doi)] * ("--" in doi) + ["/".join(parts[:n]) for n in range(len(parts) - 1, 1, -1)]
+    single = [re.sub("--+", "-", doi)] if "--" in doi else []
+    return single + ["/".join(parts[:n]) for n in range(len(parts) - 1, 1, -1)]
 
 
 def of_physics(entry: str) -> str:
     """The DOI of a paper of the American Physical Society by its journal, volume and page, of which it is made: "Phys.
     Rev. Mater. 6, 063403"; Crossref does not find such a paper by them. "" where a reference names none."""
-    found = next(iter([*PHYSICAL.finditer(entry)][-1:]), None)
+    found = [*PHYSICAL.finditer(entry)]
     if not found:
         return ""
+    last = found[-1]
+    return f"10.1103/{_journal_of(last)}.{last['volume']}.{last['page']}".lower()
+
+
+def _journal_of(found: re.Match) -> str:
+    """How the DOI calls the journal: "PhysRevLett", "PhysRevB"."""
+    if found["modern"]:
+        return "RevModPhys"
+    if found["quantum"]:
+        return "PRXQuantum"
     letter = found["letter"] or ("Lett" if found["short"] == "L" else found["short"] or "")
-    name = (
-        "RevModPhys"
-        if found["modern"]
-        else "PRXQuantum"
-        if found["quantum"]
-        else "PhysRev"
-        + next(
-            (
-                whole
-                for whole in ("Lett", "Research", "Applied", "Materials", "Fluids")
-                if len(letter) > 1 and whole.startswith(letter[:3])
-            ),
-            letter,
-        )
-    )
-    return f"10.1103/{name}.{found['volume']}.{found['page']}".lower()
+    longer = [name for name in PHYSICAL_REVIEWS if len(letter) > 1 and name.startswith(letter[:3])]
+    return "PhysRev" + (longer[0] if longer else letter)
 
 
 def link_of(ids: dict) -> str:

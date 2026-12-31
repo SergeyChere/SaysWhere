@@ -1,33 +1,65 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 The Minga contributors
-"""What a reference says, and how it differs from its work."""
+"""References: what one says, how it differs from the record of its work, and what the person is told of that."""
 
-from .authors import families, signer, signers
-from .beginnings import people_end
-from .comparison import compare, differs, heavy, same_hands, same_year
-from .doubts import CARE, clue, mixed_up, near, offered, slips, unanswered, unfound, wrong_with
-from .journals import NUMBERED, elsewhere, may_be_one, pages_of
-from .kinds import NO_DOI, is_bare, is_paper, never_listed
-from .letters import spelt_out, unspoilt, whole
-from .names import HOW, fits, people_of, same_signers
-from .numbers import else_meant, identifiers, link_of, mended, of_physics
-from .people import LOST, PARTICLES, people_in
-from .places import in_full, journal_in, place_alone, place_in, year_in, years_in
-from .publishers import ABBREVIATED
-from .spelling import JOINING, NEAR, SAME, closest, is_misspelt
-from .titles import title_at, title_in
+from .comparing import (
+    JOINING,
+    KNOWN,
+    NUMBERED,
+    Title,
+    closest,
+    compare,
+    differs,
+    elsewhere,
+    fits,
+    heavy,
+    is_misspelt,
+    may_be_one,
+    pages_of,
+    people_of,
+    same_hands,
+    same_signers,
+    same_year,
+)
+from .reading import (
+    ABBREVIATED,
+    LOST,
+    NO_DOI,
+    PARTICLES,
+    else_meant,
+    families,
+    identifiers,
+    in_full,
+    is_bare,
+    is_paper,
+    journal_in,
+    link_of,
+    mended,
+    never_listed,
+    of_physics,
+    people_end,
+    people_in,
+    place_alone,
+    place_in,
+    signer,
+    signers,
+    title_at,
+    title_in,
+    year_in,
+    years_in,
+)
+from .telling import CARE, clue, mixed_up, near, offered, slips, unanswered, unfound, wrong_with
 
 __all__ = [
     "ABBREVIATED",
     "CARE",
-    "HOW",
     "JOINING",
+    "KNOWN",
     "LOST",
-    "NEAR",
     "NO_DOI",
     "NUMBERED",
     "PARTICLES",
-    "SAME",
+    "Title",
     "closest",
     "clue",
     "compare",
@@ -63,13 +95,10 @@ __all__ = [
     "signer",
     "signers",
     "slips",
-    "spelt_out",
     "title_at",
     "title_in",
     "unanswered",
     "unfound",
-    "unspoilt",
-    "whole",
     "wrong_with",
     "year_in",
     "years_in",

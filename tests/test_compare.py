@@ -8,9 +8,11 @@ import random
 import time
 import unittest
 
-from sayswhere.references.comparison import compare, differs, heavy, same_hands
-from sayswhere.references.journals import elsewhere, may_be_one
-from sayswhere.references.spelling import apart, is_misspelt
+from sayswhere.references.comparing.comparison import compare
+from sayswhere.references.comparing.differences import differs, heavy, same_hands
+from sayswhere.references.comparing.journals import elsewhere, may_be_one
+from sayswhere.references.comparing.spelling import is_misspelt
+from sayswhere.text.distance import apart
 
 BOATS = {
     "title": "Paper boats that cross a lake by themselves",

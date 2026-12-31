@@ -15,7 +15,7 @@ from sayswhere.commands import services as command
 from sayswhere.files.web import parse_html
 from sayswhere.files.xml import paper_text
 from sayswhere.net.fetch import Web
-from sayswhere.references.numbers import identifiers
+from sayswhere.references.reading.numbers import identifiers
 from sayswhere.sources.cutting import as_text, cut, from_file, is_it
 from sayswhere.sources.places import find, jump, pages_named, places
 from sayswhere.sources.reader import ADDRESS, Reader

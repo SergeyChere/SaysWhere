@@ -15,9 +15,10 @@ from sayswhere.catalogues.records import in_words, without_tags
 from sayswhere.catalogues.service import Service
 from sayswhere.catalogues.works import Works
 from sayswhere.files.xml import paper_text
-from sayswhere.references.comparison import differs, heavy
-from sayswhere.references.doubts import near, slips, wrong_with
-from sayswhere.references.numbers import identifiers, link_of, mended, of_physics
+from sayswhere.references.comparing.differences import differs, heavy
+from sayswhere.references.reading.numbers import identifiers, link_of, mended, of_physics
+from sayswhere.references.telling.doubts import slips, wrong_with
+from sayswhere.references.telling.wording import near
 from sayswhere.sources.cutting import cut
 from sayswhere.text.marks import GAP, REF
 from tests.sites import CONTACT, JATS, PREPRINTS, TEI, Services, record

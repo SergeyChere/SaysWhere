@@ -21,7 +21,7 @@ from pathlib import Path
 from unittest import mock
 
 from sayswhere import files, home
-from sayswhere.references.doubts import CARE
+from sayswhere.references.telling.doubts import CARE
 from sayswhere.review.answers import CONFIRMS, DENIES, NOWHERE, Answers
 from sayswhere.review.document import MEASURED, Document
 from sayswhere.review.home import Home
