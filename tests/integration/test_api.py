@@ -102,8 +102,8 @@ class ApiTests(WorksCase):
         self.assertEqual(self.asked.find("What the ducks have never seen")["verdict"], api.NOT_FOUND)
 
     def test_a_title_and_no_more(self):
-        """The very title goes before one that is like it, whichever comes first. One with mistakes in it, or without
-        what stands behind the colon, is offered with the work that it may mean."""
+        """The very title goes before one that is like it, whichever comes first. For one with mistakes in it the work is
+        offered that it may mean; one without what stands behind the colon is enough, and the whole title is told."""
         title = "Glass boats on a cold and frozen pond in the north"
         for doi, one in (("10.1000/near", title.replace("frozen", "pre-frozen")), ("10.1000/very", f"{title}")):
             self.services.known[doi] = record(one, "Lindqvist", 1998, "Journal of Ponds")
@@ -117,9 +117,11 @@ class ApiTests(WorksCase):
         self.assertIn("pre-frozen", told["why"][0])
         lakes = "Boats of thin glass: a study of all the lakes in the cold north of Finland"
         self.services.known["10.1000/lakes"] = record(lakes, "Holm", 2001, "Journal of Ponds")
-        for said, doi in (("Aspirin and strokke: a trail", "10.1000/good"), ("Boats of thin glass", "10.1000/lakes")):
-            told = api.References("tests@example.org", works=self.services.works()).find(said)
-            self.assertEqual((told["work"], [one["take"] for one in told["meant"]]), (None, [doi]), said)
+        asked = api.References("tests@example.org", works=self.services.works())
+        told = asked.find("Aspirin and strokke: a trail")
+        self.assertEqual((told["work"], [one["take"] for one in told["meant"]]), (None, ["10.1000/good"]))
+        told = asked.find("Boats of thin glass")
+        self.assertEqual((told["verdict"], told["work"]["title"]), (api.DIFFERS, lakes))
 
     def test_a_work_by_its_number(self):
         self.assertEqual(api.numbers("https://doi.org/10.1000/good"), {"doi": "10.1000/good"})

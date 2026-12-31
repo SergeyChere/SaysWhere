@@ -37,10 +37,8 @@ def is_same_title(one: str, other: str) -> bool:
 
 
 def is_nearly_title(title: str, said: str) -> bool:
-    """Whether somebody who has written a title, and no more, may mean this one: there are mistakes of the pen in it, or
-    what stands behind the colon was left out."""
-    ours, theirs = ([plainly(word) for word in WORD.findall(one)] for one in (title, said))
-    return is_same_text(ours, theirs) or is_same_title(title.split(": ")[0], said)
+    """Whether somebody who has written a title, and no more, may mean this one, and has made mistakes of the pen."""
+    return is_same_text(*([plainly(word) for word in WORD.findall(one)] for one in (title, said)))
 
 
 def _letters(title: str) -> str:
