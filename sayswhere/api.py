@@ -13,14 +13,17 @@ give, stay as they are from version to version. Everything else may change.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+import re
+from collections.abc import Iterable, Mapping
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from typing import TypedDict
 
-from . import files, manuscript
+from . import files, home, manuscript
 from .catalogues import Works
 from .references import doubted, identifiers, offered, unanswered, unfound
-from .sources import PLACES, Reader, from_file, places
+from .sources import CUT, PLACES, Reader, from_file, is_it, places, places_of_all
+from .text import GAP, short
 
 AT_ONCE = 8  # references; each service is asked at its own pace all the same
 VERDICTS = CONFIRMED, DIFFERS, WRONG, NOT_FOUND, NOT_ANSWERED, NOT_ASKED = (
@@ -33,6 +36,8 @@ VERDICTS = CONFIRMED, DIFFERS, WRONG, NOT_FOUND, NOT_ANSWERED, NOT_ASKED = (
 )
 NO_REFERENCE = "It does not look like a reference, so nobody was asked for it"
 AN_ADDRESS = "No service has it. It gives a web address, which was not opened"
+FIRST = 40  # sentences of a file in which it says what it is
+STAMP = re.compile(r"\barXiv:\S+v\d+\s+\[[^\]]+\]\s+\d+ \w+ \d{4}")  # which arXiv puts into the margin of a paper
 
 
 class Work(TypedDict):
@@ -136,14 +141,61 @@ class Source:
 
     def __init__(self, name: str, data: bytes):
         self._read = from_file(name, data)
+        front = files.front(data)
+        self._read["ids"] = numbers(" ".join([*STAMP.findall(front), front, self._first(FIRST)]))
+
+    @classmethod
+    def kept(cls, said: dict) -> Source | None:
+        """What `to_keep` gave, so that a book is read once. None if this SaysWhere would read it otherwise: then it has
+        to be read anew."""
+        if said.get("cut") != CUT:
+            return None
+        source = cls.__new__(cls)
+        source._read = said
+        return source
+
+    def to_keep(self) -> dict:
+        """What was read, for a file of JSON."""
+        return self._read
+
+    @property
+    def numbers(self) -> dict[str, str]:
+        """The DOI and the like at its beginning. They may be those of a work that it cites: `shows` tells."""
+        return self._read["ids"]
+
+    @property
+    def begins(self) -> str:
+        """Its first words: the title, as a rule, and the authors."""
+        return short(self._first(3))
+
+    def _first(self, count: int) -> str:
+        return " ".join(one["text"].replace(GAP, "") for one in self._read["sentences"][:count])
+
+    def shows(self, title: str) -> bool:
+        """Whether its beginning has the words of a title; True where that cannot be said."""
+        return is_it(self._read, title)
 
     def places(self, phrase: str, count: int = PLACES) -> list[Place]:
         """The sentences that are closest to a phrase by their words, the closest first."""
-        numbers = self._read["numbers"]
-        return [_place(one, numbers) for one in places(phrase, self._read["sentences"], count)]
+        return [self._place(one) for one in places(phrase, self._read["sentences"], count)]
+
+    def _place(self, sentence: dict) -> Place:
+        page, printed = sentence.get("page"), self._read["numbers"]
+        number = printed[page] if page is not None and page < len(printed) else ""
+        return {"text": sentence["text"], "page": None if page is None else page + 1, "printed": number or ""}
 
 
-def _place(sentence: dict, numbers: list[str]) -> Place:
-    page = sentence.get("page")
-    printed = numbers[page] if page is not None and page < len(numbers) else ""
-    return {"text": sentence["text"], "page": None if page is None else page + 1, "printed": printed or ""}
+def settings() -> dict[str, str]:
+    """What the person has given to SaysWhere on this computer: "email" and "openalex_key", "" where there is none."""
+    return home.settings()
+
+
+def folder() -> Path:
+    """The person's own folder of SaysWhere. Another program keeps its things there under its own name."""
+    return home.folder()
+
+
+def nearest(phrase: str, sources: Mapping[str, Source], count: int = PLACES) -> list[tuple[str, Place]]:
+    """The sentences of several sources that are closest to a phrase, each with the name of its source."""
+    said = {name: one.to_keep()["sentences"] for name, one in sources.items()}
+    return [(name, sources[name]._place(one)) for name, one in places_of_all(phrase, said, count)]

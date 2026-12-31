@@ -2,7 +2,12 @@
 # Copyright (C) 2026 The Minga contributors
 """What other programs may call. Its names and what it gives are a promise: a test here is added to, and not changed."""
 
+import json
+import os
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from sayswhere import api
 from tests.support.cases import WorksCase
@@ -68,6 +73,51 @@ class ApiTests(WorksCase):
     def test_the_entries_of_a_file(self):
         text = "\n".join(["Boats sink in the first night.", "References", *BOATS, "Acknowledgements", "We thank Roe."])
         self.assertEqual(api.entries("boats.txt", text.encode()), BOATS)
+
+    def test_a_library_of_ones_own(self):
+        """Each file is read once, says which work it is, and all are searched together."""
+        said = {
+            "glass.txt": "Glass boats on a frozen pond\n\ndoi:10.1000/boats\n\nBoats of glass sink in the first night.",
+            "ducks.txt": "What the ducks have seen in winter\n\nThe ducks sleep. A boat sinks now and then.",
+        }
+        read = {name: api.Source(name, text.encode()) for name, text in said.items()}
+        self.assertEqual(read["glass.txt"].numbers, {"doi": "10.1000/boats"})
+        titles = ("Glass boats on a frozen pond", "What the ducks have seen in winter")
+        self.assertEqual(
+            [[one.shows(title) for title in titles] for one in read.values()], [[True, False], [False, True]]
+        )
+        kept = json.loads(json.dumps({name: one.to_keep() for name, one in read.items()}))
+        again = {name: api.Source.kept(one) for name, one in kept.items()}
+        for library in (read, again):
+            found = api.nearest("Glass boats sink at night", library, 2)
+            self.assertEqual(
+                [(name, place["text"][:14]) for name, place in found],
+                [("glass.txt", "Boats of glass"), ("glass.txt", "Glass boats on")],
+            )
+        self.assertIsNone(api.Source.kept({**kept["glass.txt"], "cut": 1}))
+        self.assertEqual(api.nearest("Nurses", again), [])
+
+    def test_the_number_of_a_paper_in_its_margin(self):
+        """And not that of another one, which it cites on its first page."""
+        title, stamp = "Glass boats on a frozen pond", "|arXiv:2601.01234v2 [physics.pop-ph] 5 Jan 2026"
+        page = [
+            (72, 700, 18, title),
+            (72, 670, 10, "Mira Lindqvist"),
+            (72, 640, 10, "Boats of wood sank before (arXiv:2505.04321)."),
+            (30, 200, 14, stamp),
+        ]
+        source = api.Source("boats.pdf", make_pdf([page]))
+        self.assertEqual((source.numbers, source.begins[:28]), ({"arxiv": "2601.01234"}, title))
+
+    def test_what_the_person_has_set(self):
+        nothing = {"SAYSWHERE_OPENALEX_KEY": ""}
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            mock.patch.dict(os.environ, {"SAYSWHERE_HOME": folder, **nothing}),
+        ):
+            self.assertEqual((api.folder(), api.settings()), (Path(folder), {"email": "", "openalex_key": ""}))
+            (Path(folder) / "settings.json").write_text('{"email": "roe@example.org"}', encoding="utf-8")
+            self.assertEqual(api.settings()["email"], "roe@example.org")
 
     def test_the_places_of_a_file_of_ones_own(self):
         """With the page of the file and the number that is printed on it. Nothing goes out."""

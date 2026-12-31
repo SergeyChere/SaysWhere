@@ -12,8 +12,9 @@ W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 def make_pdf(pages: list[list[tuple]], size=(612, 792), links=(), rotate=0) -> bytes:
     """A PDF of pages of lines (x, y, font size, text) in Helvetica, written by hand. In a line, "^{3,4}" is set as a
     superscript and "_{2}" as a subscript; "~{NP}" is set in a font of mathematical letters, which a PDF holds as
-    characters beyond Unicode's first plane (its P is U+1D443), and "~{2}" is the 2 of Word's formulas, U+0B36. `links`:
-    (page, (left, bottom, right, top), where), where a link leads being an address or (page, x, y)."""
+    characters beyond Unicode's first plane (its P is U+1D443), and "~{2}" is the 2 of Word's formulas, U+0B36. A line
+    that begins with "|" is set sideways, as the stamp of arXiv in the margin is. `links`: (page, (left, bottom, right,
+    top), where), where a link leads being an address or (page, x, y)."""
     objects: list[bytes] = []
 
     def add(body: bytes) -> int:
@@ -52,8 +53,9 @@ def make_pdf(pages: list[list[tuple]], size=(612, 792), links=(), rotate=0) -> b
     for n, lines in enumerate(pages):
         stream = b""
         for x, y, points, text in lines:
-            stream += b"BT 1 0 0 1 %.2f %.2f Tm /F1 %.2f Tf " % (x, y, points)
-            for piece in re.split(r"([\^_~]\{[^}]*\})", text):
+            along = b"0 1 -1 0" if text[:1] == "|" else b"1 0 0 1"
+            stream += b"BT %s %.2f %.2f Tm /F1 %.2f Tf " % (along, x, y, points)
+            for piece in re.split(r"([\^_~]\{[^}]*\})", text.removeprefix("|")):
                 if piece[:2] == "~{":
                     stream += b"/F2 %.2f Tf " % points + shown(piece[2:-1]) + b"/F1 %.2f Tf " % points
                 elif piece[:2] in ("^{", "_{"):

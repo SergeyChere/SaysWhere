@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import re
 
-from ..text import GAP, TOKEN, key_of, keys, nearness, on_the_line, plainly
+from ..text import GAP, TOKEN, earlier, key_of, keys, nearness, on_the_line, plainly, scores
 
 PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
 # of 100 phrases, so many have the right sentence among the first ten and the first twenty; and of those that have the
@@ -33,6 +33,19 @@ def places(
     if len(sentences) > 2 * count:  # of an abstract every sentence is worth a look
         order = [i for i in order if score[i] > 0]
     return [{**shown(sentences, i, want), **({"named": True} if named[i] else {})} for i in order[:count]]
+
+
+def places_of_all(phrase: str, sources: dict[str, list[dict]], count: int = PLACES) -> list[tuple[str, dict]]:
+    """The sentences of many sources that are closest to a phrase, each with the name of its source. A word that few of
+    all the sentences have counts the more, whichever source they stand in."""
+    want = keys(phrase)
+    where = [(name, i) for name, sentences in sources.items() for i in range(len(sentences))]
+    found = scores(want, [keys(sources[name][i]["text"]) for name, i in where])
+    score = {
+        at: near * earlier(at[1]) for at, near in zip(where, found) if near and not drawn(sources[at[0]][at[1]]["text"])
+    }
+    best = sorted(score, key=lambda at: -score[at])[:count]
+    return [(name, shown(sources[name], i, want)) for name, i in best]
 
 
 def drawn(text: str) -> bool:

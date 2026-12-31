@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from functools import lru_cache
 
 from .forms import FORMS, MIDDLE
 from .marks import GAP
@@ -14,6 +15,7 @@ from .marks import GAP
 TOKEN = re.compile(r"\d{1,3}(?:,\d{3})+(?!\d)|\d+(?:(?:[.,]|[" + MIDDLE + "](?!10" + GAP + r"?\^))\d+)?|\w+")
 
 
+@lru_cache(1 << 18)  # the same words come again and again
 def key_of(word: str) -> str:
     """A word as it is compared, "" for one that says nothing."""
     word = word.lower()

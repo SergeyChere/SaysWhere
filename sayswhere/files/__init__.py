@@ -4,7 +4,7 @@
 
 from .ending import End, belongs, is_its_address, is_parted
 from .listing import AUTHOR, BARE, DRAWN, ENTRY, HEADING, LABELLED, SAME, bare, has_names
-from .opening import read
+from .opening import front, read
 from .pdf import picture
 from .powers import raised
 from .reading import ABOVE, CELLS, DocumentError, Reading
@@ -30,6 +30,7 @@ __all__ = [
     "bare",
     "belongs",
     "decoded",
+    "front",
     "has_names",
     "is_html",
     "is_its_address",

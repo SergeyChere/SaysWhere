@@ -9,7 +9,7 @@ from .languages import LITTLE, language
 from .letters import digest, spelt_out, spread, unspoilt, whole
 from .marks import CITED, GAP, REF
 from .naming import AND_OTHERS, ET_AL, PARTICLES, spellings
-from .ranking import nearness, scores, shares
+from .ranking import earlier, nearness, scores, shares
 from .sentences import QUOTED, STARTERS, in_parts, sentence_spans
 from .trimming import STOPS, trimmed
 from .words import TOKEN, key_of, keys, plainly, short
@@ -29,6 +29,7 @@ __all__ = [
     "TOKEN",
     "apart",
     "digest",
+    "earlier",
     "in_parts",
     "is_turned",
     "key_of",
