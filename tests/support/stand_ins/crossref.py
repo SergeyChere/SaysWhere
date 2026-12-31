@@ -12,7 +12,12 @@ if TYPE_CHECKING:
 
 
 def works(at: Services, query: dict) -> dict:
-    """The likest first: those that share the most words with what is asked."""
+    """The likest first: those that share the most words with what is asked; or the books with an ISBN."""
+    if isbn := re.match(r"isbn:(\d{13}),type:book,", query.get("filter", "")):
+        books = [
+            doi for doi, work in at.known.items() if isbn[1] in work.get("ISBN", ()) and "chapter" not in work["type"]
+        ]
+        return {"message": {"items": [{"DOI": doi, **at.known[doi]} for doi in books]}}
     asked = set(re.sub("[.,]", " ", query.get("query.bibliographic") or query["query.author"]).lower().split())
     signers = 9 if "query.author" in query else 1
 

@@ -63,6 +63,40 @@ class BookTests(WorksCase):
         self.assertTrue(self.resolved("Fernsby H. The gardener's almanac of moss. Oslo Press; 1952.")["found"])
         self.assertFalse(self.resolved("Quist P. The gardener's almanac of moss. Oslo Press; 1952.")["found"])
 
+    def test_a_book_by_its_isbn(self):
+        """Crossref has a chapter of it with the same number. What is not there may be at Open Library."""
+        ours = {"ISBN": ["9780306406157"]}
+        for doi, title, kind in (("10.1000/b_1", "Of glass", "book-chapter"), ("10.1000/b", "Boats", "monograph")):
+            self.services.known[doi] = {**record(title, "Quist", 1998, "", "", "", ""), "type": kind, **ours}
+        self.assertEqual(self.works.book("9780306406157")["ids"], {"doi": "10.1000/b"})
+        self.services.editions["ISBN:9780804429573"] = {
+            "title": "Ponds",
+            "subtitle": "a history",
+            "authors": [{"name": "Mira Lindqvist"}],
+            "publish_date": "March 2009",
+            "url": "https://openlibrary.org/books/OL7M/Ponds",
+        }
+        work = self.works.book("9780804429573")
+        self.assertEqual(
+            (work["found"], work["title"], work["people"], work["year"], work["link"]),
+            (True, "Ponds: a history", ["Mira Lindqvist"], 2009, "https://openlibrary.org/books/OL7M/Ponds"),
+        )
+        self.assertEqual(self.works.book("9783161484100")["why"], "not at Crossref or Open Library")
+        self.services.failing["/crossref"] = [500] * 9
+        self.assertEqual(self.works.book("9783161484100")["unreached"], "Crossref answered with an error (500)")
+
+    def test_a_reference_with_an_isbn(self):
+        """The book is found by it where its title is written in another way."""
+        self.services.editions["ISBN:9780804429573"] = {
+            "title": "Lakes & Ponds of the North",
+            "authors": [{"name": "Mira Lindqvist"}],
+            "publish_date": "2009",
+            "url": "https://openlibrary.org/books/OL7M",
+        }
+        entry = "Lindqvist M. Lakes and ponds of the north. Oslo: Moss; 2009."
+        self.assertFalse(self.resolved(entry)["found"])
+        self.assertTrue(self.resolved(f"{entry} ISBN 978-0-8044-2957-3")["found"])
+
     def test_a_chapter_with_its_number(self):
         self.services.known["10.1000/chapter"] = {
             **record("Chapter 7. Proofs that a boat can be made of paper", "Lindqvist", 2021),

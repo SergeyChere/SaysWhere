@@ -42,6 +42,12 @@ class ServicesTests(ReaderCase):
                 ),
             }
         )
+        self.services.known["10.1007/978-3-030-81465-6"] = {
+            **record("Human Perception of Visual Information", "Quist", 2021, "", "", "", ""),
+            "type": "book",
+            "ISBN": ["9783030814649"],
+        }
+        self.services.editions["ISBN:9780980200447"] = {"title": "Slow reading", "publish_date": "2009"}
         self.services.full[why], self.services.kept[why] = JATS, TEI
         self.services.journals = [
             {
@@ -72,11 +78,11 @@ class ServicesTests(ReaderCase):
                 contextlib.redirect_stdout(out),
             ):
                 said.append((command.main(), [line.split(" (")[0] for line in out.getvalue().splitlines()]))
-        self.assertEqual((said[0][0], [line[:6] for line in said[0][1]]), (0, ["ok    "] * 14), said[0][1])
+        self.assertEqual((said[0][0], [line[:6] for line in said[0][1]]), (0, ["ok    "] * 16), said[0][1])
         self.assertEqual(
-            (said[1][0], [n for n, line in enumerate(said[1][1]) if line.startswith("FAILED")]), (1, [4, 5]), said[1][1]
+            (said[1][0], [n for n, line in enumerate(said[1][1]) if line.startswith("FAILED")]), (1, [5, 6]), said[1][1]
         )
-        self.assertIn("doi.org answered with an error", said[1][1][5])
+        self.assertIn("doi.org answered with an error", said[1][1][6])
 
 
 if __name__ == "__main__":

@@ -56,7 +56,7 @@ class Service:
         self.trouble = f"{self.name} did not answer"
         return 0, b""
 
-    def json(self, url: str, key: str) -> tuple[int, dict]:
+    def json(self, url: str, key: str = "") -> tuple[int, dict]:
         """The status and an answer in JSON, {} for none; what does not hold `key` is no answer."""
         status, body = self.get(url)
         if status != 200:
@@ -65,7 +65,7 @@ class Service:
             data = json.loads(body)
         except ValueError:
             data = None
-        if isinstance(data, dict) and key in data:
+        if isinstance(data, dict) and (not key or key in data):
             return status, data
         self._ended(status, "gave an answer that cannot be read")
         return status, {}

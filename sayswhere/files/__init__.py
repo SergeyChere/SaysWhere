@@ -5,7 +5,7 @@
 from .book import is_book, read_book
 from .ending import End, belongs, is_its_address, is_parted
 from .listing import AUTHOR, BARE, DRAWN, ENTRY, HEADING, LABELLED, SAME, bare, has_names
-from .opening import front, read
+from .opening import about, front, read
 from .pdf import picture
 from .powers import raised
 from .reading import ABOVE, CELLS, DocumentError, Reading
@@ -28,6 +28,7 @@ __all__ = [
     "Reading",
     "SAME",
     "SAYING",
+    "about",
     "bare",
     "belongs",
     "decoded",

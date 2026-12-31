@@ -37,6 +37,7 @@ ROUTES = {  # a path -> who answers there; what stands in the brackets is told
     r"/datacite/dois": arxiv.at_datacite,
     r"/datacite/dois/10\.48550/arXiv\.(.+)": arxiv.one_at_datacite,
     r"/openlibrary/search\.json": openlibrary.books,
+    r"/openlibrary/api/books": openlibrary.editions,
     r"/openalex/works": openalex.works,
     r"/openalex/works/https://doi\.org/(.+)": openalex.copies,
     r"/content/works/W(\d+)\..*": openalex.text,
@@ -56,6 +57,7 @@ class Services(Site):
         self.kept: dict[str, str] = {}  # a DOI -> the paper in TEI, which OpenAlex keeps
         self.licence = ""  # of the open copies
         self.medline: list[dict] = []  # what only Europe PMC has, as it gives it
+        self.editions: dict[str, dict] = {}  # "ISBN:9780306406157": the book as Open Library gives it
         self.citing: dict[str, list[dict]] = {}  # a title -> the papers in whose lists it stands, the oldest first
         self.printed: dict[str, int] = {}  # "J Ponds 1998": how many papers of it Europe PMC has
         self.issues: dict[str, list[dict]] = {}  # "1000-0002 1998": the papers of that journal and year at Crossref

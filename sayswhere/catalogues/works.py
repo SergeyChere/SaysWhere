@@ -10,7 +10,7 @@ from .lookup import Lookup
 from .missing import Missing
 from .questions import Question
 from .registered import look_up_doi
-from .services import Addresses, Copies, Manners, Services
+from .services import IDENTITY, Addresses, Copies, Manners, Services
 from .texts import at_pmc, identify, open_copies
 
 
@@ -46,6 +46,20 @@ class Works:
             self.at_pmc(work, said)
         if ids.get("arxiv") and not work["abstract"]:
             self.at_arxiv(work, said)
+        return work
+
+    def book(self, isbn: str) -> dict:
+        """The book with an ISBN, as `known` gives a work. Crossref has those of the publishers of science."""
+        crossref, library = self.services.crossref, self.services.openlibrary
+        if record := crossref.book(isbn):
+            return self.known(record["ids"])
+        work, silent = _nothing_yet({}), crossref.trouble
+        if record := library.book(isbn):
+            work.update({key: record[key] for key in IDENTITY}, link=record["link"])
+        else:
+            work.update(
+                found=False, why=f"not at {crossref.name} or {library.name}", unreached=silent or library.trouble
+            )
         return work
 
     def resolve(self, ids: dict, entry: str = "", titled: bool = False) -> dict:
