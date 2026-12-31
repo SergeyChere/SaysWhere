@@ -56,6 +56,7 @@ def walk(person: Person, server: Server, services: Services, news: str, firefox:
     review.looks_at_a_phrase(person)
     review.copies(person)
     review.translates(person)
+    review.translates_by_a_key(person)
     review.opens_the_place(person)
     review.looks_for_words(person)
     review.answers(person)

@@ -22,7 +22,7 @@
 | Crossref, doi.org, Europe PMC, PubMed Central, arXiv, DataCite, Open Library, OpenAlex | an entry of the list of references, or a part of it, or the number of a work; your e-mail, as they ask for it; OpenAlex also your key | any phrase of the manuscript, its title, who sent it to you |
 | the sites of open papers | the address of a page of theirs, and that SaysWhere asks for it | your e-mail, or for which manuscript it is |
 | the site of a paper that you open with a click | what any site sees of a browser | the words of the place: they stand behind the `#` of the address, which the browser keeps |
-| Google Translate | the words beside the link that you press; where they are the manuscript's, only after you say yes | anything else |
+| Google and Google Scholar | the title of a reference that nobody has, if you press the link to look for it there | anything else |
 | us | nothing: there is no such address in the program | |
 
 pypi.org and GitHub are asked as well, and neither hears of a manuscript: the first for the one library that SaysWhere needs, at the
@@ -32,10 +32,9 @@ first start from the source code, the second by `python -m sayswhere corpus`, fo
 
 - **Words of the text that describe a source**: an interview in a footnote, the title of another paper. You see the very words first.
 - **A web address that the manuscript gives.** It may belong to the author, who would see that somebody reads it.
-- **Words that you open at Google Translate.** The translation that `T` shows is made by your browser on this computer.
 
-A browser that is set to translate every English page is told to leave the window and the report alone, for it would send them to its
-maker.
+A translation is made by your browser, on this computer: nothing of it goes out. A browser that is set to translate every English page
+by itself is told to leave the window and the report alone, for it would send them to its maker.
 
 ## How it is made sure
 

@@ -25,7 +25,7 @@ A check is a phrase and one of its sources. A phrase that cites three works is t
 | `↑` `↓` `Enter` | pick a place, open the paper there |
 | `C` | the sentences around the place |
 | `M` `F` | ten more places; find words of your own in the whole text of the source |
-| `T` | a translation of the phrase and of every place |
+| `T` | a translation of the phrase and of the place that is picked |
 | `Ctrl+C` | copies the phrase, the place and the source, or the words that you have selected |
 | `L` `U` | put the phrase off; take the last answer back |
 | `/` | name another source |
@@ -48,12 +48,12 @@ They compare words, and the answer is yours.
 
 ## In your own language
 
-`T` shows a translation under the phrase and under every place, into the language that you choose. Chrome 138 and Edge 148, or newer
-ones, translate by themselves, on your computer. The first time they fetch a dictionary for the two languages; nothing of the text
-goes out.
+Beside every "copy" stands "translate": the phrase and each place are translated by themselves, into the language that you choose once.
+`T` does the phrase and the place that is picked, and hides both again. If the sentences around a place are shown, they are translated
+as well.
 
-For other browsers, and to compare, "Google Translate" opens the words there. These go to Google, and where they are the
-manuscript's SaysWhere asks you first.
+Chrome 138 and Edge 148, or newer ones, translate by themselves, on your computer. The first time they fetch a dictionary for the two
+languages; nothing of the text goes out. Other browsers have no translator that SaysWhere could ask.
 
 A translation is for reading. Answer by the words themselves, for a "not" is easily lost.
 

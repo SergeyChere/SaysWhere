@@ -58,25 +58,41 @@ def copies(person: Person) -> None:
     person.sees("copied")
 
 
+TURNED = "[...document.querySelectorAll('.turned')].filter((one) => one.innerText !== '\u2026').length"
+
+
 def translates(person: Person) -> None:
-    """Chrome does it by itself, on this computer; here a stand-in does, for its dictionaries come from the network."""
-    turned = person.page.locator(".turned")
-    assert turned.count() == 0
-    person.press("t")
+    """Every block by itself, beside each "copy". Chrome does it on this computer; here a stand-in does, for its
+    dictionaries come from the network."""
+    buttons = person.page.locator("#panel button", has_text="translat")
+    assert buttons.count() == person.page.locator("#panel button", has_text="copy").count() == 11
+    buttons.nth(2).click()
     person.page.select_option(".tools select", "ru")
-    person.wait("document.querySelectorAll('.turned').length === 11 && !document.querySelector('.turned:empty')")
-    assert turned.first.inner_text() == f"[en-ru] {person.claim}", turned.first.inner_text()
+    person.wait(f"{TURNED} === 1")
+    said = person.text('li[data-place="1"] .turned')
+    assert said == "[en-ru] The risk of frost in town number 0 is low.", said
+    buttons.nth(2).click()
+    person.wait("!document.querySelector('.turned') && !document.querySelector('.tools select')")
+    person.press("ArrowUp")
+
+
+def translates_by_a_key(person: Person) -> None:
+    """The phrase and the place that is picked, with the sentences around it if they are shown."""
+    person.press("t")
+    person.wait(f"{TURNED} === 2")
+    assert person.text(".turned") == f"[en-ru] {person.claim}", person.text(".turned")
     assert person.text("li.on .turned").startswith("[en-ru] In the copy, aspirin lowered")
-    assert person.ask("made") == ["en-ru"]  # one translator for all of them
     person.sees("translated")
-    there = person.page.locator(".tools a").get_attribute("href")
-    assert there.startswith("https://translate.google.com/?op=translate&sl=en&tl=ru&text=It%20lowers"), there
+    person.press("c")
+    person.wait(f"{TURNED} === 4")
+    person.press("c")
+    assert person.ask("made") == ["en-ru"]  # one translator for all of them
     person.page.select_option(".tools select", "nl")
     said = "This browser does not translate from English into Nederlands."
     person.wait(f"document.querySelector('.tools + .note').innerText === '{said}'")
     person.page.select_option(".tools select", "ru")
     person.press("t")
-    person.wait("!document.querySelector('.turned') && !document.querySelector('.tools a')")
+    person.wait("!document.querySelector('.turned') && !document.querySelector('.tools select')")
 
 
 def opens_the_place(person: Person) -> None:

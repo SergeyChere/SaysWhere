@@ -39,7 +39,6 @@ SHOWN = {  # links that the person may press, and names of XML
     "pubmed.ncbi.nlm.nih.gov",
     "scholar.google.com",
     "schemas.openxmlformats.org",
-    "translate.google.com",
     "www.google.com",
     "www.w3.org",
 }
