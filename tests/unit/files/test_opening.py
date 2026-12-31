@@ -49,6 +49,16 @@ class OpeningTests(unittest.TestCase):
             "There are 10^5 cells, as is known.[2]",
         )
 
+    def test_what_stands_in_the_margin_of_the_first_page(self):
+        """It is no part of the text, but there arXiv says which paper it is."""
+        stamp = "arXiv:2601.01234v2 [physics.pop-ph] 5 Jan 2026"
+        said = "Boats of glass sink in the first night."
+        data = make_pdf([[(72, 700, 12, said), (30, 200, 14, f"|{stamp}")], [(72, 700, 12, "Nobody knows why.")]])
+        self.assertEqual(files.read("boats.pdf", data).text, f"{said}\n\nNobody knows why.")
+        front = files.front(data)
+        self.assertEqual([one in front for one in (said, stamp, "Nobody")], [True, True, False])
+        self.assertEqual(files.front(said.encode()), "")
+
     def test_word_on_the_web(self):
         """It names its parts document2.xml and footnotes2.xml, and says so in the file."""
         whole = docx(

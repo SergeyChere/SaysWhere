@@ -62,6 +62,17 @@ def pdf_reading(data: bytes) -> Reading:
             pdf.close()
 
 
+def first_page(data: bytes) -> str:
+    """All words of a PDF's first page as they come, and those in its margin with them, where arXiv puts the number of a
+    paper."""
+    with PDFIUM:
+        pdf, _ = opened(data)
+        try:
+            return pdf[0].get_textpage().get_text_range()
+        finally:
+            pdf.close()
+
+
 class PdfReader:
     """Reads an open PDF: first the lines of each page, then all of them together."""
 

@@ -3,7 +3,11 @@
 """What other programs may call. Its names and what it gives are a promise: a test here is added to, and not changed."""
 
 import json
+import os
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from sayswhere import api
 from tests.support.cases import WorksCase
@@ -92,6 +96,28 @@ class ApiTests(WorksCase):
             )
         self.assertIsNone(api.Source.kept({**kept["glass.txt"], "cut": 1}))
         self.assertEqual(api.nearest("Nurses", again), [])
+
+    def test_the_number_of_a_paper_in_its_margin(self):
+        """And not that of another one, which it cites on its first page."""
+        title, stamp = "Glass boats on a frozen pond", "|arXiv:2601.01234v2 [physics.pop-ph] 5 Jan 2026"
+        page = [
+            (72, 700, 18, title),
+            (72, 670, 10, "Mira Lindqvist"),
+            (72, 640, 10, "Boats of wood sank before (arXiv:2505.04321)."),
+            (30, 200, 14, stamp),
+        ]
+        source = api.Source("boats.pdf", make_pdf([page]))
+        self.assertEqual((source.numbers, source.begins[:28]), ({"arxiv": "2601.01234"}, title))
+
+    def test_what_the_person_has_set(self):
+        nothing = {"SAYSWHERE_OPENALEX_KEY": ""}
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            mock.patch.dict(os.environ, {"SAYSWHERE_HOME": folder, **nothing}),
+        ):
+            self.assertEqual((api.folder(), api.settings()), (Path(folder), {"email": "", "openalex_key": ""}))
+            (Path(folder) / "settings.json").write_text('{"email": "roe@example.org"}', encoding="utf-8")
+            self.assertEqual(api.settings()["email"], "roe@example.org")
 
     def test_the_places_of_a_file_of_ones_own(self):
         """With the page of the file and the number that is printed on it. Nothing goes out."""

@@ -4,7 +4,8 @@
 
 from __future__ import annotations
 
-from .formats import FORMATS
+from .formats import FORMATS, Pdf
+from .pdf import first_page
 from .reading import MAX_TEXT, DocumentError, Reading
 
 
@@ -19,3 +20,8 @@ def read(name: str, data: bytes) -> Reading:
     if len(reading.text) > MAX_TEXT:
         raise DocumentError(f"{name}: {len(reading.text):,} characters; the most is {MAX_TEXT:,}")
     return reading
+
+
+def front(data: bytes) -> str:
+    """What stands on the first page of a PDF, the margin as well, which `read` leaves out; "" for other files."""
+    return first_page(data) if Pdf.knows(data) else ""

@@ -13,14 +13,17 @@ give, stay as they are from version to version. Everything else may change.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from typing import TypedDict
 
-from . import files, manuscript
+from . import files, home, manuscript
 from .catalogues import Works
 from .references import doubted, identifiers, offered, unanswered, unfound
 from .sources import CUT, PLACES, Reader, from_file, is_it, places, places_of_all
+from .text import GAP, short
 
 AT_ONCE = 8  # references; each service is asked at its own pace all the same
 VERDICTS = CONFIRMED, DIFFERS, WRONG, NOT_FOUND, NOT_ANSWERED, NOT_ASKED = (
@@ -34,6 +37,7 @@ VERDICTS = CONFIRMED, DIFFERS, WRONG, NOT_FOUND, NOT_ANSWERED, NOT_ASKED = (
 NO_REFERENCE = "It does not look like a reference, so nobody was asked for it"
 AN_ADDRESS = "No service has it. It gives a web address, which was not opened"
 FIRST = 40  # sentences of a file in which it says what it is
+STAMP = re.compile(r"\barXiv:\S+v\d+\s+\[[^\]]+\]\s+\d+ \w+ \d{4}")  # which arXiv puts into the margin of a paper
 
 
 class Work(TypedDict):
@@ -137,6 +141,8 @@ class Source:
 
     def __init__(self, name: str, data: bytes):
         self._read = from_file(name, data)
+        front = files.front(data)
+        self._read["ids"] = numbers(" ".join([*STAMP.findall(front), front, self._first(FIRST)]))
 
     @classmethod
     def kept(cls, said: dict) -> Source | None:
@@ -155,7 +161,15 @@ class Source:
     @property
     def numbers(self) -> dict[str, str]:
         """The DOI and the like at its beginning. They may be those of a work that it cites: `shows` tells."""
-        return numbers(" ".join(one["text"] for one in self._read["sentences"][:FIRST]))
+        return self._read["ids"]
+
+    @property
+    def begins(self) -> str:
+        """Its first words: the title, as a rule, and the authors."""
+        return short(self._first(3))
+
+    def _first(self, count: int) -> str:
+        return " ".join(one["text"].replace(GAP, "") for one in self._read["sentences"][:count])
 
     def shows(self, title: str) -> bool:
         """Whether its beginning has the words of a title; True where that cannot be said."""
@@ -169,6 +183,16 @@ class Source:
         page, printed = sentence.get("page"), self._read["numbers"]
         number = printed[page] if page is not None and page < len(printed) else ""
         return {"text": sentence["text"], "page": None if page is None else page + 1, "printed": number or ""}
+
+
+def settings() -> dict[str, str]:
+    """What the person has given to SaysWhere on this computer: "email" and "openalex_key", "" where there is none."""
+    return home.settings()
+
+
+def folder() -> Path:
+    """The person's own folder of SaysWhere. Another program keeps its things there under its own name."""
+    return home.folder()
 
 
 def nearest(phrase: str, sources: Mapping[str, Source], count: int = PLACES) -> list[tuple[str, Place]]:
