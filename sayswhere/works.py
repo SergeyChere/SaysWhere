@@ -36,7 +36,7 @@ from urllib.parse import quote, unquote, urlencode
 
 from .compare import HOW, JOINING, NEAR, SAME, closest, compare, differs, elsewhere, fits, heavy, is_misspelt, may_be_one, people_of, same_hands, same_signers, same_year
 from .documents import raised
-from .entries import ABBREVIATED, LOST, NO_DOI, PARTICLES, YEAR, families, is_bare, is_paper, journal_in, never_listed, people_end, people_in, place_in, signer, signers, spelt_out, title_at, title_in, unspoilt, whole, year_in, years_in
+from .entries import ABBREVIATED, LOST, NO_DOI, PARTICLES, families, in_full, is_bare, is_paper, journal_in, never_listed, people_end, people_in, place_alone, place_in, signer, signers, spelt_out, title_at, title_in, unspoilt, whole, year_in, years_in
 from .fetch import Gate, agent
 from .paper import listed, paper_text
 from .sentences import GAP, REF, plainly
@@ -151,8 +151,8 @@ def link_of(ids: dict) -> str:
 
 def sent(entry: str) -> str:
     """The words of a reference that go out when it is looked up: 400 characters; of one that begins with a long list of authors,
-    the first of them and what stands behind the list."""
-    said = " ".join(entry.split())
+    the first of them and what stands behind the list. The letters of a journal of astronomy, "A&A", go out as its name."""
+    said = " ".join(in_full(entry).split())
     if len(said) > 400 and (place := whole(title_in(said), said)) and place[0] > 100:
         said = said[:100].rsplit(" ", 1)[0] + " \u2026 " + said[place[0]:]
     return said[:400]
@@ -305,10 +305,10 @@ def in_its_place(papers: list[dict], entry: str) -> dict:
 def stands_there(work: dict, entry: str) -> bool:
     """Whether a work stands where a reference says that its own does: in that journal, in that volume and about that year, and from that
     page on. On page 1 there are many."""
-    name, (volume, page) = journal_in(entry)[0], place_in(entry)
-    if not (name or title_in(entry)) and has_number(entry, work["volume"]):  # what stands between the people and the volume
-        name, volume, page = re.sub(rf"\W*\b{YEAR}\b\W*", " ", re.split(rf"\b{re.escape(work['volume'])}\b", entry[people_end(entry, 0):])[0]), work["volume"], page_behind(entry, work["volume"])
-    return page > 1 and work["volume"] == volume and pages_of(work["pages"])[0] == page and (not work["year"] or any(abs(work["year"] - year) < 3 for year in years_in(entry) or [work["year"]])) \
+    (name, _), (volume, page) = journal_in(entry), place_in(entry)
+    if not title_in(entry):
+        name, _, volume, page = place_alone(entry)
+    return bool(name) and page > 1 and work["volume"] == volume and pages_of(work["pages"])[0] == page and (not work["year"] or any(abs(work["year"] - year) < 3 for year in years_in(entry) or [work["year"]])) \
         and any(may_be_one(name, other, sure=True) for other in work["journal"].split(" | ") if other)
 
 
@@ -405,7 +405,7 @@ def names_journal(entry: str, journal: str) -> bool:
     """Whether a reference names a journal, each word of its short name beginning a word of the long one: "N Engl J Med", or by its first
     letters, "MNRAS". `journal`: its names, " | " between them."""
     whole = [w for w in WORD.findall(plainly(journal)) if len(w) > 2]
-    written = [w for w in WORD.findall(plainly(entry)) if w.isalpha()]
+    written = [w for w in WORD.findall(plainly(in_full(entry))) if w.isalpha()]
     called = [name for name in journal.split(" | ") if name]
     marks = {re.sub(r"[^a-z]", "", mark.lower()) for mark in re.findall(r"\b[A-Z][\w&.]*[A-Z]\b", entry)}  # "MNRAS", "ARA&A", and "ApJL" for what is "ApJ" there
     return any(w == name or (len(w) > 2 and name.startswith(w)) for w in written for name in whole) or any(names(entry, name) for name in called) \
@@ -656,7 +656,13 @@ class Works:
             records = self.of_its_place(entry, title)
             best, like = in_that_place(records, entry, title), [*like, *records]
             there = {} if best else another([one for one in records if title or stands_there(one, entry)], entry, is_unlike)
-            work.update({"missed": ["Crossref"]} if self.at_crossref.trouble or self.searches.trouble else {"there": there} if there else {})
+            silent = ["Crossref"] * bool(self.at_crossref.trouble or self.searches.trouble)
+            name, year, volume, page = ("", 0, "", 0) if title or best or there or silent else place_alone(entry)
+            if name and page > 1:  # of the papers of that journal and year, those that are most like the place
+                _, records, silent = self.has_journal(name, year, f"{volume} {page}")
+                best = in_that_place(records, entry, title)
+                there = {} if best else another([one for one in records if stands_there(one, entry)], entry, is_unlike)
+            work.update({"missed": silent} if silent else {"there": there} if there else {})
         if title and not (best or titled or twin or work.get("missed") or never_listed(entry)):
             for one in self._look_closer(work, entry, title):
                 weigh(one, one["at"], of_many=True)

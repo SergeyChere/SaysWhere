@@ -60,6 +60,18 @@ FULL = re.compile(rf"(?:{_DOTTED}\s*)?{_BIG}[\w'\u2019-]+(?:\s+{_DOTTED})?\s+{_F
 MIDDLE = re.compile(rf"\s*{_FAMILY}(?:[,;.:]|\s+(?:and|et|und|y|e)\s+{_BIG}|\s*&)")  # "Ann B." may be "Ann B. Smith, "
 UNCUT = re.compile(r"(?:[aeiouy]|ing|ion|ment|al|(?<!h)er|or|en|ct|(?<!phy)s)$")  # how a long word ends that is no abbreviation: "Clustering", not "Endocrinol"
 STOPPED = re.compile(rf"\s*(?:[.:]|\(?{YEAR}\b|\((?:eds?|editors?|hrsg|dir|red)\b)", re.I)
+# The journals of astronomy, as its papers write them and as the services do.
+SHORT_NAMES = dict(pair.split("=") for pair in (
+    "AJ=The Astronomical Journal;ApJ=The Astrophysical Journal;ApJL=The Astrophysical Journal Letters;ApJS=The Astrophysical Journal Supplement Series;A&A=Astronomy & Astrophysics;"
+    "A&AS=Astronomy and Astrophysics Supplement Series;A&ARv=The Astronomy and Astrophysics Review;A&A Rv=The Astronomy and Astrophysics Review;ARA&A=Annual Review of Astronomy and Astrophysics;"
+    "MNRAS=Monthly Notices of the Royal Astronomical Society;QJRAS=Quarterly Journal of the Royal Astronomical Society;PASP=Publications of the Astronomical Society of the Pacific;"
+    "PASJ=Publications of the Astronomical Society of Japan;PASA=Publications of the Astronomical Society of Australia;AcA=Acta Astronomica;RMxAA=Revista Mexicana de Astronomia y Astrofisica;"
+    "NatAs=Nature Astronomy;Natur=Nature;Sci=Science;SSRv=Space Science Reviews;Ap&SS=Astrophysics and Space Science;NewA=New Astronomy;NewAR=New Astronomy Reviews;AN=Astronomische Nachrichten;"
+    "JCAP=Journal of Cosmology and Astroparticle Physics;JHEP=Journal of High Energy Physics;SoPh=Solar Physics;RNAAS=Research Notes of the AAS;RAA=Research in Astronomy and Astrophysics;"
+    "OJAp=The Open Journal of Astrophysics;PhRvL=Physical Review Letters;PhRvD=Physical Review D;PhR=Physics Reports;Icar=Icarus;PNAS=Proceedings of the National Academy of Sciences").split(";"))
+SHORTENED = re.compile(r"(?<![\w&.])(" + "|".join(sorted(map(re.escape, SHORT_NAMES), key=len, reverse=True)) + r")(?![\w&])")
+_PLACED = r"([^\W\d][^\d,;(]{1,90}?)\.?,?\s+(\d{1,4})(?:\s*\(\d+\))?(?:\s*[,:]\s*(?:\d{1,2},\s*)?|\s+(?=[A-Za-z]?\d{2}))([A-Za-z]{0,2}\d+)"  # a journal, a volume and a page
+DATED_PLACE, CLOSED_PLACE = re.compile(rf"\b({YEAR})\)?[.,;:]?\s*{_PLACED}"), re.compile(rf"\W*{_PLACED}[^()]{{0,20}}?(?:\(|,\s*)({YEAR})\b")
 CAPITALS, LETTERS = re.compile(r"\s*[A-Z]{2,3}\s*"), re.compile(r"\s*[A-Z](?:\.(?:[\s-]*[A-Z]\.)*(?:[\s-]*[A-Z])?)?\s*")  # a family name in capitals that looks like initials, and what stands behind it
 ABBREVIATED = "J|Ann|Proc|Trans|Rev|Lett|Nat|Sci|Phys|Chem|Biol|Med|Comput|Int|Am|Acad|Soc|Stat|Math|Bull|Arch|Appl|Eng|Environ|Clin|Comm|Commun|Invent|Adv|Eur"  # words of the names of journals
 JUNIOR = re.compile(r",?\s+(?:Jr|Sr|II|III)\b\.?")
@@ -447,6 +459,21 @@ def place_in(entry: str) -> tuple[str, int]:
     pages = ([*re.finditer(r"(?<![\w.(])[A-Za-z]?([1-9]\d{0,5})\s*[-\u2010-\u2014]+\s*[A-Za-z]?\d{1,6}\b(?!\s*\))", said)] or [*re.finditer(r"(?::|,|\bpp?\.?)\s*[A-Za-z]?(?:0+(?=\d{4}))?([1-9]\d{0,5})\b(?!\s*(?:\(|pages\b|,\s*[Aa]rt))", said)] or [re.search(r"(?<=\d)\s+[A-Z]?(?:0+(?=\d{4}))?([1-9]\d{1,5})\W*$", said)])[-1]
     volume = re.search(r"\b[1-9]\d{0,3}\b", said[:pages.start()] if pages else said)
     return (volume[0], int(pages[1]) if pages else 0) if volume else ("", 0)
+
+
+def in_full(entry: str) -> str:
+    """A reference that gives no title, with the name of its journal written out where astronomers shorten it to letters: "A&A, 641, A6"."""
+    at = people_end(entry, 0)
+    return entry if title_in(entry) else entry[:at] + SHORTENED.sub(lambda m: SHORT_NAMES[m[1]], entry[at:])
+
+
+def place_alone(entry: str) -> tuple[str, int, str, int]:
+    """The journal, in full, the year, the volume and the first page of a reference that gives no title: "Roe, A. 2023, ApJ, 947, 84", "Roe A
+    2023 Phys. Scr. 5 084" or "A. Roe, Phys. Rep. 5, 12 (2010)"; "" and 0 if it is written otherwise."""
+    said = in_full(entry)
+    dated, closed = DATED_PLACE.search(said), CLOSED_PLACE.match(said, people_end(said, 0))
+    year, name, volume, page = dated.groups() if dated else (closed[4], *closed.groups()[:3]) if closed else ("0", "", "", "0")
+    return name.strip(" ."), int(year[:4]), volume, int(re.sub(r"\D", "", page))
 
 
 def is_paper(entry: str) -> bool:

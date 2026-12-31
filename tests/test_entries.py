@@ -5,7 +5,7 @@
 import time
 import unittest
 
-from sayswhere.entries import abroad, families, is_bare, is_paper, journal_in, never_listed, people_in, place_in, signer, title_at, title_in, unfinished
+from sayswhere.entries import abroad, families, in_full, is_bare, is_paper, journal_in, never_listed, people_in, place_alone, place_in, signer, title_at, title_in, unfinished
 
 
 class EntriesTests(unittest.TestCase):
@@ -177,6 +177,14 @@ class EntriesTests(unittest.TestCase):
             self.assertEqual(place_in(f"Lindqvist M, Brandt Y. Boats of the north. {behind}"), place, behind)
         self.assertEqual(place_in("Lindqvist, M., & Brandt, Y. (2004). Boats of the north. Journal of Ponds, 44(3), 123\u2013130."), ("44", 123))
         self.assertEqual(place_in("Lindqvist M A, Brandt Y and Quist R 2016 Compiling boats for the ponds of the north New J. Phys. 18 063029"), ("18", 63029))
+
+    def test_the_place_of_a_reference_without_a_title(self):
+        """In the ways of astronomers, who shorten the names of their journals to letters, and of physicists."""
+        for entry, place in (("Quist, P., Roe, A., et al. 2023,ApJ, 947, 84.", ("The Astrophysical Journal", 2023, "947", 84)), ("Quist, P. & Roe, A. 2020a, A&A, 641, A6", ("Astronomy & Astrophysics", 2020, "641", 6)), ("Quist, P. 2015, MNRAS, 446, 2, 1567", ("Monthly Notices of the Royal Astronomical Society", 2015, "446", 1567)),
+                             ("P. Quist and A. Roe, Pond Rev. B 97, 035107 (2018).", ("Pond Rev. B", 2018, "97", 35107)), ("Quist P et al. 2007 Pond. Boats 47 S128", ("Pond. Boats", 2007, "47", 128)), ("P. Quist, The Pond Teacher 56, 170, 2018", ("The Pond Teacher", 2018, "56", 170)),
+                             ("Quist, P. 2023, in Ponds of the North, ed. A. Roe", ("", 0, "", 0)), ("Quist, P. 2023, arXiv:2301.00077", ("", 0, "", 0))):
+            self.assertEqual(place_alone(entry), place, entry)
+        self.assertEqual(in_full("Quist AN, Roe SCI. AN introduction to ponds. ApJ 2023;947:84."), "Quist AN, Roe SCI. AN introduction to ponds. ApJ 2023;947:84.")
 
     def test_what_is_in_another_language(self):
         """A title shows it by its little words or its letters, or the reference says so."""
