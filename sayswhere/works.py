@@ -34,7 +34,7 @@ import xml.etree.ElementTree as ElementTree
 import zlib
 from urllib.parse import quote, unquote, urlencode
 
-from .compare import NEAR, SAME, closest, compare, differs, elsewhere, fits, heavy, is_misspelt, may_be_one, people_of, same_hands, same_signers, same_year
+from .compare import JOINING, NEAR, SAME, closest, compare, differs, elsewhere, fits, heavy, is_misspelt, may_be_one, people_of, same_hands, same_signers, same_year
 from .documents import raised
 from .entries import ABBREVIATED, LOST, NO_DOI, PARTICLES, families, is_bare, is_paper, journal_in, never_listed, people_in, place_in, signer, signers, spelt_out, title_at, title_in, unspoilt, whole, year_in
 from .fetch import Gate, agent
@@ -185,6 +185,12 @@ def with_lost_letters(name: str) -> str:
     return re.sub(r"([^\W\d_]+)\u00a0(?=[a-z])", lambda m: m[0] if m[1].lower() in PARTICLES else m[1] + LOST, name)
 
 
+def in_one_script(name: str) -> str:
+    """A name without the Chinese, Japanese or Korean letters that stand beside the Latin ones, "LU \u8def, Xingqiang \u5174\u5f3a"."""
+    latin = re.sub(r"\s*[\u2e80-\u9fff\uac00-\ud7af]+", "", name)
+    return latin if re.search(r"[A-Za-z]{2}", latin) else name
+
+
 def in_words(title: str) -> str:
     """The title of a record without the marks of HTML, MathML or LaTeX that are left in it, also those that were escaped twice:
     "&lt;title&gt;Ponds&lt;/title&gt;", "$\\mathcal{O}$-boats"."""
@@ -204,7 +210,7 @@ def in_words(title: str) -> str:
 
 def about(item: dict) -> dict:
     """What Crossref says of a work, plainly: its title, its authors, its year, its journal, its volume and page."""
-    people = [with_lost_letters(html.unescape(f"{a['family']}, {a.get('given') or ''}".strip() if a.get("family") else a.get("name") or "")) for a in item.get("author") or []]
+    people = [with_lost_letters(in_one_script(html.unescape(f"{a['family']}, {a.get('given') or ''}".strip() if a.get("family") else a.get("name") or ""))) for a in item.get("author") or []]
     first, second = ([one.split(",")[0] for one in people] + ["", ""])[:2]
     year = (((item.get("issued") or {}).get("date-parts") or [[None]])[0] or [None])[0]
     names = [*(item.get("container-title") or []), *(item.get("short-container-title") or [])]
@@ -364,7 +370,7 @@ def on_that_page(work: dict, entry: str) -> bool:
 
 def same_place(work: dict, entry: str, known: bool = False) -> bool:
     """Whether a reference gives a work's volume and first page and names its journal, each word of the journal's short
-    name beginning a word of the long one: "N Engl J Med". In a journal whose every paper begins at page 1 the page says
+    name beginning a word of the long one: "N Engl J Med", or by its first letters, "MNRAS". In a journal whose every paper begins at page 1 the page says
     little, and the second author has to stand there too, unless the work is `known` by its DOI."""
     numbers, page = set(re.findall(r"\w*\d\w*", entry.lower())), work["page"].lower()
     if not work["volume"] or work["volume"].lower() not in numbers or not numbers & {page, page.lstrip("e"), page.rstrip("abcdefgh")} - {""}:
@@ -373,8 +379,15 @@ def same_place(work: dict, entry: str, known: bool = False) -> bool:
         return False
     whole = [w for w in WORD.findall(plainly(work["journal"])) if len(w) > 2]
     written = [w for w in WORD.findall(plainly(entry)) if w.isalpha()]
-    return any(w == name or (len(w) > 2 and name.startswith(w)) for w in written for name in whole) or \
-        any(names(entry, name) for name in work["journal"].split(" | ") if name)  # "AJ", "A&A"
+    called = [name for name in work["journal"].split(" | ") if name]
+    marks = {re.sub(r"[^a-z]", "", mark.lower()) for mark in re.findall(r"\b[A-Z][\w&.]*[A-Z]\b", entry)}  # "MNRAS", "ARA&A", and "ApJL" for what is "ApJ" there
+    return any(w == name or (len(w) > 2 and name.startswith(w)) for w in written for name in whole) or any(names(entry, name) for name in called) \
+        or any(len(mark) > 2 and (mark == first_letters(name) or len(name) > 2 and mark.startswith(plainly(name))) for mark in marks for name in called)
+
+
+def first_letters(name: str) -> str:
+    """The name of a journal as some sciences shorten it: "mnras" of "Monthly Notices of the Royal Astronomical Society"."""
+    return "".join(word[0] for word in WORD.findall(plainly(name)) if word not in JOINING)
 
 
 def is_titled(work: dict, entry: str) -> bool:

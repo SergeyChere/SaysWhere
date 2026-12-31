@@ -697,6 +697,19 @@ class WorksTests(unittest.TestCase):
         self.services.failing.update({"/arxiv": [503] * 9, "/datacite": [503] * 9})
         self.assertEqual(self.resolved(entry)["missed"], ["arXiv"])
 
+    def test_a_journal_by_its_first_letters(self):
+        """As astronomers write: "MNRAS", "ARA&A", and "ApJL" for the letters that stand in the journal itself."""
+        for title, journal, short, volume, page, place in (("The first ponds", "Monthly Notices of the Royal Astronomical Society", "Mon. Not. R. Astron. Soc.", "457", "3356-3371", "MNRAS, 457, 3356"),
+                                                           ("The first lakes", "Annual Review of Astronomy and Astrophysics", "Annu. Rev. Astron. Astrophys.", "42", "79-118", "ARA&A, 42, 79"), ("The first seas", "The Astrophysical Journal", "ApJ", "527", "L5-L8", "ApJL, 527, L5")):
+            self.services.known["10.1000/first"] = record(title, "Lindqvist", 2016, journal, short, volume, page)
+            self.assertEqual(self.resolved(f"Lindqvist, M., & Brandt, Y. 2016, {place}")["ids"], {"doi": "10.1000/first"}, place)
+
+    def test_a_name_in_two_scripts(self):
+        """A publisher gives it in Latin letters and in Chinese ones at once."""
+        self.services.known["10.1000/script"] = {**record("Boats in the plasma of a pond", "", 2024, "Pond Science and Technology", "Pond Sci. Technol.", "26", "104001"), "author": [{"family": "LU \u8def", "given": "Mira \u5174\u5f3a"}, {"family": "GAO \u9ad8", "given": "Yuki"}]}
+        work = self.resolved("Lu M, Gao Y 2024 Pond Science and Technology 26 104001")
+        self.assertEqual((work["ids"], work["people"]), ({"doi": "10.1000/script"}, ["LU, Mira", "GAO, Yuki"]))
+
     def test_what_does_not_speak_against_a_work(self):
         """A DOI whose work has the journal, the volume and the page of the reference is that work, though a name is spelled
         otherwise, a group signs it, or its title is translated; a title of its own that the reference gives does speak."""
