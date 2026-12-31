@@ -38,9 +38,12 @@ mixed up. No service is asked for that.
 
 ## Who else cites it
 
-Of a paper that nobody has, SaysWhere also asks who else cites it, and names the oldest that does. That is a clue where to look on, and
-no proof, for a mistake is copied together with a reference. But a paper from before December 2022 has it from no language model, and
-then nothing is held against the entry.
+Of a work that nobody has, SaysWhere looks whether other works on the same list cite it as well: Crossref has the lists of most of them.
+If so, it says which, and how the first one writes the reference. Of a paper it also asks Europe PMC who else cites it, and names the
+oldest that does.
+
+That is a clue where to look on, and no proof, for a mistake is copied together with a reference. But a paper from before December 2022
+has it from no language model, and then nothing is held against the entry.
 
 ## Next
 

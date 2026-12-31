@@ -10,7 +10,7 @@ from typing import NamedTuple
 from urllib.parse import quote, urlencode
 
 from ...references import place_in, signers, title_at
-from ...text import plainly
+from ...text import plainly, short
 from ..questions import WORD, Question, sent, words
 from .addresses import Manners
 from .catalogue import Record
@@ -27,6 +27,7 @@ AT_ONCE = 1000  # papers in one answer
 ENOUGH = 10  # papers of a journal and a year: so many say that it has all of them
 FEW, MANY, MOST = 5, 20, 50  # works in an answer: to a search, to a looser one, to the loosest
 AUTHORS = 6  # whose names are searched for
+SAID = 250  # characters of a reference on the list of a work
 BEHIND_TITLE = 150  # characters of a reference that say where the work stands
 LINKED = re.compile(r"\b(?:doi|https?|PMID|arXiv)\b", re.I)
 
@@ -184,10 +185,19 @@ def record_of(item: dict) -> Record:
     }
 
 
-def cited_by(item: dict) -> list[str]:
-    """The DOIs on the list of references of a work, as far as Crossref knows them: four in five."""
-    dois = (str(one.get("DOI") or "").lower() for one in item.get("reference") or [])
-    return [*dict.fromkeys(filter(None, dois))]
+def cited_by(item: dict) -> tuple[list[str], list[str]]:
+    """The list of references of a work, as its publisher gave it to Crossref: the DOIs, which four in five have, and
+    the others in their words."""
+    listed = item.get("reference") or []
+    dois = (str(one.get("DOI") or "").lower() for one in listed)
+    words = (_said_of(one) for one in listed if not one.get("DOI"))
+    return [*dict.fromkeys(filter(None, dois))], [*dict.fromkeys(filter(None, words))]
+
+
+def _said_of(reference: dict) -> str:
+    named = (reference.get(name) for name in ("author", "year", "article-title", "volume-title", "journal-title"))
+    said = in_words(str(reference.get("unstructured") or ". ".join(map(str, filter(None, named)))))
+    return short(re.sub(r"\s+(?=[.,;:)])", "", said), SAID)  # "<i>Ponds</i>." leaves a space behind
 
 
 def _name_of(author: dict) -> str:

@@ -31,7 +31,7 @@ def look_up_doi(services: Services, work: dict, entry: str, titled: bool) -> int
     work["differs"] = {} if work["other"] or titled else {**compare(record, entry), **_page_of(work)}
     if work["other"] == "title":
         _ask_arxiv(services, work, entry)
-    work["cites"] = [] if work["other"] else cited_by(item)
+    work["cites"], work["cites_words"] = ([], []) if work["other"] else cited_by(item)
     work["notices"] += _notices(item)
     work["retracted"] = _is_retracted(work["notices"])
     licences = (str(licence.get("URL") or "") for licence in item.get("license") or [])

@@ -72,7 +72,8 @@ Measured on open data, English papers for the most part, and anybody can measure
 
 ## What it cannot do
 
-- It compares words, not meanings. A source in another language than the manuscript shares no words with it.
+- It compares words, not meanings. Where a source is in another language than the manuscript, your browser has to translate the phrase
+  first: Chrome and Edge do, on your computer.
 - It reads only what is open: PubMed Central, arXiv, the pages and the PDFs of open papers, and the texts that OpenAlex keeps. A
   closed paper you open yourself, or you give its file.
 - A scanned page is a picture to it, and it opens neither an old Word file (.doc) nor a protected e-book. A table whose cells the

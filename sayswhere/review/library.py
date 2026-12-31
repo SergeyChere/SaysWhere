@@ -5,9 +5,10 @@
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Iterator
 
 from ..catalogues import Record, words
-from ..references import doubted, link_of, signed
+from ..references import Neighbour, doubted, link_of, signed, with_neighbours
 from ..text import short
 from .answers import fingerprint
 from .choices import Choices
@@ -44,7 +45,14 @@ class Library:
         return self.choices.works.get(key, self.sources[key]).get("text", "")
 
     def item(self, key: str) -> dict:
-        return self.shelf.item(key)
+        """What is known of a source; and if no service has it, which of the others cite it as well."""
+        return with_neighbours(self.shelf.item(key), self.entry(key), self._others(key))
+
+    def _others(self, key: str) -> Iterator[Neighbour]:
+        """The sources that have their own lists of references, from the first to the last."""
+        for other, one in self.sources.items():
+            if other != key and (listed := self.shelf.item(other).get("cites_words")):
+                yield Neighbour(_called(one), self.entry(other), listed)
 
     def doubts(self, key: str) -> tuple[list[str], list[str]]:
         """What is wrong with a reference, and what it has a little otherwise; and with which other one of the list it

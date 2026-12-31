@@ -38,7 +38,8 @@ ABOUT = (
     "link",
     "unreached",
     "openalex",
-    "cites",
+    "cites",  # the DOIs of what a work cites, and the references without one, in words
+    "cites_words",
 )
 # an address, also one that leaves out how it begins: "oeis.org/A000045"; small letters only, so that "J.Org.Chem." is
 # none

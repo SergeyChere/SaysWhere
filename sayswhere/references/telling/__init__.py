@@ -4,10 +4,12 @@
 
 from .doubts import CARE, slips, unanswered, unfound, wrong_with
 from .mixing import doubted
+from .neighbours import Neighbour, with_neighbours
 from .wording import clue, near, offered, signed
 
 __all__ = [
     "CARE",
+    "Neighbour",
     "clue",
     "doubted",
     "near",
@@ -16,5 +18,6 @@ __all__ = [
     "slips",
     "unanswered",
     "unfound",
+    "with_neighbours",
     "wrong_with",
 ]

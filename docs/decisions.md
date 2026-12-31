@@ -66,8 +66,10 @@ paper is to be looked up by hand; and so it is if none of the services has heard
 nothing, for they may know the journal by its long one. Then the year decides: before 2010 many a paper was not registered anywhere
 (`references.seldom_listed`).
 
-**Clues.** Europe PMC searches the lists of references of its papers, so it is asked who else cites what nobody has. One from before
-December 2022 with the same authors speaks for the reference (`references.cited_before`). Whoever writes a list by hand may mix up two
+**Clues.** What nobody has is looked for on the lists of references of the other sources, which come from Crossref with their records:
+the same first author, and three in four words of the title (`references.with_neighbours`). Of 231 such entries of a hundred papers of
+arXiv 42 stood there. Europe PMC searches the lists of its papers as well, and is asked who else cites it. One from before December 2022
+with the same authors speaks for the reference (`references.cited_before`). Whoever writes a list by hand may mix up two
 of its entries, so what one has otherwise than its work is looked for in all the others (`references.mixed_up`).
 
 None of these says that a reference was made up.

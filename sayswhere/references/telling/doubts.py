@@ -10,6 +10,7 @@ from ..comparing import heavy
 from ..reading import is_paper, unfinished
 from .verdicts import is_gathered, nowhere, renamed, signed_by_others, twin
 from .wording import (
+    beside,
     called,
     clue,
     in_its_place,
@@ -67,7 +68,7 @@ def _has_other_authors(item: dict, entry: str) -> Iterator[str]:
 
 def _is_nowhere(item: dict, entry: str) -> Iterator[str]:
     if nowhere(item, entry):
-        cited = f". {who_cites(item)}" if item.get("cited") else ""
+        cited = "".join(f". {one}" for one in (beside(item), who_cites(item)) if one)
         yield f"No work with this title was found {item['why'].removeprefix('not ')}{in_its_place(item)}{cited}"
     elif item.get("there") and not item.get("found"):
         yield taken_by_another(item)

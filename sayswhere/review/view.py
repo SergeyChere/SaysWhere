@@ -47,16 +47,17 @@ class CheckView:
         self.id = f"{self.paper.ids[i]}-{key}"
         self.is_given = key in document.shelf.given
 
-    def show(self, count: int = PLACES, said: str = "") -> dict:
-        """So many places as asked for, or, where the person has typed words, every place that has them. In the half of
-        a measurement where the person searches alone, no more than the phrase, the entry and a link."""
+    def show(self, count: int = PLACES, said: str = "", turned: str = "") -> dict:
+        """So many places as asked for, or, where the person has typed words, every place that has them. `turned`: the
+        phrase in the language of the source. In the half of a measurement where the person searches alone, no more than
+        the phrase, the entry and a link."""
         out = {**self._what(), "link": self._link(), "state": self.item["state"]}
         if self.document.measurement.is_alone(self.id):
             return {**out, "alone": True}
         out |= {name: self.item[name] for name in TOLD if name in self.item}
         out |= self._told_of_work()
         if self.item.get("sentences") and not self.paper.mute[self.i]:
-            out |= self._places(max(1, min(count, MOST)), said)
+            out |= self._places(max(1, min(count, MOST)), said, turned)
         return out
 
     def _what(self) -> dict:
@@ -93,22 +94,26 @@ class CheckView:
             "near": [{**one, "link": link_of(identifiers(one["take"]))} for one in offered(self.item)],
         }
 
-    def _places(self, count: int, said: str) -> dict:
-        sentences, claim = self.item["sentences"], self.paper.claims[self.i]
+    def _places(self, count: int, said: str, turned: str) -> dict:
+        sentences, claim = self.item["sentences"], turned or self.paper.claims[self.i]
         page = next((one["page"] for one in self.document.checks.of(self.i) if one["source"] == self.key), "")
         on = pages_named(self.item.get("numbers") or [], page)
         if said:
             found = shown = find(said, sentences)
         else:
-            common = self.document.vocabulary.common(self.i, self.key)
+            common = {} if turned else self.document.vocabulary.common(self.i, self.key)
             found = places(claim, sentences, count + 1, on, common)
             shown = found[:count]
         apart, want = self.document.vocabulary.apart(self.i, self.key), keys(said or claim)
+        spoken = language(_text_of(sentences[:TELLS_LANGUAGE]))
+        is_foreign = spoken and self.paper.language and spoken != self.paper.language
         return {
             "page": page,
             "on": bool(on),
             "size": len(sentences),
-            "language": language(_text_of(sentences[:TELLS_LANGUAGE])),
+            "language": spoken,
+            "foreign": self.paper.claims[self.i] if is_foreign else "",  # it shares no words with such a source
+            "turned": turned,
             "said": said,
             "likely": LIKELY,
             "more": not said and len(found) > count < MOST,  # whether further ones may be asked for

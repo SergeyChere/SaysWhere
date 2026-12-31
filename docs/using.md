@@ -72,6 +72,10 @@ languages; nothing of the text goes out. Other browsers have no translator that 
 
 A translation is for reading. Answer by the words themselves, for a "not" is easily lost.
 
+**A source in another language** than the manuscript shares no words with it. So the browser translates the phrase first, by itself, and
+the places are those closest to the translation, which stands above them. If the browser cannot do that, the panel says why; then words
+of your own, in the language of the source, find the place: press `F`.
+
 ## Without the network
 
 Leave the e-mail empty on the first page, or delete it there, and nobody is asked for anything. Click a phrase, press "Give the source

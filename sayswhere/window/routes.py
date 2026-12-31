@@ -42,7 +42,7 @@ class Content(NamedTuple):
 
 def _view(document: Document, key: str, query: dict) -> dict:
     count = int(query.get("count", PLACES))
-    return document.view(int(query["phrase"]), query["source"], count, query.get("said", ""))
+    return document.view(int(query["phrase"]), query["source"], count, query.get("said", ""), query.get("turned", ""))
 
 
 def _phrase(document: Document, key: str, query: dict) -> dict:
