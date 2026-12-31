@@ -78,6 +78,28 @@ class KeptAnswersTests(ReviewCase):
             self.assertNotEqual(one["source"], was)
             self.assertEqual((again.state()["answers"].get(one["id"]), again.homeless()), (CONFIRMS, []))
 
+    def test_the_last_entry_had_the_text_behind_it(self):
+        """The answers on it, and the file that was given for it, go to the entry as it is now, and not to the text,
+        which is most of what it was."""
+        *entries, last = TEXT.rstrip().split("\n")
+        behind = (
+            "We thank Otto Holm of the Hospital of the Bay for the boats that he lent us in the winter of 2019, and the "
+            "nurses of the night shift, who have counted them every morning, for their patience with us and the ducks."
+        )
+        text = "\n".join([*entries, last, "Acknowledgements", behind])
+        read = files.read
+        old = text.replace(f"{last}\nAcknowledgements\n", f"{last} Acknowledgements ")
+        with mock.patch.object(files, "read", lambda name, data: read(name, old.encode())):
+            document = self.home.add("boats.txt", text.encode())
+            i, one = self.check(document, "A made-up number")
+            document.give(i, one["source"], one["cite"], "own.txt", b"A made-up number means nothing, says this file.")
+            self.answer(document, "A made-up number", CONFIRMS)
+        again = self.begun().document(document.id)
+        now = self.check(again, "A made-up number")[1]
+        self.assertNotEqual(now["source"], one["source"])
+        self.assertEqual((again.state()["answers"], again.homeless()), ({now["id"]: CONFIRMS}, []))
+        self.assertEqual([*again.shelf.given], [now["source"]])
+
     def test_what_lost_its_label(self):
         """An older SaysWhere left the label in the text of an entry, glued two entries together, and did not see their
         citations. The answers to all of these stand; also one to a row of a table, which is kept with the head of the
