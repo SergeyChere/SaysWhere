@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import re
 
-# The journals of astronomy, as its papers write them and as the services do.
 SHORT_NAMES = dict(
     pair.split("=")
     for pair in (
