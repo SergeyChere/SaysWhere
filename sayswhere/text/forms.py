@@ -24,6 +24,8 @@ ENDING = re.compile(
     r"(?:at(?:ions?|ing|e[ds]?)|ings?|ions?|ments?|ness|[eo]rs?|ed|[ei]s|ly|(?:ic)?al|ive|ic|(?<!s)s|e)$"
 )
 FROM_CYRILLIC = "Ѐ"  # the first letter that is not Latin or Greek
+UNPARTED = "\u0e00-\u0e7f\u3005\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af"  # letters of Thai, Japanese, Chinese and Korean
+SIDE_BY_SIDE = 2  # so many of these stand for a word
 LONGEST = 7  # so many letters at most tell a word of English
 
 
@@ -56,6 +58,19 @@ class Number:
         return word.rstrip("0").rstrip(".")
 
 
+class Unparted:
+    """A few letters of a language that puts no spaces between its words. Those of Japanese that only join the words,
+    hiragana, say nothing."""
+
+    @staticmethod
+    def knows(word: str) -> bool:
+        return bool(re.match(f"[{UNPARTED}]", word))
+
+    @staticmethod
+    def key(word: str) -> str:
+        return "" if len(word) < SIDE_BY_SIDE or re.fullmatch("[\u3040-\u309f]+", word) else word
+
+
 class Slavic:
     """Russian and Ukrainian: the first four letters. Whatever is written in other letters is compared so as well."""
 
@@ -85,7 +100,7 @@ class English:
         return (word[: ending.start()] if ending else word)[:LONGEST]
 
 
-FORMS: tuple[type[Form], ...] = (Number, Slavic, English)
+FORMS: tuple[type[Form], ...] = (Number, Unparted, Slavic, English)
 
 
 def on_the_line(text: str) -> str:

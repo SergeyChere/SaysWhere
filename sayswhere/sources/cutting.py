@@ -10,7 +10,7 @@ import re
 from .. import files, manuscript
 from ..catalogues import words
 from ..files import decoded, is_html, parse_html
-from ..text import GAP, QUOTED, REF, digest, in_parts, marks, relays, sentence_spans
+from ..text import GAP, REF, digest, in_parts, is_worth_showing, marks, relays, sentence_spans
 
 # the way a source is looked for and cut into sentences: what an older SaysWhere has kept of it, a text or none, is
 # asked for anew
@@ -36,7 +36,7 @@ def cut(
         for a, b in [part for span in sentence_spans(line) for part in in_parts(line, *span)] if n not in skip else ():
             whole = " ".join(line[a:b].split())
             said = whole.replace(REF, GAP)
-            if QUOTED[0] <= len(said.replace(GAP, "")) <= QUOTED[1] and not LEGAL.search(said):
+            if is_worth_showing(said.replace(GAP, "")) and not LEGAL.search(said):
                 page = next((p for p in pages[at + a : at + b] if p >= 0), None) if pages else None
                 own = {"relays": True} if relays(whole, marked) else {}
                 out.append({"text": said, **({} if page is None else {"page": page}), **own})

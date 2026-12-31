@@ -188,6 +188,26 @@ class ListTests(unittest.TestCase):
                     listed_there = [one["text"] for one in read("", file, data)[1]["sources"] if one["listed"]]
                     self.assertEqual(listed_there, BOATS, (form, name, file))
 
+    def test_a_list_in_another_language(self):
+        """It is known by its heading, and nothing that stands behind it is taken for a part of it."""
+        listed = [f"{n}. {one}" for n, one in enumerate(BOATS, 1)]
+        for heading, *behind in (
+            ("Literaturverzeichnis", "Danksagung", "Wir danken allen Enten des Teichs für ihre Geduld."),
+            ("5. Références bibliographiques", "Remerciements", "Nous remercions les canards de l'étang."),
+            ("BIBLIOGRAFÍA", "Agradecimientos", "Damos las gracias a todos los patos del lago."),
+            ("Kaynakça", "Teşekkür", "Göldeki bütün ördeklere teşekkür ederiz."),
+            ("Použitá literatura", "Poděkování", "Děkujeme všem kachnám na rybníku."),
+            ("参考文献：", "致谢", "感谢池塘里所有的鸭子。"),
+            ("참고 문헌", "감사의 글", "연못의 모든 오리들에게 감사한다."),
+            ("المراجع", "شكر وتقدير", "نشكر جميع البط في البركة على صبره."),
+            ("संदर्भ सूची", "आभार", "हम तालाब की सभी बत्तखों के आभारी हैं।"),
+        ):
+            lines = ["Boats sink in the first night.", heading, *listed, *behind]
+            for file, data in (("m.docx", docx("".join(map(paragraph, lines)))), ("m.txt", "\n".join(lines).encode())):
+                _, parsed = read("", file, data)
+                found = [one["text"] for one in parsed["sources"] if one["listed"]]
+                self.assertEqual((parsed["list"], found), (True, BOATS), (heading, file))
+
     def test_an_entry_of_several_lines(self):
         """The last one too, where something tells that it goes on: an address, a comma, a small letter, or the lines
         of the others, which are broken as well."""

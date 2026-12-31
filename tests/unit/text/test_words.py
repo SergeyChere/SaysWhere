@@ -2,6 +2,7 @@
 # Copyright (C) 2026 The Minga contributors
 """Words and numbers: what is one word, and which of them say nothing."""
 
+import unicodedata
 import unittest
 
 from sayswhere.files.web import parse_html
@@ -77,6 +78,31 @@ class WordTests(unittest.TestCase):
         )
         self.assertEqual(keys("Это является и они являются, которые также"), set())
 
+    def test_letters_that_no_space_parts(self):
+        """In Chinese, Japanese, Korean and Thai two that stand side by side are a word, but for those of Japanese that
+        only join the others."""
+        for said, words in (
+            ("纸船漂浮", {"纸船", "船漂", "漂浮"}),
+            ("DNA分子, 12 cm", {"dna", "分子", "12"}),
+            ("紙の船がうかぶ", {"紙の", "の船", "船が"}),
+            ("종이배는 뜬다", {"종이", "이배", "배는", "뜬다"}),
+            ("船", set()),
+        ):
+            self.assertEqual(keys(said), words, said)
+        text = "木头很轻。纸船在冷水中漂浮一小时。鸭子也漂浮。"
+        found = places("纸船漂浮在冷水中", cut(text))
+        self.assertEqual(found[0]["text"], "纸船在冷水中漂浮一小时。")
+        self.assertEqual([found[0]["text"][a:b] for a, b in found[0]["words"]], ["纸船", "在冷水中", "漂浮"])
+
+    def test_a_short_sentence_of_chinese_is_worth_showing(self):
+        """Nine letters of it say as much as thirty of English."""
+        sentences = [one["text"] for one in cut("木头很轻。没有人知道为什么。船。It is so.")]
+        self.assertEqual(sentences, ["木头很轻。", "没有人知道为什么。"])
+
+    def test_a_word_with_signs_that_are_no_letters(self):
+        self.assertEqual(keys("काग़ज़ की नाव"), keys("नाव और काग़ज़") - keys("और"))
+        self.assertEqual(keys(unicodedata.normalize("NFD", "Zürich über")), keys("Zürich über"))
+
     def test_the_language(self):
         for said, name in (
             ("Aspirin lowers the risk of stroke in adults, and it is safe.", "en"),
@@ -87,6 +113,34 @@ class WordTests(unittest.TestCase):
             ("", ""),
         ):
             self.assertEqual(language(said), name, said)
+
+    def test_near_languages(self):
+        """By the little words that only one of them has."""
+        for said, name in (
+            ("Bådene af papir er ikke så tunge som dem af træ, og efter en time på søen blev de våde.", "da"),
+            ("Båtene av papir er ikke så tunge som de av tre, og etter en time på sjøen ble de våte.", "no"),
+            ("Lodě z papíru jsou lehké a plavou jen hodinu, ale ve vodě, která je studená, i déle.", "cs"),
+            ("Lode z papiera sú ľahké a plávajú len hodinu, ale vo vode, ktorá je studená, aj dlhšie.", "sk"),
+            ("Bådene er ikke så tunge som de var, og det er en god ting for os.", ""),  # nor "da" nor "no"
+        ):
+            self.assertEqual(language(said), name, said)
+
+    def test_languages_with_letters_of_their_own(self):
+        for said, name in (
+            ("纸船在冷水中漂浮的时间更长。", "zh"),
+            ("紙の船は冷たい水の上でより長く浮かぶ。", "ja"),
+            ("종이배는 찬물에서 더 오래 뜬다 (12 cm).", "ko"),
+            ("Τα χάρτινα καράβια επιπλέουν.", "el"),
+            ("סירות הנייר צפות", "he"),
+            ("Boats of paper, 纸船, float for an hour, and they are not as heavy as those of wood.", "en"),
+        ):
+            self.assertEqual(language(said), name, said)
+
+    def test_letters_with_signs_of_their_own(self):
+        """The vowels of Hindi are no letters, and a PDF may give an accent apart from its letter."""
+        self.assertEqual(language("काग़ज़ की नाव ठंडे पानी में देर तक तैरती है और वह झील के पार भी जाती है।"), "hi")
+        said = "Thuyền giấy nổi lâu hơn trong nước lạnh và không chìm khi có gió, vì các cạnh của nó được gấp lại."
+        self.assertEqual(language(unicodedata.normalize("NFD", said)), "vi")
 
 
 if __name__ == "__main__":

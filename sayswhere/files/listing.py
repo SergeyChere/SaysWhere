@@ -29,16 +29,83 @@ SAME = re.compile(
     r"|[\u2014\u2015\u2e3a\u2e3b](?=\s?[.,:;(])"
 )
 DRAWN = re.compile(r"(?:,|and\b)\s")  # what stands behind the dash, where that is no letter but a line that is drawn
+# how such a list is called, one name a line, by its language
+_CALLED = {
+    "en": r"""
+        (?:(?:supplement(?:ary|al)|additional|online|appendix)\s+)?r ?eferences(?: and notes| cited)?APART
+        notes and references
+        reference list
+        list of references
+        b ?ibliography
+        works cited
+        literature(?: cited)?
+        sources
+        citations
+    """,
+    "ru, bg, mk, sr": r"""
+        (?:список (?:использованной |цитируемой )?|използвана |цитирана |користена |коришћена )?литератур[аы]
+        библиографи[яј]а?
+        (?:список (?:использованных )?)?источник(?:и|ов)
+        източници|извори|референци|референце
+    """,
+    "uk, be": r"""
+        (?:список )?літератур[аи]
+        (?:список (?:використаних )?)?джерел(?:а)?
+        бібліографія|(?:спіс )?літаратур[аы]
+    """,
+    "de, nl": r"""
+        literatur(?:verzeichnis|angaben|liste)?|quellen(?:verzeichnis|angaben)?|referenzen|bibliogra(?:ph|f)ie
+        literatuur(?:lijst)?|referenties|bronnen(?:lijst)?
+    """,
+    "fr, es, ca, gl, pt, it, ro": r"""
+        r[ée]f[ée]rences(?: bibliographiques)?
+        refer[eê]ncias(?: bibliogr[aá]ficas)?|referències(?: bibliogràfiques)?
+        riferimenti(?: bibliografici)?|referin[țţt]e(?: bibliografice)?
+        bibliograf[ií]a|bibliografie|literatura citada|obras citadas|fuentes|fontes|fonti
+    """,
+    "pl, cs, sk, sl, hr, lt, lv": r"""
+        literatura(?: cytowana)?|bibliografia|piśmiennictwo|źródła
+        (?:použitá )?literat[uú]ra|(?:seznam|zoznam) (?:použit(?:é|ej) )?literat[uú]ry|(?:použité )?zdroje|bibliografie
+        popis literature|izvori|viri(?: in literatura)?|literatura in viri
+        (?:naudota )?literatūra|literatūros sąrašas|šaltiniai|(?:izmantotā )?literatūra|literatūras saraksts|atsauces
+    """,
+    "sv, da, no, is, fi, et": r"""
+        referen(?:ser|slista|cer|celiste|seliste)|referanser|referanseliste
+        litt?eratur(?:förteckning|lista|liste)?|käll(?:förteckning|or)|kilde(?:r|liste)|heimildir|heimildaskrá
+        lähteet|lähdeluettelo|kirjallisuus|viitteet|(?:kasutatud )?kirjandus|viited
+    """,
+    "hu, tr, id, vi": r"""
+        (?:felhasznált )?irodalom(?:jegyzék)?|hivatkozások
+        kaynak(?:lar|ça)|referanslar
+        daftar (?:pustaka|referensi)|referensi
+        tài liệu tham khảo
+    """,
+    "el, he, ar, fa, ur, hy, ka": r"""
+        βιβλιογραφ[ιί]α|(?:βιβλιογραφικ[εέ]ς )?αναφορ[εέ]ς
+        (?:רשימת )?מקורות|ביבליוגרפיה|רשימה ביבליוגרפית
+        (?:قائمة )?(?:المراجع|المصادر)(?: و(?:المراجع|المصادر))?
+        (?:فهرست )?(?:منابع|مراجع)(?: و م[آا]خذ)?|حوالہ جات|کتابیات
+        գրականություն|(?:გამოყენებული )?ლიტერატურა|ბიბლიოგრაფია
+    """,
+    "hi, mr, bn, ta, te, kn, th": r"""
+        स(?:ं|न्)दर्भ(?: (?:ग्रंथ )?सूची)?
+        তথ্যসূত্র|গ্রন্থপঞ্জি
+        மேற்கோள்கள்|మూలాలు|ఉల్లేఖనలు|ಉಲ್ಲೇಖಗಳು
+        เอกสารอ้างอิง|บรรณานุกรม|รายการอ้างอิง
+    """,
+    "zh, ja, ko": r"""
+        (?:主要)?参考(?:文献|资料)|參考(?:文獻|資料)|引用文献|引用文獻|文献
+        참고 ?문헌|인용 ?문헌
+    """,
+}
+_APART = (
+    r"(?:\s*[\u2013\u2014:(-]\s*(?:supplement\w*|(?:online )?appendix)(?: \w+)?\)?"
+    r"|\s+(?:for|of|in|from)\s+(?:the\s+)?(?:supplement\w*|(?:online )?appendix)(?: \w+)?)?"
+)
+_NAMES = "|".join(line.strip() for names in _CALLED.values() for line in names.splitlines() if line.strip())
 HEADING = re.compile(
-    r"^\s{0,3}(?:#{1,6}\s*)?(?:\*\*|__)?\s*(?:(?:\d{1,3}|[IVX]{1,5})[.)]?\s+)?"
-    r"(?:(?:(?:supplement(?:ary|al)|additional|online|appendix)\s+)?r ?eferences(?: and notes"
-    r"| cited)?(?:\s*[\u2013\u2014:(-]\s*(?:supplement\w*|(?:online )?appendix)(?: \w+)?\)?|\s+(?:for|of|in"
-    r"|from)\s+(?:the\s+)?(?:supplement\w*|(?:online )?appendix)(?: \w+)?)?|notes and references|reference list"
-    r"|list of references|b ?ibliography|works cited|"
-    r"literature(?: cited)?|sources|citations|(?:список (?:использованной |цитируемой )?)?литератур[аы]|библиография|"
-    r"(?:список (?:использованных )?)?источник(?:и|ов)|(?:список )?літератур[аи]"
-    r"|(?:список (?:використаних )?)?джерел(?:а)?)"
-    r"\s*:?\s*(?:\*\*|__)?\s*:?\s*$",
+    r"^\s{0,3}(?:#{1,6}\s*)?(?:\*\*|__)?[\s\u3010]*(?:(?:\d{1,3}|[IVX]{1,5})[.)]?\s+)?"
+    rf"(?:{_NAMES.replace('APART', _APART)})\s*[:\uff1a\u3011]?\s*(?:\*\*|__)?\s*:?\s*$",
     re.I,
 )
 # [3] a source, 3. a source, or (3) a source; the number may touch its source; and [Smi20] a source

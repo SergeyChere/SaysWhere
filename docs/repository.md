@@ -133,6 +133,7 @@ which fill it. From the top down; each script uses only those below it.
 | ask one more service about works | a new module in `sayswhere/catalogues/services`, added to `Services.catalogues` | `openlibrary.py`, the shortest; the interface is `catalogue.py`; a stand-in in `tests/support/stand_ins` |
 | read one more kind of file | a class in `sayswhere/files/formats.py`, added to `FORMATS` | `plain.py`, the shortest |
 | compare the words of one more language | a class in `sayswhere/text/forms.py`, added to `FORMS`, and its little words in `languages.py` | `python -m sayswhere corpus` says whether English got worse |
+| find a list of references by one more heading | `sayswhere/files/listing.py`, by its language; what stands behind a list is in `sections.py` | `tests/unit/manuscript/test_lists.py` |
 | read a citation that is written in another way | `sayswhere/manuscript/citing`, and its pattern in `sayswhere/manuscript/patterns` | the tests in `tests/unit/manuscript` |
 | read a reference that is written in another way | `sayswhere/references/reading` | the tests in `tests/unit/references` |
 | tell the person something of a reference | `sayswhere/references/telling/doubts.py` | `wording.py`, where all the words stand |

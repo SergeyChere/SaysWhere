@@ -5,12 +5,18 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from .marks import CITED, GAP, REF
+from .words import WITHOUT_SPACES
 
 OPENING = "\"'\u00ab\u201c\u201e(["
+CLOSING = "\"'\u00bb\u201d)\\]"
+BEHIND = rf"(?:[\s{GAP}{REF}]*{CITED}++[.]?)*[\s{GAP}{REF}]"  # the citations behind a sentence, and a space
 SENTENCE_END = re.compile(
-    r"[.!?\u2026][\"'\u00bb\u201d)\]]*(?:[\s" + GAP + REF + "]*" + CITED + r"++[.]?)*[\s" + GAP + REF + r"]+"
+    rf"[.!?\u2026\u0589\u061f\u06d4\u0964\u0965][{CLOSING}]*{BEHIND}+"
+    # no space follows the stops of Chinese and Japanese, and no capital
+    rf"|(?P<wide>[\u3002\uff01\uff1f\uff61][{CLOSING}\u2019\u300d\u300f\uff09]*){BEHIND}*"
 )
 POINT = re.compile(r"(?<=\s)[\u2022\u25e6\u25aa\u2023\u25cf\u25a0](?=\s)")
 WORD = re.compile(r"\w+")
@@ -25,7 +31,9 @@ COUNTED = frozenset(
 с т гл изд вып том""".split()
 )
 CYRILLIC = re.compile("[Ѐ-ӿ]")
-LETTERS_WITH_DOTS = re.compile(r"(?:[^\W\d_]\.)+|Ph\.D\.")  # J. or U.S. or a.m.
+LETTERS_WITH_DOTS = re.compile(
+    r"(?:[^\W\d_\uac00-\ud7af]\.)+|Ph\.D\."
+)  # J. or U.S. or a.m.; a Korean letter is a syllable
 # The words that often begin an English sentence: after letters with dots, one of them says that the sentence has ended
 # ("in the U.S. The Senate"), and a name says that it goes on ("the U.S. Senate").
 STARTERS = frozenset(
@@ -38,6 +46,7 @@ several another
 """.split()
 )
 QUOTED = (12, 1500)  # the characters of a source's sentence that is worth showing, at least and at most
+DENSE = 3  # so many characters of English say as much as one of Chinese
 PART = 500  # and of a part of what is longer
 
 
@@ -69,7 +78,7 @@ def _is_shortened(word: str, before: str, follows: str) -> bool:
 
 def _is_no_initial(letter: str, before: str) -> bool:
     """ "World War I. Germany", "vitamin C. Oranges"."""
-    if not letter.isupper() or before.lower() in ("war", "part", "chapter", "act", "type", "phase"):
+    if letter.islower() or before.lower() in ("war", "part", "chapter", "act", "type", "phase"):
         return True
     return before[:1].islower() and before.lower() not in STARTERS
 
@@ -92,14 +101,24 @@ def _cut(text: str) -> list[tuple[int, int]]:
         while nxt < len(text) and text[nxt] in OPENING:
             nxt += 1
         follows = text[nxt : nxt + 1]
-        begins = follows.isupper() or follows.isdecimal() or follows == CITED
-        if begins and ends_sentence(text, end.start() + 1, nxt):
+        if (end["wide"] or _begins_sentence(follows)) and ends_sentence(text, end.start() + 1, nxt):
             spans.append((start, end.end()))
             start = end.end()
         elif CITED in end.group() and follows.islower():  # "... state. [1] showed that ..."
             spans.append((start, text.index(CITED, end.start())))
             start = spans[-1][1]
     return [*spans, (start, len(text))]
+
+
+def is_worth_showing(said: str) -> bool:
+    """Whether a sentence of a source is neither a scrap nor a table."""
+    dense = len(WITHOUT_SPACES.findall(said))
+    return QUOTED[0] <= len(said) + (DENSE - 1) * dense and len(said) <= QUOTED[1]
+
+
+def _begins_sentence(letter: str) -> bool:
+    """Whether a sentence may begin so: with a capital, a number, a citation, or a letter that has no capital."""
+    return letter.isupper() or letter.isdecimal() or letter == CITED or unicodedata.category(letter or " ") == "Lo"
 
 
 def _without_spaces(text: str, start: int, end: int) -> tuple[int, int]:

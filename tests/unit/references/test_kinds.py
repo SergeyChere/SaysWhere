@@ -66,6 +66,14 @@ class KindTests(unittest.TestCase):
         ):
             self.assertFalse(abroad(f"Roe A, Lee B. {title}. J Ponds 2021;3:4-9."), title)
 
+    def test_names_are_no_words(self):
+        """An initial is none, nor the "et" of "et al.", where the reference has no title."""
+        for entry in (
+            "Züchner, S., Roe, O., & Lee, Z. 2011, J Ponds, 413, 461",
+            "Berg, S. J. van der, Götz, Y., et al. 2019, J Ponds, 629, 134",
+        ):
+            self.assertFalse(abroad(entry), entry)
+
     def test_what_is_not_printed_yet(self):
         for more in (
             "J Ponds, in press, 2024.",

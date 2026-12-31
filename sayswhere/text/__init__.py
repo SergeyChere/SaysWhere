@@ -10,9 +10,9 @@ from .letters import digest, spelt_out, spread, unspoilt, whole
 from .marks import CITED, GAP, REF
 from .naming import AND_OTHERS, ET_AL, PARTICLES, spellings
 from .ranking import earlier, nearness, scores, shares
-from .sentences import QUOTED, STARTERS, in_parts, sentence_spans
+from .sentences import STARTERS, in_parts, is_worth_showing, sentence_spans
 from .trimming import STOPS, trimmed
-from .words import TOKEN, key_of, keys, plainly, short
+from .words import key_of, keys, plainly, short, words_in
 
 __all__ = [
     "AND_OTHERS",
@@ -22,16 +22,15 @@ __all__ = [
     "LITTLE",
     "MONTH",
     "PARTICLES",
-    "QUOTED",
     "REF",
     "STARTERS",
     "STOPS",
-    "TOKEN",
     "apart",
     "digest",
     "earlier",
     "in_parts",
     "is_turned",
+    "is_worth_showing",
     "key_of",
     "keys",
     "language",
@@ -51,4 +50,5 @@ __all__ = [
     "trimmed",
     "unspoilt",
     "whole",
+    "words_in",
 ]

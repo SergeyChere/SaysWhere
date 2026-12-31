@@ -240,6 +240,17 @@ span[data-tell]::after {
   margin-left: 3px;
   vertical-align: super;
 }
+/* the words of a manuscript or a source, which may run from right to left */
+.text p,
+.claim,
+.entry,
+.turned,
+ol.places li,
+ol.places a,
+ol.places .near {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
 .claim {
   font:
     17px / 1.5 Georgia,
@@ -355,6 +366,7 @@ ol.places .say {
 ol.places li.on a,
 ol.places li.on .say {
   display: inline;
+  unicode-bidi: normal; /* it is a part of the line that has its direction */
 }
 ol.places mark {
   background: none;

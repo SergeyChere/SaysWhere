@@ -7,7 +7,7 @@ from __future__ import annotations
 import time
 
 from sayswhere import home
-from tests.support.manuscripts import IN_RUSSIAN, on_ponds
+from tests.support.manuscripts import IN_ARABIC, IN_RUSSIAN, on_ponds
 from tests.support.stand_ins import Services
 
 from .manuscripts import MADE_UP, NOTES, text
@@ -112,6 +112,18 @@ def reads_a_source_in_another_language(person: Person) -> None:
     assert "The source is in English. The places are those closest to the phrase as your browser" in person.panel
     assert "Daily aspirin lowered the risk of stroke by a fifth" in person.text("li.on"), person.panel
     person.sees("a source in another language")
+
+
+def reads_from_right_to_left(person: Person) -> None:
+    """The first letter of a text in Arabic stands at the right edge, and its full stop at the left."""
+    opens_another(person, "arabic.txt", IN_ARABIC, "checks.length === 1")
+    gap = person.ask("""() => {
+      const [line, words] = [document.querySelector(".text p"), document.createRange()];
+      words.selectNodeContents(line);
+      return line.getBoundingClientRect().right - words.getBoundingClientRect().right;
+    }""")
+    assert gap < 2, gap
+    person.sees("a text from right to left")
 
 
 def asks_nobody_without_an_e_mail(person: Person, services: Services) -> None:

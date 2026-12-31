@@ -76,7 +76,7 @@ it checks the browser first, so a paper that was read there opens at its publish
 
 | pattern | where | what it is good for |
 |---|---|---|
-| **Strategy**: one task, several ways, picked by the data | `files.Format` (PDF, Word, text), `text.Form` (English, Slavic, numbers), `catalogues.Catalogue` | one more file format, language or service is one more small class in a list; they keep no state |
+| **Strategy**: one task, several ways, picked by the data | `files.Format` (PDF, Word, text), `text.Form` (English, Slavic, letters that no space parts, numbers), `catalogues.Catalogue` | one more file format, language or service is one more small class in a list; they keep no state |
 | **Adapter**: foreign answers in one form | `record_of` in each module of `sayswhere/catalogues/services` | whatever a service says becomes the same `catalogues.Record`; the rest of the code knows no service |
 | **Facade**: a few methods before many parts | `catalogues.Works`, `review.Document`, and the `__init__` of each package | who uses a package need not know what is in it |
 | **Chain of responsibility**: the first that can answers | `catalogues.Lookup` (which service knows the work), `sources.Finder` (which text is open), `manuscript.Brackets` (what a pair of brackets cites) | a new step is one more link of the chain |

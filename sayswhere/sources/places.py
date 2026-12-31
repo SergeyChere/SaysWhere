@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import re
 
-from ..text import GAP, TOKEN, earlier, key_of, keys, nearness, on_the_line, plainly, scores
+from ..text import GAP, earlier, key_of, keys, nearness, on_the_line, plainly, scores, words_in
 
 PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
 # of 100 phrases, so many have the right sentence among the first ten and the first twenty; and of those that have the
@@ -66,9 +66,23 @@ def shown(sentences: list[dict], i: int, want: set[str]) -> dict:
     return {
         "n": i,
         "text": text,
-        "words": [[m.start(), m.end()] for m in TOKEN.finditer(text) if key_of(m.group()) in want],
+        "words": _marked(text, want),
         **{key: value for key, value in sentences[i].items() if key != "text"},
     }
+
+
+def _marked(text: str, want: set[str]) -> list[list[int]]:
+    """Where the words of a text stand that are among those wanted. Of a Chinese text these are letters side by side,
+    and what overlaps is marked as one."""
+    out: list[list[int]] = []
+    for start, end in words_in(text):
+        if key_of(text[start:end]) not in want:
+            continue
+        if out and start < out[-1][1]:
+            out[-1][1] = end
+        else:
+            out.append([start, end])
+    return out
 
 
 def find(said: str, sentences: list[dict], count: int = MOST) -> list[dict]:
