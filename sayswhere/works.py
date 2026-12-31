@@ -71,6 +71,7 @@ LEFT_OVER = re.compile(rf"\\(?=(?:{IN_LATEX.replace(' ', '|')})(?![a-z]))|\\[a-z
 INVITED = re.compile(r"^\W*invited (?:paper|talk)\W+(?=\w)", re.I)  # "Invited Paper: ", as Crossref has the titles of a conference
 ATOM = "{http://www.w3.org/2005/Atom}"
 GROUP = re.compile(r"\b(?:collaborat|consorti|investigators\b|group\b|team\b)", re.IGNORECASE)
+NUMBERED = 100000  # so large are no pages, but the numbers that journals give their papers
 MANY, MOST = 10, 1000  # papers of a journal and a year: so many at least say that a service has all of them, and so many at most come in one answer
 PRINTS = "type:journal-article,type:proceedings-article,type:book-chapter"  # what a journal prints, or a series
 NO_PAPER = {"peer-review", "component", "grant", "journal-issue"}  # what Crossref has beside a paper, often with the same title and the same people
@@ -319,7 +320,8 @@ def in_that_place(records: list[dict], entry: str, title: str) -> dict | None:
     there = [one for one in records if same_people(one, entry) and same_place(one, entry)]
     one = there[0] if there else meant[0] if len(meant := [] if title else [one for one in records if is_meant(one, entry)]) == 1 else None
     first, last = pages_of(one["pages"]) if one else (0, 0)
-    page = {} if there or not first or first <= (page_behind(entry, one["volume"]) or first) <= last else {"page": one["pages"]}
+    given = page_behind(entry, one["volume"]) if one else 0
+    page = {} if there or first < 2 or given < 2 or first <= given <= last or (first < NUMBERED) != (given < NUMBERED) else {"page": one["pages"]}  # some give the number of the paper, and some its page
     return {**one, "by": "place", "differs": {**compare(one, entry), **page}} if one else None
 
 
