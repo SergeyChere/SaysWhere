@@ -82,6 +82,10 @@ class EndingTests(unittest.TestCase):
             self.assertEqual([end for end in End if belongs(said, line, end)], list(End)[: up_to + 1], (said, line))
         for line in ("Acknowledgements", "Fig 1. The pond", "mira@bay.example.org"):
             self.assertFalse(any(belongs(whole, line, end) for end in End), line)
+        address = (
+            "Roe A. Boats, 2001. https://boats.example.org/of-paper_ en"  # a space has parted it, and joins nothing
+        )
+        self.assertFalse(belongs(address, "The boats of the second winter were built by hand.", End.SURE))
         capitals = "Roe, A., Quist, B.: Boats, Ponds, and Lakes. Oslo University Press (2001)"
         self.assertFalse(belongs(capitals, "ducks, a program for those who build boats", End.SURE))
 
