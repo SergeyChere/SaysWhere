@@ -13,5 +13,5 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with: {python-version: "3.13"}
       - run: pip install -q "pypdfium2>=5,<6"
-      - run: python try/hundred.py
+      - run: python try/rest588.py
         env: {PUSH: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"}

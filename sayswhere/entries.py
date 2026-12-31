@@ -19,7 +19,7 @@ from .sentences import LITTLE, MONTH, plainly
 
 WORD = re.compile(r"\w+(?:['\u2019\u02bc]\w+)*")
 GREEK = re.compile(r"(?<![\u0370-\u03ff])[\u03b1-\u03c9](?![\u0370-\u03ff])")
-ET_AL = re.compile(r"(?:\band\s+|&\s*)?\b(?:et\.?\s+al(?:ii|ia)?\b\.?|others\b|u\.\s?a\.|\u0438\s+\u0434\u0440(?:\u0443\u0433\u0438\u0435)?\b\.?|\u0442\u0430\s+\u0456\u043d\b\.?)|\u2026|\.\.\.", re.I)
+ET_AL = re.compile(r"(?-i:(?<=[a-z][a-z])et al\.)|(?:\band\s+|&\s*)?\b(?:et\.?\s+al(?:ii|ia)?\b\.?|others\b|u\.\s?a\.|\u0438\s+\u0434\u0440(?:\u0443\u0433\u0438\u0435)?\b\.?|\u0442\u0430\s+\u0456\u043d\b\.?)|\u2026|\.\.\.", re.I)
 UNDATED = r"forthcoming|in press|to appear|submitted|accepted|n\.\s?d\."  # what stands in the place of a year
 ASIDE = re.compile(rf"\((?:[^()]*\b(?:1[5-9]|20)\d\d[^()]*|{UNDATED}|eds?\.?|editors?|hrsg\.?|\u0440\u0435\u0434\.?)\)|\b(?:1[5-9]|20)\d\d[a-z]?\b|\beds?\.|\beditors?\b|\bedited by\b|^\s*(?:\[[^\]]{{1,20}}\]|\(?\d{{1,3}}[.)])|[*\u2020\u2021\u00a7]", re.I)
 JOINS = re.compile(r"\s*(?:;|&|\b(?:and|AND|And|und|et|y|e|\u0438|\u0442\u0430)\b(?!\.))\s*")  # between two people; "Y." is an initial
@@ -81,7 +81,7 @@ BEHIND = re.compile(rf"(?:\s*,?\s*\(?\b(?:eds?|editors?|hrsg|dir|red|\u0440\u043
 # "J. Appl. Phys. 5, 12", "Nature, vol. 5", "Blood 1997 90: 14": a journal, and its volume; not the year alone, which any title may have behind it, nor "Llama 2: Open", nor a book, "Real Boats, vol. 74 of Studies in Ponds"
 _SAID = r"(?:[A-Z\u0410-\u042f](?:[\w.&'\u2019/-]*|:(?=\s))|of|and|the|for|in|on|de|des|der|die|du|la|et|und|f\u00fcr|di|journal|letters|&|npj|[1-4]D|[a-z][A-Z]\w+)"  # "npj 2D Materials", "eLife"
 JOURNAL = re.compile(rf"{_SAID}(?:\s+{_SAID}){{0,11}},?\s*(?:\(?(?:[Vv]ol(?:ume|s)?|[Bb]d|[Tt]|\u0422)\b\.?\s*(?!{YEAR}\b|\d+\s+of\s+[A-Z])\d|(?!{YEAR}\b)[A-Z]?\d+[A-Z]?\s*(?:\(\s*\w|\s\d+\s?[-\u2013]\s?\d|(?<=\s)[A-Z]?\d{{2,6}}\W*$|[,:;]\s*(?:[a-z]{{1,8}}\b\.?\s*){{0,3}}[A-Za-z]?\d)|{YEAR}\s*[;,:(]?\s*(?:[Vv]ol\.?\s*)?\d+\s*(?:[(,:;.]|$)|{YEAR}\s*;\s*(?:\(\d+\)\s*:\s*)?[A-Z]{{0,3}}\d|\(\s*{YEAR}\s*\)\s*,?\s*(?:pp?\.\s*)?\d)")
-BESIDE = re.compile(r",\s+(?=[Ii]n:?\s+(?:Proc|[A-Z0-9])|[Vv]ol(?:ume|\.)?\s*\d+\s+of\s+[A-Z]|(?:Proceedings|Proc\.|Transactions)\s|(?:doi|DOI)\b|(?:\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|rev(?:ised)?\.?)\s+ed)|\s+(?=https?://|arXiv)|\u201d(?=\s)")  # what is no part of a title
+BESIDE = re.compile(r",\s+(?=[Ii]n:?\s+(?:Proc|[A-Z0-9])|[Vv]ol(?:ume|\.)?\s*\d+\s+of\s+[A-Z]|(?:Proceedings|Proc\.|Transactions)\s|(?:doi|DOI)\b|(?:\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|rev(?:ised)?\.?)\s+[Ee]d)|\s+(?=https?://|arXiv)|\u201d(?=\s)")  # what is no part of a title
 LAST = re.compile(r"[,;]\s+((?:(?:[A-Z][\w.&'\u2019-]*|of|and|the|for)(?:\s+|$))+)$")  # the words are parted for sure, or capitals in a row could be cut in a million ways
 TAIL = re.compile(r"(?:[,.;]?\s*(?:\(?\b" + YEAR + r"\b\)?|\b(?:vol(?:ume|\.)?|no\.|pp?\.)\s*\d+\S*|\[[^\]]*\]|\((?:\d+(?:st|nd|rd|th)|rev(?:ised)?|first|second|third)\s+ed[^)]*\)|\b" + MONTH + r"\b\.?(?:\s+\d{1,2})?))+\s*[.,]*$", re.I)
 NO_TITLE = re.compile(r"\s*(?:[Ii]n:|in\s+(?=(?:the\s+)?[A-Z\d])|Ph\.?\s?D|(?:Doctoral |Master'?s? )?(?:[Tt]hesis|[Dd]issertation)\b|[Aa]r[Xx]iv\b(?!:\s+[a-z]+\s+[a-z])|CoRR|bioRxiv|medRxiv|https?:|doi\b|URL\b|Available\b|Accessed\b|Retrieved\b|Proc\.|J\.\s|IEEE Trans|ACM Trans)")
@@ -204,7 +204,7 @@ def title_at(entry: str) -> tuple[int, int] | None:
     end = piece.start() if listed > begin and (piece := NEW_PIECE.search(entry, start, end)) else end
     place = next((m.start() for m in re.finditer(rf",\s+|(?<=[a-z])\s+(?=(?:{ABBREVIATED})\.)", entry[start:end + 1]) if is_journal(entry, start + m.end())), None)  # "flows J. Stat. Phys. 133 435-47"
     said = TAIL.sub("", entry[start:start + place if place else end]).rstrip(" .,;:")
-    while (last := LAST.search(said)) and (PRESS.search(last[1]) or HOUSE.search(last[1])):  # "Boats, Oslo University Press"
+    while (last := LAST.search(said) or re.search(r"\s+\(([^()]{3,90})\)?$", said)) and (PRESS.search(last[1]) or HOUSE.search(last[1])):  # "Boats, Oslo University Press", "Boats (Oslo University Press, 2001)"
         said = said[:last.start()]
     if sum(len(word) > 1 for word in WORD.findall(said)) < 2 and not (len(said) > 6 and said[:1].isupper()) or NO_TITLE.match(said) or is_journal(entry, start) or is_place(said) \
             or len(said) < 30 and re.search(r"\bet\.? al$", said):
@@ -285,7 +285,7 @@ def whole(title: str, entry: str) -> tuple[int, int] | None:
 
 def is_initials(word: str) -> bool:
     letters = re.sub(r"[.\-\u2010\u2011]", "", word)
-    return 0 < len(letters) <= 3 and letters.isalpha() and letters.isupper()
+    return (0 < len(letters) <= 3 or word.count(".") >= len(letters) - 1) and letters.isalpha() and letters.isupper()  # "J.D.B.J."
 
 
 class Person:
@@ -307,7 +307,7 @@ def person(said: str, family: str = "", numbered: bool = False) -> Person | None
     words, short = [one.strip(".") for one in tokens if not is_initials(one)], [one for one in tokens if is_initials(one)]
     if not words and len(short) > 1 and (names := [one for one in short if len(one) > 1 and one.isalpha()]):  # "LI X", "NG A"
         words, short = names[:1], [one for one in short if one is not names[0]]
-    words = [one for one in words if one not in PARTICLES]
+    words = [one for one, after in zip(words, [*words[1:], ""]) if one not in PARTICLES and not (after in PARTICLES and one.lower() in PARTICLES)]  # "Van den Berg"
     return Person(" ".join(said.split()), words, "".join(re.findall(r"[^\W\d_]", "".join(short))), family) if words or short else None
 
 
@@ -355,7 +355,7 @@ def is_group(one: Person, alone: bool = True) -> bool:
 def authors_of(entry: str, start: int, end: int) -> tuple[list[Person], bool]:
     """The people whom a reference names, its title standing from `start` to `end`: before the title, or, as in "Title / A. Smith,
     B. Roe // Journal", behind a stroke after it."""
-    people, more = people_in(entry[:start])
+    people, more = people_in(entry[:start].rstrip(" \"\u201c\u00ab"))
     behind = re.match(r"\s*(?:\[[^\]]*\]\s*)?(?:(?<=\s)/|/(?=\s))(?!/)\s*(.+?)(?:\s*//|\s*\[|\.\s+[-\u2013\u2014]|$)", entry[end:])
     if behind:
         named, others = people_in(behind[1])

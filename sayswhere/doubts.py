@@ -193,8 +193,10 @@ def slips(item: dict, entry: str) -> list[str]:
         if others := [one for one in strangers(told) if one not in there]:
             out.append(f"{listed(others)} {'are' if len(others) > 1 else 'is'} none of its authors, who are {signed(item.get('people') or [])}")
         out += [f"{ours} is called {theirs} there" for ours, theirs in there.items()]
-    if told.get("spelt"):
+    if len(told.get("spelt", ())) > 2:
         out.append(f"{listed(told['spelt'])} are spelt otherwise there")
+    else:
+        out += [f"{ours} is spelt {signed([theirs])} there" for ours, theirs in zip(told.get("spelt", ()), told.get("written", ()))]
     for theirs, ours in told.get("title", ())[:2]:
         out.append(f"its title does not have \u201c{ours}\u201d" if not theirs else f"its title has \u201c{theirs}\u201d" + (f", not \u201c{ours}\u201d" if ours else " as well"))
     if told.get("printed"):
@@ -207,8 +209,8 @@ def slips(item: dict, entry: str) -> list[str]:
         out.append(f"it is of {told['year']}")
     if told.get("place"):
         out.append("the services have it in {}, not in {}".format(*told["place"]))  # a paper may have been printed twice
-    if told.get("page"):
-        out.append(f"the services have it on page {told['page']}")
+    if there := [f"{said} {told[key]}" for key, said in (("volume", "in volume"), ("page", "on page")) if told.get(key)]:
+        out.append(f"the services have it {' and '.join(there)}")
     if item.get("there") and item.get("found"):
         out.append(f"i{taken_by_another(item)[1:]}")
     return out

@@ -48,10 +48,16 @@ class DoubtsTests(unittest.TestCase):
     def test_small_differences(self):
         for entry, small in ((f"{PEOPLE} {SAID.replace('lake', 'river')} J Ponds 2021;3:4-9.", "its title has \u201clake\u201d, not \u201criver\u201d"), (f"{PEOPLE} {SAID.replace('Paper ', 'Small paper ')} J Ponds 2021;3:4-9.", "its title does not have \u201cSmall\u201d"),
                              (f"{PEOPLE} {SAID.replace('Paper boats', 'Boats')} J Ponds 2021;3:4-9.", "its title has \u201cPaper\u201d as well"), (f"Lindqvist M, Brandt Y. {SAID} J Ponds 2021;3:4-9.", "3 of its authors are not named"),
-                             (f"{SAID} J Ponds 2021;3:4-9.", "none of its authors is named"), (f"{PEOPLE} {SAID} J Ponds 2016;3:4-9.", "it is of 2021"), (f"Lindqvst M, Brand Y, Fernsby O, Quist P, Ostrom R. {SAID} J Ponds 2021;3:4-9.", "Lindqvst M, Brand Y are spelt otherwise there")):
+                             (f"{SAID} J Ponds 2021;3:4-9.", "none of its authors is named"), (f"{PEOPLE} {SAID} J Ponds 2016;3:4-9.", "it is of 2021")):
             self.assertEqual(self.found(entry), ([], [small], ""), entry)
+        for people, small in (("Lindqvst M, Brandt Y, Fernsby O, Quist P, Ostrom R.", ["Lindqvst M is spelt Mira Lindqvist there"]), ("Lindqvst M, Brand Y, Fernsby O, Quist P, Ostrom R.", ["Lindqvst M is spelt Mira Lindqvist there", "Brand Y is spelt Yuki Brandt there"]),
+                              ("Lindqvst M, Brand Y, Fersby O, Quist P, Ostrom R.", ["Lindqvst M, Brand Y, Fersby O are spelt otherwise there"])):
+            self.assertEqual(self.found(f"{people} {SAID} J Ponds 2021;3:4-9."), ([], small, ""), people)
         elsewhere = {**BOATS, "journal": "Annals of Kites | Ann Kites", "volume": "12", "pages": "120-31"}
         self.assertEqual(self.found(f"{PEOPLE} {SAID} J Ponds 2021;3:4-9.", elsewhere), ([], ["the services have it in Annals of Kites 12:120-31, not in J Ponds"], ""))
+        here = {**BOATS, "kind": "article", "journal": "Journal of Ponds", "volume": "12", "pages": "120-31"}
+        for place, small in (("3:44-9", ["the services have it in volume 12 and on page 120-31"]), ("3:120-31", ["the services have it in volume 12"]), ("12:44-9", ["the services have it on page 120-31"]), ("12:120-31", [])):
+            self.assertEqual(self.found(f"{PEOPLE} {SAID} J Ponds 2021;{place}.", here), ([], small, ""), place)
 
     def test_two_that_are_mixed_up(self):
         """What one reference has otherwise than its work stands in another one of the list: the people, the place, or the title of the work

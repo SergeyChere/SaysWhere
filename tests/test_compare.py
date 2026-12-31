@@ -48,6 +48,11 @@ class CompareTests(unittest.TestCase):
         self.assertFalse(differs(self.told("Tom Lindqvist, Dave Brandt, Xu Li, and Alexander Petrov.", work=work)))
         self.assertEqual(self.told("Tim Lindqvist, Dave Brandt, Li Xu, and Alexander Petrov.", work=work)["names"], ["Tim Lindqvist"])
 
+    def test_an_initial_with_a_mark_on_it(self):
+        """"\u00d6. Quist" is "Omer Quist" of a service that leaves the marks out, and "O. Quist" is "\u00d6mer Quist"."""
+        for said, people in (("\u00d6. Quist and M. Brandt.", ["Quist, Omer", "Brandt, Mira"]), ("O. Quist and M. Brandt.", ["Quist, \u00d6mer", "Brandt, Mira"])):
+            self.assertFalse(differs(self.told(said, work={**BOATS, "people": people})), said)
+
     def test_a_particle_with_a_capital(self):
         """"C. Van Der Ven" is "Cornelly van der Ven", and "Van" is not the first name; "Di Wu" has one."""
         work = {**BOATS, "people": ["van der Quist, Pilar", "de Brandt, Yuki", "Di Lindqvist", "Wu, Da Xiang"]}
@@ -107,9 +112,17 @@ class CompareTests(unittest.TestCase):
         self.assertEqual((alone["others"], heavy(alone)), (["Wei Zhou"], True))
         one = self.told("Mira Lindqvist, Yuki Brandt, Pilar de la Quist, Otto M\u00fcller, Xiaoming Ostrom, and Wei Zhou.")
         self.assertEqual((one["others"], heavy(one), same_hands(one)), (["Wei Zhou"], False, True))
-        self.assertEqual(self.told("Mira Lindqvst, Yuki Brand, Pilar de la Quist, Otto M\u00fcller, and Xiaoming Ostrom.")["spelt"], ["Mira Lindqvst", "Yuki Brand"])
+        for people, spelt, written in (("Mira Lindqvst, Yuki Brand,", ["Mira Lindqvst", "Yuki Brand"], ["Lindqvist, Mira", "Brandt, Yuki T."]), ("Mira Lindqvist, Yuki Brand,", ["Yuki Brand"], ["Brandt, Yuki T."])):
+            told = self.told(f"{people} Pilar de la Quist, Otto M\u00fcller, and Xiaoming Ostrom.")
+            self.assertEqual((told["spelt"], told["written"], differs(told)), (spelt, written, True), people)
         self.assertEqual(self.told("Mira Lindqvist and Yuki Brandt.")["missing"], 3)
         self.assertFalse(differs(self.told("Wei Zhou.", work={**BOATS, "people": ["\u041c\u0438\u0440\u0430 \u041b\u0438\u043d\u0434\u043a\u0432\u0438\u0441\u0442"]})))  # another alphabet: it cannot be told
+
+    def test_a_name_that_is_written_in_two_ways(self):
+        """In the letters of the Slavs and in those of England, in one word and in two; or a record has it in the code of old Windows."""
+        for ours, theirs in (("L. Novich", "Novi\u010d, Lea"), ("L. Novi\u010d", "Novich, Lea"), ("L. Zhabin", "\u017dabin, Lea"), ("L. McQuist", "Mc Quist, Lea"), ("L. \u0160quist", "\x8aquist, Lea")):
+            self.assertFalse(differs(self.told(f"M. Lindqvist and {ours}.", work={**BOATS, "people": ["Lindqvist, Mira", theirs]})), ours)
+        self.assertEqual(self.told("M. Lindqvist and L. Novick.", work={**BOATS, "people": ["Lindqvist, Mira", "Novi\u010d, Lea"]})["spelt"], ["L. Novick"])
 
     def test_a_team_and_those_in_it(self):
         """A record may name a team before its people, or a team alone, which is compared with nobody."""
@@ -217,6 +230,19 @@ class CompareTests(unittest.TestCase):
             self.assertEqual((may_be_one(name, other), may_be_one(other, name)), (so, so), name)
         for name, other, sure in (("Phys. Rev. B", "Physical Review B", True), ("Phys. Rev. B", "Phys. Rev. D", False), ("Nature", "Nature Communications", False), ("J Ponds", "The Journal of Ponds", True), ("MNRAS", "Monthly Notices of the Royal Astronomical Society", True)):
             self.assertEqual((may_be_one(name, other), may_be_one(name, other, sure=True)), (True, sure), name)
+
+    def test_another_volume_or_page(self):
+        """Of the journal that has the paper: that is told, unless both may be right. A page may stand inside the paper, a copy of it begins
+        with page 1, a journal that has turned to numbers has them beside its pages, a volume may be called by its year, and that journal
+        of the physicists has counted its volumes twice."""
+        work = {**BOATS, "kind": "article", "journal": "Annals of Boats and Ponds | Ann Boats Ponds", "volume": "42", "pages": "6106-6109"}
+        both = {"volume": "42", "page": "6106-6109"}
+        for more, one, told in (("Ann Boats Ponds 2021;43:5527-5530.", {}, both), ("Ann Boats Ponds 2021;42:5527-5530.", {}, {"page": "6106-6109"}), ("Ann Boats Ponds 2021;43:6106-6109.", {}, {"volume": "42"}), ("Ann Boats Ponds 2021;42:6106.", {}, {}),
+                                ("Ann Boats Ponds 2021;42:6108.", {}, {}), ("Ann Boats Ponds 2021;42:1-4.", {}, {}), ("Ann Boats Ponds 2021;42:107250.", {}, {}), ("Ann Boats Ponds 2021;43:5527-5530.", {"kind": "book"}, {}), ("Ann Boats Ponds 2021;43:5527-5530.", {"pages": ""}, {}),
+                                ("Ann Boats Ponds 2021;5:70-79.", {"volume": "2021", "pages": "70"}, {}), ("Ann. Phys. 2021;17:891-921.", {"journal": "Annalen der Physik", "volume": "322", "pages": "891-921"}, {}), ("Ann Boats Ponds 2021;52:6106-6109.", {"volume": "52-53"}, {})):
+            said = self.told("Lindqvist M, Brandt Y, de la Quist P, M\u00fcller O, Ostrom X.", more=more, work={**work, **one})
+            self.assertEqual(({key: said[key] for key in ("volume", "page") if key in said}, differs(said)), (told, bool(told)), (more, one))
+        self.assertNotIn("volume", self.told("Lindqvist M, et al.", more="Ponds and Lakes 2021;43:5527-5530.", work=work))  # another journal is told as such
 
     def test_a_title_without_an_end(self):
         """Some records hold a whole abstract where the title should be."""

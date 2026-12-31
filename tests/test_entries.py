@@ -5,7 +5,7 @@
 import time
 import unittest
 
-from sayswhere.entries import abroad, families, in_full, is_bare, is_paper, journal_in, never_listed, people_in, place_alone, place_in, signer, title_at, title_in, unfinished
+from sayswhere.entries import abroad, authors_of, families, in_full, is_bare, is_paper, journal_in, never_listed, people_in, place_alone, place_in, signer, title_at, title_in, unfinished
 
 
 class EntriesTests(unittest.TestCase):
@@ -48,7 +48,8 @@ class EntriesTests(unittest.TestCase):
     def test_a_volume_of_a_series(self):
         """As BibTeX prints a book: that is no journal with its volume, and no part of the title; nor is a press behind a semicolon, as chemists put it."""
         for entry in ("Lindqvist, M. (2002). Real Boats and Ponds, vol. 74 of Oslo Studies in Advanced Ponds. Oslo University Press, Oslo.", "Mira Lindqvist. Real Boats and Ponds, volume 74 of Oslo Studies in Advanced Ponds. Oslo University Press, 2002.",
-                      "Lindqvist, M. and Brandt, Y., 1990, Real Boats and Ponds, Vol. 138 of Lecture Notes in Ponds, Moss, Oslo.", "Lindqvist, M. Real Boats and Ponds; Oslo University Press, 2001; Vol. 540."):
+                      "Lindqvist, M. and Brandt, Y., 1990, Real Boats and Ponds, Vol. 138 of Lecture Notes in Ponds, Moss, Oslo.", "Lindqvist, M. Real Boats and Ponds; Oslo University Press, 2001; Vol. 540.",
+                      "M. Lindqvist and Y. Brandt, Real Boats and Ponds (Oslo University Press, 2001).", "Lindqvist M, Brandt Y (2012) Real Boats and Ponds, 2nd Edition. Oslo: Oslo University Press."):
             self.assertEqual(title_in(entry), "Real Boats and Ponds", entry)
 
     def test_a_reference_without_a_title(self):
@@ -129,6 +130,25 @@ class EntriesTests(unittest.TestCase):
                              ("John Smith, MD, PhD, and Ann Roe, MD.", ["John Smith", "Ann Roe"]), ("Ann Roe MD, Bo Lee PhD.", ["Ann Roe MD", "Bo Lee PhD"])):
             self.assertEqual([one.said for one in people_in(said)[0]], people, said)
         self.assertEqual([one.initials for one in people_in("Smith DR, Ivanov II, Lee K.")[0]], ["DR", "II", "K"])
+
+    def test_many_initials(self):
+        for said in ("Quist J.D.B.J., Roe A.", "J.D.B.J. Quist, A. Roe"):
+            self.assertEqual([(one.words, one.initials) for one in people_in(said)[0]], [(["Quist"], "JDBJ"), (["Roe"], "A")], said)
+
+    def test_a_particle_of_two_words(self):
+        """The first of them has a capital where the name begins a list: "Van den Quist, P." is no Mr. Van."""
+        for said in ("Van den Quist, P. and Roe, A.", "P. van den Quist and A. Roe"):
+            self.assertEqual([one.words for one in people_in(said)[0]], [["Quist"], ["Roe"]], said)
+
+    def test_others_that_are_glued_to_a_name(self):
+        """"J. Quistet al.", where a file has no space before slanted letters; "Janet Al-Roe" has a name of her own."""
+        people, more = people_in("M. Lindqvist, Y. Brandt, J. Quistet al., ")
+        self.assertEqual(([one.said for one in people], more), (["M. Lindqvist", "Y. Brandt", "J. Quist"], True))
+        self.assertEqual([one.said for one in people_in("Janet Al-Roe and M. Brandt.")[0]], ["Janet Al-Roe", "M. Brandt"])
+
+    def test_the_people_before_a_title_in_quotation_marks(self):
+        for entry in ("Lindqvist, Mira and Quist, Ian (1987). \u201cBoats of the north and their makers\u201d. In: Ponds and Lakes 5, pp. 1\u20139.", "Lindqvist, Mira and Quist, Ian, \"Boats of the north and their makers,\" Ponds and Lakes 5, 1-9 (1987)."):
+            self.assertEqual([one.said for one in authors_of(entry, *title_at(entry))[0]], ["Lindqvist, Mira", "Quist, Ian"], entry)
 
     def test_short_family_names_in_capitals(self):
         """"XU, P. H." is Xu, though three capitals look like initials; "Smith, JR, Roe, A." is still Smith."""

@@ -34,7 +34,7 @@ import xml.etree.ElementTree as ElementTree
 import zlib
 from urllib.parse import quote, unquote, urlencode
 
-from .compare import HOW, JOINING, NEAR, SAME, closest, compare, differs, elsewhere, fits, heavy, is_misspelt, may_be_one, people_of, same_hands, same_signers, same_year
+from .compare import HOW, JOINING, NEAR, NUMBERED, SAME, closest, compare, differs, elsewhere, fits, heavy, is_misspelt, may_be_one, pages_of, people_of, same_hands, same_signers, same_year
 from .documents import raised
 from .entries import ABBREVIATED, LOST, NO_DOI, PARTICLES, families, in_full, is_bare, is_paper, journal_in, never_listed, people_end, people_in, place_alone, place_in, signer, signers, spelt_out, title_at, title_in, unspoilt, whole, year_in, years_in
 from .fetch import Gate, agent
@@ -214,7 +214,7 @@ def about(item: dict) -> dict:
     first, second = ([one.split(",")[0] for one in people] + ["", ""])[:2]
     year = (((item.get("issued") or {}).get("date-parts") or [[None]])[0] or [None])[0]
     names = [*(item.get("container-title") or []), *(item.get("short-container-title") or [])]
-    page, kind = str(item.get("page") or item.get("article-number") or ""), str(item.get("type") or "")
+    page, kind = str(item.get("page") or item.get("article-number") or "").removeprefix(f"{item.get('volume')}_"), str(item.get("type") or "")  # "127_45001"
     title, more = (PRINT.sub("", in_words(" ".join(item.get(name) or []))) for name in ("title", "subtitle"))
     title += f": {more}" if words(more) - words(title) else ""  # "BLEU", "a method for ..."
     title = INVITED.sub("", PART.sub("", title) if "chapter" in kind else title)
@@ -282,15 +282,6 @@ def names(entry: str, author: str) -> bool:
     return bool(re.search(r"(?<!\w)" + re.escape(plainly(author)) + r"(?!\w)", plainly(entry)))
 
 
-def pages_of(said: str) -> tuple[int, int]:
-    """The first page and the last of "345-67", "S12-S19" or "1186"; 0 of what is none."""
-    found = re.match(r"\s*[A-Za-z]{0,2}(\d+)(?:\s*[-\u2010-\u2014]+\s*[A-Za-z]{0,2}(\d+))?", said)
-    if not found:
-        return 0, 0
-    first, last = found[1], found[2] or found[1]
-    return int(first), max(int(first), int(first[:max(0, len(first) - len(last))] + last))
-
-
 def in_its_place(papers: list[dict], entry: str) -> dict:
     """What a journal has where a reference says that its paper stands: another one on that page; or no such volume in that year."""
     volume, page = place_in(entry)
@@ -304,11 +295,12 @@ def in_its_place(papers: list[dict], entry: str) -> dict:
 
 def stands_there(work: dict, entry: str) -> bool:
     """Whether a work stands where a reference says that its own does: in that journal, in that volume and about that year, and from that
-    page on. On page 1 there are many."""
+    page on. On page 1 there are many; and "L44" and "44" are two papers."""
     (name, _), (volume, page) = journal_in(entry), place_in(entry)
     if not title_in(entry):
         name, _, volume, page = place_alone(entry)
-    return bool(name) and page > 1 and work["volume"] == volume and pages_of(work["pages"])[0] == page and (not work["year"] or any(abs(work["year"] - year) < 3 for year in years_in(entry) or [work["year"]])) \
+    letters = lambda said: {one.lower().strip("e") for one in re.findall(rf"\b([A-Za-z]{{0,2}})0*{page}\b", said)}  # noqa: E731
+    return bool(name) and page > 1 and work["volume"] == volume and pages_of(work["pages"])[0] == page and bool(letters(work["pages"]) & letters(entry)) and (not work["year"] or any(abs(work["year"] - year) < 3 for year in years_in(entry) or [work["year"]])) \
         and any(may_be_one(name, other, sure=True) for other in work["journal"].split(" | ") if other)
 
 
@@ -318,7 +310,8 @@ def in_that_place(records: list[dict], entry: str, title: str) -> dict | None:
     there = [one for one in records if same_people(one, entry) and same_place(one, entry)]
     one = there[0] if there else meant[0] if len(meant := [] if title else [one for one in records if is_meant(one, entry)]) == 1 else None
     first, last = pages_of(one["pages"]) if one else (0, 0)
-    page = {} if there or not first or first <= (page_behind(entry, one["volume"]) or first) <= last else {"page": one["pages"]}
+    given = page_behind(entry, one["volume"]) if one else 0
+    page = {} if there or first < 2 or given < 2 or first <= given <= last or (first < NUMBERED) != (given < NUMBERED) else {"page": one["pages"]}  # some give the number of the paper, and some its page
     return {**one, "by": "place", "differs": {**compare(one, entry), **page}} if one else None
 
 
@@ -669,7 +662,7 @@ class Works:
         if best and heavy(best["differs"]) and any(one["differs"].get("title") and not heavy(one["differs"]) and is_misspelt(one["title"], entry) for share, _, one in near if share):
             best = None  # another paper with a title like it, and other people; this one is meant, and has mistakes in it
         if best and elsewhere(best, entry) is None and not NO_DOI.search(journal_in(entry)[0]):  # known as a preprint alone; but it was printed too, though not in the year that is given
-            told = lambda one: "place" in one and not {"title", "spelt"} & {*one} and same_hands(one)  # noqa: E731
+            told = lambda one: "place" in one and "title" not in one and len(one.get("spelt", ())) < 2 and same_hands(one)  # noqa: E731
             best["differs"].update(next(({"place": one["differs"]["place"]} for *_, one in near if told(one["differs"])), {}))
         if not (best or title or titled) and (one := next((one for one in like if is_in_another_journal(one, entry)), None)):
             near.append((1.0, 0, {**one, "at": "Crossref", "differs": {"place": [f"{one['journal'].split(' | ')[0]} {one['volume']}:{one['pages']}", ""]}}))
@@ -901,7 +894,8 @@ class Works:
         work.update(title=one["title"], author=one["author"], people=one["people"], year=one["year"], abstract=without_tags(str(message.get("abstract") or "")))
         # Where the journal, the volume and the page agree, only a title speaks against the work: one that the reference gives
         # and that is not the work's own. A title in brackets is a translation, "[On the soils of Finland]", and does not.
-        left = words(entry) - words(one["title"]) - words(one["journal"]) - words(" ".join(a.get("family") or a.get("name") or "" for a in message.get("author") or []))
+        before = re.match(rf"(?s).*\b{re.escape(one['volume'])}\b", entry) if work.get("by") == "place" and one["volume"] else None  # behind the place stands no title, but a table may, in a PDF
+        left = words(before[0] if before else entry) - words(one["title"]) - words(one["journal"]) - words(" ".join(a.get("family") or a.get("name") or "" for a in message.get("author") or []))
         titled = sum(w.isalpha() and len(w) > 3 for w in left) >= 5 and in_latin(entry) == in_latin(one["title"]) and not re.search(r"\[[^\[\]]{15,}\]", entry) \
             and not whole(one["title"], entry) and not is_misspelt(one["title"], entry)
         work["other"] = titled and ("title" if same_signers(one, signers(entry, title_in(entry))) else True) if work.get("by") == "place" else work.get("by") != "title" and is_other(one, entry) and (titled or not same_place(one, entry, known=True))

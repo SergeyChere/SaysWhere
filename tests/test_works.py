@@ -320,7 +320,7 @@ class WorksTests(unittest.TestCase):
             self.services.known.update(more)
             work = self.resolved("Lindqist M, Brant Y. Papr boats and the ise that thye corss in the nihgt. J Ponds 2021;3:4-9.")
             near = work["near"]
-            self.assertEqual((work["found"], near["take"], near["misspelt"], near["differs"]), (False, "10.1000/right", True, {"title": [["Paper boats and the ice that they cross in the night", "Papr boats and the ise that thye corss in the nihgt"]], "spelt": ["Lindqist M", "Brant Y"], "met": 2, "of": 2}))
+            self.assertEqual((work["found"], near["take"], near["misspelt"], near["differs"]), (False, "10.1000/right", True, {"title": [["Paper boats and the ice that they cross in the night", "Papr boats and the ise that thye corss in the nihgt"]], "spelt": ["Lindqist M", "Brant Y"], "written": ["Lindqvist, Mira", "Brandt, Yuki"], "met": 2, "of": 2}))
             torn = self.resolved("Lindqvist M, Brandt Y. Pa per bo ats and th e ice that they cr oss in the ni ght. J Ponds 2021;3:4-9.")
             self.assertEqual((torn["ids"], differs(torn["differs"])), ({"doi": "10.1000/right"}, False))
             self.assertEqual(self.resolved("Zhou W, Berg H. Papr boats and the ise that thye corss in the nihgt. J Ponds 2021;3:4-9.")["near"]["differs"]["met"], 0)  # and other people
@@ -405,6 +405,8 @@ class WorksTests(unittest.TestCase):
         for place in ("Pond Letters B 9, e56038 (2020)", "Pond Letters 9, e56038 (1987)", "Letters of the Boat Society 9, e56038 (2020)"):  # another part of the journal, another time, another journal
             self.assertNotIn("there", self.resolved(f"M. Lindqvist and Y. Brandt, {place}."), place)
             self.assertNotIn("there", self.resolved(f"M. Lindqvist and Y. Brandt. The glass boats of the north and of the south. {place}."), place)
+        self.services.known["10.1000/waves"]["page"] = "56038"
+        self.assertEqual([("there" in self.resolved(f"M. Lindqvist and Y. Brandt, Pond Letters 9, {page} (2020).")) for page in ("56038", "e56038", "L56038")], [True, True, False])  # another paper has the same number with an L
         self.services.known["10.1000/waves"].update(title=["Issue information"], author=[])
         self.assertNotIn("there", self.resolved("M. Lindqvist and Y. Brandt, Pond Letters 9, e56038 (2020)."))
 
@@ -724,6 +726,15 @@ class WorksTests(unittest.TestCase):
         work = self.resolved("V. Quist, Proceedings of the Pond Society 118, 558 (1926).")
         self.assertEqual((work["found"], near(work)), (False, "Crossref has a work of this author with the same year, volume and page in another journal, Harbour 118:558-560: \u201cChanges in the number of boats\u201d by Quist, 1926"))
         self.assertEqual(self.resolved("V. Quist, Proceedings of the Pond Society 118, 559 (1926).").get("near"), None)
+        for page, said in (("107250", "345"), ("1-9", "345"), ("354-358", "107250"), ("12_345", "345")):  # the number of a paper is no page, page 1 is that of a copy, and a service has the volume before the number
+            self.services.known["10.1000/waves"]["page"] = page
+            work = self.resolved(f"M. Lindqvist, Y. Brandt, and R. Ostrom, Pond Phys. Lett. 12, {said} (2001).")
+            self.assertEqual((work["found"], work["differs"]), (True, {}), page)
+
+    def test_what_a_pdf_has_glued_to_a_reference(self):
+        """The words of a table behind the place are no title, and speak against nothing."""
+        work = self.resolved("Virtanen, O., et al., Agronomy, 3, 44, 1999 Values measured by the pupils Values known from other studies depth 0.16 days")
+        self.assertEqual((work["ids"], work["by"], work["other"]), ({"doi": "10.1000/barley"}, "place", False))
 
     def test_another_title_in_print(self):
         """arXiv has the paper under the title that the reference gives: that it has another one in the journal is a small thing. Before arXiv has
