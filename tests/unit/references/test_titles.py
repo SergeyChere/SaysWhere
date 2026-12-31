@@ -249,6 +249,26 @@ class TitleTests(unittest.TestCase):
         )
         self.assertEqual(title_in("M. Lindqvist, \u201eWas heißt wohl?\u201c Ponds 20 (1999)."), "Was heißt wohl")
 
+    def test_one_word_in_quotation_marks(self):
+        """It is the title if it stands behind the people or the year, and a word of the title if it stands in one."""
+        for entry, title in (
+            ('A. Roe, et al., "SafetyBoat," 2024.', "SafetyBoat"),
+            ("Roe, Ann. 2016. \u201cBoatmaker.\u201d https://ponds.example", "Boatmaker"),
+            ('A. Roe, The meaning of "probable" in talk, J. Ponds 5 (1999).', "The meaning of probable in talk"),
+        ):
+            self.assertEqual(title_in(entry), title, entry)
+
+    def test_what_looks_like_a_title(self):
+        """A name that BibTeX has spoiled, before the last of the people; and the number of a patent."""
+        for entry, title in (
+            (
+                'Ann Roe, Bo Lee, Cy Sch"olm, and Kay Fox. Deep learning of boats. J. Ponds, 2020.',
+                "Deep learning of boats",
+            ),
+            ("Ann Roe and Bo Lee. 20180175447A1, 2018.", ""),
+        ):
+            self.assertEqual(title_in(entry), title, entry)
+
     def test_a_name_in_small_letters(self):
         """One of many in a list of people, and a particle that stands inside a name, as in Catalonia."""
         for entry, title in (

@@ -98,11 +98,18 @@ def title_in(entry: str) -> str:
 
 def _in_quotes(entry: str) -> tuple[int, int] | None:
     quoted = QUOTED.search(entry)
-    if not quoted or len(WORD.findall(quoted[1] or quoted[2])) < 2:
+    if not quoted or not _is_title(quoted[1] or quoted[2], entry[: quoted.start()].rstrip()):
         return None
     n = 1 if quoted[1] else 2
     start, end = quoted.start(n), quotes_end(entry, quoted.start(n)) if n == 1 else quoted.end(n)
     return start, start + len(entry[start:end].rstrip(" ,."))
+
+
+def _is_title(said: str, before: str) -> bool:
+    """Whether what stands in quotation marks is a title: one word may be a word of the title, as in "The meaning of
+    "likely" in talk", or a title behind the people."""
+    words = WORD.findall(said)
+    return len(words) > 1 or len(words) == 1 and len(words[0]) > 6 and before[-1:] in tuple(".,:;)")
 
 
 def quotes_end(entry: str, begin: int) -> int:
@@ -202,7 +209,9 @@ class _Unquoted:
         else behind it."""
         after = whole_names_end(self.entry, self.begin)
         piece, following = [*self.entry[after:].split(", ", 2), ""][:2]
-        if after == self.begin or STOP.search(piece) or INITIAL.search(piece) or FULL.fullmatch(following):
+        if after == self.begin or STOP.search(piece) or INITIAL.search(piece):
+            return None
+        if FULL.fullmatch(following) or re.match(rf"(?:and|&)\s+{FULL.pattern}", following):
             return None
         return after, True
 
@@ -249,7 +258,8 @@ class _Unquoted:
 
     def _is_none(self, said: str, start: int) -> bool:
         """Whether what was found is no title: too little, a journal, or the rest of the names."""
-        if sum(len(word) > 1 for word in WORD.findall(said)) < 2 and not (len(said) > 6 and said[:1].isupper()):
+        words = [word for word in WORD.findall(said) if len(word) > 1 and not word[0].isdigit()]
+        if len(words) < 2 and not (len(said) > 6 and said[:1].isupper()):
             return True
         if NO_TITLE.match(said) or is_journal(self.entry, start) or is_place(said):
             return True
