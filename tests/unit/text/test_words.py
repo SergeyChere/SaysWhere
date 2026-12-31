@@ -94,6 +94,11 @@ class WordTests(unittest.TestCase):
         self.assertEqual(found[0]["text"], "纸船在冷水中漂浮一小时。")
         self.assertEqual([found[0]["text"][a:b] for a, b in found[0]["words"]], ["纸船", "在冷水中", "漂浮"])
 
+    def test_a_short_sentence_of_chinese_is_worth_showing(self):
+        """Nine letters of it say as much as thirty of English."""
+        sentences = [one["text"] for one in cut("木头很轻。没有人知道为什么。船。It is so.")]
+        self.assertEqual(sentences, ["木头很轻。", "没有人知道为什么。"])
+
     def test_a_word_with_signs_that_are_no_letters(self):
         self.assertEqual(keys("काग़ज़ की नाव"), keys("नाव और काग़ज़") - keys("और"))
         self.assertEqual(keys(unicodedata.normalize("NFD", "Zürich über")), keys("Zürich über"))

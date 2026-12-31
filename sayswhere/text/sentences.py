@@ -8,6 +8,7 @@ import re
 import unicodedata
 
 from .marks import CITED, GAP, REF
+from .words import WITHOUT_SPACES
 
 OPENING = "\"'\u00ab\u201c\u201e(["
 CLOSING = "\"'\u00bb\u201d)\\]"
@@ -45,6 +46,7 @@ several another
 """.split()
 )
 QUOTED = (12, 1500)  # the characters of a source's sentence that is worth showing, at least and at most
+DENSE = 3  # so many characters of English say as much as one of Chinese
 PART = 500  # and of a part of what is longer
 
 
@@ -106,6 +108,12 @@ def _cut(text: str) -> list[tuple[int, int]]:
             spans.append((start, text.index(CITED, end.start())))
             start = spans[-1][1]
     return [*spans, (start, len(text))]
+
+
+def is_worth_showing(said: str) -> bool:
+    """Whether a sentence of a source is neither a scrap nor a table."""
+    dense = len(WITHOUT_SPACES.findall(said))
+    return QUOTED[0] <= len(said) + (DENSE - 1) * dense and len(said) <= QUOTED[1]
 
 
 def _begins_sentence(letter: str) -> bool:
