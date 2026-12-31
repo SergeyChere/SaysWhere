@@ -33,6 +33,53 @@ def looks_at_a_phrase(person: Person) -> None:
     assert "in older adults by a sixth" in place and "cites another work" in place  # it carries a reference
     assert person.page.locator("ol.places .hint").count() == 1
     person.sees("phrase")
+
+
+def copies(person: Person) -> None:
+    """What is drawn over with the mouse is selected, and nothing opens, though a place is a link."""
+    tabs = len(person.browser.pages)
+    said = person.draws_over("li.on mark", 60)
+    assert len(said) > 5 and said in person.text("li.on") and len(person.browser.pages) == tabs, said
+    person.ask("draw(true)")  # a source was read meanwhile: the words stay selected
+    assert person.selected == said
+    person.press("Control+c")
+    assert person.copied == said
+    person.ask("getSelection().removeAllRanges()")
+    person.press("Control+c")  # with nothing selected: the phrase, the place, the source
+    person.wait("document.querySelector('#say').textContent.includes('are copied')")
+    phrase, place, source = person.copied.split("\n\n")
+    assert phrase == person.claim and "in older adults by a sixth" in place and "A study with a copy" in source
+    person.click(".tools button:has-text('copy')")
+    person.wait("document.querySelector('#say').textContent === 'The phrase is copied'")
+    assert person.copied == person.claim
+    person.click("li.on small button:has-text('copy')")
+    person.wait("document.querySelector('#say').textContent === 'The place is copied'")
+    assert "in older adults by a sixth" in person.copied
+    person.sees("copied")
+
+
+def translates(person: Person) -> None:
+    """Chrome does it by itself, on this computer; here a stand-in does, for its dictionaries come from the network."""
+    turned = person.page.locator(".turned")
+    assert turned.count() == 0
+    person.press("t")
+    person.page.select_option(".tools select", "ru")
+    person.wait("document.querySelectorAll('.turned').length === 11 && !document.querySelector('.turned:empty')")
+    assert turned.first.inner_text() == f"[en-ru] {person.claim}", turned.first.inner_text()
+    assert person.text("li.on .turned").startswith("[en-ru] In the copy, aspirin lowered")
+    assert person.ask("made") == ["en-ru"]  # one translator for all of them
+    person.sees("translated")
+    there = person.page.locator(".tools a").get_attribute("href")
+    assert there.startswith("https://translate.google.com/?op=translate&sl=en&tl=ru&text=It%20lowers"), there
+    person.page.select_option(".tools select", "nl")
+    said = "This browser does not translate from English into Nederlands."
+    person.wait(f"document.querySelector('.tools + .note').innerText === '{said}'")
+    person.page.select_option(".tools select", "ru")
+    person.press("t")
+    person.wait("!document.querySelector('.turned') && !document.querySelector('.tools a')")
+
+
+def opens_the_place(person: Person) -> None:
     tab = person.opens(person.page.locator("li.on a").click)
     person.sees("jump web", tab)
     assert tab.evaluate("scrollY") > 1000  # far down the page, at the words

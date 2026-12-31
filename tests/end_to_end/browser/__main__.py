@@ -27,14 +27,24 @@ from .manuscripts import pages
 from .person import Person
 
 SCREEN = {"width": 1366, "height": 768}
+# that of Chrome, made up: it has no Dutch
+TRANSLATOR = """self.made = []; self.Translator = {
+  availability: async (one) => one.targetLanguage === "nl" ? "unavailable" : "downloadable",
+  create: async (one) => {
+    const pair = `${one.sourceLanguage}-${one.targetLanguage}`;
+    self.made.push(pair);
+    return {translate: async (text) => `[${pair}] ${text}`};
+  }}"""
 
 
 def launched(play: Playwright, folder: Path, firefox: bool) -> BrowserContext:
     if firefox:
         return play.firefox.launch_persistent_context(str(folder / "firefox"), headless=False, viewport=SCREEN)
-    return play.chromium.launch_persistent_context(
+    chrome = play.chromium.launch_persistent_context(
         str(folder / "chrome"), channel="chrome", headless=False, args=["--no-sandbox"], viewport=SCREEN
     )
+    chrome.grant_permissions(["clipboard-read", "clipboard-write"])
+    return chrome
 
 
 def walk(person: Person, server: Server, services: Services, news: str, firefox: bool) -> None:
@@ -44,6 +54,9 @@ def walk(person: Person, server: Server, services: Services, news: str, firefox:
     start.reads_a_manuscript(person, server)
     review.walks_through(person)
     review.looks_at_a_phrase(person)
+    review.copies(person)
+    review.translates(person)
+    review.opens_the_place(person)
     review.looks_for_words(person)
     review.answers(person)
     review.gives_files(person, shows_pdf=not firefox)
@@ -67,6 +80,7 @@ def main(pictures: str = "", firefox: bool = False) -> None:
     running.start()
     with sync_playwright() as play:
         browser = launched(play, folder, firefox)
+        browser.add_init_script(TRANSLATOR)
         person = Person(browser, folder, pictures)
         walk(person, server, services, site.base + "/news", firefox)
         person.click("text=Quit")

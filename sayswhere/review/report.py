@@ -21,10 +21,12 @@ GROUPS = {
     OPEN: "Not looked at",
     CONFIRMS: "Confirmed by the source",
 }
+# no browser translates it by itself, for that would send the words of the manuscript to its maker
+HEAD = "<!DOCTYPE html><html lang=en translate=no><meta charset=utf-8><meta name=google content=notranslate>"
 STYLE = """body{font:16px/1.5 Georgia,serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1c1c1a}
 h1{font-size:1.4rem} h2{font-size:1.1rem;margin:2rem 0 .5rem;border-bottom:1px solid #ccc} li{margin:0 0 .9rem}
 .of{color:#555;font-size:.9rem} q{font-style:italic} @media print{body{margin:0}}"""
-ENTRY, PHRASE, QUOTE, HEAD, SOURCE = 400, 600, 500, 200, 300  # characters that are shown of each
+ENTRY, PHRASE, QUOTE, HEADING, SOURCE = 400, 600, 500, 200, 300  # characters that are shown of each
 
 
 def report(document: Document) -> str:
@@ -32,8 +34,7 @@ def report(document: Document) -> str:
     rows, name = _rows(document), escape(document.meta["name"])
     parts = (
         [
-            f"<!DOCTYPE html><html lang=en><meta charset=utf-8><title>Citations of {name}</title>"
-            f"<style>{STYLE}</style>",
+            f"{HEAD}<title>Citations of {name}</title><style>{STYLE}</style>",
             f"<h1>Citations of {name}</h1>",
         ],
         _summary(document, rows),
@@ -172,7 +173,7 @@ def _homeless(document: Document) -> list[str]:
 def _of_check(row: dict) -> str:
     line = row["line"]
     page = f"p. {row['page']}: " if row["page"] else ""
-    head = f"<span class=of>{escape(short(row['head'], HEAD))}</span><br>" if row["head"] else ""
+    head = f"<span class=of>{escape(short(row['head'], HEADING))}</span><br>" if row["head"] else ""
     phrase, entry = escape(short(row["phrase"], PHRASE)), escape(short(row["entry"], SOURCE))
     notes = _how_it_was_read(row["group"], line) + escape(_how_far_it_was_sought(row["group"], line))
     return f"<li>{page}{head}{phrase}{_quoted(line)}<br><span class=of>{entry}{notes}</span></li>"

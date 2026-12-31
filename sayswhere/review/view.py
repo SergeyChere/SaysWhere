@@ -10,13 +10,14 @@ from urllib.parse import quote
 
 from ..references import identifiers, link_of, offered, title_in, unanswered, unfound
 from ..sources import LIKELY, MOST, PLACES, find, jump, pages_named, places
-from ..text import GAP, keys
+from ..text import GAP, keys, language
 from .opening import opens, opens_file
 
 if TYPE_CHECKING:
     from .document import Document
 
 NOT_YET = ("waiting", "reading")
+TELLS_LANGUAGE = 400  # sentences of a source
 # of what is known of a source
 TOLD = (
     "state",
@@ -107,6 +108,7 @@ class CheckView:
             "page": page,
             "on": bool(on),
             "size": len(sentences),
+            "language": language(_text_of(sentences[:TELLS_LANGUAGE])),
             "said": said,
             "likely": LIKELY,
             "more": not said and len(found) > count < MOST,  # whether further ones may be asked for

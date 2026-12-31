@@ -28,6 +28,7 @@ def shown(document: Document) -> dict:
         "id": document.id,
         "name": document.meta["name"],
         "layout": document.layout,
+        "language": document.paper.language,
         "list": paper.parsed["list"],
         "pages": paper.reading.pages,
         "sources": {key: _source(paper, one) for key, one in document.library.sources.items()},

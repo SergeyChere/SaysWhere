@@ -58,6 +58,24 @@ class Person:
             self.page.locator(button).first.click()
         chooser.value.set_files(str(file))
 
+    def draws_over(self, what: str, further: int) -> str:
+        """Selects words with the mouse, from the beginning of `what` to so many points behind it; gives them."""
+        box = self.page.locator(what).first.bounding_box()
+        height = box["y"] + box["height"] / 2
+        self.page.mouse.move(box["x"] + 1, height)
+        self.page.mouse.down()
+        self.page.mouse.move(box["x"] + box["width"] + further, height, steps=8)
+        self.page.mouse.up()
+        return self.selected
+
+    @property
+    def selected(self) -> str:
+        return self.ask("getSelection().toString()")
+
+    @property
+    def copied(self) -> str:
+        return self.ask("navigator.clipboard.readText()")
+
     def goes_to(self, n: int) -> None:
         """Clicks the phrase of the n-th check."""
         phrase = self.ask(f"checks[{n}].phrase")

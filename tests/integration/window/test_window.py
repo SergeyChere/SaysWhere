@@ -102,6 +102,15 @@ class WindowTests(WindowCase):
         self.assertEqual(self.ask(at + "/remove", {"sure": True})[0], 200)
         self.assertEqual(self.ask(at)[0], 404)
 
+    def test_no_browser_translates_the_page_by_itself(self):
+        """One that translates every English page would send the words of the manuscript to its maker, unasked."""
+        paper = self.home.add("short.txt", TEXT.encode())
+        self.read(paper)
+        for path in ("/", f"/api/documents/{paper.id}/report"):
+            page = self.ask(path)[1].decode().replace('"', "").lower()
+            self.assertIn("<html lang=en translate=no>", page, path)
+            self.assertIn("<meta name=google content=notranslate>", page, path)
+
     def test_the_command(self):
         """It says where the window is; started again, it finds the one that is open."""
         with socket.socket() as free:

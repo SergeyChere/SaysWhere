@@ -11,7 +11,7 @@ from sayswhere.review.answers import CONFIRMS, DENIES, NOWHERE
 from sayswhere.review.opening import opens
 from sayswhere.review.report import report
 from sayswhere.sources.jumping import jump
-from tests.support.cases import ReviewCase, manuscript
+from tests.support.cases import TEXT, ReviewCase, manuscript
 
 
 class ReviewTests(ReviewCase):
@@ -187,6 +187,20 @@ class ReviewTests(ReviewCase):
         self.assertEqual(
             (self.home.listed(), (home.folder() / "documents" / document.id).exists(), len(lines)), ([], False, 4)
         )
+
+    def test_the_languages_to_translate_from(self):
+        """The browser translates, if the person asks for it, and has to be told which language a phrase and a place are
+        in."""
+        paper = self.home.add("short.txt", TEXT.encode())
+        self.read(paper)
+        i, one = self.check(paper, "Aspirin lowers the risk")
+        self.assertEqual((paper.shown()["language"], paper.view(i, one["source"])["language"]), ("en", "en"))
+        said = (
+            "Aspirin senkt das Risiko f\u00fcr einen Schlaganfall bei den Erwachsenen. Es ist nicht bekannt, ob die "
+            "Wirkung bei den Kindern auch so gro\u00df ist."
+        )
+        paper.give(i, one["source"], one["cite"], "studie.txt", said.encode())
+        self.assertEqual(paper.view(i, one["source"], said="Schlaganfall")["language"], "de")
 
     def test_where_a_place_opens(self):
         """PubMed Central loads its page once more and loses the place: a paper of a publisher whose page keeps it opens
