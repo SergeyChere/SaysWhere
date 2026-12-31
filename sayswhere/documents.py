@@ -89,6 +89,7 @@ MAILED = re.compile(r"\W*(?:e-?mail|electronic mail)\b[^:@]{0,20}:", re.I)
 CAPTION = re.compile(r"(?:Figure|Fig\.|Table|Scheme|Box|\u0420\u0438\u0441\u0443\u043d\u043e\u043a|\u0420\u0438\u0441\.|\u0422\u0430\u0431\u043b\u0438\u0446\u0430|Appendix)\s*[A-Z]?\d+\s*[.:|]")
 # an address or a DOI at a line's end, and what goes on with it on the next line
 CUT_ADDRESS = re.compile(r"(?:https?://|www\.|\b10\.\d{4,9}/)[^\s<>\"\u201c\u201d]*$", re.I)
+HALF, OTHER_HALF = re.compile(r"\b10\.1016/j\.[a-z]*$"), re.compile(r"[a-z]*\.(?:19|20)\d\d\.\d")  # a DOI of the largest publisher, "10.1016/j.cp|c.2021.108171", cut anywhere
 GOES_ON = re.compile(r"[a-z\d][^\s/._=%&?-]*[/._=%&?-]?[^\s]*\d|[a-z\d]+[/._=%&?-]\S")
 BULLET = re.compile(r"[\u2022\u25e6\u25aa\u2023\u25cf\u25a0]\s")  # what begins a point of a list
 MARK = re.compile(r"(?:[\u2022\u25e6\u25aa\u2023\u25cf\u25a0*\u2013\u2014-]|\(?(?:\d{1,3}|[a-z]|[ivx]{1,4})[.)]|\[\d{1,3}\])", re.I)  # and its number, a cell of no table
@@ -498,7 +499,7 @@ def joined(first: tuple[str, list], line: tuple[str, list]) -> tuple[str, list]:
     text, at = first
     if not text:
         return line
-    if (text[-1] in HYPHENS or text[-1] in "/_=&?%" and GOES_ON.match(line[0])) and CUT_ADDRESS.search(text[-300:]):
+    if (text[-1] in HYPHENS or text[-1] in "/_=&?%" and GOES_ON.match(line[0])) and CUT_ADDRESS.search(text[-300:]) or HALF.search(text[-40:]) and OTHER_HALF.match(line[0]):
         return (text[:-1] + "-" if text[-1] in HYPHENS else text) + line[0], at + line[1]  # a hyphen of an address is its own
     if text[-1:] in HYPHENS and len(text) > 1 and text[-2].isalpha() and line[0][:1].isalnum():
         if line[0][0].islower():

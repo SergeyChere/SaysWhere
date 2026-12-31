@@ -531,7 +531,8 @@ class JoinedTests(unittest.TestCase):
         """It goes on without a space, and with its hyphen; the sentence after an address does not."""
         for one, other, whole in (("See https://doi.org/", "10.1000/xyz for it.", "See https://doi.org/10.1000/xyz for it."), ("https://example.org/some-", "path and more", "https://example.org/some-path and more"),
                                   ("doi:10.1007/978-3-", "540-1234", "doi:10.1007/978-3-540-1234"), ("www.example.org/a_", "b_c.html.", "www.example.org/a_b_c.html."), ("See https://example.org/", "Accessed in May.", "See https://example.org/ Accessed in May."),
-                                  ("See https://example.org/", "in May.", "See https://example.org/ in May."), ("either/", "or2", "either/ or2"), ("an exam-", "ple", "an example")):
+                                  ("See https://example.org/", "in May.", "See https://example.org/ in May."), ("either/", "or2", "either/ or2"), ("an exam-", "ple", "an example"),
+                                  ("doi:10.1016/j.po", "nd.2021.108171", "doi:10.1016/j.pond.2021.108171"), ("doi:10.1016/j.pond", ".2021.108171.", "doi:10.1016/j.pond.2021.108171."), ("doi:10.1016/j.pond.2021.108171", "in May.", "doi:10.1016/j.pond.2021.108171 in May.")):
             text, at = documents.settled(*documents.joined((one, [0] * len(one)), (other, [0] * len(other))), Counter(), Counter())
             self.assertEqual((text, len(at)), (whole, len(text)))
 
