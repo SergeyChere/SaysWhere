@@ -311,6 +311,8 @@ def people_in(said: str) -> tuple[list[Person], bool]:
             if one:
                 chunks.append((one, n == 0))
             last = one
+    if len(chunks) > 2 and all(alone(one) for one, _ in chunks) and chunks[-1][1] and not any(first for _, first in chunks[1:-1]):
+        return [one for one, _ in chunks], more > 0  # "Roe, Lee, Fox, and Berg": family names alone, for the last one has no first name
     out: list[Person] = []
     n = 0
     while n < len(chunks):

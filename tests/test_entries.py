@@ -76,6 +76,12 @@ class EntriesTests(unittest.TestCase):
         self.assertEqual(title_in("M. Lindqvist, \u201cThe meaning of likely\u201d Journal of Ponds 20 (1999), \u201cspecial issue,\u201d 1-9."), "The meaning of likely")
         self.assertEqual(title_in("M. Lindqvist, \u201eWas hei\u00dft wohl?\u201c Ponds 20 (1999)."), "Was hei\u00dft wohl")
 
+    def test_family_names_alone(self):
+        """The last of them has no first name behind it, so the others have none."""
+        for said, people in (("Lindqvist, Brandt, Quist, Berg, and Fox", ["Lindqvist", "Brandt", "Quist", "Berg", "Fox"]), ("Lindqvist-Roe, Brandt, and Quist (2019)", ["Lindqvist-Roe", "Brandt", "Quist"]),
+                             ("Lindqvist, Mira, Brandt, Yuki, and Quist, Pilar", ["Lindqvist, Mira", "Brandt, Yuki", "Quist, Pilar"]), ("Lindqvist, Mira, and Yuki Brandt", ["Lindqvist, Mira", "Yuki Brandt"])):
+            self.assertEqual([one.said for one in people_in(said)[0]], people, said)
+
     def test_what_is_no_title(self):
         """An archive with its number, however its name is written, and an office that signs with its name, the plural of "center" in it."""
         for entry, title in (("Lindqvist, M., Brandt, Y., et al. 2013, ArXiv e-prints, arXiv:1303.00077", ""), ("Lindqvist, M. et al. 2013, arXiv e-print (arXiv:1303.00077)", ""), ("Lindqvist M. ArXiv: a new way to print. J Ponds 2001;5:1-9.", "ArXiv a new way to print"),
