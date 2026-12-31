@@ -29,32 +29,104 @@ from sayswhere import home, window  # noqa: E402
 from sayswhere.review import Home  # noqa: E402
 from sayswhere.window import make_server  # noqa: E402
 
-BODY = ["Aspirin after a stroke: a made-up manuscript", "", "Many adults take aspirin every day. Daily aspirin lowers the risk of stroke [1]. It lowers", "the risk in older adults too [2]. Walking helps many people to recover [3].",
-        "", "It was withdrawn later [4]. Nothing is known of this one [9]. People who walk live longer.", "", *[line for n in range(8) for line in (f"The nurses called every family twice a year in town {n} [1]. The trial ran in Lyon", f"and Turin in year {n} [1].", "")],
-        "It was a mild winter [1]. The river is wide there. It was a mild winter [1]. The bridge is old [2]."]
-LIST = ["References", "", "1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good", "2. Lee C. A study with a copy in a repository. J Neurol 2017;8:1-9. doi:10.1000/elsewhere",
-        "3. Poe B. A study behind a paywall. J Neurol 2018;7:33. doi:10.1000/closed", "4. Roe A. A study that was withdrawn. J Neurol 2015;5:1-9. doi:10.1000/retracted"]
-POE = [["A study behind a paywall", "", "We asked how people recover after a stroke."], ["In this group, walking for half an hour every day helped many", "people to recover their speech and their balance."], ["We thank everybody."]]
-NOTES = ("Supplement to the preprint \u201cA made-up title of a paper that nobody has seen\u201d\n\nThe patients were asked twice.\u00b9 The answer was known "
-         "(interview with J. Smith, Kyiv, 12 May 2019).\n\nNotes\n1. Interview with A. Brown, 3 June 2023, Lviv.\n")
-MADE_UP = "\n".join(("1. Peto R, Zhou W, Berg H. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good", "2. Lindqvist M, Brandt Y, Fernsby O, Quist P, Ostrom R. Paper boats that cross a river by themselves. arXiv:2201.00077, 2022.",
-                     "3. Berg A, Zhou W. Counting the sleeping birds of a city with a microphone. arXiv:1912.00055, 2019.", "4. Ghost D, Phantom E. The dreams of fish in the second half of a night. J Ponds 2021;3:4-9.")) + "\n"
-TOWNS = "".join(f"<p>In town number {n} the nurses of the trial wrote down what every family ate and how far it walked.</p>" for n in range(120))
+BODY = [
+    "Aspirin after a stroke: a made-up manuscript",
+    "",
+    "Many adults take aspirin every day. Daily aspirin lowers the risk of stroke [1]. It lowers",
+    "the risk in older adults too [2]. Walking helps many people to recover [3].",
+    "",
+    "It was withdrawn later [4]. Nothing is known of this one [9]. People who walk live longer.",
+    "",
+    *[
+        line
+        for n in range(8)
+        for line in (
+            f"The nurses called every family twice a year in town {n} [1]. The trial ran in Lyon",
+            f"and Turin in year {n} [1].",
+            "",
+        )
+    ],
+    "It was a mild winter [1]. The river is wide there. It was a mild winter [1]. The bridge is old [2].",
+]
+LIST = [
+    "References",
+    "",
+    "1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good",
+    "2. Lee C. A study with a copy in a repository. J Neurol 2017;8:1-9. doi:10.1000/elsewhere",
+    "3. Poe B. A study behind a paywall. J Neurol 2018;7:33. doi:10.1000/closed",
+    "4. Roe A. A study that was withdrawn. J Neurol 2015;5:1-9. doi:10.1000/retracted",
+]
+POE = [
+    ["A study behind a paywall", "", "We asked how people recover after a stroke."],
+    [
+        "In this group, walking for half an hour every day helped many",
+        "people to recover their speech and their balance.",
+    ],
+    ["We thank everybody."],
+]
+NOTES = (
+    "Supplement to the preprint \u201cA made-up title of a paper that nobody has seen\u201d\n\nThe patients were "
+    "asked twice.\u00b9 The answer was known "
+    "(interview with J. Smith, Kyiv, 12 May 2019).\n\nNotes\n1. Interview with A. Brown, 3 June 2023, Lviv.\n"
+)
+MADE_UP = (
+    "\n".join(
+        (
+            "1. Peto R, Zhou W, Berg H. Aspirin and stroke: a trial. J Neurol 2018;5:1-9. doi:10.1000/good",
+            "2. Lindqvist M, Brandt Y, Fernsby O, Quist P, Ostrom R. Paper boats that cross a river by "
+            "themselves. arXiv:2201.00077, 2022.",
+            "3. Berg A, Zhou W. Counting the sleeping birds of a city with a microphone. arXiv:1912.00055, 2019.",
+            "4. Ghost D, Phantom E. The dreams of fish in the second half of a night. J Ponds 2021;3:4-9.",
+        )
+    )
+    + "\n"
+)
+TOWNS = "".join(
+    f"<p>In town number {n} the nurses of the trial wrote down what every family ate and how far it walked.</p>"
+    for n in range(120)
+)
 
 
 def main(pictures: str) -> None:
     folder = Path(os.environ["SAYSWHERE_HOME"])
     (folder / "manuscript.pdf").write_bytes(make_pdf([column(BODY, 60, 740, 11, 15), column(LIST, 60, 740, 10, 14)]))
-    (folder / "poe.pdf").write_bytes(make_pdf([[*column(lines, 72, 700, 11, 14), (300, 30, 10, str(33 + n))] for n, lines in enumerate(POE)]))
-    site = Site({"/robots.txt": (200, {}, b"User-agent: *\nAllow: /\n"),
-                 "/open": (200, HTML, html("A copy", body=TOWNS + "<p>In the copy, aspirin lowered the risk of stroke in older adults by a sixth.<sup><a href='#r'>4</a></sup></p>" + "".join(f"<p>The risk of frost in town number {n} is low.</p>" for n in range(30)) + TOWNS)),
-                 "/news": (200, HTML, html("News", body="<p>People who walk every day live longer, a town says.</p>" + FILLER))})
+    (folder / "poe.pdf").write_bytes(
+        make_pdf([[*column(lines, 72, 700, 11, 14), (300, 30, 10, str(33 + n))] for n, lines in enumerate(POE)])
+    )
+    site = Site(
+        {
+            "/robots.txt": (200, {}, b"User-agent: *\nAllow: /\n"),
+            "/open": (
+                200,
+                HTML,
+                html(
+                    "A copy",
+                    body=TOWNS
+                    + "<p>In the copy, aspirin lowered the risk of stroke in older adults by a sixth.<sup><a "
+                    "href='#r'>4</a></sup></p>"
+                    + "".join(f"<p>The risk of frost in town number {n} is low.</p>" for n in range(30))
+                    + TOWNS,
+                ),
+            ),
+            "/news": (
+                200,
+                HTML,
+                html("News", body="<p>People who walk every day live longer, a town says.</p>" + FILLER),
+            ),
+        }
+    )
     services = Services(site.base + "/open")
     server = make_server(Home(services.works(), near_web(interval=0.2)))
     running = threading.Thread(target=server.serve_forever, daemon=True)
     running.start()
     with sync_playwright() as play:
-        chrome = play.chromium.launch_persistent_context(str(folder / "profile"), channel="chrome", headless=False, args=["--no-sandbox"], viewport={"width": 1366, "height": 768})
+        chrome = play.chromium.launch_persistent_context(
+            str(folder / "profile"),
+            channel="chrome",
+            headless=False,
+            args=["--no-sandbox"],
+            viewport={"width": 1366, "height": 768},
+        )
         page, faults = chrome.new_page(), []
         page.on("console", lambda m: m.type == "error" and faults.append(m.text))
         page.on("pageerror", lambda e: faults.append(str(e)))
@@ -84,14 +156,17 @@ def main(pictures: str) -> None:
             tab.close()
             return at
 
-        claim = lambda: page.locator(".claim").inner_text()  # noqa: E731
+        def claim():
+            return page.locator(".claim").inner_text()
+
         base = f"http://127.0.0.1:{server.server_address[1]}/"
         with mock.patch.object(window, "own", return_value=False):  # the system does not say whose browser it is
             page.goto(base)
             until("document.body.innerText.includes('This window is locked')")
             seen("locked")
             other = chrome.new_page()
-            with page.expect_event("load", timeout=15000):  # the key comes to this browser, and the locked page opens as well
+            # the key comes to this browser, and the locked page opens as well
+            with page.expect_event("load", timeout=15000):
                 other.goto(f"{base}?key={server.ticket()}")
             assert other.url == base, other.url
             other.close()
@@ -108,14 +183,21 @@ def main(pictures: str) -> None:
             page.evaluate("ask('here', {})")  # the page goes on, and its next request brings the new key
             assert page.locator("#email").count() == 1
             refused = []
-            page.route("**/api/state", lambda route: route.continue_() if refused else (refused.append(route.request.url), route.abort()))
-            assert page.evaluate("ask('state').then(() => 'answered', (wrong) => wrong.message)") == "answered" and refused  # one refusal does not mean that it has stopped
+            page.route(
+                "**/api/state",
+                lambda route: route.continue_() if refused else (refused.append(route.request.url), route.abort()),
+            )
+            # one refusal does not mean that it has stopped
+            assert (
+                page.evaluate("ask('state').then(() => 'answered', (wrong) => wrong.message)") == "answered" and refused
+            )
             page.unroute("**/api/state")
         faults.clear()  # the browser reports the refusals
         page.fill("#email", "tests@example.org")
         page.fill("#key", "a-made-up-key-9Zk4")
         page.click("text=Save")
-        until("document.querySelector('#key').value === '\u2022'.repeat(8) + '9Zk4'")  # it is seen that a key is kept, and which
+        # it is seen that a key is kept, and which
+        until("document.querySelector('#key').value === '\u2022'.repeat(8) + '9Zk4'")
         page.click("summary")
         page.click("#key")
         seen("the key is kept")
@@ -129,21 +211,27 @@ def main(pictures: str) -> None:
         until("now && now.read === now.of && now.of === 4 && document.querySelector('.page img')")
         time.sleep(0.5)
         seen("manuscript")
-        assert "sources: full text 2, no text 2" in page.locator("header").inner_text(), page.locator("header").inner_text()
+        assert "sources: full text 2, no text 2" in page.locator("header").inner_text(), page.locator(
+            "header"
+        ).inner_text()
         assert page.evaluate("paper.citations.join()") == "23,1", page.evaluate("paper.citations.join()")
         with page.expect_event("load", timeout=15000):
-            server.start = "a later one"  # SaysWhere was started anew beside the open page, which asks every four seconds
+            # SaysWhere was started anew beside the open page, which asks every four seconds
+            server.start = "a later one"
         until("now && now.read === now.of && document.querySelector('.page img')")  # the manuscript is open again
         faults.clear()
         seen("loaded anew")
         walked = []
-        for _ in range(page.evaluate("checks.filter(able).length")):  # "Next" comes to each of them once, also to a phrase that stands there twice
+        # "Next" comes to each of them once, also to a phrase that stands there twice
+        for _ in range(page.evaluate("checks.filter(able).length")):
             page.keyboard.press("n")
             until(f"at && view && checks.indexOf(at) !== {walked[-1] if walked else -1}")
             walked.append(page.evaluate("checks.indexOf(at)"))
             if len(walked) == 1:
                 until("view.where === 'PubMed Central'")
-                assert "If PubMed Central opens at its top" in page.locator("#panel").inner_text(), page.locator("#panel").inner_text()
+                assert "If PubMed Central opens at its top" in page.locator("#panel").inner_text(), page.locator(
+                    "#panel"
+                ).inner_text()
                 seen("read at PubMed Central")
         assert walked == page.evaluate("checks.map((one, n) => able(one) ? n : -1).filter((n) => n >= 0)"), walked
         seen("walked through")
@@ -181,7 +269,13 @@ def main(pictures: str) -> None:
 
         page.locator(f'i[data-phrase="{page.evaluate("checks[2].phrase")}"]').first.click()
         until("view && view.outcome === 'closed'")
-        (folder / "saved.html").write_text("<!DOCTYPE html><title>Saved</title><script>document.title = 'It ran'</script>" + FILLER * 30 + "<p>Walking every day helped them to recover.</p>" + FILLER * 9, encoding="utf-8")
+        (folder / "saved.html").write_text(
+            "<!DOCTYPE html><title>Saved</title><script>document.title = 'It ran'</script>"
+            + FILLER * 30
+            + "<p>Walking every day helped them to recover.</p>"
+            + FILLER * 9,
+            encoding="utf-8",
+        )
         with page.expect_file_chooser() as chooser:
             page.locator("button", has_text="Give the file").first.click()
         chooser.value.set_files(str(folder / "saved.html"))
@@ -189,7 +283,10 @@ def main(pictures: str) -> None:
         with chrome.expect_page() as other:
             page.keyboard.press("Enter")
         time.sleep(1.5)
-        assert (other.value.title(), other.value.evaluate("scrollY") > 500) == ("Saved", True), (other.value.title(), other.value.url)
+        assert (other.value.title(), other.value.evaluate("scrollY") > 500) == ("Saved", True), (
+            other.value.title(),
+            other.value.url,
+        )
         seen("a saved page", other.value)
         other.value.close()
         with page.expect_file_chooser() as chooser:
@@ -201,9 +298,15 @@ def main(pictures: str) -> None:
         seen("file given")
         opened(lambda: page.keyboard.press("Enter"))
 
-        bare = page.evaluate("async () => { for (let i = 0; ; i++) { const p = await ask(mine(`/phrase?phrase=${i}`)); if (p.text.startsWith('People who walk')) return p.at[0]; } }")
+        bare = page.evaluate(
+            "async () => { for (let i = 0; ; i++) { const p = await ask(mine(`/phrase?phrase=${i}`)); if "
+            "(p.text.startsWith('People who walk')) return p.at[0]; } }"
+        )
         frame = page.locator(".page").first.bounding_box()
-        page.mouse.click(frame["x"] + frame["width"] * (bare[1] + bare[3]) / 2, frame["y"] + frame["height"] * (bare[2] + bare[4]) / 2)
+        page.mouse.click(
+            frame["x"] + frame["width"] * (bare[1] + bare[3]) / 2,
+            frame["y"] + frame["height"] * (bare[2] + bare[4]) / 2,
+        )
         until("at && at.bare && view")
         page.keyboard.press("/")
         page.keyboard.type(site.base + "/news")
@@ -226,7 +329,10 @@ def main(pictures: str) -> None:
         until("walk === 'measure' && view")
         count = page.evaluate("now.measure.checks.length")
         assert count == 20, count
-        assert page.locator("header", has_text="put off: 1").count() == 1 and page.locator("header button", has_text="put off").count() == 0
+        assert (
+            page.locator("header", has_text="put off: 1").count() == 1
+            and page.locator("header button", has_text="put off").count() == 0
+        )
         page.click("text=References")
         page.locator("#panel .list button").last.click()  # nothing leads away from it
         assert page.evaluate("at.id === now.measure.next && walk === 'measure'")
@@ -234,13 +340,16 @@ def main(pictures: str) -> None:
         for n in range(count):
             until(f"now.measure.done === {n} && view && view.id === now.measure.next")
             if n == 1:
-                page.evaluate("() => { moved -= 400000; shownAt -= 400000; }")  # six minutes at the coffee machine, and it says so
+                # six minutes at the coffee machine, and it says so
+                page.evaluate("() => { moved -= 400000; shownAt -= 400000; }")
             assert (page.locator("ol.places").count() == 0) == page.evaluate("Boolean(view.alone)")
             time.sleep(0.6 if page.evaluate("Boolean(view.alone)") else 0.1)
             page.keyboard.press("1")
         until("now.measure.times")
         assert page.evaluate("now.measure.times") > 1.5, page.evaluate("JSON.stringify(now.measure)")
-        assert max(page.evaluate("[now.measure.shown.seconds, now.measure.alone.seconds]")) < 2, page.evaluate("JSON.stringify(now.measure)")
+        assert max(page.evaluate("[now.measure.shown.seconds, now.measure.alone.seconds]")) < 2, page.evaluate(
+            "JSON.stringify(now.measure)"
+        )
         seen("measured")
         page.click("text=Look at some of them once more")
         for n in range(4):
@@ -253,8 +362,15 @@ def main(pictures: str) -> None:
         with chrome.expect_page() as other:
             page.click("text=Report")
         report = other.value.locator("body").inner_text()
-        confirmed, denied = page.evaluate("[CONFIRMS, DENIES].map((said) => checks.filter((one) => now.answers[one.id] === said).length)")
-        assert confirmed > 15 and denied > 1 and f"{confirmed} confirmed, {denied} not confirmed" in report and "Retraction, 2019-07-26" in report, report[:600]
+        confirmed, denied = page.evaluate(
+            "[CONFIRMS, DENIES].map((said) => checks.filter((one) => now.answers[one.id] === said).length)"
+        )
+        assert (
+            confirmed > 15
+            and denied > 1
+            and f"{confirmed} confirmed, {denied} not confirmed" in report
+            and "Retraction, 2019-07-26" in report
+        ), report[:600]
         seen("report", other.value)
         other.value.close()
 
@@ -275,12 +391,21 @@ def main(pictures: str) -> None:
         seen("the words that would go out")
         page.click("text=Look up all 3")
         until("!waiting().length")
-        asked = lambda: sum(path.startswith("/crossref/works?") and "filter=" not in path for path in services.paths()[before:])  # noqa: E731
+
+        def asked():
+            return sum(
+                path.startswith("/crossref/works?") and "filter=" not in path for path in services.paths()[before:]
+            )
+
         for _ in range(200):  # one after another
             time.sleep(0.05 * (asked() < 3))
         assert asked() == 3, services.paths()[before:]
         page.click("[title='All manuscripts']")
-        (folder / "slip.txt").write_text("Barley grows in acid soils [1].\n\nReferences\n\n1. Virtanen O. Soil acidity and the growth of barley in northern Finland. Agronomy 1989;7:30-1.\n", encoding="utf-8")
+        (folder / "slip.txt").write_text(
+            "Barley grows in acid soils [1].\n\nReferences\n\n1. Virtanen O. Soil acidity and the growth of "
+            "barley in northern Finland. Agronomy 1989;7:30-1.\n",
+            encoding="utf-8",
+        )
         with page.expect_file_chooser() as chooser:
             page.click("text=Choose a file")
         chooser.value.set_files(str(folder / "slip.txt"))
@@ -289,25 +414,41 @@ def main(pictures: str) -> None:
         until("view && (view.near || []).length")
         seen("a slip in the year")
         page.click("text=References")
-        assert page.locator("#panel").inner_text().count("Virtanen, 1999; the reference gives another year") == 1, page.locator("#panel").inner_text()
+        assert page.locator("#panel").inner_text().count("Virtanen, 1999; the reference gives another year") == 1, (
+            page.locator("#panel").inner_text()
+        )
         page.click("text=Back to the phrase")
         page.click("text=Take it as the source")
         until("view && view.title && !(view.near || []).length && !view.wrong.length && view.outcome !== 'not-found'")
-        assert "The work: \u201cSoil acidity and the growth of barley in northern Finland\u201d" in page.locator("#panel").inner_text(), page.locator("#panel").inner_text()
+        assert (
+            "The work: \u201cSoil acidity and the growth of barley in northern Finland\u201d"
+            in page.locator("#panel").inner_text()
+        ), page.locator("#panel").inner_text()
         seen("the work taken")
         page.click("[title='All manuscripts']")
-        (folder / "made-up.txt").write_text(f"Daily aspirin lowers the risk of stroke [1]. Boats of paper cross a lake [2]. Birds sleep [3]. Fish do not [4].\n\nReferences\n\n{MADE_UP}", encoding="utf-8")
+        (folder / "made-up.txt").write_text(
+            f"Daily aspirin lowers the risk of stroke [1]. Boats of paper cross a lake [2]. Birds sleep [3]. Fish do not [4].\n\nReferences\n\n{MADE_UP}",
+            encoding="utf-8",
+        )
         with page.expect_file_chooser() as chooser:
             page.click("text=Choose a file")
         chooser.value.set_files(str(folder / "made-up.txt"))
         until("now && now.read === now.of && checks.length === 4")
         page.keyboard.press("n")
         until("view && view.wrong && view.wrong.length === 1")
-        assert "The reference names others: Zhou W, Berg H" in page.locator("#panel").inner_text(), page.locator("#panel").inner_text()
+        assert "The reference names others: Zhou W, Berg H" in page.locator("#panel").inner_text(), page.locator(
+            "#panel"
+        ).inner_text()
         seen("other authors")
         page.click("text=References")
         said = page.locator("#panel").inner_text()
-        for words in ("The reference names others: Zhou W, Berg H", "No work with this title was found at Crossref, arXiv, Europe PMC or Open Library", "right references", "A little otherwise than the work itself: 1", "its title has \u201clake\u201d, not \u201criver\u201d"):
+        for words in (
+            "The reference names others: Zhou W, Berg H",
+            "No work with this title was found at Crossref, arXiv, Europe PMC or Open Library",
+            "right references",
+            "A little otherwise than the work itself: 1",
+            "its title has \u201clake\u201d, not \u201criver\u201d",
+        ):
             assert words in said, said
         seen("made up references")
         page.click("text=Quit")

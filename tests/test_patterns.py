@@ -11,25 +11,67 @@ from pathlib import Path
 
 import sayswhere
 
-PIECES = ("A", "a", "1", "A ", "a ", "1 ", ". ", ", ", "A.", "A. ", "a, ", "1-", "1, ", "Aa ", "Aa, ", "Aa A. ", "Aa and ", "of ", "(", "[", "\t", "\u201c", "-", "/", "J. ", "et al. ", "2001 ")
+PIECES = (
+    "A",
+    "a",
+    "1",
+    "A ",
+    "a ",
+    "1 ",
+    ". ",
+    ", ",
+    "A.",
+    "A. ",
+    "a, ",
+    "1-",
+    "1, ",
+    "Aa ",
+    "Aa, ",
+    "Aa A. ",
+    "Aa and ",
+    "of ",
+    "(",
+    "[",
+    "\t",
+    "\u201c",
+    "-",
+    "/",
+    "J. ",
+    "et al. ",
+    "2001 ",
+)
 
 
 def patterns():
-    """Every pattern: those that a module keeps by a name, alone or among others, and those that stand where they are used."""
+    """Every pattern: those that a module keeps by a name, alone or among others, and those that stand where they are
+    used."""
     for file in sorted(Path(sayswhere.__file__).parent.glob("*.py")):
         if file.stem != "__main__":
             for name, value in vars(importlib.import_module(f"sayswhere.{file.stem}")).items():
-                for found in value.values() if isinstance(value, dict) else value if isinstance(value, (tuple, list)) else (value,):
+                for found in (
+                    value.values()
+                    if isinstance(value, dict)
+                    else value
+                    if isinstance(value, (tuple, list))
+                    else (value,)
+                ):
                     if isinstance(found, re.Pattern) and isinstance(found.pattern, str):
                         yield f"{file.stem}.{name}", found
             for node in ast.walk(ast.parse(file.read_text(encoding="utf-8"))):
-                if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and getattr(node.func.value, "id", "") == "re" and node.args and isinstance(getattr(node.args[0], "value", None), str):
+                if (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute)
+                    and getattr(node.func.value, "id", "") == "re"
+                    and node.args
+                    and isinstance(getattr(node.args[0], "value", None), str)
+                ):
                     yield f"{file.stem}:{node.lineno}", re.compile(node.args[0].value)
 
 
 class PatternTests(unittest.TestCase):
     def test_none_tries_for_ever(self):
-        """26 pieces in a row, and an end that does not fit: a careless pattern takes seconds for it, and twice as long for each more."""
+        """26 pieces in a row, and an end that does not fit: a careless pattern takes seconds for it, and twice as long
+        for each more."""
         for name, pattern in patterns():
             for text in (f"{lead}{piece * 26}{end}" for piece in PIECES for lead, end in (("", "!"), (", ", " 5 a"))):
                 started = time.perf_counter()

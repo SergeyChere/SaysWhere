@@ -35,16 +35,41 @@ def main(program: str) -> None:
                     time.sleep(0.1)
                 print(f"ok started in {time.monotonic() - began:.1f} s", flush=True)
                 window = json.loads(note.read_text(encoding="utf-8"))
-                base, cookie = f"http://127.0.0.1:{window['port']}", {"Cookie": f"sayswhere-{window['port']}={window['key']}"}
+                base, cookie = (
+                    f"http://127.0.0.1:{window['port']}",
+                    {"Cookie": f"sayswhere-{window['port']}={window['key']}"},
+                )
 
                 def ask(path: str, body: bytes | None = None, kind: str = "application/json") -> bytes:
-                    request = urllib.request.Request(base + path, body, {**cookie, **({"Content-Type": kind, "X-Name": "made.pdf"} if body is not None else {})})
-                    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=30) as answer:
+                    request = urllib.request.Request(
+                        base + path,
+                        body,
+                        {**cookie, **({"Content-Type": kind, "X-Name": "made.pdf"} if body is not None else {})},
+                    )
+                    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(
+                        request, timeout=30
+                    ) as answer:
                         return answer.read()
 
-                assert b"Where's the quote?" in ask("/") and ask("/logo.png")[:4] == b"\x89PNG", "no page, or no logo in it"
+                assert b"Where's the quote?" in ask("/") and ask("/logo.png")[:4] == b"\x89PNG", (
+                    "no page, or no logo in it"
+                )
                 print("ok window, version", json.loads(ask("/api/state"))["version"], flush=True)
-                pdf = make_pdf([column(["Daily aspirin lowers the risk of stroke [1].", "", "References", "", "1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9."], 60, 700)])
+                pdf = make_pdf(
+                    [
+                        column(
+                            [
+                                "Daily aspirin lowers the risk of stroke [1].",
+                                "",
+                                "References",
+                                "",
+                                "1. Peto R. Aspirin and stroke: a trial. J Neurol 2018;5:1-9.",
+                            ],
+                            60,
+                            700,
+                        )
+                    ]
+                )
                 paper = json.loads(ask("/api/documents", pdf, "application/octet-stream"))["id"]
                 shown = json.loads(ask(f"/api/documents/{paper}"))
                 assert shown["citations"] == [1, 0] and len(shown["pages"]) == 1, shown
@@ -66,4 +91,5 @@ if __name__ == "__main__":
         main(sys.argv[1])
     else:
         import build
+
         main(str(build.program()))

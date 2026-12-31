@@ -23,3 +23,6 @@ version = { attr = "sayswhere.__version__" }
 
 [tool.setuptools.package-data]
 sayswhere = ["*.html", "*.png"]
+
+[tool.ruff]
+line-length = 120

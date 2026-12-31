@@ -18,20 +18,53 @@ from .documents import raised
 from .page import in_a_line, tidied, typed
 from .sentences import GAP, REF
 
-# What a paper's text is not: the numbers of references, tables, figures and long formulas; and what is printed with it, reviews,
+# What a paper's text is not: the numbers of references, tables, figures and long formulas; and what is printed with it,
+# reviews,
 # say, and letters. The names are those of JATS; TEI has others for the same things.
 OTHERS = {"sub-article", "response"}
-TEI = {"head": "title", "ref": "xref", "listbibl": "ref-list", "figure": "fig", "note": "fn-group", "title": "article-title", "formula": "disp-formula"}
-PAPER_SKIP = {"xref", "table-wrap", "fig", "table", "ref-list", "supplementary-material", "disp-formula", "inline-formula", "tex-math", "label",
-             "object-id", "journal-meta", "contrib-group", "aff", "author-notes", "history", "permissions", "funding-group", "back",
-             "fn-group", "ack", "glossary", "app-group"}
-INSIDE = "\ue003"  # stands, until a paper is cut into paragraphs, where one that is inside another begins and where it ends
+TEI = {
+    "head": "title",
+    "ref": "xref",
+    "listbibl": "ref-list",
+    "figure": "fig",
+    "note": "fn-group",
+    "title": "article-title",
+    "formula": "disp-formula",
+}
+PAPER_SKIP = {
+    "xref",
+    "table-wrap",
+    "fig",
+    "table",
+    "ref-list",
+    "supplementary-material",
+    "disp-formula",
+    "inline-formula",
+    "tex-math",
+    "label",
+    "object-id",
+    "journal-meta",
+    "contrib-group",
+    "aff",
+    "author-notes",
+    "history",
+    "permissions",
+    "funding-group",
+    "back",
+    "fn-group",
+    "ack",
+    "glossary",
+    "app-group",
+}
+# stands, until a paper is cut into paragraphs, where one that is inside another begins and where it ends
+INSIDE = "\ue003"
 
 
 def parsed_xml(data: bytes):
     try:
         return ElementTree.fromstring(data)
-    except ElementTree.ParseError:  # a document type with named characters, such as &nbsp;, which XML alone does not know
+    # a document type with named characters, such as &nbsp;, which XML alone does not know
+    except ElementTree.ParseError:
         text = re.sub(r"<!DOCTYPE[^>\[]*(?:\[[^\]]*\])?[^>]*>", "", data.decode("utf-8", "replace"), count=1)
 
         def named(found) -> str:
@@ -56,11 +89,19 @@ def mathml(element) -> str:
         return f" {said} " if len(said) > 1 and said.isalpha() else said
     inside = [mathml(child) for child in element if name_of(child) not in ("annotation", "annotation-xml")]
     if name in ("msup", "msub", "mfrac") and len(inside) == 2:
-        one, two = (part if re.fullmatch(r"[-\u2212]?\w+|\(.*\)|\S", part) else f"({part})" for part in map(str.strip, inside))
+        one, two = (
+            part if re.fullmatch(r"[-\u2212]?\w+|\(.*\)|\S", part) else f"({part})" for part in map(str.strip, inside)
+        )
         return one + {"msup": "^", "msub": "_", "mfrac": "/"}[name] + two
     if name == "mspace":
         return " "
-    return "".join(inside) if name in ("math", "mrow", "mstyle", "mpadded", "semantics") else f"\u221a({''.join(inside)})" if name == "msqrt" else "\0"
+    return (
+        "".join(inside)
+        if name in ("math", "mrow", "mstyle", "mpadded", "semantics")
+        else f"\u221a({''.join(inside)})"
+        if name == "msqrt"
+        else "\0"
+    )
 
 
 def formula(element) -> str:
@@ -73,10 +114,10 @@ def formula(element) -> str:
 
 
 def paper_text(xml: bytes) -> tuple[str, str]:
-    """The title and the paragraphs of a paper in JATS, the format of PubMed Central, or in TEI, which GROBID makes of a PDF: the
-    abstract and the body, without the numbers of references, tables, figures and long formulas, a gap where each of them
-    stood, and without the reviews and the letters that are printed with it. Headings and paragraphs inside a paragraph, those of
-    a box or a list, stand apart from it."""
+    """The title and the paragraphs of a paper in JATS, the format of PubMed Central, or in TEI, which GROBID makes of a
+    PDF: the abstract and the body, without the numbers of references, tables, figures and long formulas, a gap where
+    each of them stood, and without the reviews and the letters that are printed with it. Headings and paragraphs inside
+    a paragraph, those of a box or a list, stand apart from it."""
     root = parsed_xml(xml)
     tei = next((element for element in root.iter() if name_of(element) == "tei"), None)
     root = root if tei is None else tei
@@ -101,16 +142,25 @@ def paper_text(xml: bytes) -> tuple[str, str]:
         for child in element:
             inside = text_of(child) if local(child) == "xref" else ""
             above = text_of(child).strip() if local(child) == "sup" else ""
-            if above and (mark := raised("".join(parts)[-60:], above)) != above:  # 10^5; or the number of a reference or a note
+            # 10^5; or the number of a reference or a note
+            if above and (mark := raised("".join(parts)[-60:], above)) != above:
                 parts.append(GAP + mark + GAP if mark.startswith("^") else GAP if marked else REF)
             elif "formula" in local(child) or local(child) == "math":
                 parts.append(formula(child))
-            elif local(child) not in PAPER_SKIP or re.search(r"[^\W\d_]{2}", inside) or tei is not None and inside and not cites(child):  # "Table 2", "Smith et al." are words
+            # "Table 2", "Smith et al." are words
+            elif (
+                local(child) not in PAPER_SKIP
+                or re.search(r"[^\W\d_]{2}", inside)
+                or tei is not None
+                and inside
+                and not cites(child)
+            ):
                 said = (inside or text_of(child)) + REF * cites(child)
                 parts.append(INSIDE + said + INSIDE if local(child) in ("p", "title") else said)
             else:
                 parts.append(REF if cites(child) else GAP)
-            parts.append(" " * (tei is not None and local(child) == "s") + (child.tail or ""))  # GROBID marks the sentences, and leaves out the space between them
+            # GROBID marks the sentences, and leaves out the space between them
+            parts.append(" " * (tei is not None and local(child) == "s") + (child.tail or ""))
         return "".join(parts)
 
     def paragraphs(element, out: list[str]) -> None:
@@ -119,7 +169,10 @@ def paper_text(xml: bytes) -> tuple[str, str]:
             if name in PAPER_SKIP | OTHERS:
                 continue
             if name in ("p", "title"):  # a box or a list inside it has paragraphs of its own
-                lines = [tidied(" ".join(part.split())).strip(" " + GAP).lstrip(REF + " ") for part in text_of(child).split(INSIDE)]
+                lines = [
+                    tidied(" ".join(part.split())).strip(" " + GAP).lstrip(REF + " ")
+                    for part in text_of(child).split(INSIDE)
+                ]
                 out += filter(None, lines)
             else:
                 paragraphs(child, out)
@@ -134,30 +187,53 @@ def paper_text(xml: bytes) -> tuple[str, str]:
     return title, "\n\n".join(out)
 
 
-# ---- its list of references ----------------------------------------------------------------------------------------------
+# ---- its list of references
+# ----------------------------------------------------------------------------------------------
+
 
 def listed(xml: bytes) -> list[dict]:
-    """The list of references of a paper: each as a record of the work, "title", "people", "year", "journal", "volume", "pages" and "ids",
-    as far as they are marked there, and "said", its words. What is not marked has to be read out of the words."""
+    """The list of references of a paper: each as a record of the work, "title", "people", "year", "journal", "volume",
+    "pages" and "ids", as far as they are marked there, and "said", its words. What is not marked has to be read out of
+    the words."""
     of = {"ref": of_jats, "biblstruct": of_tei}
     lists = [place for place in parsed_xml(xml).iter() if name_of(place) in ("ref-list", "listbibl")]
-    return [record for place in lists for one in place if name_of(one) in of and (record := of[name_of(one)](one))["said"]]
+    return [
+        record for place in lists for one in place if name_of(one) in of and (record := of[name_of(one)](one))["said"]
+    ]
 
 
 def of_jats(entry) -> dict:
-    said = lambda *names: next((text for name in names for one in inside(entry, name) if (text := plain(one))), "")  # noqa: E731
-    editors = {who for one in inside(entry, "person-group") if one.get("person-group-type") == "editor" for who in one.iter()}
-    people = [signed(who, "surname", "given-names") for who in entry.iter() if name_of(who) in ("name", "string-name") and who not in editors]
+    def said(*names):
+        return next((text for name in names for one in inside(entry, name) if (text := plain(one))), "")
+
+    editors = {
+        who for one in inside(entry, "person-group") if one.get("person-group-type") == "editor" for who in one.iter()
+    }
+    people = [
+        signed(who, "surname", "given-names")
+        for who in entry.iter()
+        if name_of(who) in ("name", "string-name") and who not in editors
+    ]
     title, journal = said("article-title", "chapter-title"), said("source")
     if not title:  # a book
         title, journal = journal, ""
     numbers = {one.get("pub-id-type", ""): plain(one) for one in inside(entry, "pub-id")}
     pages = "-".join(filter(None, (said("fpage", "elocation-id"), said("lpage"))))
-    return record_of(title, people, said("year"), journal, said("volume"), pages, numbers, said("mixed-citation", "citation", "nlm-citation"))
+    return record_of(
+        title,
+        people,
+        said("year"),
+        journal,
+        said("volume"),
+        pages,
+        numbers,
+        said("mixed-citation", "citation", "nlm-citation"),
+    )
 
 
 def of_tei(entry) -> dict:
-    titles = {one.get("level", ""): plain(one) for one in reversed(inside(entry, "title"))}  # of the article, the book ("m") or the journal
+    # of the article, the book ("m") or the journal
+    titles = {one.get("level", ""): plain(one) for one in reversed(inside(entry, "title"))}
     title = next((titles[level] for level in ("a", "m", "") if titles.get(level)), "")
     journal = next((titles[level] for level in ("j", "m") if titles.get(level, title) != title), "")
     scope = {one.get("unit", ""): one.get("from") or plain(one) for one in reversed(inside(entry, "biblscope"))}
@@ -168,9 +244,18 @@ def of_tei(entry) -> dict:
     return record_of(title, people, year, journal, scope.get("volume", ""), scope.get("page", ""), numbers, words)
 
 
-def record_of(title: str, people: list[str], year: str, journal: str, volume: str, pages: str, numbers: dict, words: str) -> dict:
-    known = {"title": title.rstrip(" ."), "people": [*dict.fromkeys(filter(None, people))], "year": int(year[:4]) if year[:4].isdecimal() else None, "journal": journal.rstrip(" ."),
-             "volume": volume, "pages": pages, "ids": {kind: numbers[kind] for kind in ("doi", "pmid", "pmcid", "arxiv") if numbers.get(kind)}}
+def record_of(
+    title: str, people: list[str], year: str, journal: str, volume: str, pages: str, numbers: dict, words: str
+) -> dict:
+    known = {
+        "title": title.rstrip(" ."),
+        "people": [*dict.fromkeys(filter(None, people))],
+        "year": int(year[:4]) if year[:4].isdecimal() else None,
+        "journal": journal.rstrip(" ."),
+        "volume": volume,
+        "pages": pages,
+        "ids": {kind: numbers[kind] for kind in ("doi", "pmid", "pmcid", "arxiv") if numbers.get(kind)},
+    }
     return {**known, "said": words or written(known)}
 
 

@@ -31,9 +31,9 @@ def folder() -> Path:
 
 
 def _take_over(old: Path, new: Path) -> None:
-    """The folder of the time when the program was called waldoc, until the end of 2026, gets the new name, with the manuscripts, the
-    answers and the settings in it. Not while that program is open, which would go on writing under the old name; and nothing is
-    begun beside it, for the person would take their work for lost."""
+    """The folder of the time when the program was called waldoc, until the end of 2026, gets the new name, with the
+    manuscripts, the answers and the settings in it. Not while that program is open, which would go on writing under the
+    old name; and nothing is begun beside it, for the person would take their work for lost."""
     note = load(old / "window.json", {})
     if running(note.get("port") or 0, note.get("key") or "", "waldoc"):
         why = "waldoc is still open. Press Quit in its window, or Ctrl+C where it was started"
@@ -43,12 +43,19 @@ def _take_over(old: Path, new: Path) -> None:
             return
         except OSError as error:
             why = f"the folder cannot be renamed ({error}). Close waldoc, if it is open, and whatever else shows that folder or a file in it"
-    raise SystemExit(f"SaysWhere was called waldoc before. Your manuscripts and answers, in {old}, come along, but {why}; then start SaysWhere once more.")
+    raise SystemExit(
+        f"SaysWhere was called waldoc before. Your manuscripts and answers, in {old}, come along, but {why}; then start SaysWhere once more."
+    )
 
 
 def running(port: int, key: str, name: str = "sayswhere") -> str:
-    """A ticket to the window that is open already, from the note of it in the person's folder; "" if nobody answers to it."""
-    request = urllib.request.Request(f"http://127.0.0.1:{port}/api/ticket", b"{}", {"Content-Type": "application/json", "Cookie": f"{name}-{port}={key}"})
+    """A ticket to the window that is open already, from the note of it in the person's folder; "" if nobody answers to
+    it."""
+    request = urllib.request.Request(
+        f"http://127.0.0.1:{port}/api/ticket",
+        b"{}",
+        {"Content-Type": "application/json", "Cookie": f"{name}-{port}={key}"},
+    )
     try:
         with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=2) as answer:
             return str(json.loads(answer.read())["ticket"])
@@ -78,18 +85,21 @@ def save(path: Path, value) -> None:
 def settings() -> dict:
     """The e-mail that signs the requests and the key of OpenAlex, "" where there is none yet."""
     kept = load(folder() / "settings.json", {})
-    return {"email": kept.get("email", ""), "openalex_key": os.environ.get("SAYSWHERE_OPENALEX_KEY") or kept.get("openalex_key", "")}
+    return {
+        "email": kept.get("email", ""),
+        "openalex_key": os.environ.get("SAYSWHERE_OPENALEX_KEY") or kept.get("openalex_key", ""),
+    }
 
 
 def shown(key: str) -> str:
-    """A key as the window shows it: that there is one, and which, by its last letters. The whole is not shown, since windows get
-    photographed."""
+    """A key as the window shows it: that there is one, and which, by its last letters. The whole is not shown, since
+    windows get photographed."""
     return key and "\u2022" * 8 + (key[-4:] if len(key) > 11 else "")
 
 
 def library() -> None:
-    """The one library that SaysWhere needs, put into the person's folder at the first start, so that nothing else on the
-    computer changes."""
+    """The one library that SaysWhere needs, put into the person's folder at the first start, so that nothing else on
+    the computer changes."""
     if BUILT:
         return
     own = folder() / "lib" / f"python{sys.version_info[0]}.{sys.version_info[1]}"
@@ -100,12 +110,27 @@ def library() -> None:
     print(f"SaysWhere needs one library, {NEEDS}: putting it into {own}", file=sys.stderr, flush=True)
     if str(own) not in sys.path:
         sys.path.insert(0, str(own))
-    done = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "--target", str(own),
-                           f"{NEEDS}>={VERSION},<{VERSION + 1}"], check=False, env={**os.environ, "PIP_ROOT_USER_ACTION": "ignore"})
+    done = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pip",
+            "install",
+            "--quiet",
+            "--disable-pip-version-check",
+            "--target",
+            str(own),
+            f"{NEEDS}>={VERSION},<{VERSION + 1}",
+        ],
+        check=False,
+        env={**os.environ, "PIP_ROOT_USER_ACTION": "ignore"},
+    )
     importlib.invalidate_caches()
     if done.returncode or not _there():
-        raise SystemExit(f"{NEEDS} could not be installed. It takes pip and a connection to pypi.org. On Debian and Ubuntu: "
-                         "sudo apt install python3-pip")
+        raise SystemExit(
+            f"{NEEDS} could not be installed. It takes pip and a connection to pypi.org. On Debian and Ubuntu: "
+            "sudo apt install python3-pip"
+        )
 
 
 def _there() -> bool:

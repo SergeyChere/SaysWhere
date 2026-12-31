@@ -108,9 +108,25 @@ class _Site:
 
 
 class Web:
-    def __init__(self, contact: str, interval: float = 10.0, per_site: int = 60, max_bytes: int = 4_000_000, max_pdf: int = 40_000_000,
-                 timeout: float = 20.0, patience: float = 60.0, allow_private: bool = False, proxies: dict | None = None):
-        self.contact, self.interval, self.per_site, self.max_bytes, self.max_pdf = contact, interval, per_site, max_bytes, max_pdf
+    def __init__(
+        self,
+        contact: str,
+        interval: float = 10.0,
+        per_site: int = 60,
+        max_bytes: int = 4_000_000,
+        max_pdf: int = 40_000_000,
+        timeout: float = 20.0,
+        patience: float = 60.0,
+        allow_private: bool = False,
+        proxies: dict | None = None,
+    ):
+        self.contact, self.interval, self.per_site, self.max_bytes, self.max_pdf = (
+            contact,
+            interval,
+            per_site,
+            max_bytes,
+            max_pdf,
+        )
         self.timeout, self.allow_private = timeout, allow_private  # private addresses only for tests on this computer
         self.patience = patience  # a site whose robots.txt asks for longer pauses than this is not read
         handlers: list = [_NoRedirect()]
@@ -123,8 +139,9 @@ class Web:
         self.lock = threading.Lock()
 
     def read(self, address: str, pdf=None) -> dict:
-        """A page: its last address, and "outcome": "read", with its title, text and fingerprint; otherwise why not. Of a file in PDF
-        what the function `pdf` says of its bytes; without one the outcome is "pdf". A page read before in this session is not asked for again."""
+        """A page: its last address, and "outcome": "read", with its title, text and fingerprint; otherwise why not. Of
+        a file in PDF what the function `pdf` says of its bytes; without one the outcome is "pdf". A page read before in
+        this session is not asked for again."""
         url = clean(address)
         for _ in range(HOPS + 1):
             if url is None:
@@ -161,8 +178,15 @@ class Web:
             if rules.robots is None:  # nothing may be fetched, and the next one who comes asks again
                 site.rules = None
                 return {"outcome": "error", "note": f"{host} did not answer for its rules (robots.txt)"}
-        why = "skipped-site-slow" if rules.crawl_delay > self.patience else "refused-robots" if not rules.allows(address) else \
-            "refused-tdm" if rules.tdm_reservation(parts.path or "/") == 1 else ""
+        why = (
+            "skipped-site-slow"
+            if rules.crawl_delay > self.patience
+            else "refused-robots"
+            if not rules.allows(address)
+            else "refused-tdm"
+            if rules.tdm_reservation(parts.path or "/") == 1
+            else ""
+        )
         if why:
             return {"outcome": why, "note": rules.robots_note}
         with site.gate():
@@ -183,9 +207,21 @@ class Web:
         if answer.status != 200:
             return {"outcome": "http-error", "note": f"the site answered {answer.status}"}
         kind = answer.headers.get("content-type", "").split(";")[0].strip().lower()
-        why = "pdf" if kind == "application/pdf" or answer.body[:5] == PDF else "not-text" if kind not in TEXT_TYPES else "too-big" if answer.too_big else ""
+        why = (
+            "pdf"
+            if kind == "application/pdf" or answer.body[:5] == PDF
+            else "not-text"
+            if kind not in TEXT_TYPES
+            else "too-big"
+            if answer.too_big
+            else ""
+        )
         if why == "pdf" and pdf and answer.headers.get("tdm-reservation", "").strip() != "1":
-            return {"outcome": "pdf", "tried": True, **(pdf(answer.body) if answer.body[:5] == PDF and not answer.too_big else {})}
+            return {
+                "outcome": "pdf",
+                "tried": True,
+                **(pdf(answer.body) if answer.body[:5] == PDF and not answer.too_big else {}),
+            }
         if why:
             return {"outcome": why}
         page = self._parse(answer, kind)
@@ -193,8 +229,12 @@ class Web:
             return {"outcome": "refused-tdm"}
         if len(page.text) < 200:
             return {"outcome": "too-little-text"}
-        return {"outcome": "read", "title": page.title[:300], "text": page.text,
-                "sha256": hashlib.sha256(page.text.encode("utf-8")).hexdigest()}
+        return {
+            "outcome": "read",
+            "title": page.title[:300],
+            "text": page.text,
+            "sha256": hashlib.sha256(page.text.encode("utf-8")).hexdigest(),
+        }
 
     def _learn_rules(self, host: str, site: _Site, scheme: str) -> None:
         robots = self._get_following(f"{scheme}://{host}/robots.txt", accept="text/plain,*/*;q=0.1")
@@ -222,13 +262,20 @@ class Web:
         return bool(addresses) and all(ipaddress.ip_address(a.split("%")[0]).is_global for a in addresses)
 
     def _get(self, url: str, accept: str = "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.1") -> Answer:
-        request = urllib.request.Request(url, headers={"User-Agent": agent(self.contact), "Accept": accept, "Accept-Language": "en"})
+        request = urllib.request.Request(
+            url, headers={"User-Agent": agent(self.contact), "Accept": accept, "Accept-Language": "en"}
+        )
         try:
             with self.opener.open(request, timeout=self.timeout) as response:
                 body = response.read(len(PDF))
                 most = self.max_pdf if body == PDF else self.max_bytes
                 body += response.read(most + 1 - len(body))
-                return Answer(response.status, {k.lower(): v for k, v in response.headers.items()}, body[:most], too_big=len(body) > most)
+                return Answer(
+                    response.status,
+                    {k.lower(): v for k, v in response.headers.items()},
+                    body[:most],
+                    too_big=len(body) > most,
+                )
         except urllib.error.HTTPError as error:
             headers = {k.lower(): v for k, v in (error.headers or {}).items()}
             return Answer(error.code, headers, b"", location=headers.get("location", ""))
@@ -252,7 +299,9 @@ class Web:
     @staticmethod
     def _parse(answer: Answer, kind: str) -> Page:
         named = (part.strip().partition("=") for part in answer.headers.get("content-type", "").split(";")[1:])
-        text = decoded(answer.body, next((value.strip("\"' ") for key, _, value in named if key.lower() == "charset"), ""))
+        text = decoded(
+            answer.body, next((value.strip("\"' ") for key, _, value in named if key.lower() == "charset"), "")
+        )
         return parse_text(text) if kind == "text/plain" else parse_html(text)
 
 
