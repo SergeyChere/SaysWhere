@@ -11,8 +11,9 @@ from unittest import mock
 from urllib.parse import unquote_plus
 
 from sayswhere.catalogues.questions import phrases, sent
-from sayswhere.catalogues.records import in_words, without_tags
-from sayswhere.catalogues.service import Service
+from sayswhere.catalogues.services.addresses import Addresses, Manners
+from sayswhere.catalogues.services.service import Service
+from sayswhere.catalogues.services.titles import in_words, without_tags
 from sayswhere.catalogues.works import Works
 from sayswhere.files.xml import paper_text
 from sayswhere.references.comparing.differences import differs, heavy
@@ -468,7 +469,7 @@ class WorksTests(unittest.TestCase):
             (self.resolved(book)["why"], [path for path in self.services.paths() if path.startswith("/openalex")]),
             ("not at Crossref, arXiv, Europe PMC or Open Library", []),
         )
-        self.works.openalex_key = "a-key"
+        self.works.services.openalex.key = "a-key"
         found = self.resolved(book)
         self.assertEqual(
             [found[k] for k in ("found", "ids", "title", "author", "year", "link", "openalex")],
@@ -2043,7 +2044,7 @@ class WorksTests(unittest.TestCase):
             (other, "Someone. How to grow tomatoes on a balcony in winter."),
             (gone, ""),
         ):
-            self.works.at_arxiv_api(work, entry)
+            self.works.at_arxiv(work, entry)
         self.assertEqual(
             (paper["title"], paper["other"], paper["abstract"][:12]),
             ("Fact or Fiction: Verifying Scientific Claims", False, "We introduce"),
@@ -2067,12 +2068,12 @@ class WorksTests(unittest.TestCase):
         self.assertEqual(
             (self.works.at_pmc(work, entry), work["unreached"]), (None, "Europe PMC answered with an error (500)")
         )
-        self.assertEqual(self.works.at_europepmc.trouble, "")
+        self.assertEqual(self.works.services.europepmc.trouble, "")
 
     def test_a_service_that_falls_silent(self):
         """Those that wait for their turn do not each find out for themselves, or a list of a hundred references would
         take an hour; and the longer it is silent, the less often it is asked."""
-        service, asked = Service("Europe PMC", CONTACT, 0.001, 1, {}), []
+        service, asked = Service("Europe PMC", Manners(CONTACT, 0.001, {})), []
 
         def silent(request, timeout):
             asked.append(request.full_url)
@@ -2111,7 +2112,7 @@ class WorksTests(unittest.TestCase):
                 work = works.resolve(identifiers(entry), entry)
                 works.at_pmc(work, entry)
                 if work["ids"].get("arxiv"):
-                    works.at_arxiv_api(work, entry)
+                    works.at_arxiv(work, entry)
                 works.open_copies(work)
                 self.assertTrue(work["unreached"].startswith(name), (path, status, work["unreached"]))
                 self.assertEqual((work["found"], work.get("why")), (True, None), (path, status))
@@ -2120,7 +2121,7 @@ class WorksTests(unittest.TestCase):
         self.assertEqual((work["ids"].get("doi"), work["unreached"]), ("10.1000/good", ""))
         self.services.failing = {"/arxiv": [400]}  # so arXiv says that a number is none
         work = self.resolved("Someone. arXiv:2099.99999")
-        self.works.at_arxiv_api(work)
+        self.works.at_arxiv(work)
         self.assertEqual((work["unreached"], work["why"]), ("", "no such number at arXiv"))
 
     def test_a_service_that_fails_is_left_alone(self):
@@ -2135,18 +2136,8 @@ class WorksTests(unittest.TestCase):
 
     def test_services_that_cannot_be_reached(self):
         nowhere = "http://127.0.0.1:9"  # nothing listens there
-        works = Works(
-            CONTACT,
-            crossref=nowhere,
-            europepmc=nowhere,
-            arxiv=nowhere,
-            datacite=nowhere,
-            openalex=nowhere,
-            openlibrary=nowhere,
-            handles=nowhere,
-            pause=0.0,
-            proxies={},
-        )
+        everywhere = Addresses(**dict.fromkeys(Addresses.__dataclass_fields__, nowhere))
+        works = Works(CONTACT, addresses=everywhere, pause=0.0, proxies={})
         for entry in ("doi:10.1000/good", "Peto R. Aspirin and stroke: a trial. 2018."):
             work = works.resolve(identifiers(entry), entry)
             self.assertTrue(work.get("unreached"))

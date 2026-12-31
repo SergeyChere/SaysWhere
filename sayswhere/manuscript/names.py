@@ -48,52 +48,55 @@ def names_that_are_words(entry: str) -> set[str]:
     return {name for name in names if name.lower() in NOT_NAMES | PARTICLES and name.lower() != "in"}
 
 
-def names_before(
-    text: str, stop: int, start: int = 0, known: frozenset | set = frozenset()
-) -> list[tuple[str, int, int]]:
-    """The names that end right before a place of the text, each with where it begins and ends: "Smith", "Smith and
-    Lee", "J. Smith, K. Lee, et al.", "van der Berg", "World Health Organization [WHO]"; none if something else stands
-    there."""
-    start = max(start, stop - 200)
+Name = tuple[str, int, int]  # with where it begins and ends
+TOKEN = re.compile(r"[^\s,;()\[\]]+|[,;()\[\]]")
+LONGEST = 200  # characters in which the names stand
+INITIALS = re.compile(r"(?:[" + UP + r"]\w?\.-?)+")
+TELLING = re.compile(r"[^\W\d_][^\W\d_a-z.]*[a-zß-\uffff]|[" + UP + "]{3}")  # what is more than initials
+
+
+def names_before(text: str, stop: int, start: int = 0, known: frozenset | set = frozenset()) -> list[Name]:
+    """The names that end right before a place of the text: "Smith", "Smith and Lee", "J. Smith, K. Lee, et al.", "van
+    der Berg", "World Health Organization [WHO]"; none if something else stands there."""
+    start = max(start, stop - LONGEST)
     before = re.sub(r"['\u2019]s?$", "", text[start:stop].rstrip(" ,(["))
-    others = re.search(r"[\s,]*" + ET_AL + r"$", before)
-    before = SHORT.sub("", before[: others.start()] if others else before)
-    taken: list[re.Match] = []
-    held: list[re.Match] = []  # small words and commas, kept only when a name stands before them
-    for token in reversed(list(re.finditer(r"[^\s,;()\[\]]+|[,;()\[\]]", before))):
-        word = token.group()
-        if word == "," or word.lower() in AND:
-            if not taken or (word == "," and held and held[-1].group() == ","):
-                break
-            held.append(token)
-        elif word.lower() in SMALL and not (word in known and not taken):
-            if not taken:
-                break
-            if word.lower() in PARTICLES and not held:
-                taken.append(token)  # "van der" is a part of the name
-            else:
-                held.append(token)
-        elif is_name(word, known) and (not word.endswith(".") or re.fullmatch(r"(?:[" + UP + r"]\w?\.-?)+", word)):
-            taken += [*held, token]
-            held = []
-        else:
-            break
+    if others := re.search(r"[\s,]*" + ET_AL + r"$", before):
+        before = before[: others.start()]
     names: list[list[re.Match]] = [[]]
-    for token in sorted(taken, key=lambda t: t.start()):
+    for token in _words_of_names([*TOKEN.finditer(SHORT.sub("", before))], known):
         if token.group() == "," or token.group().lower() in AND:
             names.append([])
         else:
             names[-1].append(token)
     names = [name for name in names if name]
-    full = [
-        name
-        for name in names
-        if any(re.search(r"[^\W\d_][^\W\d_a-z.]*[a-zß-\uffff]|[" + UP + "]{3}", w.group()) for w in name)
-    ]
+    full = [name for name in names if any(TELLING.search(word.group()) for word in name)]
     return [
-        (" ".join(w.group() for w in name), start + name[0].start(), start + name[-1].end())
+        (" ".join(word.group() for word in name), start + name[0].start(), start + name[-1].end())
         for name in full or names[:1]
     ]
+
+
+def _words_of_names(tokens: list[re.Match], known: frozenset | set) -> list[re.Match]:
+    """The words at the end that belong to names, and what joins them, back to the first that does not."""
+    taken: list[re.Match] = []
+    held: list[re.Match] = []  # small words and commas, kept only when a name stands before them
+    for token in reversed(tokens):
+        word, small = token.group(), token.group().lower()
+        if word == "," or small in AND:
+            if not taken or word == "," and held and held[-1].group() == ",":
+                break
+            held.append(token)
+        elif small in SMALL and (taken or word not in known):
+            if not taken:
+                break
+            # "van der" is a part of the name
+            (taken if small in PARTICLES and not held else held).append(token)
+        elif is_name(word, known) and (not word.endswith(".") or INITIALS.fullmatch(word)):
+            taken += [*held, token]
+            held = []
+        else:
+            break
+    return sorted(taken, key=lambda token: token.start())
 
 
 def in_words(text: str) -> str:

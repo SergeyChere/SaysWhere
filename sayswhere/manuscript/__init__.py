@@ -2,8 +2,9 @@
 # Copyright (C) 2026 The Minga contributors
 """The citations of a manuscript."""
 
-from .parser import claim_of, parse, state_of
-from .source import is_reference
+from .describing import is_reference
+from .parser import parse
+from .phrases import claim_of, state_of
 
 __all__ = [
     "claim_of",

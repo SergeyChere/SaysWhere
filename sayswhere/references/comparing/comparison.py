@@ -9,7 +9,7 @@ from collections.abc import Iterable
 
 from ...text import plainly, spelt_out, spread, whole
 from ..reading import LOST, WORD, Person, authors_of, is_group, is_paper, is_printed, place_in, title_at, years_in
-from .closest import closest
+from .alignment import closest
 from .differences import Differences, same_hands
 from .journals import elsewhere, misplaced
 from .limits import Title, Year

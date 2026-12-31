@@ -11,8 +11,8 @@ component "**window**\nthe page in the browser\n----\nserver, callers" as window
 component "**commands**\nis it as good as it was?\n----\ncorpus, services" as commands $own
 component "**review**\na manuscript, its checks and answers\n----\nhome, document, answers, hints, report" as review $own
 component "**sources**\nthe cited papers, and places in them\n----\nreader, cutting, places" as sources $own
-component "**catalogues**\nthe services that know papers\n----\nworks, service, questions, records,\nmatching, placing, agreement" as catalogues $own
-component "**manuscript**\nwhat is cited, and where\n----\nparser, source, names, patterns" as manuscript $own
+component "**catalogues**\nthe services that know papers\n----\nworks, lookup, loose_search, registered,\nweighing, judging, journals, texts, clues,\nquestions, services" as catalogues $own
+component "**manuscript**\nwhat is cited, and where\n----\nparser, text, lists, sources, entry, dashes,\nlinks, citing, phrases, second_look,\ndescribing, names, patterns" as manuscript $own
 component "**references**\nwhat a reference says, and what is wrong with it\n----\nreading, comparing, telling" as references $own
 component "**net**\npages, asked for politely\n----\nfetch, gate, policy" as net $own
 component "**files**\nPDF, Word, web and XML as text\n----\nopening, formats, reading,\npdf, word, web, xml, plain,\npowers, listing" as files $own

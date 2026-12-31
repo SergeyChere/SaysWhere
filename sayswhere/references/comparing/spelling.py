@@ -9,7 +9,7 @@ import re
 
 from ...text import apart, is_turned, plainly, spelt_out, spread
 from ..reading import WORD, title_at, title_in
-from .closest import JOINING
+from .alignment import JOINING
 from .limits import Spelling
 
 ROMAN_NUMBERS = {roman: str(n) for n, roman in enumerate("I II III IV V VI VII VIII IX X XI XII".split(), 1)}

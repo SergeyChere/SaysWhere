@@ -5,18 +5,45 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
+from functools import cached_property
 
-from ..references import in_full, title_in
-from ..text import spelt_out, whole
+from ..references import families, in_full, is_bare, is_paper, title_in, year_in
+from ..text import plainly, spelt_out, whole
 
 WORD = re.compile(r"\w+")
-# papers of a journal and a year: so many at least say that a service has all of them, and so many at most come in one
-# answer
-MANY, MOST = 10, 1000
-PRINTS = "type:journal-article,type:proceedings-article,type:book-chapter"  # what a journal prints, or a series
-# what Crossref has beside a paper, often with the same title and the same people
-NO_PAPER = {"peer-review", "component", "grant", "journal-issue"}
-SELECT = "DOI,type,title,subtitle,author,issued,container-title,short-container-title,volume,page,article-number"
+FEWEST = 2  # words that a question has to have
+LONGEST = 400  # characters of a reference that go out
+BEGINNING = 100  # characters of a long list of authors that go out
+
+
+@dataclass(frozen=True)
+class Question:
+    """A reference that gives no number, of which the services are asked. `titled`: it is a title and no more."""
+
+    entry: str
+    titled: bool = False
+
+    @cached_property
+    def title(self) -> str:
+        return self.entry if self.titled else title_in(self.entry)
+
+    @cached_property
+    def people(self) -> list[str]:
+        """The family names of the first three."""
+        return families(self.entry, self.title)
+
+    @cached_property
+    def year(self) -> int:
+        return year_in(self.entry)
+
+    @cached_property
+    def is_of_paper(self) -> bool:
+        return is_paper(self.entry) or is_bare(self.entry)
+
+    @property
+    def has_title(self) -> bool:
+        return len(words(self.title)) >= FEWEST
 
 
 def sent(entry: str) -> str:
@@ -24,9 +51,9 @@ def sent(entry: str) -> str:
     authors, the first of them and what stands behind the list. The letters of a journal of astronomy, "A&A", go out as
     its name."""
     said = " ".join(in_full(entry).split())
-    if len(said) > 400 and (place := whole(title_in(said), said)) and place[0] > 100:
-        said = said[:100].rsplit(" ", 1)[0] + " \u2026 " + said[place[0] :]
-    return said[:400]
+    if len(said) > LONGEST and (place := whole(title_in(said), said)) and place[0] > BEGINNING:
+        said = said[:BEGINNING].rsplit(" ", 1)[0] + " \u2026 " + said[place[0] :]
+    return said[:LONGEST]
 
 
 def phrases(title: str) -> list[str]:
@@ -37,6 +64,10 @@ def phrases(title: str) -> list[str]:
     said = max(runs, key=len)
     half = (len(said) + 1) // 2
     return [" ".join(said), *([" ".join(said[:half]), " ".join(said[half:])] if len(said) > 5 else [])]
+
+
+def long_words(title: str) -> list[str]:
+    return sorted({word for word in WORD.findall(plainly(title)) if len(word) > 3})
 
 
 def words(text: str) -> set[str]:

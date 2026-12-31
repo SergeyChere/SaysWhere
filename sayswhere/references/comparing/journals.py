@@ -8,7 +8,7 @@ import re
 
 from ...text import plainly
 from ..reading import WORD, journal_in, place_in
-from .closest import JOINING
+from .alignment import JOINING
 
 GENERAL = frozenset(
     """

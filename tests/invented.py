@@ -40,8 +40,9 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sayswhere import home  # noqa: E402
-from sayswhere.catalogues.service import Service  # noqa: E402
+from sayswhere.catalogues.services.service import Service  # noqa: E402
 from sayswhere.catalogues.works import Works  # noqa: E402
+from sayswhere.net.gate import Gate  # noqa: E402
 from sayswhere.references.comparing.journals import may_be_one  # noqa: E402
 from sayswhere.references.reading.kinds import is_paper  # noqa: E402
 from sayswhere.references.reading.numbers import identifiers  # noqa: E402
@@ -468,14 +469,13 @@ def main() -> int:
     folder, settings = home.folder() / "benchmark", home.settings()
     folder.mkdir(exist_ok=True)
     works = Works(settings["email"] or "https://github.com/SergeyChere/sayswhere", settings["openalex_key"])
-    if not works.mail:  # what Crossref allows to anybody: one request at a time, one a second
-        works.searches, works.at_crossref = (
-            Service("Crossref", "https://github.com/SergeyChere/sayswhere", 1.0, 1, timeout=90) for _ in range(2)
-        )
-        works.at_crossref.gate = works.searches.gate
+    crossref, openalex = works.services.crossref, works.services.openalex
+    if not crossref.signed:  # what Crossref allows to anybody: one request at a time, one a second
+        crossref.searches.gate = crossref.works.gate = Gate(1.0, 1)
+        crossref.searches.timeout = crossref.works.timeout = 90
     Service.get = Kept(folder / "answers.sqlite").over(Service.get)
     print(
-        f"Percent, with the 95 % interval. OpenAlex is {'asked' if works.openalex_key else 'not asked, for SaysWhere has no key of it'}."
+        f"Percent, with the 95 % interval. OpenAlex is {'asked' if openalex.key else 'not asked, for SaysWhere has no key of it'}."
     )
     for name in chosen:
         measure(name, Reader(works.mail, works=works), folder, most, "--wrong" in sys.argv)

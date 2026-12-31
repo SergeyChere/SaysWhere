@@ -13,6 +13,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from sayswhere.catalogues.services.addresses import Addresses
 from sayswhere.catalogues.works import Works
 from sayswhere.net.fetch import Web
 from sayswhere.sources import reader
@@ -279,23 +280,11 @@ class Services(Site):
             )
         return out
 
-    def works(self, **more) -> Works:
-        """The program's own client, asking these stand-ins, without pauses."""
-        base = {
-            name: f"{self.base}/{name}"
-            for name in (
-                "crossref",
-                "europepmc",
-                "ncbi",
-                "arxiv",
-                "datacite",
-                "openalex",
-                "handles",
-                "content",
-                "openlibrary",
-            )
-        }
-        return Works(CONTACT, **{"pause": 0.0, "proxies": {}, **base, **more})
+    def works(self, openalex_key: str = "", pause: float = 0.0) -> Works:
+        """The program's own client, asking these stand-ins."""
+        names = {name: name for name in Addresses.__dataclass_fields__} | {"openalex_texts": "content"}
+        here = Addresses(**{name: f"{self.base}/{path}" for name, path in names.items()})
+        return Works(CONTACT, openalex_key, here, pause, proxies={})
 
     def reply(self, path: str, query: dict) -> tuple:
         for start, statuses in self.failing.items():
