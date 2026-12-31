@@ -94,19 +94,21 @@ From the top down; each package uses only those below it.
       powers, listing      raised numbers; how a list of references looks
       ending               where such a list ends, and the text goes on
       speaking, sections   whether a line is a sentence; the names of what stands behind a list
+    home.py              the person's folder, and the one library
     text                 words and sentences
       words, forms         words as they are compared, whatever their endings
       sentences, citing    where a sentence ends; whether it carries a reference
       ranking              how near a sentence is to a phrase
+      worded               sentences for the person, which the window can say in another language
       letters, distance    texts letter by letter; how far one is from another
       naming, trimming     names of people; addresses without the marks around them
       languages, marks     the language of a text; the signs for what was left out
-    home.py              the person's folder, and the one library
 
 ## The page
 
-`sayswhere/window/page` is what the browser shows: `index.html`, empty but for its head and three places, `style.css`, and `scripts`,
-which fill it. From the top down; each script uses only those below it.
+`sayswhere/window/page` is what the browser shows: `index.html`, empty but for its head and three places, `style.css`, `scripts`,
+which fill it, and `languages`, which have every text of the window in another language. The scripts from the top down; each uses only
+those below it.
 
     main                   how the page begins
     panel                  the head, and the panel at the right, drawn anew after every change
@@ -126,6 +128,7 @@ which fill it. From the top down; each script uses only those below it.
     clock                  how long the person works
     state, elements        what the page knows, in one object; elements of HTML
     parts                  what was read of a source, in words
+    language               which language the window speaks, and each text in it
 
 ## Where to go for a change
 
@@ -141,6 +144,7 @@ which fill it. From the top down; each script uses only those below it.
 | change how much may differ | `sayswhere/references/comparing/limits.py` | measure it: `python -m tests.measurements.invented` |
 | rank the places otherwise | `sayswhere/text/ranking.py` | measure it: `python -m sayswhere corpus` |
 | change what the window shows | the script in `sayswhere/window/page/scripts` that draws it, and `style.css` | the walk in `tests/end_to_end/browser` |
+| add a language to the window, or mend one | `sayswhere/window/page/languages`: a file for each, English on the left, and its name in `scripts/language.js` | `tests/rules/test_languages.py` says what is missing |
 | let another program use SaysWhere | `sayswhere/api.py`: what stands there may be added to, and not changed | `tests/integration/test_api.py` |
 | let the page ask for something new | a line in a table of `sayswhere/window/routes.py`, and a method of `review.Document` | `tests/integration/window` |
 | change what is kept | `sayswhere/review/home.py`, `choices.py`, `shelf.py` | `moving.py`: old answers have to find their phrases |

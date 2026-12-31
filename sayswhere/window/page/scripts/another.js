@@ -2,7 +2,8 @@
 // Copyright (C) 2026 SergeyChere
 // The way by hand: which entry a citation means, or another source.
 
-import { button, h, key, note } from "./elements.js";
+import { button, h, key, note, own } from "./elements.js";
+import { t } from "./language.js";
 import { askForFile, choose, forget } from "./naming.js";
 import { state } from "./state.js";
 import { next, putOff } from "./walking.js";
@@ -13,7 +14,7 @@ const MOST = 8; // entries that are shown
 
 function entry(source) {
   const { label, text } = state.paper.sources[source];
-  return button(() => choose({ entry: source }), label && `[${label}] `, text);
+  return button(() => choose({ entry: source }), label && `[${label}] `, own(text));
 }
 
 /** The entries of the list that hold every word typed. */
@@ -66,10 +67,10 @@ export function another() {
 function question({ bare, choose: fit, written }) {
   if (bare) return "This phrase cites nothing that SaysWhere has seen. Name its source, if it needs one.";
   const quoted = `\u201c${written}\u201d`;
-  if (!fit?.length) return `${quoted} looks like a citation and fits no entry of the list. Which source is it?`;
-  if (fit.length > 1) return `More than one entry fits ${quoted}. Which one is it?`;
-  if (/\^\d+$/.test(written)) return `${quoted} may be a power, or cite this entry. Is it the one? If not, go on.`;
-  return `This entry fits ${quoted}, though not in everything the text says. Is it the one?`;
+  if (!fit?.length) return t`${quoted} looks like a citation and fits no entry of the list. Which source is it?`;
+  if (fit.length > 1) return t`More than one entry fits ${quoted}. Which one is it?`;
+  if (/\^\d+$/.test(written)) return t`${quoted} may be a power, or cite this entry. Is it the one? If not, go on.`;
+  return t`This entry fits ${quoted}, though not in everything the text says. Is it the one?`;
 }
 
 /** A citation that fits no entry of the list, or several; or a phrase that cites nothing. */

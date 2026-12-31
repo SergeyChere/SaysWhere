@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from urllib.parse import urljoin, urlsplit
 
 from .. import __version__
+from ..text import Worded
 
 HOPS = 5  # redirects followed from one address
 REDIRECTS = (301, 302, 303, 307, 308)
@@ -111,14 +112,14 @@ class Client:
         for _ in range(HOPS + 1):
             try:
                 if not self.is_public(urlsplit(url).hostname or ""):
-                    return Answer(None, error="redirected to a private address")
+                    return Answer(None, error=Worded("redirected to a private address"))
             except OSError as error:
                 return Answer(None, error=str(error))
             answer = self.get(url, accept)
             if not answer.location:
                 return answer
             url = urljoin(url, answer.location)
-        return Answer(None, error="too many redirects")
+        return Answer(None, error=Worded("too many redirects"))
 
 
 def _small(headers) -> dict[str, str]:

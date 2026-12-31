@@ -9,6 +9,7 @@ import threading
 import time
 from collections import Counter
 
+from ...text import Worded
 from ..reading import DocumentError, Reading
 from .assembly import assembled
 from .line_numbers import without_line_numbers
@@ -29,7 +30,7 @@ def opened(data: bytes):
     try:
         return pypdfium2.PdfDocument(data), raw
     except pypdfium2.PdfiumError as error:
-        raise DocumentError(f"not a PDF that can be read: {error}") from None
+        raise DocumentError(Worded("not a PDF that can be read: {0}", error)) from None
 
 
 def frame_of(page, raw):

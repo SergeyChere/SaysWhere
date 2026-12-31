@@ -3,6 +3,7 @@
 // What the page tells the person, and how it ends.
 
 import { byId, h, LOGO } from "./elements.js";
+import { spoken } from "./language.js";
 import { state } from "./state.js";
 
 const KNOCK = 3000; // milliseconds
@@ -11,13 +12,15 @@ let hiding = 0;
 let knocking = 0;
 
 export function say(text, seconds = 5) {
-  byId("say").textContent = text;
+  byId("say").textContent = spoken(text);
   byId("say").hidden = !text;
   clearTimeout(hiding);
   hiding = setTimeout(() => {
     byId("say").hidden = true;
   }, seconds * 1000);
 }
+
+export const sure = (question) => confirm(spoken(question));
 
 /** The same work, but what goes wrong with it is told. */
 export const tried =

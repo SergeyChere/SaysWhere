@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from ...text import whole
+from ...text import Worded, whole
 from ..comparing import KNOWN, fits, may_be_one, people_of
 from ..reading import Person, journal_in, place_in
 from .doubts import slips, wrong_with
@@ -22,11 +22,11 @@ def mixed_up(item: dict, entry: str, others: Iterable[tuple[str, dict, str]]) ->
     strange = people_of({"people": strangers(told)})
     for called, its, words in others:
         if _are_its_authors(strange, its):
-            return f"it may be mixed up with {called}: the people whom it names are the authors of that one"
+            return Worded("it may be mixed up with {0}: the people whom it names are the authors of that one", called)
         if told.get("place") and _is_its_place(told["place"][1], entry, words):
-            return f"it may be mixed up with {called}, which says the same of where it was printed"
+            return Worded("it may be mixed up with {0}, which says the same of where it was printed", called)
         if item.get("other") and item.get("title") and whole(item["title"], words):
-            return f"it may be mixed up with {called}, which has the title of that work"
+            return Worded("it may be mixed up with {0}, which has the title of that work", called)
     return ""
 
 

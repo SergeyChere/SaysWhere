@@ -3,6 +3,7 @@
 // Copying: the words that are selected; or with nothing selected the phrase, the place that is picked, and the source.
 
 import { byId } from "./elements.js";
+import { t } from "./language.js";
 import { say } from "./messages.js";
 import { picked, state } from "./state.js";
 
@@ -17,7 +18,7 @@ export function isSelecting() {
 export async function copy(text, what) {
   try {
     await navigator.clipboard.writeText(text);
-    say(`${what} is copied`);
+    say(t`${what} is copied`);
   } catch {
     say("The browser does not let it be copied: select the words and press Ctrl+C");
   }

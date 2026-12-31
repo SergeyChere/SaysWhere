@@ -6,6 +6,7 @@ import { start } from "./beginning.js";
 import * as clocks from "./clock.js";
 import * as copying from "./copying.js";
 import * as keys from "./keys.js";
+import { likely, speak } from "./language.js";
 import { open } from "./manuscript.js";
 import { atTheEnd } from "./messages.js";
 import * as panel from "./panel.js";
@@ -27,6 +28,7 @@ addEventListener("pagehide", () =>
 
 self.known = { ...states, ...clocks, ask }; // for whoever looks into the page: the tests, or a person at the console
 
+await speak(likely()).catch(() => {}); // English is always there
 const named = NAMED.exec(location.hash)?.[1];
 if (named) open(named);
 else start();

@@ -12,6 +12,7 @@ from .naming import AND_OTHERS, ET_AL, PARTICLES, spellings
 from .ranking import earlier, nearness, scores, shares
 from .sentences import STARTERS, in_parts, is_worth_showing, sentence_spans
 from .trimming import STOPS, trimmed
+from .worded import Worded, in_pieces, joined, put_together
 from .words import key_of, keys, plainly, short, words_in
 
 __all__ = [
@@ -25,12 +26,15 @@ __all__ = [
     "REF",
     "STARTERS",
     "STOPS",
+    "Worded",
     "apart",
     "digest",
     "earlier",
     "in_parts",
+    "in_pieces",
     "is_turned",
     "is_worth_showing",
+    "joined",
     "key_of",
     "keys",
     "language",
@@ -39,6 +43,7 @@ __all__ = [
     "nearness",
     "on_the_line",
     "plainly",
+    "put_together",
     "relays",
     "scores",
     "sentence_spans",

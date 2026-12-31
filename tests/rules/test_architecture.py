@@ -23,8 +23,8 @@ LAYERS = (
     "references",
     "net",
     "files",
-    "text",
     "home",
+    "text",
 )
 WITHIN = {  # the same for the parts of a package
     "catalogues": ("judging", "services"),

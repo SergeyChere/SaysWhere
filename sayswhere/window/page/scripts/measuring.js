@@ -4,8 +4,9 @@
 
 import { clock, pause } from "./clock.js";
 import { button, h } from "./elements.js";
+import { t } from "./language.js";
 import { news } from "./loading.js";
-import { tried } from "./messages.js";
+import { sure, tried } from "./messages.js";
 import { ask } from "./server.js";
 import { busy, draw, mine, state } from "./state.js";
 import { next } from "./walking.js";
@@ -28,7 +29,7 @@ const begin = tried(async (what) => {
 });
 
 const stop = tried(async () => {
-  if (busy() && !confirm("Stop the measurement? The answers stay, its numbers do not.")) return;
+  if (busy() && !sure("Stop the measurement? The answers stay, its numbers do not.")) return;
   await ask(mine("/stop"), { stop: true });
   Object.assign(state, { walk: "new", at: null, view: null });
   await news(await ask(mine("/state")));
@@ -42,8 +43,8 @@ export function measureButton() {
 
 function half({ seconds, answers, not_found, again, same }) {
   if (seconds == null) return "no answers yet";
-  const looked = again ? `; at a second look ${same} of ${again} stayed the same` : "";
-  return `${seconds} s an answer (${answers} answers, ${not_found} not found)${looked}`;
+  const looked = again ? t`; at a second look ${same} of ${again} stayed the same` : "";
+  return t`${seconds} s an answer (${answers} answers, ${not_found} not found)${looked}`;
 }
 
 function result({ times, shown, alone, second }) {
@@ -51,11 +52,11 @@ function result({ times, shown, alone, second }) {
   return h(
     "div",
     { class: "banner" },
-    h("b", {}, times ? `${times} times faster with the places` : "The measurement is over"),
+    h("b", {}, times ? t`${times} times faster with the places` : "The measurement is over"),
     h("br"),
-    `With the places: ${half(shown)}.`,
+    t`With the places: ${half(shown)}.`,
     h("br"),
-    `Alone: ${half(alone)}.`,
+    t`Alone: ${half(alone)}.`,
     h("br"),
     "The aim is at least 2 times. ",
     !second.length && ["Speed says nothing of whether the answers are right. ", more],
@@ -71,13 +72,13 @@ export function banner() {
   if (!run) return "";
   if (!run.next) return result(run);
   if (run.done === run.checks.length) {
-    return h("div", { class: "banner" }, `A second look: ${run.looked + 1} of ${run.second.length}. ${SECOND}`);
+    return h("div", { class: "banner" }, t`A second look: ${run.looked + 1} of ${run.second.length}. ${SECOND}`);
   }
   const how = state.view?.alone ? ALONE : "This one with the places.";
   const stopOrGo = () => {
     pause();
     draw();
   };
-  const words = `Measurement: ${run.done + 1} of ${run.checks.length}. ${how} `;
+  const words = t`Measurement: ${run.done + 1} of ${run.checks.length}. ${how} `;
   return h("div", { class: "banner" }, words, button(stopOrGo, clock.pausedAt ? "Go on" : "Pause"));
 }

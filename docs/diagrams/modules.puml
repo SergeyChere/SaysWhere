@@ -18,7 +18,7 @@ component "**references**\nwhat a reference says, and what is wrong with it\n---
 component "**net**\npages, asked for politely\n----\nfetch, site, request, addresses, gate, policy" as net $own
 component "**files**\nPDF, Word, EPUB, web and XML as text\n----\nopening, formats, reading,\npdf, word, book, web, xml, plain,\npowers, listing, ending, speaking, sections" as files $own
 package "Used by nearly all of them: no arrows" {
-  component "**text**\nwords and sentences\n----\nwords, forms, sentences, citing, letters,\nnaming, trimming, distance, languages,\nranking, marks" as text $own
+  component "**text**\nwords and sentences\n----\nwords, forms, sentences, citing, letters,\nnaming, trimming, distance, languages,\nranking, marks, worded" as text $own
   component "**home**\nthe folder <U+007E>/.sayswhere" as home $own
 }
 
@@ -53,7 +53,7 @@ catalogues --> files
 manuscript --> references
 manuscript --> files
 net --> files
-files -[hidden]-> text
-references -[hidden]-> text
-text -[hidden]> home
+files -[hidden]-> home
+references -[hidden]-> home
+home -[hidden]> text
 @enduml

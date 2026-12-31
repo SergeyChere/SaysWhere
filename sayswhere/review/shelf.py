@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 from .. import home
 from ..net import AGAIN
 from ..sources import CUT, TOMORROW, Reader, from_file, is_it
+from ..text import Worded
 
 if TYPE_CHECKING:
     from .home import Home
@@ -102,9 +103,8 @@ class Shelf:
         """`read`: what the file holds. That it does not look like the work is told."""
         title = self.item(key).get("title") or ""
         if not is_it(read, title):
-            read["doubt"] = (
-                f"Its beginning does not show the title of the cited work, \u201c{title}\u201d: is it the right file?"
-            )
+            asks = "Its beginning does not show the title of the cited work, \u201c{0}\u201d: is it the right file?"
+            read["doubt"] = Worded(asks, title)
         self.given_file(key).parent.mkdir(exist_ok=True)
         self.given_file(key).write_bytes(data)
         home.save(self.folder / "given" / f"{key}.json", read)

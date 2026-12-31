@@ -38,7 +38,8 @@ class RequestTests(WindowCase):
         self.assertEqual(self.ask("/api/documents", large, name="a.txt", Cookie="")[0], 401)
         with mock.patch.object(handler, "MOST", 1000):
             status, body, _ = self.ask("/api/documents", large, name="a.txt")
-        self.assertEqual((status, json.loads(body)["error"]), (413, "a file of 1 to 1,000 bytes, please"))
+        why = {"worded": "a file of 1 to {0} bytes, please", "with": ["1,000"]}
+        self.assertEqual((status, json.loads(body)["error"]), (413, why))
 
     def test_a_browser_that_does_not_wait(self):
         """A page that is closed says so, and its connection ends before the answer is there. That is no fault, and the

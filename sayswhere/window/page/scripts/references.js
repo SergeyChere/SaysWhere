@@ -2,7 +2,8 @@
 // Copyright (C) 2026 SergeyChere
 // The whole list of references, checked in the background; and the words that go out only after a yes.
 
-import { button, h, note } from "./elements.js";
+import { button, h, note, own } from "./elements.js";
+import { spoken, t } from "./language.js";
 import { say } from "./messages.js";
 import { missing } from "./missing.js";
 import { agree } from "./naming.js";
@@ -37,15 +38,16 @@ export function references() {
   const inText = waiting().length;
   const notCited = missing();
   return [
-    h("h3", {}, bad.length ? `Something is wrong with these: ${bad.length} of ${rows.length}` : allOf(rows, silent)),
+    h("h3", {}, bad.length ? t`Something is wrong with these: ${bad.length} of ${rows.length}` : allOf(rows, silent)),
     !now.asks && note(NOBODY_ASKED),
     silent > 0 && notAnswered(silent),
-    inText > 0 && h("p", {}, "Not looked up, for no list has them: ", allWords(`${inText} described in the text`), "."),
+    inText > 0 &&
+      h("p", {}, "Not looked up, for no list has them: ", allWords(t`${inText} described in the text`), "."),
     bad.length > 0 && note(paper.care),
     listOf(bad),
-    hand.length > 0 && [h("h3", {}, `Not found: ${hand.length}`), note(NOTHING_AGAINST)],
+    hand.length > 0 && [h("h3", {}, t`Not found: ${hand.length}`), note(NOTHING_AGAINST)],
     listOf(hand),
-    small.length > 0 && h("h3", {}, `A little otherwise than the work itself: ${small.length}`),
+    small.length > 0 && h("h3", {}, t`A little otherwise than the work itself: ${small.length}`),
     listOf(small),
     notCited,
     others.length < rows.length ? h("h3", {}, "The others") : notCited.length > 0 && h("h3", {}, "The sources"),
@@ -56,16 +58,16 @@ export function references() {
 /** The heading where nothing is wrong, as far as it is known. */
 function allOf(rows, silent) {
   const { now } = state;
-  if (!now.asks) return `${rows.length} sources`;
-  if (now.read < now.of) return `${rows.length} sources, still being checked`;
-  return `${rows.length} sources${silent ? "" : ", nothing wrong found"}`;
+  if (!now.asks) return t`${rows.length} sources`;
+  if (now.read < now.of) return t`${rows.length} sources, still being checked`;
+  return t`${rows.length} sources${silent ? "" : ", nothing wrong found"}`;
 }
 
 const notAnswered = (n) =>
   h(
     "p",
     { class: "bad" },
-    `${n} could not be fully checked, for a service did not answer. SaysWhere asks again by itself.`,
+    t`${n} could not be fully checked, for a service did not answer. SaysWhere asks again by itself.`,
   );
 
 const listOf = (rows) => h("div", { class: "list" }, rows.map(row));
@@ -83,14 +85,14 @@ function row({ key, its }) {
     its.called && `\u201c${its.called}\u201d`,
     whatWasRead(its),
     ...new Set([!its.wrong.includes(its.near) && its.near, its.clue, ...its.slips]),
-    its.unreached && `not fully checked: ${its.unreached}`,
+    its.unreached && t`not fully checked: ${its.unreached}`,
     tiedTo(cited, named),
   ];
   return button(
     shows,
     label && `[${label}] `,
-    text,
-    h("div", { class: "note" }, told.filter(Boolean).join("; ")),
+    own(text),
+    h("div", { class: "note" }, told.filter(Boolean).map(spoken).join("; ")),
     its.wrong.map((what) => h("div", { class: "bad" }, "\u26a0 ", what)),
   );
 }
@@ -104,8 +106,8 @@ function whatWasRead({ state: how, outcome, part }) {
 function tiedTo(cited, named) {
   if (cited) return !cited.source && "a citation that is not resolved may mean it";
   if (!named) return "not cited in the text";
-  const page = named.page >= 0 ? `, page ${named.page + 1}` : "";
-  return `no citation was tied to it, though its name stands in the text${page}`;
+  const page = named.page >= 0 ? t`, page ${named.page + 1}` : "";
+  return t`no citation was tied to it, though its name stands in the text${page}`;
 }
 
 /** The sources that the text describes, in the words that would go out. */
@@ -117,16 +119,16 @@ export function consent() {
   const yes = h(
     "button",
     { class: "main", onclick: agree },
-    keys.length > 1 ? `Look up all ${keys.length}` : "Look it up",
+    keys.length > 1 ? t`Look up all ${keys.length}` : "Look it up",
   );
   const no = button(() => {
     state.side = "check";
     draw();
   }, "Not now");
   return [
-    h("h3", {}, `Described in the text, in no list: ${keys.length}`),
+    h("h3", {}, t`Described in the text, in no list: ${keys.length}`),
     h("p", {}, what),
-    ...keys.map((key) => h("p", { class: "query" }, state.now.sources[key].query)),
+    ...keys.map((key) => h("p", { class: "query", translate: "no" }, state.now.sources[key].query)),
     h("p", {}, keys.length > 0 && yes, " ", no),
   ];
 }

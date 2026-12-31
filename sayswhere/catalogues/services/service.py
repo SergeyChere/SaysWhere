@@ -11,6 +11,7 @@ import urllib.error
 import urllib.request
 
 from ...net import Gate, agent
+from ...text import Worded
 from .addresses import Manners
 
 MAX_ANSWER = 20_000_000  # bytes of one answer of a service
@@ -53,7 +54,7 @@ class Service:
                 answer = self._ask(request, none, left)
             if answer:
                 return answer
-        self.trouble = f"{self.name} did not answer"
+        self.trouble = Worded("{0} did not answer", self.name)
         return 0, b""
 
     def json(self, url: str, key: str = "") -> tuple[int, dict]:
@@ -67,7 +68,7 @@ class Service:
             data = None
         if isinstance(data, dict) and (not key or key in data):
             return status, data
-        self._ended(status, "gave an answer that cannot be read")
+        self._ended(status, Worded("{0} gave an answer that cannot be read", self.name))
         return status, {}
 
     def _is_left_alone(self) -> bool:
@@ -84,16 +85,16 @@ class Service:
             if left and (error.code in (429, 503) or error.code >= 500 and left == 2):
                 self._wait_for(error.headers.get("Retry-After") or "")
                 return None
-            return self._ended(error.code, f"answered with an error ({error.code})")
+            return self._ended(error.code, Worded("{0} answered with an error ({1})", self.name, error.code))
         except (urllib.error.URLError, OSError, ValueError):
-            return self._ended(0, "did not answer")
+            return self._ended(0, Worded("{0} did not answer", self.name))
 
     def _wait_for(self, asked: str) -> None:
         shortest = PATIENCE if self.gate.pause else 0.0
         self.gate.hold(min(LONGEST_PATIENCE, float(asked)) if asked.isdecimal() else shortest)
 
     def _ended(self, status: int, trouble: str = "", body: bytes = b"") -> tuple[int, bytes]:
-        self.trouble = f"{self.name} {trouble}" if trouble else ""
+        self.trouble = trouble
         self.failed = self.failed + 1 if trouble else 0
         times = 2 ** min(3, max(0, self.failed // FAILURES - 1))
         self.until = time.monotonic() + (LEFT_ALONE * times if self.gate.pause else 0.0)

@@ -5,7 +5,8 @@
 import { another, untied } from "./another.js";
 import { clock } from "./clock.js";
 import { copy } from "./copying.js";
-import { h, key, link, note } from "./elements.js";
+import { h, key, link, note, own } from "./elements.js";
+import { t } from "./language.js";
 import { places } from "./places.js";
 import { apart, doubts, openings, reading, unreached } from "./source.js";
 import { busy, CONFIRMS, DENIES, glyph, NOWHERE, state } from "./state.js";
@@ -46,7 +47,12 @@ function labelOf(source) {
 function claim() {
   const { paper, turnedPhrase, view } = state;
   return [
-    h("p", { class: "claim" }, view.head && h("span", { class: "head" }, view.head), view.text),
+    h(
+      "p",
+      { class: "claim", translate: "no" },
+      view.head && h("span", { class: "head", translate: "no" }, view.head),
+      view.text,
+    ),
     h(
       "p",
       { class: "tools" },
@@ -64,9 +70,9 @@ function entry() {
     "p",
     { class: "entry" },
     label && `[${label}] `,
-    text,
-    work && h("div", {}, h("b", {}, "By your choice: "), work),
-    called && h("div", {}, `The work: \u201c${called}\u201d`),
+    own(text),
+    work && h("div", {}, h("b", {}, "By your choice: "), own(work)),
+    called && h("div", {}, t`The work: \u201c${called}\u201d`),
   );
 }
 

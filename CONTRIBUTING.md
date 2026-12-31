@@ -61,6 +61,18 @@ issue: see [Reporting a hole](SECURITY.md).
    `sayswhere/review/moving.py`. If it cuts sources otherwise, raise `CUT` in `sayswhere/sources/cutting.py`.
 5. If something is no longer as a document says, change the document as well.
 
+## A language of the window
+
+The words of the window stand in `sayswhere/window/page/languages`, a file for each language: English on the left, as the code has it,
+the other language on the right. To mend one, change what stands on the right. To add one, copy a file under the code of the new
+language, translate the right side, and add its own name to `LANGUAGES` in `sayswhere/window/page/scripts/language.js`.
+
+`{0}` and `{1}` are what the program puts in: a number, a name, another of these sentences. They may stand in another order, and all of
+them have to be there. Since `{0}` may be one or many, "Sources: {0}" is easier than a form for each number. A space at an end stays, for
+something else stands beside it. `python -m unittest tests.rules.test_languages` says what is missing.
+
+Who changes a text in the code changes it in every language, or asks for the translation in the pull request.
+
 ## A document
 
 Every document has the same form: where it stands, whom it is for and what it answers, "In short", then the rest, and at the end "Next"

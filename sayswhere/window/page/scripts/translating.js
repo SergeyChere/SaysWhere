@@ -3,6 +3,7 @@
 // Translating: the browser does it, on this computer, and nothing goes out.
 
 import { h, key, note } from "./elements.js";
+import { language, spoken, t } from "./language.js";
 import { say } from "./messages.js";
 import { draw, picked, state } from "./state.js";
 
@@ -12,7 +13,7 @@ const TONGUES = (
   "zh-Hant"
 ).split(" ");
 const nameOf = (tongue, into = tongue) => new Intl.DisplayNames([into], { type: "language" }).of(tongue);
-export const inEnglish = (tongue) => nameOf(tongue, "en");
+export const named = (tongue) => nameOf(tongue, language()); // in the language of the window
 const translators = new Map(); // by their languages
 const translations = new Map(); // by their languages and words
 
@@ -44,7 +45,7 @@ function tongueInto() {
   if (chosen) return chosen;
   const { paper, view } = state;
   const said = [paper.language, view.language || paper.language];
-  const own = navigator.languages.map((one) => one.split("-")[0]);
+  const own = [language(), ...navigator.languages].map((one) => one.split("-")[0]);
   return own.find((one) => TONGUES.includes(one) && said.some((other) => other !== one)) || "";
 }
 
@@ -97,7 +98,7 @@ export function turnButton(isTurned, does, name) {
 export function inTongue(text, language) {
   const [from, to] = [language || "en", tongueInto()];
   if (!to || !text) return "";
-  if (from === to) return note(`It is in this language already: ${nameOf(to)}.`);
+  if (from === to) return note(t`It is in this language already: ${nameOf(to)}.`);
   const out = h("p", { class: "turned", lang: to }, "\u2026");
   translated(text, from, to).then(
     (said) => {
@@ -105,7 +106,7 @@ export function inTongue(text, language) {
     },
     (wrong) => {
       out.className = "note";
-      out.textContent = wrong.message;
+      out.textContent = spoken(wrong.message);
     },
   );
   return out;
@@ -145,11 +146,11 @@ async function made(from, to) {
       "Press \u201ctranslate\u201d once more: the browser fetches a dictionary only for somebody who asks.",
     );
   }
-  throw new Error(`This browser does not translate from ${nameOf(from)} into ${nameOf(to)}.`);
+  throw new Error(t`This browser does not translate from ${nameOf(from)} into ${nameOf(to)}.`);
 }
 
 function tellOfDictionary(one) {
   one.addEventListener("downloadprogress", ({ loaded }) =>
-    say(`The browser is fetching its dictionary, this once: ${Math.round(100 * loaded)}%`),
+    say(t`The browser is fetching its dictionary, this once: ${Math.round(100 * loaded)}%`),
   );
 }

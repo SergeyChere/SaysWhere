@@ -3,6 +3,7 @@
 // How far the manuscript can be checked: what there is to read for its phrases, and which of them rest on nothing sure.
 
 import { h, link, note } from "./elements.js";
+import { t } from "./language.js";
 import { state } from "./state.js";
 import { through } from "./walking.js";
 
@@ -26,7 +27,7 @@ export function reach() {
   if (!citing) return [];
   return [
     h("h3", {}, "How far it can be checked"),
-    h("p", {}, `${citing} phrases cite something. What SaysWhere could read for them:`),
+    h("p", {}, t`${citing} phrases cite something. What SaysWhere could read for them:`),
     h("ul", { class: "reach" }, READ.map(read)),
     ...UNSURE.map(unsure),
   ];
@@ -37,10 +38,10 @@ const shown = (phrases) => link(() => through(phrases), phrases.length);
 function read([kind, what, advice, isShown]) {
   const phrases = state.now.reach[kind];
   if (!phrases.length) return "";
-  return h("li", {}, `${what}: `, isShown ? shown(phrases) : `${phrases.length}`, advice && note(advice));
+  return h("li", {}, what, ": ", isShown ? shown(phrases) : `${phrases.length}`, advice && note(advice));
 }
 
 function unsure([kind, what, look]) {
   const phrases = state.now.reach[kind];
-  return phrases.length > 0 && h("p", { class: look }, `Phrases that rest on nothing but ${what}: `, shown(phrases));
+  return phrases.length > 0 && h("p", { class: look }, t`Phrases that rest on nothing but ${what}: `, shown(phrases));
 }

@@ -3,10 +3,11 @@
 // The places of a source that are closest to the phrase, and the field for words of the person's own.
 
 import { copy, selected } from "./copying.js";
-import { AWAY, button, byId, h, key, link, note } from "./elements.js";
+import { AWAY, button, byId, h, key, link, note, own } from "./elements.js";
+import { t } from "./language.js";
 import { lookInItsTongue } from "./loading.js";
 import { state } from "./state.js";
-import { inEnglish, inTongue, turnButton, turnPlace } from "./translating.js";
+import { inTongue, named, turnButton, turnPlace } from "./translating.js";
 import { further, search } from "./walking.js";
 
 const MOST = 50; // sentences that are shown of those with the person's words
@@ -44,7 +45,7 @@ function pick(n, event) {
 function marked({ text, words }) {
   let done = 0;
   const pieces = words.flatMap(([from, to]) => {
-    const both = [text.slice(done, from), h("mark", {}, text.slice(from, to))];
+    const both = [text.slice(done, from), h("mark", { translate: "no" }, text.slice(from, to))];
     done = to;
     return both;
   });
@@ -53,16 +54,16 @@ function marked({ text, words }) {
 
 function opening(one, n) {
   const onclick = (event) => pick(n, event);
-  if (!one.opens) return h("span", { class: "say", onclick }, marked(one));
+  if (!one.opens) return h("span", { class: "say", onclick }, own(marked(one)));
   const title = "Open the source at this place";
-  return h("a", { href: one.opens, ...AWAY, title, draggable: "false", onclick }, marked(one));
+  return h("a", { href: one.opens, ...AWAY, title, draggable: "false", onclick }, own(marked(one)));
 }
 
 function pageOf({ page, number, named }) {
   if (page == null && !number) return "";
-  const printed = number && Number(number) !== page + 1 ? ` (printed ${number})` : "";
+  const printed = number && Number(number) !== page + 1 ? t` (printed ${number})` : "";
   const said = page == null ? number : `${page + 1}${printed}`; // an EPUB has none but those of the printed book
-  return `page ${said}${named ? ", which the author names" : ""}`;
+  return t`page ${said}${named ? ", which the author names" : ""}`;
 }
 
 function tools(one, n, isNear, isTurned) {
@@ -91,7 +92,7 @@ function shown(one, n) {
   const isNear = state.near && isOn;
   const isTurned = state.turnedPlaces.has(one.n);
   const turned = (words) => isTurned && inTongue(words, state.view.language);
-  const beside = (words) => isNear && words && [h("p", { class: "near" }, words), turned(words)];
+  const beside = (words) => isNear && words && [h("p", { class: "near", translate: "no" }, words), turned(words)];
   const [before, behind] = one.around;
   return h(
     "li",
@@ -117,11 +118,11 @@ export function places() {
 /** What is told of a source in another language. */
 function inItsTongue() {
   const { unturned, view } = state;
-  const its = `The source is in ${inEnglish(view.language)}. `;
+  const its = t`The source is in ${named(view.language)}. `;
   if (view.turned) {
     return note(
       its,
-      `The places are those closest to the phrase as your browser translates it: \u201c${view.turned}\u201d`,
+      t`The places are those closest to the phrase as your browser translates it: \u201c${view.turned}\u201d`,
     );
   }
   if (!unturned) return note(its, "Your browser is translating the phrase\u2026");
@@ -147,21 +148,20 @@ function looking() {
 
 function foundNote() {
   const { places: found, size } = state.view;
-  const many = found.length === MOST ? `The first ${MOST}` : found.length;
+  const many = found.length === MOST ? t`The first ${MOST}` : found.length;
   const back = link(() => search(""), "Back to the closest places");
-  return note(`${many} of its ${size} sentences have these words. `, back);
+  return note(t`${many} of its ${size} sentences have these words. `, back);
 }
 
 function closestNote() {
   const { places: found, size, likely, more, foreign } = state.view;
   if (found.length < state.count && size > found.length) {
-    return note(`Of its ${size} sentences no other shares a word with the phrase.`);
+    return note(t`Of its ${size} sentences no other shares a word with the phrase.`);
   }
-  const odds =
-    `In English papers of medicine and biology the right one is among the first ten about ${likely[10]} times of ` +
-    `100, but ${likely.wrong} where the manuscript has its source wrong; among the first twenty ${likely[20]}.`;
+  const odds = t`In English papers of medicine and biology the right one is among the first ten about ${likely[10]} times of
+      100, but ${likely.wrong} where the manuscript has its source wrong; among the first twenty ${likely[20]}.`;
   return note(
-    `The ${found.length} closest of its ${size} sentences. ${size > found.length && !foreign ? odds : ""} `,
+    t`The ${found.length} closest of its ${size} sentences. ${size > found.length && !foreign ? odds : ""} `,
     more && button(further, key("M"), " Show ten more"),
   );
 }
