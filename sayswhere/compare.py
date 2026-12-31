@@ -37,7 +37,9 @@ meg/margaret maggie/margaret sasha/alexander sasha/aleksandr misha/mikhail volod
 chuck/charles charlie/charles jerry/gerald gerry/gerald bert/albert al/albert ron/ronald nate/nathan nate/nathaniel gus/august kate/catherine kathy/catherine
 cathy/katherine tina/christina trish/patricia pat/patricia patty/patricia sandy/alexander sandy/sandra hans/johannes jan/johannes pepe/jose paco/francisco
 nacho/ignacio aleksandr/alexander aleksandr/alexandre aleksei/alexey aleksey/alexey yury/yuri yuriy/yuri mikhail/michael piotr/peter pyotr/peter petr/peter
-pavel/paul evgeny/eugene ilya/ilia vasily/basil""".split()}
+pavel/paul evgeny/eugene ilya/ilia vasily/basil joe/joseph joey/joseph fred/alfred jake/jacob luke/lucas geoff/jeffrey becky/rebecca lisa/elisabeth
+abby/abigail libby/elizabeth ollie/oliver ginny/virginia lena/elena katya/ekaterina tanya/tatiana nadya/nadezhda vanya/ivan slava/vyacheslav vova/vladimir
+natasha/natalia lyuda/liudmila""".split()}
 
 
 # ---- the title ----------------------------------------------------------------------------------------------------------

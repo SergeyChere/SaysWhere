@@ -26,6 +26,9 @@ class CompareTests(unittest.TestCase):
             self.assertFalse(differs(told), (people, told))
         self.assertFalse(differs(compare(BOATS, "Paper boats that cross a lake by themselves / M. Lindqvist, Y. Brandt, P. de la Quist, O. M\u00fcller, X.-M. Ostrom // Ponds. \u2013 2021. \u2013 3. \u2013 C. 4-9.")))
 
+    def test_joe_and_joseph(self):
+        self.assertFalse(differs(self.told("Joe Lindqvist and Mira Brandt.", work={**BOATS, "people": ["Lindqvist, Joseph", "Brandt, Mira"]})))
+
     def test_short_and_long_first_names(self):
         work = {**BOATS, "people": ["Thomas Lindqvist", "David Brandt", "Li Xu", "Aleksandr Petrov"]}
         self.assertFalse(differs(self.told("Tom Lindqvist, Dave Brandt, Xu Li, and Alexander Petrov.", work=work)))
