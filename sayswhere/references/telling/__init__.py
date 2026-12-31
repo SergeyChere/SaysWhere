@@ -4,7 +4,7 @@
 
 from .doubts import CARE, slips, unanswered, unfound, wrong_with
 from .mixing import doubted
-from .wording import clue, near, offered
+from .wording import clue, near, offered, signed
 
 __all__ = [
     "CARE",
@@ -12,6 +12,7 @@ __all__ = [
     "doubted",
     "near",
     "offered",
+    "signed",
     "slips",
     "unanswered",
     "unfound",

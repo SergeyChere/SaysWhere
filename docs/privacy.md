@@ -26,6 +26,9 @@
 | Google and Google Scholar | the title of a reference that nobody has, if you press the link to look for it there | anything else |
 | us | nothing: there is no such address in the program | |
 
+"References" names works that several of the cited papers cite, and the manuscript does not. Crossref is asked for their titles, up to
+fifteen at a time, by numbers that it has given out itself.
+
 pypi.org and GitHub are asked as well, and neither hears of a manuscript: the first for the one library that SaysWhere needs, at the
 first start from the source code, the second by `python -m sayswhere corpus`, for the citations that it is measured on.
 

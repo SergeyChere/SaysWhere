@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import hashlib
 
-from ..catalogues import words
-from ..references import doubted
+from ..catalogues import Record, words
+from ..references import doubted, link_of, signed
 from ..text import short
 from .answers import fingerprint
 from .choices import Choices
@@ -52,6 +52,17 @@ class Library:
         others = ((_called(one), self.item(k), self.entry(k)) for k, one in self.sources.items() if k != key)
         return doubted(self.item(key), self.entry(key), others)
 
+    def missing(self) -> dict:
+        """The works that several of these cite and the manuscript does not, and how many of these have their own lists
+        of references at Crossref. The names of the works are asked for there."""
+        items = {key: self.item(key) for key in self.sources}
+        lists = {key: item["cites"] for key, item in items.items() if item.get("cites")}
+        own = {(item.get("ids") or {}).get("doi", "") for item in items.values()}
+        if not lists or not self.shelf.reader:
+            return {"lists": len(lists), "works": []}
+        found = self.shelf.reader.finder.works.missing.of(lists, own, [*self.texts().values()])
+        return {"lists": len(lists), "works": [_of_work(one["work"], one["by"]) for one in found]}
+
     def called(self, key: str) -> str:
         """The title of a work whose entry does not give it, or what the person has typed in its place, a DOI, say: it
         may be mistyped. "" for one that stands there, and for one that is told as the title of another work."""
@@ -60,6 +71,13 @@ class Library:
             return ""
         title = item.get("title") or ""
         return title if 2 * len(words(title) & words(self.entry(key))) < len(words(title)) else ""
+
+
+def _of_work(work: Record, by: list[str]) -> dict:
+    """`by`: the sources that cite it."""
+    journal, link = work["journal"].split(" | ")[0], link_of(work["ids"])
+    said = {"people": signed(work["people"]), "journal": journal, "link": link, "by": by}
+    return {"title": work["title"], "year": work["year"], **said}
 
 
 def _called(source: dict) -> str:

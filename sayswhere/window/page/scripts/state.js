@@ -20,6 +20,7 @@ export const state = {
   these: [], // the phrases that are walked through
   side: "check", // what the panel shows: "check"; "sources", the whole list; "words", those that would go out; "reach"
   typed: "", // what stands in the field for another source
+  missing: null, // the works that several of the sources cite and the manuscript does not, once they were asked for
   fits: null, // the entries that fit it, when the server found several
   count: 10, // the places that are asked for
   seen: 0, // the most that were shown

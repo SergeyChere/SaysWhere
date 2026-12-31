@@ -72,6 +72,7 @@ def walk(person: Person, server: Server, services: Services, news: str, firefox:
     references.takes_the_work(person)
     references.is_told_of_made_up_ones(person)
     references.sees_how_far_it_can_be_checked(person)
+    references.is_told_what_is_not_cited(person, services)
     references.removes_a_manuscript(person)
     references.asks_nobody_without_an_e_mail(person, services)
 

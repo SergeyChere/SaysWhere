@@ -184,6 +184,12 @@ def record_of(item: dict) -> Record:
     }
 
 
+def cited_by(item: dict) -> list[str]:
+    """The DOIs on the list of references of a work, as far as Crossref knows them: four in five."""
+    dois = (str(one.get("DOI") or "").lower() for one in item.get("reference") or [])
+    return [*dict.fromkeys(filter(None, dois))]
+
+
 def _name_of(author: dict) -> str:
     family, given = author.get("family"), author.get("given") or ""
     said = f"{family}, {given}".strip() if family else author.get("name") or ""

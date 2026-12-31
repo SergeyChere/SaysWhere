@@ -72,6 +72,7 @@ def _report(document: Document, key: str, query: dict) -> Content:
 SHOWN: dict[str, Callable[[Document, str, dict], Any]] = {
     "": lambda document, key, query: document.shown(),
     "state": lambda document, key, query: document.state(int(query.get("since", 0))),
+    "missing": lambda document, key, query: document.library.missing(),
     "view": _view,
     "phrase": _phrase,
     "pages": _picture,

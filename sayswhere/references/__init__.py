@@ -49,7 +49,7 @@ from .reading import (
     year_in,
     years_in,
 )
-from .telling import CARE, clue, doubted, near, offered, slips, unanswered, unfound, wrong_with
+from .telling import CARE, clue, doubted, near, offered, signed, slips, unanswered, unfound, wrong_with
 
 __all__ = [
     "ABBREVIATED",
@@ -94,6 +94,7 @@ __all__ = [
     "same_hands",
     "same_signers",
     "same_year",
+    "signed",
     "signer",
     "signers",
     "slips",

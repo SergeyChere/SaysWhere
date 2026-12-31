@@ -4,10 +4,12 @@
 
 from .journals import papers_of
 from .questions import Question, sent, words
+from .services import Record
 from .works import Works
 
 __all__ = [
     "Question",
+    "Record",
     "Works",
     "papers_of",
     "sent",

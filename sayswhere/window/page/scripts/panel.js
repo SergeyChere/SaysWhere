@@ -86,7 +86,7 @@ function pace() {
 function turnSide() {
   const isList = state.side === "sources";
   const turn = () => {
-    state.side = isList ? "check" : "sources";
+    Object.assign(state, { side: isList ? "check" : "sources", missing: null });
     draw();
   };
   return button(turn, isList ? "Back to the phrase" : "References");

@@ -59,6 +59,7 @@ From the top down; each package uses only those below it.
       works                the door of the package
       registered, lookup   the work of a number; the work of the words of a reference
       loose_search         the second look, in loose words
+      missing              what several sources cite, and the manuscript does not
       weighing, judging    which record is the work, and which come near
       journals, clues      what a journal has printed in a year; who else cites it
       texts, questions     the text of a work, if it is open; the words that go out
@@ -110,6 +111,7 @@ which fill it. From the top down; each script uses only those below it.
     panel                  the head, and the panel at the right, drawn anew after every change
     beginning, manuscript  the first page; a manuscript opens
     references, check      the whole list; one check
+    missing                what several sources cite, and the manuscript does not
     reach                  how far the manuscript can be checked
     another, source        the way by hand; what is known of a source, and of its text
     keys, places           what the keys do; the places of a source that are shown

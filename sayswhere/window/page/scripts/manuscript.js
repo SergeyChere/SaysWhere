@@ -32,7 +32,7 @@ export const open = tried(async (id) => {
   say("");
   // the title of the page stays: browsers keep titles in their history, and some send them to their makers
   location.hash = id;
-  Object.assign(state, { at: null, view: null, side: "check", walk: busy() ? "measure" : "new" });
+  Object.assign(state, { at: null, view: null, side: "check", missing: null, walk: busy() ? "measure" : "new" });
   Object.assign(clock, { worked: 0, moved: performance.now() });
   const panel = h("aside", { id: "panel" });
   droppable(panel, give);
