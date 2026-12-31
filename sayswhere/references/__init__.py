@@ -49,7 +49,7 @@ from .reading import (
     year_in,
     years_in,
 )
-from .telling import CARE, clue, mixed_up, near, offered, slips, unanswered, unfound, wrong_with
+from .telling import CARE, clue, doubted, near, offered, slips, unanswered, unfound, wrong_with
 
 __all__ = [
     "ABBREVIATED",
@@ -66,6 +66,7 @@ __all__ = [
     "clue",
     "compare",
     "differs",
+    "doubted",
     "else_meant",
     "elsewhere",
     "families",
@@ -80,7 +81,6 @@ __all__ = [
     "link_of",
     "may_be_one",
     "mended",
-    "mixed_up",
     "near",
     "never_listed",
     "of_physics",

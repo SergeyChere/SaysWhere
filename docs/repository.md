@@ -31,6 +31,7 @@
 From the top down; each package uses only those below it.
 
     __main__.py          python -m sayswhere, and its commands
+    api.py               what other programs may call, and what stays as it is
     window               the page in the browser, and the server behind it
       page                 all that the reviewer sees; its parts stand below
       routes               what the page may ask: a table for each kind of request
@@ -133,6 +134,7 @@ which fill it. From the top down; each script uses only those below it.
 | change how much may differ | `sayswhere/references/comparing/limits.py` | measure it: `python -m tests.measurements.invented` |
 | rank the places otherwise | `sayswhere/text/ranking.py` | measure it: `python -m sayswhere corpus` |
 | change what the window shows | the script in `sayswhere/window/page/scripts` that draws it, and `style.css` | the walk in `tests/end_to_end/browser` |
+| let another program use SaysWhere | `sayswhere/api.py`: what stands there may be added to, and not changed | `tests/integration/test_api.py` |
 | let the page ask for something new | a line in a table of `sayswhere/window/routes.py`, and a method of `review.Document` | `tests/integration/window` |
 | change what is kept | `sayswhere/review/home.py`, `choices.py`, `shelf.py` | `moving.py`: old answers have to find their phrases |
 

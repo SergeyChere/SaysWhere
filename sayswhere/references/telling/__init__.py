@@ -3,13 +3,13 @@
 """What the person is told of a reference."""
 
 from .doubts import CARE, slips, unanswered, unfound, wrong_with
-from .mixing import mixed_up
+from .mixing import doubted
 from .wording import clue, near, offered
 
 __all__ = [
     "CARE",
     "clue",
-    "mixed_up",
+    "doubted",
     "near",
     "offered",
     "slips",

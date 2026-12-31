@@ -7,7 +7,7 @@ from __future__ import annotations
 import hashlib
 
 from ..catalogues import words
-from ..references import mixed_up, slips, wrong_with
+from ..references import doubted
 from ..text import short
 from .answers import fingerprint
 from .choices import Choices
@@ -49,13 +49,8 @@ class Library:
     def doubts(self, key: str) -> tuple[list[str], list[str]]:
         """What is wrong with a reference, and what it has a little otherwise; and with which other one of the list it
         may be mixed up."""
-        item, entry = self.item(key), self.entry(key)
-        wrong, small = wrong_with(item, entry), slips(item, entry)
-        if wrong or small:
-            others = [(_called(one), self.item(k), self.entry(k)) for k, one in self.sources.items() if k != key]
-            if said := mixed_up(item, entry, others):
-                (wrong or small).append(said[0].upper() + said[1:] if wrong else said)
-        return wrong, small
+        others = ((_called(one), self.item(k), self.entry(k)) for k, one in self.sources.items() if k != key)
+        return doubted(self.item(key), self.entry(key), others)
 
     def called(self, key: str) -> str:
         """The title of a work whose entry does not give it, or what the person has typed in its place, a DOI, say: it

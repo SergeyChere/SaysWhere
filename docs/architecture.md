@@ -9,7 +9,7 @@
 ## In short
 
 - One process on the reviewer's computer: a small web server at 127.0.0.1, whose one page is the window.
-- Ten packages in layers, and two modules beside them. Each uses only those below it, and only what they show in their `__init__`; tests
+- Ten packages in layers, and three modules beside them. Each uses only those below it, and only what they show in their `__init__`; tests
   keep it so.
 - One library, pypdfium2, which reads PDFs. All the rest is Python's own.
 
@@ -34,6 +34,7 @@ An arrow means "uses". What stands in each of them is told in [Where things are]
 
 | package | what it answers | its door |
 |---|---|---|
+| `api` | what other programs may call, and what stays as it is for them | `api.References`, `api.Source` |
 | `window` | what the page may ask, and who may ask it | `window.make_server`, `window.main` |
 | `commands` | is it as good as it was, do the services answer | `commands.Corpus`, `commands.Check` |
 | `review` | what is checked, chosen and answered in a manuscript | `review.Home`, `review.Document` |
