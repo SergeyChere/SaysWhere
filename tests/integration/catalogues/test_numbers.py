@@ -178,24 +178,30 @@ class NumberTests(WorksCase):
                 work = self.works.known(identifiers(number), entry := f"{said} {number}")
                 self.assertEqual((work["other"], work["title"], work["differs"]), (True, title, {}), entry)
 
-    def test_a_number_of_another_work_of_its_author(self):
-        """Of one who has signed both alone as well, the title is told."""
+    def test_a_number_of_another_work_of_its_people(self):
+        """A preprint may have been renamed since: then its two titles have a word in common, and the new one is told. If
+        they have none, the number is that of another work; so it is with one who has signed both alone."""
         self.services.preprints["2203.00001"] = ("Paper boats on thin ice", ["Mira Lindqvist"], 2022)
-        entry = "Lindqvist M. How many ducks there are on a pond in spring. arXiv:2203.00001 (2022)."
-        work = self.works.known(identifiers(entry), entry)
-        self.assertFalse(work["other"])
-        self.assertEqual(
-            slips({"found": True, **work}, entry),
-            [
-                "its title has \u201cPaper boats on thin ice\u201d, not \u201cHow many ducks there are on a pond in "
-                "spring\u201d"
-            ],
-        )
+        for title, other, told in (
+            (
+                "How many boats there are on a pond",
+                False,
+                "its title has \u201cPaper boats on thin ice\u201d, not \u201cHow many boats there are on a pond\u201d",
+            ),
+            (
+                "How many ducks there are on a pond",
+                "title",
+                "Its number leads to a work of the same people with another title: \u201cPaper boats on thin ice\u201d",
+            ),
+        ):
+            entry = f"Lindqvist M. {title}. arXiv:2203.00001 (2022)."
+            work = {"found": True, **self.works.known(identifiers(entry), entry)}
+            self.assertEqual((work["other"], [*wrong_with(work, entry), *slips(work, entry)]), (other, [told]), entry)
 
     def test_a_number_of_another_team(self):
         """Every team is called a collaboration: its own name tells it from the others."""
         self.services.preprints["2203.00002"] = ("Search for ducks at the NORTH pond", ["NORTH Collaboration"], 2022)
-        for team, other in (("SOUTH", True), ("NORTH", False)):
+        for team, other in (("SOUTH", True), ("NORTH", "title")):
             entry = f"{team} Collaboration, Measurement of the ice on a lake in winter, Ponds 5 (2022) 12, arXiv:2203.00002."
             self.assertEqual(self.works.known(identifiers(entry), entry)["other"], other, entry)
 

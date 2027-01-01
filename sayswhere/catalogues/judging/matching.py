@@ -124,13 +124,12 @@ def is_other(work: Record, entry: str) -> bool:
     return not GROUP.search(entry) or sum(word.isalpha() and len(word) > 4 for word in rest) >= 5
 
 
-def beside_number(work: Record, entry: str) -> tuple[bool, Differences]:
+def beside_number(work: Record, entry: str) -> tuple[bool | str, Differences]:
     """Whether a reference describes another work than the one that has its number, for it gives another title and other
-    people; and if not, what it says otherwise."""
+    people, "title" if the people are the same; and if not, what it says otherwise."""
     if not work["title"] or TRANSLATED.search(entry) or in_latin(entry) != in_latin(work["title"]):
         return False, compare(work, entry)
-    told = compare_numbered(work, entry)
-    return told is None, told or {}
+    return compare_numbered(work, entry)
 
 
 def is_stray(found: Record, work: dict, entry: str) -> bool:
@@ -138,7 +137,7 @@ def is_stray(found: Record, work: dict, entry: str) -> bool:
     it."""
     if closest(found["title"], work["title"])[0] >= Title.NEAR:
         return False
-    return is_other(found, entry) or beside_number(found, entry)[0]
+    return is_other(found, entry) or beside_number(found, entry)[0] is True
 
 
 def has_nothing_of(work: Record, entry: str) -> bool:

@@ -27,12 +27,17 @@ def compare(work: dict, entry: str) -> Differences:
     return _Comparison(work, entry).differences()
 
 
-def compare_numbered(work: dict, entry: str) -> Differences | None:
-    """The same for the work that has the number of a reference; None if the reference describes another one: its title
-    is quite another, and fewer than half of the people whom it names have signed the work."""
+def compare_numbered(work: dict, entry: str) -> tuple[bool | str, Differences]:
+    """The same for the work that has the number of a reference; and whether the reference describes another one: its
+    title is quite another, and fewer than half of the people whom it names have signed the work. "title" if they have,
+    and the two titles have no word in common: a preprint that was renamed has kept one or two."""
     one = _Comparison(work, entry)
     told = one.compared()
-    return None if one.renamed and one.is_by_others() else told
+    if not one.renamed:
+        return False, told
+    if one.is_by_others():
+        return True, {}
+    return ("title", {}) if not one.shares_title() else (False, told)
 
 
 class _Comparison:
@@ -58,6 +63,11 @@ class _Comparison:
             return not same_hands(self.told)
         before = _plain(WORD.findall(self.entry[: self.place[0]]))
         return not any(called and called <= before for called in map(_called, people_of(self.work)))
+
+    def shares_title(self) -> bool:
+        """Whether a word of the title, or its beginning, stands in that of the reference."""
+        given = self.entry[slice(*self.place)]
+        return bool(_beginnings(self.title) & _beginnings(given))
 
     def compared(self) -> Differences:
         """All that differs, whatever the title."""
@@ -96,7 +106,7 @@ class _Comparison:
 
     def _is_journal(self, given: str) -> bool:
         """Whether a journal, or next to nothing, stands where others give the title."""
-        said = _plain(WORD.findall(given))
+        said = _plain(word for word in WORD.findall(given) if not word.isdigit())
         return len(said) < 3 or said <= _plain(WORD.findall(self.journal))
 
     def _compare_title(self, differ: list[list[str]]) -> None:
@@ -175,6 +185,10 @@ def _spellings(words: Iterable[str]) -> set[str]:
 
 def _long_words(text: str) -> set[str]:
     return {spelt_out(word) for word in WORD.findall(text) if len(word) > 2}
+
+
+def _beginnings(title: str) -> set[str]:
+    return {word[:5] for word in _long_words(title) if len(word) > 3}
 
 
 def restored(title: str, given: str) -> str:
