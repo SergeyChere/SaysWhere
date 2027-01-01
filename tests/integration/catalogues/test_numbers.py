@@ -4,6 +4,7 @@
 
 import unittest
 
+from sayswhere.references import slips, wrong_with
 from sayswhere.references.reading.numbers import identifiers
 from tests.support.cases import WorksCase
 from tests.support.sites import CONTACT
@@ -160,6 +161,110 @@ class NumberTests(WorksCase):
         self.assertTrue(
             self.works.known({"arxiv": "1912.00055"}, "P. Quist and O. Fernsby, [arXiv:1912.00055 [cs.SD]].")["other"]
         )
+
+    def test_a_number_of_a_work_like_it(self):
+        """The number that was given leads to another work of the same field: half of the words of its title stand in the
+        reference as well, or a name. Nothing was said of that."""
+        title, people = self.services.preprints["2201.00077"][:2]
+        self.services.known["10.1000/crossing"] = {
+            **record(title, "", 2022, "Ponds", "Ponds", "12", "1-9"),
+            "author": [dict(zip(("given", "family"), one.split())) for one in people],
+        }
+        for said in (
+            "Holm A, Fox C. How to cross a lake in paper boats by night.",
+            "Holm A, Brandt Y, Roe B, Fox C. Boats on a lake: a survey of what they carry. Ponds 2022;5:77-80.",
+        ):
+            for number in ("arXiv:2201.00077", "doi:10.1000/crossing"):
+                work = self.works.known(identifiers(number), entry := f"{said} {number}")
+                self.assertEqual((work["other"], work["title"], work["differs"]), (True, title, {}), entry)
+
+    def test_a_number_of_another_work_of_its_people(self):
+        """A preprint may have been renamed since: then its two titles have a word in common, and the new one is told. If
+        they have none, the number is that of another work; so it is with one who has signed both alone."""
+        self.services.preprints["2203.00001"] = ("Paper boats on thin ice", ["Mira Lindqvist"], 2022)
+        for title, other, told in (
+            (
+                "How many boats there are on a pond",
+                False,
+                "its title has \u201cPaper boats on thin ice\u201d, not \u201cHow many boats there are on a pond\u201d",
+            ),
+            (
+                "How many ducks there are on a pond",
+                "title",
+                "Its number leads to a work of the same people with another title: \u201cPaper boats on thin ice\u201d",
+            ),
+        ):
+            entry = f"Lindqvist M. {title}. arXiv:2203.00001 (2022)."
+            work = {"found": True, **self.works.known(identifiers(entry), entry)}
+            self.assertEqual((work["other"], [*wrong_with(work, entry), *slips(work, entry)]), (other, [told]), entry)
+
+    def test_a_number_of_another_team(self):
+        """Every team is called a collaboration: its own name tells it from the others."""
+        self.services.preprints["2203.00002"] = ("Search for ducks at the NORTH pond", ["NORTH Collaboration"], 2022)
+        for team, other in (("SOUTH", True), ("NORTH", "title")):
+            entry = f"{team} Collaboration, Measurement of the ice on a lake in winter, Ponds 5 (2022) 12, arXiv:2203.00002."
+            self.assertEqual(self.works.known(identifiers(entry), entry)["other"], other, entry)
+
+    def test_a_number_that_holds_its_place(self):
+        """The volume and the page of the work stand in its DOI, and not in the reference, which names another place."""
+        known = record("The weather of the northern ponds", "Holm", 2016, "Journal of Ponds", "J Ponds", "816", "49")
+        self.services.known["10.1000/0004-637x/816/2/49"] = known
+        entry = "Lindqvist, M., Brandt, Y., & Quist, P. 2025, Pond Rev, 137, 44, doi: 10.1000/0004-637X/816/2/49"
+        self.assertTrue(self.resolved(entry)["other"])
+
+    def test_a_number_that_datacite_has_given_out(self):
+        """What it is was not known, so that nothing could speak against it. A year is that in which somebody has put the
+        work there; and data are cited in many ways, so only what has nothing of them is another work."""
+        report = ("How boats of paper cross a lake", ["Mira Lindqvist", "Yuki Brandt"], 2021, "Report")
+        counts = ("Counts of ducks on ponds, by the hour, from 1990 to the present", ["Ann Holm"], 2019, "Dataset")
+        self.services.deposits.update({"10.5281/zenodo.11": report, "10.5281/zenodo.12": counts})
+        for entry, title, other, differs in (
+            (
+                "Lindqvist M, Brandt Y. How boats of paper cross a lake. 2018. doi:10.5281/zenodo.11",
+                report[0],
+                False,
+                {},
+            ),
+            (
+                "Roe A, Fox C. Why ducks sleep on ice in the north. Ponds 2019;5:1. doi:10.5281/zenodo.11",
+                report[0],
+                True,
+                {},
+            ),
+            ("Lake Service. Hourly ducks, a data set, 2020. doi:10.5281/zenodo.12", counts[0], False, {}),
+            ("Roe A, Fox C. Why do boats sink in the night? Moss 2019;5:1. doi:10.5281/zenodo.12", counts[0], True, {}),
+        ):
+            work = self.resolved(entry)
+            told = {what: one for what, one in work["differs"].items() if what not in ("met", "of")}
+            self.assertEqual((work["title"], work["other"], told), (title, other, differs), entry)
+
+    def test_a_number_of_arxiv_beside_a_doi(self):
+        """It was never looked at. If it leads elsewhere that is told, and nothing is taken from there: not the abstract,
+        nor the text. A preprint may have another title than its print."""
+        lake, preprints = "Paper boats on thin ice", self.services.preprints
+        known = {
+            **record(lake, "", 2022, "Ponds", "Ponds", "12", "1-9"),
+            "author": [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}],
+        }
+        preprints["2203.00003"] = ("How thin may ice be under a boat", ["Mira Lindqvist", "Yuki Brandt"], 2021)
+        entry = f"M. Lindqvist, Y. Brandt, {lake}, Ponds 12 (2022) 1, doi:10.1000/ice, arXiv:{{}} [ice-ph]."
+        elsewhere = f"Its number arXiv:1912.00055 leads to another work: \u201c{preprints['1912.00055'][0]}\u201d"
+        for abstract in ({}, {"abstract": "<jats:p>They float.</jats:p>"}):
+            self.services.known["10.1000/ice"] = {**known, **abstract}
+            for number, told, ids in (
+                ("2203.00003", [], {"doi": "10.1000/ice", "arxiv": "2203.00003"}),
+                ("1912.00055", [elsewhere], {"doi": "10.1000/ice"}),
+            ):
+                said = entry.format(number)
+                work = self.works.known(identifiers(said), said)
+                self.assertEqual(
+                    (work["title"], work["ids"], wrong_with(work, said)), (lake, ids, told), (number, abstract)
+                )
+            self.assertEqual(work["abstract"], "They float." if abstract else "")
+        del self.services.known["10.1000/ice"]["abstract"]
+        said = entry.format("2203.00099")
+        told = wrong_with(self.works.known(identifiers(said), said), said)
+        self.assertEqual(told, ["Its number arXiv:2203.00099 does not exist"])
 
     def test_numbers_of_pubmed_and_arxiv(self):
         work = self.resolved("Roe. PMID: 30000")

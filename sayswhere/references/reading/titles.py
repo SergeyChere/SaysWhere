@@ -32,8 +32,9 @@ COLON = re.compile(rf"[^:]{{3,}}?(?:\b[^\W\d_]\.|\bal\.?|\(\s*{YEAR}\s*\))\s*:\s
 _IN_BRACKETS = rf"\s*(?:(?:{MONTH}|{UNDATED})\b\.?,?\s*)?{YEAR}[^()]{{0,20}}"  # "2016-present", "May 2021"
 # "Jane Smith. 2020. ", "Smith, J. (2020). "
 DATED = re.compile(
-    # "GLM-5 Team" may have signed it, "Institute of Ponds (IP)", or "Bo Roe (Eds.)"
-    rf"((?:[^():\d]|(?<=[^\W_][\w-])\d|\((?:[Ee]ds?\.?|[A-Z][\w&-]{{1,11}})\)){{3,}}?)[.,;]\s*(?:{YEAR}|\[?n\.\s?d(?:\.\])?)[.:]\s+"
+    # "GLM-5 Team" may have signed it, "Institute of Ponds (IP)", or "Bo Roe (Eds.)"; and "and 41 others"
+    r"((?:[^():\d]|(?<=[^\W_][\w-])\d|\d+(?=\s+others\b)|\((?:[Ee]ds?\.?|[A-Z][\w&-]{1,11})\)){3,}?)"
+    rf"[.,;]\s*(?:{YEAR}|\[?n\.\s?d(?:\.\])?)[.:]\s+"
     rf"|((?:[^():]|\([Ee]ds?\.?\)){{3,}}?)\({_IN_BRACKETS}\)\s*[.,:]?\s*"
 )
 LEFT_OUT = re.compile(r"\.\s?\.\s?\.|\u2026")  # "Roe, A., ... Lee, B.", for the people who are not named

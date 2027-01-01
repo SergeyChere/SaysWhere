@@ -9,11 +9,11 @@ from collections.abc import Iterable
 
 from ...text import plainly, spellings, spelt_out, spread, whole
 from ..reading import LOST, WORD, Person, authors_of, is_group, is_paper, is_printed, place_in, title_at, years_in
-from .alignment import closest
+from .alignment import JOINING, closest
 from .differences import Differences, same_hands
 from .journals import elsewhere, misplaced
 from .limits import Title, Year
-from .names import in_one_alphabet
+from .names import in_one_alphabet, people_of
 from .signatures import Signatures, authors, signed_behind
 from .spelling import is_misspelt, is_trifle, words_apart
 
@@ -25,6 +25,19 @@ def compare(work: dict, entry: str) -> Differences:
     """What a reference says otherwise than the record of a work. `work`: "title", "people" (its authors, "Family,
     First" or "First Family") and "year"; "journal", "volume" and "pages" if they are known."""
     return _Comparison(work, entry).differences()
+
+
+def compare_numbered(work: dict, entry: str) -> tuple[bool | str, Differences]:
+    """The same for the work that has the number of a reference; and whether the reference describes another one: its
+    title is quite another, and fewer than half of the people whom it names have signed the work. "title" if they have,
+    and the two titles have no word in common: a preprint that was renamed has kept one or two."""
+    one = _Comparison(work, entry)
+    told = one.compared()
+    if not one.renamed:
+        return False, told
+    if one.is_by_others():
+        return True, {}
+    return ("title", {}) if not one.shares_title() else (False, told)
 
 
 class _Comparison:
@@ -39,6 +52,25 @@ class _Comparison:
         self.renamed = False  # the reference has quite another title
 
     def differences(self) -> Differences:
+        told = self.compared()
+        # of another title the people have to be the same
+        return {} if self.renamed and not (same_hands(told) and told["met"] > 1) else told
+
+    def is_by_others(self) -> bool:
+        """Whether those whom the reference names have not signed the work. Where nobody could be compared, "CMS
+        Collaboration", one of its authors has to stand before the title."""
+        if "of" in self.told:
+            return not same_hands(self.told)
+        before = _plain(WORD.findall(self.entry[: self.place[0]]))
+        return not any(called and called <= before for called in map(_called, people_of(self.work)))
+
+    def shares_title(self) -> bool:
+        """Whether a word of the title, or its beginning, stands in that of the reference."""
+        given = self.entry[slice(*self.place)]
+        return bool(_beginnings(self.title) & _beginnings(given))
+
+    def compared(self) -> Differences:
+        """All that differs, whatever the title."""
         place = whole(self.title, self.entry)
         differ: list[list[str]] = []
         if not place:
@@ -52,8 +84,7 @@ class _Comparison:
         if WITHIN.search(self.entry, 0, place[0]):  # "B. Roe, in: A. Lee (Ed.), The book of boats": the book around it
             return self.told
         self._compare_people(authors(self.work))
-        # of another title the people have to be the same
-        return {} if self.renamed and not (same_hands(self.told) and self.told["met"] > 1) else self.told
+        return self.told
 
     def _closest(self) -> tuple[tuple[int, int] | None, list[list[str]]]:
         """Where something like the title stands in the reference, and the words that differ."""
@@ -75,7 +106,7 @@ class _Comparison:
 
     def _is_journal(self, given: str) -> bool:
         """Whether a journal, or next to nothing, stands where others give the title."""
-        said = _plain(WORD.findall(given))
+        said = _plain(word for word in WORD.findall(given) if not word.isdigit())
         return len(said) < 3 or said <= _plain(WORD.findall(self.journal))
 
     def _compare_title(self, differ: list[list[str]]) -> None:
@@ -138,6 +169,12 @@ class _Comparison:
             self.told["unsigned"] = True
 
 
+def _called(one: Person) -> set[str]:
+    """The words by which somebody is known: the family name, or all those of a team."""
+    words = WORD.findall(one.said) if is_group(one) else one.family or one.words[-1:]
+    return _plain(word for word in words if word.lower() not in JOINING)
+
+
 def _plain(words: Iterable[str]) -> set[str]:
     return {plainly(word) for word in words}
 
@@ -148,6 +185,10 @@ def _spellings(words: Iterable[str]) -> set[str]:
 
 def _long_words(text: str) -> set[str]:
     return {spelt_out(word) for word in WORD.findall(text) if len(word) > 2}
+
+
+def _beginnings(title: str) -> set[str]:
+    return {word[:5] for word in _long_words(title) if len(word) > 3}
 
 
 def restored(title: str, given: str) -> str:

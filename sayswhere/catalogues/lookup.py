@@ -81,7 +81,8 @@ class Lookup:
             self._weigh(records, service.name)
             if service is crossref and not self.question.titled:
                 self._look_at_place(records)
-            if self.weighing.is_found:
+            # another service may have another work with the title, where a reference is a title and no more
+            if self.weighing.is_found and not self.question.titled:
                 break
         return True
 

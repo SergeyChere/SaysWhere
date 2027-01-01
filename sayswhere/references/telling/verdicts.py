@@ -19,6 +19,12 @@ def twin(item: dict) -> dict:
     return one["differs"] if one and (one.get("misspelt") or not one["differs"].get("title")) else {}
 
 
+def has_namesakes(item: dict) -> bool:
+    """Whether several works have the title that was asked for, and no more is known of the one that is meant."""
+    near = [item["near"], *(item.get("also") or ())] if item.get("near") else []
+    return len(near) > 1 and not any(one["differs"] for one in near)
+
+
 def signed_by_others(item: dict, entry: str) -> bool:
     """Whether a paper has the very title of another one, and other authors: a language model likes to write that. A
     book with the title of another book is none."""
@@ -72,7 +78,8 @@ def _may_be_elsewhere(item: dict, entry: str) -> bool:
         return True
     if item.get("outcome") == "address" and not SITES.search(item.get("link") or ""):
         return True
-    return bool(twin(item)) or renamed(item, entry) or never_listed(entry) or cited_before(item)
+    known = bool(twin(item)) or has_namesakes(item) or renamed(item, entry)
+    return known or never_listed(entry) or cited_before(item)
 
 
 def cited_before(item: dict) -> bool:

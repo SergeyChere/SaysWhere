@@ -31,12 +31,18 @@ What the reviewer says of it holds for every citation that is written the same w
 **Who is asked.** A number (DOI, PubMed, arXiv) leads to a work, or to none, and then doi.org says whether it exists at all. A work
 without a number is looked up by the words of its entry at Crossref, and where Crossref has no such work, by its title at arXiv, at
 OpenAlex (with a key), at Europe PMC and at Open Library, one after another until one has it (`catalogues.Works`). Open Library is asked
-for the ISBN as well, where an entry gives one. When arXiv does not answer, DataCite is asked, which has a record of each of its papers.
+for the ISBN as well, where an entry gives one. When arXiv does not answer, DataCite is asked, which has a record of each of its papers;
+and it says what stands under a DOI that Crossref has not given out, a report or a set of data.
 
 **When it is the work.** Nearly all the words of its title stand in the entry, together with its first author, or half of the people
 whom the entry names, and its year; or author, journal, year, volume and first page all agree. If the service names no author, the
 whole title has to be there, for many works share its first half. Halves of the title are asked for as well as the whole, for a word
 of it may be wrong.
+
+**A title and no more**, as a person or another program gives it. All the services are asked, for the first one that has a work with
+this title may not have the one that is meant. Its words have to stand in their order, and only what stands behind a colon may be left
+out. What the same people have under it is one work, and the first print counts. If others have a work with this very title as well,
+SaysWhere takes none of them, and offers them, the most cited first.
 
 **The second look** (`catalogues.LooseSearch`). Crossref is asked for the fifty works of that year, or of the one before or after, that
 are most like the entry, and for what its people have published then; arXiv for any words of the title; Open Library for the title

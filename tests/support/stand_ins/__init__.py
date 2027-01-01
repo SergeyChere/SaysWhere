@@ -36,6 +36,7 @@ ROUTES = {  # a path -> who answers there; what stands in the brackets is told
     r"/arxiv": arxiv.papers,
     r"/datacite/dois": arxiv.at_datacite,
     r"/datacite/dois/10\.48550/arXiv\.(.+)": arxiv.one_at_datacite,
+    r"/datacite/dois/(.+)": arxiv.other_at_datacite,
     r"/openlibrary/search\.json": openlibrary.books,
     r"/openlibrary/api/books": openlibrary.editions,
     r"/openalex/works": openalex.works,
@@ -53,6 +54,7 @@ class Services(Site):
         self.known = {**CROSSREF, **(more or {})}
         self.journals, self.books, self.preprints = JOURNALS, BOOKS, {**PREPRINTS}
         self.full = {"10.1000/good": JATS, **(full or {})}
+        self.deposits: dict[str, tuple] = {}  # a DOI of DataCite -> the title, the authors, the year, the kind
         self.failing: dict[str, list[int]] = {}  # the beginning of a path -> the errors that the next requests get
         self.kept: dict[str, str] = {}  # a DOI -> the paper in TEI, which OpenAlex keeps
         self.licence = ""  # of the open copies

@@ -24,7 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import TypedDict
 
-from . import files, home, manuscript
+from . import files, home, manuscript, references
 from .catalogues import Works
 from .references import (
     Neighbour,
@@ -33,6 +33,7 @@ from .references import (
     is_same_title,
     isbn_in,
     link_of,
+    nowhere,
     offered,
     unanswered,
     unfound,
@@ -77,6 +78,7 @@ class Told(TypedDict):
     why: list[str]  # in words, for a person
     work: Work | None
     meant: list[dict[str, str]]  # works that may be meant instead: what "says" which, and the number to "take" it by
+    nowhere: bool  # of a "wrong" one, whether no more speaks against it than that nobody has it: that is no proof
 
 
 class Missed(TypedDict):
@@ -199,6 +201,7 @@ def _told(item: dict, reference: str, work: dict, others: list[tuple[str, dict, 
         "why": why,
         "work": _work(work) if is_there else None,
         "meant": [{"says": one["says"], "take": one["take"]} for one in offered(item)],
+        "nowhere": len(wrong) == 1 and nowhere(item, reference),
     }
 
 
@@ -211,7 +214,8 @@ def _verdict(item: dict, reference: str, is_there: bool, wrong: list[str], small
         return NOT_ASKED, [NO_REFERENCE]
     if silent := unanswered(item):
         return NOT_ANSWERED, [silent]
-    return NOT_FOUND, [unfound(item, reference) or AN_ADDRESS, *small]
+    gives_address = item.get("outcome") == "address"
+    return NOT_FOUND, [*filter(None, [unfound(item, reference) or gives_address and AN_ADDRESS]), *small]
 
 
 def _work(work: dict) -> Work:
@@ -223,6 +227,12 @@ def _work(work: dict) -> Work:
 def numbers(words: str) -> dict[str, str]:
     """The numbers of a work that stand in some words: "doi", "arxiv", "pmid", "pmcid"."""
     return identifiers(words)
+
+
+def is_paper(reference: str) -> bool:
+    """Whether a reference looks like that of a paper, in a journal, at a conference or in an archive of preprints. The
+    services have most papers, and few of the books, the reports and the pages of the web."""
+    return references.is_paper(reference)
 
 
 def entries(name: str, data: bytes) -> list[str]:

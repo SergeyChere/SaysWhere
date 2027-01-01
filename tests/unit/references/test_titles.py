@@ -162,6 +162,9 @@ class TitleTests(unittest.TestCase):
             "Lindqvist L, Brandt O, Quist G J et al. 2018 Pond Phys. Controlled Boats 60 074010",
             "M. Lindqvist and Y. Brandt, npj 2D Boats. Pond. 5, 1 (2021).",
             "M. Lindqvist and Y. Brandt, 2D Boats. 4, 025107 (2017).",
+            "M. Lindqvist and Y. Brandt, Philosophical Transactions of the Society of Ponds. B 291, 451 (1981).",
+            "Lindqvist, M., Brandt, Y., et al. 2026, The Open Journal of Ponds, 9",
+            "Lindqvist, M., Brandt, Y., et al. 2026, P&L, in press, arXiv:2512.00077.",
         ):
             self.assertEqual(title_in(entry), "", entry)
             self.assertFalse(is_paper(entry), entry)
@@ -352,13 +355,15 @@ class TitleTests(unittest.TestCase):
             self.assertEqual(title_in(entry), "Search for the NORTH boats on a lake", names)
 
     def test_numbers_in_a_title(self):
-        """Those of a virus, a version, a model, a volume and a span of years are none of a journal."""
+        """Those of a virus, a version, a model, a volume and a span of years are none of a journal, nor are two behind
+        which the title goes on."""
         for title, more in (
             ("BOAT-19 and ICE-CoV-2", "Ponds of the present. Pond Reports, 869, 1"),
             ("Introducing BOAT-5.4", "Technical report, Moss"),
             ("Boatmaker (Version 1.28)", "Moss"),
             ("The Boating of Norway 1776\u20131990: Winners and Losers in Our Ponds", "Moss Press"),
             ("POND-Net 2.0: Learning boats from data", "J. Ponds, 399:108925, 2019"),
+            ("Two Lakes at Ages 4\u20135 in the NORTH Survey", "Moss"),
         ):
             entry = f"Roe, J., & Lee, B. (2020). {title}. {more}."
             self.assertEqual(title_in(entry), " ".join(re.findall(r"\w+", title)), entry)
@@ -366,8 +371,8 @@ class TitleTests(unittest.TestCase):
         self.assertEqual(title_in(entry), "Cosmic Boats in the Ponds and Underground")
 
     def test_the_last_of_the_people(self):
-        """What stands before the title: a particle, a team, an initial in small letters, a junior; and people whom one
-        could read in the wrong pairs."""
+        """What stands before the title: a particle, a team, an initial in small letters, a junior, the number of those
+        who are not named; and people whom one could read in the wrong pairs."""
         for names in (
             "Roe, J., Berg, D. du, & Holm, S. R. (2012).",
             "Roe, J., in \u2019t Berg, P. J., & Holm, S. R. (2012).",
@@ -377,6 +382,7 @@ class TitleTests(unittest.TestCase):
             "Roe, J. N. k., Berg, F. S., & Holm, D. (2022).",
             "Bo Roe, C. Lee, R. Xu, S. P. Quist, and L. Holm.",
             "G. Roe, X. Lee, Y Xu, and H. Holm.",
+            "Ann Roe, Bo Lee, Cy Fox, Di Holm, Ed Xu, and 41 others. 2020.",
         ):
             self.assertEqual(title_in(f"{names} Boats of paper. In Ponds, 2020."), "Boats of paper", names)
         for entry, title in (

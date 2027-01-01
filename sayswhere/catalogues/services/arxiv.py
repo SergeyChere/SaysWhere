@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 SergeyChere
-"""arXiv, and DataCite, which has the DOIs of all its papers and is asked when arXiv does not answer."""
+"""arXiv, and DataCite, which has the DOIs of all its papers and is asked when arXiv does not answer; and for what else
+has a DOI of DataCite."""
 
 from __future__ import annotations
 
@@ -14,12 +15,15 @@ from ..questions import Question, long_words, phrases
 from .addresses import Manners
 from .catalogue import Record
 from .service import Client, Service
-from .titles import in_words
+from .titles import in_words, without_tags
 
 ATOM = "{http://www.w3.org/2005/Atom}"
 FEW, MANY = 5, 50  # papers in an answer: to a search, and to a loose one
 WORDS = 8  # of a title that are asked for beside its people, the longest
 NOTHING = {"title": "", "abstract": ""}
+WRITTEN = frozenset(  # of the kinds of things that DataCite knows
+    "Text Preprint JournalArticle ConferencePaper Book BookChapter Dissertation Report DataPaper".split()
+)
 
 
 class Arxiv(Client):
@@ -109,7 +113,11 @@ class DataCite(Client):
         return [one for item in data.get("data") or [] if (one := of_datacite(item))["title"]]
 
     def numbered(self, number: str) -> Record | None:
-        _, data = self.service.json(f"{self.address}/dois/10.48550/arXiv.{quote(number, safe='/')}", "data")
+        return self.registered(f"10.48550/arXiv.{number}")
+
+    def registered(self, doi: str) -> Record | None:
+        """What has a DOI that DataCite has given out; None where there is none such, or no answer."""
+        _, data = self.service.json(f"{self.address}/dois/{quote(doi, safe='/')}", "data")
         return of_datacite(data["data"]) if data else None
 
 
@@ -134,19 +142,20 @@ def record_of(entry: ElementTree.Element) -> Record:
 
 
 def of_datacite(item: dict) -> Record:
-    """What DataCite says of a paper of arXiv."""
+    """What DataCite says of a paper of arXiv, or of another work; "data" is the kind of what is no text."""
     said = item.get("attributes") or {}
     people = [_name_of(one) for one in said.get("creators") or []]
-    year = str(said.get("publicationYear") or "")
+    year, doi = str(said.get("publicationYear") or ""), str(said.get("doi") or "").lower()
     abstracts = [one for one in said.get("descriptions") or [] if one.get("descriptionType") == "Abstract"]
+    at_arxiv, kind = doi.partition("/arxiv.")[2], (said.get("types") or {}).get("resourceTypeGeneral")
     return {
         "title": in_words(str((said.get("titles") or [{}])[0].get("title") or "")),
         "author": people[0].split(",")[0] if people else "",
         "people": people,
         "year": int(year) if year.isdecimal() else None,
-        "kind": "preprint",
-        "ids": {"arxiv": str(said.get("doi") or "").lower().partition("/arxiv.")[2]},
-        "abstract": " ".join(str(abstracts[0].get("description") or "").split()) if abstracts else "",
+        "kind": "preprint" if at_arxiv else "article" if kind in WRITTEN else "data",
+        "ids": {"arxiv": at_arxiv} if at_arxiv else {"doi": doi},
+        "abstract": without_tags(str(abstracts[0].get("description") or "")) if abstracts else "",
     }
 
 

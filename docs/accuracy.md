@@ -54,6 +54,8 @@ Right references that a program has spoilt as people do, 200 in each way; the ru
   the work.
 - **Put together out of three**: the people of one, the title of another or halves of two, the place of a third. Something is said to
   be wrong with 196, 3 are "not found", and 1 passes without a word.
+- **The DOI or the arXiv number of another one in the same list**, in 853 references out of papers of arXiv. 851 are told of. Before
+  0.2.1 it was 785, and the rules were finished while looking at these.
 
 ## Places in a source
 

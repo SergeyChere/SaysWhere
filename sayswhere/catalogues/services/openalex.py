@@ -54,7 +54,7 @@ class OpenAlex(Client):
         params = {
             "search.title": " ".join(WORD.findall(question.title.lower())[:WORDS]),
             "per_page": str(FEW),
-            "select": "id,doi,ids,type,title,authorships,publication_year,primary_location",
+            "select": "id,doi,ids,type,title,authorships,publication_year,primary_location,cited_by_count",
             "api_key": self.key,
         }
         _, data = self.service.json(f"{self.address}/works?{urlencode(params)}", "results")
@@ -135,4 +135,5 @@ def record_of(item: dict) -> Record:
         "ids": {**ids, **identifiers(str(item.get("doi") or ""))},
         "openalex": str(item.get("id") or "").rsplit("/", 1)[-1],
         "link": page,
+        "citations": int(item.get("cited_by_count") or 0),
     }

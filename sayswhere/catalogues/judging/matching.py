@@ -7,9 +7,12 @@ from __future__ import annotations
 import re
 
 from ...references import (
+    Differences,
     Person,
     Title,
     closest,
+    compare,
+    compare_numbered,
     is_misspelt,
     same_hands,
     same_signers,
@@ -28,6 +31,7 @@ NAMES_ONLY = re.compile(
     r"|accessed|retrieved|viewed|visited|online)\b[^.;()\[\]]*",
     re.I,
 )
+TRANSLATED = re.compile(r"\[[^\[\]]{15,}\]")  # a title in brackets: "[On the soils of Finland]"
 GROUP = re.compile(r"\b(?:collaborat|consorti|investigators\b|group\b|team\b)", re.IGNORECASE)
 ABOUT_IT = re.compile(
     r"\W*(?:(?:publisher|author|editorial)\W+)?(correction|corrigendum|corrigenda|erratum|errata|addendum"
@@ -120,6 +124,29 @@ def is_other(work: Record, entry: str) -> bool:
     return not GROUP.search(entry) or sum(word.isalpha() and len(word) > 4 for word in rest) >= 5
 
 
+def beside_number(work: Record, entry: str) -> tuple[bool | str, Differences]:
+    """Whether a reference describes another work than the one that has its number, for it gives another title and other
+    people, "title" if the people are the same; and if not, what it says otherwise."""
+    if not work["title"] or TRANSLATED.search(entry) or in_latin(entry) != in_latin(work["title"]):
+        return False, compare(work, entry)
+    return compare_numbered(work, entry)
+
+
+def is_stray(found: Record, work: dict, entry: str) -> bool:
+    """Whether what the second number of a reference leads to is neither its work nor, with another title, a preprint of
+    it."""
+    if closest(found["title"], work["title"])[0] >= Title.NEAR:
+        return False
+    return is_other(found, entry) or beside_number(found, entry)[0] is True
+
+
+def has_nothing_of(work: Record, entry: str) -> bool:
+    """Whether neither a long word of the title of a work nor the name of one who has signed it stands in a reference:
+    data and programs are cited in many ways."""
+    both = words(" ".join([work["title"], *work["people"]])) & words(entry)
+    return not any(len(word) > 3 and word.isalpha() for word in both)
+
+
 def _describes(entry: str, have: set[str]) -> bool:
     return len(have) >= 5 and sum(word.isalpha() for word in words(NAMES_ONLY.sub(" ", entry))) > 1
 
@@ -147,13 +174,18 @@ def is_it(work: Record, entry: str, titled: bool) -> bool:
         return bool(not titled and signed and is_titled(work, entry))
     if (about := ABOUT_IT.match(work["title"])) and plainly(about[1]) not in plainly(entry):
         return False
-    # where no author is known, the words have to stand in their order
-    in_any_order = len(want & have) >= 0.85 * len(want) and (signed is not None or titled)
-    if not in_any_order and not _stands_in_order(work["title"], entry):
+    # where no author is known, or none is named, the words have to stand in their order: "Is glass all you need?"
+    in_any_order = len(want & have) >= 0.85 * len(want) and signed is not None and not titled
+    if not _stands_in_order(work["title"], entry) and not (in_any_order and _is_near(work["title"], entry)):
         return False
     if titled:
         return len(want & have) >= 0.9 * len(have)
     return bool(signed) or _is_signed_otherwise(work, entry, signed, len(want))
+
+
+def _is_near(title: str, entry: str) -> bool:
+    """Whether a title whose words stand in a reference is more than words out of its title and its journal."""
+    return closest(title, entry)[0] >= Title.NEAR or is_its_title(title, entry)
 
 
 def _stands_in_order(title: str, entry: str) -> bool:

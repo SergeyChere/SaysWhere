@@ -9,7 +9,7 @@ from collections.abc import Iterator
 from ...text import Worded, joined
 from ..comparing import heavy
 from ..reading import is_paper, unfinished
-from .verdicts import is_gathered, nowhere, renamed, signed_by_others, twin
+from .verdicts import has_namesakes, is_gathered, nowhere, renamed, signed_by_others, twin
 from .wording import (
     all_of,
     asked,
@@ -60,6 +60,11 @@ def _leads_elsewhere(item: dict) -> Iterator[str]:
             yield Worded("Its journal, volume and page lead to {0}: \u201c{1}\u201d", what, title)
         else:
             yield Worded("Its number leads to {0}: \u201c{1}\u201d", what, title)
+    if stray := item.get("stray"):  # of two numbers the second one
+        if stray["title"]:
+            yield Worded("Its number {0} leads to another work: \u201c{1}\u201d", stray["number"], stray["title"])
+        else:
+            yield Worded("Its number {0} does not exist", stray["number"])
     if (why := item.get("why")) and not why.startswith("not at "):
         yield Worded("It does not exist: {0}", why)
 
@@ -168,6 +173,8 @@ def unfound(item: dict, entry: str) -> str:
     sought = outcome == "not-found" or outcome == "address" and is_paper(entry)
     if not sought or not why.startswith("not at ") or wrong_with(item, entry) or slips(item, entry):
         return ""
+    if has_namesakes(item):
+        return Worded("Several works have this very title: take the one that is meant")
     help_ = clue(item) or Worded("Many books, reports, web sites and papers in other languages are not there")
     return Worded("Not found at {0}: check it by hand. {1}", asked(why), help_)
 

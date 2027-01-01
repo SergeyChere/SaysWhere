@@ -7,9 +7,9 @@ from __future__ import annotations
 import xml.etree.ElementTree as ElementTree
 
 from ..files import paper_text
-from ..references import compare, link_of
+from ..references import link_of
 from ..text import REF, Worded
-from .judging import is_other
+from .judging import beside_number, is_other
 from .services import IDENTITY, Copies, Record, Services, numbers_of, without_tags
 from .services.europepmc import record_of
 
@@ -30,8 +30,8 @@ def file_of(services: Services, number: str) -> tuple[int, bytes, str]:
 
 def identify(work: dict, record: Record, entry: str) -> None:
     """What a service says of a work that is known by its number alone, and whether the reference describes another."""
-    work.update({key: record[key] for key in IDENTITY}, other=is_other(record, entry))
-    work["differs"] = {} if work["other"] else compare(record, entry)
+    work.update({key: record[key] for key in IDENTITY})
+    work["other"], work["differs"] = (True, {}) if is_other(record, entry) else beside_number(record, entry)
 
 
 def at_pmc(services: Services, work: dict, entry: str = "") -> dict | None:

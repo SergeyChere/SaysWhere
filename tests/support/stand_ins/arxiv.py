@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 SergeyChere
-"""arXiv, and DataCite, which has the papers of arXiv as well."""
+"""arXiv, and DataCite, which has the papers of arXiv as well, and what is in `deposits`."""
 
 from __future__ import annotations
 
@@ -55,13 +55,21 @@ def one_at_datacite(at: Services, query: dict, number: str) -> dict | None:
     return {"data": _as_datacite(at, number)} if number in at.preprints else None
 
 
+def other_at_datacite(at: Services, query: dict, doi: str) -> dict | None:
+    return {"data": _described(doi, *at.deposits[doi])} if doi in at.deposits else None
+
+
 def _as_datacite(at: Services, number: str) -> dict:
-    title, signed, year = at.preprints[number]
+    return _described(f"10.48550/arxiv.{number}", *at.preprints[number], "Preprint")
+
+
+def _described(doi: str, title: str, signed: list[str], year: int, kind: str) -> dict:
     names = [one.split() for one in signed]
     return {
-        "id": f"10.48550/arxiv.{number}",
+        "id": doi,
         "attributes": {
-            "doi": f"10.48550/arxiv.{number}",
+            "doi": doi,
+            "types": {"resourceTypeGeneral": kind},
             "titles": [{"title": title}],
             "publicationYear": year,
             "creators": [{"name": f"{one[-1]}, {one[0]}", "givenName": one[0], "familyName": one[-1]} for one in names],

@@ -6,15 +6,14 @@ from __future__ import annotations
 
 import re
 
-from ..references import compare, is_misspelt, link_of, same_signers, signers, title_in
+from ..references import Differences, compare, is_misspelt, link_of, same_signers, signers, title_in
 from ..text import whole
-from .judging import in_latin, is_it, is_other, same_place
+from .judging import NAMES_ONLY, TRANSLATED, beside_number, in_latin, is_it, is_other, same_place
 from .questions import words
 from .services import IDENTITY, Record, Services, without_tags
 from .services.crossref import cited_by, record_of
 
 RETRACTS = {"retraction", "withdrawal", "removal"}
-TRANSLATED = re.compile(r"\[[^\[\]]{15,}\]")  # a title in brackets: "[On the soils of Finland]"
 SPEAKS = 5  # words of a reference that are none of the work's own: so many are another title
 
 
@@ -27,8 +26,8 @@ def look_up_doi(services: Services, work: dict, entry: str, titled: bool) -> int
         return status
     record = record_of(item)
     work.update({key: record[key] for key in IDENTITY}, abstract=without_tags(str(item.get("abstract") or "")))
-    work["other"] = _is_another(work, record, item, entry)
-    work["differs"] = {} if work["other"] or titled else {**compare(record, entry), **_page_of(work)}
+    work["other"], told = _beside(work, record, item, entry)
+    work["differs"] = {} if work["other"] or titled else {**told, **_page_of(work)}
     if work["other"] == "title":
         _ask_arxiv(services, work, entry)
     work["cites"], work["cites_words"] = ([], []) if work["other"] else cited_by(item)
@@ -45,20 +44,25 @@ def _page_of(work: dict) -> dict:
     return {"page": told["page"]} if "page" in told else {}
 
 
-def _is_another(work: dict, record: Record, item: dict, entry: str) -> bool | str:
-    """Whether the reference describes another work; "title" for one of the same people. Where the journal, the volume
-    and the page agree, only a title speaks against the work."""
+def _beside(work: dict, record: Record, item: dict, entry: str) -> tuple[bool | str, Differences]:
+    """Whether the reference describes another work, "title" for one of the same people; and if not, what it says
+    otherwise."""
     if work.get("by") == "title":
-        return False
+        return False, compare(record, entry)
     if work.get("by") == "place":
         if not _has_another_title(record, item, _up_to_place(entry, record["volume"]), entry):
-            return False
-        return "title" if same_signers(record, signers(entry, title_in(entry))) else True
-    if not is_other(record, entry):
-        return False
-    if _has_another_title(record, item, entry, entry) or not same_place(record, entry, known=True):
-        return True
-    return _shares_nothing(record, entry)
+            return False, compare(record, entry)
+        return ("title" if same_signers(record, signers(entry, title_in(entry))) else True), {}
+    if is_other(record, entry) and (_is_elsewhere(record, item, entry) or _shares_nothing(record, entry)):
+        return True, {}
+    return beside_number(record, entry)
+
+
+def _is_elsewhere(record: Record, item: dict, entry: str) -> bool:
+    """Whether a reference gives another title than that of a work, or another place: where the journal, the volume and
+    the page agree, only a title speaks against the work. That they stand in the number itself says nothing."""
+    said = NAMES_ONLY.sub(" ", entry)
+    return _has_another_title(record, item, entry, entry) or not same_place(record, said, known=True)
 
 
 def _up_to_place(entry: str, volume: str) -> str:
