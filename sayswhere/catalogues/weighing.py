@@ -6,13 +6,24 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-from ..references import differs, elsewhere, heavy, is_misspelt, is_nearly_title, is_same_title, same_hands
+from ..references import (
+    differs,
+    elsewhere,
+    heavy,
+    is_misspelt,
+    is_nearly_title,
+    is_same_title,
+    people_of,
+    same_hands,
+    same_signers,
+)
 from ..text import plainly
 from .judging import is_it, is_its_title, nearness, on_that_page
 from .questions import WORD, Question
 from .services import Record, first_authors
 
 MOST = 3  # near ones that are told
+NO_YEAR = 9999  # of a record that does not give it: behind the others
 
 
 class Near(NamedTuple):
@@ -24,13 +35,15 @@ class Near(NamedTuple):
 
 
 class Weighing:
-    """`best`: the work of the reference; `near`: what comes near to it. Each record knows in "differs" what the
-    reference has otherwise, and in "at" which service has it."""
+    """`best`: the work of the reference; `near`: what comes near to it; `very`: what has the very title, where a
+    reference is a title and no more. Each record knows in "differs" what the reference has otherwise, and in "at"
+    which service has it."""
 
     def __init__(self, question: Question):
         self.question = question
         self.best: Record | None = None
         self.near: list[Near] = []
+        self.very: list[Record] = []
 
     @property
     def nearest(self) -> Record | None:
@@ -50,7 +63,9 @@ class Weighing:
         """`of_many`: one of a great number, so that one with a common name and with words that stand somewhere in the
         reference may be there by chance."""
         entry, titled = self.question.entry, self.question.titled
-        if is_it(record, entry, titled) and (not of_many or is_its_title(record["title"], entry)):
+        if titled and is_same_title(record["title"], entry):
+            self.very.append(record)
+        elif is_it(record, entry, titled) and (not of_many or is_its_title(record["title"], entry)):
             self.best = min(filter(None, (self.best, {**record, "by": "title"})), key=self._rank)
         elif not titled:
             self.near.append(Near(nearness(record, entry), -len(self.near), record))
@@ -63,10 +78,9 @@ class Weighing:
 
     def _rank(self, record: Record) -> tuple:
         """The one that stands where the reference says goes before one that was printed elsewhere, for of a preprint
-        nothing is known. If there is a title and no more, the one with this very title goes before all others."""
+        nothing is known."""
         there = elsewhere(record, self.question.entry)
         return (
-            self.question.titled and not is_same_title(record["title"], self.question.entry),
             heavy(record["differs"]),
             2 if there is None else bool(there),
             not on_that_page(record, self.question.entry),
@@ -76,8 +90,26 @@ class Weighing:
     def settle(self) -> None:
         """All have been asked. The best is another paper, of other people, if one with a title like it has these; that
         one is meant then, and has mistakes in it."""
-        if self.best and heavy(self.best["differs"]) and any(map(self._is_meant, self.near)):
+        if self.very:
+            self._choose()
+        elif self.best and heavy(self.best["differs"]) and any(map(self._is_meant, self.near)):
             self.best = None
+
+    def _choose(self) -> None:
+        """There is a title and no more, and works have this very one. What the same people have under it is one work, a
+        preprint, its print and a later one: the first print counts, or the first preprint. If others have a work with
+        it as well, nobody knows which is meant: none is taken, and they are told, the most cited first."""
+        works: list[list[Record]] = []
+        for one in sorted(self.very, key=lambda one: (one.get("kind") == "preprint", one["year"] or NO_YEAR)):
+            prints = next((prints for prints in works if _may_be_one(one, prints[0])), None)
+            if prints:
+                prints.append(one)
+            else:
+                works.append([one])
+        works.sort(key=lambda prints: -sum(one.get("citations", 0) for one in prints))
+        first = [prints[0] for prints in works]
+        self.best = {**first[0], "by": "title"} if len(first) == 1 else None
+        self.near = [] if self.best else [Near(1 + 1 / n, 0, one) for n, one in enumerate(first, 1)]
 
     def _is_meant(self, one: Near) -> bool:
         told = one.record["differs"]
@@ -115,6 +147,12 @@ class Weighing:
         if record["differs"].get("title") and is_misspelt(record["title"], self.question.entry):
             told["misspelt"] = True
         return told
+
+
+def _may_be_one(one: Record, other: Record) -> bool:
+    """Whether two records with the same title may be of one work: the people are the same, or not named."""
+    ours, theirs = people_of(one), people_of(other)
+    return not ours or not theirs or bool(same_signers(one, theirs) or same_signers(other, ours))
 
 
 def _likelihood(one: Near) -> tuple:

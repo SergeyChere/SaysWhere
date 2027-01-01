@@ -17,7 +17,10 @@ from .catalogue import Record
 from .service import Client, Service
 from .titles import PART, PRINT, in_one_script, in_words, with_lost_letters
 
-SELECT = "DOI,type,title,subtitle,author,issued,container-title,short-container-title,volume,page,article-number"
+SELECT = (
+    "DOI,type,title,subtitle,author,issued,container-title,short-container-title,volume,page,article-number,"
+    "is-referenced-by-count"
+)
 # what Crossref has beside a paper, often with the same title and the same people
 NO_PAPER = {"peer-review", "component", "grant", "journal-issue"}
 PRINTS = "type:journal-article,type:proceedings-article,type:book-chapter"  # what a journal prints, or a series
@@ -56,7 +59,8 @@ class Crossref(Client):
         return len(words(question.entry)) > 1
 
     def candidates(self, question: Question) -> list[Record]:
-        return self._search({"query.bibliographic": sent(question.entry)}, FEW)
+        """More of them for a title and no more: many works may have it."""
+        return self._search({"query.bibliographic": sent(question.entry)}, MANY if question.titled else FEW)
 
     def registered(self, doi: str) -> tuple[int, dict]:
         """The status, and what is registered under a DOI, in the form of Crossref; {} for nothing."""
@@ -187,6 +191,7 @@ def record_of(item: dict) -> Record:
         "ids": {"doi": str(item.get("DOI") or "").lower()},
         "kind": _kind_of(kind, names),
         "anew": "book" in kind or kind == "monograph",
+        "citations": int(item.get("is-referenced-by-count") or 0),
     }
 
 

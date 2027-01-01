@@ -38,6 +38,11 @@ whom the entry names, and its year; or author, journal, year, volume and first p
 whole title has to be there, for many works share its first half. Halves of the title are asked for as well as the whole, for a word
 of it may be wrong.
 
+**A title and no more**, as a person or another program gives it. All the services are asked, for the first one that has a work with
+this title may not have the one that is meant. Its words have to stand in their order, and only what stands behind a colon may be left
+out. What the same people have under it is one work, and the first print counts. If others have a work with this very title as well,
+SaysWhere takes none of them, and offers them, the most cited first.
+
 **The second look** (`catalogues.LooseSearch`). Crossref is asked for the fifty works of that year, or of the one before or after, that
 are most like the entry, and for what its people have published then; arXiv for any words of the title; Open Library for the title
 without its author. The letters in which two titles differ are counted (Levenshtein), so that neither a slip of the pen in every other

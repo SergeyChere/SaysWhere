@@ -123,6 +123,32 @@ class ApiTests(WorksCase):
         told = asked.find("Boats of thin glass")
         self.assertEqual((told["verdict"], told["work"]["title"]), (api.DIFFERS, lakes))
 
+    def test_the_same_words_in_another_order(self):
+        """They are the title of another work, and Crossref has that one alone."""
+        self.services.known["10.1000/is"] = record("Is a boat of glass all you need?", "Holm", 2025)
+        self.services.preprints["1706.00001"] = ("A boat of glass is all you need", ["Mira Lindqvist", "Ann Roe"], 2017)
+        told = self.asked.find("A boat of glass is all you need")
+        self.assertEqual((told["verdict"], told["work"]["year"], told["why"]), (api.CONFIRMED, 2017, []))
+        del self.services.preprints["1706.00001"]
+        told = api.References("tests@example.org", works=self.services.works()).find("A boat of glass is all you need")
+        self.assertEqual((told["verdict"], told["work"]), (api.NOT_FOUND, None))
+
+    def test_a_title_that_several_works_have(self):
+        """What the same people have printed again is no other work, and the first print counts. But if others have a work
+        with the title, none is taken, and the person says which is meant."""
+        title, known = "Glass boats", self.services.known
+        known["10.1000/again"] = record(title, "Lindqvist", 1997)
+        known["10.1000/first"] = record(title, "Lindqvist", 1950, **{"is-referenced-by-count": 900})
+        self.services.preprints["1706.00002"] = (title, ["Mira Lindqvist"], 1949)
+        told = self.asked.find(title)
+        self.assertEqual((told["verdict"], told["work"]["ids"]), (api.CONFIRMED, {"doi": "10.1000/first"}))
+        known["10.1000/chapter"] = record(title, "Holm", 1940, **{"is-referenced-by-count": 3})
+        told = api.References("tests@example.org", works=self.services.works()).find(title)
+        self.assertEqual((told["verdict"], told["work"]), (api.NOT_FOUND, None))
+        self.assertEqual(told["why"], ["Several works have this very title: take the one that is meant"])
+        self.assertEqual([one["take"] for one in told["meant"]], ["10.1000/first", "10.1000/chapter"])
+        self.assertEqual(told["meant"][0]["says"], "Crossref has a work with this title by Lindqvist, 1950")
+
     def test_a_work_by_its_number(self):
         self.assertEqual(api.numbers("https://doi.org/10.1000/good"), {"doi": "10.1000/good"})
         self.assertEqual(api.numbers("Boats of glass"), {})

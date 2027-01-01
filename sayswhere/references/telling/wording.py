@@ -70,6 +70,8 @@ def near(item: dict) -> str:
         )
     if told.get("title") and not one.get("misspelt"):
         return Worded("The closest that {0} has is {1}", at, _work(one))
+    if not told:  # there was a title and no more
+        return Worded("{0} has a work with this title by {1}, {2}", at, *_by_whom(one))
     return _under_its_title(one, _unlike(told))
 
 

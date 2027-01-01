@@ -27,6 +27,7 @@ class Record(TypedDict, total=False):
     abstract: str
     link: str
     openalex: str  # its number there
+    citations: int  # how many works cite it, where the service counts them
 
 
 IDENTITY = ("title", "author", "people", "year")  # by which a person knows a work

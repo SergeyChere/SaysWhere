@@ -147,8 +147,8 @@ def is_it(work: Record, entry: str, titled: bool) -> bool:
         return bool(not titled and signed and is_titled(work, entry))
     if (about := ABOUT_IT.match(work["title"])) and plainly(about[1]) not in plainly(entry):
         return False
-    # where no author is known, the words have to stand in their order
-    in_any_order = len(want & have) >= 0.85 * len(want) and (signed is not None or titled)
+    # where no author is known, or none is named, the words have to stand in their order: "Is glass all you need?"
+    in_any_order = len(want & have) >= 0.85 * len(want) and signed is not None and not titled
     if not in_any_order and not _stands_in_order(work["title"], entry):
         return False
     if titled:

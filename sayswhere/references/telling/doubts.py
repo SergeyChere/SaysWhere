@@ -9,7 +9,7 @@ from collections.abc import Iterator
 from ...text import Worded, joined
 from ..comparing import heavy
 from ..reading import is_paper, unfinished
-from .verdicts import is_gathered, nowhere, renamed, signed_by_others, twin
+from .verdicts import has_namesakes, is_gathered, nowhere, renamed, signed_by_others, twin
 from .wording import (
     all_of,
     asked,
@@ -168,6 +168,8 @@ def unfound(item: dict, entry: str) -> str:
     sought = outcome == "not-found" or outcome == "address" and is_paper(entry)
     if not sought or not why.startswith("not at ") or wrong_with(item, entry) or slips(item, entry):
         return ""
+    if has_namesakes(item):
+        return Worded("Several works have this very title: take the one that is meant")
     help_ = clue(item) or Worded("Many books, reports, web sites and papers in other languages are not there")
     return Worded("Not found at {0}: check it by hand. {1}", asked(why), help_)
 
