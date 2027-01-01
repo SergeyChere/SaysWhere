@@ -9,11 +9,11 @@ from collections.abc import Iterable
 
 from ...text import plainly, spellings, spelt_out, spread, whole
 from ..reading import LOST, WORD, Person, authors_of, is_group, is_paper, is_printed, place_in, title_at, years_in
-from .alignment import closest
+from .alignment import JOINING, closest
 from .differences import Differences, same_hands
 from .journals import elsewhere, misplaced
 from .limits import Title, Year
-from .names import in_one_alphabet
+from .names import in_one_alphabet, people_of
 from .signatures import Signatures, authors, signed_behind
 from .spelling import is_misspelt, is_trifle, words_apart
 
@@ -25,6 +25,14 @@ def compare(work: dict, entry: str) -> Differences:
     """What a reference says otherwise than the record of a work. `work`: "title", "people" (its authors, "Family,
     First" or "First Family") and "year"; "journal", "volume" and "pages" if they are known."""
     return _Comparison(work, entry).differences()
+
+
+def compare_numbered(work: dict, entry: str) -> Differences | None:
+    """The same for the work that has the number of a reference; None if the reference describes another one: its title
+    is quite another, and fewer than half of the people whom it names have signed the work."""
+    one = _Comparison(work, entry)
+    told = one.compared()
+    return None if one.renamed and one.is_by_others() else told
 
 
 class _Comparison:
@@ -39,6 +47,20 @@ class _Comparison:
         self.renamed = False  # the reference has quite another title
 
     def differences(self) -> Differences:
+        told = self.compared()
+        # of another title the people have to be the same
+        return {} if self.renamed and not (same_hands(told) and told["met"] > 1) else told
+
+    def is_by_others(self) -> bool:
+        """Whether those whom the reference names have not signed the work. Where nobody could be compared, "CMS
+        Collaboration", one of its authors has to stand before the title."""
+        if "of" in self.told:
+            return not same_hands(self.told)
+        before = _plain(WORD.findall(self.entry[: self.place[0]]))
+        return not any(called and called <= before for called in map(_called, people_of(self.work)))
+
+    def compared(self) -> Differences:
+        """All that differs, whatever the title."""
         place = whole(self.title, self.entry)
         differ: list[list[str]] = []
         if not place:
@@ -52,8 +74,7 @@ class _Comparison:
         if WITHIN.search(self.entry, 0, place[0]):  # "B. Roe, in: A. Lee (Ed.), The book of boats": the book around it
             return self.told
         self._compare_people(authors(self.work))
-        # of another title the people have to be the same
-        return {} if self.renamed and not (same_hands(self.told) and self.told["met"] > 1) else self.told
+        return self.told
 
     def _closest(self) -> tuple[tuple[int, int] | None, list[list[str]]]:
         """Where something like the title stands in the reference, and the words that differ."""
@@ -136,6 +157,12 @@ class _Comparison:
             self.told["met"] = self.told["of"] = met
         elif is_paper(self.entry):  # a page of the web is often signed by nobody
             self.told["unsigned"] = True
+
+
+def _called(one: Person) -> set[str]:
+    """The words by which somebody is known: the family name, or all those of a team."""
+    words = WORD.findall(one.said) if is_group(one) else one.family or one.words[-1:]
+    return _plain(word for word in words if word.lower() not in JOINING)
 
 
 def _plain(words: Iterable[str]) -> set[str]:

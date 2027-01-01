@@ -7,9 +7,12 @@ from __future__ import annotations
 import re
 
 from ...references import (
+    Differences,
     Person,
     Title,
     closest,
+    compare,
+    compare_numbered,
     is_misspelt,
     same_hands,
     same_signers,
@@ -28,6 +31,7 @@ NAMES_ONLY = re.compile(
     r"|accessed|retrieved|viewed|visited|online)\b[^.;()\[\]]*",
     re.I,
 )
+TRANSLATED = re.compile(r"\[[^\[\]]{15,}\]")  # a title in brackets: "[On the soils of Finland]"
 GROUP = re.compile(r"\b(?:collaborat|consorti|investigators\b|group\b|team\b)", re.IGNORECASE)
 ABOUT_IT = re.compile(
     r"\W*(?:(?:publisher|author|editorial)\W+)?(correction|corrigendum|corrigenda|erratum|errata|addendum"
@@ -118,6 +122,15 @@ def is_other(work: Record, entry: str) -> bool:
         return False
     rest = have - want - words(work.get("journal", ""))
     return not GROUP.search(entry) or sum(word.isalpha() and len(word) > 4 for word in rest) >= 5
+
+
+def beside_number(work: Record, entry: str) -> tuple[bool, Differences]:
+    """Whether a reference describes another work than the one that has its number, for it gives another title and other
+    people; and if not, what it says otherwise."""
+    if not work["title"] or TRANSLATED.search(entry) or in_latin(entry) != in_latin(work["title"]):
+        return False, compare(work, entry)
+    told = compare_numbered(work, entry)
+    return told is None, told or {}
 
 
 def _describes(entry: str, have: set[str]) -> bool:

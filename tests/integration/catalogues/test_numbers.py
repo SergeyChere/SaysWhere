@@ -4,6 +4,7 @@
 
 import unittest
 
+from sayswhere.references import slips
 from sayswhere.references.reading.numbers import identifiers
 from tests.support.cases import WorksCase
 from tests.support.sites import CONTACT
@@ -160,6 +161,43 @@ class NumberTests(WorksCase):
         self.assertTrue(
             self.works.known({"arxiv": "1912.00055"}, "P. Quist and O. Fernsby, [arXiv:1912.00055 [cs.SD]].")["other"]
         )
+
+    def test_a_number_of_a_work_like_it(self):
+        """The number that was given leads to another work of the same field: half of the words of its title stand in the
+        reference as well, or a name. Nothing was said of that."""
+        title, people = self.services.preprints["2201.00077"][:2]
+        self.services.known["10.1000/crossing"] = {
+            **record(title, "", 2022, "Ponds", "Ponds", "12", "1-9"),
+            "author": [dict(zip(("given", "family"), one.split())) for one in people],
+        }
+        for said in (
+            "Holm A, Fox C. How to cross a lake in paper boats by night.",
+            "Holm A, Brandt Y, Roe B, Fox C. Boats on a lake: a survey of what they carry. Ponds 2022;5:77-80.",
+        ):
+            for number in ("arXiv:2201.00077", "doi:10.1000/crossing"):
+                work = self.works.known(identifiers(number), entry := f"{said} {number}")
+                self.assertEqual((work["other"], work["title"], work["differs"]), (True, title, {}), entry)
+
+    def test_a_number_of_another_work_of_its_author(self):
+        """Of one who has signed both alone as well, the title is told."""
+        self.services.preprints["2203.00001"] = ("Paper boats on thin ice", ["Mira Lindqvist"], 2022)
+        entry = "Lindqvist M. How many ducks there are on a pond in spring. arXiv:2203.00001 (2022)."
+        work = self.works.known(identifiers(entry), entry)
+        self.assertFalse(work["other"])
+        self.assertEqual(
+            slips({"found": True, **work}, entry),
+            [
+                "its title has \u201cPaper boats on thin ice\u201d, not \u201cHow many ducks there are on a pond in "
+                "spring\u201d"
+            ],
+        )
+
+    def test_a_number_of_another_team(self):
+        """Every team is called a collaboration: its own name tells it from the others."""
+        self.services.preprints["2203.00002"] = ("Search for ducks at the NORTH pond", ["NORTH Collaboration"], 2022)
+        for team, other in (("SOUTH", True), ("NORTH", False)):
+            entry = f"{team} Collaboration, Measurement of the ice on a lake in winter, Ponds 5 (2022) 12, arXiv:2203.00002."
+            self.assertEqual(self.works.known(identifiers(entry), entry)["other"], other, entry)
 
     def test_numbers_of_pubmed_and_arxiv(self):
         work = self.resolved("Roe. PMID: 30000")
