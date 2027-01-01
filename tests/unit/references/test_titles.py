@@ -352,13 +352,15 @@ class TitleTests(unittest.TestCase):
             self.assertEqual(title_in(entry), "Search for the NORTH boats on a lake", names)
 
     def test_numbers_in_a_title(self):
-        """Those of a virus, a version, a model, a volume and a span of years are none of a journal."""
+        """Those of a virus, a version, a model, a volume and a span of years are none of a journal, nor are two behind
+        which the title goes on."""
         for title, more in (
             ("BOAT-19 and ICE-CoV-2", "Ponds of the present. Pond Reports, 869, 1"),
             ("Introducing BOAT-5.4", "Technical report, Moss"),
             ("Boatmaker (Version 1.28)", "Moss"),
             ("The Boating of Norway 1776\u20131990: Winners and Losers in Our Ponds", "Moss Press"),
             ("POND-Net 2.0: Learning boats from data", "J. Ponds, 399:108925, 2019"),
+            ("Two Lakes at Ages 4\u20135 in the NORTH Survey", "Moss"),
         ):
             entry = f"Roe, J., & Lee, B. (2020). {title}. {more}."
             self.assertEqual(title_in(entry), " ".join(re.findall(r"\w+", title)), entry)

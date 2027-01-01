@@ -32,6 +32,7 @@ PLACE = re.compile(
 )
 ALONE = re.compile(r"(?<![\w.-])\d+(?!\w|\.\d|-[^\W\d])")  # a number, and not that of "SARS-CoV-2" or "Version 1.28"
 YEARS = re.compile(rf"\b{YEAR}\s?[-\u2013]\s?{YEAR}\b")  # "Boats of the North 1776-1990"
+GOES_ON = 3  # words behind the last number of a piece: so many are still its title
 PARTED = re.compile(r"\s\d+\s\d+\s?[-\u2013]\s?\d$")  # "J. Ponds 5 12-9": nothing but spaces between the numbers
 
 
@@ -55,9 +56,12 @@ def _is_sentence(piece: list[str]) -> bool:
 
 
 def is_place(piece: str) -> bool:
-    """Whether a piece is a journal with its numbers: "Agron. 3, 44-50 (1999)", "Biology of ponds 9, e56038"."""
+    """Whether a piece is a journal with its numbers: "Agron. 3, 44-50 (1999)", "Biology of ponds 9, e56038"; not a
+    title that goes on behind them, "Two Ponds at Ages 4-5 in the Northern Survey"."""
+    numbers = [*ALONE.finditer(YEARS.sub("", piece))]
     return (
-        len(ALONE.findall(YEARS.sub("", piece))) >= 2
+        len(numbers) >= 2
+        and len(WORD.findall(YEARS.sub("", piece)[numbers[-1].end() :])) < GOES_ON
         and not any(word.islower() and len(word) > 3 for word in WORD.findall(piece))
         or bool(re.fullmatch(r"[^\d,.:;]{2,70},?\s\d{1,4},\s*[a-z]{0,6}\d+", piece))
     )
