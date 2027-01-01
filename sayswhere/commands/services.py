@@ -54,7 +54,7 @@ class Asker:
         return {"there": arxiv.candidates(Question(entry)), "unreached": arxiv.trouble}
 
     def preprint_at_datacite(self, entry: str) -> dict:
-        datacite = self.services.arxiv.datacite
+        datacite = self.services.datacite
         found = datacite.numbered(identifiers(entry)["arxiv"])
         return {"there": [found] if found else [], "unreached": datacite.trouble}
 

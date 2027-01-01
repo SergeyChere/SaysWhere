@@ -25,7 +25,7 @@ rectangle services $out [
 | **Europe PMC** | full texts, abstracts, the papers of a journal, those that cite a work | a DOI, a PubMed or a PMC number, the title in an entry, or its journal |
 | **PubMed Central** | the same texts, when Europe PMC gives none | a PMC number |
 | **arXiv** | titles, authors, abstracts | an arXiv number, or the title and three names in an entry |
-| **DataCite** | the same, when arXiv does not answer | an arXiv number, or the title in an entry |
+| **DataCite** | the same, when arXiv does not answer; what has a DOI of its own | an arXiv number, a DOI, or the title in an entry |
 | **Open Library** | books | the title and the first author in an entry |
 | **OpenAlex** | open copies, texts out of PDFs | a DOI, or the title in an entry; a key |
 ]

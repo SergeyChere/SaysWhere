@@ -133,6 +133,13 @@ def beside_number(work: Record, entry: str) -> tuple[bool, Differences]:
     return told is None, told or {}
 
 
+def has_nothing_of(work: Record, entry: str) -> bool:
+    """Whether neither a long word of the title of a work nor the name of one who has signed it stands in a reference:
+    data and programs are cited in many ways."""
+    both = words(" ".join([work["title"], *work["people"]])) & words(entry)
+    return not any(len(word) > 3 and word.isalpha() for word in both)
+
+
 def _describes(entry: str, have: set[str]) -> bool:
     return len(have) >= 5 and sum(word.isalpha() for word in words(NAMES_ONLY.sub(" ", entry))) > 1
 

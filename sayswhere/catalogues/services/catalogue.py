@@ -17,7 +17,7 @@ class Record(TypedDict, total=False):
     author: str  # the family name of the first
     second: str  # and of the second
     year: int | None
-    kind: str  # "article", "book", "preprint" or "" for what the service does not say
+    kind: str  # "article", "book", "preprint", "data" for what is no text, or "" for what the service does not say
     anew: bool  # it may have been printed again: its year may be that of a later print
     journal: str  # its names, " | " between them
     volume: str

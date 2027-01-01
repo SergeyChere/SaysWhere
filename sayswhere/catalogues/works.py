@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from ..references import else_meant, link_of, mended
 from ..text import Worded, unspoilt
+from .judging import has_nothing_of
 from .lookup import Lookup
 from .missing import Missing
 from .questions import Question
@@ -72,18 +73,26 @@ class Works:
             Lookup(self.services, work, Question(entry, titled)).run()
         if work["ids"].get("doi"):
             if look_up_doi(self.services, work, entry, titled) == 404:
-                self._ask_doi_org(work)
+                self._ask_others(work, entry)
             if meant := self._meant(work, entry):
                 return meant
         work["link"] = work.get("link") or link_of(work["ids"])
         return work
 
-    def _ask_doi_org(self, work: dict) -> None:
-        """A DOI that is not at Crossref is at another agency (DataCite, say), or nowhere."""
-        unknown = self.services.handles.is_unknown(work["ids"]["doi"])
-        work["unreached"] = self.services.handles.trouble
+    def _ask_others(self, work: dict, entry: str) -> None:
+        """A DOI that is not at Crossref is at another agency, or nowhere. DataCite, which has most of these, says what
+        it is; its year is that in which somebody has put the work there, and no other is said to be wrong."""
+        doi, handles = work["ids"]["doi"], self.services.handles
+        unknown = handles.is_unknown(doi)
+        work["unreached"] = handles.trouble
         if unknown:
             work["found"], work["why"] = False, Worded("no such DOI")
+        elif not work["unreached"] and (record := self.services.datacite.registered(doi)):
+            identify(work, record, entry)
+            work["abstract"] = record["abstract"]
+            if record["kind"] == "data":
+                work.update(other=work["other"] and has_nothing_of(record, entry), differs={})
+            work["differs"].pop("year", None)
 
     def _meant(self, work: dict, entry: str) -> dict | None:
         """The work that is meant by a DOI with a mistake in it, before anything is said against it."""

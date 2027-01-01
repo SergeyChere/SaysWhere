@@ -206,6 +206,32 @@ class NumberTests(WorksCase):
         entry = "Lindqvist, M., Brandt, Y., & Quist, P. 2025, Pond Rev, 137, 44, doi: 10.1000/0004-637X/816/2/49"
         self.assertTrue(self.resolved(entry)["other"])
 
+    def test_a_number_that_datacite_has_given_out(self):
+        """What it is was not known, so that nothing could speak against it. A year is that in which somebody has put the
+        work there; and data are cited in many ways, so only what has nothing of them is another work."""
+        report = ("How boats of paper cross a lake", ["Mira Lindqvist", "Yuki Brandt"], 2021, "Report")
+        counts = ("Counts of ducks on ponds, by the hour, from 1990 to the present", ["Ann Holm"], 2019, "Dataset")
+        self.services.deposits.update({"10.5281/zenodo.11": report, "10.5281/zenodo.12": counts})
+        for entry, title, other, differs in (
+            (
+                "Lindqvist M, Brandt Y. How boats of paper cross a lake. 2018. doi:10.5281/zenodo.11",
+                report[0],
+                False,
+                {},
+            ),
+            (
+                "Roe A, Fox C. Why ducks sleep on ice in the north. Ponds 2019;5:1. doi:10.5281/zenodo.11",
+                report[0],
+                True,
+                {},
+            ),
+            ("Lake Service. Hourly ducks, a data set, 2020. doi:10.5281/zenodo.12", counts[0], False, {}),
+            ("Roe A, Fox C. Why do boats sink in the night? Moss 2019;5:1. doi:10.5281/zenodo.12", counts[0], True, {}),
+        ):
+            work = self.resolved(entry)
+            told = {what: one for what, one in work["differs"].items() if what not in ("met", "of")}
+            self.assertEqual((work["title"], work["other"], told), (title, other, differs), entry)
+
     def test_numbers_of_pubmed_and_arxiv(self):
         work = self.resolved("Roe. PMID: 30000")
         self.assertIsNone(self.works.at_pmc(work, ""))
