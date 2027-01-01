@@ -199,6 +199,13 @@ class NumberTests(WorksCase):
             entry = f"{team} Collaboration, Measurement of the ice on a lake in winter, Ponds 5 (2022) 12, arXiv:2203.00002."
             self.assertEqual(self.works.known(identifiers(entry), entry)["other"], other, entry)
 
+    def test_a_number_that_holds_its_place(self):
+        """The volume and the page of the work stand in its DOI, and not in the reference, which names another place."""
+        known = record("The weather of the northern ponds", "Holm", 2016, "Journal of Ponds", "J Ponds", "816", "49")
+        self.services.known["10.1000/0004-637x/816/2/49"] = known
+        entry = "Lindqvist, M., Brandt, Y., & Quist, P. 2025, Pond Rev, 137, 44, doi: 10.1000/0004-637X/816/2/49"
+        self.assertTrue(self.resolved(entry)["other"])
+
     def test_numbers_of_pubmed_and_arxiv(self):
         work = self.resolved("Roe. PMID: 30000")
         self.assertIsNone(self.works.at_pmc(work, ""))

@@ -4,6 +4,7 @@
 
 from .agreement import same_place
 from .matching import (
+    NAMES_ONLY,
     TRANSLATED,
     beside_number,
     in_latin,
@@ -16,6 +17,7 @@ from .matching import (
 from .placing import another, in_its_place, in_that_place, is_in_another_journal, is_unlike, on_that_page, stands_there
 
 __all__ = [
+    "NAMES_ONLY",
     "TRANSLATED",
     "another",
     "beside_number",

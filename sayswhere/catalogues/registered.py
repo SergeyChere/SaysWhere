@@ -8,7 +8,7 @@ import re
 
 from ..references import Differences, compare, is_misspelt, link_of, same_signers, signers, title_in
 from ..text import whole
-from .judging import TRANSLATED, beside_number, in_latin, is_it, is_other, same_place
+from .judging import NAMES_ONLY, TRANSLATED, beside_number, in_latin, is_it, is_other, same_place
 from .questions import words
 from .services import IDENTITY, Record, Services, without_tags
 from .services.crossref import cited_by, record_of
@@ -60,8 +60,9 @@ def _beside(work: dict, record: Record, item: dict, entry: str) -> tuple[bool | 
 
 def _is_elsewhere(record: Record, item: dict, entry: str) -> bool:
     """Whether a reference gives another title than that of a work, or another place: where the journal, the volume and
-    the page agree, only a title speaks against the work."""
-    return _has_another_title(record, item, entry, entry) or not same_place(record, entry, known=True)
+    the page agree, only a title speaks against the work. That they stand in the number itself says nothing."""
+    said = NAMES_ONLY.sub(" ", entry)
+    return _has_another_title(record, item, entry, entry) or not same_place(record, said, known=True)
 
 
 def _up_to_place(entry: str, volume: str) -> str:
