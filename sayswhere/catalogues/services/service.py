@@ -17,6 +17,8 @@ from .addresses import Manners
 MAX_ANSWER = 20_000_000  # bytes of one answer of a service
 TIMEOUT = 30.0  # seconds
 PATIENCE, LONGEST_PATIENCE = 5.0, 30.0  # seconds before it is asked again, if it does not say how many
+TOO_FAST = 429  # it has been asked too often: an answer that may be repeated to the same question for some seconds
+SLOWER, SLOWEST = 1.5, 2.0  # so many times as long are the pauses then, but no longer than so many seconds
 FAILURES = 3  # in a row, and it is left alone
 LEFT_ALONE = 60.0  # seconds, and twice, four and eight times as long if it goes on so
 
@@ -82,16 +84,19 @@ class Service:
         except urllib.error.HTTPError as error:
             if error.code in none:
                 return self._ended(error.code)
-            if left and (error.code in (429, 503) or error.code >= 500 and left == 2):
-                self._wait_for(error.headers.get("Retry-After") or "")
+            if error.code == TOO_FAST:
+                self.gate.pause = min(SLOWER * self.gate.pause, max(SLOWEST, self.gate.pause))
+            if left and (error.code in (TOO_FAST, 503) or error.code >= 500 and left == 2):
+                self._wait_for(error.headers.get("Retry-After") or "", (3 - left) * PATIENCE)
                 return None
             return self._ended(error.code, Worded("{0} answered with an error ({1})", self.name, error.code))
         except (urllib.error.URLError, OSError, ValueError):
             return self._ended(0, Worded("{0} did not answer", self.name))
 
-    def _wait_for(self, asked: str) -> None:
-        shortest = PATIENCE if self.gate.pause else 0.0
-        self.gate.hold(min(LONGEST_PATIENCE, float(asked)) if asked.isdecimal() else shortest)
+    def _wait_for(self, asked: str, seconds: float) -> None:
+        """So many seconds, if the service has not asked for others."""
+        seconds = min(LONGEST_PATIENCE, float(asked)) if asked.isdecimal() else seconds
+        self.gate.hold(seconds if asked or self.gate.pause else 0.0)
 
     def _ended(self, status: int, trouble: str = "", body: bytes = b"") -> tuple[int, bytes]:
         self.trouble = trouble

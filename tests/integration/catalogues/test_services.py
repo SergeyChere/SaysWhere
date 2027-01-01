@@ -6,6 +6,7 @@ import threading
 import time
 import unittest
 from unittest import mock
+from urllib.error import HTTPError
 
 from sayswhere.catalogues.loose_search import LooseSearch
 from sayswhere.catalogues.questions import Question
@@ -224,6 +225,22 @@ class ServiceTests(WorksCase):
                     service.until = 0.0
                     service.get("http://127.0.0.1:9/")
             self.assertEqual(left, [1, 2, 4, 8, 8])
+
+    def test_a_service_that_asks_for_patience(self):
+        """Crossref repeats "too many requests" to the same question for some ten seconds: so the second wait is longer
+        than the first one. And the next questions come more slowly."""
+        service, held = Service("Crossref", Manners(CONTACT, 0.001, {}), pauses=3), []
+        for asked, waits in (("", [5.0, 10.0]), ("7", [7.0, 7.0]), ("3600", [30.0, 30.0])):
+            held.clear()
+            too_fast = HTTPError("http://127.0.0.1:9/", 429, "", {"Retry-After": asked} if asked else {}, None)
+            opened = mock.Mock(side_effect=[too_fast, too_fast, mock.MagicMock()])
+            with (
+                mock.patch.object(service.opener, "open", opened),
+                mock.patch.object(service.gate, "hold", held.append),
+            ):
+                service.get("http://127.0.0.1:9/")
+            self.assertEqual((held, service.trouble, opened.call_count), (waits, "", 3), asked)
+        self.assertAlmostEqual(service.gate.pause, 0.003 * 1.5**6)
 
     def test_an_error_is_no_answer(self):
         """Only "there is no such thing" says that a work does not exist. Of a service that answers with an error, or
