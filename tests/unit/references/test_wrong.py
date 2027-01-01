@@ -178,6 +178,9 @@ class WrongTests(ToldCase):
             self.told(SAID, outcome="read", found=True, notices=[one, one, {**one, "date": "2026-07-01"}])[0],
             ["Expression of concern, 2026-06-11", "Expression of concern, 2026-07-01"],
         )
+        bare = {**one, "date": ""}
+        for notices, told in (([bare, one], "Expression of concern, 2026-06-11"), ([bare], "Expression of concern")):
+            self.assertEqual(self.told(SAID, outcome="read", found=True, notices=notices)[0], [told])
 
     def test_numbers_and_notices(self):
         self.assertEqual(

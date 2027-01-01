@@ -47,9 +47,11 @@ def wrong_with(item: dict, entry: str) -> list[str]:
 
 
 def _notices(item: dict) -> Iterator[str]:
-    """That it was retracted, say; a notice may be registered twice."""
-    notices = (notice for notice in item.get("notices") or [] if notice["type"] in SERIOUS)
-    yield from dict.fromkeys(joined([*filter(None, (notice["label"], notice["date"]))]) for notice in notices)
+    """That it was retracted, say; a notice may be registered twice, and once without its day."""
+    notices = [notice for notice in item.get("notices") or [] if notice["type"] in SERIOUS]
+    dated = {notice["label"] for notice in notices if notice["date"]}
+    told = [notice for notice in notices if notice["date"] or notice["label"] not in dated]
+    yield from dict.fromkeys(joined([*filter(None, (notice["label"], notice["date"]))]) for notice in told)
 
 
 def _leads_elsewhere(item: dict) -> Iterator[str]:
