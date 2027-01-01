@@ -177,11 +177,16 @@ def is_it(work: Record, entry: str, titled: bool) -> bool:
         return False
     # where no author is known, or none is named, the words have to stand in their order: "Is glass all you need?"
     in_any_order = len(want & have) >= 0.85 * len(want) and signed is not None and not titled
-    if not in_any_order and not _stands_in_order(work["title"], entry):
+    if not _stands_in_order(work["title"], entry) and not (in_any_order and _is_near(work["title"], entry)):
         return False
     if titled:
         return len(want & have) >= 0.9 * len(have)
     return bool(signed) or _is_signed_otherwise(work, entry, signed, len(want))
+
+
+def _is_near(title: str, entry: str) -> bool:
+    """Whether a title whose words stand in a reference is more than words out of its title and its journal."""
+    return closest(title, entry)[0] >= Title.NEAR or is_its_title(title, entry)
 
 
 def _stands_in_order(title: str, entry: str) -> bool:

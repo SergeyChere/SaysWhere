@@ -326,6 +326,17 @@ class TitleTests(WorksCase):
             ]
         )
 
+    def test_words_that_stand_somewhere(self):
+        """Those of a short title may all be there, some in the title and one in the journal, and its author may have a
+        name that many have. Words that were only put in another order are the title."""
+        self.services.known["10.1000/talk"] = record("The talk of the ducks", "Holm", 2017)
+        for said, found in (
+            ("What the ducks of a pond do at night: a study. Journal of Small Talk", False),
+            ("The ducks: their talk. Journal of Ponds", True),
+        ):
+            work = self.resolved(f"Holm A, Roe B. {said} 2017;5:77-90.")
+            self.assertEqual(work["ids"].get("doi"), "10.1000/talk" if found else None, said)
+
     def test_another_title_in_print(self):
         """arXiv has the paper under the title that the reference gives: that it has another one in the journal is a
         small thing. Before arXiv has answered it is not known."""
