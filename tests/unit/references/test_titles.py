@@ -368,8 +368,8 @@ class TitleTests(unittest.TestCase):
         self.assertEqual(title_in(entry), "Cosmic Boats in the Ponds and Underground")
 
     def test_the_last_of_the_people(self):
-        """What stands before the title: a particle, a team, an initial in small letters, a junior; and people whom one
-        could read in the wrong pairs."""
+        """What stands before the title: a particle, a team, an initial in small letters, a junior, the number of those
+        who are not named; and people whom one could read in the wrong pairs."""
         for names in (
             "Roe, J., Berg, D. du, & Holm, S. R. (2012).",
             "Roe, J., in \u2019t Berg, P. J., & Holm, S. R. (2012).",
@@ -379,6 +379,7 @@ class TitleTests(unittest.TestCase):
             "Roe, J. N. k., Berg, F. S., & Holm, D. (2022).",
             "Bo Roe, C. Lee, R. Xu, S. P. Quist, and L. Holm.",
             "G. Roe, X. Lee, Y Xu, and H. Holm.",
+            "Ann Roe, Bo Lee, Cy Fox, Di Holm, Ed Xu, and 41 others. 2020.",
         ):
             self.assertEqual(title_in(f"{names} Boats of paper. In Ponds, 2020."), "Boats of paper", names)
         for entry, title in (

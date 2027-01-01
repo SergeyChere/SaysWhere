@@ -11,8 +11,10 @@ from typing import NamedTuple
 from ...text import AND_OTHERS
 from ...text import PARTICLES as OF_NAMES
 
-ET_AL = re.compile(
-    rf"(?-i:(?<=[a-z][a-z])et al\.)|(?:\band\s+|&\s*)?\b(?:{AND_OTHERS}|others\b|u\.\s?a\.)|\u2026|\.\.\.", re.I
+ET_AL = re.compile(  # "and 41 others" as well
+    r"(?-i:(?<=[a-z][a-z])et al\.)|(?:(?:\band\s+|&\s*)(?:\d+\s+)?)?"
+    rf"\b(?:{AND_OTHERS}|others\b|u\.\s?a\.)|\u2026|\.\.\.",
+    re.I,
 )
 # what stands in the place of a year
 UNDATED = r"forthcoming|in press|in prep(?:aration|\.)?|to appear|submitted|accepted|n\.\s?d\."

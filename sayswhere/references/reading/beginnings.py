@@ -53,7 +53,8 @@ NEXT = re.compile(
     r"(?:\.(?=\s+and\s))?\s*(?:[,;]\s*(?:(?:and|und|et|y|e|и)\s+(?!al\b)|&\s*)?|\s(?:and|und|et|y|e|и)\s+(?!al\b)|&\s*)"
 )
 OTHERS = re.compile(
-    r"\s*[,;]?\s*(?:(?:and|&)\s+)?(?:et\.?\s+al(?:ii|ia)?\b\.?|others\b\.?|co-?workers\b|и\s+др\.|та\s+ін\.)", re.I
+    r"\s*[,;]?\s*(?:(?:and|&)\s+(?:\d+\s+)?)?(?:et\.?\s+al(?:ii|ia)?\b\.?|others\b\.?|co-?workers\b|и\s+др\.|та\s+ін\.)",
+    re.I,
 )
 # and what stands behind it, if nothing but a comma parts the people from the title
 WHOLE_NAME = re.compile(r"([^,;:]{3,60}?)(?:,\s+(?:(?:and|&)\s+)?|\s+(?:and|&)\s+)")
