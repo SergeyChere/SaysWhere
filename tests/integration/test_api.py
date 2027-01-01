@@ -62,6 +62,24 @@ class ApiTests(WorksCase):
         self.assertEqual((told["verdict"], len(told["why"])), (api.NOT_FOUND, 1))
         self.assertIn("The closest that arXiv has is", told["why"][0])
 
+    def test_whether_it_is_proof(self):
+        """That nobody has a paper is none; that its number leads elsewhere is. And of a book that nobody has less can be
+        said than of a paper."""
+        paper = (
+            "Phantom E, Ghost D. The boats that nobody has written of. In Proceedings of the Conference on Ponds, 2019."
+        )
+        book = "Phantom E. The sleep of boats. Moss Press, Oslo, 1950."
+        for entry, verdict, nowhere, is_paper in (
+            (paper, api.WRONG, True, True),
+            (f"{paper} doi:10.1000/barley", api.WRONG, False, True),
+            (book, api.NOT_FOUND, False, False),
+            (GOOD, api.CONFIRMED, False, True),
+        ):
+            (told,) = self.asked.check([entry])
+            self.assertEqual(
+                (told["verdict"], told["nowhere"], api.is_paper(entry)), (verdict, nowhere, is_paper), entry
+            )
+
     def test_a_number_that_was_copied(self):
         """With the journal, the volume and the pages of that work: only the title, a short one, and the people speak
         against it."""
