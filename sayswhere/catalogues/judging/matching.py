@@ -133,6 +133,14 @@ def beside_number(work: Record, entry: str) -> tuple[bool, Differences]:
     return told is None, told or {}
 
 
+def is_stray(found: Record, work: dict, entry: str) -> bool:
+    """Whether what the second number of a reference leads to is neither its work nor, with another title, a preprint of
+    it."""
+    if closest(found["title"], work["title"])[0] >= Title.NEAR:
+        return False
+    return is_other(found, entry) or beside_number(found, entry)[0]
+
+
 def has_nothing_of(work: Record, entry: str) -> bool:
     """Whether neither a long word of the title of a work nor the name of one who has signed it stands in a reference:
     data and programs are cited in many ways."""

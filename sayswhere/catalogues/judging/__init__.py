@@ -12,6 +12,7 @@ from .matching import (
     is_it,
     is_its_title,
     is_other,
+    is_stray,
     nearness,
     same_hand,
 )
@@ -30,6 +31,7 @@ __all__ = [
     "is_it",
     "is_its_title",
     "is_other",
+    "is_stray",
     "is_unlike",
     "nearness",
     "on_that_page",

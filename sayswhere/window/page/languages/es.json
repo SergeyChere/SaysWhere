@@ -95,6 +95,8 @@
   "its journal, volume and page are those of {0}": "su revista, volumen y página son los de {0}",
   "Its journal, volume and page lead to {0}: “{1}”": "Su revista, volumen y página llevan a {0}: «{1}»",
   "its neighbours": "oraciones vecinas",
+  "Its number {0} does not exist": "Su número {0} no existe",
+  "Its number {0} leads to another work: “{1}”": "Su número {0} lleva a otra obra: «{1}»",
   "Its number leads to {0}: “{1}”": "Su número lleva a {0}: «{1}»",
   "Its page holds hardly any text.": "Su página apenas tiene texto.",
   "Its site asked to come later.": "Su sitio pide volver más tarde.",

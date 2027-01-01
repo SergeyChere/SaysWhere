@@ -95,6 +95,8 @@
   "its journal, volume and page are those of {0}": "Zeitschrift, Band und Seite gehören zu {0}",
   "Its journal, volume and page lead to {0}: “{1}”": "Zeitschrift, Band und Seite führen zu {0}: „{1}“",
   "its neighbours": "die Nachbarsätze",
+  "Its number {0} does not exist": "Die Nummer {0} gibt es nicht",
+  "Its number {0} leads to another work: “{1}”": "Die Nummer {0} führt zu einem anderen Werk: „{1}“",
   "Its number leads to {0}: “{1}”": "Die Nummer führt zu {0}: „{1}“",
   "Its page holds hardly any text.": "Die Seite enthält kaum Text.",
   "Its site asked to come later.": "Die Website bittet, später wiederzukommen.",

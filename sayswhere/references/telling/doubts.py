@@ -60,6 +60,11 @@ def _leads_elsewhere(item: dict) -> Iterator[str]:
             yield Worded("Its journal, volume and page lead to {0}: \u201c{1}\u201d", what, title)
         else:
             yield Worded("Its number leads to {0}: \u201c{1}\u201d", what, title)
+    if stray := item.get("stray"):  # of two numbers the second one
+        if stray["title"]:
+            yield Worded("Its number {0} leads to another work: \u201c{1}\u201d", stray["number"], stray["title"])
+        else:
+            yield Worded("Its number {0} does not exist", stray["number"])
     if (why := item.get("why")) and not why.startswith("not at "):
         yield Worded("It does not exist: {0}", why)
 

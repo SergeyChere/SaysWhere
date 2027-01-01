@@ -4,7 +4,7 @@
 
 import unittest
 
-from sayswhere.references import slips
+from sayswhere.references import slips, wrong_with
 from sayswhere.references.reading.numbers import identifiers
 from tests.support.cases import WorksCase
 from tests.support.sites import CONTACT
@@ -231,6 +231,34 @@ class NumberTests(WorksCase):
             work = self.resolved(entry)
             told = {what: one for what, one in work["differs"].items() if what not in ("met", "of")}
             self.assertEqual((work["title"], work["other"], told), (title, other, differs), entry)
+
+    def test_a_number_of_arxiv_beside_a_doi(self):
+        """It was never looked at. If it leads elsewhere that is told, and nothing is taken from there: not the abstract,
+        nor the text. A preprint may have another title than its print."""
+        lake, preprints = "Paper boats on thin ice", self.services.preprints
+        known = {
+            **record(lake, "", 2022, "Ponds", "Ponds", "12", "1-9"),
+            "author": [{"family": "Lindqvist", "given": "Mira"}, {"family": "Brandt", "given": "Yuki"}],
+        }
+        preprints["2203.00003"] = ("How thin may ice be under a boat", ["Mira Lindqvist", "Yuki Brandt"], 2021)
+        entry = f"M. Lindqvist, Y. Brandt, {lake}, Ponds 12 (2022) 1, doi:10.1000/ice, arXiv:{{}} [ice-ph]."
+        elsewhere = f"Its number arXiv:1912.00055 leads to another work: \u201c{preprints['1912.00055'][0]}\u201d"
+        for abstract in ({}, {"abstract": "<jats:p>They float.</jats:p>"}):
+            self.services.known["10.1000/ice"] = {**known, **abstract}
+            for number, told, ids in (
+                ("2203.00003", [], {"doi": "10.1000/ice", "arxiv": "2203.00003"}),
+                ("1912.00055", [elsewhere], {"doi": "10.1000/ice"}),
+            ):
+                said = entry.format(number)
+                work = self.works.known(identifiers(said), said)
+                self.assertEqual(
+                    (work["title"], work["ids"], wrong_with(work, said)), (lake, ids, told), (number, abstract)
+                )
+            self.assertEqual(work["abstract"], "They float." if abstract else "")
+        del self.services.known["10.1000/ice"]["abstract"]
+        said = entry.format("2203.00099")
+        told = wrong_with(self.works.known(identifiers(said), said), said)
+        self.assertEqual(told, ["Its number arXiv:2203.00099 does not exist"])
 
     def test_numbers_of_pubmed_and_arxiv(self):
         work = self.resolved("Roe. PMID: 30000")

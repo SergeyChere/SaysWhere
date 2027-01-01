@@ -95,6 +95,8 @@
   "its journal, volume and page are those of {0}": "它的期刊、卷和页码属于 {0}",
   "Its journal, volume and page lead to {0}: “{1}”": "它的期刊、卷和页码指向{0}：“{1}”",
   "its neighbours": "相邻句子",
+  "Its number {0} does not exist": "它的编号 {0} 不存在",
+  "Its number {0} leads to another work: “{1}”": "它的编号 {0} 指向另一篇文献：“{1}”",
   "Its number leads to {0}: “{1}”": "它的编号指向{0}：“{1}”",
   "Its page holds hardly any text.": "它的网页几乎没有文字。",
   "Its site asked to come later.": "该网站要求稍后再来。",

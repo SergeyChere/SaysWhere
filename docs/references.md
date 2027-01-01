@@ -16,7 +16,7 @@
 
 | it says | when | what to do |
 |---|---|---|
-| **Something is wrong** | the work was retracted; its DOI does not exist or leads to another work; the people are none of its authors; other people's paper stands on that page; nobody has the paper, though they have the others of its journal | open it, and ask the authors |
+| **Something is wrong** | the work was retracted; its DOI or its arXiv number does not exist or leads to another work; the people are none of its authors; other people's paper stands on that page; nobody has the paper, though they have the others of its journal | open it, and ask the authors |
 | **A little otherwise than the work itself** | one name, a word of the title, the year, the volume, the page or the journal differs | mostly a slip: name it in the review |
 | **Not found** | a book, a report, a web page, a paper in another language, or one of a journal and a year of which the services have nothing | look it up by hand: Google Scholar is one click away |
 

@@ -33,6 +33,7 @@ ABOUT = (
     "cited",
     "by",
     "other",
+    "stray",
     "differs",
     "notices",
     "retracted",

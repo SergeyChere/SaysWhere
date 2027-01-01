@@ -95,6 +95,8 @@
   "its journal, volume and page are those of {0}": "журнал, том и страница в ней принадлежат другой работе: {0}",
   "Its journal, volume and page lead to {0}: “{1}”": "Журнал, том и страница указывают на {0}: «{1}»",
   "its neighbours": "соседние предложения",
+  "Its number {0} does not exist": "Номера {0} не существует",
+  "Its number {0} leads to another work: “{1}”": "Номер {0} указывает на другую работу: «{1}»",
   "Its number leads to {0}: “{1}”": "Номер указывает на {0}: «{1}»",
   "Its page holds hardly any text.": "На странице источника почти нет текста.",
   "Its site asked to come later.": "Сайт просит зайти позже.",
