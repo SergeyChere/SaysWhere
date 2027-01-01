@@ -107,16 +107,30 @@ def _notices(item: dict) -> list[dict]:
     out = []
     for update in item.get("updated-by") or []:
         kind = str(update.get("type") or "").lower().replace("-", "_")
-        date = ((update.get("updated") or {}).get("date-parts") or [[]])[0]
         out.append(
             {
                 "type": kind,
                 "label": update.get("label") or kind.replace("_", " ").capitalize(),
-                "date": "-".join(f"{int(part):02d}" for part in date if isinstance(part, int)),
+                "date": _date_of(update, item),
                 "url": link_of({"doi": str(update["DOI"]).lower()}) if update.get("DOI") else "",
             }
         )
     return sorted(out, key=lambda notice: notice["date"])
+
+
+def _date_of(update: dict, item: dict) -> str:
+    """When a notice was printed. One that a publisher has put under the number of the work itself has, as a rule, the
+    day of the work: then nobody knows its own."""
+    date, day_of_work = _parts(update.get("updated")), _parts(item.get("issued"))
+    under_its_number = str(update.get("DOI") or "").lower() == str(item.get("DOI") or "").lower()
+    if under_its_number and date[: len(day_of_work)] == day_of_work:
+        return ""
+    return "-".join(f"{part:02d}" for part in date)
+
+
+def _parts(date: dict | None) -> list[int]:
+    """The year, the month and the day, as many as are known."""
+    return [part for part in ((date or {}).get("date-parts") or [[]])[0] if isinstance(part, int)]
 
 
 def _is_retracted(notices: list[dict]) -> bool:

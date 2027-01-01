@@ -8,7 +8,7 @@ from sayswhere.references import slips, wrong_with
 from sayswhere.references.reading.numbers import identifiers
 from tests.support.cases import WorksCase
 from tests.support.sites import CONTACT
-from tests.support.stand_ins.records import record
+from tests.support.stand_ins.records import notice, record
 
 
 class NumberTests(WorksCase):
@@ -38,6 +38,17 @@ class NumberTests(WorksCase):
         self.assertTrue(
             any("mailto=tests%40example.org" in path for path in self.services.paths() if path.startswith("/crossref"))
         )
+
+    def test_the_day_of_a_notice(self):
+        """A publisher that puts the notice under the number of the work itself gives the day of the work, as a rule."""
+        doi, later = "10.1000/in-its-place", notice("retraction", 2020, 2, 3)
+        for day, told in (((2015,), ""), ((2015, 6, 30), ""), ((2019, 7), "2019-07")):
+            own = {**notice("retraction", *day), "DOI": doi.upper()}
+            self.services.known[doi] = record("A study of ducks", "Roe", 2015, **{"updated-by": [later, own]})
+            work = self.services.works().resolve({"doi": doi}, f"Roe. doi:{doi}")
+            self.assertEqual(
+                ([one["date"] for one in work["notices"]], work["retracted"]), ([told, "2020-02-03"], True)
+            )
 
     def test_references_that_are_not_what_they_say(self):
         """A DOI that does not exist, another work's DOI and a real title stretched are not "found"; a genuine reference
