@@ -70,5 +70,5 @@ def as_work(record: dict) -> dict:
         "title": record["title"] or (said[slice(*at)] if at else ""),
         "people": record["people"] or [one.said for one in people],
         "year": record["year"] or year_in(said) or None,
-        "cut": more or bool(re.search(r"\bet al\b", said)),
+        "cut": record["cut"] or more or bool(re.search(r"\bet al\b", said)),
     }

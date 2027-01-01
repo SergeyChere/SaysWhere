@@ -10,8 +10,8 @@ from .elements import Element, inside, name_of, parsed_xml, plain
 
 
 def listed(xml: bytes) -> list[dict]:
-    """Each reference as a record of its work, as far as its parts are marked, and "said", its words. What is not marked
-    has to be read out of the words."""
+    """Each reference as a record of its work, as far as its parts are marked; "said", its words; and "cut", whether it
+    is marked that there are more authors. What is not marked has to be read out of the words."""
     lists = [one for one in parsed_xml(xml).iter() if name_of(one) in ("ref-list", "listbibl")]
     readers = {"ref": Jats, "biblstruct": Tei}
     records = [readers[name_of(one)](one).record() for place in lists for one in place if name_of(one) in readers]
@@ -54,7 +54,7 @@ class Entry:
             "pages": pages,
             "ids": {kind: numbers[kind] for kind in ("doi", "pmid", "pmcid", "arxiv") if numbers.get(kind)},
         }
-        return {**known, "said": self.words() or _written(known)}
+        return {**known, "said": self.words() or _written(known), "cut": bool(inside(self.element, "etal"))}
 
     def _said(self, *names: str) -> str:
         """The words of the first of these parts that has any."""

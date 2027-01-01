@@ -264,6 +264,11 @@ class JournalTests(WorksCase):
                 None,
                 f"Lindqvist, M. et al. {title}. Ponds of the North (2019).",
             ),
+            (  # "et al." is an element of its own, which has no words
+                marked("Zhou", "Berg").replace("</person-group>", "<etal/></person-group>"),
+                None,
+                "Zhou M, Berg Y. The boats that nobody has written of. 2019.",
+            ),
         ):
             self.services.full["10.1000/ponds"] = listed_(entry)
             cited = self.resolved(said)["cited"]
