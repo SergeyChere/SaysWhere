@@ -211,7 +211,8 @@ def _verdict(item: dict, reference: str, is_there: bool, wrong: list[str], small
         return NOT_ASKED, [NO_REFERENCE]
     if silent := unanswered(item):
         return NOT_ANSWERED, [silent]
-    return NOT_FOUND, [unfound(item, reference) or AN_ADDRESS, *small]
+    gives_address = item.get("outcome") == "address"
+    return NOT_FOUND, [*filter(None, [unfound(item, reference) or gives_address and AN_ADDRESS]), *small]
 
 
 def _work(work: dict) -> Work:

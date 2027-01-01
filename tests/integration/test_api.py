@@ -53,6 +53,15 @@ class ApiTests(WorksCase):
         for one in told[1:]:
             self.assertTrue(all(one["why"]) and one["why"], one)
 
+    def test_why_nobody_has_it(self):
+        """That a reference gives a web address is told of one that does. This one is like a preprint of its people."""
+        signed = ["Mira Lindqvist", "Otto Holm", "Ann Roe"]
+        self.services.preprints["1503.00002"] = ("Melting the glass of a frozen pond", signed, 2015)
+        entry = "Lindqvist M, Holm O, Roe A. Melting the glass of boats into small ponds. J Ponds 2016;28:1012-1030."
+        (told,) = self.asked.check([entry])
+        self.assertEqual((told["verdict"], len(told["why"])), (api.NOT_FOUND, 1))
+        self.assertIn("The closest that arXiv has is", told["why"][0])
+
     def test_a_number_that_was_copied(self):
         """With the journal, the volume and the pages of that work: only the title, a short one, and the people speak
         against it."""
