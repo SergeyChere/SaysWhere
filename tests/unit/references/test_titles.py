@@ -162,6 +162,9 @@ class TitleTests(unittest.TestCase):
             "Lindqvist L, Brandt O, Quist G J et al. 2018 Pond Phys. Controlled Boats 60 074010",
             "M. Lindqvist and Y. Brandt, npj 2D Boats. Pond. 5, 1 (2021).",
             "M. Lindqvist and Y. Brandt, 2D Boats. 4, 025107 (2017).",
+            "M. Lindqvist and Y. Brandt, Philosophical Transactions of the Society of Ponds. B 291, 451 (1981).",
+            "Lindqvist, M., Brandt, Y., et al. 2026, The Open Journal of Ponds, 9",
+            "Lindqvist, M., Brandt, Y., et al. 2026, P&L, in press, arXiv:2512.00077.",
         ):
             self.assertEqual(title_in(entry), "", entry)
             self.assertFalse(is_paper(entry), entry)
