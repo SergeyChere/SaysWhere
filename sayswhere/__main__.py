@@ -17,7 +17,6 @@ COMMANDS = {
     "window": "open a manuscript in the browser (as without a command)",
     "services": "ask Crossref, doi.org, Europe PMC, PubMed Central, arXiv, DataCite, Open Library and OpenAlex for a "
     "few known works",
-    "corpus": "how often the right place is shown, on 2,441 checked citations",
 }
 
 
@@ -25,10 +24,6 @@ def main() -> int:
     asked = _parser().parse_args()
     _forget_own_libraries()
     home.library()
-    if asked.command == "corpus":
-        from .commands import corpus
-
-        return corpus.main(home.folder() / "corpus")
     if asked.command == "services":
         from .commands import services
 

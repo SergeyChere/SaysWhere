@@ -108,11 +108,13 @@ Nobody has measured that yet: it takes reviewers with manuscripts of their own.
 
 ## Measuring it again
 
-    python -m sayswhere corpus                  # places: downloads 8 MB once, then takes seconds
-    python -m tests.measurements.joss FOLDER    # citations: needs git, pandoc and the network
-    python -m tests.measurements.behind FOLDER  # where a list ends: needs git and the network
-    python -m tests.measurements.missing FOLDER # what is not cited: needs a hundred PDFs, the network, and an hour or two
-    python -m tests.measurements.invented       # references: needs the network, and hours the first time
+The scripts that count all this are no part of the program any more. They stand in version 0.2.1:
+
+- [four for the references, the citations, the end of a list and what is not cited](https://github.com/SergeyChere/SaysWhere/tree/v0.2.1/tests/measurements);
+- [one for the places in a source](https://github.com/SergeyChere/SaysWhere/blob/v0.2.1/sayswhere/commands/corpus.py), which
+  `python -m sayswhere corpus` starts in that version.
+
+The four say at their top what they need, and how they are started.
 
 ## Next
 

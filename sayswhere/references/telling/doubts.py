@@ -27,11 +27,10 @@ from .wording import (
 )
 
 SERIOUS = ("retraction", "withdrawal", "removal", "expression_of_concern")  # notices that say something is wrong
-# tests/measurements/invented.py measures them
 CARE = Worded(
     "So the services say that know papers. Of 100 right references 3 or so stand here all the same: look before you "
     "write it."
-)
+)  # docs/accuracy.md
 
 
 def wrong_with(item: dict, entry: str) -> list[str]:

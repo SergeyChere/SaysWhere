@@ -12,7 +12,7 @@ from ..text import GAP, earlier, key_of, keys, nearness, on_the_line, plainly, s
 
 PLACES, MOST = 10, 50  # shown for a phrase at first, and at most
 # of 100 phrases, so many have the right sentence among the first ten and the first twenty; and of those that have the
-# source wrong, among the first ten (commands/corpus.py)
+# source wrong, among the first ten (docs/accuracy.md)
 LIKELY = {10: 77, 20: 85, "wrong": 63}
 FLAT = 3  # where a thought is said in several ways: the first place of one counts twice as much as the fourth
 
