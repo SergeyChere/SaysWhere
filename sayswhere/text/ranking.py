@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import math
 
-# so many times more the first sentence of a source counts, and after how many a third of that is left (corpus.py)
+# so many times more the first sentence of a source counts, and after how many a third of that is left
 FIRST, FADES = 2, 12
 KNOWN = 0.7  # so much less a word counts that all the other sources have
 

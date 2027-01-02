@@ -36,7 +36,7 @@ An arrow means "uses". What stands in each of them is told in [Where things are]
 |---|---|---|
 | `api` | what other programs may call, and what stays as it is for them | `api.References`, `api.Source` |
 | `window` | what the page may ask, and who may ask it | `window.make_server`, `window.main` |
-| `commands` | is it as good as it was, do the services answer | `commands.Corpus`, `commands.Check` |
+| `commands` | do the services answer | `commands.Check` |
 | `review` | what is checked, chosen and answered in a manuscript | `review.Home`, `review.Document` |
 | `sources` | what the text of a cited paper is, and which places are the closest | `sources.Reader`, `sources.places` |
 | `catalogues` | which work a reference means | `catalogues.Works` |
@@ -99,11 +99,10 @@ they decide (`references.Title` and its neighbours in `sayswhere/references/comp
     │   └── 1f0c4be27a9d3e58   a manuscript, by the fingerprint of its file
     │       ├── original       the file itself
     │       ├── meta.json      its name, and when it was added
-    │       ├── mine.json      what the reviewer chose and put off, and a measurement
+    │       ├── mine.json      what the reviewer chose and put off
     │       ├── sources        KEY.json: what was read of each source
     │       └── given          KEY.file and KEY.json: the files that the reviewer gave
-    ├── lib                    pypdfium2, for a start from the source code
-    └── corpus                 what python -m sayswhere corpus has downloaded
+    └── lib                    pypdfium2, for a start from the source code
 
 To remove a manuscript is to delete its folder, and its answers out of `answers.jsonl`.
 

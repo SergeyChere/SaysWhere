@@ -8,8 +8,8 @@ import { poll, reload, show } from "./loading.js";
 import { say, tried } from "./messages.js";
 import { give } from "./naming.js";
 import { ask } from "./server.js";
-import { busy, draw, mine, state } from "./state.js";
-import { go, pointed } from "./walking.js";
+import { draw, mine, state } from "./state.js";
+import { pointed } from "./walking.js";
 
 /** A file that is dropped on an element is taken. */
 export function droppable(e, take) {
@@ -32,7 +32,7 @@ export const open = tried(async (id) => {
   say("");
   // the title of the page stays: browsers keep titles in their history, and some send them to their makers
   location.hash = id;
-  Object.assign(state, { at: null, view: null, side: "check", missing: null, walk: busy() ? "measure" : "new" });
+  Object.assign(state, { at: null, view: null, side: "check", missing: null, walk: "new" });
   Object.assign(clock, { worked: 0, moved: performance.now() });
   const panel = h("aside", { id: "panel" });
   droppable(panel, give);
@@ -41,5 +41,4 @@ export const open = tried(async (id) => {
   show();
   draw();
   poll();
-  if (state.walk === "measure") go(state.checks.find((one) => one.id === state.now.measure.next));
 });

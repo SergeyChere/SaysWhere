@@ -89,8 +89,7 @@ def state(document: Document) -> dict:
     """What changes while the person works."""
     sources = of_sources(document)
     entries = [sources[key] for key in dict.fromkeys(document.paper.entries)]
-    read, run = [one for one in entries if one["state"] == "done"], document.measurement.result()
-    answers = {"-".join(pair): line["answer"] for pair, line in document.answers_that_stand().items()}
+    read = [one for one in entries if one["state"] == "done"]
     return {
         "layout": document.layout,
         "asks": bool(document.shelf.reader),  # whether anybody is asked for anything: not without an e-mail
@@ -99,10 +98,9 @@ def state(document: Document) -> dict:
         "texts": Counter(one["part"] or "no text" for one in read),
         "sources": sources,
         "reach": reach(document, sources),
-        "answers": {check: one for check, one in answers.items() if not run or check not in run["hidden"]},
+        "answers": {"-".join(pair): line["answer"] for pair, line in document.answers_that_stand().items()},
         "later": document.choices.later,
         "pace": document.answers.pace(),
-        "measure": run,
     }
 
 

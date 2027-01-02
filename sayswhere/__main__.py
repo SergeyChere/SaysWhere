@@ -17,7 +17,6 @@ COMMANDS = {
     "window": "open a manuscript in the browser (as without a command)",
     "services": "ask Crossref, doi.org, Europe PMC, PubMed Central, arXiv, DataCite, Open Library and OpenAlex for a "
     "few known works",
-    "corpus": "how often the right place is shown, on 2,441 checked citations",
 }
 
 
@@ -25,17 +24,13 @@ def main() -> int:
     asked = _parser().parse_args()
     _forget_own_libraries()
     home.library()
-    if asked.command == "corpus":
-        from .commands import corpus
-
-        return corpus.main(home.folder() / "corpus")
     if asked.command == "services":
         from .commands import services
 
         return services.main()
     from . import window
 
-    return window.main(asked.port, not asked.no_browser, asked.measure)
+    return window.main(asked.port, not asked.no_browser)
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -48,8 +43,6 @@ def _parser() -> argparse.ArgumentParser:
     port = "the port of the window; 8425, or the next free one, if none is named"
     parser.add_argument("--port", type=int, default=0, help=port)
     parser.add_argument("--no-browser", action="store_true", help="only say the address")
-    measure = "with a button that measures how many times faster one is with the places than without them"
-    parser.add_argument("--measure", action="store_true", help=measure)
     parser.add_argument("--version", action="version", version=f"SaysWhere {__version__}")
     return parser
 

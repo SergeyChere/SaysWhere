@@ -21,7 +21,7 @@ SPEAKS = {
     "urllib.request",
     "webbrowser",
 }
-OUTSIDE = {"net/request.py", "catalogues/services/service.py", "commands/corpus.py"}  # as docs/privacy.md names them
+OUTSIDE = {"net/request.py", "catalogues/services/service.py"}  # as docs/privacy.md names them
 ON_THIS_COMPUTER = {  # these serve the window, or ask it
     "home.py",
     "window/callers.py",
@@ -29,7 +29,7 @@ ON_THIS_COMPUTER = {  # these serve the window, or ask it
     "window/server.py",
     "window/showing.py",
 }
-READ = {"arxiv.org", "raw.githubusercontent.com"}  # beside the services: papers, and the corpus
+READ = {"arxiv.org"}  # beside the services: papers
 SHOWN = {  # links that the person may press, and names of XML
     "doi.org",
     "github.com",
@@ -56,7 +56,7 @@ def imported(tree: ast.Module) -> set[str]:
 
 
 class OutgoingTests(unittest.TestCase):
-    def test_three_modules_can_speak_to_the_outside(self):
+    def test_two_modules_can_speak_to_the_outside(self):
         able = {file.relative_to(CODE).as_posix() for file, tree in modules().items() if imported(tree) & SPEAKS}
         self.assertEqual(able, OUTSIDE | ON_THIS_COMPUTER)
 

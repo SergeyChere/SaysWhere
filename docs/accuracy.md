@@ -104,20 +104,17 @@ knows it has the lists of 83 of 100, and on these the numbers of 79 of 100 refer
 
 ## How much faster one is with it
 
-There is no such number yet, for it takes reviewers with manuscripts of their own. Whoever wants to know it starts SaysWhere with `python -m sayswhere --measure`. Then a button "Measure" stands at the top: it picks twenty checks at random; in every
-other one the places are shown, in the rest one searches the source oneself. At the end stand the usual seconds of an answer in both
-halves (the geometric mean), and how many times faster the places made one. The aim is at least twice.
-
-A second look at every "not found" and at a few other answers tells how many of them stay the same. If nothing moves in the window for
-more than three minutes, it asks whether that was a break. The numbers stay on the computer.
+Nobody has measured that yet: it takes reviewers with manuscripts of their own.
 
 ## Measuring it again
 
-    python -m sayswhere corpus                  # places: downloads 8 MB once, then takes seconds
-    python -m tests.measurements.joss FOLDER    # citations: needs git, pandoc and the network
-    python -m tests.measurements.behind FOLDER  # where a list ends: needs git and the network
-    python -m tests.measurements.missing FOLDER # what is not cited: needs a hundred PDFs, the network, and an hour or two
-    python -m tests.measurements.invented       # references: needs the network, and hours the first time
+The scripts that count all this are no part of the program any more. They stand in version 0.2.1:
+
+- [four for the references, the citations, the end of a list and what is not cited](https://github.com/SergeyChere/SaysWhere/tree/v0.2.1/tests/measurements);
+- [one for the places in a source](https://github.com/SergeyChere/SaysWhere/blob/v0.2.1/sayswhere/commands/corpus.py), which
+  `python -m sayswhere corpus` starts in that version.
+
+The four say at their top what they need, and how they are started.
 
 ## Next
 

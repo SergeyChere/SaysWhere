@@ -18,9 +18,8 @@ PORTS = 20  # that are tried, one after another
 ANSWERS = 0.3  # seconds until the server does
 
 
-def main(port: int, browser: bool, measure: bool = False) -> int:
-    """`port`: 0 for the usual one or the next that is free. A window that is open already is shown once more.
-    `measure`: with the button that begins a measurement."""
+def main(port: int, browser: bool) -> int:
+    """`port`: 0 for the usual one or the next that is free. A window that is open already is shown once more."""
     note = home.folder() / "window.json"  # where the window is and its key, for the next start
     was = home.load(note, {})
     one, key = was.get("port", 0), was.get("key", "")
@@ -31,10 +30,9 @@ def main(port: int, browser: bool, measure: bool = False) -> int:
         home.save(note, {"port": one, "key": key})
     address = f"http://127.0.0.1:{one}/?key="
     how = "Quit in the window stops it, or Ctrl+C here" if server else "open already"
-    behind = "#measure" if measure else ""
-    print(f"SaysWhere is at {address}{key}{behind} ({how})", flush=True)
+    print(f"SaysWhere is at {address}{key} ({how})", flush=True)
     if browser and _has_screen():
-        threading.Timer(ANSWERS, show, [address + ticket + behind]).start()
+        threading.Timer(ANSWERS, show, [address + ticket]).start()
     if server:
         _serve(server)
         note.unlink(missing_ok=True)

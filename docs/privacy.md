@@ -29,9 +29,8 @@
 "References" names works that several of the cited papers cite, and the manuscript does not. Crossref is asked for their titles, up to
 fifteen at a time, by numbers that it has given out itself.
 
-pypi.org and GitHub are asked as well, and neither hears of a manuscript: the first for the one library that SaysWhere needs, at the
-first start from the source code, the second by `python -m sayswhere corpus`, for the citations that it is measured on. A link on the first
-page leads to GitHub too, for whoever wants to tell of a fault. What is written there is public.
+pypi.org is asked as well, and hears of no manuscript: it gives the one library that SaysWhere needs, at the first start from the source
+code. A link on the first page leads to GitHub, for whoever wants to tell of a fault. What is written there is public.
 
 ## What goes out only after a yes
 
@@ -56,9 +55,8 @@ needs.
   and counts the connections: none (`tests/integration/review/test_without_email.py`).
 - **The window** answers at 127.0.0.1 only, only to its own page, and only with a key that is made anew at every start. Its page may
   load nothing from anywhere else, and run nothing but its own files, so that no words of a manuscript can ever act as a program.
-- **Three places** in the code can speak to the outside: `net/request.py` (sites), `catalogues/services/service.py` (services) and
-  `commands/corpus.py` (the measurement). A test fails when a fourth one appears, or a service that is not named here
-  (`tests/rules/test_outgoing.py`).
+- **Two places** in the code can speak to the outside: `net/request.py` (sites) and `catalogues/services/service.py` (services). A test
+  fails when a third one appears, or a service that is not named here (`tests/rules/test_outgoing.py`).
 - **Where the list ends**, the text goes on: thanks, methods, the addresses of the authors. So a line is more of the last entry only
   if something says so: a comma left open, half an address, the place on the page, more entries below. With paragraphs of real papers
   right behind real lists, this went wrong in 1 trial of 1,000: then a line or two of the text went out with the last entry

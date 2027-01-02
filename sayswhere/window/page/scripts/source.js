@@ -23,12 +23,12 @@ export const allWords = (words) =>
   }, words);
 
 /** Where the paper itself is to be had. */
-export function openings() {
+function openings() {
   const { view } = state;
   const ways = [
     view.link && away(view.link, "Open the paper"),
     view.pdf && away(view.pdf, "open copy (PDF)"),
-    !view.alone && view.outcome !== "read" && view.state === "done" && button(askForFile, "Give the file"),
+    view.outcome !== "read" && view.state === "done" && button(askForFile, "Give the file"),
   ];
   return ways.filter(Boolean).flatMap((one, n) => (n ? [" \u00b7 ", one] : [one]));
 }

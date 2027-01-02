@@ -47,11 +47,8 @@ class CheckView:
 
     def show(self, count: int = PLACES, said: str = "", turned: str = "") -> dict:
         """So many places as asked for, or, where the person has typed words, every place that has them. `turned`: the
-        phrase in the language of the source. In the half of a measurement where the person searches alone, no more than
-        the phrase, the entry and a link."""
+        phrase in the language of the source."""
         out = {**self._what(), "link": self._link(), "state": self.item["state"]}
-        if self.document.measurement.is_alone(self.id):
-            return {**out, "alone": True}
         out |= {name: self.item[name] for name in TOLD if name in self.item}
         out |= {**self._told_of_work(), "unread": unread(self.item)}
         if self.item.get("sentences") and not self.paper.mute[self.i]:

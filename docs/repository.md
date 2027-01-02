@@ -22,7 +22,7 @@
     docs                 the documents; docs/diagrams holds the pictures and what they are drawn from
     sayswhere            the program
     sayswhere.cmd        starts it with a double click on Windows
-    tests                unit, integration, end_to_end, rules, measurements, and support, what the tests are made of
+    tests                unit, integration, end_to_end, rules, and support, what the tests are made of
     packaging            one file for each system, without Python
     .github/workflows    what GitHub runs for every pull request, and for a release
 
@@ -40,7 +40,7 @@ From the top down; each package uses only those below it.
       showing              in what the person sees the window: one of its own, or a tab
       callers              whose program is calling
     commands             what the terminal can do beside the window
-      corpus, services     how often the right place is found; whether the services answer
+      services             whether the services answer
     review               a manuscript under review
       home, document       all manuscripts; one of them, and everything that is done with it
       paper, checks        its phrases and what they cite; what is to be checked
@@ -50,7 +50,6 @@ From the top down; each package uses only those below it.
       view, page, report   a check, a manuscript and the report, as they are shown
       reach                how far a manuscript can be checked
       opening              the address that opens a source right at a place
-      measurement          how many times faster it goes with the places
       moving               answers that an older version has kept
     sources              the cited papers, read ahead
       reader, finder       all of them, in their order; one of them, and where its text is
@@ -119,7 +118,7 @@ those below it.
     reach                  how far the manuscript can be checked
     another, source        the way by hand; what is known of a source, and of its text
     keys, places           what the keys do; the places of a source that are shown
-    measuring, naming      how many times faster it goes with them; a source that the person names
+    naming                 a source that the person names
     walking                from check to check, and the answers on the way
     loading                what the server knows, and what has changed since
     closing, copying       "Quit"; Ctrl+C
@@ -137,13 +136,13 @@ those below it.
 |---|---|---|
 | ask one more service about works | a new module in `sayswhere/catalogues/services`, added to `Services.catalogues` | `openlibrary.py`, the shortest; the interface is `catalogue.py`; a stand-in in `tests/support/stand_ins` |
 | read one more kind of file | a class in `sayswhere/files/formats.py`, added to `FORMATS` | `plain.py`, the shortest |
-| compare the words of one more language | a class in `sayswhere/text/forms.py`, added to `FORMS`, and its little words in `languages.py` | `python -m sayswhere corpus` says whether English got worse |
+| compare the words of one more language | a class in `sayswhere/text/forms.py`, added to `FORMS`, and its little words in `languages.py` | `tests/unit/text/test_words.py` |
 | find a list of references by one more heading | `sayswhere/files/listing.py`, by its language; what stands behind a list is in `sections.py` | `tests/unit/manuscript/test_lists.py` |
 | read a citation that is written in another way | `sayswhere/manuscript/citing`, and its pattern in `sayswhere/manuscript/patterns` | the tests in `tests/unit/manuscript` |
 | read a reference that is written in another way | `sayswhere/references/reading` | the tests in `tests/unit/references` |
 | tell the person something of a reference | `sayswhere/references/telling/doubts.py` | `wording.py`, where all the words stand |
-| change how much may differ | `sayswhere/references/comparing/limits.py` | measure it: `python -m tests.measurements.invented` |
-| rank the places otherwise | `sayswhere/text/ranking.py` | measure it: `python -m sayswhere corpus` |
+| change how much may differ | `sayswhere/references/comparing/limits.py` | [how often they are right](accuracy.md#made-up-references) |
+| rank the places otherwise | `sayswhere/text/ranking.py` | [how often the right place is shown](accuracy.md#places-in-a-source) |
 | change what the window shows | the script in `sayswhere/window/page/scripts` that draws it, and `style.css` | the walk in `tests/end_to_end/browser` |
 | add a language to the window, or mend one | `sayswhere/window/page/languages`: a file for each, English on the left, and its name in `scripts/language.js` | `tests/rules/test_languages.py` says what is missing |
 | let another program use SaysWhere | `sayswhere/api.py`: what stands there may be added to, and not changed | `tests/integration/test_api.py` |

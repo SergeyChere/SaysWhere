@@ -27,7 +27,7 @@ class Person:
         self.faults: list[str] = []  # what the browser has complained of
         self.page.on("console", lambda said: said.type == "error" and self.faults.append(said.text))
         self.page.on("pageerror", lambda error: self.faults.append(str(error)))
-        self.page.on("dialog", lambda one: one.dismiss() if "Nothing moved" in one.message else one.accept())
+        self.page.on("dialog", lambda one: one.accept())
 
     def sees(self, what: str, on: Page | None = None) -> None:
         """One more thing is as it should be; with a picture of it, if they are wanted."""
