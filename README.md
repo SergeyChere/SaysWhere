@@ -6,6 +6,10 @@ SaysWhere is a window for a peer reviewer. Open a manuscript (PDF, Word or text)
 ten places of the cited paper that are closest to it; one more click opens the paper there. It also says which references lead to no
 work, or to another one. Whether a source bears a phrase out is for you to say: SaysWhere gives no verdicts, and there is no AI in it.
 
+> [!NOTE]
+> SaysWhere is still under review. Go ahead and use it, but small bugs are possible! If you meet one,
+> [tell me](https://github.com/SergeyChere/sayswhere/issues).
+
 ![A manuscript, and beside it the places of the cited paper that are closest to a phrase](docs/check.png)
 
 ## What stays on your computer
