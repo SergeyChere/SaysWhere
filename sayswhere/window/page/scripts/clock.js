@@ -9,28 +9,13 @@ export const clock = {
   moved: performance.now(), // when something moved last
   worked: 0, // since the last answer
   shownAt: 0, // when the open check was shown
-  idle: 0, // since then, all long pauses together
-  paused: 0, // and how long the person has stopped the clock
-  pausedAt: 0, // since when it stands still, 0 if it goes
 };
 
 export function tick() {
   const now = performance.now();
   const since = now - clock.moved;
-  if (!clock.pausedAt) clock[since <= PAUSE ? "worked" : "idle"] += since;
+  if (since <= PAUSE) clock.worked += since;
   clock.moved = now;
-}
-
-/** The clock stands still, or goes on. */
-export function pause() {
-  if (!clock.pausedAt) {
-    tick();
-    clock.pausedAt = performance.now();
-    return;
-  }
-  clock.paused += performance.now() - clock.pausedAt;
-  clock.pausedAt = 0;
-  clock.moved = performance.now();
 }
 
 export function listen() {

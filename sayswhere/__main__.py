@@ -35,7 +35,7 @@ def main() -> int:
         return services.main()
     from . import window
 
-    return window.main(asked.port, not asked.no_browser, asked.measure)
+    return window.main(asked.port, not asked.no_browser)
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -48,8 +48,6 @@ def _parser() -> argparse.ArgumentParser:
     port = "the port of the window; 8425, or the next free one, if none is named"
     parser.add_argument("--port", type=int, default=0, help=port)
     parser.add_argument("--no-browser", action="store_true", help="only say the address")
-    measure = "with a button that measures how many times faster one is with the places than without them"
-    parser.add_argument("--measure", action="store_true", help=measure)
     parser.add_argument("--version", action="version", version=f"SaysWhere {__version__}")
     return parser
 

@@ -20,8 +20,6 @@ export function say(text, seconds = 5) {
   }, seconds * 1000);
 }
 
-export const sure = (question) => confirm(spoken(question));
-
 /** The same work, but what goes wrong with it is told. */
 export const tried =
   (work) =>

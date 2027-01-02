@@ -13,7 +13,7 @@ from tests.support.files import column, make_pdf
 class TableTests(ReviewCase):
     def test_a_table(self):
         """A phrase is shown and printed word for word, with the head of its table. Numbers alone say nothing that could
-        be checked: they are no check, neither to come nor in a measurement nor in the report."""
+        be checked: they are no check, neither to come nor in the report."""
         rows = [("Peto R (2018)", "Risk of stroke", "0.8"), ("Virtanen O (1999)", "Growth of barley", "1.2")]
         numbers = [("[1]", "12.4", "3"), ("[2]", "0.5", "7")]
         cells = [
@@ -76,7 +76,6 @@ class TableTests(ReviewCase):
         )
         self.assertIn("<span class=of>Work | Of what | Change</span><br>Peto R (2018) | Risk of stroke | 0.8<br>", text)
         self.assertNotIn("12.4", text)
-        self.assertRaisesRegex(ValueError, "there are 1$", document.measure)
 
 
 if __name__ == "__main__":

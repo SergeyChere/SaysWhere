@@ -4,10 +4,10 @@
 
 from __future__ import annotations
 
-import time
-
 from .manuscripts import book, saved_page
 from .person import Person
+
+CHECKS = 18  # that are answered one after another
 
 
 def walks_through(person: Person) -> None:
@@ -180,59 +180,15 @@ def ties_a_citation(person: Person) -> None:
     person.sees("references")
 
 
-def is_asked_to_measure(person: Person, base: str) -> None:
-    """The button is there for those who start SaysWhere with --measure, which opens this address."""
-    button = person.page.locator("header button", has_text="Measure")
-    assert button.count() == 0
-    person.page.goto("about:blank")
-    person.page.goto(f"{base}#measure")
-    person.click("text=manuscript.pdf")
-    person.wait("now && now.read === now.of && document.querySelector('.page img')")
-    assert button.count() == 1
-
-
-def measures(person: Person) -> None:
-    """Twenty checks, ten of them without SaysWhere, and nothing leads away from them."""
-    person.click("text=Measure")
-    person.wait("walk === 'measure' && view")
-    count = person.ask("now.measure.checks.length")
-    assert count == 20, count
-    header = person.page.locator("header")
-    assert "put off: 1" in header.inner_text() and not header.locator("button", has_text="put off").count()
-    person.click("text=References")
-    person.page.locator("#panel .list button").last.click()
-    assert person.ask("at.id === now.measure.next && walk === 'measure'")
-    person.ask("() => { side = 'check'; draw(); }")
-    for n in range(count):
-        _measured(person, n)
-    person.wait("now.measure.times")
-    said = person.ask("JSON.stringify(now.measure)")
-    assert person.ask("now.measure.times") > 1.5, said
-    assert max(person.ask("[now.measure.shown.seconds, now.measure.alone.seconds]")) < 2, said
-    person.sees("measured")
-
-
-def _measured(person: Person, n: int) -> None:
-    person.wait(f"now.measure.done === {n} && view && view.id === now.measure.next")
-    if n == 1:  # six minutes at the coffee machine, and it says so
-        person.ask("() => { moved -= 400000; shownAt -= 400000; }")
-    alone = person.ask("Boolean(view.alone)")
-    assert (person.page.locator("ol.places").count() == 0) == alone
-    said = "For comparison, this one without the places" if alone else "This one with the places"
-    assert said in person.text(".banner"), person.text(".banner")
-    time.sleep(0.6 if alone else 0.1)
-    person.press("1")
-
-
-def looks_once_more(person: Person) -> None:
-    person.click("text=Look at some of them once more")
-    for n in range(4):
-        person.wait(f"now.measure.looked === {n} && view && view.id === now.measure.next && view.places")
-        assert person.page.locator("button.said").count() == 0 and "A second look" in person.text(".banner")
+def goes_on(person: Person) -> None:
+    """Check after check, by the keys alone."""
+    person.click("text=Back to the phrase")
+    for n in range(CHECKS):
+        before = person.ask("Object.keys(now.answers).length")
+        person.wait("view && !now.answers[at.id]")
         person.press("2" if n == 3 else "1")
-    person.wait("!now.measure.next")
-    assert person.ask("now.measure.shown.same + now.measure.alone.same") == 3
-    person.sees("second look")
+        person.wait(f"Object.keys(now.answers).length === {before + 1}")
+    person.sees("check after check")
 
 
 def reads_the_report(person: Person) -> None:

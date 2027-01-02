@@ -10,7 +10,7 @@ component "**<U+005F>_main__**\nwhat python -m sayswhere runs" as __main__ $own
 component "**api**\nwhat other programs may call" as api $own
 component "**window**\nthe page in the browser\n----\nserver, handler, guard, callers,\nroutes, start, showing, page" as window $own
 component "**commands**\nis it as good as it was?\n----\ncorpus, services" as commands $own
-component "**review**\na manuscript, its checks and answers\n----\nhome, document, paper, choices, checks, shelf,\nlibrary, vocabulary, hints, view, opening, page,\nanswers, reach, measurement, moving, report" as review $own
+component "**review**\na manuscript, its checks and answers\n----\nhome, document, paper, choices, checks, shelf,\nlibrary, vocabulary, hints, view, opening, page,\nanswers, reach, moving, report" as review $own
 component "**sources**\nthe cited papers, and places in them\n----\nreader, finder, cutting, places, jumping, unread" as sources $own
 component "**catalogues**\nthe services that know papers\n----\nworks, lookup, loose_search, missing, registered,\nweighing, judging, journals, texts, clues,\nquestions, services" as catalogues $own
 component "**manuscript**\nwhat is cited, and where\n----\nparser, text, lists, entries, folding, sources,\nentry, dashes, links, citing, phrases,\nsecond_look, describing, names, patterns" as manuscript $own

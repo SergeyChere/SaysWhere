@@ -3,13 +3,12 @@
 // One check: a phrase, one of its sources, the places in it, and the keys for an answer.
 
 import { another, untied } from "./another.js";
-import { clock } from "./clock.js";
 import { copy } from "./copying.js";
 import { h, key, link, note, own } from "./elements.js";
 import { t } from "./language.js";
 import { places } from "./places.js";
-import { apart, doubts, openings, reading, unreached } from "./source.js";
-import { busy, CONFIRMS, DENIES, glyph, NOWHERE, state } from "./state.js";
+import { apart, doubts, reading, unreached } from "./source.js";
+import { CONFIRMS, DENIES, glyph, NOWHERE, state } from "./state.js";
 import { choiceOfTongue, inTongue, isAnyTurned, turnButton, turnPhrase } from "./translating.js";
 import { answer, go, next, putOff, undo } from "./walking.js";
 
@@ -18,10 +17,8 @@ const NO_WORDS = "The manuscript says nothing here in words, so there is nothing
 
 export function check() {
   const { at, view } = state;
-  if (clock.pausedAt) return [h("p", {}, "The clock stands still.")];
   if (!view) return [tabs(), note("\u2026")];
   if (!at.source) return [tabs(), ...claim(), ...untied()];
-  if (view.alone) return [...claim(), entry(), h("p", {}, openings()), keys()];
   const found = view.mute ? [note(NO_WORDS)] : [unreached(), apart(), ...places()];
   return [tabs(), ...claim(), entry(), ...doubts(), ...reading(), ...found, keys(), another()];
 }
@@ -97,6 +94,6 @@ function keys() {
     "div",
     { class: "keys" },
     !at.mute && h("div", { class: "row" }, answers),
-    h("div", { class: "row" }, one("U", "Undo", undo), !busy() && ways),
+    h("div", { class: "row" }, one("U", "Undo", undo), ways),
   );
 }

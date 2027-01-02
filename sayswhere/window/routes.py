@@ -105,9 +105,6 @@ DONE: dict[str, Callable[[Document, dict], Any]] = {
     "forget": lambda document, said: document.forget(_phrase_of(said), str(said["source"]), said.get("cite")) or {},
     "again": lambda document, said: document.again(str(said["source"])) or {},
     "agree": lambda document, said: document.agree([str(key) for key in said["sources"]]) or document.state(),
-    "measure": lambda document, said: document.measure(),
-    "second": lambda document, said: document.second_look(),
-    "stop": lambda document, said: document.stop_measure() or {},
 }
 
 

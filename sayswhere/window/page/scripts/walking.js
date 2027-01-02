@@ -4,32 +4,21 @@
 
 import { clock, tick } from "./clock.js";
 import { byId } from "./elements.js";
-import { t } from "./language.js";
 import { look, news } from "./loading.js";
 import { say, tried } from "./messages.js";
 import { bring } from "./pages.js";
 import { ask } from "./server.js";
-import { able, busy, draw, mine, NOWHERE, picked, same, state } from "./state.js";
+import { able, draw, mine, NOWHERE, picked, same, state } from "./state.js";
 
 const MORE = 10; // places
-
-function walkedOff() {
-  state.walk = "measure";
-  say("A measurement is under way: stop it first to walk about freely");
-}
 
 /** Opens a check. */
 export async function go(one) {
   if (!one) return;
-  if (busy() && one.id !== state.now.measure.next) {
-    walkedOff();
-    return;
-  }
   tick();
   Object.assign(state, { at: one, view: null, place: 0, near: false, side: "check", typed: "", fits: null });
   Object.assign(state, { count: MORE, seen: 0, sought: "", searched: [], turnedPlaces: new Set() });
   Object.assign(state, { turned: "", unturned: "" });
-  Object.assign(clock, { paused: 0, idle: 0 });
   byId("panel").scrollTop = 0;
   bring();
   draw();
@@ -39,10 +28,6 @@ export async function go(one) {
 
 /** The person has pointed at a phrase: its first check without an answer. `found`: the phrase, if it is known. */
 export async function meet(i, found) {
-  if (busy()) {
-    walkedOff();
-    return;
-  }
   state.walk = "new";
   const own = state.checks.filter((one) => one.phrase === i);
   if (own.length) {
@@ -91,7 +76,6 @@ function others(isBack) {
 
 /** The next check to look at, or the one before. */
 export function next(isBack) {
-  if (state.walk === "measure") return nextOfMeasurement();
   const one = state.walk === "these" && nextOfThese(isBack);
   return one ? go(one) : nextOfAll(isBack);
 }
@@ -106,12 +90,6 @@ function nextOfAll(isBack) {
     return go(one);
   }
   say("Every citation with a source has your answer. The report is at the top right.", 8);
-}
-
-function nextOfMeasurement() {
-  if (busy()) return go(state.checks.find((one) => one.id === state.now.measure.next));
-  Object.assign(state, { walk: "new", at: null, view: null });
-  draw();
 }
 
 function nextOfThese(isBack) {
@@ -147,15 +125,6 @@ export function unresolved() {
 
 // answers
 
-const wasBreak = () => {
-  const { measure } = state.now;
-  if (!clock.idle || !busy() || measure.done >= measure.checks.length) return false;
-  return !confirm(
-    t`Nothing moved in this window for ${Math.round(clock.idle / 60000)} minutes. Were you looking for the place all
-      that time? Press Cancel if it was a break: then it is left out.`,
-  );
-};
-
 function takeWorked() {
   const seconds = clock.worked / 1000;
   clock.worked = 0;
@@ -164,22 +133,17 @@ function takeWorked() {
 
 export const answer = tried(async (said) => {
   const { at, view, seen, searched } = state;
-  if (!at?.source || at.mute || !view || clock.pausedAt) return;
+  if (!at?.source || at.mute || !view) return;
   const spent = (performance.now() - clock.shownAt) / 1000;
   const place = said === NOWHERE ? null : (picked()?.n ?? null);
   tick();
-  if (wasBreak()) clock.paused += clock.idle;
   const body = { phrase: at.phrase, source: at.source, answer: said, place, sha256: view.sha256, seen, searched };
-  Object.assign(body, { apart: Boolean(view.apart?.length), spent, paused: clock.paused / 1000, worked: takeWorked() });
+  Object.assign(body, { apart: Boolean(view.apart?.length), spent, worked: takeWorked() });
   await news(await ask(mine("/answer"), body));
   next();
 });
 
 export const undo = tried(async () => {
-  if (busy() && !state.now.measure.done) {
-    say("Nothing to undo in this measurement yet");
-    return;
-  }
   tick();
   const { back, ...fresh } = await ask(mine("/undo"), { worked: takeWorked() });
   await news(fresh);
@@ -188,8 +152,8 @@ export const undo = tried(async () => {
 });
 
 export const putOff = tried(async () => {
-  const { at, walk } = state;
-  if (!at || at.bare || at.mute || walk === "measure") return;
+  const { at } = state;
+  if (!at || at.bare || at.mute) return;
   const on = !isPutOff(at);
   await news(await ask(mine("/later"), { check: at.id, on }));
   if (on) next();

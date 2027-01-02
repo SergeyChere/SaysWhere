@@ -72,11 +72,6 @@ class Answers:
                 self.add({"undoes": last["id"], "document": document, "answered": now(), "worked": worked})
             return last
 
-    def run(self, document: str, run: str) -> list[dict]:
-        """The answers that stand of a measurement."""
-        with self.lock:
-            return [line for line in self._standing() if line["document"] == document and line.get("run") == run]
-
     def hinted(self) -> list[int]:
         """Of the sources that SaysWhere said may be about something else, how many the person confirmed, and of how
         many."""

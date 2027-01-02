@@ -99,7 +99,7 @@ they decide (`references.Title` and its neighbours in `sayswhere/references/comp
     │   └── 1f0c4be27a9d3e58   a manuscript, by the fingerprint of its file
     │       ├── original       the file itself
     │       ├── meta.json      its name, and when it was added
-    │       ├── mine.json      what the reviewer chose and put off, and a measurement
+    │       ├── mine.json      what the reviewer chose and put off
     │       ├── sources        KEY.json: what was read of each source
     │       └── given          KEY.file and KEY.json: the files that the reviewer gave
     ├── lib                    pypdfium2, for a start from the source code

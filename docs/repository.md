@@ -50,7 +50,6 @@ From the top down; each package uses only those below it.
       view, page, report   a check, a manuscript and the report, as they are shown
       reach                how far a manuscript can be checked
       opening              the address that opens a source right at a place
-      measurement          how many times faster it goes with the places
       moving               answers that an older version has kept
     sources              the cited papers, read ahead
       reader, finder       all of them, in their order; one of them, and where its text is
@@ -119,7 +118,7 @@ those below it.
     reach                  how far the manuscript can be checked
     another, source        the way by hand; what is known of a source, and of its text
     keys, places           what the keys do; the places of a source that are shown
-    measuring, naming      how many times faster it goes with them; a source that the person names
+    naming                 a source that the person names
     walking                from check to check, and the answers on the way
     loading                what the server knows, and what has changed since
     closing, copying       "Quit"; Ctrl+C

@@ -21,7 +21,6 @@ from .answers import ANSWERS, NOWHERE, fingerprint, now
 from .checks import Checks
 from .choices import Choices
 from .library import Library
-from .measurement import Measurement
 from .moving import moved
 from .paper import Paper
 from .shelf import Shelf
@@ -48,7 +47,6 @@ class Document:
         self.checks = Checks(self.paper, self.choices)
         self.library = Library(self.paper, self.choices, self.shelf)
         self.vocabulary = Vocabulary(self.paper, self.checks, self.library)
-        self.measurement = Measurement(self.id, self.choices, self.answers, lambda line: "-".join(self._pair_of(line)))
         self.lock = threading.RLock()
         self.version = self.layout = 1  # of what the page shows, and of which phrase cites what
         lines = self.answers.of(self.id).values()
@@ -166,7 +164,6 @@ class Document:
         if place is not None and said.get("sha256", "") != item.get("sha256", ""):
             raise ValueError("the source was read anew meanwhile: look at its places once more")
         quoted = item["sentences"][int(place)] if place is not None and answer != NOWHERE else {}
-        spent, paused = (max(0.0, float(said.get(name) or 0)) for name in ("spent", "paused"))
         line = {
             "id": fingerprint(check, now(), random.random()),
             "document": self.id,
@@ -174,8 +171,7 @@ class Document:
             **self._what_was_asked(i, key, item),
             "answer": answer,
             **_what_it_rests_on(item, quoted),
-            **_how_it_was_looked_for(said, spent),
-            **self.measurement.told_of(check, spent - paused),
+            **_how_it_was_looked_for(said),
         }
         self.answers.add(line)
         with self.lock:
@@ -274,29 +270,6 @@ class Document:
             self._save()
         return {"source": key}
 
-    # the measurement
-
-    def measure(self) -> dict:
-        """A measurement begins."""
-        answered, able = {"-".join(pair) for pair in self.answers_that_stand()}, {}
-        for i, one in self.checks.all():
-            if one["source"] and not self.paper.mute[i] and one["id"] not in answered:
-                if self.library.item(one["source"]).get("outcome") == "read":
-                    able[one["id"]] = True
-        return self._measured(lambda: self.measurement.begin([*able]))
-
-    def second_look(self) -> dict:
-        return self._measured(self.measurement.look_again)
-
-    def stop_measure(self) -> None:
-        self._measured(self.measurement.stop)
-
-    def _measured(self, step) -> dict | None:
-        with self.lock:
-            step()
-            self._save()
-        return self.measurement.result()
-
 
 def _described(said: str) -> dict:
     """A source by what the person has typed: a number, an address or a title."""
@@ -319,8 +292,9 @@ def _what_it_rests_on(item: dict, quoted: dict) -> dict:
     }
 
 
-def _how_it_was_looked_for(said: dict, spent: float) -> dict:
+def _how_it_was_looked_for(said: dict) -> dict:
     """`seen`: how many places were shown; `apart`: whether the hint was; `searched`: the words that were typed."""
+    spent = max(0.0, float(said.get("spent") or 0))
     shown = datetime.fromtimestamp(time.time() - spent).astimezone().isoformat(timespec="milliseconds")
     return {
         "apart": bool(said.get("apart")),

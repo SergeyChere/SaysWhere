@@ -8,12 +8,11 @@ import { quitButton } from "./closing.js";
 import { isSelecting } from "./copying.js";
 import { button, byId, h, key, LOGO, link } from "./elements.js";
 import { spoken, t } from "./language.js";
-import { banner, measureButton } from "./measuring.js";
 import { paint } from "./pages.js";
 import { reach } from "./reach.js";
 import { consent, references } from "./references.js";
 import { allWords } from "./source.js";
-import { answered, busy, draw, mine, state, waiting } from "./state.js";
+import { answered, draw, mine, state, waiting } from "./state.js";
 import { later, next, unresolved } from "./walking.js";
 
 const TEXTS = ["full text", "abstract", "web page", "no text"];
@@ -47,14 +46,14 @@ function drawHead() {
     h("span", {}, t`answered: ${answered()} of ${ofThem}`),
     putOff(),
     pace(),
-    h("div", { class: "rest" }, turnSide(), measureButton(), reportButton(), quitButton()),
+    h("div", { class: "rest" }, turnSide(), reportButton(), quitButton()),
   );
 }
 
 function citations() {
   const [good, open] = state.paper.citations;
   const words = t`${open} not resolved`;
-  return h("span", {}, t`citations: ${good} resolved, `, open && !busy() ? link(unresolved, words) : words);
+  return h("span", {}, t`citations: ${good} resolved, `, open ? link(unresolved, words) : words);
 }
 
 function showReach() {
@@ -71,9 +70,8 @@ function texts() {
 }
 
 function putOff() {
-  const words = t`put off: ${state.now.later.length}`;
-  if (!state.now.later.length) return "";
-  return busy() ? h("span", {}, words) : link(later, words);
+  const { length } = state.now.later;
+  return length ? link(later, t`put off: ${length}`) : "";
 }
 
 function pace() {
@@ -105,7 +103,7 @@ const reportButton = () =>
 function drawPanel() {
   const panel = byId("panel");
   const isTyping = document.activeElement?.id === "other";
-  panel.replaceChildren(...[noList(), banner(), ...side()].filter(Boolean));
+  panel.replaceChildren(...[noList(), ...side()].filter(Boolean));
   const field = byId("other");
   if (isTyping && field) {
     field.focus();
